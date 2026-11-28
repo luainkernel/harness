@@ -21,3 +21,10 @@ git add lib/luaset.c tools/check.sh && git commit -q -m base || exit 1
 printf '/* a change */\n' >> lib/luaset.c
 git add lib/luaset.c
 
+# another repository, which carries no .agents/harness.conf, with a test staged: the project's code key
+# is not its own
+git init -q -b master other || exit 1
+mkdir other/tests
+printf 'return true\n' > other/tests/x.lua
+git -C other add tests/x.lua
+

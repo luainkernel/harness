@@ -20,3 +20,7 @@ pass	git commit -m "set: valued"
 pass	git add lib/luaset.c && git commit -m "set: valued"
 # agent:
 block	git add lib/luaset.c && git commit -m "set: valued"
+# cwd: other
+pass	git commit -m "test: x"
+pass	git add tests/x.lua && git commit -m "test: x"
+# cwd:
