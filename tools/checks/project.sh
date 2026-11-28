@@ -61,12 +61,13 @@ project_mount() {
 }
 
 # the value of <key> in the .agents/harness.conf of the checkout <dir> belongs to, or of the project's
-# where that checkout carries none, as a tree older than the mount does
+# where that checkout, of the project's own repository, carries none, as a tree older than the mount
+# does; a checkout of another repository that carries none reads no key
 project_conf() {
 	local top conf
-	top=$(git -C "${2:-.}" rev-parse --show-toplevel 2> /dev/null)
+	top=$(git -C "${2:-.}" rev-parse --show-toplevel 2> /dev/null) || return
 	conf=$top/.agents/harness.conf
-	[ -n "$top" ] && [ -f "$conf" ] || conf=$(project_root)/.agents/harness.conf
+	[ -f "$conf" ] || [ "$(project_common "$top")" != "$(project_common "$(project_root)")" ] || conf=$(project_root)/.agents/harness.conf
 	sed -n "s/^$1=//p" "$conf" 2> /dev/null | tail -n 1
 }
 
