@@ -1,8 +1,12 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 block	git add -A
-# the words as the shell reads them: g''it and g\<newline>it joined, a tab split
+# the words as the shell reads them: g''it, g$'i't, g$'\151't, g$'i\0z't, g$"i"t and g\<newline>it joined, a tab split
 block	g''it add -A
+block	g$'i't add -A
+block	g$'\151't add -A
+block	g$'i\0z't add -A
+block	g$"i"t add -A
 block	git\tadd -A
 block	g\\nit add -A
 block	git add --all

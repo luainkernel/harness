@@ -26,9 +26,13 @@ command_text() {
 
 # the command field with its line continuations, quotes and backslashes dropped and each run of blanks
 # and newlines read as one space: the words joined as the shell joins g''h and g\<newline>h, and split
-# as it splits a tab or two spaces, for a guard's cheap match on a gh noun or a git verb
+# as it splits a tab or two spaces, for a guard's cheap match on a gh noun or a git verb; where a $ opens
+# a quote, as g$'\x68' and g$"h" spell gh, the commands the parser reads and the files they write follow
 command_words() {
 	command_text "$1" | sed -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr -d '\\"'\' | tr -s '[:space:]' ' '
+	case $1 in
+		*"\$'"*|*'$\"'*) { echo; commands "$1"; redirections "$1"; } | tr -s '[:space:]' ' ' ;;
+	esac
 }
 
 # the simple commands the command field runs, one a line, split into words as the shell splits them
@@ -195,6 +199,36 @@ COMMAND_PARSER='
 		shell = 0
 		return i
 	}
+	# the number the digits of base b spell from i of s on, at most m of them; e is where they end
+	function number(s, i, b, m,   v, d) {
+		for (e = i; e < i + m && (d = index("0123456789abcdef", tolower(substr(s, e, 1)))) && d <= b; e++)
+			v = v * b + d - 1
+		return v
+	}
+	# the ANSI-C quote a $ opens at i, its escapes undone but \c, and its text ended at a NUL, as bash
+	# ends it; returns where it ends
+	function ansi(s, i,   c, k, v, nul) {
+		for (i += 2; i <= length(s) && (c = substr(s, i, 1)) != "\047"; i++) {
+			if (c == "\\") {
+				c = substr(s, ++i, 1)
+				k = index("xuU", c)
+				v = number(s, i + !!k, k ? 16 : 8, k ? 2 ^ k : 3)
+				if (e > i + !!k) {
+					nul = nul || !v
+					c = sprintf("%c", v)
+					i = e - 1
+				}
+				else if ((k = index("abeEfnrtv", c)))
+					c = substr("\a\b\033\033\f\n\r\t\v", k, 1)
+				else if (!index("\\\047\"?", c))
+					c = "\\" c
+			}
+			if (!nul)
+				w = w c
+		}
+		quoted = 1
+		return i
+	}
 	function parse(s,   i, c, d, j) {
 		n = quoted = redirect = shell = 0
 		w = delim = ""
@@ -223,6 +257,10 @@ COMMAND_PARSER='
 						w = w d
 				quoted = 1
 			}
+			else if (c == "$" && substr(s, i + 1, 1) == "\047")
+				i = ansi(s, i)
+			else if (c == "$" && substr(s, i + 1, 1) == "\"")
+				continue # a locale quote, $"...", reads as the double quote it opens
 			else if (c == "`" || c == "$" && substr(s, i + 1, 1) == "(")
 				i = substitution(s, i)
 			else if (c == " " || c == "\t")
