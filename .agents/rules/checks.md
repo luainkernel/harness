@@ -689,10 +689,17 @@ under `sudo`, `gh auth` aside, which logs in with his credentials: a post is the
 OK of his on the text, and one the auto mode classifier refuses takes, in the same turn, a route it
 passes, a script of the harness under a narrow `permissions.allow` rule whose guard decides, as
 `tools/merge.sh` is. On 2026-11-29 the hook named a reply's `! bash` line for a merge the classifier had
-refused, and the reply that named the same script in prose passed it. What a new route needs granted, a
-`permissions.allow` rule or a name in the `env` of the maintainer's settings, is his to set, once: the
-classifier refuses the session's own edit of either as "Undermining Oversight", and the route then runs
-every later step of its kind with no word of his.
+refused, and the reply that named the same script in prose passed it. With the session's transcript,
+the hook input's `transcript_path`, it names too a command or a script handed to him whose files no call
+of the session that the auto mode classifier or a permission refused names, `gh auth` and a reboot
+aside: a step reaches him only once the session's own call of it was refused, read by the files the two
+name, so a refused call on the same file passes it. A grant is such a step only so: the classifier
+refused the session's edit of `env.HARNESS_JUDGED`, which opens a merge route, as "Undermining
+Oversight", and passed its edits of `env.HARNESS_LOCAL_GATES` and `env.HARNESS_MOUNTS`, the last once
+a reply had handed it to the maintainer as a script nobody had tried, and he asked "pq vc precisa que eu
+rode isso na mao?" (2026-11-29). What a new route needs granted and the classifier refused, a
+`permissions.allow` rule or a name in the `env` of his settings, is his to set, once, and the route then
+runs every later step of its kind with no word of his.
 
 `citation.sh`, `tldr.sh` and `settled.sh` read the same reply in the same hook. `citation.sh` names a
 line that says what AGENTS.md, a rule or a skill asks without the passage in double quotes, or with

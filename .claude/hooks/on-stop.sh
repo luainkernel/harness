@@ -8,7 +8,8 @@
 # tools/checks/tldr.sh, tools/checks/settled.sh and tools/checks/clear-notice.sh and sends it back once
 # when it hands the maintainer a decision without the question, the options and a recommendation, or
 # recommends an option for keeping an API, asks for a reboot
-# nothing captured for, hands him a long command to copy, cites a rule it does not quote from the
+# nothing captured for, hands him a long command to copy or a step no refused call of the session
+# names, cites a rule it does not quote from the
 # tree, runs long without a TL;DR, asks him whether to file a finding, or says the session can be
 # cleared, or ends the turn that wrote its hand-off, without the clear notice; the checks are plain
 # path-taking scripts (.agents/rules/checks.md), this only translates.
@@ -31,7 +32,8 @@ fi
 checks="$(dirname "$0")/../../tools/checks"
 # the hand-off on-prompt.sh names for this process and session
 handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$(printf '%s' "$input" | jq -r '.session_id').md
-findings=$(for check in decision reboot-capture handoff citation tldr settled; do bash "$checks/$check.sh" "$reply"; done
+findings=$(for check in decision reboot-capture citation tldr settled; do bash "$checks/$check.sh" "$reply"; done
+	bash "$checks/handoff.sh" --transcript "$transcript" "$reply"
 	bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript")
 [ -n "$findings" ] || exit 0
 jq -n --arg reason "${findings//$reply/the reply}" '{decision: "block", reason: $reason}'
