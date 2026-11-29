@@ -27,7 +27,8 @@
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
 # carries no text. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
-# carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line; a gh on
+# carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line, and that
+# forker/harness forks luainkernel/harness and luainkernel/lunatik forks upstream/lunatik; a gh on
 # keyed/ answers as stub/'s only with the token in key. For a title, one
 # title.sh passes and one it names, each in a file and in the JSON gh api sends. Under vault/, a clone of a
 # private repository, acme/vault, and beside it a body that names it.
@@ -95,6 +96,8 @@ cat > stub/gh <<STUB
 case "\$*" in
 	*"/lunatik/issues/5 --jq .body"|*"{repo}/issues/5 --jq .body") cat "$PWD/fifo.md" ;;
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
+	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
+	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
 	*) exit 1 ;;
 esac
 STUB

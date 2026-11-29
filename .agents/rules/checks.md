@@ -189,7 +189,9 @@ are the project's tree's, so they bind a write to the repository the checkout's 
 of it; the title, the reader and the severity label are the process's, and bind a write to any repository
 of the family, that one, the harness's, by the name its checkout's `origin` gives, and those the `repos`
 key of the project's `.agents/harness.conf` names (`gh_family` in `commands.sh`); a write to another repository
-answers to that repository's own guards. The name of a private repository `LUNATIK_CONSUMERS` lists is held
+answers to that repository's own guards. Another owner's repository of one of those names is a fork only where
+GitHub answers that it forks one or that one forks it (`gh_forks`): read by the name alone, a pull request of
+another owner's `harness` could take no title in that project's own form (luainkernel/harness#78). The name of a private repository `LUNATIK_CONSUMERS` lists is held
 in every text but one published to that repository, the `origin` of its clone, since an issue filed there
 names it by right.
 
