@@ -498,7 +498,8 @@ indexes, one 75 bytes under the ceiling and one past it.
 
 `question.sh` reads a message the maintainer sends for a question, a question mark or an opening
 interrogative, and `.claude/hooks/on-prompt.sh`, run as the message arrives (`UserPromptSubmit`), tells
-the turn that it answers and takes no step it opens, and reads no background task's notification, no
+the turn that the reply opens on the answer to the question as he asked it, a "why" answered by the
+cause, and that it takes no step the question opens, and reads no background task's notification, no
 subagent's hand-back, `<agent-message from=...>`, and no other session's message,
 `<cross-session-message from=...>`, which reach the turn as prompts the maintainer did not write:
 "what is left?" drew seven implement-issue workflows that
@@ -510,7 +511,11 @@ maintainer closed it, since the tag asks whether the order was understood. Work 
 convention gives the session goes on through a question about it, and the reminder says so: on
 2026-11-28 a session read on "status" that the CI of two bumps of the mount had passed, reported it, and
 on "nao eh vc quem mergeia?" waited for a go to merge what the conventions had it merge, and the
-maintainer answered "nao tinha pq aguardar o meu 'vai' apos identificar o erro".
+maintainer answered "nao tinha pq aguardar o meu 'vai' apos identificar o erro". The step comes after
+the answer: on 2026-11-29 a turn met "pq ta parado?" with "falha minha, devia ter lançado" and went to
+the launch, a reminder that named what not to do and which step to take having said nothing of how to
+answer, and the maintainer wrote "vc nao respondeu a minha pergunta e isso tem sido um problema
+recorrente; deve ser corrigido".
 
 `table.sh` reads the same message for a request for a table, "tabela" or "table", and `on-prompt.sh`
 tells the turn how much a cell holds: Claude Code wraps each cell to the width its column gets and, when
