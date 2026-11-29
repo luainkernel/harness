@@ -150,8 +150,12 @@ last merged commit, its trunk's tip, and nothing else, a harness pull request of
 session's queue of harness pull requests is empty: one bump carries the whole batch, where a bump per
 merge spent a pull request and a CI run of each project on every merge, as the maintainer settled on
 2026-11-28. A merge that unblocks work in progress is bumped at once, as luainkernel/harness#81 was,
-which stopped `implement-guard.sh` refusing the session's commits in another repository's checkout:
+which stopped `implement-guard.sh` refusing the session's commits in another repository's checkout.
+The projects are the ones `tools/mounts.sh` lists, each with the commit its mount points at and how
+far behind the trunk it is, and a repository it says carries no mount holds the harness as a copy,
+which no bump moves, and takes a pull request that mounts it in its place:
 
+    bash <checkout>/<mount>/tools/mounts.sh <file that holds the token>
     git -C <project checkout>/<mount> fetch origin && git -C <project checkout>/<mount> checkout <merged commit>
     git -C <project checkout> add <mount>
 
@@ -190,5 +194,6 @@ The new master tip; for each stacked pull request, retargeted, restacked, the pa
 push; the branches deleted, and a branch a worktree kept with whose it is; `bash tools/pr-status.sh`
 for the queue that follows; the issues the merge closed, with any it names only as "Part of" that
 it finished; the memory's notes retired and archived; and, after a merge of the harness, each
-project's bump with its number, or the harness pull requests it waits for.
+project's bump with its number, or the harness pull requests it waits for, and once the bumps merged,
+the lines `tools/mounts.sh` prints.
 

@@ -27,9 +27,10 @@ language a shell script carries inline (`inline-code.sh`), a commit that carries
 a rule or a check inside a change of its own (`harness-mixed.sh`), the machine a tracked file carries
 and a generated artifact forced past `.gitignore` (`machine-leak.sh`), and the trailing blank line
 rule, the refusal of a staged conflict marker, of a source file without its copyright and license
-header and of a licence at the top of the tree whose copyright line ends before the current year, a
-range CONVENTIONS.md has a modified file extend (`pre-commit`). Each takes file paths and skips what
-does not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
+header, of a licence at the top of the tree whose copyright line ends before the current year, a
+range CONVENTIONS.md has a modified file extend, and of a copy of a file of the harness
+(`pre-commit`). Each takes file paths and skips what does not apply, so any editor, assistant, or
+CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
 `luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
 three nothing its `vendored` key names. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`
@@ -390,6 +391,22 @@ and the answer reached the session's chat alone.
 `--update`, `.` or `:/`, and `git commit -a`: a commit is staged by purpose, and a tree an edit left with
 several changes in it otherwise fuses them under a message that explains one. `STAGE_OK=1` stages a tree
 that holds one change only.
+
+`copies.sh` names each file the index of a checkout adds or changes, and each blob it is handed,
+whose content is that of a file the harness held under `tools/`, `.agents/` or `.claude/hooks/`,
+or as its AGENTS.md or CONVENTIONS.md, at a commit of its history up to the mount's HEAD or its
+trunk, naming each copy beside the file it copies: the merged skill bumps a mount, and a copy is
+a pin nothing moves, which falls behind with each merge the bumps carry. `copy-guard.sh`, wired
+before a shell call, refuses a `git commit` whose index, its `-a` or its paths, or a `git add` in
+the same call, records one, in any repository the session commits in, and `pre-commit` refuses one
+staged, so the `Checks` run of a project that mounts the harness names one that a merge, a
+cherry-pick or a subtree brought into a pull request's diff; a checkout of the harness's own
+repository is named by neither. A licence text and an ignore list that a project shares with the
+harness are no copy of it, and neither are a mount, a link and the removal of a copy. A file read by
+its content is read whatever path it was copied to and whichever pin it was copied at, where a read
+by path would take a check of the project's own that shares a name with one of the harness's; across
+the trees that mount the harness it names no file. Neither takes a marker: what a project needs of
+the harness it runs from the mount.
 
 `scratch-guard.sh`, wired before a shell call, refuses a recursive `rm` of `scratch` itself, of a path one
 component under it, or of everything such a path holds: that is a workflow's scratch directory, where every
