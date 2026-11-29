@@ -38,18 +38,6 @@ CLAUDE.md, reads that file in its worktree.
 
 ## Build, install, test
 
-Never run two `lunatik` operations at once. Concurrent operations wedge `/dev/lunatik` and leave
-processes in D state. `ps` answers for the instant it ran, which is no help when another session
-starts a second later, so a build-install-run cycle takes the lock instead:
-
-    bash tools/lunatik-host sudo lunatik test
-    bash tools/lunatik-host bash tools/watchdog.sh examples/systrack/device
-
-It runs the command with the lock held, names the holder while it waits, and releases on exit
-however the command ends. The installed tree under `/lib/modules/lua` is shared too: a suite run
-whose totals do not match the tests in your own worktree is a mixed install, one session's modules
-against another's scripts, and it measures neither.
-
 A worktree named for a task may belong to another session on the same machine. Check
 `git worktree list` and the branch a worktree holds before a checkout or a reset there, and never
 reset a branch checked out elsewhere. A review, or a build of a branch not your own, runs in a
@@ -57,19 +45,14 @@ worktree created for it (`git worktree add`, then `git submodule update --init`)
 end, with `rm -rf` and `git worktree prune`, since `git worktree remove` refuses a tree with
 submodules. Each one left behind carries a build on the disk every session shares, and a build that
 stops halfway on a full disk leaves the previous install in place for the suite to measure:
-`tools/checks/disk.sh` fails below a free-space threshold and names the largest worktrees, and
-`tools/lunatik-host` runs it as a warning before every cycle. A `git checkout` carries what is
+`tools/checks/disk.sh` fails below a free-space threshold and names the largest worktrees. A `git checkout` carries what is
 uncommitted onto the new HEAD, where an edit made against the old base reads as a change to the new
 one: switch branches in a tree with nothing pending, or read the other branch in a worktree of its
 own. `git stash` has no place here at all: the stack belongs to the repository and not to the
 worktree, so `stash@{0}` is usually another session's work and the pop that follows spreads its
 conflicts over your tree. Set work aside with a commit, and compare two revisions with a worktree or
-`git show <ref>:<path>`. What a worktree holds built and not run is code nobody ran: a cycle run in
-a worktree not your own installs its author's untested edit, and an edit left built while its author
-waits on a question is a crash any session can trigger. An edit is built, installed and run in one
-step, or reverted before the session pauses. A session's scratch worktrees live under `scratch/wt/`, since the
-reboot such a crash forces clears `/tmp` and every tree it held, and a script a cycle reruns lives
-under `scratch/` for the same reason; `tools/lunatik-host` names one it runs from `/tmp`.
+`git show <ref>:<path>`. A session's scratch worktrees live under `scratch/wt/`, since a
+reboot clears `/tmp` and every tree it held.
 
 A change the host does not read, a comment, spacing, a document, is not run at all: the suite would
 measure what it measured already. `tools/checks/functional.sh <base>` names the files of a change that the
