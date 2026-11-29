@@ -335,7 +335,7 @@ ours() {
 }
 
 cmds=$(gh_commands "$input")
-repo='^(https://api\.github\.com)?/?repos/[^/]+/[^/]+'
+repo='^repos/[^/]+/[^/]+'
 environment "$(assignments "$input")" "$repo"
 # a review or a comment is review-post-guard's, on an endpoint below the pull request's or the issue's
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"

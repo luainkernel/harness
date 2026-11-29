@@ -171,7 +171,11 @@ An edit is read for the lines it adds to the body GitHub has, asked with the cre
 carries, so text a reporter posted is no edit's to rewrite. When GitHub does not answer, the whole body is read. This guard and the review
 guard read a write in every spelling gh takes of it: `new` beside `create`, `-R` before the verb, `-F`
 and `-b` on `gh pr` and `gh issue`, `--notes-file` and `-n` on `gh release`, a field attached to its
-flag, and the JSON `gh api --input` sends,
+flag or past an `=`, a flag in a cluster of short ones, `-iF`, an endpoint gh api takes anywhere among
+its words and reads as the path it names, past its query, its fragment, a trailing slash, a
+`.json` suffix, a `%` escape, a dot segment, a host in capitals and what follows a number, which GitHub
+reads by its digits, `pulls/3x` as `pulls/3` (luainkernel/harness#97), and the
+JSON `gh api --input` sends,
 whose other fields go through `machine-leak.sh` too; `gh issue comment` is the review guard's. A
 write whose text no guard reads is refused: one through curl to GitHub's API, and a GraphQL mutation
 other than the textless ones the skills run. So is a write the guards read that its command runs under

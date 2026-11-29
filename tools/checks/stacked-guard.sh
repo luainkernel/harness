@@ -23,8 +23,8 @@ case "$(command_words "$input")" in
 esac
 
 cmds=$(gh_commands "$input")
-creates=$(gh_writes "$cmds" 'pr (create|new)' '^(https://api\.github\.com)?/?repos/[^/]+/[^/]+/pulls$')
-moves=$(gh_writes "$cmds" 'pr edit' '^(https://api\.github\.com)?/?repos/[^/]+/[^/]+/pulls/[0-9]+$')
+creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
+moves=$(gh_writes "$cmds" 'pr edit' '^repos/[^/]+/[^/]+/pulls/[0-9]+$')
 [ -n "$creates$moves" ] || exit 0
 
 # whether the create <write> asks for a draft: --draft or -d on gh pr, draft=true in the JSON gh api
