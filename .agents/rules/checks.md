@@ -392,6 +392,12 @@ opens with `cd` back to the root: Claude Code keeps the directory a `cd` leaves 
 and its own check refuses to remove the session's working directory, so the `rm -rf` that ends a scratch
 worktree the session had entered fell to the maintainer as a script, three times on 2026-11-16 and 17. A
 subagent, whose `cd` lasts one call, and a worktree Claude Code enters under `.claude/worktrees` pass.
+It refuses too a call that opens with a `cd` into such a directory, before the `cd` moves the session:
+read only on the call after it, three such `cd`s of one session on 2026-11-28 each cost a call to come
+back, two of them a refused call before it, where `( cd <dir> && ... )` or `git -C` reaches the
+directory and leaves the session at the root. A directory only the shell expands, one a variable
+spells, passes, `CLAUDE_PROJECT_DIR` too, which a hook's environment carries and a shell call's does
+not, and the call after it is read as before.
 
 `message-guard.sh`, wired before a shell call, refuses a `git commit` whose editor copies a message in,
 `GIT_EDITOR="cp <file>"`, or edits the file `-F` reads, when that file holds a line that opens with `#`:

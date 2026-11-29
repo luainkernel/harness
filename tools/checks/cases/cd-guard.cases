@@ -5,6 +5,23 @@ pass	rm -rf /r/scratch/wt/y
 # env: CLAUDE_PROJECT_DIR=/r
 # cwd: /r
 pass	rm -rf scratch/wt/x
+block	cd /r/scratch/wt/x && make
+block	cd scratch/wt/x
+block	cd "/r/harness"; git log
+block	cd "/r"/scratch && ls
+pass	cd $CLAUDE_PROJECT_DIR/harness && ls
+block	cd ./harness/../scratch && ls
+pass	( cd /r/scratch/wt/x && make )
+pass	git -C /r/scratch/wt/x status
+pass	cd /r && ls
+pass	cd /r/harness/.. && ls
+pass	cd /r/.claude/worktrees/w && make
+pass	cd /tmp && ls
+pass	cd ~/x && ls
+pass	cd "$W" && make
+block	cd -P /r/scratch/wt/x && make
+pass	cd - && ls
+pass	ls && cd /tmp
 # cwd: /rx/scratch
 pass	ls
 # cwd: /tmp
@@ -22,6 +39,8 @@ pass	cd /r
 pass	cd /r && rm -rf scratch/wt/x
 pass	cd "/r"
 pass	cd "/r" && git worktree prune
+pass	cd /r; git worktree prune
+pass	cd ../../.. && ls
 # agent: a1
 pass	git status
 # agent:
