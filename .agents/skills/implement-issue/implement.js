@@ -474,8 +474,9 @@ const reviewArgs = (impl, extra) => ({
   agents: { build: (a.agents || {}).build }, build: a.build, repo: a.repo, mount: a.mount, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, ...extra,
 })
-// a run a.build spells in place of the suite may print no suite totals, and then its clean is the verdict
-const passed = (build) => build && build.clean && (build.skipped || /fail:0\b/.test(build.totals || '')
+// a tree whose a.build is false runs nothing, so its review returns no build; a run a.build spells in place of
+// the suite may print no suite totals, and then its clean is the verdict
+const passed = (build) => a.build === false || build && build.clean && (build.skipped || /fail:0\b/.test(build.totals || '')
   || typeof a.build === 'string' && !/fail:\d/.test(build.totals || ''))
 // what the run held the change to, for the pull request's reader, whom the session's hand-back never reaches
 const held = (reviewer, build) => [
