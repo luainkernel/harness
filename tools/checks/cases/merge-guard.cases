@@ -60,6 +60,23 @@ block	gh api -X PUT repos/example/tools/pulls/18/merge -f merge_method=rebase -f
 block	gh api -X PUT repos/example/tools/pulls/19/merge -f merge_method=rebase -f sha=1919191919191919191919191919191919191919
 pass	gh api -X PUT repos/example/tools/pulls/20/merge -f merge_method=rebase -f sha=3030303030303030303030303030303030303030
 block	gh api -X PUT repos/example/tools/pulls/21/merge -f merge_method=rebase -f sha=3131313131313131313131313131313131313131
+# a repository the machine's environment names as judged merges a pull request labelled harness, or one of
+# the harness's own repository, on a comment of the posting account that names its head, in place of the
+# paths, the review and the CI; a fixup! still folds before the merge
+# env: HARNESS_JUDGED=
+block	gh api -X PUT repos/example/judged/pulls/22/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+# env: HARNESS_JUDGED=example/other
+block	gh api -X PUT repos/example/judged/pulls/22/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+# env: HARNESS_JUDGED=Example/Judged
+pass	gh api -X PUT repos/example/judged/pulls/22/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+block	gh api -X PUT repos/example/judged/pulls/22/merge -f merge_method=squash -f sha=4040404040404040404040404040404040404040
+block	gh api -X PUT repos/example/judged/pulls/23/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+block	gh api -X PUT repos/example/judged/pulls/24/merge -f merge_method=rebase -f sha=4141414141414141414141414141414141414141
+block	gh api -X PUT repos/example/judged/pulls/25/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+block	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+# env: HARNESS_JUDGED=example/harness
+pass	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+# env: HARNESS_JUDGED=
 # a project that replaces the merge convention answers to a guard of its own
 # cwd: replaced
 pass	gh pr merge 7 --squash

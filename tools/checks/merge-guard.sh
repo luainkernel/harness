@@ -10,7 +10,10 @@
 # the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). A repository whose CI
 # runs no job, which a line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES names in the machine's
 # environment, passes where its head has no check run on a comment of the posting account that names
-# the head and holds a line the ERE matches, the one its local gate prints on a pass. A bump of the mount, whose
+# the head and holds a line the ERE matches, the one its local gate prints on a pass. A repository a line
+# of $HARNESS_JUDGED names, where the maintainer ordered the session's harness pull requests merged on its
+# own evaluation, passes on a comment of the posting account that names the head, on a pull request
+# labelled harness or of the harness's own repository, in place of the paths, the review and the CI. A bump of the mount, whose
 # one file is the submodule, carries the agent-review status of the harness commit it pins instead, a
 # commit on the harness's trunk that passed every check run of its own (the merged skill, section 5).
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
@@ -65,15 +68,30 @@ passed() {
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
 }
 
+# the comments of the account <login> on the pull request <number> of the repository <repo> that name
+# the head <sha>
+naming() {
+	github "repos/$1/issues/$2/comments?per_page=100" --paginate \
+		--jq ".[] | select(.user.login == \"$3\") | .body | select(contains(\"${4:0:9}\"))"
+}
+
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names
 # the head <sha> and holds a line that the ERE after <repo> on a line of $HARNESS_LOCAL_GATES matches
 gated() {
 	local gate
 	gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '
 		NF > 1 && tolower($1) == tolower(repo) { sub(/^[^ \t]+[ \t]+/, ""); print; exit }')
-	[ -n "$gate" ] && github "repos/$1/issues/$2/comments?per_page=100" --paginate \
-		--jq ".[] | select(.user.login == \"$3\") | .body | select(contains(\"${4:0:9}\"))" |
-		grep -qE -- "$gate"
+	[ -n "$gate" ] && naming "$@" | grep -qE -- "$gate"
+}
+
+# whether a line of $HARNESS_JUDGED names the repository <repo>
+judged() {
+	printf '%s\n' "$HARNESS_JUDGED" | awk -v repo="$1" 'tolower($1) == tolower(repo) { found = 1 } END { exit !found }'
+}
+
+# whether the pull request <number> of the repository <repo> carries the label harness
+labelled() {
+	github "repos/$1/issues/$2/labels" --jq '.[].name' | grep -qx harness
 }
 
 # the repository and the commit, "<owner>/<name> <sha>", the pull request of the repository <repo> whose head
@@ -111,6 +129,17 @@ while IFS= read -r merge; do
 	[ "$state" = open ] && [ -n "$trunk" ] && [ "$base" = "$trunk" ] || refuse "#$number is not open on the default branch, ${trunk:-which GitHub did not answer}"
 	login=$(github user --jq .login)
 	[ "$author" = "$login" ] || refuse "#$number was not opened by the posting account"
+	subjects=$(github "repos/$repo/pulls/$number/commits?per_page=100" --paginate --jq '.[].commit.message | split("\n")[0]')
+	[ -n "$subjects" ] || refuse "GitHub did not answer for the commits of #$number"
+	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
+		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
+
+	if judged "$repo"; then
+		own "$repo" || labelled "$repo" "$number" || refuse "#$number of $repo, which HARNESS_JUDGED names, is not labelled harness"
+		[ -n "$(naming "$repo" "$number" "$login" "$head")" ] ||
+			refuse "no comment of the posting account on #$number names its head, ${head:0:9}, the evaluation it merges on"
+		continue
+	fi
 
 	paths=$(github "repos/$repo/pulls/$number/files?per_page=100" --paginate --jq '.[] | .filename, .previous_filename // empty')
 	[ -n "$paths" ] || refuse "GitHub did not answer for the files of #$number"
@@ -136,10 +165,6 @@ while IFS= read -r merge; do
 	fi
 	passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate HARNESS_LOCAL_GATES names for $repo in a comment that names that head"
-	subjects=$(github "repos/$repo/pulls/$number/commits?per_page=100" --paginate --jq '.[].commit.message | split("\n")[0]')
-	[ -n "$subjects" ] || refuse "GitHub did not answer for the commits of #$number"
-	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
-		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
 done <<< "$merges"
 
 exit 0
