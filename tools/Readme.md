@@ -14,6 +14,16 @@ merged was reviewed so or merged on its proof (the merged skill, sections 0 and 
 bash tools/agent-review.sh luainkernel/harness 1fdae56 <token file>    # agent-review: 1fdae56ae: review.js: ready, wf_1a941637-11a at high
 ```
 
+## ci-wait.sh
+
+Waits until the CI of a commit ends, every workflow run and every check run completed, prints the check
+runs with their conclusions, and exits 0 where each passed as `checks/merge-guard.sh` reads a pass (the
+merged skill, section 0).
+
+```sh
+bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>    # success Convention checks
+```
+
 ## complexity.sh
 
 Prints the `complexity:` label each pull request carries, by the lines it adds: up to 40 `small`, up to
