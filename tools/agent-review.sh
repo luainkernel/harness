@@ -66,6 +66,8 @@ recorded() {
 	local stamp verdict tip transcript checkout effort
 	while IFS=$'\t' read -r stamp verdict tip transcript checkout; do
 		[ "$tip" = "$1" ] || [ "$(tree "$tip" "$checkout")" = "$2" ] || continue
+		# an agent a run started after a /clear keeps its transcript in the session the clear started
+		[ -f "$transcript" ] || transcript=$(printf '%s\n' "${transcript%/*/subagents/workflows/*}"/*/subagents/workflows/"${transcript#*/subagents/workflows/}" | head -n 1)
 		effort=$(jq -r 'select(.type == "assistant") | .effort // empty' "$transcript" 2> /dev/null | tail -n 1)
 		case $effort in
 		high|xhigh|max) ;;
