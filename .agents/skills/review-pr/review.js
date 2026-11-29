@@ -166,8 +166,8 @@ ENVIRONMENT:
 - Work in a worktree of your own under ${a.scratch}/, created with an ABSOLUTE path
   (\`git -C ${repo} worktree add --detach <abs path> <ref>\`, then \`git submodule update --init\`),
   named ${unit}-<phase>. A worktree that has the branch checked out is the launching session's, with its
-  work in progress, and no phase commits, rebases or checks out there. The worktrees, the stash, the
-  device and the examples are shared, as AGENTS.md "Build, install, test" and the guards it describes say.
+  work in progress, and no phase commits, rebases or checks out there. The worktrees and the stash are
+  shared, as AGENTS.md "Build, install, test" says, and the host as the project's AGENTS.md and the guards say.
 - GitHub reads go through \`${api('<path>')}\`. DO NOT POST ANYTHING TO GITHUB.
 - A command the host's policy refuses is written in the checkpoint and not tried again.
 
