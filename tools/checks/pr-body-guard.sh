@@ -11,7 +11,7 @@
 # --input, the check fails on,
 # printing the findings; silent (exit 0) on everything else. It also blocks a write to
 # GitHub whose text no guard reads, curl's and a GraphQL mutation's, and a gh write whose
-# repository no guard reads, one its command runs under GH_REPO.
+# repository no guard reads, one its command runs under GH_REPO or that names it by its id.
 # Reads the command field of the raw hook input through commands.sh: the description
 # beside it and the commands chained with the write are not the write. The body file goes
 # through machine-leak.sh first: a body is text posted to GitHub like any other, so a
@@ -337,6 +337,10 @@ ours() {
 cmds=$(gh_commands "$input")
 repo='^repos/[^/]+/[^/]+'
 environment "$(assignments "$input")" "$repo"
+if [ -n "$(gh_writes "$cmds" '' '^repositories/')" ]; then
+	echo "pr-body-guard: gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it." >&2
+	exit 2
+fi
 # a review or a comment is review-post-guard's, on an endpoint below the pull request's or the issue's
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
 titles "$(ours "$(gh_writes "$(gh_commands "$input" words)" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"

@@ -224,3 +224,7 @@ block	gh api -X PATCH repos/o/r/pulls/%203 -F body=@/nonexistent/b.md
 block	gh api graphql -F body=@/no/such/body.md -f query='mutation($body: String!) { addComment(input: {subjectId: "I_1", body: $body}) { clientMutationId } }'
 block	gh api -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }' graphql
 block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }'
+# a repository named by its id, which no guard reads as an owner and a name
+block	gh api -X PATCH repositories/1/pulls/3 -F body=@/nonexistent/b.md
+block	gh api repositories/1/issues/5/comments -f body=x
+pass	gh api repositories/1/pulls/3

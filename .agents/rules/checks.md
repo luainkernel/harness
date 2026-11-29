@@ -181,7 +181,8 @@ write whose text no guard reads is refused: one through curl to GitHub's API, an
 other than the textless ones the skills run. So is a write the guards read that its command runs under
 `GH_REPO`, set before it, among `env`'s words or by an `export` before it: gh takes the repository from
 it and the guards from `-R` and the endpoint, so they read a write to another repository as one to the
-checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. GitHub is written through gh, and where gh is absent the
+checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. So is a gh api write to
+`repositories/<id>`, which names the repository by an id no guard reads as an owner and a name. GitHub is written through gh, and where gh is absent the
 implement-issue workflow reads through curl and writes nothing. An issue a write opens is read by
 the project's `contract.sh` too, where it has one, which refuses a finding whose stimulus is out of
 the project's contract, and `CONTRACT_OK=1` opens it where a script using the API as documented
