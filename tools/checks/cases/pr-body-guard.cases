@@ -228,3 +228,18 @@ block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(inpu
 block	gh api -X PATCH repositories/1/pulls/3 -F body=@/nonexistent/b.md
 block	gh api repositories/1/issues/5/comments -f body=x
 pass	gh api repositories/1/pulls/3
+
+# a private repository of the owner of a clone's origin is read by that owner's people alone, so a text published
+# there names the clone, as the gh on stub/ answers acme/ledger is; a public one of that owner, acme/brochure, an
+# internal one, acme/intranet, which every member of its enterprise reads, one GitHub answers nothing for,
+# acme/unknown, and a private one of another owner, other/ledger, do not take it
+pass	gh api repos/acme/ledger/issues -F body=@vault.md
+pass	gh issue create -R Acme/Ledger --title 'fifo: a buffer' --body-file vault.md
+block	gh api repos/acme/brochure/issues -F body=@vault.md
+block	gh api repos/acme/intranet/issues -F body=@vault.md
+block	gh api repos/acme/unknown/issues -F body=@vault.md
+block	gh api repos/other/ledger/issues -F body=@vault.md
+# with a clone of another owner listed beside, other/crate, a text published to acme/ledger still holds that one's name
+# env: LUNATIK_CONSUMERS=vault:crate
+pass	gh api repos/acme/ledger/issues -F body=@vault.md
+block	gh api repos/acme/ledger/issues -F body=@crate.md

@@ -28,10 +28,12 @@
 # carries no text. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
 # carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line, and that
-# forker/harness forks luainkernel/harness and luainkernel/lunatik forks upstream/lunatik; a gh on
+# forker/harness forks luainkernel/harness and luainkernel/lunatik forks upstream/lunatik, and that
+# acme/ledger and other/ledger are private, acme/brochure public and acme/intranet internal; a gh on
 # keyed/ answers as stub/'s only with the token in key. For a title, one
 # title.sh passes and one it names, each in a file and in the JSON gh api sends. Under vault/, a clone of a
-# private repository, acme/vault, and beside it a body that names it.
+# private repository, acme/vault, and beside it a body that names it; under crate/, a clone of another
+# owner's, other/crate, and beside it a body that names it.
 #
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
@@ -98,6 +100,9 @@ case "\$*" in
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
 	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
+	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
+	*"repos/acme/brochure --jq .visibility") echo public ;;
+	*"repos/acme/intranet --jq .visibility") echo internal ;;
 	*) exit 1 ;;
 esac
 STUB
@@ -120,6 +125,8 @@ done
 
 git init -q vault && git -C vault remote add origin https://github.com/acme/vault.git || exit 1
 printf 'A fifo.\n\nThe vault loader requires the fifo.\n' > vault.md
+git init -q crate && git -C crate remote add origin https://github.com/other/crate.git || exit 1
+printf 'A fifo.\n\nThe crate loader requires the fifo.\n' > crate.md
 
 printf cases > key
 mkdir -p keyed
