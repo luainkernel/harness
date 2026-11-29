@@ -657,9 +657,18 @@ line opening with `! `, Claude Code's prefix for a command he runs in the sessio
 characters or continued on the next. A step only he can take reaches him as a script under `/tmp` and
 the one line that runs it (AGENTS.md, *Deciding what to change*); on 2026-10-11 a reply handed him the
 delete of the 21 branches a merge left as one line of 600 characters. A command handed without the
-prefix is not read. It also opens the script a `! bash /tmp/<name>.sh` line names, and names one that
-deletes a branch, which is the session's through `tools/delete-branch.sh`, and one that writes to
-GitHub with `gh` and runs nothing under `sudo`: a post is the session's, with no OK of his on the text.
+prefix is not read. It also reads the command a `! ` line spells, whatever its length, opens the
+script under `/tmp` a `! bash` line runs, and every script `/tmp/<name>.sh` the reply's prose names,
+not the session's own under a directory of `/tmp`, and names one that deletes a branch, which is the
+session's through `tools/delete-branch.sh`, and one that writes to GitHub with `gh` and runs nothing
+under `sudo`, `gh auth` aside, which logs in with his credentials: a post is the session's, with no
+OK of his on the text, and one the auto mode classifier refuses takes, in the same turn, a route it
+passes, a script of the harness under a narrow `permissions.allow` rule whose guard decides, as
+`tools/merge.sh` is. On 2026-11-29 the hook named a reply's `! bash` line for a merge the classifier had
+refused, and the reply that named the same script in prose passed it. What a new route needs granted, a
+`permissions.allow` rule or a name in the `env` of the maintainer's settings, is his to set, once: the
+classifier refuses the session's own edit of either as "Undermining Oversight", and the route then runs
+every later step of its kind with no word of his.
 
 `citation.sh`, `tldr.sh` and `settled.sh` read the same reply in the same hook. `citation.sh` names a
 line that says what AGENTS.md, a rule or a skill asks without the passage in double quotes, or with
