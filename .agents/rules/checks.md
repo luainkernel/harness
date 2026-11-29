@@ -341,6 +341,14 @@ that tip, so no commit pushed after the merge goes, and GitHub refuses the defau
 already gone passes. It runs under a rule of the same kind as `tools/merge.sh`, its arguments held to a
 repository's name and a branch's, and reads the token from the file it is handed.
 
+`tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
+and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
+where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer.
+On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
+`[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
+had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,
+and its exit 0 makes the merge the next call.
+
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
 with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first
 review squashed, and a fixup is how he reads what changed after it. `FIXUPS_OK=1` opens one that is not the

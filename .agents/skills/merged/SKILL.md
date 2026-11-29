@@ -17,6 +17,10 @@ refused, by `merge-guard.sh` and by GitHub:
     bash <checkout>/<mount>/tools/agent-review.sh <owner>/<repo> <head> <file that holds the token>
     bash <checkout>/<mount>/tools/merge.sh <owner>/<repo> <N> <head> <file that holds the token>
 
+The CI is waited for by `bash <checkout>/<mount>/tools/ci-wait.sh <owner>/<repo> <head> <file that holds
+the token>`, run in the background, and its exit 0 makes the merge the next call; a wait spelled by hand
+is a filter nobody ran.
+
 `tools/agent-review.sh` sets the status only on the review's own record, the newest reviewer at `high`
 effort or above of a tip whose tree is the head's, when it returned ready, so a fold, which moves the
 head and not the tree, keeps it, and a later review that returns it not ready withdraws it.
