@@ -26,13 +26,12 @@ asserting.
 
 A project mounts this repository as a git submodule, and every path this file, the rules, the skills
 and the scripts name under `tools/`, `.agents/` and `.claude/` is the harness's, under that mount;
-the project keeps its own checks, rules and skills at the same paths of its own tree. What a shared
-script reads of the project it reads from the checkout, its `origin`, the branch `origin`'s HEAD
-names and where the mount sits, or from the project's `.agents/harness.conf`: the paths its tree
-reads as code, as what a script calls, as its own tools and as what the host never reads, the
-checks of its own the shared adapters run beside theirs, and the conventions of `CONVENTIONS.md` it
-replaces. `tools/checks/project.sh` reads both and
-says what each key is for. What the shared workflows do of the project's own, its build, its suite,
+the project keeps its own checks, rules and skills at the same paths of its own tree. The mount is
+the one way in: a copy of the harness's files, in the project's tree or in another harness it
+installs, is a pin no bump moves, and `copies.sh` names one that a commit or a pull request records. What a
+shared script reads of the project it reads from the checkout, its `origin`, the branch `origin`'s
+HEAD names and where the mount sits, or from the project's `.agents/harness.conf`, whose keys
+`tools/checks/project.sh` reads and says what each is for. What the shared workflows do of the project's own, its build, its suite,
 its kernel readings and its contract, they do as the project's AGENTS.md asks: a prompt says so in a
 clause and restates none of it, as *Skills* says of a prompt, and the host's agent, which loads no
 CLAUDE.md, reads that file in its worktree.

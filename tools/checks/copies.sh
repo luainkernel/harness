@@ -1,0 +1,42 @@
+#!/bin/bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# Names each file the index of the checkout <dir> adds or changes, and each one a line `<blob><TAB><path>` of
+# its stdin gives, whose content is that of a file the harness held under tools/, .agents/ or
+# .claude/hooks/, or as its AGENTS.md or CONVENTIONS.md, at a commit of its history up to the mount's
+# HEAD or its trunk, as `<path> = <the harness's path>`, and exits 1 when it names one: the harness
+# reaches a project through its mount alone (AGENTS.md, "The harness in a project"). A licence text or
+# an ignore list that a project shares with the harness is no copy of it, and a mount and a link are no
+# file. A checkout of the harness's own repository names nothing. copy-guard.sh hands it what a commit
+# takes past the index, and pre-commit runs it over the index, which the Checks run stages a pull
+# request's diff into, so a copy a merge, a cherry-pick or a subtree brought is named there too.
+#
+# Usage: bash tools/checks/copies.sh <dir> < <blobs>
+
+. "$(dirname "$(readlink -f "$0")")/project.sh"
+
+harness=$(harness_root)
+repo=$(project_repo "$harness" | tr '[:upper:]' '[:lower:]')
+[ -n "$repo" ] && [ "$(project_repo "$1" | tr '[:upper:]' '[:lower:]')" = "$repo" ] && exit 0
+
+# the blob of each file the harness held where a project runs or reads it as the harness, a space and
+# its path, over the history of the mount's HEAD and of its trunk
+held() {
+	local trunk
+	trunk=$(git -C "$harness" rev-parse -q --verify "refs/remotes/origin/$(project_trunk "$harness")")
+	git -C "$harness" rev-list --objects HEAD ${trunk:+"$trunk"} 2> /dev/null |
+		awk 'NF == 2 && $2 ~ /^(tools|\.agents|\.claude\/hooks)\/|^(AGENTS|CONVENTIONS)\.md$/'
+}
+
+copies=$({
+	git -C "$1" diff --cached --no-renames --no-abbrev --raw --diff-filter=AMT 2> /dev/null |
+		awk -F'\t' '{ split($1, f, " "); if (f[2] != "160000" && f[2] != "120000") print f[4] "\t" $2 }'
+	cat
+} | awk -F'\t' 'NR == FNR { split($0, blob, " "); path[blob[1]] = blob[2]; next }
+	$1 in path && !seen[$2]++ { print $2 " = " path[$1] }' <(held) -)
+[ -n "$copies" ] || exit 0
+printf '%s\n' "$copies"
+exit 1
+

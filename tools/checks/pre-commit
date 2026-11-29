@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Pre-commit hook: reject any staged file that carries the machine it was written
-# on (machine-leak.sh), an AGENTS.md or a CONVENTIONS.md past its ceiling
-# (context-budget.sh) and, each where the project keeps that convention
-# (project.sh), staged text files (C, Lua, Makefile, shell scripts) missing the
-# trailing blank line, a staged source file without its copyright and license
-# header and a licence at the top of the tree whose copyright line ends before
-# the current year. A project with a gate of its own runs this from its hook, as
-# its own pre-commit's first step.
+# on (machine-leak.sh), a copy of a file of the harness (copies.sh), an AGENTS.md
+# or a CONVENTIONS.md past its ceiling (context-budget.sh) and, each where the
+# project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
+# shell scripts) missing the trailing blank line, a staged source file without its
+# copyright and license header and a licence at the top of the tree whose copyright
+# line ends before the current year. A project with a gate of its own runs this
+# from its hook, as its own pre-commit's first step.
 # Install with: ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
@@ -95,6 +95,13 @@ if [ -n "$stale" ]; then
 		echo "  $f"
 	done
 	echo "Extend the range to $year, in a commit of its own."
+	exit 1
+fi
+
+if ! copied=$(bash "$(dirname "$(readlink -f "$0")")/copies.sh" . < /dev/null); then
+	echo "ERROR: Staged files are copies of the harness's:"
+	printf '%s\n' "$copied" | sed 's/^/  /'
+	echo "The harness reaches a project through its mount alone (AGENTS.md, \"The harness in a project\"): run these from the mount."
 	exit 1
 fi
 

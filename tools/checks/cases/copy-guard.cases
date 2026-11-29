@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# cwd: copied
+block	git commit -m "chore: carry the guards"
+block	git -C . commit -m "chore: carry the guards"
+block	git commit --amend --no-edit
+block	bash -c 'git commit -m "chore: carry the guards"'
+pass	git status && git diff --cached --stat
+pass	grep -rn "git commit" deps
+# cwd: older
+block	git commit -m "chore: carry an older commands.sh"
+# cwd: loose
+pass	git commit -m "docs: notes"
+pass	git add NOTES && git commit -m "docs: notes"
+block	git add vendor && git commit -m "chore: vendor the guard"
+block	git add vendor/agent-guard.sh && git commit -m "chore: vendor the guard"
+block	git add -f vendor/agent-guard.sh NOTES && git commit -m "chore: vendor the guard"
+block	STAGE_OK=1 git add -A && git commit -m "chore: vendor the guard"
+pass	STAGE_OK=1 git add -u && git commit -m "docs: notes"
+# cwd: refreshed
+pass	git commit -m "docs: notes"
+block	STAGE_OK=1 git commit -am "docs: notes"
+block	git commit NOTES -m "docs: notes"
+block	git commit -m "docs: notes" -- NOTES
+# cwd: linked
+block	git commit -m "chore: carry the guard"
+# cwd: shared
+pass	git commit -m "chore: mount the harness"
+# cwd: removed
+pass	git commit -m "chore: drop the copy"
+# cwd: clone
+pass	git commit -m "checks: a guard of the harness's own"
+# cwd:

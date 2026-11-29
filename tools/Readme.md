@@ -77,6 +77,18 @@ bash tools/merge.sh luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077
 # {"sha":"81daee218441d11a3140c796004901311f52985e","merged":true,"message":"Pull Request successfully merged"}
 ```
 
+## mounts.sh
+
+Lists each repository that mounts the harness, the checkout's own, those the `repos` key of its
+`.agents/harness.conf` names and those a line of `HARNESS_MOUNTS` names, with the commit its mount
+points at and how far behind the trunk it is, and names one that carries no mount: the bumps the merged
+skill opens, section 5.
+
+```sh
+bash harness/tools/mounts.sh <token file>
+# mounts: luainkernel/lunatik harness at 26f6db9, behind luainkernel/harness's master at 81dfa5b by 1
+```
+
 ## oops.sh
 
 Captures the last kernel oops before a reboot takes it away: the `dmesg` block, the instructions
