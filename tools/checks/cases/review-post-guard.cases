@@ -40,3 +40,15 @@ pass	gh issue comment 3 --body-file vault.md
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@note.md
 pass	gh -R luainkernel/lunatik pr comment 871 --body-file note.md
+
+# a word that leads into the post reads as the plain post
+block	coproc gh pr comment 5 --body-file /no/such/body.md
+block	coproc post { gh pr comment 5 --body-file /no/such/body.md; }
+block	nice -n 5 gh pr comment 5 --body-file /no/such/body.md
+block	nice --adjustment 5 gh pr comment 5 --body-file /no/such/body.md
+block	timeout --signal KILL 10 gh pr comment 5 --body-file /no/such/body.md
+block	xargs gh pr comment 5 --body-file /no/such/body.md < /dev/null
+block	xargs -n 1 gh pr comment 5 --body-file /no/such/body.md < /dev/null
+block	builtin eval gh pr comment 5 --body-file /no/such/body.md
+pass	nice -n 5 gh issue comment 871 --body-file note.md
+
