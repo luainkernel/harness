@@ -702,20 +702,25 @@ gh_family() {
 	project_conf repos "$(input_cwd "$1")" | tr ' ' '\n'
 }
 
-# the private repositories LUNATIK_CONSUMERS lists, whose names the text of the gh write <post> does not
-# carry: all of them, unless the write publishes to the origin of one of their clones, as the checkout
-# of the hook input <input> names its own where the write names none, which an issue filed there names
-# by right
+# the clones LUNATIK_CONSUMERS lists, in its form, whose repositories' names the text of the gh write
+# <post> does not carry: none where the write publishes to the origin of one of them, as the checkout of
+# the hook input <input> names its own where the write names none, which an issue filed there names by
+# right, else all but those of the owner of the repository the write publishes to where GitHub answers,
+# with the token <input> carries, that its visibility is private, which only that owner's people read
 gh_private() {
-	local target dir
+	local target dir repo held=
 	target=$(gh_repo "$1" | awk -F/ 'NF > 1 { print tolower($(NF - 1) "/" $NF) }')
 	case $target in
 	""|'{owner}/{repo}') target=$(gh_self "$2" | tr '[:upper:]' '[:lower:]') ;;
 	esac
 	for dir in $(printf '%s' "$LUNATIK_CONSUMERS" | tr ':' ' '); do
-		[ -n "$target" ] && [ "$(project_repo "$dir" | tr '[:upper:]' '[:lower:]')" = "$target" ] && return 0
+		repo=$(project_repo "$dir" | tr '[:upper:]' '[:lower:]')
+		[ -n "$target" ] && [ "$repo" = "$target" ] && return 0
+		[ -n "$target" ] && [ "${repo%%/*}" = "${target%%/*}" ] &&
+			[ "$(GH_TOKEN=$(gh_token "$2") gh api "repos/$target" --jq .visibility 2> /dev/null)" = private ] && continue
+		held=$held${held:+:}$dir
 	done
-	printf '%s\n' "$LUNATIK_CONSUMERS"
+	printf '%s\n' "$held"
 }
 
 # the issue or pull request the gh write <post> targets, by its number; nothing when it names none

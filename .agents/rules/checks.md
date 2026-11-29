@@ -198,7 +198,10 @@ answers to that repository's own guards. Another owner's repository of one of th
 GitHub answers that it forks one or that one forks it (`gh_forks`): read by the name alone, a pull request of
 another owner's `harness` could take no title in that project's own form (luainkernel/harness#78). The name of a private repository `LUNATIK_CONSUMERS` lists is held
 in every text but one published to that repository, the `origin` of its clone, since an issue filed there
-names it by right.
+names it by right, and one published to another repository of its owner whose visibility GitHub answers,
+with the credential the command carries, as private, since that owner's people alone read it, and a plan
+filed there names the repositories it is for; an internal one, which every member of its enterprise reads,
+holds the name.
 
 With the change's files, `pr-body.sh` reads three shapes of a body the checks of form passed in #2527's,
 which the maintainer received with "vc me fez perder tempo; custa muito para mim iniciar o review humano
@@ -645,7 +648,8 @@ refused rather than skipped. Every text it lets through opens with GitHub's note
 it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
 `This comment` in an inline comment or a reply, the review body and each inline comment alike, since
 the account is the maintainer's and an inline comment stands alone in the conversation. Its cases run
-beside a gh its fixture writes that answers nothing, since the guard asks GitHub nothing. A comment
+beside a gh its fixture writes that answers only which repositories are private, the one question
+the guard asks GitHub. A comment
 given to gh's `close` or `reopen` is refused as text no file carries, since that route has no file to
 read.
 

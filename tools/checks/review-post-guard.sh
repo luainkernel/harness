@@ -44,10 +44,11 @@ posts=$(gh_writes "$cmds" 'pr (review|comment)|issue comment' \
 [ -n "$posts" ] || exit 0
 
 files=
-# a private repository's name is a leak wherever a text is published but to that repository
+# a private repository's name is a leak wherever a text is published but to that repository or to another
+# private one of its owner
 private=
 while IFS= read -r post; do
-	[ -z "$(gh_private "$post" "$input")" ] || private=$LUNATIK_CONSUMERS
+	private=$private:$(gh_private "$post" "$input")
 	body=$(gh_body "$post")
 	case $body in
 	"") ;;

@@ -28,7 +28,8 @@
 # carries its severity label. The examples a pull
 # request of the checkout's repository names and the stimulus of a new issue there are read by the
 # project's own examples-named.sh and contract.sh, where the tools/checks of its checkout carries them. A
-# text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one.
+# text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one or to
+# another private one of its owner.
 
 input=$(cat)
 
@@ -102,7 +103,8 @@ check() {
 			exit 2 ;;
 		esac
 		file=${body#* }
-		# a private repository's name is a leak wherever the text is published but to that repository
+		# a private repository's name is a leak wherever the text is published but to that repository or
+		# to another private one of its owner
 		private=$(gh_private "$post" "$input")
 		if [ ! -f "$file" ]; then
 			echo "pr-body-guard: a body is read from a file, and $file is not one. The guard reads the command before it runs, so a body the same command writes, by cp, a redirect or a heredoc, is not there yet: write it in a command of its own first. A path written as a shell variable arrives here unexpanded: spell it out." >&2
