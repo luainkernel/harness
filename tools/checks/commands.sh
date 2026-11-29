@@ -37,8 +37,8 @@ command_words() {
 
 # the simple commands the command field runs, one a line, split into words as the shell splits them
 # and past the words that only lead into a command: an assignment, a keyword, sudo, env, timeout,
-# setsid, ip netns exec, tools/lunatik-host, a shell or a lua given a script; gh with its noun and
-# its verb next to it, as gh finds them past the options before them. A shell's -c string,
+# setsid, nice, xargs, ip netns exec, tools/lunatik-host, a shell or a lua given a script; gh with its
+# noun and its verb next to it, as gh finds them past the options before them. A shell's -c string,
 # an eval, a substitution and a heredoc a shell reads are commands too; other quoted text is one
 # word, another heredoc data. With -v redirections=1, the files the redirections write instead; with
 # -v assignments=1, each command after the names of the variables it runs under, NAME=, its own and
@@ -111,14 +111,20 @@ COMMAND_PARSER='
 			sub(/.*\//, "", k)
 			if (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/)
 				set = set substr(W[i], 1, index(W[i], "=")) " "
-			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|time|command|exec|nohup|lunatik-host|lua[0-9.]*)$/)
+			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|time|builtin|command|exec|nohup|lunatik-host|lua[0-9.]*)$/)
 				continue
+			else if (k == "coproc") # the name it gives stands only before a compound command
+				i += W[i + 1] ~ /^[A-Za-z_][A-Za-z_0-9]*$/ && W[i + 2] ~ /^(\{|if|while|until)$/
 			else if (k == "sudo")
 				i = options(i + 1, "^-[^-]*[CDghpRrTtUu]$") - 1
 			else if (k == "env")
 				i = options(i + 1, "^-[^-]*[CSu]$") - 1
 			else if (k == "timeout")
-				i = options(i + 1, "^-[^-]*[ks]$") # and the duration
+				i = options(i + 1, "^-([^-]*[ks]|-[ks][-a-z]*)$") # and the duration
+			else if (k == "nice")
+				i = options(i + 1, "^-(n|-a[-a-z]*)$") - 1
+			else if (k == "xargs")
+				i = options(i + 1, "^-([^-]*[adEILnPs]|-(a|d|max-[acp]|p)[-a-z]*)$") - 1
 			else if (k == "setsid")
 				i = options(i + 1) - 1
 			else if (k == "ip" && W[i + 1] == "netns" && W[i + 2] == "exec")
