@@ -35,7 +35,8 @@ GH_TOKEN=... bash tools/complexity.sh 2340    # complexity: medium
 
 ## delete-branch.sh
 
-Deletes a merged branch on GitHub, and only where its tip is the head the pull request merged with (the
+Deletes a merged branch on GitHub, or the branch of a pull request the posting account opened and closed
+unmerged, and only where its tip is the head the pull request merged or closed with (the
 merged skill, section 4).
 
 ```sh

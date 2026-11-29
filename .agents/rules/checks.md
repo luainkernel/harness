@@ -343,9 +343,12 @@ the one its HEAD pins checked out there, decides the merge with no classifier, a
 `git push --delete` of a branch no autoMode rule names, and the deletes went to the maintainer as
 scripts under `/tmp` until he answered, on 2026-11-27, "vc continua me pedindo para rodar esse script
 para apagar branches, vc ja deveria ter resolvido isso! isso nao eh aceitavel". It deletes a
-branch whose tip is the head a merged pull request of the repository has, by a push whose lease is
-that tip, so no commit pushed after the merge goes, and GitHub refuses the default branch; a branch
-already gone passes. It runs under a rule of the same kind as `tools/merge.sh`, its arguments held to a
+branch whose tip is the head a merged pull request of the repository has, or one the posting account
+opened and closed unmerged, whose head GitHub keeps as `refs/pull/<N>/head`, by a push whose lease is
+that tip, so no commit pushed after the merge or the close goes, and GitHub refuses the default branch;
+a branch already gone passes. The classifier refused, on 2026-11-29, the session's own delete of the
+branch of a pull request another had replaced, after the maintainer had asked that a refused step take
+a route and never reach him. It runs under a rule of the same kind as `tools/merge.sh`, its arguments held to a
 repository's name and a branch's, and reads the token from the file it is handed.
 
 `tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
