@@ -18,7 +18,11 @@
 # passing gate's line, #18's carries it and the comment that names it holds a failing gate's line,
 # #19's carries it and the passing line is in a comment of another account or of another head, and
 # #20 adds 12, its head carrying no status, and one comment names it beside the passing line; #21 is #17
-# with a failing check run on its head. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
+# with a failing check run on its head. #22 to #26 change a deps/ tree and a test, which are not the
+# harness, their heads carrying no agent-review status and failing their one check run: #22 is labelled harness and
+# a comment of the posting account names its head, #23 is the same unlabelled, #24 is labelled and the
+# comment names another head, #25 is #22 with a fixup! on top of its commit, and #26 is #23 asked of a
+# repository named harness. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
 # replaces the merge convention.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
@@ -44,6 +48,16 @@ case "$*" in
 		{"user": {"login": "cases"}, "body": "On 191919191, the gate to come"}]' | comments "$@" ;;
 	*/issues/20/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "The defect before and the case after, on 303030303:\n\n    gates: pass:2 fail:0"}]' | comments "$@" ;;
 	*/issues/21/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 313131313:\n\n    gates: pass:2 fail:0"}]' | comments "$@" ;;
+	*/issues/2[2-6]/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "Evaluated at 404040404: its gate fails where the base fails"}]' | comments "$@" ;;
+	*/issues/2[36]/labels*) ;;
+	*/issues/2[2-5]/labels*) echo harness ;;
+	*/pulls/2[2356]\ *) printf 'open\tmaster\tcases\t4040404040404040404040404040404040404040\n' ;;
+	*/pulls/24\ *) printf 'open\tmaster\tcases\t4141414141414141414141414141414141414141\n' ;;
+	*/pulls/2[2-6]/files*) printf 'deps/tool/check.sh\ntests/unit/check_test.lua\n' ;;
+	*/pulls/2[2346]/commits*) echo 'chore: the checks run from deps' ;;
+	*/pulls/25/commits*) printf 'chore: the checks run from deps\nfixup! chore: the checks run from deps\n' ;;
+	*/commits/4[01]4[01]*/status\ *) ;;
+	*/commits/4[01]4[01]*/check-runs*) echo failure ;;
 	*/pulls/17\ *) printf 'open\tmaster\tcases\t1717171717171717171717171717171717171717\n' ;;
 	*/pulls/18\ *) printf 'open\tmaster\tcases\t1818181818181818181818181818181818181818\n' ;;
 	*/pulls/19\ *) printf 'open\tmaster\tcases\t1919191919191919191919191919191919191919\n' ;;

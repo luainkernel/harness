@@ -43,7 +43,11 @@ place of that CI on a comment that names the head beside the line, its gate run 
 (`.agents/rules/checks.md`, of `merge-guard.sh`). What the review left as
 issues is filed before the merge, as implement-issue's last stage files it. A pull request the
 maintainer orders merged in his own words takes `MERGE_OK=1` on the `gh api` merge, run without
-`tools/merge.sh`, which never carries it. The steps below follow either merge,
+`tools/merge.sh`, which never carries it. One of a repository where he ordered the session's harness
+pull requests merged on its own evaluation, which a line of `HARNESS_JUDGED` in the machine's
+environment names, merges through `tools/merge.sh` on a comment of the session that names its head
+with what it evaluated, the pull request labelled `harness` unless the repository is the harness's
+own. The steps below follow either merge,
 and the report reaches him as it does for his own.
 
 A pull request the maintainer approved in his own words merges the same way, `MERGE_OK=1` on the
