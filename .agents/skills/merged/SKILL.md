@@ -140,7 +140,11 @@ review of its head or the comment that proves it, and refuses a commit that merg
     bash <checkout>/<mount>/tools/agent-review.sh <owner>/<harness> <merged commit> <file that holds the token>
 
 Each project that mounts the harness then takes a pull request of its own that moves the mount to the
-merged commit, its trunk's tip, and nothing else, a harness pull request of that project:
+last merged commit, its trunk's tip, and nothing else, a harness pull request of that project, once the
+session's queue of harness pull requests is empty: one bump carries the whole batch, where a bump per
+merge spent a pull request and a CI run of each project on every merge, as the maintainer settled on
+2026-11-28. A merge that unblocks work in progress is bumped at once, as luainkernel/harness#81 was,
+which stopped `implement-guard.sh` refusing the session's commits in another repository's checkout:
 
     git -C <project checkout>/<mount> fetch origin && git -C <project checkout>/<mount> checkout <merged commit>
     git -C <project checkout> add <mount>
@@ -174,5 +178,5 @@ The new master tip; for each stacked pull request, retargeted, restacked, the pa
 push; the branches deleted, and a branch a worktree kept with whose it is; `bash tools/pr-status.sh`
 for the queue that follows; the issues the merge closed, with any it names only as "Part of" that
 it finished; the memory's notes retired and archived; and, after a merge of the harness, each
-project's bump with its number.
+project's bump with its number, or the harness pull requests it waits for.
 
