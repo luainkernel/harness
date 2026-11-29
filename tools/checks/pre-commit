@@ -7,9 +7,10 @@
 # on (machine-leak.sh), an AGENTS.md or a CONVENTIONS.md past its ceiling
 # (context-budget.sh) and, each where the project keeps that convention
 # (project.sh), staged text files (C, Lua, Makefile, shell scripts) missing the
-# trailing blank line and a staged source file without its copyright and license
-# header. A project with a gate of its own runs this from its hook, as its own
-# pre-commit's first step.
+# trailing blank line, a staged source file without its copyright and license
+# header and a licence at the top of the tree whose copyright line ends before
+# the current year. A project with a gate of its own runs this from its hook, as
+# its own pre-commit's first step.
 # Install with: ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
@@ -77,6 +78,23 @@ if [ -n "$unlicensed" ]; then
 		echo "  $f"
 	done
 	echo "Open them with SPDX-FileCopyrightText and SPDX-License-Identifier, as the tree's other files do."
+	exit 1
+fi
+
+# the copyright line of a licence at the top of the tree reaches the current year, as a modified file's does
+year=$(date +%Y)
+stale=""
+project_keeps license && for f in $(git ls-files ':(top)LICENSE*'); do
+	last=$(git show ":$f" | grep -m 1 '^Copyright' | grep -oE '[0-9]{4}' | tail -n 1)
+	[ -n "$last" ] && [ "$last" -lt "$year" ] && stale="$stale $f"
+done
+
+if [ -n "$stale" ]; then
+	echo "ERROR: Licences whose copyright line ends before $year:"
+	for f in $stale; do
+		echo "  $f"
+	done
+	echo "Extend the range to $year, in a commit of its own."
 	exit 1
 fi
 

@@ -26,9 +26,11 @@ local, a function or a global lua-language-server reads as a slip (`luals.sh`), 
 language a shell script carries inline (`inline-code.sh`), a commit that carries
 a rule or a check inside a change of its own (`harness-mixed.sh`), the machine a tracked file carries
 and a generated artifact forced past `.gitignore` (`machine-leak.sh`), and the trailing blank line
-rule, the refusal of a staged conflict marker and of a source file without its copyright and license
-header (`pre-commit`). Each takes file paths and skips what does not apply, so any editor, assistant,
-or CI can run them. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`, `function-shape.sh` and
+rule, the refusal of a staged conflict marker, of a source file without its copyright and license
+header and of a licence at the top of the tree whose copyright line ends before the current year, a
+range CONVENTIONS.md has a modified file extend (`pre-commit`). Each takes file paths and skips what
+does not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
+`lua-style.sh`, `function-shape.sh` and
 `luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
 three nothing its `vendored` key names. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`
 and `inline-code.sh` know a file's language by its extension, and a script with none, as `bin/lunatik`
