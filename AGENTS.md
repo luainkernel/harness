@@ -231,12 +231,12 @@ named, not one discovered at that consumer's build.
   approve a body its reader had failed three times. One the auto mode classifier refuses is reported
   in the hand-back with the file that holds it. `tools/checks/settled.sh` names a decision that asks
   whether to post one.
-* A question from the maintainer is answered, and the turn changes nothing: what the answer
-  recommends is proposed with its decision, not done. "What is left?" asks for the list, not for the
-  work on it; `.claude/hooks/on-prompt.sh` reminds a turn that reads a question. A message that ends
-  in a question mark is a question whatever the text before it directs: "...; entendido?" asks
-  whether the order was understood, and the turn says what it would do and waits for the go. #1865
-  read one as an order, and the change it filed closed unmerged.
+* A question from the maintainer is answered, and the turn takes no step the question opens: what the
+  answer recommends is proposed with its decision, not done; `.claude/hooks/on-prompt.sh` reminds a
+  turn that reads a question. A message that ends in a question mark is a question whatever the text
+  before it directs: "...; entendido?" asks whether the order was understood, and the turn says what it
+  would do and waits for the go. Work already ordered, by him or by a convention, goes on: a question
+  about it takes the step it finds ready.
 * A fact the maintainer states is taken as given and acted on, not verified back: "#736 is merged"
   ends a question rather than opening one, and re-arguing the point it settles spends the exchange
   on what is already decided. A state you assert yourself is the other way round, and *Verify, do not

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # UserPromptSubmit adapter: reads the maintainer's message through tools/checks/question.sh and, when
-# it asks rather than directs, adds to the turn that it answers and changes nothing, and through
+# it asks rather than directs, adds to the turn that it answers and takes no step it opens, and through
 # tools/checks/table.sh and, when it asks for a table, how much a cell holds for the table to be drawn,
 # and reads the session's transcript through tools/checks/context.sh and, when its last request carried
 # more than 300k tokens of context, that the session writes a hand-off at the next boundary and ends
@@ -23,7 +23,7 @@ grep -qE '^<(task-notification>|agent-message |cross-session-message )' "$prompt
 checks="$(dirname "$0")/../../tools/checks"
 ctx=
 [ -n "$(bash "$checks/question.sh" "$prompt")" ] &&
-	ctx='[question] The maintainer asked, and did not direct: this turn answers, and changes nothing. No edit, commit, push, workflow, agent or GitHub write until he says to; a step the answer recommends is proposed with its decision, not taken. A question mark after text that directs, "...; entendido?", still asks: say what you would do and wait for the go.'
+	ctx='[question] The maintainer asked, and did not direct: this turn answers, and takes no step the question opens. No edit, commit, push, workflow, agent or GitHub write he has not ordered and no convention gives the session; a step the answer recommends is proposed with its decision, not taken. Work an earlier order or a convention gives the session goes on: the step the question finds ready, a merge whose CI passed among them, is taken in this turn, with no go awaited. A question mark after text that directs, "...; entendido?", still asks: say what you would do and wait for the go.'
 [ -n "$(bash "$checks/table.sh" "$prompt")" ] &&
 	ctx="${ctx:+$ctx }"'[table] A table in the reply is drawn as one only while it fits: Claude Code wraps each cell to the width its column gets, and when a cell runs past four lines, or the table past the terminal, it prints every row as "Header: value" lines instead, which is not the table asked for. Each cell holds a few words, under 40 characters, in five columns at most; what does not fit goes in a list below the table, keyed by the first column.'
 context=$(bash "$checks/context.sh" "$(printf '%s' "$input" | jq -r '.transcript_path // empty')")
