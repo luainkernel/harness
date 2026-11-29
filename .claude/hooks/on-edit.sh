@@ -16,17 +16,23 @@ file=$(printf '%s' "$input" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\
 . "$(dirname "$(readlink -f "$0")")/../../tools/checks/project.sh"
 
 # the checks of the tree the file belongs to, which in a worktree is not the session's: the harness's
-# under the tree's mount, or the ones beside this hook where the tree holds its mount empty, as a
-# worktree added without its submodules does, or at its top in a tree older than the mount or in the
-# harness itself
+# where the tree holds it, at its path in the first superproject up from the harness, the layer or the
+# project, whose submodule toward the harness the tree holds too, or the ones beside this hook where the
+# tree holds its mount empty, as a worktree added without its submodules does, or at its top in a tree
+# older than the mount or in the harness itself
 dir=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null)
 [ -n "$dir" ] || exit 0
-mount=$(project_mount)
+harness=$(harness_root)
 shared=$dir/tools/checks
-if [ -n "$mount" ] && [ -d "$dir/$mount" ]; then
-	shared=$dir/$mount/tools/checks
-	[ -d "$shared" ] || shared=$(harness_root)/tools/checks
-fi
+mount=$harness
+while super=$(git -C "$mount" rev-parse --show-superproject-working-tree 2>/dev/null) && [ -n "$super" ]; do
+	if [ -d "$dir/${mount#"$super"/}" ]; then
+		shared=$dir/${harness#"$super"/}/tools/checks
+		[ -d "$shared" ] || shared=$harness/tools/checks
+		break
+	fi
+	mount=$super
+done
 [ -d "$shared" ] || exit 0
 own=$dir/tools/checks
 # an ignored file reaches no commit, and CLAUDE.local.md, one, is where a machine's paths and credentials belong

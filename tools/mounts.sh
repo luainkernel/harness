@@ -7,9 +7,10 @@
 # branch and how many commits of the harness's trunk that commit lacks, and names one that carries no
 # mount of the harness there: each one behind takes a bump (the merged skill, section 5), and a
 # repository that carries the harness otherwise holds a copy, which no bump moves. The repositories
-# are the checkout's own, those the repos key of the project's .agents/harness.conf names and those a
-# line <owner>/<name> of HARNESS_MOUNTS in the machine's environment names, as HARNESS_JUDGED names
-# its own. Exits 1 when one is behind or carries no mount, 0 when each points at the trunk's tip.
+# are the one whose checkout mounts the harness, a layer's where the project mounts the harness through
+# one, those the repos key of its .agents/harness.conf names and those a line <owner>/<name> of
+# HARNESS_MOUNTS in the machine's environment names, as HARNESS_JUDGED names its own. Exits 1 when one
+# is behind or carries no mount, 0 when each points at the trunk's tip.
 #
 # Usage: bash tools/mounts.sh <file that holds the token>
 
@@ -23,7 +24,7 @@ export GH_TOKEN
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
 
 harness=$(project_repo "$(harness_root)")
-project=$(project_root)
+super=$(git -C "$(harness_root)" rev-parse --show-superproject-working-tree 2> /dev/null)
 trunk=$(gh api "repos/$harness" --jq .default_branch) || exit 1
 tip=$(gh api "repos/$harness/commits/$trunk" --jq .sha) || exit 1
 
@@ -40,7 +41,7 @@ mounted() {
 }
 
 status=0
-for repo in $({ [ "$project" = "$(harness_root)" ] || project_repo "$project"; project_conf repos "$project" | tr ' ' '\n'
+for repo in $({ [ -z "$super" ] || { project_repo "$super"; project_conf repos "$super" | tr ' ' '\n'; }
 		printf '%s\n' "$HARNESS_MOUNTS"; } | awk 'NF && !seen[tolower($1)]++ { print $1 }'); do
 	branch=$(gh api "repos/$repo" --jq .default_branch) || { echo "mounts: $repo cannot be read"; status=1; continue; }
 	path=$(mounted "$repo" "$branch")

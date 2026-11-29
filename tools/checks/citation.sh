@@ -7,7 +7,8 @@
 # passage in double quotes, and the passage is in the tree. "O AGENTS pede PR própria para um defeito
 # que não depende do resto" recommended splitting #1896 by a rule AGENTS.md did not have. Takes text
 # files, a reply among them; prints each line that cites a rule with no passage, or with one no
-# Markdown file the harness or the project that mounts it tracks holds, and exits 1.
+# Markdown file the harness, a layer the project mounts it through or the project that mounts it tracks
+# holds, and exits 1.
 #
 # Usage: bash tools/checks/citation.sh <file>...
 
@@ -18,7 +19,7 @@ cites='(\b(o|a|do|da|pelo|pela|the)|^) ?(AGENTS(\.md)?|CLAUDE\.md|regra|rule|ski
 flat() {
 	tr '\n' ' ' | sed -E 's/[`*]//g; s/[[:space:]]+/ /g' | tr '[:upper:]' '[:lower:]'
 }
-corpus=$(for root in "$(harness_root)" "$(project_root)"; do
+corpus=$(for root in "$(harness_root)" "$(project_root)/$(project_mount)" "$(project_root)"; do
 	(cd "$root" && git ls-files -z -- "*.md" | xargs -0 -r cat)
 done | flat)
 
