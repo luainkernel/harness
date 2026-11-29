@@ -183,3 +183,15 @@ pass	cat > note.md <<'EOF'\nGH_REPO=luainkernel/lua gh pr merge 7 --rebase\nEOF\
 # env: GH_TOKEN=
 pass	tok=$(cat key); GH_TOKEN=$tok gh issue edit 5 --body-file fifo.md
 block	GH_TOKEN=$tok gh issue edit 5 --body-file fifo.md
+
+# another owner's repository of a family name is bound only where it forks one or one forks it, as the gh on
+# stub/ answers: forker/harness forks luainkernel/harness, luainkernel/lunatik forks upstream/lunatik, and
+# nothing of acme's
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+pass	gh pr edit 12 -R acme/harness -t 'feat(checks): a guard reads a tab'
+pass	gh api -X PATCH repos/acme/harness/pulls/12 -f title='feat(checks): a guard reads a tab'
+block	gh pr edit 12 -R luainkernel/harness -t 'feat(checks): a guard reads a tab'
+block	gh pr edit 12 -R forker/harness -t 'feat(checks): a guard reads a tab'
+pass	gh api repos/acme/lunatik/issues -F body=@new.md
+block	gh api repos/upstream/lunatik/issues -F body=@new.md
+pass	gh api repos/upstream/lunatik/issues -F body=@new.md -f 'labels[]=severity: low'

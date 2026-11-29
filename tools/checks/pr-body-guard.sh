@@ -75,7 +75,7 @@ added() {
 # which pr-body.sh reads the body against; none where the checkout cannot read the change
 changed() {
 	local target head from files
-	gh_ours "$1" "$self" || return 0
+	gh_ours "$1" "$self" "$input" || return 0
 	read -r target head <<< "$(gh_refs "$input" "$1")"
 	[ -n "$head" ] || return 0
 	read -r from files <<< "$(gh_change "$input" "$1" "$target" "$head" "$project")"
@@ -330,7 +330,7 @@ titles() {
 ours() {
 	local post
 	while IFS= read -r post; do
-		[ -n "$post" ] && gh_ours "$post" "$2" && printf '%s\n' "$post"
+		[ -n "$post" ] && gh_ours "$post" "$2" "$input" && printf '%s\n' "$post"
 	done <<< "$1"
 }
 
