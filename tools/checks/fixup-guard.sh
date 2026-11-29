@@ -25,7 +25,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')" in
 esac
 
 cmds=$(gh_commands "$input")
-creates=$(gh_writes "$cmds" 'pr (create|new)' '^(https://api\.github\.com)?/?repos/[^/]+/[^/]+/pulls$')
+creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
 [ -n "$creates" ] || exit 0
 
 while IFS= read -r create; do

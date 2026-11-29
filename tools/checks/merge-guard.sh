@@ -41,7 +41,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')" in
 esac
 
 cmds=$(commands "$input")
-merges=$(gh_writes "$cmds" 'pr merge' '^(https://api\.github\.com)?/?repos/[^/]+/[^/]+/pulls/[0-9]+/merge$')
+merges=$(gh_writes "$cmds" 'pr merge' '^repos/[^/]+/[^/]+/pulls/[0-9]+/merge$')
 [ -n "$merges" ] || exit 0
 
 refuse() {

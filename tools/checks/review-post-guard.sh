@@ -40,7 +40,7 @@ if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | grep -qE -- ' (-c|--comm
 fi
 
 posts=$(gh_writes "$cmds" 'pr (review|comment)|issue comment' \
-	'^(https://api\.github\.com)?/?repos/[^/]+/[^/]+/(pulls|issues)/([0-9]+/)?(reviews|comments)(/|$)')
+	'^repos/[^/]+/[^/]+/(pulls|issues)/([0-9]+/)?(reviews|comments)(/|$)')
 [ -n "$posts" ] || exit 0
 
 files=

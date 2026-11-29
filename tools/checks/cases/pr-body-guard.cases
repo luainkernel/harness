@@ -14,6 +14,12 @@ pass	cd sub && gh api graphql -F query=@ready.graphql
 pass	cd sub && gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file body.md
 pass	cd sub && gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master -F body.md
 pass	gh -R luainkernel/lunatik pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+# gh api's endpoint read as the path GitHub routes and a field past an = or in a cluster, as the plain write
+pass	gh api repos/luainkernel/lunatik/pulls.json/ -f head=fifo-test -f base=master -F=body=@named.md
+block	gh api repos/luainkernel/lunatik/%70ulls?x=1 -f head=fifo-test -f base=master -iF body=@nocode.md
+# a short option that takes a value holds the rest of its word, as -m holds Release/5.3 and -l holds bug
+pass	gh pr create -lbug --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+block	gh pr create -mRelease/5.3 --title "skb: data() views a copy of a tc callback's non-linear skb, where it raised" --head fifo-test --base master --body-file named.md
 # the examples a pull request names are read by the project's own examples-named.sh, which the tools/checks
 # of the checkout under project/ carries; BODY_OK=1 takes the reader out of what these read
 # cwd: project
@@ -195,3 +201,26 @@ block	gh pr edit 12 -R forker/harness -t 'feat(checks): a guard reads a tab'
 pass	gh api repos/acme/lunatik/issues -F body=@new.md
 block	gh api repos/upstream/lunatik/issues -F body=@new.md
 pass	gh api repos/upstream/lunatik/issues -F body=@new.md -f 'labels[]=severity: low'
+
+# gh api's endpoint read as the path GitHub routes, wherever it stands among the words, and a field past an
+# = or in a cluster of short flags, as the plain write
+block	gh api -X PATCH repos/o/r/pulls/3 -F body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/pulls/3?x=1 -F body=@/nonexistent/b.md
+block	gh api -X PATCH 'repos/o/r/pulls/3#x' -F body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/pulls/3/ -F body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/pulls/3.json -F body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/%70ulls/3 -F body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/issues/5/../../pulls/3 -F body=@/nonexistent/b.md
+block	gh api -X PATCH https://API.GitHub.com/repos/o/r/pulls/3 -F body=@/nonexistent/b.md
+block	gh api -XPATCH -F body=@/nonexistent/b.md -- repos/o/r/pulls/3
+block	gh api -X PATCH repos/o/r/pulls/3 -iF body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/pulls/3 -F=body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/issues/5 -iF=body=@/nonexistent/b.md
+pass	gh api repos/o/r/pulls/3.json?per_page=1
+block	gh api -X PATCH repos/o/r/pulls/3x -F body=@/nonexistent/b.md
+block	gh api -X PATCH 'repos/o/r/pulls/3;x' -F body=@/nonexistent/b.md
+block	gh api -X PATCH repos/o/r/pulls/%203 -F body=@/nonexistent/b.md
+# a GraphQL mutation that can carry text, whatever the spelling of its endpoint
+block	gh api graphql -F body=@/no/such/body.md -f query='mutation($body: String!) { addComment(input: {subjectId: "I_1", body: $body}) { clientMutationId } }'
+block	gh api -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }' graphql
+block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }'

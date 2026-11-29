@@ -27,23 +27,25 @@ command_text() {
 # the command field with its line continuations, quotes and backslashes dropped and each run of blanks
 # and newlines read as one space: the words joined as the shell joins g''h and g\<newline>h, and split
 # as it splits a tab or two spaces, for a guard's cheap match on a gh noun or a git verb; where a $ opens
-# a quote, as g$'\x68' and g$"h" spell gh, the commands the parser reads and the files they write follow
+# a quote, as g$'\x68' and g$"h" spell gh, or a % escapes a character of an endpoint, as in %63omments,
+# the commands the parser reads and the files they write follow
 command_words() {
 	command_text "$1" | sed -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr -d '\\"'\' | tr -s '[:space:]' ' '
 	case $1 in
-		*"\$'"*|*'$\"'*) { echo; commands "$1"; redirections "$1"; } | tr -s '[:space:]' ' ' ;;
+		*"\$'"*|*'$\"'*|*%*) { echo; commands "$1"; redirections "$1"; } | tr -s '[:space:]' ' ' ;;
 	esac
 }
 
 # the simple commands the command field runs, one a line, split into words as the shell splits them
 # and past the words that only lead into a command: an assignment, a keyword, sudo, env, timeout,
 # setsid, nice, xargs, ip netns exec, tools/lunatik-host, a shell or a lua given a script; gh with its
-# noun and its verb next to it, as gh finds them past the options before them. A shell's -c string,
-# an eval, a substitution and a heredoc a shell reads are commands too; other quoted text is one
-# word, another heredoc data. With -v redirections=1, the files the redirections write instead; with
-# -v assignments=1, each command after the names of the variables it runs under, NAME=, its own and
-# those of the shell that reads it; with -v words=1, a space a word holds printed as the unit separator,
-# so each word of a command is a field of its line
+# noun and its verb next to it, as gh finds them past the options before them, each short option a
+# word of its own and its value the next, and gh api with its endpoint after api, as the path GitHub
+# routes. A shell's -c string, an eval, a substitution and a heredoc a shell reads are commands too;
+# other quoted text is one word, another heredoc data. With -v redirections=1, the files the
+# redirections write instead; with -v assignments=1, each command after the names of the variables it
+# runs under, NAME=, its own and those of the shell that reads it; with -v words=1, a space a word
+# holds printed as the unit separator, so each word of a command is a field of its line
 COMMAND_PARSER='
 	function word() {
 		if (w == "" && !quoted)
@@ -90,6 +92,102 @@ COMMAND_PARSER='
 				T[++k] = W[j]
 		for (j = 1; j <= k; j++)
 			W[i + j] = T[j]
+	}
+	# whether the option o of the gh command at i takes the next word as its value, as gh 2.97 defines
+	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
+	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
+	# its verb gives them a value, since another verb reads each as a switch
+	function valued(i, o,   v) {
+		if (W[i + 1] == "api")
+			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
+		v = W[i + 1] " " W[i + 2]
+		if (v ~ / (close|reopen)$/ && o == "--comment")
+			return 1
+		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" :
+			v == "issue close" ? "cr" : v ~ / (close|reopen)$/ ? "c" : ""
+		return o ~ ("^-([ABbFHlnRTt" v "]|-(body|body-file|title|subject|base|head|notes|notes-file|repo))$")
+	}
+	# gh, as pflag, reads a cluster of short options up to the first that takes a value, which takes the
+	# rest of the word past one =, or else the next word: each option of the gh command at i becomes a
+	# word of its own and its value the next, so -iF=b reads as -i -F b
+	function gh_flags(i,   j, k, c, v, m, at, T) {
+		for (j = i + 2 + (W[i + 1] != "api"); j <= n; j++)
+			if (W[j] !~ /^-./) {
+				T[++m] = W[j]
+				at = at ? at : m
+			}
+			else if (W[j] ~ /^--/) {
+				T[++m] = W[j]
+				if (valued(i, W[j]) && j < n)
+					T[++m] = W[++j]
+			}
+			else
+				for (k = 2; k <= length(W[j]); k++) {
+					T[++m] = c = "-" substr(W[j], k, 1)
+					v = substr(W[j], k + 1)
+					if (valued(i, c)) {
+						if (v ~ /^=./)
+							v = substr(v, 2)
+						if (v != "" || j < n)
+							T[++m] = v != "" ? v : W[++j]
+						break
+					}
+					if (v ~ /^=/) # a value given to an option that takes none, as -i=false
+						break
+				}
+		gh_place(i, W[i + 1] == "api" ? at : 0, T, m)
+	}
+	# the words T[1] to T[m] after the noun and the verb of the gh command at i, or after its api, with
+	# T[at], the one word that is no option of gh api, its endpoint, before them as route spells it
+	function gh_place(i, at, T, m,   j, k) {
+		k = i + 1 + (W[i + 1] != "api")
+		if (at)
+			W[++k] = route(T[at])
+		for (j = 1; j <= m; j++)
+			if (j != at)
+				W[++k] = T[j]
+		n = k
+	}
+	# the path the endpoint s names, relative to the API as gh spells it, read wider than GitHub
+	# reads it, so no spelling GitHub routes to a path reads as another: the scheme and the host of a
+	# URL read in lower case, the query, the fragment, a .json suffix, an empty or a dot segment and
+	# the % escape of an unreserved character read as RFC 3986 normalizes them, and a segment past
+	# repos/<owner>/<name> that opens with a number, past blanks and a sign, read as that number, as
+	# GitHub reads pulls/3x and pulls/%203 as pulls/3
+	function route(s,   host, j, c, d, p, k, m, S, P) {
+		if (match(s, /^[A-Za-z][-+.A-Za-z0-9]*:\/\/[^\/?#]*/)) {
+			host = tolower(substr(s, 1, RLENGTH))
+			s = substr(s, RLENGTH + 1)
+			if (host !~ /^https:\/\/([^@]*@)?api\.github\.com(:443)?$/)
+				return host s
+		}
+		sub(/[?#].*/, "", s)
+		for (j = 1; j <= length(s); j++) {
+			c = substr(s, j, 1)
+			if (c == "%" && (d = sprintf("%c", number(s, j + 1, 16, 2))) ~ /^[-.0-9A-Z_a-z~]$/ && e == j + 3) {
+				c = d
+				j += 2
+			}
+			p = p c
+		}
+		k = split(p, S, "/")
+		for (j = 1; j <= k; j++)
+			if (S[j] == "..")
+				m -= m > 0
+			else if (S[j] != "" && S[j] != ".") {
+				P[++m] = d = S[j]
+				sub(/^([[:space:]+]|%(0[9A-Da-d]|20|2[Bb]))+/, "", d)
+				if (m > 3 && match(d, /^[0-9]+(_[0-9]+)*/)) {
+					P[m] = substr(d, 1, RLENGTH)
+					gsub(/_/, "", P[m])
+				}
+			}
+		if (sub(/\.json$/, "", P[m]) && P[m] == "")
+			m--
+		s = P[1]
+		for (j = 2; j <= m; j++)
+			s = s "/" P[j]
+		return s
 	}
 	function join(i,   line) {
 		for (line = i <= n ? W[i] : ""; ++i <= n; )
@@ -159,8 +257,10 @@ COMMAND_PARSER='
 			else
 				break
 		}
-		if (k == "gh" && i <= n)
+		if (k == "gh" && i <= n) {
 			gh_order(i)
+			gh_flags(i)
+		}
 		if (words)
 			for (c = i; c <= n; c++)
 				gsub(/[ \n]/, "\037", W[c])
@@ -408,14 +508,6 @@ runs_watchdog() {
 	printf '%s\n' "$1" | grep -Eq '^([^ ]*/)?watchdog\.sh( |$)'
 }
 
-# whether the word <i> of a gh api command is its endpoint, its one positional argument: the word after
-# api, or any word not an option when that word is one. commands prints a substitution's text into the
-# word that carries it, so a field can hold the endpoint of a gh api nested in it
-GH_ENDPOINT='
-	function endpoint(i) {
-		return $i !~ /^-/ && (i == 3 || $3 ~ /^-/)
-	}'
-
 # the gh commands among <cmds> that write where the extended regex <path> points: a gh command whose
 # noun and verb match <cli>, as `pr create`, or gh api on a matching endpoint with a method other than
 # GET, or with a field and no method, which gh sends as a POST. Each is printed with its noun and its
@@ -423,7 +515,7 @@ GH_ENDPOINT='
 # and obeys the last of, is dropped where it stands and the last one put at the end as -R <repo>. gh api
 # takes none, so a -R among its words is text of a field, and stays where it is
 gh_writes() {
-	printf '%s\n' "$1" | path="$3" awk -v cli="^($2)\$" "$GH_ENDPOINT"'
+	printf '%s\n' "$1" | path="$3" awk -v cli="^($2)\$" '
 	$1 !~ /^([^ ]*\/)?gh$/ {
 		next
 	}
@@ -432,8 +524,8 @@ gh_writes() {
 		for (i = 1; i <= NF; i++)
 			if ($i ~ /^(-R|--repo)$/)
 				repo = $(++i)
-			else if ($i ~ /^(-R|--repo=)./)
-				repo = substr($i, $i ~ /^-R=/ ? 4 : $i ~ /^-R/ ? 3 : 8)
+			else if ($i ~ /^--repo=./)
+				repo = substr($i, 8)
 			else
 				line = line (i > 1 ? " " : "") $i
 		if (repo != "")
@@ -445,23 +537,22 @@ gh_writes() {
 	}
 	$2 == "api" {
 		method = ""
-		fields = hit = 0
+		fields = 0
 		for (i = 3; i <= NF; i++)
 			if ($i == "-X" || $i == "--method")
 				method = toupper($(++i))
-			else if ($i ~ /^(-X|--method=)./)
-				method = toupper(substr($i, $i ~ /^-X/ ? 3 : 10))
+			else if ($i ~ /^--method=./)
+				method = toupper(substr($i, 10))
 			else if ($i ~ /^(-f|-F|--field|--raw-field|--input)$/) {
 				fields = 1
 				i++
 			}
-			else if ($i ~ /^(-[fF]|--field=|--raw-field=|--input=)./)
+			else if ($i ~ /^(--field=|--raw-field=|--input=)./)
 				fields = 1
 			else if ($i ~ /^(-H|--header|-q|--jq|-t|--template|-p|--preview|--hostname|--cache)$/)
 				i++
-			else if (endpoint(i) && $i ~ ENVIRON["path"]) # -v would read the backslashes in it as escapes
-				hit = 1
-		if (hit && (method != "" ? method != "GET" : fields))
+		# -v would read the backslashes in the regex as escapes
+		if ($3 ~ ENVIRON["path"] && (method != "" ? method != "GET" : fields))
 			print
 	}'
 }
@@ -494,7 +585,7 @@ gh_commands() {
 				$i = substr($i, 1, RLENGTH) at(substr($i, RLENGTH + 1))
 			else if ($2 == "api" && $i ~ /^(-F|--field)$/)
 				field(++i)
-			else if ($2 == "api" && $i ~ /^(-F|--field=)./)
+			else if ($2 == "api" && $i ~ /^--field=./)
 				field(i)
 	}
 	{
@@ -528,11 +619,10 @@ gh_token() {
 # the repository the gh write <post> targets, owner/name, from gh api's endpoint or from the -R gh_writes
 # puts at the end of any other; nothing when it names none
 gh_repo() {
-	printf '%s\n' "$1" | awk "$GH_ENDPOINT"'
+	printf '%s\n' "$1" | awk '
 	$2 == "api" {
-		for (i = 3; i <= NF; i++)
-			if (endpoint(i) && $i ~ /^(https:\/\/api\.github\.com)?\/?repos\// && match($i, /repos\/[^\/]+\/[^\/]+/))
-				repo = substr($i, RSTART + 6, RLENGTH - 6)
+		if (match($3, /^repos\/[^\/]+\/[^\/]+/))
+			repo = substr($3, 7, RLENGTH - 6)
 		next
 	}
 	{
@@ -630,14 +720,13 @@ gh_private() {
 
 # the issue or pull request the gh write <post> targets, by its number; nothing when it names none
 gh_number() {
-	printf '%s\n' "$1" | awk "$GH_ENDPOINT"'
+	printf '%s\n' "$1" | awk '
 	$2 == "api" {
-		for (i = 3; i <= NF; i++)
-			if (endpoint(i) && match($i, /repos\/[^\/]+\/[^\/]+\/(issues|pulls)\/[0-9]+/)) {
-				s = substr($i, RSTART, RLENGTH)
-				sub(/.*\//, "", s)
-				print s
-			}
+		if (match($3, /^repos\/[^\/]+\/[^\/]+\/(issues|pulls)\/[0-9]+/)) {
+			s = substr($3, 1, RLENGTH)
+			sub(/.*\//, "", s)
+			print s
+		}
 		exit
 	}
 	$4 ~ /^[0-9]+$/ {
@@ -670,8 +759,8 @@ gh_body() {
 					exit
 				i++
 			}
-			else if ($i ~ /^(-[Ff]|--field=|--raw-field=)./) {
-				if (field(substr($i, $i ~ /^-[Ff]/ ? 3 : $i ~ /^--field=/ ? 9 : 13), $i ~ /^(-F|--field=)/))
+			else if ($i ~ /^(--field=|--raw-field=)./) {
+				if (field(substr($i, $i ~ /^--field=/ ? 9 : 13), $i ~ /^--field=/))
 					exit
 			}
 			else if ($i == "--input") {
@@ -702,7 +791,7 @@ gh_body() {
 				print "file " bare(substr($i, 14))
 				exit
 			}
-			else if ($i ~ /^(-b|--body|-n|--notes)$/ || $i ~ /^(-b.|--body=|-n.|--notes=)/) {
+			else if ($i ~ /^(-b|--body|-n|--notes)$/ || $i ~ /^(--body=|--notes=)/) {
 				print "inline"
 				exit
 			}
@@ -711,7 +800,7 @@ gh_body() {
 
 # the gh api field <name> the write <post> passes, -f <name>=<value> in any spelling gh takes
 gh_field() {
-	printf '%s' "$1" | grep -oE -- "(-f|-F|--raw-field|--field)[ =]?$2=[\"']?[^[:space:]\"']+" | head -n 1 | sed "s/.*$2=[\"']\{0,1\}//"
+	printf '%s' "$1" | grep -oE -- "(-f|-F|--raw-field|--field)[ =]$2=[\"']?[^[:space:]\"']+" | head -n 1 | sed "s/.*$2=[\"']\{0,1\}//"
 }
 
 # the value the gh pr write <post> passes to its option <long>, or to <short>
@@ -739,12 +828,12 @@ gh_title() {
 		for (i = 3; i <= NF; i++) {
 			if ($2 == "api" && $i ~ /^(-f|-F|--raw-field|--field)$/ && $(i + 1) ~ /^title=/)
 				title = substr($(i + 1), 7)
-			else if ($2 == "api" && $i ~ /^(-[fF]|--raw-field=|--field=)title=/)
+			else if ($2 == "api" && $i ~ /^(--raw-field=|--field=)title=/)
 				title = substr($i, index($i, "title=") + 6)
 			else if ($2 != "api" && ($i == "--title" || $i == "-t"))
 				title = $(i + 1)
-			else if ($2 != "api" && $i ~ /^(--title=|-t.)/)
-				title = substr($i, $i ~ /^--/ ? 9 : 3)
+			else if ($2 != "api" && $i ~ /^--title=/)
+				title = substr($i, 9)
 			else
 				continue
 			gsub(/\037/, " ", title)
