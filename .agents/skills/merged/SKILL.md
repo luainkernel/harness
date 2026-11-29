@@ -160,6 +160,12 @@ checks from the new mount over it, and on the review and the CI of the commit it
 D102 B): `merge-guard.sh` reads that commit on the harness's trunk, carrying the `agent-review` status and
 passing the check runs its push to the trunk started, and asks no status of the bump's own head.
 
+The bump's body says what the merged pull requests change for the project, from their bodies, and the
+line that names the move of the mount; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`
+beside the args the skill gives, and a body it fails is fixed on each point the failure names and posted
+with `BODY_OK=1`. The two bumps of luainkernel/harness#90 took three reads and two writer's rounds that
+failed on one point each time, 189k tokens, and the bumps of #91, read once, 10k (D221 B, 2026-11-29).
+
 # 6. Retire the memory's notes
 
 The session's Claude Code memory, `~/.claude/projects/<project>/memory/`, keeps what the tree does not
