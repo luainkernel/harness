@@ -10,8 +10,9 @@
 # level, which is run only on a checkout with no commit of its own and nothing tracked changed. A
 # fast-forward moves the commit the harness's mount points at and not the files under it, so it prints
 # one line too when the mount holds another commit than HEAD points at, and the update that checks it
-# out. Silent otherwise. It fetches nothing: the remote-tracking ref is shared by every worktree, and
-# any session's fetch moves it.
+# out, and one where a layer the project mounts the harness through holds the harness at another commit
+# than the layer points at. Silent otherwise. It fetches nothing: the remote-tracking ref is shared by
+# every worktree, and any session's fetch moves it.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
@@ -19,15 +20,24 @@ top=$(git -C "${1:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
 trunk=$(project_trunk "$top")
 upstream=refs/remotes/origin/$trunk
 mount=$(project_mount)
-update=${mount:+ && git -C $top submodule update --init $mount}
+update=${mount:+ && git -C $top submodule update --init --recursive $mount}
 
-if [ -n "$mount" ]; then
-	pinned=$(git -C "$top" rev-parse -q --verify "HEAD:$mount" 2>/dev/null)
+# a line when the checkout <super> holds its mount <path> at another commit than its HEAD points at
+stale() {
+	local pinned checked short
+	pinned=$(git -C "$1" rev-parse -q --verify "HEAD:$2" 2>/dev/null)
 	checked=
-	[ -e "$top/$mount/.git" ] && checked=$(git -C "$top/$mount" rev-parse -q --verify HEAD 2>/dev/null)
+	[ -e "$1/$2/.git" ] && checked=$(git -C "$1/$2" rev-parse -q --verify HEAD 2>/dev/null)
 	short=${checked:0:9}
 	[ -z "$pinned" ] || [ "$pinned" = "$checked" ] ||
-		echo "checkout-behind: $top/$mount holds ${short:-no checkout}, and HEAD points the mount at ${pinned:0:9}; git -C $top submodule update --init $mount checks it out"
+		echo "checkout-behind: $1/$2 holds ${short:-no checkout}, and HEAD points the mount at ${pinned:0:9}; git -C $top submodule update --init --recursive $mount checks it out"
+}
+
+if [ -n "$mount" ]; then
+	stale "$top" "$mount"
+	harness=$(harness_root)
+	layered=${harness#"$(project_root)/$mount"/}
+	[ "$layered" = "$harness" ] || stale "$top/$mount" "$layered"
 fi
 
 git -C "$top" rev-parse -q --verify "$upstream^{commit}" >/dev/null || exit 0

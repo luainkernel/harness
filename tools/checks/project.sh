@@ -23,6 +23,9 @@
 #   repos      the other repositories that mount the harness, owner/name, whose pull requests and issues
 #              the post guards read as the checkout's (gh_family in commands.sh)
 #   budget     the ceiling in bytes of the project's AGENTS.md (context-budget.sh)
+#   layer      yes where the repository is a layer over the harness, one that mounts the harness and
+#              carries checks, rules and skills of its own beside it: a repository that mounts it is the
+#              project, and the layer part of its harness (project_root)
 #   replaces   the conventions of CONVENTIONS.md the project keeps its own in place of, by the check that
 #              holds each: title (title.sh), decision (decision.sh), merge (merge-guard.sh), and license
 #              and blank (the header and the trailing blank line pre-commit reads), or by the step the
@@ -36,28 +39,42 @@ harness_root() {
 	(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)
 }
 
+# the checkout that mounts the checkout <dir> is in, or the one that mounts it in turn where the first is a
+# layer, whose .agents/harness.conf says layer=yes; nothing where nothing mounts it
+project_super() {
+	local super outer
+	super=$(git -C "$1" rev-parse --show-superproject-working-tree 2> /dev/null)
+	[ -n "$super" ] && grep -qsx layer=yes "$super/.agents/harness.conf" &&
+		outer=$(git -C "$super" rev-parse --show-superproject-working-tree 2> /dev/null)
+	printf '%s\n' "${outer:-$super}"
+}
+
 # the checkout of the project that mounts the harness, or the harness itself where nothing mounts it
 project_root() {
 	local harness project
 	harness=$(harness_root)
-	project=$(git -C "$harness" rev-parse --show-superproject-working-tree 2> /dev/null)
+	project=$(project_super "$harness")
 	printf '%s\n' "${project:-$harness}"
 }
 
 # the common git directory of the checkout <dir> is in, its superproject's where <dir> is inside a mount,
-# whose own sits under the superproject's .git/modules
+# whose own sits under the superproject's .git/modules, and the project's past a layer (project_super)
 project_common() {
 	local super
-	super=$(git -C "${1:-.}" rev-parse --show-superproject-working-tree 2> /dev/null)
+	super=$(project_super "${1:-.}")
 	git -C "${super:-${1:-.}}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null
 }
 
-# the path of the mount under the project's root; nothing where nothing mounts the harness
+# the path of the mount under the project's root, the layer's where the project mounts the harness through
+# one; nothing where nothing mounts the harness
 project_mount() {
-	local harness project
-	harness=$(harness_root)
+	local mount project super
+	mount=$(harness_root)
 	project=$(project_root)
-	[ "$harness" = "$project" ] || printf '%s\n' "${harness#"$project"/}"
+	[ "$mount" = "$project" ] && return
+	super=$(git -C "$mount" rev-parse --show-superproject-working-tree)
+	[ "$super" = "$project" ] || mount=$super
+	printf '%s\n' "${mount#"$project"/}"
 }
 
 # the value of <key> in the .agents/harness.conf of the checkout <dir> belongs to, or of the project's

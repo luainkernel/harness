@@ -27,6 +27,12 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   `<mount>/tools/checks/cases.sh`, run from the mount, runs the cases of both;
 - a change here reaches it as a pull request of its own that moves the mount (the merged skill).
 
+A project can mount the harness through a layer instead, a repository that mounts the harness and carries
+checks, rules and skills of its own beside it, and whose `.agents/harness.conf` says `layer=yes`: the
+project mounts the layer, `<mount>` above is the harness's path in the project, under the layer's, and the
+shared scripts read the project as the project, with its own `.agents/harness.conf`, and the layer as
+part of its harness.
+
 A change to the harness is written and reviewed from a project's mount, in a session opened on that
 project: this repository carries no `CLAUDE.md` and no `.claude/skills/`, `.claude/agents/` or
 `.claude/rules/`, so a session opened here runs the guards of its `.claude/settings.json` and loads no

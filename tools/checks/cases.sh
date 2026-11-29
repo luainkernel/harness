@@ -27,15 +27,17 @@
 # Prints each wrong verdict and a count, and exits 1 when one is wrong.
 #
 # Usage: bash tools/checks/cases.sh [<cases file>...]   (default every file under tools/checks/cases, the
-#        harness's and the project's)
+#        harness's, a layer's the project mounts it through and the project's)
 
 dir=$(cd "$(dirname "$0")" && pwd)
 . "$dir/project.sh"
-own=$(project_root)/tools/checks
 if [ $# -eq 0 ]; then
 	set -- "$dir"/cases/*.cases
-	[ "$own" -ef "$dir" ] || for cases in "$own"/cases/*.cases; do
-		[ -f "$cases" ] && set -- "$@" "$cases"
+	# the mount, where it is a layer over the harness, carries cases of the harness too
+	for checks in "$(project_root)/$(project_mount)/tools/checks" "$(project_root)/tools/checks"; do
+		[ "$checks" -ef "$dir" ] || for cases in "$checks"/cases/*.cases; do
+			[ -f "$cases" ] && set -- "$@" "$cases"
+		done
 	done
 fi
 # shellcheck disable=SC2046 # git rebase -x and a hook export GIT_DIR, where a fixture would write

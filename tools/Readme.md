@@ -79,10 +79,10 @@ bash tools/merge.sh luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077
 
 ## mounts.sh
 
-Lists each repository that mounts the harness, the checkout's own, those the `repos` key of its
-`.agents/harness.conf` names and those a line of `HARNESS_MOUNTS` names, with the commit its mount
-points at and how far behind the trunk it is, and names one that carries no mount: the bumps the merged
-skill opens, section 5.
+Lists each repository that mounts the harness, the checkout's own, or the layer's where the project
+mounts the harness through one, those the `repos` key of its `.agents/harness.conf` names and those a
+line of `HARNESS_MOUNTS` names, with the commit its mount points at and how far behind the trunk it
+is, and names one that carries no mount: the bumps the merged skill opens, section 5.
 
 ```sh
 bash harness/tools/mounts.sh <token file>
