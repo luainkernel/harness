@@ -445,7 +445,7 @@ indexes, one 75 bytes under the ceiling and one past it.
 
 `question.sh` reads a message the maintainer sends for a question, a question mark or an opening
 interrogative, and `.claude/hooks/on-prompt.sh`, run as the message arrives (`UserPromptSubmit`), tells
-the turn that it answers and changes nothing, and reads no background task's notification, no
+the turn that it answers and takes no step it opens, and reads no background task's notification, no
 subagent's hand-back, `<agent-message from=...>`, and no other session's message,
 `<cross-session-message from=...>`, which reach the turn as prompts the maintainer did not write:
 "what is left?" drew seven implement-issue workflows that
@@ -453,7 +453,11 @@ had to be stopped, when it asked for the list. On 2026-11-27 another session's r
 line "O que a revisão do workflow deixou passar" opens with an interrogative, held the turn that took
 it to answering. An order closed by a confirmation tag, "...; entendido?", is a
 question too, and the check reads it as one: #1865 asked it to read such a message as an order, and the
-maintainer closed it, since the tag asks whether the order was understood.
+maintainer closed it, since the tag asks whether the order was understood. Work an earlier order or a
+convention gives the session goes on through a question about it, and the reminder says so: on
+2026-11-28 a session read on "status" that the CI of two bumps of the mount had passed, reported it, and
+on "nao eh vc quem mergeia?" waited for a go to merge what the conventions had it merge, and the
+maintainer answered "nao tinha pq aguardar o meu 'vai' apos identificar o erro".
 
 `table.sh` reads the same message for a request for a table, "tabela" or "table", and `on-prompt.sh`
 tells the turn how much a cell holds: Claude Code wraps each cell to the width its column gets and, when
