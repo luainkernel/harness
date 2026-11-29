@@ -125,7 +125,9 @@ merged with, and runs as `tools/merge.sh` does, a command of its own by its abso
 checkout sessions start in, under the `permissions.allow` rule that spells it: the auto mode
 classifier refuses the session's own `git push --delete` of a branch no autoMode rule names, and the
 delete is the session's, never a script handed to the maintainer. Its commits are on master under new
-SHAs, and GitHub keeps the old head as `refs/pull/<N>/head`.
+SHAs, and GitHub keeps the old head as `refs/pull/<N>/head`. The branch of a pull request the posting
+account opened and closed unmerged, one another merged in its place among them, goes the same way, at
+the head GitHub keeps for it.
 
 A repository whose `delete_branch_on_merge` is set, as luainkernel/harness and luainkernel/luaebpf
 are, deletes the branch itself at the merge, and GitHub moves the pull requests based on it to the
