@@ -374,6 +374,19 @@ runs that checkout's tree as it stands, as its hooks do: an edit under its mount
 the one its HEAD pins checked out there, decides the merge with no classifier, and nothing but
 `checkout-behind.sh`, which names the second as a session starts, reads either.
 
+`tools/release-publish.sh` is how the session publishes a release of the harness: the classifier
+refused its publish of luainkernel/harness v0.1.1 twice on 2026-12-03, as "Destructive or Unwanted
+Actions" and then "Undermining Oversight", where the maintainer had answered on 2026-11-22 "correcao, vc
+que publica, nao eu", and the publish waited on his "publica a v0.1.1". It hands `release-guard.sh`, as
+a hook input, the write that publishes the draft, and runs it only where the guard exits 0: a draft of
+the harness's own repository, or of one `HARNESS_JUDGED` names, whose tag is `v<major>.<minor>.<patch>`
+and held by no ref yet, cut on a full SHA of the default branch, since GitHub reads a branch's name at
+the publish, whose check runs all passed and which carries the `agent-review` status `merge-guard.sh`
+asks of the pin of a bump; a repository `HARNESS_JUDGED` names takes neither the status nor a check run,
+since its merges took neither, but one whose CI failed stays refused. The guard is wired to no hook: a
+publish the maintainer orders goes as the skill spells it. It runs under a rule of the same kind as
+`tools/merge.sh`, its arguments held to a repository's name, a number and a tag.
+
 `tools/delete-branch.sh` is how the session deletes a merged branch: the classifier refuses its
 `git push --delete` of a branch no autoMode rule names, and the deletes went to the maintainer as
 scripts under `/tmp` until he answered, on 2026-11-27, "vc continua me pedindo para rodar esse script

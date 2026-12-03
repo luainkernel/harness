@@ -78,6 +78,17 @@ bash tools/merge.sh luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077
 # {"sha":"81daee218441d11a3140c796004901311f52985e","merged":true,"message":"Pull Request successfully merged"}
 ```
 
+## release-publish.sh
+
+Publishes a draft release of the harness under its tag, made the latest, only where
+`checks/release-guard.sh` passes the write, and prints the tag and the release's page (the release
+skill, step 5).
+
+```sh
+bash tools/release-publish.sh luainkernel/harness 468060877 v0.1.1 <token file>
+# release-guard: the release 468060877 of luainkernel/harness is no draft. ...
+```
+
 ## mounts.sh
 
 Lists each repository that mounts the harness, the checkout's own, or the layer's where the project
