@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# SessionStart adapter, on a start and after a clear: a session whose context passed 150k tokens
+# SessionStart (startup and clear) adapter: a session whose context passed 150k tokens
 # writes a hand-off under scratch/handoff/ at a boundary and is cleared (on-prompt.sh), and the state
 # it held, the open decisions, the runs in flight and the pull requests that wait, is in that file
 # alone. This lists the hand-offs there, newest first, to the session that starts, and names the one a

@@ -35,6 +35,9 @@ jobs:
       run: |
         bash tools/checks/fixups.sh "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}" ||
           echo "::warning title=Fixups pending::fold the fixup!, amend! and squash! commits before the merge"
+    - name: Hook wiring
+      # .claude/settings.json merges on a proof, gh_proved, as this holds it
+      run: bash tools/checks/wired.sh
     - name: Guard cases
       # each command guard read again against the cases it was proved on, its own change or one beneath it
       run: bash tools/checks/cases.sh

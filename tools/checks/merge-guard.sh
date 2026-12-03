@@ -107,11 +107,6 @@ pinned() {
 	printf '%s %s\n' "$url" "$pin"
 }
 
-# whether the repository <repo> is the harness's own, by the name its checkout's origin gives
-harness=$(project_repo "$(harness_root)" | tr '[:upper:]' '[:lower:]')
-own() {
-	[ -n "$harness" ] && [ "$(printf '%s' "${1##*/}" | tr '[:upper:]' '[:lower:]')" = "${harness##*/}" ]
-}
 checks=$(cd "$(dirname "$0")" && pwd)
 
 while IFS= read -r merge; do
@@ -136,7 +131,7 @@ while IFS= read -r merge; do
 		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
 
 	if judged "$repo"; then
-		own "$repo" || labelled "$repo" "$number" || refuse "#$number of $repo, which HARNESS_JUDGED names, is not labelled harness"
+		gh_harness "$repo" || labelled "$repo" "$number" || refuse "#$number of $repo, which HARNESS_JUDGED names, is not labelled harness"
 		[ -n "$(naming "$repo" "$number" "$login" "$head")" ] ||
 			refuse "no comment of the posting account on #$number names its head, ${head:0:9}, the evaluation it merges on"
 		continue
@@ -147,7 +142,7 @@ while IFS= read -r merge; do
 	read -r upstream pin <<< "$(pinned "$repo" "$head" "$paths")"
 	# a pull request of the harness's own repository, or one that moves a mount of it, is the harness whole;
 	# another's paths are read from no checkout, since they are its repository's and not the session's
-	if ! own "$repo" && ! own "$upstream"; then
+	if ! gh_harness "$repo" && ! gh_harness "$upstream"; then
 		outside=$(printf '%s\n' "$paths" | (cd / && bash "$checks/harness-mixed.sh" --outside))
 		[ -z "$outside" ] || refuse "#$number changes what is not the harness: $(echo $outside)"
 	fi
