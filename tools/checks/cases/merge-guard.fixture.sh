@@ -12,12 +12,15 @@
 # luainkernel/harness: #10's on its trunk and carrying the status, #11's on its trunk and carrying none,
 # #12's carrying it and not on its trunk. #13 is a pull request of luainkernel/harness that changes its
 # README and a license with a check. #14, #15 and #16 change a check, their heads carrying no
-# agent-review status: #14 adds 12 lines and a comment of the posting account names its head, #15 adds
-# 12 and no comment names it, #16 adds 90 and a comment names it. #17 to #20 change a check and their
+# agent-review status: a comment of the posting account names the head of #14 and #16 and none names
+# #15's, and #16 changes push-guard.sh in place of the check. #27 and #28 are #14 of luainkernel/harness
+# adding push-guard.sh, #27 with its cases and #28 alone. #29 to #35 are #14 of luainkernel/harness changing
+# machine-leak.sh, harness-mixed.sh, project.sh, tools/merge.sh, tools/agent-review.sh, .claude/settings.json
+# and luals-guard.sh, one each, and #36 renames push-guard.sh. #17 to #20 change a check and their
 # heads have no check run: #17's head carries the agent-review status and a comment names it beside a
 # passing gate's line, #18's carries it and the comment that names it holds a failing gate's line,
 # #19's carries it and the passing line is in a comment of another account or of another head, and
-# #20 adds 12, its head carrying no status, and one comment names it beside the passing line; #21 is #17
+# #20's carries no status and one comment names it beside the passing line; #21 is #17
 # with a failing check run on its head. #22 to #26 change a deps/ tree and a test, which are not the
 # harness, their heads carrying no agent-review status and failing their one check run: #22 is labelled harness and
 # a comment of the posting account names its head, #23 is the same unlabelled, #24 is labelled and the
@@ -61,19 +64,36 @@ case "$*" in
 	*/pulls/17\ *) printf 'open\tmaster\tcases\t1717171717171717171717171717171717171717\n' ;;
 	*/pulls/18\ *) printf 'open\tmaster\tcases\t1818181818181818181818181818181818181818\n' ;;
 	*/pulls/19\ *) printf 'open\tmaster\tcases\t1919191919191919191919191919191919191919\n' ;;
-	*/pulls/20\ -q\ .additions) echo 12 ;;
 	*/pulls/20\ *) printf 'open\tmaster\tcases\t3030303030303030303030303030303030303030\n' ;;
 	*/pulls/21\ *) printf 'open\tmaster\tcases\t3131313131313131313131313131313131313131\n' ;;
 	*/pulls/1[789]/files*|*/pulls/2[01]/files*) echo tools/checks/cases.sh ;;
 	*/pulls/1[789]/commits*|*/pulls/2[01]/commits*) echo 'checks: name a case' ;;
 	*/commits/3131*/check-runs*) echo failure ;;
 	*/commits/1[789]1[789]*/check-runs*|*/commits/3030*/check-runs*|*/commits/3030*/status\ *) ;;
-	*/pulls/1[45]\ -q\ .additions) echo 12 ;;
-	*/pulls/16\ -q\ .additions) echo 90 ;;
+	*/pulls/2[78]\ *) printf 'open\tmaster\tcases\t2727272727272727272727272727272727272727\n' ;;
+	*/pulls/27/files*) printf '%s\n' '[{"status": "added", "filename": "tools/checks/push-guard.sh"},
+		{"status": "added", "filename": "tools/checks/cases/push-guard.cases"}]' | comments "$@" ;;
+	*/pulls/28/files*) printf '%s\n' '[{"status": "added", "filename": "tools/checks/push-guard.sh"}]' | comments "$@" ;;
+	*/pulls/2[78]/commits*) echo 'push-guard: name a case' ;;
+	*/issues/2[78]/comments*) echo 'The defect before and the case after, on 272727272' ;;
+	*/commits/2727*/status\ *) ;;
+	*/pulls/29\ *|*/pulls/3[0-6]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
+	*/pulls/29/files*) echo tools/checks/machine-leak.sh ;;
+	*/pulls/30/files*) echo tools/checks/harness-mixed.sh ;;
+	*/pulls/31/files*) echo tools/checks/project.sh ;;
+	*/pulls/32/files*) echo tools/merge.sh ;;
+	*/pulls/33/files*) echo tools/agent-review.sh ;;
+	*/pulls/34/files*) echo .claude/settings.json ;;
+	*/pulls/35/files*) echo tools/checks/luals-guard.sh ;;
+	*/pulls/36/files*) printf '%s\n' '[{"status": "renamed", "filename": "tools/checks/pushed.sh", "previous_filename": "tools/checks/push-guard.sh"}]' | comments "$@" ;;
+	*/pulls/29/commits*|*/pulls/3[0-6]/commits*) echo 'checks: name a case' ;;
+	*/issues/29/comments*|*/issues/3[0-6]/comments*) echo 'The defect before and the case after, on 292929292' ;;
+	*/commits/2929*/status\ *) ;;
 	*/pulls/14\ *) printf 'open\tmaster\tcases\t1414141414141414141414141414141414141414\n' ;;
 	*/pulls/15\ *) printf 'open\tmaster\tcases\t1515151515151515151515151515151515151515\n' ;;
 	*/pulls/16\ *) printf 'open\tmaster\tcases\t1616161616161616161616161616161616161616\n' ;;
-	*/pulls/1[456]/files*) echo tools/checks/cases.sh ;;
+	*/pulls/1[45]/files*) echo tools/checks/cases.sh ;;
+	*/pulls/16/files*) echo tools/checks/push-guard.sh ;;
 	*/pulls/1[456]/commits*) echo 'checks: name a case' ;;
 	*/issues/14/comments*) echo 'The defect before and the case after, on 141414141' ;;
 	*/issues/15/comments*) echo 'The defect before and the case after' ;;

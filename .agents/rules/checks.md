@@ -297,8 +297,8 @@ repository's default branch, as GitHub names it,
 every file the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves among them, or
 any file of the harness's own repository, and a head that carries the
 `agent-review` status, which `tools/agent-review.sh` sets once `review.js` returned that head ready, or, on a
-pull request `complexity.sh` calls small, a comment of the posting account that names that head, the
-proof a mechanical change merges on (CONVENTIONS.md, *Patches and commits*), and
+pull request that changes none of the files `gh_proved` names but as a port, a comment of the posting
+account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
 passed every check run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
 `Checks` run warns of without failing. A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no check run, and a line `<owner>/<name> <ERE>` of

@@ -8,9 +8,10 @@ the steps. A merge reported by the maintainer is taken as given.
 
 # 0. Merge a harness pull request
 
-A harness pull request the session opened merges without the maintainer (CONVENTIONS.md, "Patches and
-commits") once `review.js`, the review-pr skill's workflow, ran over it at `high` and returned it
-ready, its fixups folded and pushed, and the CI passed on the head that carries them. The review's
+A harness pull request the session opened that changes a file `gh_proved` names merges without the
+maintainer (CONVENTIONS.md, "Patches and commits") once `review.js`, the review-pr skill's workflow, ran
+over it at `high` and returned it ready, its fixups folded and pushed, and the CI passed on the head
+that carries them. The review's
 pass goes on that head as a commit status, and the merge names the head, so a push after either is
 refused, by `merge-guard.sh` and by GitHub:
 
@@ -30,11 +31,10 @@ only where the guard passes it, never with `MERGE_OK=1`, and prints GitHub's ans
 commit the merge put on the trunk. Each runs as a command of its own, spelled as the `permissions.allow` rule that
 allows it spells it, by its absolute path in the checkout sessions start in, with no `GH_TOKEN=` before
 it, which no rule matches past: the auto mode classifier refuses the session's own write of the status,
-and its merge of a pull request small on a proof, where the conversation holds no order of the
+and its merge of a pull request on a proof, where the conversation holds no order of the
 maintainer's, as after a `/clear`. That checkout follows master, and `tools/merge.sh` runs the
 `merge-guard.sh` beside it, so a copy in a worktree, where an edit to the guard or to either script
-decides, matches no rule and goes to the classifier. One that
-`tools/complexity.sh <N> <owner>/<repo>` calls small merges on a proof in place of the review: a
+decides, matches no rule and goes to the classifier. Any other merges on a proof in place of the review: a
 comment on it, opened by GitHub's note that an LLM wrote it, naming its head beside the command that
 shows the defect before, its result after and the case still refused, or, for text no command reads,
 the passage it replaces beside the new one, and the merge names that head. A repository whose CI runs
@@ -139,7 +139,7 @@ shows. There the script reports the branch gone, and the checkout's branch still
 A pull request of the harness's own repository reaches a project only through the commit its mount
 points at. Once one merges, its `agent-review` status goes on the commit the merge put on the harness's
 trunk, the `sha` the merge answered, which `tools/merge.sh` prints: the rebase gave the reviewed head a new SHA, and a bump is read on
-that one. A small one merged on its proof takes the status too, its description naming the proof.
+that one. One merged on its proof takes the status too, its description naming the proof.
 `tools/agent-review.sh` reads which of the two the merged pull request was, through the record of the
 review of its head or the comment that proves it, and refuses a commit that merged on neither:
 

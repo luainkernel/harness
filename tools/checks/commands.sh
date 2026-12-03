@@ -661,12 +661,24 @@ gh_trunk() {
 	printf '%s\n' "${trunk:-$(project_trunk "$(input_cwd "$1")")}"
 }
 
-# whether the pull request <number> of the repository <repo> adds what complexity.sh calls small, and a
-# comment of the account <login> on it names its head <sha>, the proof a mechanical change merges on,
-# asked with GH_TOKEN
+# whether the pull request <number> of the repository <repo> changes none of the files that decide whether
+# the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
+# leak or the harness, the scripts that merge and set the status merge-guard reads and the settings that
+# wire the guards, unless it adds one with its cases, as a port of a guard does, and a comment of the
+# account <login> on it names its head <sha>, the proof it merges on in place of review.js
+# (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN
 gh_proved() {
-	[ "$(bash "$(harness_root)/tools/complexity.sh" "$2" "$1" 2> /dev/null)" = "complexity: small" ] &&
-		gh api "repos/$1/issues/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$3\") | .body" 2> /dev/null |
+	local files gate
+	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
+		--jq '.[] | if .status == "added" then "+" + .filename else .filename, .previous_filename // empty end' 2> /dev/null) ||
+		return 1
+	for gate in tools/checks/{commands,project,harness-mixed,machine-leak}.sh tools/{agent-review,merge}.sh \
+		.claude/settings.json tools/checks/{fixup,leak,merge,pr-body,push,review-post,rewrite,stacked}-guard.sh; do
+		printf '%s\n' "$files" | grep -qxF "$gate" && return 1
+		printf '%s\n' "$files" | grep -qxF "+$gate" &&
+			! printf '%s\n' "$files" | grep -qxF "+tools/checks/cases/$(basename "$gate" .sh).cases" && return 1
+	done
+	gh api "repos/$1/issues/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$3\") | .body" 2> /dev/null |
 		grep -qF "${4:0:9}"
 }
 
