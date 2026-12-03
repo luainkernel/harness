@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: message
+# a question mark anywhere, and an opening interrogative, in Portuguese or English
+named	what is left?
+named	merge 2214; entendido?
+named	pq o build falhou
+named	por que o build falhou
+named	o que falta
+named	cadê a PR
+named	How does the guard read it
+named	merge 2214\nquando o CI passar
+silent	merge 2214
+silent	abre o PR da 113
+silent	explica o porquê do build
+# an empty message
+silent	
+

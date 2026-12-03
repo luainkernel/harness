@@ -26,6 +26,9 @@
 # which Claude Code adds to the turn, or `silent`; it runs, and CLAUDE_PROJECT_DIR names, the
 # directory of the case, its `# cwd:` where one is given, so a hook settings.json hands
 # "$CLAUDE_PROJECT_DIR" as its argument runs with none and reads that directory as `.`.
+# A `# file: <name>` line makes the cases after it the contents of a file of that name, a `\n` a
+# newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
+# of an input, until `# file:`: its verdict is `named` where it prints, and `silent` where it does not.
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
@@ -57,8 +60,9 @@ fi
 unset $(git rev-parse --local-env-vars)
 
 limit=10
-answers=$(mktemp)
-trap 'rm -f "$answers"' EXIT
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+answers=$scratch/gh.answers
 export GH_ANSWERS=$answers PATH=$dir/cases/stub:$PATH
 wrong=0
 total=0
@@ -73,6 +77,7 @@ for cases in "$@"; do
 		bash "$fixture" "$cwd" > /dev/null 2>&1 || { rm -rf "$cwd"; echo "$(basename "$fixture"): fails"; exit 1; }
 	fi
 	event=PreToolUse
+	file=
 	tool=Bash
 	agent=
 	transcript=
@@ -84,6 +89,7 @@ for cases in "$@"; do
 		case "$want" in
 			"# event: "PreToolUse|"# event: "PostToolUse|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
 				event=${want#\# event: }; continue ;;
+			"# file:"*) file=${want#\# file:}; file=${file# }; continue ;;
 			"# tool: "*) tool=${want#\# tool: }; continue ;;
 			"# agent:"*) agent=${want#\# agent:}; agent=${agent# }; continue ;;
 			"# transcript:"*) transcript=${want#\# transcript:}; transcript=${transcript# }; continue ;;
@@ -99,10 +105,15 @@ for cases in "$@"; do
 			*:Bash) field=command ;;
 			*) field= ;;
 		esac
+		[ -z "$file" ] || field=text
 		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; }
 		run=${cwd:-.}
 		[ "$event" = PreToolUse ] || run=${casecwd:-$run}
-		out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
+		if [ -n "$file" ]; then
+			printf '%s' "$value" > "$scratch/$file"
+			out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null)
+		else
+			out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
 			'{session_id: "cases", hook_event_name: $event}
 			+ if $event == "UserPromptSubmit" then {prompt: $value}
 			elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
@@ -116,8 +127,12 @@ for cases in "$@"; do
 			+ if $transcript == "" then {} else {transcript_path: $transcript} end + if $cwd == "" then {} else {cwd: $cwd} end' |
 			(cd "$run" && { [ "$event" = PreToolUse ] || export CLAUDE_PROJECT_DIR=$PWD; } &&
 				env "${envs[@]}" timeout "$limit" bash "$guard") 2> /dev/null)
+		fi
 		rc=$?
-		case $event:$rc in
+		case ${file:+file}$event:$rc in
+			file*:0) got=named
+				[ -n "$out" ] || got=silent ;;
+			file*) got="status $rc" ;;
 			*:2) got=block ;;
 			PreToolUse:0) got=pass ;;
 			*:0) got=silent
