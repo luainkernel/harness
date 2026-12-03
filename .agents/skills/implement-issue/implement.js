@@ -43,10 +43,10 @@
 //               the filing are the session's
 //   build       what the host runs in place of the suite and the examples, review.js's own argument:
 //               a change whose done criteria are a run of its own tool spells that run here
-//   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the groomer, the
-//               implementer, a fix and the reviewer, review.js's own argument too: the agent closes its
-//               checkpoint and returns, and the same prompt is launched again for one that reads it
-//               first; default none, so a pilot run names it
+//   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the implementer, a
+//               fix and the reviewer, review.js's own argument too: the agent closes its checkpoint and
+//               returns, and the same prompt is launched again for one that reads it first; default
+//               120000. The groomer takes none, which saved nothing at any ceiling (D245)
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,
@@ -104,13 +104,13 @@ const DRAFT = base === trunk ? '' : ' It opens as a draft (`-F draft=true`), whi
 const RELAUNCHES = 3
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
 // ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt
-const CEILING = (file) => a.ceiling ? `
-CONTEXT CEILING: ${a.ceiling} tokens, checkpoint ${file}
+const CEILING = (file) => `
+CONTEXT CEILING: ${a.ceiling || 120000} tokens, checkpoint ${file}
 Past that context ${H}tools/checks/ceiling-guard.sh refuses every call but your answer, one that names the
 checkpoint and git: write in the checkpoint where you are, the worktree and what is left, commit what is done and
 push it as this prompt says, and answer with ceiling true and the rest as far as it stands; an agent launched in
 your place reads the checkpoint first.
-` : ''
+`
 // an agent the ceiling stopped is launched again on its prompt, which reads the checkpoint first
 const ceiled = async (prompt, file, options) => {
   let answer = await agent(prompt + CEILING(file), options)
@@ -361,8 +361,8 @@ ENTRIES:
 ${JSON.stringify(entries.map((entry, index) => ({ index, ...entry })), null, 2)}
 `
 
-// the answer of an agent the ceiling stopped, which a launch that names none never asks for
-const STOPPED = a.ceiling ? { ceiling: { type: 'boolean', description: 'true when the context ceiling stopped you before the task was done; the checkpoint says where' } } : {}
+// the answer of an agent the ceiling stopped
+const STOPPED = { ceiling: { type: 'boolean', description: 'true when the context ceiling stopped you before the task was done; the checkpoint says where' } }
 
 const LEFT = { type: 'array', items: { type: 'object', properties: {
   title: { type: 'string' }, body: { type: 'string' }, severity: { type: 'string', enum: ['high', 'medium', 'low'] },
@@ -447,7 +447,6 @@ const GROOMED = { type: 'object', properties: {
   update: { type: 'string', description: 'for implement, the text the issue takes under its Update: line; empty otherwise' },
   sources: { type: 'array', items: { type: 'string' }, description: 'what was read, as file:line or URL' },
   notes: { type: 'string' },
-  ...STOPPED,
 }, required: ['verdict', 'merit', 'consumer', 'shapes', 'update', 'sources', 'notes'] }
 
 const PREPARED = { type: 'object', properties: {
@@ -496,7 +495,7 @@ const unrun = (impl, build) => build?.skipped ? [] : (impl.examples || []).filte
 let groomed = null
 if ((a.agents || {}).groom) {
   phase('Groom')
-  groomed = await ceiled(GROOM, groomCheckpoint, { label: `groom:${a.issue}`, phase: 'Groom', agentType: 'lunatik-groomer', schema: GROOMED, ...role('groom') })
+  groomed = await agent(GROOM, { label: `groom:${a.issue}`, phase: 'Groom', agentType: 'lunatik-groomer', schema: GROOMED, ...role('groom') })
   if (groomed?.verdict !== 'implement') {
     log(`#${a.issue} ${groomed ? `groomed: ${groomed.verdict}` : 'not groomed: the groomer died'}; the session reads the result`)
     return { issue: a.issue, groomed, pr: 0 }

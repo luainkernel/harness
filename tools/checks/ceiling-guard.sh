@@ -7,8 +7,8 @@
 # its checkpoint and returns, and the workflow launches one in its place that reads the checkpoint
 # first (luainkernel/harness#6, D192). Its prompt names the ceiling and the checkpoint on a line of
 # its own, `CONTEXT CEILING: <tokens> tokens, checkpoint <path>`, which implement.js and review.js
-# write when a launch names args.ceiling. The call carries the agent's agent_id and the session's
-# transcript_path, beside which the agent's own transcript sits,
+# write, 120000 tokens where a launch names no args.ceiling. The call carries the agent's agent_id
+# and the session's transcript_path, beside which the agent's own transcript sits,
 # <session>/subagents/workflows/<run>/agent-<agent_id>.jsonl, read as context.sh reads a session's.
 # Past the ceiling, blocks (exit 2) every call but the agent's answer, StructuredOutput, one whose
 # input names the checkpoint and a shell call that runs git and cd alone, but for the `$(cat <file>)`

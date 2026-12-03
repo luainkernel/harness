@@ -75,7 +75,7 @@
 //               carries no harness, or false where nothing runs on the host
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the reviewer: it closes
 //               the checkpoint and returns, and the same prompt is launched again for one that reads it
-//               first; default none
+//               first; default 120000
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, the conventions
 //               of CONVENTIONS.md it keeps its own in place of, since the runtime reads no file
 //               (tools/checks/project.sh); default none, as in the harness's own checkout. Where it
@@ -115,15 +115,15 @@ const api = (path) => a.gh === false
 const RELAUNCHES = 3
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
 // ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt
-const CEILING = a.ceiling ? `
-CONTEXT CEILING: ${a.ceiling} tokens, checkpoint ${checkpoint}
+const CEILING = `
+CONTEXT CEILING: ${a.ceiling || 120000} tokens, checkpoint ${checkpoint}
 Past that context ${H}tools/checks/ceiling-guard.sh refuses every call but your answer, one that names the
 checkpoint and git: write in the checkpoint where you are, the worktree and what is left, commit and push the
 fixups made, and answer with ceiling true, ready false and the rest as far as it stands; a reviewer launched in
 your place reads the checkpoint first.
-` : ''
-// the answer of a reviewer the ceiling stopped, which a launch that names none never asks for
-const STOPPED = a.ceiling ? { ceiling: { type: 'boolean', description: 'true when the context ceiling stopped you before the review was done; the checkpoint says where' } } : {}
+`
+// the answer of a reviewer the ceiling stopped
+const STOPPED = { ceiling: { type: 'boolean', description: 'true when the context ceiling stopped you before the review was done; the checkpoint says where' } }
 
 // a push from an agent is refused on some machines, so the fixup stays a commit and its launcher pushes
 const FIXUP = a.push === false
