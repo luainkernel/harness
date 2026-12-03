@@ -17,8 +17,17 @@
 # and `# transcript:` takes it away; a `# cwd: <path>` line gives them that cwd, the directory a
 # session's cd left, in place of the fixture's directory, a relative path read from there, and
 # `# cwd:` takes it away.
-# Only the guards whose verdict the command decides, alone or with the repository it runs in, the
-# directory the session's cd left or the processes beside it, have cases, and no case asks GitHub: the
+# A `# event: <event>` line makes the cases after it inputs of a hook Claude Code runs at <event>, the
+# script of the cases file's name under .claude/hooks or tools/checks, written as its hooks reference
+# shows them: at PostToolUse the tool's input as above, with the tool_response that names its file, at
+# UserPromptSubmit the prompt, at Stop the last_assistant_message, and at SessionStart the source, a
+# `\n` a newline in the three; `# event: PreToolUse` takes the guards back. The verdict of a hook is
+# `block`, where it exits 2 or prints the decision to block, `inject`, where it prints anything else,
+# which Claude Code adds to the turn, or `silent`; it runs, and CLAUDE_PROJECT_DIR names, the
+# directory of the case, its `# cwd:` where one is given, so a hook settings.json hands
+# "$CLAUDE_PROJECT_DIR" as its argument runs with none and reads that directory as `.`.
+# Only a verdict the input decides, alone or with the repository it runs in, the directory the
+# session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
 # after a `# gh <word>: <answer>` line of the cases file, and fails at every other, unless an
 # `# env: PATH=` line puts a gh the fixture writes before it; <guard>.fixture.sh, beside the cases of one that reads the repository, builds it in a
@@ -56,12 +65,14 @@ total=0
 for cases in "$@"; do
 	guard="$(cd "$(dirname "$cases")/.." && pwd)/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases).sh"
+	[ -f "$guard" ] || guard="$dir/../../.claude/hooks/$(basename "$cases" .cases).sh"
 	fixture=${cases%.cases}.fixture.sh
 	cwd=
 	if [ -f "$fixture" ]; then
 		cwd=$(mktemp -d)
 		bash "$fixture" "$cwd" > /dev/null 2>&1 || { rm -rf "$cwd"; echo "$(basename "$fixture"): fails"; exit 1; }
 	fi
+	event=PreToolUse
 	tool=Bash
 	agent=
 	transcript=
@@ -71,6 +82,8 @@ for cases in "$@"; do
 	while IFS=$'\t' read -r want value description; do
 		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
 		case "$want" in
+			"# event: "PreToolUse|"# event: "PostToolUse|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
+				event=${want#\# event: }; continue ;;
 			"# tool: "*) tool=${want#\# tool: }; continue ;;
 			"# agent:"*) agent=${want#\# agent:}; agent=${agent# }; continue ;;
 			"# transcript:"*) transcript=${want#\# transcript:}; transcript=${transcript# }; continue ;;
@@ -79,23 +92,36 @@ for cases in "$@"; do
 			"# env: "*) envs+=("${want#\# env: }"); continue ;;
 			""|"#"*) continue ;;
 		esac
-		case "$tool" in
-			Agent) field=subagent_type ;;
-			Workflow) field=script ;;
-			Bash) field=command ;;
+		case "$event:$tool" in
+			UserPromptSubmit:*|Stop:*|SessionStart:*) field=text ;;
+			*:Agent) field=subagent_type ;;
+			*:Workflow) field=script ;;
+			*:Bash) field=command ;;
 			*) field= ;;
 		esac
 		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; }
-		jq -nc --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
-			'{tool_name: $tool, tool_input: ((if $field == "" then $value | fromjson else {($field): $value} end)
-			+ if $description == "" then {} else {description: $description} end)}
+		run=${cwd:-.}
+		[ "$event" = PreToolUse ] || run=${casecwd:-$run}
+		out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
+			'{session_id: "cases", hook_event_name: $event}
+			+ if $event == "UserPromptSubmit" then {prompt: $value}
+			elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
+			elif $event == "SessionStart" then {source: $value}
+			else ((if $field == "" then $value | fromjson else {($field): $value} end)
+				+ if $description == "" then {} else {description: $description} end) as $input
+			| {tool_name: $tool, tool_input: $input}
+			+ if $event == "PostToolUse" then {tool_response: (if $input.file_path then {filePath: $input.file_path} else {} end)}
+			else {} end end
 			+ if $agent == "" then {} else {agent_id: $agent} end
 			+ if $transcript == "" then {} else {transcript_path: $transcript} end + if $cwd == "" then {} else {cwd: $cwd} end' |
-			(cd "${cwd:-.}" && env "${envs[@]}" timeout "$limit" bash "$guard") > /dev/null 2>&1
+			(cd "$run" && { [ "$event" = PreToolUse ] || export CLAUDE_PROJECT_DIR=$PWD; } &&
+				env "${envs[@]}" timeout "$limit" bash "$guard") 2> /dev/null)
 		rc=$?
-		case $rc in
-			0) got=pass ;;
-			2) got=block ;;
+		case $event:$rc in
+			*:2) got=block ;;
+			PreToolUse:0) got=pass ;;
+			*:0) got=silent
+				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; } ;;
 			*) got="status $rc" ;;
 		esac
 		total=$((total + 1))

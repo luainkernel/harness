@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the checkout on-edit.fixture.sh builds, whose files the checks read after the edit
+# event: PostToolUse
+# tool: Write
+block	{"file_path": "leak.txt", "content": "the key"}
+silent	{"file_path": "clean.txt", "content": "the key"}
+# an ignored file reaches no commit, a tracked one is read on the lines the edit added, and a file gone is not read
+silent	{"file_path": "ignored.txt", "content": "the key"}
+silent	{"file_path": "tracked.txt", "content": "the key"}
+silent	{"file_path": "gone.txt", "content": "the key"}
+# tool: Edit
+block	{"file_path": "leak.txt", "old_string": "key", "new_string": "keys"}
+
