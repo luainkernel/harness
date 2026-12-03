@@ -40,7 +40,9 @@
 # under the project's tools/checks, or the harness's where that directory holds none.
 # A case runs for ten seconds at most, so a guard that never returns, or one that exits neither 0 nor 2,
 # is a wrong verdict, its status, and the run goes on.
-# Prints each wrong verdict and a count, and exits 1 when one is wrong.
+# Prints each wrong verdict and a count, and exits 1 when one is wrong; run over every cases file, it
+# names too each script the harness's or the project's .claude/settings.json wires that none holds,
+# which fails nothing.
 #
 # Usage: bash tools/checks/cases.sh [<cases file>...]   (default every file under tools/checks/cases, the
 #        harness's, a layer's the project mounts it through and the project's)
@@ -54,6 +56,12 @@ if [ $# -eq 0 ]; then
 		[ "$checks" -ef "$dir" ] || for cases in "$checks"/cases/*.cases; do
 			[ -f "$cases" ] && set -- "$@" "$cases"
 		done
+	done
+	held=$(for cases; do basename "$cases" .cases; done)
+	for settings in "$dir/../../.claude/settings.json" "$(project_root)/.claude/settings.json"; do
+		[ -f "$settings" ] && jq -r '.hooks[][].hooks[].command' "$settings"
+	done | grep -oE '[^/"]+\.sh' | sort -u | while read -r script; do
+		grep -qxF "${script%.sh}" <<< "$held" || echo "cases: $script, which .claude/settings.json wires, has no cases"
 	done
 fi
 # shellcheck disable=SC2046 # git rebase -x and a hook export GIT_DIR, where a fixture would write
