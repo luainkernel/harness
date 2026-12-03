@@ -28,5 +28,10 @@ while IFS='|' read -r file opening; do
 		printf '\nThe rule opening with "%s" is not in %s; .claude/hooks/on-compact.sh names it.\n' "$opening" "$file"
 	fi
 done <<< "$rules"
+
+# the hand-off on-prompt.sh names for this process and session, which a compaction keeps
+command -v jq > /dev/null || exit 0
+handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$(jq -r '.session_id // empty').md
+[ -f "$handoff" ] && printf '\nThe session wrote its hand-off before the compaction, %s: read it before anything else.\n' "$handoff"
 exit 0
 

@@ -544,6 +544,15 @@ runs: the maintainer resumes a cleared session with that one word, "prefiro dize
 and on 2026-11-26 two sessions cleared within a minute of each other both continued the newest, one of
 them the other's.
 
+A message of only "auto" tells the session the maintainer is away until his next message, which he
+asked for on 2026-12-03, "quando preciso me ausentar e que vc continue trabalhando... sem esperar o meu
+clear" (D252 B): `on-prompt.sh` leaves a mark under the project's `scratch/auto/`, named by the process,
+which a compaction and a clear keep, and removes it on any other message of his. While it stands, the
+turn past the limit keeps its hand-off current and goes on working, with no clear notice, which
+`on-stop.sh` then does not ask for; a task's notification carries that reminder too, since no message
+of his comes while he is away; and Claude Code's compaction stands for his clear. A first message of
+"auto" after a clear continues the hand-off as "continue" does.
+
 `ceiling-guard.sh`, wired before every tool call, holds a workflow agent to the context ceiling its
 prompt sets, a line `CONTEXT CEILING: <tokens> tokens, checkpoint <path>` that `implement.js` and
 `review.js` write into the implementer's, a fix's and the reviewer's prompts, 120000 tokens where a
@@ -743,7 +752,8 @@ of them on the block, and two decisions that described the mechanism.
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or
 `.agents/rules/` by the words it opens with, so the hook keeps no copy: what the session corrected
 before the compaction survives only in the summary. A rule reworded past its opening is named
-instead of printed, and the hook's list follows it.
+instead of printed, and the hook's list follows it. It names too the hand-off the session wrote under
+its process and its id, which a compaction keeps, to read before anything else.
 
 `push-guard.sh`, wired before a shell call, refuses a `git push` in a command that also runs a
 rebase, a merge, a cherry-pick, an am or a revert, and one from a tree with any of those in progress:
