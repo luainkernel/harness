@@ -29,10 +29,12 @@ fi
 [ -s "$reply" ] || exit 0
 
 checks="$(dirname "$0")/../../tools/checks"
-# the hand-off on-prompt.sh names for this process and session
-handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$(printf '%s' "$input" | jq -r '.session_id').md
+session=$(printf '%s' "$input" | jq -r '.session_id')
+# the hand-off and the mark of an absence on-prompt.sh names for this process and session
+handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$session.md
+away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
 findings=$(for check in decision reboot-capture handoff citation tldr settled; do bash "$checks/$check.sh" "$reply"; done
-	bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript")
+	[ -e "$away" ] || bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript")
 [ -n "$findings" ] || exit 0
 jq -n --arg reason "${findings//$reply/the reply}" '{decision: "block", reason: $reason}'
 exit 0

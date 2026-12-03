@@ -34,7 +34,7 @@ while read -r name; do
 	[ -n "$continued" ] || running "$pid" || continued=$name
 done <<< "$handoffs"
 
-echo "Hand-offs a session left in $dir before it was cleared, newest first; the one this session continues is read before anything else${continued:+, and a first message that says only \"continue\" continues $dir/$continued}:"
+echo "Hand-offs a session left in $dir before it was cleared, newest first; the one this session continues is read before anything else${continued:+, and a first message that says only \"continue\", or \"auto\" for a maintainer away, continues $dir/$continued}:"
 while read -r name; do
 	printf '%s  %s\n' "$(date -r "$dir/$name" '+%F %R')" "$dir/$name"
 done <<< "$handoffs"

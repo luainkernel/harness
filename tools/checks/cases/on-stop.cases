@@ -9,4 +9,8 @@ silent	Commitei e empurrei o branch.
 silent	D1 B: foi decisão sua, e o branch segue nela.
 # a turn that ends on no text
 silent	
+# a maintainer away, for whom the session goes on in place of a clear
+# env: CLAUDE_PID=4242
+silent	A sessão pode ser limpa.
+block	A ordem dos commits é decisão sua.
 
