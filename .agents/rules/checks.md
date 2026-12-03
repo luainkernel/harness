@@ -525,13 +525,16 @@ all, in four sessions.
 
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
-turn past 300k tokens to write a hand-off at the next boundary, a run returned or a pull request merged,
+turn past 150k tokens to write a hand-off at the next boundary, a run returned or a pull request merged,
 to the project's `scratch/handoff/` under its process and the session's id: the open decisions by their IDs, the runs in
 flight with their scratch directories and the pull requests that wait, and then to end the reply on the
 clear notice `clear-notice.sh` prints. Each request carries the whole thread again: from 2026-10-28 to 2026-11-25 the sessions' own
 thread weighed 33.8% of all the project's requests, 77% of its requests past 300k tokens, and the
 maintainer chose the hand-off over a compaction at the boundary, whose summary is all that survives of
-what the session corrected (luainkernel/harness#6, D175). A compaction's boundary stands for the
+what the session corrected (luainkernel/harness#6, D175). The limit is 150k
+(D243): over the sessions' 6741 requests of 2026-11-26 to 29, whose mean context was 255k, a clear at 150k
+followed by the 15 to 30 requests a cleared session takes to reorient saves 27 to 40% of the tokens they
+read, where one at 100k can cost more than it saves. A compaction's boundary stands for the
 request it replaced, with the context the compaction left, so the prompt after one is not read at the
 size before it. `.claude/hooks/on-start.sh`, run as a session starts or is cleared (`SessionStart`,
 matchers `startup` and `clear`), lists the hand-offs there, newest first, to the session that starts,

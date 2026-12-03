@@ -7,7 +7,7 @@
 # it asks rather than directs, adds to the turn that the reply opens on the answer and takes no step
 # it opens, and through tools/checks/table.sh and, when it asks for a table, how much a cell holds for
 # the table to be drawn, and reads the session's transcript through tools/checks/context.sh and, when
-# its last request carried more than 300k tokens of context, that the session writes a hand-off at the
+# its last request carried more than 150k tokens of context, that the session writes a hand-off at the
 # next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints; the checks
 # are plain path-taking scripts (.agents/rules/checks.md), this only translates.
 
