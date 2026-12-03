@@ -573,7 +573,10 @@ marker a call's description carried. While they run, every session on the machin
 busy. A hook `.claude/settings.json` wires at another event keeps its cases there too, under a
 `# event:` line that hands it the input Claude Code sends at that event, and its verdict is what it
 does with the turn: blocks it, adds to it or stays silent; `on-edit.sh` and `checkout-behind.sh`
-had none, and luainkernel/harness#113 listed the five hooks among what nothing exercised.
+had none, and luainkernel/harness#113 listed the five hooks among what nothing exercised. A check
+that takes paths keeps them under a `# file:` line, which writes each case to the file the check is
+handed, as `question.sh`, `table.sh` and `context.sh` do, whose fixtures were scratch files nobody ran
+again (luainkernel/harness#10).
 
 `lunatik-lock.sh`, wired before a shell call, refuses a command that touches the device, an install, a
 reload, a run, a `list`, `-V`, the REPL on a pipe or with `-e`, or a suite, while another operation is on
