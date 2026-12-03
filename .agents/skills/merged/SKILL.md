@@ -15,30 +15,30 @@ that carries them. The review's
 pass goes on that head as a commit status, and the merge names the head, so a push after either is
 refused, by `merge-guard.sh` and by GitHub:
 
-    bash <checkout>/<mount>/tools/agent-review.sh <owner>/<repo> <head> <file that holds the token>
-    bash <checkout>/<mount>/tools/merge.sh <owner>/<repo> <N> <head> <file that holds the token>
+    bash <checkout>/<mount>/tools/write.sh agent-review <owner>/<repo> <head> <file that holds the token>
+    bash <checkout>/<mount>/tools/write.sh merge <owner>/<repo> <N> <head> <file that holds the token>
 
 The CI is waited for by `bash <checkout>/<mount>/tools/ci-wait.sh <owner>/<repo> <head> <file that holds
 the token>`, run in the background, and its exit 0 makes the merge the next call; a wait spelled by hand
 is a filter nobody ran.
 
-`tools/agent-review.sh` sets the status only on the review's own record, the newest reviewer at `high`
+The `agent-review` route of `tools/write.sh` sets the status only on the review's own record, the newest reviewer at `high`
 effort or above of a tip whose tree is the head's, when it returned ready, so a fold, which moves the
 head and not the tree, keeps it, and a later review that returns it not ready withdraws it. Where no
 such reviewer read the head's tree, the newest one of the pull request the ceiling did not stop, by its label `review:<N>` or
 `review:<branch>`, passes a head that changes at most 20 lines of its tip once a comment of the session
 on the pull request names the head with its proof, whatever that review returned: the fix of what it
 found needs no second review, and the status names the review, the lines and the proof.
-`tools/merge.sh` hands `merge-guard.sh` the merge it runs,
+Its `merge` route hands `merge-guard.sh` the merge it runs,
 `gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f merge_method=rebase -f sha=<head>`, and runs it
 only where the guard passes it, never with `MERGE_OK=1`, and prints GitHub's answer, whose `sha` is the
-commit the merge put on the trunk. Each runs as a command of its own, spelled as the `permissions.allow` rule that
-allows it spells it, by its absolute path in the checkout sessions start in, with no `GH_TOKEN=` before
-it, which no rule matches past: the auto mode classifier refuses the session's own write of the status,
+commit the merge put on the trunk. Each runs as a command of its own, spelled as the one `permissions.allow` rule
+that allows `tools/write.sh` spells it, by its absolute path in the checkout sessions start in, with
+no `GH_TOKEN=` before it, which no rule matches past: the auto mode classifier refuses the session's own write of the status,
 and its merge of a pull request on a proof, where the conversation holds no order of the
-maintainer's, as after a `/clear`. That checkout follows master, and `tools/merge.sh` runs the
-`merge-guard.sh` beside it, so a copy in a worktree, where an edit to the guard or to either script
-decides, matches no rule and goes to the classifier. Any other merges on a proof in place of the review: a
+maintainer's, as after a `/clear`. That checkout follows master, and each route runs the
+guard beside it, so a copy in a worktree, where an edit to the guard or to a route decides, matches no
+rule and goes to the classifier. Any other merges on a proof in place of the review: a
 comment on it, opened by GitHub's note that an LLM wrote it, naming its head beside the command that
 shows the defect before, its result after and the case still refused, or, for text no command reads,
 the passage it replaces beside the new one, and the merge names that head. A repository whose CI runs
@@ -47,9 +47,9 @@ place of that CI on a comment that names the head beside the line, its gate run 
 (`.agents/rules/checks.md`, of `merge-guard.sh`). What the review left as
 issues is filed before the merge, as implement-issue's last stage files it. A pull request the
 maintainer orders merged in his own words takes `MERGE_OK=1` on the `gh api` merge, run without
-`tools/merge.sh`, which never carries it. One of a repository where he ordered the session's harness
+`tools/write.sh`, which never carries it. One of a repository where he ordered the session's harness
 pull requests merged on its own evaluation, which a line of `HARNESS_JUDGED` in the machine's
-environment names, merges through `tools/merge.sh` on a comment of the session that names its head
+environment names, merges through `tools/write.sh merge` on a comment of the session that names its head
 with what it evaluated, the pull request labelled `harness` unless the repository is the harness's
 own. The steps below follow either merge,
 and the report reaches him as it does for his own.
@@ -121,12 +121,12 @@ report says the body was edited. #2119 and #2129 kept their "stacks on #N" after
 Once no open pull request is based on it, the merged branch goes, from this repository and from the
 checkout, unless a worktree holds it checked out:
 
-    bash <checkout>/<mount>/tools/delete-branch.sh <owner>/<repo> <head.ref> <file that holds the token>
+    bash <checkout>/<mount>/tools/write.sh delete-branch <owner>/<repo> <head.ref> <file that holds the token>
     git branch -D <head.ref>
 
-`tools/delete-branch.sh` deletes the branch on GitHub only where its tip is the head the pull request
-merged with, and runs as `tools/merge.sh` does, a command of its own by its absolute path in the
-checkout sessions start in, under the `permissions.allow` rule that spells it: the auto mode
+The `delete-branch` route deletes the branch on GitHub only where its tip is the head the pull request
+merged with, and runs as the `merge` route does, a command of its own by its absolute path in the
+checkout sessions start in, under the same `permissions.allow` rule: the auto mode
 classifier refuses the session's own `git push --delete` of a branch no autoMode rule names, and the
 delete is the session's, never a script handed to the maintainer. Its commits are on master under new
 SHAs, and GitHub keeps the old head as `refs/pull/<N>/head`. The branch of a pull request the posting
@@ -142,12 +142,12 @@ shows. There the script reports the branch gone, and the checkout's branch still
 
 A pull request of the harness's own repository reaches a project only through the commit its mount
 points at. Once one merges, its `agent-review` status goes on the commit the merge put on the harness's
-trunk, the `sha` the merge answered, which `tools/merge.sh` prints: the rebase gave the reviewed head a new SHA, and a bump is read on
+trunk, the `sha` the merge answered, which the `merge` route prints: the rebase gave the reviewed head a new SHA, and a bump is read on
 that one. One merged on its proof takes the status too, its description naming the proof.
-`tools/agent-review.sh` reads which of the two the merged pull request was, through the record of the
+The `agent-review` route reads which of the two the merged pull request was, through the record of the
 review of its head or the comment that proves it, and refuses a commit that merged on neither:
 
-    bash <checkout>/<mount>/tools/agent-review.sh <owner>/<harness> <merged commit> <file that holds the token>
+    bash <checkout>/<mount>/tools/write.sh agent-review <owner>/<harness> <merged commit> <file that holds the token>
 
 A mount pins a release of the harness and nothing between two (D259 C, 2026-12-03): once the session's
 queue of harness pull requests is empty, the batch ends with a patch release, cut as the
@@ -166,7 +166,7 @@ copy, which no bump moves, and takes a pull request that mounts it in its place:
     git -C <project checkout>/<mount> fetch origin --tags && git -C <project checkout>/<mount> checkout <tag>
     git -C <project checkout> add <mount>
 
-The bump merges as section 0 merges a harness pull request, through `tools/merge.sh`, on the project's CI, which runs the shared
+The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's CI, which runs the shared
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
 D102 B): `merge-guard.sh` reads that commit on the harness's trunk, named by a tag, carrying the
 `agent-review` status and passing the check runs its push to the trunk started, and asks no status of

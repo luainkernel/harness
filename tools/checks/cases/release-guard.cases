@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the directory release-guard.fixture.sh writes; the command is the one tools/release-publish.sh hands it
+# run in the directory release-guard.fixture.sh writes; the command is the one tools/write/release-publish.sh hands it
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=cases
 # env: HARNESS_JUDGED=

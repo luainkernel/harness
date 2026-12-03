@@ -17,14 +17,14 @@
 # since the body is held to its reader as it opens, and its effort in its transcript, both under Claude
 # Code's projects directory. The commit a rebase merge put
 # on the trunk passes when a reviewer so returned the head of the pull request it merged, or that pull
-# request merged on its proof (the merged skill, sections 0 and 5). The session runs it under a narrow
-# permissions.allow rule: the auto mode classifier refuses the session's own write of the status where
+# request merged on its proof (the merged skill, sections 0 and 5). The session runs it through
+# tools/write.sh: the auto mode classifier refuses the session's own write of the status where
 # no order of the maintainer's is in the conversation, as after a /clear.
 #
-# Usage: bash tools/agent-review.sh <owner>/<repo> <sha> <file that holds the token>
+# Usage: bash tools/write.sh agent-review <owner>/<repo> <sha> <file that holds the token>
 
-[ $# -eq 3 ] || { echo "usage: $0 <owner>/<repo> <sha> <token file>" >&2; exit 2; }
-. "$(dirname "$(readlink -f "$0")")/checks/commands.sh"
+[ $# -eq 3 ] || { echo "usage: bash tools/write.sh agent-review <owner>/<repo> <sha> <token file>" >&2; exit 2; }
+. "$(dirname "$(readlink -f "$0")")/../checks/commands.sh"
 
 repo=$1
 GH_TOKEN=$(cat "$3" 2> /dev/null)

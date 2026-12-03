@@ -210,9 +210,9 @@ named, not one discovered at that consumer's build.
   OK of his on the text, and what an implement-issue run returns, its label, the groomer's `Update:`
   and its issues, as the run returns. He ordered those posted always, "e sempre grave", and every post
   on 2026-11-27, "nao precisa mais me pedir autorizacao para postar". One the auto mode classifier
-  refuses takes, in the same turn, a route it passes, `tools/merge.sh` or one built for it, and only
-  its grant is his, once (`tools/checks/handoff.sh`). `tools/checks/settled.sh` names a decision that
-  asks whether to post one.
+  refuses takes, in the same turn, a route it passes, a route of `tools/write.sh`, and only that
+  script's grant is his, once (`tools/checks/handoff.sh`). `tools/checks/settled.sh` names a decision
+  that asks whether to post one.
 * A question from the maintainer is answered, and the turn takes no step the question opens: what the
   answer recommends is proposed with its decision, not done; `.claude/hooks/on-prompt.sh` reminds a
   turn that reads a question. A message that ends in a question mark is a question whatever the text

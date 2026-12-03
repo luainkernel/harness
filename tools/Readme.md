@@ -3,18 +3,6 @@
 Each GitHub tool here reads the repository the checkout's `origin` names, and `issues.sh`,
 `issue-since.sh` and `pr-status.sh` another one `LUNATIK_REPO` names.
 
-## agent-review.sh
-
-Sets the `agent-review` status `checks/merge-guard.sh` reads on a commit, and only where the record
-of a review passed it: the newest review of it, or of a commit of its tree, that `review.js` ran at
-`high` effort or above returned it ready, or, past the newest such review of its pull request, it changes
-at most 20 lines and a comment names it, or, for a commit a merge put on the trunk, the pull request it
-merged was reviewed so or merged on its proof (the merged skill, sections 0 and 5).
-
-```sh
-bash tools/agent-review.sh luainkernel/harness 1fdae56 <token file>    # agent-review: 1fdae56ae: review.js: ready, wf_1a941637-11a at high
-```
-
 ## ci-wait.sh
 
 Waits until the CI of a commit ends, every workflow run and every check run completed, prints the check
@@ -32,17 +20,6 @@ Prints the `complexity:` label each pull request carries, by the lines it adds: 
 
 ```sh
 GH_TOKEN=... bash tools/complexity.sh 2340    # complexity: medium
-```
-
-## delete-branch.sh
-
-Deletes a merged branch on GitHub, or the branch of a pull request the posting account opened and closed
-unmerged, and only where its tip is the head the pull request merged or closed with (the
-merged skill, section 4).
-
-```sh
-bash tools/delete-branch.sh luainkernel/lunatik checks-held-edit-repo <token file>
-# delete-branch: luainkernel/lunatik checks-held-edit-repo deleted at <tip>, the head #2440 merged with
 ```
 
 ## issues.sh
@@ -65,28 +42,6 @@ implement-issue skill runs it before each launch; the commits are read, not obey
 
 ```sh
 GH_TOKEN=... bash tools/issue-since.sh 2131    # names 097d27e13, which added the case the issue asks for
-```
-
-## merge.sh
-
-Merges a pull request by rebase, its head named, only where `checks/merge-guard.sh` passes the merge,
-and prints GitHub's answer, whose `sha` is the commit the merge put on the trunk (the merged skill,
-sections 0 and 5).
-
-```sh
-bash tools/merge.sh luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077f8a <token file>
-# {"sha":"81daee218441d11a3140c796004901311f52985e","merged":true,"message":"Pull Request successfully merged"}
-```
-
-## release-publish.sh
-
-Publishes a draft release of the harness under its tag, made the latest, only where
-`checks/release-guard.sh` passes the write, and prints the tag and the release's page (the release
-skill, step 5).
-
-```sh
-bash tools/release-publish.sh luainkernel/harness 468060877 v0.1.1 <token file>
-# release-guard: the release 468060877 of luainkernel/harness is no draft. ...
 ```
 
 ## mounts.sh
@@ -172,5 +127,37 @@ stopped by hand afterwards.
 sudo bash tools/watchdog.sh examples/ifquarantine/control
 sudo LUNATIK_WATCHDOG_GRACE=10 bash tools/watchdog.sh examples/filter/sni --context=softirq --percpu
 sudo bash tools/watchdog.sh examples/echod/daemon spawn  # a script that returns a thread body
+```
+
+## write.sh
+
+Runs a guarded write through its route, the script of that name under `write/`, which runs it where its
+guard passes it, under the one `permissions.allow` rule that names `write.sh`; a route it does not list
+is refused.
+
+- `agent-review` sets the `agent-review` status `checks/merge-guard.sh` reads on a commit, and only
+  where the record of a review passed it: the newest review of it, or of a commit of its tree, that
+  `review.js` ran at `high` effort or above returned it ready, or, past the newest such review of its
+  pull request, it changes at most 20 lines and a comment names it, or, for a commit a merge put on the
+  trunk, the pull request it merged was reviewed so or merged on its proof (the merged skill, sections
+  0 and 5).
+- `merge` merges a pull request by rebase, its head named, only where `checks/merge-guard.sh` passes
+  the merge, and prints GitHub's answer, whose `sha` is the commit the merge put on the trunk (the
+  merged skill, sections 0 and 5).
+- `delete-branch` deletes a merged branch on GitHub, or the branch of a pull request the posting
+  account opened and closed unmerged, and only where its tip is the head the pull request merged or
+  closed with (the merged skill, section 4).
+- `release-publish` publishes a draft release of the harness under its tag, made the latest, only
+  where `checks/release-guard.sh` passes the write, and prints the tag and the release's page (the
+  release skill, step 5).
+
+```sh
+bash tools/write.sh agent-review luainkernel/harness 1fdae56 <token file>    # agent-review: 1fdae56ae: review.js: ready, wf_1a941637-11a at high
+bash tools/write.sh merge luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077f8a <token file>
+# {"sha":"81daee218441d11a3140c796004901311f52985e","merged":true,"message":"Pull Request successfully merged"}
+bash tools/write.sh delete-branch luainkernel/lunatik checks-held-edit-repo <token file>
+# delete-branch: luainkernel/lunatik checks-held-edit-repo deleted at <tip>, the head #2440 merged with
+bash tools/write.sh release-publish luainkernel/harness 468060877 v0.1.1 <token file>
+# release-guard: the release 468060877 of luainkernel/harness is no draft. ...
 ```
 
