@@ -16,7 +16,9 @@
 # #15's, and #16 changes push-guard.sh in place of the check. #27 and #28 are #14 of luainkernel/harness
 # adding push-guard.sh, #27 with its cases and #28 alone. #29 to #35 are #14 of luainkernel/harness changing
 # machine-leak.sh, harness-mixed.sh, project.sh, tools/merge.sh, tools/agent-review.sh, .claude/settings.json
-# and luals-guard.sh, one each, and #36 renames push-guard.sh. #17 to #20 change a check and their
+# and luals-guard.sh, one each, #36 renames push-guard.sh, #37 and #38 change the Checks workflow and
+# wired.sh, #39 adds .claude/settings.local.json, and #34 is luainkernel/lunatik's too, a project's
+# settings. #17 to #20 change a check and their
 # heads have no check run: #17's head carries the agent-review status and a comment names it beside a
 # passing gate's line, #18's carries it and the comment that names it holds a failing gate's line,
 # #19's carries it and the passing line is in a comment of another account or of another head, and
@@ -77,7 +79,7 @@ case "$*" in
 	*/pulls/2[78]/commits*) echo 'push-guard: name a case' ;;
 	*/issues/2[78]/comments*) echo 'The defect before and the case after, on 272727272' ;;
 	*/commits/2727*/status\ *) ;;
-	*/pulls/29\ *|*/pulls/3[0-6]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
+	*/pulls/29\ *|*/pulls/3[0-9]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
 	*/pulls/29/files*) echo tools/checks/machine-leak.sh ;;
 	*/pulls/30/files*) echo tools/checks/harness-mixed.sh ;;
 	*/pulls/31/files*) echo tools/checks/project.sh ;;
@@ -86,8 +88,11 @@ case "$*" in
 	*/pulls/34/files*) echo .claude/settings.json ;;
 	*/pulls/35/files*) echo tools/checks/luals-guard.sh ;;
 	*/pulls/36/files*) printf '%s\n' '[{"status": "renamed", "filename": "tools/checks/pushed.sh", "previous_filename": "tools/checks/push-guard.sh"}]' | comments "$@" ;;
-	*/pulls/29/commits*|*/pulls/3[0-6]/commits*) echo 'checks: name a case' ;;
-	*/issues/29/comments*|*/issues/3[0-6]/comments*) echo 'The defect before and the case after, on 292929292' ;;
+	*/pulls/37/files*) echo .github/workflows/checks.yml ;;
+	*/pulls/38/files*) echo tools/checks/wired.sh ;;
+	*/pulls/39/files*) printf '%s\n' '[{"status": "added", "filename": ".claude/settings.local.json"}]' | comments "$@" ;;
+	*/pulls/29/commits*|*/pulls/3[0-9]/commits*) echo 'checks: name a case' ;;
+	*/issues/29/comments*|*/issues/3[0-9]/comments*) echo 'The defect before and the case after, on 292929292' ;;
 	*/commits/2929*/status\ *) ;;
 	*/pulls/14\ *) printf 'open\tmaster\tcases\t1414141414141414141414141414141414141414\n' ;;
 	*/pulls/15\ *) printf 'open\tmaster\tcases\t1515151515151515151515151515151515151515\n' ;;

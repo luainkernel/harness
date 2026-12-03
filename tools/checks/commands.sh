@@ -661,19 +661,29 @@ gh_trunk() {
 	printf '%s\n' "${trunk:-$(project_trunk "$(input_cwd "$1")")}"
 }
 
+# whether the repository <repo> is the harness's own, by the name its checkout's origin gives
+gh_harness() {
+	local harness
+	harness=$(project_repo "$(harness_root)" | tr '[:upper:]' '[:lower:]')
+	[ -n "$harness" ] && [ "$(printf '%s' "${1##*/}" | tr '[:upper:]' '[:lower:]')" = "${harness##*/}" ]
+}
+
 # whether the pull request <number> of the repository <repo> changes none of the files that decide whether
 # the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
-# leak or the harness, the scripts that merge and set the status merge-guard reads and the settings that
-# wire the guards, unless it adds one with its cases, as a port of a guard does, and a comment of the
-# account <login> on it names its head <sha>, the proof it merges on in place of review.js
-# (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN
+# leak or the harness, the scripts that merge and set the status merge-guard reads, the settings that wire
+# the guards, or in the harness's own repository, whose Checks workflow runs wired.sh over them, that check
+# and that workflow, and .claude/settings.local.json, which Claude Code reads over the settings and no
+# check holds, unless it adds one with its cases, as a port of a guard does, and a comment of the account
+# <login> on it names its head <sha>, the proof it merges on in place of review.js (CONVENTIONS.md,
+# "Patches and commits"), asked with GH_TOKEN
 gh_proved() {
-	local files gate
+	local files gate wiring=.claude/settings.json
 	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
 		--jq '.[] | if .status == "added" then "+" + .filename else .filename, .previous_filename // empty end' 2> /dev/null) ||
 		return 1
+	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml"
 	for gate in tools/checks/{commands,project,harness-mixed,machine-leak}.sh tools/{agent-review,merge}.sh \
-		.claude/settings.json tools/checks/{fixup,leak,merge,pr-body,push,review-post,rewrite,stacked}-guard.sh; do
+		$wiring .claude/settings.local.json tools/checks/{fixup,leak,merge,pr-body,push,review-post,rewrite,stacked}-guard.sh; do
 		printf '%s\n' "$files" | grep -qxF "$gate" && return 1
 		printf '%s\n' "$files" | grep -qxF "+$gate" &&
 			! printf '%s\n' "$files" | grep -qxF "+tools/checks/cases/$(basename "$gate" .sh).cases" && return 1

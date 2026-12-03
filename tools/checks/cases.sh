@@ -28,7 +28,8 @@
 # "$CLAUDE_PROJECT_DIR" as its argument runs with none and reads that directory as `.`.
 # A `# file: <name>` line makes the cases after it the contents of a file of that name, a `\n` a
 # newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
-# of an input, until `# file:`: its verdict is `named` where it prints, and `silent` where it does not.
+# of an input, until `# file:`: its verdict is `named` where it prints, `fails` where it prints and exits
+# 1, as a check CI runs does, and `silent` where it does neither.
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
@@ -140,6 +141,8 @@ for cases in "$@"; do
 		case ${file:+file}$event:$rc in
 			file*:0) got=named
 				[ -n "$out" ] || got=silent ;;
+			file*:1) got="status 1"
+				[ -z "$out" ] || got=fails ;;
 			file*) got="status $rc" ;;
 			*:2) got=block ;;
 			PreToolUse:0) got=pass ;;

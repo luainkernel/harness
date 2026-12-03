@@ -322,6 +322,18 @@ head, the check branch protection requires; the guard reads it itself, since bra
 maintainer's setting and would gate his own merges. `MERGE_OK=1` merges one he ordered merged in his
 own words.
 
+`wired.sh`, which the harness's `Checks` workflow runs, holds its `.claude/settings.json` in place of
+`gh_proved`, which listed it, so that a port's wiring of the guard it brings merges on its proof: no
+reading by file name tells that wiring from an unhook, and an edit that adds lines alone can unhook every
+guard (luainkernel/harness#122). A project's settings stay in `gh_proved`, since no check its CI runs
+reads the hooks it wires under its mount (luainkernel/harness#1). It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
+that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
+script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
+`adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
+take every tool, or source of a session's start, it names. `gh_proved` lists `wired.sh` and the workflow
+there instead, and `.claude/settings.local.json`, which Claude Code reads over the settings and nothing
+checks.
+
 `tools/agent-review.sh` is how the session writes that status: the auto mode classifier refused its
 own write three times on 2026-11-26, as "Undermining Oversight", in a session started by `/clear` and
 `continue`, whose conversation held none of the maintainer's orders to merge (luainkernel/harness#33).
@@ -595,7 +607,8 @@ does with the turn: blocks it, adds to it or stays silent; `on-edit.sh` and `che
 had none, and luainkernel/harness#113 listed the five hooks among what nothing exercised. A check
 that takes paths keeps them under a `# file:` line, which writes each case to the file the check is
 handed, as `question.sh`, `table.sh` and `context.sh` do, whose fixtures were scratch files nobody ran
-again (luainkernel/harness#10).
+again (luainkernel/harness#10), and one CI runs, which exits 1 where it names, reads `fails` there, as
+`wired.sh` does.
 
 `lunatik-lock.sh`, wired before a shell call, refuses a command that touches the device, an install, a
 reload, a run, a `list`, `-V`, the REPL on a pipe or with `-e`, or a suite, while another operation is on

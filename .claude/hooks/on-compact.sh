@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# SessionStart adapter, after a compaction: what the session corrected before it survives only in the
+# SessionStart (compact) adapter: what the session corrected before it survives only in the
 # summary, and a compacted session removed a crash guard on the host, recommended a model by precedent,
 # cited a rule it had not read and asked the maintainer what the conventions settle. This prints those
 # rules into the context as the tree states them now, each read from its file by the words it opens
