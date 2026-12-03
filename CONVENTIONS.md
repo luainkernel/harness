@@ -74,15 +74,14 @@ and not past it, so no review is asked to make and remove the same helper.
   and a maintainer who wants the fix and not the rule has nothing to pick.
   `tools/checks/harness-mixed.sh` names a commit that mixes them.
 * A harness pull request the session opened, one whose every file `harness-mixed.sh` reads as the
-  harness, merges without waiting for the maintainer once `review.js` ran over its head at `high`
-  and returned it ready and its CI passed: what a correction teaches binds the next session that
-  day, and the maintainer reads it on master, in the report the merged skill hands him. One that
-  `tools/complexity.sh` calls small merges on its CI and a proof instead, a comment of the session on
-  it that names its head beside the command that shows the defect before, its result after and the
-  case still refused, or, for text no command reads, the passage it replaces beside the new one: a
-  mechanical change spends no agent on a review, as the maintainer asked on
-  2026-11-22, "devemos atualizar o harness tb para contemplar mudancas mecanicas como essa sem
-  queimar token".
+  harness, merges without waiting for the maintainer on its CI and a proof, a comment of the session
+  on it that names its head beside the command that shows the defect before, its result after and the
+  case still refused, or, for text no command reads, the passage it replaces beside the new one: what
+  a correction teaches binds the next session that day, and the maintainer reads it on master, in the
+  report the merged skill hands him. One that changes what decides a post, a push, a merge or a
+  rewrite, but as a port that brings its cases, passes `review.js` at `high`
+  first; the rest spends no agent on a review, as the maintainer asked on 2026-11-22, "devemos
+  atualizar o harness tb para contemplar mudancas mecanicas como essa sem queimar token".
   `tools/checks/merge-guard.sh` refuses any other merge the session runs; `MERGE_OK=1` merges one he
   ordered merged in his own words.
 * A pull request the maintainer approves in his own words, `2214 aprovado`, is the session's to

@@ -5,8 +5,9 @@
 #
 # PreToolUse (Bash) hook: the session merges a pull request without the maintainer only when the
 # posting account opened it on the repository's default branch, it changes the harness alone, its head carries the
-# agent-review status, or the pull request is small by complexity.sh and a comment of the posting account
-# on it names the head, and passed every check run, and none of its commits waits for a squash, which
+# agent-review status, or the pull request changes no file gh_proved names, but as a port, and a
+# comment of the posting account on it names the head, and passed every check run, and none of its
+# commits waits for a squash, which
 # the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). A repository whose CI
 # runs no job, which a line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES names in the machine's
 # environment, passes where its head has no check run on a comment of the posting account that names
