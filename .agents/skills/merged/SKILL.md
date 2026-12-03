@@ -149,27 +149,31 @@ review of its head or the comment that proves it, and refuses a commit that merg
 
     bash <checkout>/<mount>/tools/agent-review.sh <owner>/<harness> <merged commit> <file that holds the token>
 
-Each project that mounts the harness then takes a pull request of its own that moves the mount to the
-last merged commit, its trunk's tip, and nothing else, a harness pull request of that project, once the
-session's queue of harness pull requests is empty: one bump carries the whole batch, where a bump per
-merge spent a pull request and a CI run of each project on every merge, as the maintainer settled on
-2026-11-28. A merge that unblocks work in progress is bumped at once, as luainkernel/harness#81 was,
-which stopped `implement-guard.sh` refusing the session's commits in another repository's checkout.
+A mount pins a release of the harness and nothing between two (D259 C, 2026-12-03): once the session's
+queue of harness pull requests is empty, the batch ends with a patch release, cut as the
+release skill's harness arm says, and each project that mounts the harness then takes a pull request of
+its own that moves the mount to that release's tag, and nothing else, a harness pull request of that
+project. A merge that unblocks work in progress, as luainkernel/harness#81 did, which stopped
+`implement-guard.sh` refusing the session's commits in another repository's checkout, is released and
+bumped at once. A bump of the trunk's tip at the end of each batch spent a pull request and a CI run of
+each project on every batch: the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik
+and luaebpf through some forty each.
 The projects are the ones `tools/mounts.sh` lists, each with the commit its mount points at and how
-far behind the trunk it is, and a repository it says carries no mount holds the harness as a copy,
-which no bump moves, and takes a pull request that mounts it in its place:
+far behind the latest release it is, and a repository it says carries no mount holds the harness as a
+copy, which no bump moves, and takes a pull request that mounts it in its place:
 
     bash <checkout>/<mount>/tools/mounts.sh <file that holds the token>
-    git -C <project checkout>/<mount> fetch origin && git -C <project checkout>/<mount> checkout <merged commit>
+    git -C <project checkout>/<mount> fetch origin --tags && git -C <project checkout>/<mount> checkout <tag>
     git -C <project checkout> add <mount>
 
 The bump merges as section 0 merges a harness pull request, through `tools/merge.sh`, on the project's CI, which runs the shared
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
-D102 B): `merge-guard.sh` reads that commit on the harness's trunk, carrying the `agent-review` status and
-passing the check runs its push to the trunk started, and asks no status of the bump's own head.
+D102 B): `merge-guard.sh` reads that commit on the harness's trunk, named by a tag, carrying the
+`agent-review` status and passing the check runs its push to the trunk started, and asks no status of
+the bump's own head.
 
-The bump's body says what the merged pull requests change for the project, from their bodies, and the
-line that names the move of the mount; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`
+The bump's body says what the release changes for the project, from its notes, and the line that names
+the move of the mount to its tag; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`
 beside the args the skill gives, and a body it fails is fixed on each point the failure names and posted
 with `BODY_OK=1`. The two bumps of luainkernel/harness#90 took three reads and two writer's rounds that
 failed on one point each time, 189k tokens, and the bumps of #91, read once, 10k (D221 B, 2026-11-29).

@@ -16,7 +16,8 @@
 # own evaluation, passes on a comment of the posting account that names the head, on a pull request
 # labelled harness or of the harness's own repository, in place of the paths, the review and the CI. A bump of the mount, whose
 # one file is the submodule, carries the agent-review status of the harness commit it pins instead, a
-# commit on the harness's trunk that passed every check run of its own (the merged skill, section 5).
+# commit on the harness's trunk that a release tag names and that passed every check run of its own
+# (the merged skill, section 5).
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
@@ -67,6 +68,12 @@ passed() {
 	checks=$(github "repos/$1/commits/$2/check-runs?per_page=100" --jq '.check_runs[] | .conclusion // "pending"') || return 1
 	[ -n "$checks" ] || return 2
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
+}
+
+# whether a tag of the repository <repo> names the commit <sha>: a mount pins a release, and the trunk
+# between two releases reaches no project (the merged skill, section 5)
+tagged() {
+	github "repos/$1/tags?per_page=100" --paginate --jq '.[].commit.sha' | grep -qx "$2"
 }
 
 # the comments of the account <login> on the pull request <number> of the repository <repo> that name
@@ -153,6 +160,7 @@ while IFS= read -r merge; do
 		identical|behind) ;;
 		*) refuse "${pin:0:9}, which #$number pins, is not on the trunk of $upstream" ;;
 		esac
+		tagged "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is no release tag of $upstream"
 		reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
 		passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
 	else
