@@ -688,6 +688,12 @@ gh_proved() {
 		printf '%s\n' "$files" | grep -qxF "+$gate" &&
 			! printf '%s\n' "$files" | grep -qxF "+tools/checks/cases/$(basename "$gate" .sh).cases" && return 1
 	done
+	gh_proof "$@"
+}
+
+# whether a comment of the account <login> on the pull request <number> of the repository <repo> names the
+# commit <sha>, asked with GH_TOKEN
+gh_proof() {
 	gh api "repos/$1/issues/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$3\") | .body" 2> /dev/null |
 		grep -qF "${4:0:9}"
 }
