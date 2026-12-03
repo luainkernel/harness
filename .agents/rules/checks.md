@@ -296,8 +296,8 @@ that it is a harness pull request an agent's review passed: opened by the postin
 repository's default branch, as GitHub names it,
 every file the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves among them, or
 any file of the harness's own repository, and a head that carries the
-`agent-review` status, which `tools/agent-review.sh` sets once `review.js` returned that head ready, or a
-fix of at most 20 lines after its review that a comment names, or, on a
+`agent-review` status, which `tools/write.sh agent-review` sets once `review.js` returned that head
+ready, or a fix of at most 20 lines after its review that a comment names, or, on a
 pull request that changes none of the files `gh_proved` names but as a port, a comment of the posting
 account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
 passed every check run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
@@ -338,7 +338,26 @@ take every tool, or source of a session's start, it names. `gh_proved` lists `wi
 there instead, and `.claude/settings.local.json`, which Claude Code reads over the settings and nothing
 checks.
 
-`tools/agent-review.sh` is how the session writes that status: the auto mode classifier refused its
+`tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
+no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
+`release-publish` and `delete-branch`, each the script of that name under `tools/write/`, run with the
+arguments it takes through the guard it runs. It refuses a route it does not list, so the one rule that
+names it runs no script of the tree but those. A narrow `permissions.allow` rule, which auto mode keeps
+where it drops `Bash(*)`, runs it with no classifier, and a `GH_TOKEN=` before the command is past what a
+rule matches, so each route reads the token from the file it is handed. The rule names the script by the
+absolute path of the checkout sessions start in, which follows master: a route runs the guard beside it,
+so a copy in a worktree, where an edit to the guard or to a route would decide, matches no rule and goes
+to the classifier. The rule runs that checkout's tree as it stands, as its hooks do: an edit under its
+mount, or a commit other than the one its HEAD pins checked out there, decides the write with no
+classifier, and nothing but `checkout-behind.sh`, which names the second as a session starts, reads
+either. Each route was a script under a rule of its own until the publish of v0.1.2 waited on the
+maintainer's grant of a fourth, and he chose on 2026-12-03 that a new route need none (D263 A,
+luainkernel/harness#135): a route added to `write.sh` changes a file `gh_proved` names, as an edit of a
+script under `tools/write/` does, which it reads by the directory and not by a list a new route would
+have to join, so either merges only once `review.js` passed it at `high`, the review the oversight of
+these writes rests on.
+
+Its `agent-review` route is how the session writes that status: the auto mode classifier refused its
 own write three times on 2026-11-26, as "Undermining Oversight", in a session started by `/clear` and
 `continue`, whose conversation held none of the maintainer's orders to merge (luainkernel/harness#33).
 It reads the pass where Claude Code keeps it, under its projects directory: the newest reviewer, the
@@ -355,26 +374,18 @@ pull request names the commit: the session's fix of what the review found, prove
 request is, which took the maintainer's word to merge luainkernel/harness#126 until he ordered it
 merged without him on 2026-12-03. A commit a rebase merge put on the trunk,
 whose tree a base that moved changes, passes on the head of the pull request that merged as it, or on
-the proof it merged on. A narrow `permissions.allow` rule, which auto mode keeps where it drops
-`Bash(*)`, runs it with no classifier, and a `GH_TOKEN=` before the command is past what a rule
-matches, so the script reads the token from the file it is handed.
+the proof it merged on.
 
-`tools/merge.sh` is how the session merges what `merge-guard.sh` admits: the classifier refused the
+Its `merge` route is how the session merges what `merge-guard.sh` admits: the classifier refused the
 merge of luainkernel/lunatik#2744, small, its CI passed and its proof posted, as "Destructive or
 Unwanted Actions" in a session started by `/clear` and `continue`, and passed the same command once the
 maintainer's words were in the conversation (luainkernel/harness#45). It hands the guard, as a hook
-input, the rebase merge it runs, the head named, and runs it only where the guard exits 0, so its own
+input, the rebase merge it runs, the head named, and runs it only where the guard exits 0, so the
 rule lets through no merge the guard refuses; the command it builds never carries `MERGE_OK=1`, which
 the guard reads in the command alone, and its arguments are held to a repository's name, a number and
-a full SHA. It reads the token from the file it is handed, as `tools/agent-review.sh` does, under a rule
-of the same kind. Each rule names its script by the absolute path of the checkout sessions start in,
-which follows master: `merge.sh` runs the `merge-guard.sh` beside it, so a copy in a worktree, where an
-edit to the guard or to either script would decide, matches no rule and goes to the classifier. The rule
-runs that checkout's tree as it stands, as its hooks do: an edit under its mount, or a commit other than
-the one its HEAD pins checked out there, decides the merge with no classifier, and nothing but
-`checkout-behind.sh`, which names the second as a session starts, reads either.
+a full SHA.
 
-`tools/release-publish.sh` is how the session publishes a release of the harness: the classifier
+Its `release-publish` route is how the session publishes a release of the harness: the classifier
 refused its publish of luainkernel/harness v0.1.1 twice on 2026-12-03, as "Destructive or Unwanted
 Actions" and then "Undermining Oversight", where the maintainer had answered on 2026-11-22 "correcao, vc
 que publica, nao eu", and the publish waited on his "publica a v0.1.1". It hands `release-guard.sh`, as
@@ -384,10 +395,10 @@ and held by no ref yet, cut on a full SHA of the default branch, since GitHub re
 the publish, whose check runs all passed and which carries the `agent-review` status `merge-guard.sh`
 asks of the pin of a bump; a repository `HARNESS_JUDGED` names takes neither the status nor a check run,
 since its merges took neither, but one whose CI failed stays refused. The guard is wired to no hook: a
-publish the maintainer orders goes as the skill spells it. It runs under a rule of the same kind as
-`tools/merge.sh`, its arguments held to a repository's name, a number and a tag.
+publish the maintainer orders goes as the skill spells it. Its arguments are held to a repository's
+name, a number and a tag.
 
-`tools/delete-branch.sh` is how the session deletes a merged branch: the classifier refuses its
+Its `delete-branch` route is how the session deletes a merged branch: the classifier refuses its
 `git push --delete` of a branch no autoMode rule names, and the deletes went to the maintainer as
 scripts under `/tmp` until he answered, on 2026-11-27, "vc continua me pedindo para rodar esse script
 para apagar branches, vc ja deveria ter resolvido isso! isso nao eh aceitavel". It deletes a
@@ -396,8 +407,7 @@ opened and closed unmerged, whose head GitHub keeps as `refs/pull/<N>/head`, by 
 that tip, so no commit pushed after the merge or the close goes, and GitHub refuses the default branch;
 a branch already gone passes. The classifier refused, on 2026-11-29, the session's own delete of the
 branch of a pull request another had replaced, after the maintainer had asked that a refused step take
-a route and never reach him. It runs under a rule of the same kind as `tools/merge.sh`, its arguments held to a
-repository's name and a branch's, and reads the token from the file it is handed.
+a route and never reach him. Its arguments are held to a repository's name and a branch's.
 
 `tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
 and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
@@ -762,15 +772,15 @@ delete of the 21 branches a merge left as one line of 600 characters. A command 
 prefix is not read. It also reads the command a `! ` line spells, whatever its length, opens the
 script under `/tmp` a `! bash` line runs, and every script `/tmp/<name>.sh` the reply's prose names,
 not the session's own under a directory of `/tmp`, and names one that deletes a branch, which is the
-session's through `tools/delete-branch.sh`, and one that writes to GitHub with `gh` and runs nothing
+session's through `tools/write.sh delete-branch`, and one that writes to GitHub with `gh` and runs nothing
 under `sudo`, `gh auth` aside, which logs in with his credentials: a post is the session's, with no
 OK of his on the text, and one the auto mode classifier refuses takes, in the same turn, a route it
-passes, a script of the harness under a narrow `permissions.allow` rule whose guard decides, as
-`tools/merge.sh` is. On 2026-11-29 the hook named a reply's `! bash` line for a merge the classifier had
-refused, and the reply that named the same script in prose passed it. What a new route needs granted, a
-`permissions.allow` rule or a name in the `env` of the maintainer's settings, is his to set, once: the
-classifier refuses the session's own edit of either as "Undermining Oversight", and the route then runs
-every later step of its kind with no word of his.
+passes, a route of `tools/write.sh`, whose guard decides. On 2026-11-29 the hook named a reply's `! bash`
+line for a merge the classifier had refused, and the reply that named the same script in prose passed
+it. What a route needs granted, the `permissions.allow` rule that names `tools/write.sh` or a name in
+the `env` of the maintainer's settings, is his to set, once: the classifier refuses the session's own
+edit of either as "Undermining Oversight", and a route added to that script then runs every
+later step of its kind with no word of his.
 
 `citation.sh`, `tldr.sh` and `settled.sh` read the same reply in the same hook. `citation.sh` names a
 line that says what AGENTS.md, a rule or a skill asks without the passage in double quotes, or with

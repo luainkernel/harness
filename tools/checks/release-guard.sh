@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Read by tools/release-publish.sh, which hands it as a hook input the gh write that publishes a draft
+# Read by tools/write/release-publish.sh, which hands it as a hook input the gh write that publishes a draft
 # release, and runs that write only where this exits 0: the session publishes a release of the harness's
 # own repository, or of one a line of $HARNESS_JUDGED names, only when the draft carries the tag the
 # write names, a v<major>.<minor>.<patch> no ref of the repository holds yet, and is cut on a full SHA
@@ -32,7 +32,7 @@ github() {
 }
 
 while IFS= read -r publish; do
-	[ "$(printf '%s' "$publish" | awk '{ print $2 }')" = api ] || refuse "a release is published through gh api, as tools/release-publish.sh writes it"
+	[ "$(printf '%s' "$publish" | awk '{ print $2 }')" = api ] || refuse "a release is published through gh api, as tools/write/release-publish.sh writes it"
 	repo=$(gh_repo "$publish")
 	id=$(printf '%s\n' "$publish" | grep -oE 'releases/[0-9]+' | head -n 1)
 	tag=$(gh_field "$publish" tag_name)

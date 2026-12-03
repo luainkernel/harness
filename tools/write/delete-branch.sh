@@ -9,16 +9,16 @@
 # the merge or the close goes (the merged skill, section 4); GitHub refuses the default branch's delete
 # itself. A branch already gone, as a repository whose delete_branch_on_merge is set leaves it, is
 # reported and passes.
-# The session runs it under a narrow permissions.allow rule: the auto mode classifier refuses the
+# The session runs it through tools/write.sh: the auto mode classifier refuses the
 # session's own delete of a branch its autoMode rules do not name, where the conversation holds no
 # order of the maintainer's.
 #
-# Usage: bash tools/delete-branch.sh <owner>/<repo> <branch> <file that holds the token>
+# Usage: bash tools/write.sh delete-branch <owner>/<repo> <branch> <file that holds the token>
 
 set -o pipefail
 
 [ $# -eq 3 ] && [[ $1 =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $2 =~ ^[A-Za-z0-9_.+/-]+$ ]] ||
-	{ echo "usage: $0 <owner>/<repo> <branch> <token file>" >&2; exit 2; }
+	{ echo "usage: bash tools/write.sh delete-branch <owner>/<repo> <branch> <token file>" >&2; exit 2; }
 
 GH_TOKEN=$(cat "$3" 2> /dev/null)
 export GH_TOKEN

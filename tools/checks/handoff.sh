@@ -7,9 +7,9 @@
 # one short line that runs it, "! bash /tmp/<name>.sh" in Claude Code: a command spelled out in the
 # reply is one he copies by hand, and the terminal wraps it where the copy breaks. A write to GitHub
 # is not such a step: the session posts it with no OK of his on the text (AGENTS.md, *Deciding what
-# to change*), and tools/delete-branch.sh deletes a merged or closed branch under a rule of its own;
-# one the auto mode classifier refuses takes a route it passes, as tools/merge.sh is, and is no step
-# of his either.
+# to change*), and tools/write.sh deletes a merged or closed branch under the one rule of its routes;
+# one the auto mode classifier refuses takes a route it passes, as a route of tools/write.sh is, and is
+# no step of his either.
 # Takes text files, a reply; when one hands him a command, a line opening with "! " longer than 60
 # characters or continued on the next, or a command such a line spells, a script under /tmp a "! bash"
 # line runs or /tmp/<name>.sh its prose names, that deletes a branch, or that writes to GitHub with gh,
@@ -24,9 +24,9 @@ why() {
 	local text
 	text=$(sed -E 's/(^|[[:space:];&|(])gh[[:space:]]+auth([[:space:]]|$)/\1\2/g')
 	if grep -qE 'push([[:space:]].*)?[[:space:]](--delete|-d|:[^[:space:]])|DELETE[[:space:]].*git/refs/heads/' <<< "$text"; then
-		echo "deletes a branch; a merged or closed branch's delete is the session's, through tools/delete-branch.sh"
+		echo "deletes a branch; a merged or closed branch's delete is the session's, through tools/write.sh delete-branch"
 	elif grep -qE '(^|[[:space:];&|(])gh[[:space:]]' <<< "$text" && ! grep -qE '(^|[[:space:];&|(])sudo[[:space:]]' <<< "$text"; then
-		echo "writes to GitHub; that write is the session's: post it, and where the auto mode classifier refuses it, give it in this turn a route the classifier passes, a script of the harness under a narrow permissions.allow rule whose guard decides, as tools/merge.sh is"
+		echo "writes to GitHub; that write is the session's: post it, and where the auto mode classifier refuses it, give it in this turn a route the classifier passes, a route of tools/write.sh, whose guard decides, under the one permissions.allow rule that names that script"
 	fi
 }
 
