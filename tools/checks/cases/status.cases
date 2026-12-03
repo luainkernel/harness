@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: message
+named	status
+named	aproveite e me de o status
+named	qual o andamento?
+named	Status of the queue
+silent	merge 2214
+silent	o statusline quebrou
+

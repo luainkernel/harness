@@ -523,6 +523,13 @@ one runs past four lines or the table past the terminal, prints every row as `He
 reply that answered "numa tabela" with a paragraph in each cell reached the maintainer as no table at
 all, in four sessions.
 
+`status.sh` reads the same message for a request for where the work stands, "status" or "andamento",
+and `on-prompt.sh` tells the turn what the reply holds: read from GitHub, the runs and the hand-off, a
+TL;DR, then a table with a row per issue or pull request, where it stands and its next step with who
+takes it, and below it what was done since the last status and the decisions that wait on him. The
+maintainer asked on 2026-12-03 that the status be "uma regra nossa para mostrar o andamento e o que
+falta".
+
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
 turn past 150k tokens to write a hand-off at the next boundary, a run returned or a pull request merged,
