@@ -24,6 +24,8 @@
 # process that ends with the directory.
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
 # under the project's tools/checks, or the harness's where that directory holds none.
+# A case runs for ten seconds at most, so a guard that never returns, or one that exits neither 0 nor 2,
+# is a wrong verdict, its status, and the run goes on.
 # Prints each wrong verdict and a count, and exits 1 when one is wrong.
 #
 # Usage: bash tools/checks/cases.sh [<cases file>...]   (default every file under tools/checks/cases, the
@@ -43,6 +45,7 @@ fi
 # shellcheck disable=SC2046 # git rebase -x and a hook export GIT_DIR, where a fixture would write
 unset $(git rev-parse --local-env-vars)
 
+limit=10
 wrong=0
 total=0
 for cases in "$@"; do
@@ -81,10 +84,13 @@ for cases in "$@"; do
 			+ if $description == "" then {} else {description: $description} end)}
 			+ if $agent == "" then {} else {agent_id: $agent} end
 			+ if $transcript == "" then {} else {transcript_path: $transcript} end + if $cwd == "" then {} else {cwd: $cwd} end' |
-			(cd "${cwd:-.}" && env "${envs[@]}" bash "$guard") > /dev/null 2>&1
+			(cd "${cwd:-.}" && env "${envs[@]}" timeout "$limit" bash "$guard") > /dev/null 2>&1
 		rc=$?
-		got=pass
-		[ $rc -eq 2 ] && got=block
+		case $rc in
+			0) got=pass ;;
+			2) got=block ;;
+			*) got="status $rc" ;;
+		esac
 		total=$((total + 1))
 		[ "$got" = "$want" ] && continue
 		echo "$(basename "$guard"): wants $want, got $got: $value"
