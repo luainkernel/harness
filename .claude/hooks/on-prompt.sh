@@ -10,9 +10,10 @@
 # what the reply holds, and reads the session's transcript through tools/checks/context.sh and, when
 # its last request carried more than 150k tokens of context, that the session writes a hand-off at the
 # next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints. A message of
-# only "auto" marks the maintainer away until his next one: past the limit the session keeps its
-# hand-off current and goes on, read on a notification too, and Claude Code compacts it in place of his
-# clear. The checks are plain path-taking scripts (.agents/rules/checks.md), this only translates.
+# only "auto" marks the maintainer away until one of only "auto off", whatever he sends between: past
+# the limit the session keeps its hand-off current and goes on, read on a notification too, and Claude
+# Code compacts it in place of his clear. The checks are plain path-taking scripts
+# (.agents/rules/checks.md), this only translates.
 
 input=$(cat)
 command -v jq > /dev/null || exit 0
@@ -25,16 +26,20 @@ session=$(printf '%s' "$input" | jq -r '.session_id')
 away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
 checks="$(dirname "$0")/../../tools/checks"
 ctx=
+bare=$(tr -d '[:space:]' < "$prompt")
 # a background task's notification, a subagent's hand-back and another session's message reach the turn as a prompt, and the maintainer wrote none
 if grep -qE '^<(task-notification>|agent-message |cross-session-message )' "$prompt"; then
 	[ -e "$away" ] || exit 0
-elif [ "$(tr -d '[:space:]' < "$prompt")" = auto ]; then
+elif [ "$bare" = auto ]; then
 	mkdir -p "${away%/*}" && touch "$away"
-	ctx='[auto] The maintainer is away until his next message: the session goes on with the work his orders and the conventions give it, with no word of his awaited, as a first message of "continue" would, and brings a decision only he can take in its reply, where he reads it on his return. Past the context limit it keeps its hand-off current and goes on working, and Claude Code compacts the session in place of his clear.'
-else
+	ctx='[auto] The maintainer is away until a message of only "auto off", and a message of his before it, a question or a request for the status among them, answers what it asks and keeps the absence: the session goes on with the work his orders and the conventions give it, with no word of his awaited, as a first message of "continue" would, and brings a decision only he can take in its reply, where he reads it on his return. Past the context limit it keeps its hand-off current and goes on working, and Claude Code compacts the session in place of his clear.'
+elif [ "$bare" = autooff ]; then
 	rm -f "$away"
+else
+	[ -e "$away" ] &&
+		ctx='[auto] The maintainer is still away, until a message of only "auto off": the reply answers this message, and the session then goes on with the work his orders and the conventions give it, with no word of his awaited.'
 	[ -n "$(bash "$checks/question.sh" "$prompt")" ] &&
-		ctx='[question] The maintainer asked, and did not direct: the reply opens on the answer to the question as he asked it, a "why" (pq, por que) answered by the cause and not by what will be done about it, and the turn takes no step the question opens. No edit, commit, push, workflow, agent or GitHub write he has not ordered and no convention gives the session; a step the answer recommends is proposed with its decision, not taken. Work an earlier order or a convention gives the session goes on: the step the question finds ready, a merge whose CI passed among them, is taken in this turn, after the answer, with no go awaited. A question mark after text that directs, "...; entendido?", still asks: say what you would do and wait for the go.'
+		ctx="${ctx:+$ctx }"'[question] The maintainer asked, and did not direct: the reply opens on the answer to the question as he asked it, a "why" (pq, por que) answered by the cause and not by what will be done about it, and the turn takes no step the question opens. No edit, commit, push, workflow, agent or GitHub write he has not ordered and no convention gives the session; a step the answer recommends is proposed with its decision, not taken. Work an earlier order or a convention gives the session goes on: the step the question finds ready, a merge whose CI passed among them, is taken in this turn, after the answer, with no go awaited. A question mark after text that directs, "...; entendido?", still asks: say what you would do and wait for the go.'
 	[ -n "$(bash "$checks/table.sh" "$prompt")" ] &&
 		ctx="${ctx:+$ctx }"'[table] A table in the reply is drawn as one only while it fits: Claude Code wraps each cell to the width its column gets, and when a cell runs past four lines, or the table past the terminal, it prints every row as "Header: value" lines instead, which is not the table asked for. Each cell holds a few words, under 40 characters, in five columns at most; what does not fit goes in a list below the table, keyed by the first column.'
 	[ -n "$(bash "$checks/status.sh" "$prompt")" ] &&

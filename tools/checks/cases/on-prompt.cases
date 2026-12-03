@@ -19,14 +19,21 @@ silent	<cross-session-message from="s2">what is left?</cross-session-message>
 inject	merge 2214
 # transcript: under.jsonl
 silent	merge 2214
-# a message of only "auto" marks the maintainer away until his next one, and a notification past the limit asks for the hand-off
+# a message of only "auto" marks the maintainer away until one of only "auto off", and a notification past the limit asks for the hand-off
 # transcript: past.jsonl
 inject	auto
 inject	<task-notification>\n<status>completed</status>
 inject	merge 2214
+inject	<task-notification>\n<status>completed</status>
+inject	auto off
 silent	<task-notification>\n<status>completed</status>
+# under the limit, a message of his while he is away is reminded that the absence stands
 # transcript: under.jsonl
 inject	 auto 
 silent	<task-notification>\n<status>completed</status>
+inject	merge 2214
+inject	status
+inject	pq parou?
+silent	 autooff
 silent	merge 2214
 
