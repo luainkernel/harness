@@ -40,6 +40,8 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/10/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/11/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/12/merge -f merge_method=rebase
+# and only where a release tag names that commit
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/40/merge -f merge_method=rebase
 # a pull request of the harness's own repository is the harness whole, its README and its licenses too
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/13/merge -f merge_method=rebase
 # a pull request merges on a proof that names its head, posted by the account that opened it, unless it

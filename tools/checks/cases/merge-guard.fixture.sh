@@ -10,7 +10,8 @@
 # is the same pull request with a fixup! on top of its commit, and that #9 is #7 opened on bump. #10,
 # #11 and #12 bump the mount, harness, their heads carrying no agent-review status, to a commit of
 # luainkernel/harness: #10's on its trunk and carrying the status, #11's on its trunk and carrying none,
-# #12's carrying it and not on its trunk. #13 is a pull request of luainkernel/harness that changes its
+# #12's carrying it and not on its trunk, the three named by tags, and #40 to a commit of its trunk carrying
+# the status that no tag names. #13 is a pull request of luainkernel/harness that changes its
 # README and a license with a check. #14, #15 and #16 change a check, their heads carrying no
 # agent-review status: a comment of the posting account names the head of #14 and #16 and none names
 # #15's, and #16 changes push-guard.sh in place of the check. #27 and #28 are #14 of luainkernel/harness
@@ -110,16 +111,19 @@ case "$*" in
 	*/pulls/11\ *) printf 'open\tmaster\tcases\t1111111111111111111111111111111111111111\n' ;;
 	*/pulls/12\ *) printf 'open\tmaster\tcases\t1212121212121212121212121212121212121212\n' ;;
 	*/pulls/13\ *) printf 'open\tmaster\tcases\t1313131313131313131313131313131313131313\n' ;;
+	*/pulls/40\ *) printf 'open\tmaster\tcases\t4242424242424242424242424242424242424242\n' ;;
 	api\ user\ *) echo cases ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
 	*/pulls/[78]/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;
-	*/pulls/1[012]/files*) echo harness ;;
+	*/pulls/1[012]/files*|*/pulls/40/files*) echo harness ;;
 	*/pulls/13/files*) printf 'README.md\nLICENSE-MIT\ntools/checks/cases.sh\n' ;;
-	*/pulls/7/commits*|*/pulls/1[0-3]/commits*) echo 'checks: name a case' ;;
+	*/pulls/7/commits*|*/pulls/1[0-3]/commits*|*/pulls/40/commits*) echo 'checks: name a case' ;;
 	*/pulls/8/commits*) printf 'checks: name a case\nfixup! checks: name a case\n' ;;
 	*/contents/harness\?ref=1010101010101010101010101010101010101010\ *) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=1111111111111111111111111111111111111111\ *) printf 'submodule\t2121212121212121212121212121212121212121\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=1212121212121212121212121212121212121212\ *) printf 'submodule\t2222222222222222222222222222222222222222\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/harness\?ref=4242424242424242424242424242424242424242\ *) printf 'submodule\t2323232323232323232323232323232323232323\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/luainkernel/harness/tags*) printf '2020202020202020202020202020202020202020\n2121212121212121212121212121212121212121\n2222222222222222222222222222222222222222\n' ;;
 	*/luainkernel/harness/compare/master...2222222222222222222222222222222222222222\ *) echo ahead ;;
 	*/luainkernel/harness/compare/master...*) echo behind ;;
 	*/commits/1010101010101010101010101010101010101010/status\ *|*/commits/1111111111111111111111111111111111111111/status\ *|*/commits/1212121212121212121212121212121212121212/status\ *|*/commits/2121212121212121212121212121212121212121/status\ *) ;;

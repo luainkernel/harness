@@ -316,7 +316,10 @@ a merge went to him as a script once the classifier refused the session's `MERGE
 `/clear` had started, which held none of his order, and he answered "vc deveria ter feito a estrutural de
 inicio e nao tentar contorna-la me empurrando trabalho" (2026-11-29). A bump of the mount, a pull request whose one file is the
 submodule, carries no status of its own: the commit it pins does, on the harness's trunk, where the
-merged skill sets it after the merge, with the check runs the push to that trunk started, all passed.
+merged skill sets it after the merge, with the check runs the push to that trunk started, all passed,
+and a tag of the harness names that commit, since a mount pins a release and nothing between two:
+the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik and luaebpf through
+some forty pull requests each (D259 C).
 It refuses a merge other than by rebase too, the way the maintainer's merges land and the merged skill
 reads them. A commit status is GitHub's answer to a merge gated on a reviewed
 head, the check branch protection requires; the guard reads it itself, since branch protection is the

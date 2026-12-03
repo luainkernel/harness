@@ -82,12 +82,14 @@ bash tools/merge.sh luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077
 
 Lists each repository that mounts the harness, the checkout's own, or the layer's where the project
 mounts the harness through one, those the `repos` key of its `.agents/harness.conf` names and those a
-line of `HARNESS_MOUNTS` names, with the commit its mount points at and how far behind the trunk it
-is, and names one that carries no mount: the bumps the merged skill opens, section 5.
+line of `HARNESS_MOUNTS` names, with the commit its mount points at and how far behind the harness's
+latest release it is, and names one that carries no mount: the bumps the merged skill opens, section 5.
+It counts the commits of the trunk past that release too, which the next release carries.
 
 ```sh
 bash harness/tools/mounts.sh <token file>
-# mounts: luainkernel/lunatik harness at 26f6db9, behind luainkernel/harness's master at 81dfa5b by 1
+# mounts: luainkernel/harness's master is ahead of v0.1.0 by 3, which the next release carries
+# mounts: luainkernel/lunatik harness at 26f6db9, behind luainkernel/harness's release v0.1.0 by 1
 ```
 
 ## oops.sh

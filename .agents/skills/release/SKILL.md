@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a release: confirm its milestone, the suite and the CI on the cut commit, write the notes from the commits, draft and publish the release, rebuild the site and close the milestone. Use when asked to cut, draft or publish a release, or for its notes or its announcement.
+description: Cut a release, of a project or of the harness: confirm its milestone, the suite and the CI on the cut commit, write the notes from the commits, draft and publish the release, rebuild the site and close the milestone. Use when asked to cut, draft or publish a release, or for its notes or its announcement.
 ---
 
 AGENTS.md is the authority, *Patches and commits* for a summary derived from commits and *Comments
@@ -9,6 +9,18 @@ ran, and the project's AGENTS.md names what is its own, where its tree declares 
 release takes, the suite and the site. `<owner>/<repo>` is the repository the checkout's origin names. The
 cut is the commit the maintainer names, or master's tip when he names none, recorded by its full SHA:
 every step reads that SHA, never a branch that moves under it.
+
+A repository of the harness, the public one or a private one that mounts it, releases under semantic
+versions of its own, from `v0.1.0`, each tag named `v<major>.<minor>.<patch>`; a private one's notes
+open with the line that names the public release its mount pins (D258 A, 2026-12-03). A patch release
+ends each batch of merges, or goes out at once when a merge must reach the sessions, and every
+project's mount moves to its tag (the merged skill, section 5): its cut is the trunk's tip, the commit
+the last merge put there, which carries the `agent-review` status `merge-guard.sh` asks of a bump's pin,
+and it runs steps 3 to 5 alone. A minor release closes the milestone of the planned work it carries,
+and runs steps 1, 3, 4, 5 and 7 (D260 A). The harness declares no release in its tree,
+runs no suite on the cut beside its CI and builds no site, so steps 2 and 6 are never its; its notes
+read the range from the previous tag, or from the root for the first, and keep the headings of step 4
+that have an entry; its release is named `<the repository's name> <tag>`.
 
 # 1. The milestone
 
