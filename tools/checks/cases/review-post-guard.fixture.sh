@@ -7,8 +7,7 @@
 # review-post-guard.cases posts: a comment and a review
 # that open with the note, one with the note at its end, as an issue filed elsewhere carries it, one with
 # the line the note replaced, a review whose inline comment lacks the note, and under sub/, read only
-# after a cd into it, the comment that opens with the note; beside them a gh on stub/ that answers
-# only that acme/ledger and other/ledger are private and acme/brochure is not; under vault/, a clone of
+# after a cd into it, the comment that opens with the note; under vault/, a clone of
 # a private repository, acme/vault, and a comment that opens with the note and names it, there and
 # beside it, and under ledger/, a checkout of acme/ledger.
 #
@@ -36,15 +35,4 @@ jq -n --arg body "$review" --arg comment "$comment" \
 jq -n --arg body "$review" \
 	'{event: "COMMENT", body: $body, comments: [{path: "a.c", line: 1, side: "RIGHT", body: "The callback returns."}]}' \
 	> bare.json
-
-mkdir -p stub
-cat > stub/gh <<'STUB'
-#!/bin/sh
-case "$*" in
-	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
-	*"repos/acme/brochure --jq .visibility") echo public ;;
-	*) exit 1 ;;
-esac
-STUB
-chmod +x stub/gh
 

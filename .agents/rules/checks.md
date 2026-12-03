@@ -652,7 +652,7 @@ refused rather than skipped. Every text it lets through opens with GitHub's note
 it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
 `This comment` in an inline comment or a reply, the review body and each inline comment alike, since
 the account is the maintainer's and an inline comment stands alone in the conversation. Its cases run
-beside a gh its fixture writes that answers only which repositories are private, the one question
+under a gh their `# gh` lines answer only which repositories are private for, the one question
 the guard asks GitHub. A comment
 given to gh's `close` or `reopen` is refused as text no file carries, since that route has no file to
 read.

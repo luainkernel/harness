@@ -18,8 +18,10 @@
 # session's cd left, in place of the fixture's directory, a relative path read from there, and
 # `# cwd:` takes it away.
 # Only the guards whose verdict the command decides, alone or with the repository it runs in, the
-# directory the session's cd left or the processes beside it, have cases, and no case asks GitHub,
-# which a gh the fixture writes on PATH answers for; <guard>.fixture.sh, beside the cases of one that reads the repository, builds it in a
+# directory the session's cd left or the processes beside it, have cases, and no case asks GitHub: the
+# gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
+# after a `# gh <word>: <answer>` line of the cases file, and fails at every other, unless an
+# `# env: PATH=` line puts a gh the fixture writes before it; <guard>.fixture.sh, beside the cases of one that reads the repository, builds it in a
 # scratch directory the cases run in, and beside one that reads the process table, starts there a
 # process that ends with the directory.
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
@@ -46,6 +48,9 @@ fi
 unset $(git rev-parse --local-env-vars)
 
 limit=10
+answers=$(mktemp)
+trap 'rm -f "$answers"' EXIT
+export GH_ANSWERS=$answers PATH=$dir/cases/stub:$PATH
 wrong=0
 total=0
 for cases in "$@"; do
@@ -62,7 +67,9 @@ for cases in "$@"; do
 	transcript=
 	casecwd=
 	envs=()
+	: > "$answers"
 	while IFS=$'\t' read -r want value description; do
+		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
 		case "$want" in
 			"# tool: "*) tool=${want#\# tool: }; continue ;;
 			"# agent:"*) agent=${want#\# agent:}; agent=${agent# }; continue ;;
