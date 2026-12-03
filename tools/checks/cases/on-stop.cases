@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# event: Stop
+# a decision handed over without its options, a long command to copy, and a clear with no notice
+block	A ordem dos commits é decisão sua.
+block	Rode isto:\n\n! git -C /w push --force-with-lease=b:0123456789abcdef0123456789abcdef01234567 origin HEAD:refs/heads/b
+block	A sessão pode ser limpa.
+silent	Commitei e empurrei o branch.
+silent	D1 B: foi decisão sua, e o branch segue nela.
+# a turn that ends on no text
+silent	
+

@@ -570,7 +570,10 @@ another naming a detached HEAD as four branches, with no case to read either aga
 verdict reads the process table keeps them too, and its fixture starts the process it reads, which ends
 with the directory: `lunatik-lock.sh` had none, its verdict waiting on a busy device, and passed the
 marker a call's description carried. While they run, every session on the machine reads the device as
-busy.
+busy. A hook `.claude/settings.json` wires at another event keeps its cases there too, under a
+`# event:` line that hands it the input Claude Code sends at that event, and its verdict is what it
+does with the turn: blocks it, adds to it or stays silent; `on-edit.sh` and `checkout-behind.sh`
+had none, and luainkernel/harness#113 listed the five hooks among what nothing exercised.
 
 `lunatik-lock.sh`, wired before a shell call, refuses a command that touches the device, an install, a
 reload, a run, a `list`, `-V`, the REPL on a pipe or with `-e`, or a suite, while another operation is on
