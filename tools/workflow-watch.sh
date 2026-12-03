@@ -33,7 +33,9 @@ running() {
 		| select(.key as $key | last($entries[] | select(.key == $key)).type == "started")
 		| "\(.agentId) \(.label)"' |
 	while read -r id label; do
-		last=$(tail -n 1 "$1/agent-$id.jsonl" 2>/dev/null | jq -r '[.type,
+		# an agent a run started after a /clear keeps its log in the session the clear started
+		log=$(printf '%s\n' "${1%/*/subagents/workflows/*}"/*/subagents/workflows/"${1##*/}/agent-$id.jsonl" | head -n 1)
+		last=$(tail -n 1 "$log" 2>/dev/null | jq -r '[.type,
 			(.message.content? // [] | if type == "array" then map(select(.type == "tool_use") | .name) | join(",") else "" end)]
 			| map(select(. != "")) | join(" ")')
 		printf '; running %s (last: %s)' "$label" "${last:-no log}"
@@ -42,8 +44,8 @@ running() {
 
 dirs=()
 for run in "$@"; do
-	dir=$(find "$projects" -maxdepth 5 -type d -path '*/subagents/workflows/*' -name "$run" -print -quit)
-	[ -n "$dir" ] && [ -f "$dir/journal.jsonl" ] || { echo "workflow-watch: no journal for $run" >&2; exit 2; }
+	dir=$(find "$projects" -maxdepth 5 -type d -path '*/subagents/workflows/*' -name "$run" -exec test -f '{}/journal.jsonl' \; -print -quit)
+	[ -n "$dir" ] || { echo "workflow-watch: no journal for $run" >&2; exit 2; }
 	dirs+=("$dir")
 done
 
@@ -66,7 +68,7 @@ while true; do
 		fi
 		seen[$run]=$lines
 
-		newest=$(find "$dir" -maxdepth 1 -type f -printf '%T@\n' | sort -n | tail -n 1)
+		newest=$(find "${dir%/*/subagents/workflows/*}"/*/subagents/workflows/"$run" -maxdepth 1 -type f -printf '%T@\n' | sort -n | tail -n 1)
 		quiet=$(( now - ${newest%.*} ))
 		if [ "$quiet" -ge "$IDLE" ]; then
 			[ -n "${idle[$run]}" ] || echo "$run: nothing written for ${quiet}s$(running "$dir")"
