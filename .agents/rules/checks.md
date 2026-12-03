@@ -573,10 +573,14 @@ runs: the maintainer resumes a cleared session with that one word, "prefiro dize
 and on 2026-11-26 two sessions cleared within a minute of each other both continued the newest, one of
 them the other's.
 
-A message of only "auto" tells the session the maintainer is away until his next message, which he
+A message of only "auto" tells the session the maintainer is away until one of only "auto off", which he
 asked for on 2026-12-03, "quando preciso me ausentar e que vc continue trabalhando... sem esperar o meu
 clear" (D252 B): `on-prompt.sh` leaves a mark under the project's `scratch/auto/`, named by the process,
-which a compaction and a clear keep, and removes it on any other message of his. While it stands, the
+which a compaction and a clear keep, and removes it on "auto off" alone. A message of his before it is
+answered, and the turn is reminded that the absence stands: removed on any message of his, the mark went
+with a question or a request for the status, and a session past the limit then ended its turn on the
+clear notice, waiting for him, "eu pedi algumas vezes e mesmo assim vc continua interrompendo o trabalho
+e aguardando a minha intervencao em vez de seguir". While it stands, the
 turn past the limit keeps its hand-off current and goes on working, with no clear notice, which
 `on-stop.sh` then does not ask for; a task's notification carries that reminder too, since no message
 of his comes while he is away; and Claude Code's compaction stands for his clear. A first message of
