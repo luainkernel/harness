@@ -56,6 +56,13 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   harder issues: the table stands once the first ten runs under it are read with `tools/usage.sh`
   against those figures, beside the pull requests merged, the maintainer's comments on each and the
   review's fixups.
+- An issue of the harness launches with `build` the run of its own checks, each step
+  `.github/workflows/checks.yml` runs, `tools/checks/cases.sh` among them, over the branch against its
+  base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
+  nobody settled. It launches with `reviewer: false` too, unless its change reaches a file `gh_proved`
+  of `tools/checks/commands.sh` names, as CONVENTIONS.md, *Patches and commits*, routes its merge: its
+  pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
+  refuses the merge of one whose change reached such a file after all until `review.js` passes it.
 - `ceiling` holds the implementer, a fix and the reviewer to that many tokens of context, 120000 when
   the launch names none: past it `tools/checks/ceiling-guard.sh` leaves the agent only its answer and
   the calls that write its checkpoint, commit and push, and the run launches the same prompt again,
@@ -134,7 +141,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - The pull request opens, in the `lunatik-github` agent, only on a head that passed with every example
   the change touches run, or loaded where the host cannot drive it, or none where the build ran nothing,
   and on a review that kept no mechanism
-  past the smallest shape without its source where the project keeps that convention, and takes the `workflow-reviewed` label from the session. Its title and
+  past the smallest shape without its source where the project keeps that convention, and takes the `workflow-reviewed` label from the session where its reviewer ran. Its title and
   its body are the implementer's as the reviewer corrected them against the final diff and a reader with none of the
   change's history passed them, rewritten on its problems where it failed them, the body saying of what it claims of the
   examples and the host did not show, an example only loaded, a mode or a query not run, what the build
