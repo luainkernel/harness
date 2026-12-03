@@ -570,10 +570,12 @@ all, in four sessions.
 
 `status.sh` reads the same message for a request for where the work stands, "status" or "andamento",
 and `on-prompt.sh` tells the turn what the reply holds: read from GitHub, the runs and the hand-off, a
-TL;DR, then a table with a row per issue or pull request, where it stands and its next step with who
-takes it, and below it what was done since the last status and the decisions that wait on him. The
+TL;DR that places the work in the epic it serves and its phase of how many, then a table with a row per
+issue or pull request, the epic's phases among them, where it stands and its next step with who takes
+it, and below it what was done since the last status and the decisions that wait on him. The
 maintainer asked on 2026-12-03 that the status be "uma regra nossa para mostrar o andamento e o que
-falta".
+falta", and the same day, given a status of a run in flight, a grant and a queue of pull requests,
+asked "mas em alto nivel, em que ponto estamos do projeto?" and "vc deveria saber responder o 'status'".
 
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
