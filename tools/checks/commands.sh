@@ -668,9 +668,39 @@ gh_harness() {
 	[ -n "$harness" ] && [ "$(printf '%s' "${1##*/}" | tr '[:upper:]' '[:lower:]')" = "${harness##*/}" ]
 }
 
+# whether a line of $HARNESS_JUDGED names the repository <repo>
+gh_judged() {
+	printf '%s\n' "$HARNESS_JUDGED" | awk -v repo="$1" 'tolower($1) == tolower(repo) { found = 1 } END { exit !found }'
+}
+
+# whether the commit <sha> is on the default branch of the repository <repo>, asked with GH_TOKEN
+gh_ontrunk() {
+	local trunk
+	trunk=$(gh api "repos/$1" --jq .default_branch 2> /dev/null)
+	case "$(gh api "repos/$1/compare/$trunk...$2" --jq .status 2> /dev/null)" in
+	identical|behind) ;;
+	*) return 1 ;;
+	esac
+}
+
+# whether the commit <sha> of the repository <repo> carries the agent-review status, asked with GH_TOKEN
+gh_reviewed() {
+	[ "$(gh api "repos/$1/commits/$2/status" --jq '.statuses[] | select(.context == "agent-review") | .state' 2> /dev/null)" = success ]
+}
+
+# whether the commit <sha> of the repository <repo> has check runs and passed every one, exiting 2 where
+# it has none, asked with GH_TOKEN
+gh_passed() {
+	local checks
+	checks=$(gh api "repos/$1/commits/$2/check-runs?per_page=100" --jq '.check_runs[] | .conclusion // "pending"' 2> /dev/null) ||
+		return 1
+	[ -n "$checks" ] || return 2
+	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
+}
+
 # whether the pull request <number> of the repository <repo> changes none of the files that decide whether
 # the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
-# leak or the harness, the scripts that merge and set the status merge-guard reads, the settings that wire
+# leak or the harness, the scripts that merge, publish a release and set the status merge-guard reads, the settings that wire
 # the guards, or in the harness's own repository, whose Checks workflow runs wired.sh over them, that check
 # and that workflow, and .claude/settings.local.json, which Claude Code reads over the settings and no
 # check holds, unless it adds one with its cases, as a port of a guard does, and a comment of the account
@@ -682,8 +712,8 @@ gh_proved() {
 		--jq '.[] | if .status == "added" then "+" + .filename else .filename, .previous_filename // empty end' 2> /dev/null) ||
 		return 1
 	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml"
-	for gate in tools/checks/{commands,project,harness-mixed,machine-leak}.sh tools/{agent-review,merge}.sh \
-		$wiring .claude/settings.local.json tools/checks/{fixup,leak,merge,pr-body,push,review-post,rewrite,stacked}-guard.sh; do
+	for gate in tools/checks/{commands,project,harness-mixed,machine-leak}.sh tools/{agent-review,merge,release-publish}.sh \
+		$wiring .claude/settings.local.json tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh; do
 		printf '%s\n' "$files" | grep -qxF "$gate" && return 1
 		printf '%s\n' "$files" | grep -qxF "+$gate" &&
 			! printf '%s\n' "$files" | grep -qxF "+tools/checks/cases/$(basename "$gate" .sh).cases" && return 1

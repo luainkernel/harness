@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory release-guard.fixture.sh writes; the command is the one tools/release-publish.sh hands it
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: GH_TOKEN=cases
+# env: HARNESS_JUDGED=
+# a draft of the harness cut on a reviewed commit of the trunk whose CI passed
+pass	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# what publishes nothing
+pass	gh api repos/luainkernel/harness/releases/1
+pass	gh api -X PATCH repos/luainkernel/harness/pulls/1 -f title=x
+# a tag the draft does not carry, one past the form of the harness's, and one a ref holds already
+block	gh api -X PATCH repos/luainkernel/harness/releases/2 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 -F draft=false
+block	gh api -X PATCH repos/luainkernel/harness/releases/9 -f tag_name=v0.1.1 -F draft=false -f make_latest=true
+# a release already published, and a draft cut on a branch's name, which moves under it
+block	gh api -X PATCH repos/luainkernel/harness/releases/3 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/4 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a cut off the trunk, with no agent-review status, whose CI failed, and with no check run
+block	gh api -X PATCH repos/luainkernel/harness/releases/5 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a repository other than the harness's, and gh's own form, which the script never writes
+block	gh api -X PATCH repos/luainkernel/lunatik/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh release edit v0.1.2 -R luainkernel/harness --draft=false
+# GitHub not answering, asked with no token
+# env: GH_TOKEN=
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: GH_TOKEN=cases
+# a repository HARNESS_JUDGED names takes no agent-review status, and a cut with no check run, its CI
+# suspended, but one whose CI failed or off its trunk stays refused
+# env: HARNESS_JUDGED=Example/Judged
+pass	gh api -X PATCH repos/example/judged/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+pass	gh api -X PATCH repos/example/judged/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/judged/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/judged/releases/5 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+

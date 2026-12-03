@@ -56,20 +56,6 @@ github() {
 	GH_TOKEN=$token gh api "$@" 2>/dev/null
 }
 
-# whether the commit <sha> of the repository <repo> carries the agent-review status
-reviewed() {
-	[ "$(github "repos/$1/commits/$2/status" --jq '.statuses[] | select(.context == "agent-review") | .state')" = success ]
-}
-
-# whether the commit <sha> of the repository <repo> has check runs and passed every one, exiting 2 where
-# it has none
-passed() {
-	local checks
-	checks=$(github "repos/$1/commits/$2/check-runs?per_page=100" --jq '.check_runs[] | .conclusion // "pending"') || return 1
-	[ -n "$checks" ] || return 2
-	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
-}
-
 # whether a tag of the repository <repo> names the commit <sha>: a mount pins a release, and the trunk
 # between two releases reaches no project (the merged skill, section 5)
 tagged() {
@@ -90,11 +76,6 @@ gated() {
 	gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '
 		NF > 1 && tolower($1) == tolower(repo) { sub(/^[^ \t]+[ \t]+/, ""); print; exit }')
 	[ -n "$gate" ] && naming "$@" | grep -qE -- "$gate"
-}
-
-# whether a line of $HARNESS_JUDGED names the repository <repo>
-judged() {
-	printf '%s\n' "$HARNESS_JUDGED" | awk -v repo="$1" 'tolower($1) == tolower(repo) { found = 1 } END { exit !found }'
 }
 
 # whether the pull request <number> of the repository <repo> carries the label harness
@@ -137,7 +118,7 @@ while IFS= read -r merge; do
 	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
 		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
 
-	if judged "$repo"; then
+	if gh_judged "$repo"; then
 		gh_harness "$repo" || labelled "$repo" "$number" || refuse "#$number of $repo, which HARNESS_JUDGED names, is not labelled harness"
 		[ -n "$(naming "$repo" "$number" "$login" "$head")" ] ||
 			refuse "no comment of the posting account on #$number names its head, ${head:0:9}, the evaluation it merges on"
@@ -155,19 +136,15 @@ while IFS= read -r merge; do
 	fi
 
 	if [ -n "$pin" ]; then
-		trunk=$(github "repos/$upstream" --jq .default_branch)
-		case "$(github "repos/$upstream/compare/$trunk...$pin" --jq .status)" in
-		identical|behind) ;;
-		*) refuse "${pin:0:9}, which #$number pins, is not on the trunk of $upstream" ;;
-		esac
+		GH_TOKEN=$token gh_ontrunk "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is not on the trunk of $upstream"
 		tagged "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is no release tag of $upstream"
-		reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
-		passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
+		GH_TOKEN=$token gh_reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
+		GH_TOKEN=$token gh_passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
 	else
-		reviewed "$repo" "$head" || GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" ||
+		GH_TOKEN=$token gh_reviewed "$repo" "$head" || GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" ||
 			refuse "the head of #$number, ${head:0:9}, carries no agent-review status, nor a proof that names it"
 	fi
-	passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
+	GH_TOKEN=$token gh_passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate HARNESS_LOCAL_GATES names for $repo in a comment that names that head"
 done <<< "$merges"
 

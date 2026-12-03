@@ -90,6 +90,12 @@ The session publishes the draft once the suite and the CI on the cut passed:
 
     gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
 
+A release of the harness, the public one or a private one `HARNESS_JUDGED` names, is published
+through `tools/release-publish.sh`, which runs that write where `release-guard.sh` passes it, from the
+checkout sessions start in, whose path the rule names:
+
+    bash <checkout>/<mount>/tools/release-publish.sh <owner>/<repo> <id> <tag> <file that holds the token>
+
 The notes go to the maintainer whole, in the message that reports the release. On 2026-11-22 a session
 handed him the draft to publish, and he answered "correcao, vc que publica, nao eu".
 
