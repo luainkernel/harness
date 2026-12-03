@@ -24,7 +24,11 @@ is a filter nobody ran.
 
 `tools/agent-review.sh` sets the status only on the review's own record, the newest reviewer at `high`
 effort or above of a tip whose tree is the head's, when it returned ready, so a fold, which moves the
-head and not the tree, keeps it, and a later review that returns it not ready withdraws it.
+head and not the tree, keeps it, and a later review that returns it not ready withdraws it. Where no
+such reviewer read the head's tree, the newest one of the pull request the ceiling did not stop, by its label `review:<N>` or
+`review:<branch>`, passes a head that changes at most 20 lines of its tip once a comment of the session
+on the pull request names the head with its proof, whatever that review returned: the fix of what it
+found needs no second review, and the status names the review, the lines and the proof.
 `tools/merge.sh` hands `merge-guard.sh` the merge it runs,
 `gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f merge_method=rebase -f sha=<head>`, and runs it
 only where the guard passes it, never with `MERGE_OK=1`, and prints GitHub's answer, whose `sha` is the

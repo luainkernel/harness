@@ -296,7 +296,8 @@ that it is a harness pull request an agent's review passed: opened by the postin
 repository's default branch, as GitHub names it,
 every file the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves among them, or
 any file of the harness's own repository, and a head that carries the
-`agent-review` status, which `tools/agent-review.sh` sets once `review.js` returned that head ready, or, on a
+`agent-review` status, which `tools/agent-review.sh` sets once `review.js` returned that head ready, or a
+fix of at most 20 lines after its review that a comment names, or, on a
 pull request that changes none of the files `gh_proved` names but as a port, a comment of the posting
 account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
 passed every check run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
@@ -343,7 +344,13 @@ agent a workflow labels `review:<pr or branch>`, of a run whose record names the
 and whose answer in the run's `journal.jsonl` is ready with no mechanism kept without a source, unless
 the run's `replaces` names `smallest`. It reads the
 reviewer's answer and not the run's, which a reader that fails the body turns to not ready, since
-`pr-body-guard.sh` holds the body to its reader as it opens. A commit a rebase merge put on the trunk,
+`pr-body-guard.sh` holds the body to its reader as it opens. Where no such reviewer read the commit's
+tree, the newest of its pull request the ceiling did not stop, labelled `review:<N>` or
+`review:<branch>`, a relaunch's `:<n>` after it, passes it whatever that reviewer returned, when the commit changes at most 20 lines of the
+reviewed tip, read in the run's checkout or the script's, and a comment of the posting account on the
+pull request names the commit: the session's fix of what the review found, proved as a harness pull
+request is, which took the maintainer's word to merge luainkernel/harness#126 until he ordered it
+merged without him on 2026-12-03. A commit a rebase merge put on the trunk,
 whose tree a base that moved changes, passes on the head of the pull request that merged as it, or on
 the proof it merged on. A narrow `permissions.allow` rule, which auto mode keeps where it drops
 `Bash(*)`, runs it with no classifier, and a `GH_TOKEN=` before the command is past what a rule

@@ -8,7 +8,11 @@
 # newest reviewer at high effort or above, the agent a workflow labels review:<pr or branch> as review.js
 # labels its Review phase, alone or nested in implement-issue, of a tip whose tree is the head's returned
 # ready, with one shape holding the rule its fit names and no mechanism kept without a source unless
-# its run's replaces names smallest (review.js).
+# its run's replaces names smallest (review.js). Where no such reviewer read the head's tree, the head of
+# a pull request passes on the newest such reviewer of that pull request the ceiling did not stop,
+# whatever it returned, when the head changes at most 20 lines of its tip and a comment of the
+# posting account on it names the head: the fix of what that review found, which the session proves,
+# merges without a second review.
 # Its answer is read in its run's journal, before a reader of the body sets the run's ready to false,
 # since the body is held to its reader as it opens, and its effort in its transcript, both under Claude
 # Code's projects directory. The commit a rebase merge put
@@ -39,8 +43,8 @@ tree() {
 }
 
 # each reviewer of the repository's runs, newest first, a line each: when its run ended, whether it
-# returned ready with one shape for its fit and no mechanism kept without a source, its tip, its
-# transcript and the checkout its run worked in
+# returned ready with one shape for its fit and no mechanism kept without a source, or the ceiling stopped
+# it, its tip, its transcript, the checkout its run worked in and its label
 reviewers() {
 	local journal run meta stamp replaced checkout
 	grep -l '"label":"review:' "$projects"/*/*/subagents/workflows/*/journal.jsonl 2> /dev/null | while IFS= read -r journal; do
@@ -51,21 +55,45 @@ reviewers() {
 			"${run%/*/subagents/workflows/*}"/*/workflows/"${run##*/}".json 2> /dev/null) || continue
 		read -r stamp replaced checkout <<< "$meta"
 		jq -rs --arg stamp "$stamp" --arg run "$run" --arg checkout "$checkout" --arg replaced "$replaced" '
-			[.[] | select(.type == "started" and (.label // "" | startswith("review:"))) | .agentId] as $reviewers
-			| [.[] | select(.type == "result" and (.agentId as $id | $reviewers | any(. == $id)) and (.result.tip // "") != "")] | reverse[]
+			([.[] | select(.type == "started" and (.label // "" | startswith("review:"))) | {key: .agentId, value: .label}] | from_entries) as $reviewers
+			| [.[] | select(.type == "result" and $reviewers[.agentId] != null and (.result.tip // "") != "")] | reverse[]
 			| (.result.ready == true and .result.fit.whole != false and ($replaced == "true" or
 				([.result.smallest.beyond[]? | select(.verdict == "kept" and ((.source // "") | test("^\\s*$")))] | length == 0))) as $ready
-			| [$stamp, (if $ready then "ready" else "not" end), .result.tip, "\($run)/agent-\(.agentId).jsonl", $checkout]
+			| [$stamp, (if .result.ceiling == true then "stopped" elif $ready then "ready" else "not ready" end), .result.tip, "\($run)/agent-\(.agentId).jsonl", $checkout, $reviewers[.agentId]]
 			| @tsv' "$journal" 2> /dev/null
 	done | sort -s -r -t $'\t' -k 1,1
 }
 
+# the lines the commit <sha> changes of the tip <tip>, read in the checkout <dir>, else in this script's,
+# which shares the objects of a worktree removed since; a rename counts the file it moves, and a binary
+# file or a submodule's pointer, whose lines numstat does not show, counts past any bound
+changed() {
+	local numstat
+	numstat=$(git -C "${3:-.}" diff --no-renames --raw --numstat "$2" "$1" 2> /dev/null) ||
+		numstat=$(git -C "$(dirname "$(readlink -f "$0")")" diff --no-renames --raw --numstat "$2" "$1" 2> /dev/null) || return 1
+	printf '%s\n' "$numstat" | awk '/^:/ { n += $1 == ":160000" || $2 == "160000" ? 1000 : 0; next }
+		{ n += $1 == "-" ? 1000 : $1 + $2 } END { print n + 0 }'
+}
+
+# whether the label <label> is a reviewer's of the pull request <number> or of its branch <branch>, a
+# relaunch's :<n> after it
+reviewing() {
+	[ -n "$2" ] && case $1 in
+	"review:$2"|"review:$2":[0-9]*|"review:$3"|"review:$3":[0-9]*) ;;
+	*) false ;;
+	esac
+}
+
 # the status's description when the newest review, at high effort or above, of the commit <sha> or of one
-# of the tree <tree> returned it ready; nothing, and a failure, when none did or the newest did not
+# of the tree <tree> returned it ready, or, with none, when the newest the ceiling did not stop of the pull
+# request <number>, its branch <branch>, reviewed a tip <sha> changes in 20 lines at most and a proof
+# names <sha>; nothing, and a failure, otherwise
 recorded() {
-	local stamp verdict tip transcript checkout effort
-	while IFS=$'\t' read -r stamp verdict tip transcript checkout; do
-		[ "$tip" = "$1" ] || [ "$(tree "$tip" "$checkout")" = "$2" ] || continue
+	local stamp verdict tip transcript checkout label effort lines same fixed at what
+	while IFS=$'\t' read -r stamp verdict tip transcript checkout label; do
+		same=
+		{ [ "$tip" = "$1" ] || [ "$(tree "$tip" "$checkout")" = "$2" ]; } && same=1
+		[ -n "$same" ] || { [ -z "$fixed" ] && [ "$verdict" != stopped ] && reviewing "$label" "$3" "$4"; } || continue
 		# an agent a run started after a /clear keeps its transcript in the session the clear started
 		[ -f "$transcript" ] || transcript=$(printf '%s\n' "${transcript%/*/subagents/workflows/*}"/*/subagents/workflows/"${transcript#*/subagents/workflows/}" | head -n 1)
 		effort=$(jq -r 'select(.type == "assistant") | .effort // empty' "$transcript" 2> /dev/null | tail -n 1)
@@ -73,27 +101,34 @@ recorded() {
 		high|xhigh|max) ;;
 		*) continue ;;
 		esac
-		[ "$verdict" = ready ] || return 1
-		echo "review.js: ready, $(basename "$(dirname "$transcript")") at $effort"
-		return
+		if [ -n "$same" ]; then
+			[ "$verdict" = ready ] || return 1
+			echo "review.js: ready, $(basename "$(dirname "$transcript")") at $effort"
+			return
+		fi
+		fixed=$tip at=$checkout what="review.js: $verdict at ${tip:0:9}, $(basename "$(dirname "$transcript")") at $effort"
 	done < <(reviewers)
-	return 1
+	[ -n "$fixed" ] || return 1
+	lines=$(changed "$1" "$fixed" "$at") && [ "$lines" -le 20 ] &&
+		gh_proof "$repo" "$3" "$(gh api user --jq .login 2> /dev/null)" "$1" || return 1
+	echo "$what, $lines lines since, proved"
 }
 
 # gh prints the body of an error where the answer would be, so each lookup is read by its exit status
 commit=$(gh api "repos/$repo/commits/$2" --jq '[.sha, .commit.tree.sha] | @tsv' 2> /dev/null) ||
 	refuse "GitHub did not answer for $2 in $repo"
 read -r sha tree <<< "$commit"
+pulls=$(gh api "repos/$repo/commits/$sha/pulls" --jq '.[] | [.number, .head.ref, .head.sha, .merged_at, .merge_commit_sha] | @tsv' 2> /dev/null) ||
+	refuse "GitHub did not answer for the pull requests of ${sha:0:9}"
+read -r open branch <<< "$(printf '%s\n' "$pulls" | awk -F '\t' -v sha="$sha" '$3 == sha && $4 == "" { print $1, $2; exit }')"
 
-if ! description=$(recorded "$sha" "$tree"); then
-	merged=".[] | select(.merged_at != null and .merge_commit_sha == \"$sha\") | [.number, .head.sha] | @tsv"
-	pulls=$(gh api "repos/$repo/commits/$sha/pulls" --jq "$merged" 2> /dev/null) ||
-		refuse "GitHub did not answer for the pull requests of ${sha:0:9}"
-	read -r number head <<< "$(printf '%s\n' "$pulls" | head -n 1)"
+if ! description=$(recorded "$sha" "$tree" "$open" "$branch"); then
+	read -r number branch head <<< "$(printf '%s\n' "$pulls" | awk -F '\t' -v sha="$sha" '$4 != "" && $5 == sha { print $1, $2, $3; exit }')"
 	if [ -z "$number" ]; then
-		refuse "the newest review at high effort of ${sha:0:9}, or of a commit of its tree, is not ready or none ran, and no pull request merged as it"
+		refuse "the newest review at high effort of ${sha:0:9}, or of a commit of its tree, is not ready or none ran," \
+			"no fix of at most 20 lines after it is proved, and no pull request merged as it"
 	# a base that moved before the merge gives the trunk commit a tree no reviewer returned
-	elif reviewed=$(recorded "$head" "$(tree "$head")"); then
+	elif reviewed=$(recorded "$head" "$(tree "$head")" "$number" "$branch"); then
 		description="merged from #$number, $reviewed"
 	elif gh_proved "$repo" "$number" "$(gh api user --jq .login 2> /dev/null)" "$head"; then
 		description="merged from #$number on its proof"

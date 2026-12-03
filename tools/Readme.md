@@ -7,7 +7,8 @@ Each GitHub tool here reads the repository the checkout's `origin` names, and `i
 
 Sets the `agent-review` status `checks/merge-guard.sh` reads on a commit, and only where the record
 of a review passed it: the newest review of it, or of a commit of its tree, that `review.js` ran at
-`high` effort or above returned it ready, or, for a commit a merge put on the trunk, the pull request it
+`high` effort or above returned it ready, or, past the newest such review of its pull request, it changes
+at most 20 lines and a comment names it, or, for a commit a merge put on the trunk, the pull request it
 merged was reviewed so or merged on its proof (the merged skill, sections 0 and 5).
 
 ```sh
