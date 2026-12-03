@@ -14,8 +14,18 @@
 # woke it, a send repeated after no answer, or the turn before it or the tool call after that running past
 # five minutes. Claude Code keeps a transcript 30 days by default, its cleanupPeriodDays.
 #
+# --ceiling prints in their place, by role, the session's thread and each workflow role, the context a
+# ceiling of 100k to 250k tokens saves net, and the one that saves most (D246). A request's context is its
+# input, cache read and cache write; past the ceiling the worker restarts at R, R% of the ceiling or the
+# role's mean first context if more, and pays K requests of reorientation rising from that first context
+# to R; a drop of 20k or more is a compaction, which restarts it too. K and R are the mean, over the
+# workflow agents a ceiling relaunched, those whose prompt carries the CONTEXT CEILING line under an
+# earlier agent's label and ":<n>", of the requests up to their first commit and the context there, and
+# the values the call gives while none in the window committed.
+#
 # Usage: bash tools/usage.sh [--since <date>] [--until <date>]   (a window, default all it keeps)
 #        bash tools/usage.sh <run id>...                          (these runs, a line each first)
+#        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
 
 since=1970-01-01T00:00:00
 until=9999-12-31T23:59:59
@@ -26,8 +36,11 @@ while [ $# -gt 0 ]; do
 			at=$([ -n "${2-}" ] && date -u -d "$2" +%FT%T 2> /dev/null) || { echo "usage.sh: $1 takes a date" >&2; exit 2; }
 			if [ "$1" = --since ]; then since=$at; else until=$at; fi
 			shift 2 ;;
+		--ceiling)
+			[[ ${2-} =~ ^[0-9]+$ && ${3-} =~ ^[0-9]+$ ]] || { echo "usage.sh: --ceiling takes K requests and R%" >&2; exit 2; }
+			reorient=$2 restart=$3; shift 3 ;;
 		wf_*) runs+=("$1"); shift ;;
-		*) echo "usage: $0 [--since <date>] [--until <date>] [<run id>...]" >&2; exit 2 ;;
+		*) echo "usage: $0 [--ceiling <K> <R%>] [--since <date>] [--until <date>] [<run id>...]" >&2; exit 2 ;;
 	esac
 done
 
@@ -50,21 +63,22 @@ done
 printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1' | jq -rR '
 	if startswith("\u001e") then ["F", .[1:]]
 	else fromjson? |
-		if .type == null and .agentType then ["M", .agentType, (.description // "-" | sub(":.*"; ""))]
+		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
 		elif .type == null and .runId then ["R", .runId, (.workflowName // "-"), (.status // "-"),
 			(.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0)]
 		elif .timestamp == null then empty
 		elif .type == "assistant" then
 			.message.usage as $u | select($u) |
 			["A", .timestamp, (.requestId // .message.id), .message.model, (.effort // "-"), ($u.input_tokens // 0),
-			 ($u.cache_creation_input_tokens // 0), ($u.cache_read_input_tokens // 0), ($u.output_tokens // 0)]
+			 ($u.cache_creation_input_tokens // 0), ($u.cache_read_input_tokens // 0), ($u.output_tokens // 0),
+			 any(.message.content[]?; .type? == "tool_use" and (.input.command? // "" | test("git( -[cC] [^ ]+)* commit")))]
 		elif .type == "api-request" then ["S", .timestamp]
 		elif .type == "user" then ["U", .timestamp,
 			if .origin.kind == "human" then "prompt" elif .origin.kind == "task-notification" then "notification"
 			elif (.message.content | type) == "array" and any(.message.content[]; .type? == "tool_result") then "result"
-			else "other" end]
+			else "other" end, (.message.content | strings | capture("CONTEXT CEILING: (?<c>[0-9]+) tokens").c // "")]
 		else empty end
-	end | @tsv' | gawk -v since="$since" -v until="$until" -v only="${runs[*]}" '
+	end | @tsv' | gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" '
 BEGIN { FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc" }
 
 function epoch(t,  a) {
@@ -83,7 +97,9 @@ function open(path,  p, n) {
 	kind = run != "-" ? kindof(run) : p[n - 1] == "subagents" ? "Agent tool" : "sessions"
 	who = kind == "sessions" ? "session" : path in type ? type[path] : "-"
 	what = kind == "Agent tool" ? who : path in role ? role[path] : "-"
-	split("", row); split("", written); psend = last = lastu = ukind = lasts = ""; tries = requests = 0
+	split("", row); split("", written); psend = last = lastu = ukind = lasts = ceiling = ""; tries = requests = 0
+	relaunch = run != "-" && match(label[path], /:[0-9]+$/) && ((run, substr(label[path], 1, RSTART - 1)) in labels)
+	files++
 }
 
 function wait(  d, gen, tool, entry, gap) {
@@ -113,7 +129,10 @@ function request(t, model, effort, in_, cw, cr,  ctx, r, w) {
 		if (!requests) { FN[who]++; FCTX[who] += ctx; FCW[who] += cw; FCR[who] += cr; FZ[who] += !cr }
 		else if (ctx > 20000 && cw > ctx / 2) { w = who "\t" wait(); WN[w]++; WT[w] += cw }
 	}
-	requests++; psend = lasts
+	if (K != "" && (kind == "sessions" || run != "-")) {
+		SN++; SF[SN] = files; SR[SN] = kind == "sessions" ? "session" : what; SC[SN] = ctx; SW[SN] = t >= since && t < until
+	}
+	requests++; psend = lasts; context = ctx
 	return r
 }
 
@@ -123,18 +142,59 @@ function output(r, more) {
 	if (run != "-") QOUT[run] += more
 }
 
+function ceilings(  i, j, n, r, c, e, prev, off, CEIL, B, N, R, S, V, X, net, top, best, line) {
+	if (MN) { K = MK / MN; P = MR / MN }
+	for (i = 1; i <= SN; i++)
+		if (SF[i] != SF[i - 1]) { B[SR[i]] += SC[i]; N[SR[i]]++ }
+	n = split("100000 120000 150000 200000 250000", CEIL, " ")
+	for (r in B) {
+		B[r] /= N[r]
+		for (j = 1; j <= n; j++) R[r, j] = P * CEIL[j] / 100 > B[r] ? P * CEIL[j] / 100 : B[r]
+	}
+	for (i = 1; i <= SN; i++) {
+		r = SR[i]; c = SC[i]
+		if (SF[i] != SF[i - 1] || c < prev - 20000) split("", off)
+		prev = c; S[r] += SW[i] * c
+		for (j = 1; j <= n; j++) {
+			e = c - off[j]
+			# a restart at the ceiling or past it restarts nothing
+			if (e > CEIL[j] && R[r, j] < CEIL[j]) { off[j] = c - R[r, j]; e = R[r, j]; X[r, j] += SW[i] }
+			V[r, j] += SW[i] * (c - e)
+		}
+	}
+	printf "\nfrom %s to %s UTC, net saving of each ceiling in millions of tokens of context, reorienting in %.0f requests\n", since, until, K
+	printf "to %.0f%% of the ceiling, %s\n%-12s", P, MN ? "measured over " MN " relaunches" : "as the call gives, no relaunch measured", "role"
+	for (j = 1; j <= n; j++) printf " %7dk", CEIL[j] / 1000
+	printf " %8s\n", "best"
+	for (r in S) {
+		if (!S[r]) continue
+		line = sprintf("%-12s", r); best = "none"; top = 0
+		for (j = 1; j <= n; j++) {
+			net = V[r, j] - X[r, j] * K * (B[r] + R[r, j]) / 2
+			line = line sprintf(" %8.1f", net / 1e6)
+			if (net > top) { top = net; best = CEIL[j] / 1000 "k" }
+		}
+		printf "%s %8s\n", line, best
+	}
+}
+
 $1 == "F" { path = $2; if (path ~ /\.jsonl$/) open(path); next }
-$1 == "M" { sub(/\.meta\.json$/, ".jsonl", path); type[path] = $2; role[path] = $3; next }
+$1 == "M" {
+	sub(/\.meta\.json$/, ".jsonl", path); type[path] = $2; label[path] = $3; role[path] = $3; sub(/:.*/, "", role[path])
+	n = split(path, p, "/"); labels[p[n - 1], $3]; next
+}
 $1 == "R" { workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7; next }
-$1 == "U" { lastu = $2; ukind = $3; tries = 0; next }
+$1 == "U" { lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
 $1 == "S" { if (lasts == "" || epoch($2) - epoch(lasts) > 1) tries++; lasts = $2; next }
 $1 == "A" && $4 != "<synthetic>" {
 	if (!($3 in row)) row[$3] = request($2, $4, $5, $6, $7, $8)
 	if ($9 > written[$3]) { output(row[$3], $9 - written[$3]); written[$3] = $9 }
 	last = $2
+	if ($10 == "true" && relaunch && ceiling && $2 >= since && $2 < until) { MK += requests; MR += 100 * context / ceiling; MN++; relaunch = 0 }
 }
 
 END {
+	if (K != "") { ceilings(); exit }
 	from = epoch(since) * 1000; to = epoch(until) * 1000
 	for (q in workflow) {
 		if (only != "" ? !index(" " only " ", " " q " ") : started[q] < from || started[q] >= to)
