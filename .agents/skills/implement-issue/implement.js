@@ -43,6 +43,9 @@
 //               the filing are the session's
 //   build       what the host runs in place of the suite and the examples, review.js's own argument:
 //               a change whose done criteria are a run of its own tool spells that run here
+//   reviewer    false to run the review's build and its reader without its reviewer, review.js's own
+//               argument, as an issue of the harness launches where its change reaches no file that
+//               merge-guard.sh holds to a review (CONVENTIONS.md, "Patches and commits")
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the implementer, a
 //               fix and the reviewer, review.js's own argument too: the agent closes its checkpoint and
 //               returns, and the same prompt is launched again for one that reads it first; default
@@ -470,7 +473,7 @@ const reviewArgs = (impl, extra) => ({
   pr: 0, branch: impl.branch, base: impl.base, scratch: a.scratch, validated: null, examples: impl.examples, defects: impl.defects,
   focus: a.focus || a.notes, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
   issue: a.issue, update: groomed?.update || '', cases: impl.cases, ceiling: a.ceiling,
-  agents: { build: (a.agents || {}).build }, build: a.build, repo: a.repo, mount: a.mount, github: a.github, machine: a.machine, gh: a.gh,
+  agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, ...extra,
 })
 // a tree whose a.build is false runs nothing, so its review returns no build; a run a.build spells in place of
@@ -535,20 +538,23 @@ if (implemented?.branch && a.push !== false) {
   }
   const missing = unrun(implemented, build)
   const unsourced = review?.unsourced || []
-  const unread = !review?.read?.passed
+  // a review without its reviewer read no body, which the Open phase reads
+  const unread = a.reviewer !== false && !review?.read?.passed
   if (passed(build) && !missing.length && !unsourced.length && !unread && a.gh !== false) {
     phase('Open')
     const unrelated = fixes.filter(f => f && !f.caused).map(f => f.notes)
     const title = review?.read?.title || review?.reviewer?.title || implemented.title
     const added = ADDED(implemented, unrelated, build?.loaded || [], build?.skipped, build?.unmet || [], unproved(build), build?.kernel)
-    let read = review.read
+    let read = review.read, text = body
     if (added) {
       const composed = await agent(COMPOSE(implemented, head, body, added), {
         label: `compose:${a.issue}`, phase: 'Open', agentType: 'lunatik-github', schema: COMPOSED, ...githubber,
       })
-      read = composed && (await workflow({ scriptPath: REVIEW },
-        reviewArgs(implemented, { head, reviewer: false, build: false, body: composed.body, title })))?.read
+      text = composed?.body
     }
+    if (added || !read)
+      read = text && (await workflow({ scriptPath: REVIEW },
+        reviewArgs(implemented, { head, reviewer: false, build: false, body: text, title })))?.read
     if (read?.passed) {
       const opened = await agent(OPEN({ ...implemented, title: read.title || title }, head, read.file), {
         label: `open:${a.issue}`, phase: 'Open', agentType: 'lunatik-github', schema: OPENED, ...githubber,
@@ -556,7 +562,7 @@ if (implemented?.branch && a.push !== false) {
       pr = opened?.pr || 0
       complexity = opened?.complexity || null
     } else
-      log(`no pull request for #${a.issue}: no reader passed the body with what the host run added; the session reads the result`)
+      log(`no pull request for #${a.issue}: no reader passed the body; the session reads the result`)
   } else {
     const why = !passed(build) ? 'the host run did not pass' : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
@@ -602,7 +608,7 @@ if (unfiled.length)
   log(`${unfiled.length} of ${findings_left.length} left unfiled: ${unfiled.map(f => f.title).join('; ')}${filing?.notes ? `; ${filing.notes}` : ''}`)
 // a workflow agent's write to GitHub is refused by the auto mode classifier, and the session's is not
 const writes = [
-  ...(pr ? [{ action: 'label', issue: pr, label: 'workflow-reviewed' }] : []),
+  ...(pr && review?.reviewer ? [{ action: 'label', issue: pr, label: 'workflow-reviewed' }] : []),
   ...(pr && complexity ? [{ action: 'label', issue: pr, label: complexity }] : []),
   ...(pr && review?.reviewer ? [{ action: 'comment', issue: pr, text: held(review.reviewer, build) }] : []),
   ...(groomed?.update ? [{ action: 'append', issue: a.issue, text: /^Update:/.test(groomed.update) ? groomed.update : `Update: ${groomed.update}` }] : []),
