@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the directory on-prompt.fixture.sh builds, whose transcripts carried 400k and 100k tokens of context
+# run in the directory on-prompt.fixture.sh builds, whose transcripts carried 160k and 140k tokens of context
 # event: UserPromptSubmit
 # a question, an order closed by a confirmation tag, and a request for a table
 inject	what is left?
@@ -13,7 +13,7 @@ silent	abre o PR da 113
 silent	<task-notification>\n<status>completed</status>\nwhat is left?
 silent	<agent-message from="review:113">what is left?</agent-message>
 silent	<cross-session-message from="s2">what is left?</cross-session-message>
-# a session past 300k tokens of context writes a hand-off at the next boundary
+# a session past 150k tokens of context writes a hand-off at the next boundary
 # transcript: past.jsonl
 inject	merge 2214
 # transcript: under.jsonl
