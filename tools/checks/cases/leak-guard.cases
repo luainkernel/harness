@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory leak-guard.fixture.sh builds: leak/'s commit past the trunk names a home directory, clean/'s none
+block	git -C leak push origin HEAD
+block	cd leak && git push origin work
+block	git -C leak push --force-with-lease origin HEAD:refs/heads/work
+pass	git -C clean push origin HEAD
+# what is not a push publishes nothing
+pass	git -C leak log -1
+pass	echo git -C leak push origin HEAD
+# a private repository LUNATIK_CONSUMERS lists is named in neither the messages nor the branch the refspec names
+# env: LUNATIK_CONSUMERS=vault
+block	git -C clean push origin HEAD:claude_vault_fix
+pass	git -C clean push origin HEAD:claude_key_fix
+

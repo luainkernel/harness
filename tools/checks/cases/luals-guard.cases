@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory luals-guard.fixture.sh builds, through the lua-language-server on its stub/, which ../stub
+# names from the repository the guard runs the server in
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+block	git -C added push origin HEAD
+block	cd added && git push origin work
+pass	LUALS_OK=1 git -C added push origin HEAD
+# what the branch inherited from its trunk is not this push's to fix
+pass	git -C inherited push origin HEAD
+# a tree with no .luarc.json, and what is not a push
+pass	git -C bare push origin HEAD
+pass	git -C added log -1
+

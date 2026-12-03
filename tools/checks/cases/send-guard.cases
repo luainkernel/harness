@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory send-guard.fixture.sh builds, whose session transcript holds two agents of a workflow
+# tool: SendMessage
+# transcript: s.jsonl
+block	{"to": "waiting", "message": "look at x.c"}
+block	{"to": "waiting [implement:113]", "message": "look at x.c"}
+# the workflow holds the agent's result, and the message resumes nothing that runs beside it
+pass	{"to": "done", "message": "look at x.c"}
+# a recipient no workflow launched, and a call that names no transcript to find one in
+pass	{"to": "teammate", "message": "look at x.c"}
+# transcript:
+pass	{"to": "waiting", "message": "look at x.c"}
+
