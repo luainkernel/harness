@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: a push publishes whatever HEAD is when it runs. A rebase, a
-# merge, a cherry-pick, an am or a revert that stops on a conflict leaves HEAD on the
-# base with the branch's commits still to apply, and a push chained after it in the same
+# merge, a cherry-pick, an am, a revert or a pull that stops on a conflict leaves HEAD on
+# the base with the branch's commits still to apply, and a push chained after it in the same
 # command publishes that base as the branch. This blocks (exit 2) a git push in a command
 # that also runs one of those, and a git push from a tree with one in progress, the
 # session's cwd, any directory the command changes into or the one git -C gives the push,
@@ -30,8 +30,8 @@ cmds=$(commands "$input")
 git=$GIT_COMMAND
 printf '%s\n' "$cmds" | grep -Eq "$git push( |\$)" || exit 0
 
-if printf '%s\n' "$cmds" | grep -Eq "$git (rebase|merge|cherry-pick|am|revert)( |\$)"; then
-	echo "push-guard: the command runs a rebase, merge, cherry-pick, am or revert and a push; one that stops on a conflict leaves HEAD on the base, and the push publishes that as the branch. Read git status, then push as a command of its own." >&2
+if printf '%s\n' "$cmds" | grep -Eq "$git (rebase|merge|cherry-pick|am|revert|pull)( |\$)"; then
+	echo "push-guard: the command runs a rebase, merge, cherry-pick, am, revert or pull and a push; one that stops on a conflict leaves HEAD on the base, and the push publishes that as the branch. Read git status, then push as a command of its own." >&2
 	exit 2
 fi
 
