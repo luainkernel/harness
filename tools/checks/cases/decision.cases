@@ -13,4 +13,9 @@ silent	```\n* A question from the maintainer is answered, and the turn changes n
 silent	* A question from the maintainer is answered, and the turn changes nothing: what the answer\n  recommends is proposed with its decision, not done. "What is left?" asks for the list, not for the\n  work on it; `.claude/hooks/on-prompt.sh` reminds a turn that reads a question. A message that ends\n  in a question mark is a question whatever the text before it directs: "...; entendido?" asks\n  whether the order was understood, and the turn says what it would do and waits for the go. #1865\n  read one as an order, and the change it filed closed unmerged.
 silent	* A question from the maintainer is answered, and the turn changes nothing: what the answer recommends\n  is proposed with its decision, not done. "What is left?" asks for the list, not for the\n  work on it; `.claude/hooks/on-prompt.sh` reminds a turn that reads a question. A message that ends\n  in a question mark is a question whatever the text before it directs: "...; entendido?" asks\n  whether the order was understood, and the turn says what it would do and waits for the go. #1865\n  read one as an order, and the change it filed closed unmerged.
 silent	the review followed the\nrecommendation A made, and it stands.
+# a decision handed over asks for a recommendation in that form, and a text that only names the verb
+# recommends nothing
+fails	Decision: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nThe review recommends nothing here; it is the maintainer's call.
+fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nI recommend B; it is the maintainer's call.
+silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: B, because over A it never sleeps. It is the maintainer's call.
 
