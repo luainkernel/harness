@@ -52,8 +52,11 @@ refuse() {
 }
 
 token=$(gh_token "$input")
+# gh prints the body of an error where the answer would be, so an answer is printed only where gh
+# succeeded, and the error it prints on stderr says why one failed
 github() {
-	GH_TOKEN=$token gh api "$@" 2>/dev/null
+	local answer
+	answer=$(GH_TOKEN=$token gh api "$@") && printf '%s' "$answer"
 }
 
 # whether a tag of the repository <repo> names the commit <sha>: a mount pins a release, and the trunk
@@ -108,13 +111,13 @@ while IFS= read -r merge; do
 	repo=${repo:-{owner\}/{repo\}}
 	number=$(gh_number "$merge")
 	read -r state base author head <<< "$(github "repos/$repo/pulls/$number" --jq '[.state, .base.ref, .user.login, .head.sha] | @tsv')"
-	[ -n "$head" ] || refuse "GitHub did not answer for #$number"
+	[ -n "$head" ] || refuse "the lookup of #$number failed"
 	trunk=$(github "repos/$repo" --jq .default_branch)
-	[ "$state" = open ] && [ -n "$trunk" ] && [ "$base" = "$trunk" ] || refuse "#$number is not open on the default branch, ${trunk:-which GitHub did not answer}"
+	[ "$state" = open ] && [ -n "$trunk" ] && [ "$base" = "$trunk" ] || refuse "#$number is not open on the default branch, ${trunk:-whose lookup failed}"
 	login=$(github user --jq .login)
 	[ "$author" = "$login" ] || refuse "#$number was not opened by the posting account"
 	subjects=$(github "repos/$repo/pulls/$number/commits?per_page=100" --paginate --jq '.[].commit.message | split("\n")[0]')
-	[ -n "$subjects" ] || refuse "GitHub did not answer for the commits of #$number"
+	[ -n "$subjects" ] || refuse "the lookup of the commits of #$number failed"
 	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
 		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
 
@@ -126,7 +129,7 @@ while IFS= read -r merge; do
 	fi
 
 	paths=$(github "repos/$repo/pulls/$number/files?per_page=100" --paginate --jq '.[] | .filename, .previous_filename // empty')
-	[ -n "$paths" ] || refuse "GitHub did not answer for the files of #$number"
+	[ -n "$paths" ] || refuse "the lookup of the files of #$number failed"
 	read -r upstream pin <<< "$(pinned "$repo" "$head" "$paths")"
 	# a pull request of the harness's own repository, or one that moves a mount of it, is the harness whole;
 	# another's paths are read from no checkout, since they are its repository's and not the session's
