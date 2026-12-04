@@ -59,6 +59,17 @@ pass	gh -R luainkernel/lunatik pr create --base master --head a --body-file b.md
 # cwd:
 pass	gh api repos/luainkernel/sibling/pulls -f head=a -f base=main -F body=@b.md
 block	gh api repos/luainkernel/sibling/pulls -f head=a -f base=master -F body=@b.md
+# the flags of a write are the words of the command, and the text of a title or a body is none of them
+block	gh pr create --base pr/a --title 'not -d yet'
+block	gh pr create --base pr/a --title 'a --draft b'
+block	gh pr create --base pr/a --body 'x -d'
+block	gh pr create --title 'onto --base master later' --base pr/a
+block	gh api repos/{owner}/{repo}/pulls -f base=pr/a -f head=h -f title='x -f draft=true'
+block	gh api repos/{owner}/{repo}/pulls -f base=pr/a -f head=h -f title='x -f=draft=true'
+pass	gh pr create --title 'rebase onto --base pr/a later' --base master
+pass	gh pr create --base pr/a --title 'not yet' -d
+pass	gh api repos/{owner}/{repo}/pulls -f base=pr/a -f head=h -f title='x' -F draft=true
+pass	gh api repos/{owner}/{repo}/pulls -f base=master -f head=h -f title='x -f base=pr/a'
 # a gh on keyed/ answers as stub/'s only with the token in key, which the command reads into GH_TOKEN
 # env: PATH=keyed:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=

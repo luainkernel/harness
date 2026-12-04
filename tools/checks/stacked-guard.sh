@@ -10,7 +10,7 @@
 # (exit 2) a gh write that creates a pull request on another base without asking for a draft, or
 # moves one there that GitHub, asked with the credential the command carries, does not answer is a
 # draft; silent (exit 0) on everything else. Reads the command field of the raw hook input through
-# commands.sh, as pr-body-guard.sh does.
+# commands.sh, as pr-body-guard.sh does, each flag and field as a word of its own.
 
 input=$(cat)
 
@@ -22,7 +22,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-cmds=$(gh_commands "$input")
+cmds=$(gh_commands "$input" words)
 creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
 moves=$(gh_writes "$cmds" 'pr edit' '^repos/[^/]+/[^/]+/pulls/[0-9]+$')
 [ -n "$creates$moves" ] || exit 0
