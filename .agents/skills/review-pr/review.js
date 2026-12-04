@@ -77,7 +77,7 @@
 //               carries no harness, or false where nothing runs on the host
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the reviewer: it closes
 //               the checkpoint and returns, and the same prompt is launched again for one that reads it
-//               first; default 120000
+//               first; default none (D272)
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, the conventions
 //               of CONVENTIONS.md it keeps its own in place of, since the runtime reads no file
 //               (tools/checks/project.sh); default none, as in the harness's own checkout. Where it
@@ -115,9 +115,10 @@ const api = (path) => a.gh === false
   ? `curl -sS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/${path}?per_page=100"`
   : `gh api --paginate ${path}`
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
-// ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt
-const CEILING = `
-CONTEXT CEILING: ${a.ceiling || 120000} tokens, checkpoint ${checkpoint}
+// ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt, which a launch with
+// no ceiling leaves out
+const CEILING = !a.ceiling ? '' : `
+CONTEXT CEILING: ${a.ceiling} tokens, checkpoint ${checkpoint}
 Past that context ${H}tools/checks/ceiling-guard.sh refuses every call but your answer, one that names the
 checkpoint and git: write in the checkpoint where you are, the worktree and what is left, commit and push the
 fixups made, and answer with ceiling true, ready false and the rest as far as it stands; a reviewer launched in

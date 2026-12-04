@@ -623,8 +623,8 @@ of his comes while he is away; and Claude Code's compaction stands for his clear
 
 `ceiling-guard.sh`, wired before every tool call, holds a workflow agent to the context ceiling its
 prompt sets, a line `CONTEXT CEILING: <tokens> tokens, checkpoint <path>` that `implement.js` and
-`review.js` write into the implementer's, a fix's and the reviewer's prompts, 120000 tokens where a
-launch names no `ceiling` (D245). Over the week to 2026-11-26 the requests of workflow agents at 250k tokens of
+`review.js` write into the implementer's, a fix's and the reviewer's prompts when a launch names a
+`ceiling`, and leave out where it names none (D272). Over the week to 2026-11-26 the requests of workflow agents at 250k tokens of
 context or more were 29% of their requests and 54% of their input, 737M of 1356M tokens, and the
 Workflow tool's `agent()` takes no limit of turns or of context (luainkernel/harness#6, D192). A
 subagent's call carries its `agent_id` beside the session's `transcript_path`, and the agent's own
