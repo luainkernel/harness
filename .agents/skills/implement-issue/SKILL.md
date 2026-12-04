@@ -123,6 +123,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - `repo` has no default either: the review is read from it when the implementer is done, and a relative
   path then resolves against the session's directory, which may be a worktree removed since or one on
   another branch. #1538's review did not run, its script not found under a worktree the session had removed.
+  The implementer and the fix are told it is not theirs to remove.
   A run that opens no pull request says why in its result's `why`, a review that did not run among the
   reasons.
 - The review is `review.js` of the review-pr skill, run nested over the branch before any pull request
