@@ -453,7 +453,7 @@ git_runs() {
 	printf '%s\n' "$1" | awk -v dir="${2:-.}" -v verb="$3" -v run="$GIT_COMMAND $3( |\$)" "$FOLLOW_CD"'
 	$0 ~ run {
 		d = dir
-		for (i = 2; $i != verb; i++)
+		for (i = 2; i <= NF && $i != verb; i++)
 			if ($i == "-C")
 				d = under(d, $++i)
 		rest = ""
