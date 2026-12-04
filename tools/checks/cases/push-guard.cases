@@ -166,12 +166,46 @@ pass	GIT_DIR=stopped/.git git status && git -C feature push origin b
 pass	GIT_DIR="$D" git push origin b
 pass	git --git-dir="$D" push origin b
 pass	export GIT_DIR=$D; git push origin b
+# a variable an earlier command of the shell gives a literal value names the tree; one unset, one a
+# substitution gives, one in single quotes or one assigned before the command it runs under names none
+block	D=stopped; cd "$D" && git push origin b
+block	D=stopped; git -C "$D" push origin b
+block	D=stopped; pushd ${D} && git push origin b
+block	D='stopped too'; git --git-dir="$D/.git" push origin b
+block	D=stopped; GIT_DIR=$D/.git git push origin b
+block	export D=stopped/.git; git --git-dir=$D push origin b
+block	D=stopped; export D; cd $D && git push origin b
+pass	D=feature; cd "$D" && git push origin b
+pass	D=stopped; unset D; git -C "$D" push origin b
+pass	D=stopped; cd '$D' && git push origin b
+pass	D=$(echo stopped); cd "$D" && git push origin b
+pass	D=stopped git -C "$D" push origin b
+block	D=stopped; git -C "$D" fetch && git -C "$D" push origin b
+block	cd feature; D=../stopped; git -C "$D" push origin b
+block	D=stopped; E=$D; git -C "$E" push origin b
+# nor one a command may assign where the shell does not run it, or not in this shell, or one any other word names
+pass	D=feature; [ -d . ] || D=stopped; git -C "$D" push origin b
+pass	D=feature; (D=stopped); git -C "$D" push origin b
+pass	D=feature; D=stopped | true; git -C "$D" push origin b
+pass	D=feature; D=stopped & git -C "$D" push origin b
+pass	D=feature; bash -c 'D=stopped'; git -C "$D" push origin b
+pass	D=stopped; bash -c 'git -C "$D" push origin b'
+pass	env D=stopped; git -C "$D" push origin b
+pass	D=stopped; read D <<< feature; git -C "$D" push origin b
+pass	D=stopped; for D in feature; do git -C "$D" push origin b; done
+pass	D=stopped; D+=x; git -C "$D" push origin b
+pass	D=stopped; : $((D=0)); git -C "$D" push origin b
+pass	D=stopped; D=feature E=$D; git -C "$E" push origin b
+pass	D='stopped too'; git -C $D push origin b
+pass	D=feature; echo "$(git -C "$D" push origin b)"; D=stopped
+pass	D=stopped; eval "$(echo D=feature)"; git -C "$D" push origin b
 # the trunk and the lease are read in that repository too, from a directory whose own branch is not the trunk
 # cwd: feature
 block	pushd ../other && git push
 block	git --git-dir=../other/.git push
 block	GIT_DIR=../other/.git git push origin HEAD
 block	export GIT_DIR=../other/.git; git push
+block	D=../other; git -C "$D" push
 pass	pushd ../feature && git push
 pass	GIT_DIR=../feature/.git git push origin HEAD
 # cwd:

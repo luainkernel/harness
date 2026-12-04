@@ -21,6 +21,12 @@ block	gh -Rluainkernel/lunatik pr create --base b --head a --body-file b.md
 block	gh pr -Rluainkernel/lunatik create --base b --head a --body-file b.md
 pass	gh api repos/luainkernel/lunatik/pulls -f head=a -f base=b -F draft=true -F body=@b.md
 pass	gh pr create --base b --head a --draft --body-file b.md
+# a base a variable gives, read where the shell surely gives it that value and refused where it may not
+block	gh pr create --base "$B" --head a --body-file b.md
+pass	B=master; gh pr create --base "$B" --head a --body-file b.md
+block	B=b; [ -n x ] || B=master; gh pr create --base "$B" --head a --body-file b.md
+block	B=b; (B=master); gh pr create --base "$B" --head a --body-file b.md
+block	B=master; for B in b; do gh pr create --base "$B" --head a --body-file b.md; done
 pass	gh --repo luainkernel/lunatik pr create --base b --head a --draft --body-file b.md
 pass	gh api repos/luainkernel/lunatik/pulls -f head=a -f base=master -F body=@b.md
 pass	gh api repos/luainkernel/lunatik/pulls/7 --jq '.base.ref'

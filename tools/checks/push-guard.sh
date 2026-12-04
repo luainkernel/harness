@@ -21,9 +21,10 @@
 # under push.default=upstream the branch's upstream. Configuration the command hands git, a -c or
 # --config-env of push, remote, remotes or branch given to a push, or of alias or include or a GIT_CONFIG
 # variable given to any git, which an alias makes a push, is refused, and so is an alias that runs push,
-# whose words the guard does not read. The tree is read where the command names it with a literal cd,
-# pushd, -C, --git-dir or GIT_DIR; one named by a variable is read as the directory the command runs from,
-# or not at all (luainkernel/harness#150).
+# whose words the guard does not read. The tree is read where the command names it with a cd, pushd, -C,
+# --git-dir or GIT_DIR, its path literal or a variable an earlier command of the same shell surely
+# gives a literal value and no other word names; one named by another variable is read as the
+# directory the command runs from, or not at all (luainkernel/harness#150).
 # Silent (exit 0) on everything else.
 # Reads the command field of the raw hook input, which embeds it verbatim; the description
 # beside it is not a command.

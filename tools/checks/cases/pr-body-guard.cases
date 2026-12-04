@@ -170,6 +170,10 @@ block	gh pr edit 12 --title 'tools/shade.sh: darken -s and lighten take only a s
 pass	gh pr edit 12 --title 'tools/shade.sh: darken -s takes a secret of 64 hex digits'
 pass	gh api -X PATCH -f title='luaebpf: a program file must name its default verdict' repos/luainkernel/lunatik/pulls/12
 block	gh api -X PATCH -f title='luaebpf: a program file names the verdict it returns where it stops' repos/luainkernel/lunatik/pulls/12
+# a title a variable gives, read where the shell surely gives it that value, and one it may not refused unread
+pass	T='tools/shade.sh: darken -s takes a secret of 64 hex digits'; gh pr edit 12 --title "$T"
+block	T='tools/shade.sh: darken -s and lighten take only a secret of 64 hex digits'; gh pr edit 12 --title "$T"
+block	T='tools/shade.sh: darken -s and lighten take only a secret of 64 hex digits'; [ -n x ] || T='tools/shade.sh: darken -s takes a secret of 64 hex digits'; gh pr edit 12 --title "$T"
 # a title the guard cannot read, which the shell expands or a file the command has yet to write holds, and a pull
 # request opened with none, under a commit's subject or its branch's name
 block	gh pr edit 12 --title "$(cat good.title)"

@@ -45,8 +45,11 @@ command_words() {
 # other quoted text is one word, another heredoc data. With -v redirections=1, the files the
 # redirections write instead; with -v assignments=1, each command after the names of the variables it
 # runs under, NAME=, its own and those of the shell that reads it; with -v words=1, a space a word
-# holds printed as the unit separator, so each word of a command is a field of its line; with -v
-# texts=1, the words that open with a line --- instead, each as printf reads it, a \n escape a newline
+# holds printed as the unit separator, so each word of a command is a field of its line, and a $NAME
+# or ${NAME} outside single quotes read as the value an assignment or an export gave it in a command
+# of this shell that surely runs before it, where no other word names it and the shell would split or
+# glob it into no other words; with -v texts=1, the words that open with a line --- instead, each as
+# printf reads it, a \n escape a newline
 COMMAND_PARSER='
 	function word(   text) {
 		if (w == "" && !quoted)
@@ -211,11 +214,56 @@ COMMAND_PARSER='
 			line = line " " W[i]
 		return line
 	}
-	function nested(s, set,   d, t, h, o) {
-		d = delim; t = tab; h = shell; o = outer
+	function nested(s, set,   d, t, h, o, u) {
+		d = delim; t = tab; h = shell; o = outer; u = sure
 		outer = set
+		child++
 		parse(s)
-		delim = d; tab = t; shell = h; outer = o
+		child--
+		delim = d; tab = t; shell = h; outer = o; sure = u
+	}
+	# the variables the words from j on give the shell, as the assignments of a command that runs none or
+	# of export, or take from it, as those of unset: each name counted, and each value kept for expand but
+	# that of a variable the shell sets itself
+	function remember(j, verb,   name) {
+		for (; j <= n; j++) {
+			name = W[j]
+			sub(/=.*/, "", name)
+			seen[name]++
+			if (verb == "unset" || name ~ "^(_|PWD|OLDPWD|REPLY|MAPFILE|COPROC|OPT(ARG|IND)|S?RANDOM|SECONDS|" \
+			    "LINENO|HISTCMD|DIRSTACK|PIPESTATUS|GROUPS|FUNCNAME|PPID|E?UID|SHELLOPTS|BASH[A-Z_]*|EPOCH[A-Z]*)$")
+				delete V[name]
+			else if (W[j] ~ /^[A-Za-z_][A-Za-z_0-9]*=/)
+				V[name] = substr(W[j], length(name) + 2)
+		}
+	}
+	# how many times the command field names the variable name otherwise than as $name or ${name}
+	function mentions(name,   t, T, k, c) {
+		t = text
+		gsub("[$]([{]" name "[}]|" name ")", "", t)
+		for (k = split(t, T, /[^A-Za-z_0-9]+/); k > 0; k--)
+			c += T[k] == name
+		return c + 0
+	}
+	# whether the value V keeps for the variable name is the one the shell gives it: remember counted each
+	# word that names it, so no command the shell may run elsewhere, later or not at all assigns it, and a
+	# bare one the shell splits or globs into no other words
+	function known(name, bare) {
+		return (name in V) && mentions(name) == seen[name] &&
+		    !(bare && (V[name] ~ /[ \t\n*?[]/ || mentions("IFS")))
+	}
+	# the variable $NAME or ${NAME} a $ at i of s names, bare or in double quotes, its value appended to the
+	# word where it is known; returns where its name ends, or i where it appends none
+	function expand(s, i, bare,   name, k) {
+		if (child || !match(substr(s, i + 1), /^([A-Za-z_][A-Za-z_0-9]*|[{][A-Za-z_][A-Za-z_0-9]*[}])/))
+			return i
+		k = RLENGTH
+		name = substr(s, i + 1, k)
+		gsub(/[{}]/, "", name)
+		if (!known(name, bare))
+			return i
+		w = w V[name]
+		return i + k
 	}
 	# prints the command W holds; returns whether it is a shell that reads its commands from stdin
 	function command(   i, k, c, stdin, noexec, line, set, dash, gitdir) {
@@ -231,8 +279,8 @@ COMMAND_PARSER='
 			}
 			else if (W[i] == "-" && dash) # the empty environment env reads
 				continue
-			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|lunatik-host|lua[0-9.]*)$/)
-				continue
+			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|lunatik-host|lua[0-9.]*)$/) # a body may run or not
+				sure = sure && k !~ /^(if|then|elif|else|do|while|until)$/
 			else if (k == "time") # GNU time, whose -p and -- the keyword takes too
 				i = options(i + 1, "f:o:", "format: output-file:") - 1
 			else if (k == "exec")
@@ -268,6 +316,7 @@ COMMAND_PARSER='
 				i += 3 # and the namespace
 			else if (k == "eval") {
 				nested(join(i + 1), set)
+				split("", V) # what it runs may assign a variable it never names
 				return 0
 			}
 			else if (k ~ /^(ba|da)?sh$/) {
@@ -296,6 +345,14 @@ COMMAND_PARSER='
 			else
 				break
 		}
+		for (c = 1; c < i && W[c] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; c++)
+			;
+		if (words && sure && !child && c == i && i > n)
+			remember(1)
+		else if (words && sure && !child && c == i && W[i] ~ /^(export|unset)$/)
+			remember(i + 1, W[i])
+		else if (i <= n && k ~ /^(source|\.)$/)
+			split("", V)
 		if (k == "gh" && i <= n) {
 			gh_order(i)
 			gh_flags(i)
@@ -403,6 +460,8 @@ COMMAND_PARSER='
 						i = substitution(s, i)
 					else if (d == "\\" && index("\"\\$`", substr(s, i + 1, 1)))
 						w = w substr(s, ++i, 1)
+					else if (d == "$" && words && (j = expand(s, i, 0)) > i)
+						i = j
 					else
 						w = w d
 				quoted = 1
@@ -418,6 +477,8 @@ COMMAND_PARSER='
 			}
 			else if (c == "`" || index("$<>", c) && substr(s, i + 1, 1) == "(")
 				i = substitution(s, i)
+			else if (c == "$" && words && (j = expand(s, i, 1)) > i)
+				i = j
 			else if (c == " " || c == "\t")
 				word()
 			else if (c == "#" && w == "" && !quoted)
@@ -444,6 +505,8 @@ COMMAND_PARSER='
 				}
 			}
 			else if (index(";&|()\n", c)) {
+				# a command before a pipe, a & or a parenthesis runs in another shell, and one past && or || may not run
+				sure = sure && index(";\n", c)
 				if (command() && delim != "")
 					shell = 1
 				if (c == "\n" && delim != "" && delim != "?")
@@ -456,7 +519,9 @@ COMMAND_PARSER='
 	}
 	{ text = (NR > 1 ? text "\n" : "") $0 }
 	END {
+		sure = 1
 		parse(text)
+		child = 1 # a substitution parsed here runs before the commands after it
 		for (q = 1; q <= nq; q++) {
 			outer = O[q]
 			parse(Q[q])
