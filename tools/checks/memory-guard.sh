@@ -10,7 +10,8 @@
 # lesson lives, AGENTS.md or a path under .agents/, tools/ or doc/; a Write or an Edit of the index,
 # MEMORY.md, that adds a link it does not hold yet to a file the directory does not hold or to a
 # lesson whose own text names no such path, or that leaves it past its ceiling and past what it
-# holds; and a shell write into the index, whose result it cannot read. Silent (exit 0) on the other
+# holds; a shell write into the index, whose result it cannot read; and a cp, mv, install, ln or dd
+# that lands in a memory directory, whose source it does not read. Silent (exit 0) on the other
 # types, on the links the index holds already and on every other file. What a call adds is what
 # Write writes, the new_string of an Edit and the whole command of a shell write, a redirection, a tee
 # or a sed -i into a memory read through commands.sh, its path spelled whole, through a variable the
@@ -129,6 +130,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 		;;
 	Bash)
 		command=$(command_text "$input")
+		dirs=$(commands "$input" | awk '$1 == "cd" { print $2 }')
 		while IFS= read -r target; do
 			[ -n "$target" ] || continue
 			file=$target
@@ -153,10 +155,28 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 				for (i = 2; edit && i <= NF; i++)
 					print $i
 			}'
-		} | landings "$(commands "$input" | awk '$1 == "cd" { print $2 }')" | grep -E "$MEMORY" | sort -u)"
+		} | landings "$dirs" | grep -E "$MEMORY" | sort -u)"
+		# a copy into a memory is refused whatever its source holds: the call can write the source first
+		copied=$(commands "$input" | awk '
+			{ k = $1; sub(/.*\//, "", k); n = 0; dir = "" }
+			k == "dd" { for (i = 2; i <= NF; i++) if (sub(/^of=/, "", $i)) print $i }
+			k ~ /^(cp|mv|install|ln)$/ {
+				for (i = 2; i <= NF; i++)
+					if ($i == "-t" || $i == "--target-directory") dir = $++i
+					else if (sub(/^--target-directory=/, "", $i)) dir = $i
+					else if ($i !~ /^-/) word[++n] = $i
+				if (dir == "")
+					print (dir = k == "ln" && n == 1 ? "." : word[n--])
+				sub(/\/+$/, "", dir)
+				for (i = 1; i <= n; i++) {
+					sub(/\/+$/, "", word[i])
+					sub(/.*\//, "", word[i])
+					print dir "/" word[i]
+				}
+			}' | landings "$dirs" | grep -E '(^|/)\.claude/projects/[^/]+/memory(/|$)')
 		;;
 esac
-[ -n "$found$links$grown$shell" ] || exit 0
+[ -n "$found$links$grown$shell$copied" ] || exit 0
 
 [ -z "$found" ] || {
 	echo "memory-guard:$found: a write to a lesson, a memory of type feedback, whose own text names"
@@ -180,6 +200,11 @@ esac
 [ -z "$shell" ] || {
 	echo "memory-guard: MEMORY.md: a shell write into the index, whose size this guard cannot read. The index"
 	echo "is written with Write or Edit, which the guard holds to its ceiling of $CEILING bytes."
+} >&2
+[ -z "$copied" ] || {
+	echo "memory-guard: a cp, mv, install, ln or dd into a memory, which leaves there a text this guard does"
+	echo "not read: the call can write it before it copies. A memory is written with Write or Edit, or by a"
+	echo "redirection, a tee or a sed -i that spells its text, which the guard reads."
 } >&2
 exit 2
 
