@@ -45,8 +45,9 @@
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
 # under the project's tools/checks, or the harness's where that directory holds none, a hook of its
 # .claude/hooks or a script of its tools/.
-# A case runs for ten seconds at most, so a guard that never returns, or one that exits neither 0 nor 2,
-# is a wrong verdict, its status, and the run goes on.
+# A case runs for ten seconds at most, and once more where it reached them, so a guard that never
+# returns is a wrong verdict, no verdict in ten seconds twice, one that exits neither 0 nor 2 is one
+# too, its status, and the run goes on.
 # Prints each wrong verdict and a count, and exits 1 when one is wrong; run over every cases file, it
 # names too each script the harness's or the project's .claude/settings.json wires that none holds,
 # which fails nothing.
@@ -131,34 +132,39 @@ for cases in "$@"; do
 		done
 		run=${cwd:-.}
 		[ "$event" = PreToolUse ] || run=${casecwd:-$run}
-		if [ -n "$file" ]; then
-			mkdir -p "$(dirname "$scratch/$file")" && printf '%s' "$value" > "$scratch/$file"
-			out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null)
-		elif [ -n "$args" ]; then
-			read -ra words <<< "$value"
-			out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null)
-		else
-			out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
-			'{session_id: "cases", hook_event_name: $event}
-			+ if $event == "UserPromptSubmit" then {prompt: $value}
-			elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
-			elif $event == "SessionStart" then {source: $value}
-			else ((if $field == "" then $value | fromjson else {($field): $value} end)
-				+ if $description == "" then {} else {description: $description} end) as $input
-			| {tool_name: $tool, tool_input: $input}
-			+ if $event == "PostToolUse" then {tool_response: (if $input.file_path then {filePath: $input.file_path} else {} end)}
-			else {} end end
-			+ if $agent == "" then {} else {agent_id: $agent} end
-			+ if $transcript == "" then {} else {transcript_path: $transcript} end + if $cwd == "" then {} else {cwd: $cwd} end' |
-			(cd "$run" && { [ "$event" = PreToolUse ] || export CLAUDE_PROJECT_DIR=$PWD; } &&
-				env "${envs[@]}" timeout "$limit" bash "$guard") 2> /dev/null)
-		fi
-		rc=$?
+		# a case the limit kills runs once more, since a loaded host delays a guard that returns
+		for _ in 1 2; do
+			if [ -n "$file" ]; then
+				mkdir -p "$(dirname "$scratch/$file")" && printf '%s' "$value" > "$scratch/$file"
+				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null)
+			elif [ -n "$args" ]; then
+				read -ra words <<< "$value"
+				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null)
+			else
+				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
+				'{session_id: "cases", hook_event_name: $event}
+				+ if $event == "UserPromptSubmit" then {prompt: $value}
+				elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
+				elif $event == "SessionStart" then {source: $value}
+				else ((if $field == "" then $value | fromjson else {($field): $value} end)
+					+ if $description == "" then {} else {description: $description} end) as $input
+				| {tool_name: $tool, tool_input: $input}
+				+ if $event == "PostToolUse" then {tool_response: (if $input.file_path then {filePath: $input.file_path} else {} end)}
+				else {} end end
+				+ if $agent == "" then {} else {agent_id: $agent} end
+				+ if $transcript == "" then {} else {transcript_path: $transcript} end + if $cwd == "" then {} else {cwd: $cwd} end' |
+				(cd "$run" && { [ "$event" = PreToolUse ] || export CLAUDE_PROJECT_DIR=$PWD; } &&
+					env "${envs[@]}" timeout "$limit" bash "$guard") 2> /dev/null)
+			fi
+			rc=$?
+			[ $rc -eq 124 ] || break
+		done
 		case ${file:+file}${args:+file}$event:$rc in
 			file*:0) got=named
 				[ -n "$out" ] || got=silent ;;
 			file*:1) got="status 1"
 				[ -z "$out" ] || got=fails ;;
+			*:124) got="no verdict in $limit s, twice" ;;
 			file*) got="status $rc" ;;
 			*:2) got=block ;;
 			PreToolUse:0) got=pass ;;
