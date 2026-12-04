@@ -311,7 +311,8 @@ write names, as a bump opened from the mount names the project's. GitHub does no
 nothing else stops a stacked pull request merged before its base from going into the base's branch. A pull request moved onto such a
 base is made a draft first, `gh pr ready --undo <n>`, which the guard asks GitHub.
 It reads a write's flags and fields as gh does, one shell word each, so the text of a title or a body
-is none.
+is none, and neither is the word gh takes as an option's value, a `--field=draft=true` after `-q`
+among them.
 A write whose `--input` is no JSON object it reads, `-`, a process substitution, a missing or empty file
 or a path that opens with `~`, has an unknown base and is refused like one on another: write the JSON to a
 file and pass its path.

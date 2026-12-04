@@ -87,6 +87,17 @@ pass	gh pr create --base pr/a --title=-d --draft
 block	gh pr edit --title 8 9 --base bump
 block	gh pr edit --add-label 8 9 --base bump
 pass	gh pr edit 9 --title --base --base master
+# and so does gh api, so a field or an --input that is the value of another option is none
+block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -q --field=draft=true
+block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -q --input=draft.json
+block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -H --raw-field=draft=true
+block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -f --field=draft=true
+block	gh api repos/luainkernel/lunatik/pulls -q --field=base=master -f base=pr/a -f head=h
+block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h --jq --input=master.json
+block	gh api -X PATCH repos/luainkernel/lunatik/pulls/9 -q --field=base=master -f base=bump
+pass	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -q .number -F draft=true
+pass	gh api repos/luainkernel/lunatik/pulls -q .number --input draft.json
+pass	gh api repos/luainkernel/lunatik/pulls -f base=master -f head=h -q --field=base=pr/a
 # a write that names no repository takes the trunk of the checkout it runs in, past each cd and pushd before it
 block	cd trunk && gh pr create --base master
 pass	cd trunk && gh pr create --base main

@@ -23,9 +23,35 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
+# <writes> with each gh api write's options as gh reads them: a field or the --input one word with its
+# value, --raw-field=, --field= or --input=, and each other option dropped with its value, so that no
+# value of an option reads as a field or an input
+sent() {
+	printf '%s\n' "$1" | awk "$GH_VALUED"'
+	$2 == "api" {
+		split($0, W, " ")
+		line = $1 " " $2 " " $3
+		for (i = 4; i <= NF; i++)
+			if ($i ~ /^(-f|--raw-field)$/)
+				line = line " --raw-field=" $(++i)
+			else if ($i ~ /^(-F|--field)$/)
+				line = line " --field=" $(++i)
+			else if ($i == "--input")
+				line = line " --input=" $(++i)
+			else if (valued(1, $i))
+				i++
+			else
+				line = line " " $i
+		$0 = line
+	}
+	{
+		print
+	}'
+}
+
 cmds=$(gh_commands "$input" words)
-creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
-moves=$(gh_writes "$cmds" 'pr edit' '^repos/[^/]+/[^/]+/pulls/[0-9]+$')
+creates=$(sent "$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')")
+moves=$(sent "$(gh_writes "$cmds" 'pr edit' '^repos/[^/]+/[^/]+/pulls/[0-9]+$')")
 [ -n "$creates$moves" ] || exit 0
 
 # whether the create <write> asks for a draft: --draft or -d on gh pr, past each option's value,
