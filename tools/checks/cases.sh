@@ -13,7 +13,8 @@
 # tab the description the call carries beside it, which a guard reads for no verdict; a
 # `# agent: <id>` line gives the cases after it the agent_id of a subagent's call, and `# agent:` takes
 # it away; a `# env: <name>=<value>` line sets that variable for the guard in the cases after it, as a
-# session's settings set LUNATIK_CONSUMERS, a relative path in it read from the fixture's directory; a
+# session's settings set LUNATIK_CONSUMERS, a relative path in it read from the fixture's directory and
+# a `\n` in it a newline, as HARNESS_MOUNTS holds a repository a line; a
 # `# transcript: <path>` line gives them the transcript_path of the session's calls, read from there too,
 # and `# transcript:` takes it away; a `# cwd: <path>` line gives them that cwd, the directory a
 # session's cd left, in place of the fixture's directory, a relative path read from there, and
@@ -112,7 +113,7 @@ for cases in "$@"; do
 			"# transcript:"*) transcript=${want#\# transcript:}; transcript=${transcript# }; continue ;;
 			"# cwd:"*) casecwd=${want#\# cwd:}; casecwd=${casecwd# }
 				[[ -z $casecwd || -z $cwd || $casecwd == /* ]] || casecwd=$cwd/$casecwd; continue ;;
-			"# env: "*) envs+=("${want#\# env: }"); continue ;;
+			"# env: "*) setting=${want#\# env: }; envs+=("${setting//\\n/$'\n'}"); continue ;;
 			""|"#"*) continue ;;
 		esac
 		case "$event:$tool" in
