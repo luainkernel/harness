@@ -302,6 +302,9 @@ nothing else stops a stacked pull request merged before its base from going into
 base is made a draft first, `gh pr ready --undo <n>`, which the guard asks GitHub.
 It reads a write's flags and fields as gh does, one shell word each, so the text of a title or a body
 is none.
+A write whose `--input` is no JSON object it reads, `-`, a process substitution, a missing or empty file
+or a path that opens with `~`, has an unknown base and is refused like one on another: write the JSON to a
+file and pass its path.
 
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a harness pull request an agent's review passed: opened by the posting account on the
