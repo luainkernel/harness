@@ -226,6 +226,38 @@ block	gh api -X PATCH repos/o/r/pulls/%203 -F body=@/nonexistent/b.md
 block	gh api graphql -F body=@/no/such/body.md -f query='mutation($body: String!) { addComment(input: {subjectId: "I_1", body: $body}) { clientMutationId } }'
 block	gh api -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }' graphql
 block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }'
+# a title is text posted to GitHub like a body, and goes through machine-leak.sh wherever the write goes: a pull
+# request's and an issue's, given to gh or as gh api's field, read from the file -F title=@ names or in the JSON
+# gh api sends, and none is read from gh's stdin or a device
+block	gh -R luainkernel/lua pr edit 3 --base master --title $'plain: the probe reads /\x68ome/u/notes'
+pass	gh -R luainkernel/lua pr edit 3 --base master --title "plain: the probe reads a path"
+block	gh pr edit 3 --base master --title $'fifo: the probe reads /\x68ome/u/notes'
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 -f $'title=plain: the probe reads /\x68ome/u/notes'
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -f "title=plain: the probe reads a path"
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F title=@leak.title
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F title=@plain.title
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 --input leak-title.json
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 --input plain-title.json
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F title=@-
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F title=@/dev/stdin
+block	gh issue edit 26 --title $'The probe reads /\x68ome/u/notes'
+pass	gh issue edit 26 --title "The probe reads a path"
+block	gh -R luainkernel/lua issue edit 26 --title $'The probe reads /\x68ome/u/notes'
+pass	gh -R luainkernel/lua issue edit 26 --title "The probe reads a path"
+block	gh issue create --title $'The probe reads /\x68ome/u/notes' --body-file new.md --label 'severity: low'
+pass	gh issue create --title 'The probe reads a path' --body-file new.md --label 'severity: low'
+block	gh api repos/luainkernel/lunatik/issues -f $'title=The probe reads /\x68ome/u/notes' -F body=@new.md -f 'labels[]=severity: low'
+pass	gh api repos/luainkernel/lunatik/issues -f 'title=The probe reads a path' -F body=@new.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues -F title=@leak.title -F body=@new.md -f 'labels[]=severity: low'
+pass	gh api repos/luainkernel/lunatik/issues -F title=@plain.title -F body=@new.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues -F title=@- -F body=@new.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues -F title=@/dev/stdin -F body=@new.md -f 'labels[]=severity: low'
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F title=@leak.title
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F title=@plain.title
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F title=@-
+block	gh api repos/luainkernel/lunatik/./issues -f $'title=The probe reads /\x68ome/u/notes' -F body=@new.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues.json -f $'title=The probe reads /\x68ome/u/notes' -F body=@new.md -f 'labels[]=severity: low'
+pass	gh api repos/luainkernel/lunatik/issues.json -f 'title=The probe reads a path' -F body=@new.md -f 'labels[]=severity: low'
 # a write that opens a pull request with no body opens it on a text no reader passed, whichever way it is spelled;
 # an edit that sends none leaves the body GitHub has
 block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -f "title=fifo: a megabyte buffer loads"

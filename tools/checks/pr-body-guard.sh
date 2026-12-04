@@ -288,13 +288,17 @@ reader() {
 	done <<< "$1"
 }
 
-# the title each write of <writes>, as words prints them, gives a pull request passes title.sh: given to gh pr or
-# as gh api's field, read from the file -F title=@ names, or in the JSON gh api sends; gh pr create is given one,
-# and one the guard cannot read, which the shell expands or the same command writes, is refused
+# the title each write of <writes>, as words prints them, gives a pull request or an issue goes through machine-leak.sh,
+# and one a pull request of <bound>, the writes of the family, is given passes title.sh too: given to gh pr or gh
+# issue or as gh api's field, read from the file -F title=@ names, or in the JSON gh api sends; gh pr create is given
+# one, and one the guard cannot read, which the shell expands, the same command writes or gh reads from its stdin, is
+# refused
 titles() {
-	local post body title findings
+	local post body title findings leaked bound private
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
+		bound=
+		! grep -qxF -- "$post" <<< "$2" || bound=1
 		body=$(gh_body "$post")
 		if [ "${body%% *}" = input ]; then
 			title=$(jq -r '.title // empty' "${body#* }" 2> /dev/null)
@@ -307,21 +311,31 @@ titles() {
 			esac
 		fi
 		case $title in
-		@/*)
+		@-|@/*)
 			if [ ! -f "${title#@}" ]; then
-				echo "pr-body-guard: a title is read from the file -F title=@ names, and ${title#@} is not one. The guard reads the command before it runs, so a title the same command writes is not there yet: write it in a command of its own first." >&2
+				echo "pr-body-guard: a title is read from the file -F title=@ names, and ${title#@} is not one. The guard reads the command before it runs, so a title the same command writes, or gh reads from its stdin, is not there yet: write it in a command of its own first." >&2
 				exit 2
 			fi
 			title=$(cat "${title#@}") ;;
 		"")
 			# gh pr create makes the title of a commit's subject, or of the branch's name, when it is given none, as --fill asks
-			case $(printf '%s' "$post" | awk '{ print $2, $3 }') in
-			"pr create"|"pr new")
+			case $bound$(printf '%s' "$post" | awk '{ print $2, $3 }') in
+			"1pr create"|"1pr new")
 				echo "pr-body-guard: gh pr create with no --title opens the pull request under a commit's subject or the branch's name, which title.sh did not read here: pass --title." >&2
 				exit 2 ;;
 			esac
 			continue ;;
 		esac
+		private=$(gh_private "$post" "$input")
+		printf '%s\n' "$title" > "$tmp/title"
+		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$tmp/title")
+		if [ -n "$leaked" ]; then
+			echo "pr-body-guard: the title carries what belongs to the machine it was written on:" >&2
+			echo "${leaked//"$tmp/title"/the title}" >&2
+			echo "pr-body-guard: rewrite the title and re-run." >&2
+			exit 2
+		fi
+		[ -n "$bound" ] || continue
 		findings=$(bash "$(dirname "$0")/title.sh" "$title") && continue
 		echo "pr-body-guard: the title $findings" >&2
 		exit 2
@@ -347,7 +361,9 @@ if [ -n "$(gh_writes "$cmds" '' '^repositories/')" ]; then
 fi
 # a review or a comment is review-post-guard's, on an endpoint below the pull request's or the issue's
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
-titles "$(ours "$(gh_writes "$(gh_commands "$input" words)" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
+parts=$(gh_commands "$input" words)
+titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)' "$repo/(pulls|issues)(/[0-9]+)?\$")" \
+	"$(ours "$(gh_writes "$parts" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
 case "$(command_text "$input")" in
 	*EXAMPLES_OK=1*) ;;
 	*) examples "$(ours "$(gh_writes "$cmds" 'pr (create|new)' "$repo/pulls\$")" "$self")" ;;
