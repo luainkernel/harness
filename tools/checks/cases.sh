@@ -30,7 +30,9 @@
 # directory where it has one, a `\n` a newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
 # of an input, until `# file:`: its verdict is `named` where it prints, `fails` where it prints and exits
 # 1, as a check CI runs does, and `silent` where it does neither. A `\xHH` there is the byte HH, so the
-# cases of a check spell what it finds without the cases file carrying it.
+# cases of a check spell what it finds without the cases file carrying it. An `# args` line makes the
+# cases after it the arguments the script runs with, split at blanks, in place of an input, its verdict
+# read as under `# file:`.
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
@@ -39,7 +41,8 @@
 # scratch directory the cases run in, and beside one that reads the process table, starts there a
 # process that ends with the directory.
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
-# under the project's tools/checks, or the harness's where that directory holds none.
+# under the project's tools/checks, or the harness's where that directory holds none, a hook of its
+# .claude/hooks or a script of its tools/.
 # A case runs for ten seconds at most, so a guard that never returns, or one that exits neither 0 nor 2,
 # is a wrong verdict, its status, and the run goes on.
 # Prints each wrong verdict and a count, and exits 1 when one is wrong; run over every cases file, it
@@ -80,6 +83,7 @@ for cases in "$@"; do
 	guard="$(cd "$(dirname "$cases")/.." && pwd)/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/../../.claude/hooks/$(basename "$cases" .cases).sh"
+	[ -f "$guard" ] || guard="$dir/../$(basename "$cases" .cases).sh"
 	fixture=${cases%.cases}.fixture.sh
 	cwd=
 	if [ -f "$fixture" ]; then
@@ -88,6 +92,7 @@ for cases in "$@"; do
 	fi
 	event=PreToolUse
 	file=
+	args=
 	tool=Bash
 	agent=
 	transcript=
@@ -100,6 +105,7 @@ for cases in "$@"; do
 			"# event: "PreToolUse|"# event: "PostToolUse|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
 				event=${want#\# event: }; continue ;;
 			"# file:"*) file=${want#\# file:}; file=${file# }; continue ;;
+			"# args") args=1; continue ;;
 			"# tool: "*) tool=${want#\# tool: }; continue ;;
 			"# agent:"*) agent=${want#\# agent:}; agent=${agent# }; continue ;;
 			"# transcript:"*) transcript=${want#\# transcript:}; transcript=${transcript# }; continue ;;
@@ -126,6 +132,9 @@ for cases in "$@"; do
 		if [ -n "$file" ]; then
 			mkdir -p "$(dirname "$scratch/$file")" && printf '%s' "$value" > "$scratch/$file"
 			out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null)
+		elif [ -n "$args" ]; then
+			read -ra words <<< "$value"
+			out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null)
 		else
 			out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
 			'{session_id: "cases", hook_event_name: $event}
@@ -143,7 +152,7 @@ for cases in "$@"; do
 				env "${envs[@]}" timeout "$limit" bash "$guard") 2> /dev/null)
 		fi
 		rc=$?
-		case ${file:+file}$event:$rc in
+		case ${file:+file}${args:+file}$event:$rc in
 			file*:0) got=named
 				[ -n "$out" ] || got=silent ;;
 			file*:1) got="status 1"
