@@ -71,6 +71,25 @@ block	xargs -dn gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	xargs -is gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	xargs -i gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	builtin eval gh pr comment 5 --body-file /no/such/body.md
+# time, the keyword's -p and -- and GNU time's valued -o and -f, by letter or long name, past an assignment
+# or a quote that leaves the program; exec's -a in a cluster or with its value attached; command's and builtin's --
+block	time -p -- gh pr comment 5 --body-file /no/such/body.md
+block	time -p ! gh pr comment 5 --body-file /no/such/body.md
+block	time -- gh pr comment 5 --body-file /no/such/body.md
+block	time time -p gh pr comment 5 --body-file /no/such/body.md
+block	x=1 time -p gh pr comment 5 --body-file /no/such/body.md
+block	'time' -p gh pr comment 5 --body-file /no/such/body.md
+block	/usr/bin/time -o f -- gh pr comment 5 --body-file /no/such/body.md
+block	time --output-file f gh pr comment 5 --body-file /no/such/body.md
+block	time -vf%e gh pr comment 5 --body-file /no/such/body.md
+block	sudo time --format=x -v gh pr comment 5 --body-file /no/such/body.md
+block	sudo time --f x gh pr comment 5 --body-file /no/such/body.md
+block	command -- gh pr comment 5 --body-file /no/such/body.md
+block	exec -a x gh pr comment 5 --body-file /no/such/body.md
+block	exec -la x gh pr comment 5 --body-file /no/such/body.md
+block	exec -cax gh pr comment 5 --body-file /no/such/body.md
+block	builtin -- eval 'gh pr comment 5 --body-file /no/such/body.md'
+pass	command -V gh pr comment 5 --body-file /no/such/body.md
 pass	nice -n 5 gh issue comment 871 --body-file note.md
 
 # a flag past an = or in a cluster of short ones, and gh api's endpoint read as the path GitHub routes, as the

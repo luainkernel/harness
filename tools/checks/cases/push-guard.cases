@@ -12,6 +12,12 @@ block	env -f x git rebase origin/master && git push
 block	env -if x git rebase origin/master && git push
 block	env --file x git rebase origin/master && git push
 block	env --f x git rebase origin/master && git push
+# past time, command and nohup with their options, and command -v or -V, which describe the command and run none
+block	time -p git rebase origin/master && git push
+block	command -p git rebase origin/master && git push
+block	nohup -- git rebase origin/master && git push
+pass	command -v git rebase origin/master && git push
+pass	command -pV git rebase origin/master && git push
 block	git rebase --onto master abc 2>&1 | tail -2 && git push
 block	git -c core.editor=true rebase -i master; git push origin x
 block	git -c user.name="A B" rebase master && git push
