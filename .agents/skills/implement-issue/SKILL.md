@@ -65,8 +65,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
 - `ceiling` holds the implementer, a fix and the reviewer to that many tokens of context, 120000 when
   the launch names none: past it `tools/checks/ceiling-guard.sh` leaves the agent only its answer and
-  the calls that write its checkpoint, commit and push, and the run launches the same prompt again,
-  three times at most, for an agent that reads the checkpoint first. The groomer takes none. Over 9656
+  the calls that write its checkpoint, commit and push, and the run launches the same prompt again, for an
+  agent that reads the checkpoint first, once and then after each relaunch that pushed a commit (D265,
+  D266). The groomer takes none. Over 9656
   requests of workflow agents of 2026-11-26 to 29, counting 15 to 30 requests to reorient each
   relaunch, 120k saved the implementer 87 to 141M tokens and the reviewer 37 to 113M, more than 150k
   did, and the groomer between -17 and +13M at any ceiling (D245).

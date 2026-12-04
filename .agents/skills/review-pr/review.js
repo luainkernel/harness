@@ -112,7 +112,6 @@ const repo = a.repo || '$(git rev-parse --show-toplevel)'
 const api = (path) => a.gh === false
   ? `curl -sS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/${path}?per_page=100"`
   : `gh api --paginate ${path}`
-const RELAUNCHES = 3
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
 // ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt
 const CEILING = `
@@ -449,11 +448,14 @@ if (a.reviewer !== false) {
   const prompt = (a.reviewed ? REREAD : REVIEW) + CEILING
   const options = { label: `review:${a.pr || a.branch}`, phase: 'Review', agentType: 'lunatik-reviewer', effort, schema: FINDINGS, ...model }
   reviewer = await agent(prompt, options)
-  // a reviewer the ceiling stopped is launched again on its prompt, which reads the checkpoint first
-  for (let n = 1; reviewer?.ceiling && n <= RELAUNCHES; n++)
-    reviewer = await agent(prompt, { ...options, label: `${options.label}:${n + 1}` })
+  // a reviewer the ceiling stopped is launched again on its prompt, which reads the checkpoint first: once, since
+  // its first launch reads the packet, and again after each relaunch that pushed a fixup
+  for (let n = 2, last; reviewer?.ceiling && (n === 2 || reviewer.tip !== last); n++) {
+    last = reviewer.tip
+    reviewer = await agent(prompt, { ...options, label: `${options.label}:${n}` })
+  }
   if (reviewer?.ceiling) {
-    log(`the reviewer stopped at the ceiling ${RELAUNCHES + 1} times; the session reads ${checkpoint}`)
+    log(`the reviewer stopped at the ceiling with no fixup since its last launch; the session reads ${checkpoint}`)
     reviewer = null
   }
 }
