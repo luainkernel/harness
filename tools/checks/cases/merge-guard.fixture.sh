@@ -23,7 +23,9 @@
 # settings. #42 to #47 change push-guard.sh with its cases, commands.sh with push-guard.sh's, commands.sh
 # alone, merge-guard.sh with its cases, machine-leak.sh with its cases and push-guard.sh with
 # rewrite-guard.sh's, #48 removes push-guard.sh and its cases, #49 renames both, #50 removes
-# tools/write/label.sh and #51 changes .claude/settings.local.json beside a cases file of its name. #17 to #20 change a check and their
+# tools/write/label.sh and #51 changes .claude/settings.local.json beside a cases file of its name. #52 is #7 and #53
+# is #22, whose commits and comments, one each, gh fails to look up, printing the error's body where the answer
+# would be. #17 to #20 change a check and their
 # heads have no check run: #17's head carries the agent-review status and a comment names it beside a
 # passing gate's line, #18's carries it and the comment that names it holds a failing gate's line,
 # #19's carries it and the passing line is in a comment of another account or of another head, and
@@ -51,6 +53,7 @@ comments() {
 	jq -r "$filter"
 }
 case "$*" in
+	*/pulls/52/commits*|*/issues/53/comments*) echo '{"message": "Server Error"}'; echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/issues/17/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 171717171:\n\n    gates: pass:2 fail:0"}]' | comments "$@" ;;
 	*/issues/18/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 181818181:\n\n    gates: pass:1 fail:1"}]' | comments "$@" ;;
 	*/issues/19/comments*) printf '%s\n' '[{"user": {"login": "other"}, "body": "On 191919191:\n\n    gates: pass:2 fail:0"},
@@ -60,11 +63,11 @@ case "$*" in
 	*/issues/21/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 313131313:\n\n    gates: pass:2 fail:0"}]' | comments "$@" ;;
 	*/issues/2[2-6]/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "Evaluated at 404040404: its gate fails where the base fails"}]' | comments "$@" ;;
 	*/issues/2[36]/labels*) ;;
-	*/issues/2[2-5]/labels*) echo harness ;;
-	*/pulls/2[2356]\ *) printf 'open\tmaster\tcases\t4040404040404040404040404040404040404040\n' ;;
+	*/issues/2[2-5]/labels*|*/issues/53/labels*) echo harness ;;
+	*/pulls/2[2356]\ *|*/pulls/53\ *) printf 'open\tmaster\tcases\t4040404040404040404040404040404040404040\n' ;;
 	*/pulls/24\ *) printf 'open\tmaster\tcases\t4141414141414141414141414141414141414141\n' ;;
 	*/pulls/2[2-6]/files*) printf 'deps/tool/check.sh\ntests/unit/check_test.lua\n' ;;
-	*/pulls/2[2346]/commits*) echo 'chore: the checks run from deps' ;;
+	*/pulls/2[2346]/commits*|*/pulls/53/commits*) echo 'chore: the checks run from deps' ;;
 	*/pulls/25/commits*) printf 'chore: the checks run from deps\nfixup! chore: the checks run from deps\n' ;;
 	*/commits/4[01]4[01]*/status\ *) ;;
 	*/commits/4[01]4[01]*/check-runs*) echo failure ;;
@@ -122,7 +125,7 @@ case "$*" in
 	*/issues/15/comments*) echo 'The defect before and the case after' ;;
 	*/issues/16/comments*) echo 'The defect before and the case after, on 161616161' ;;
 	*/commits/1[456]1[456]*/status\ *) ;;
-	*/pulls/[78]\ *) printf 'open\tmaster\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
+	*/pulls/[78]\ *|*/pulls/52\ *) printf 'open\tmaster\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
 	*/pulls/9\ *) printf 'open\tbump\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
 	*/pulls/10\ *) printf 'open\tmaster\tcases\t1010101010101010101010101010101010101010\n' ;;
 	*/pulls/11\ *) printf 'open\tmaster\tcases\t1111111111111111111111111111111111111111\n' ;;
@@ -131,7 +134,7 @@ case "$*" in
 	*/pulls/40\ *) printf 'open\tmaster\tcases\t4242424242424242424242424242424242424242\n' ;;
 	api\ user\ *) echo cases ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
-	*/pulls/[78]/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;
+	*/pulls/[78]/files*|*/pulls/52/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;
 	*/pulls/1[012]/files*|*/pulls/40/files*) echo harness ;;
 	*/pulls/13/files*) printf 'README.md\nLICENSE-MIT\ntools/checks/cases.sh\n' ;;
 	*/pulls/7/commits*|*/pulls/1[0-3]/commits*|*/pulls/40/commits*) echo 'checks: name a case' ;;
