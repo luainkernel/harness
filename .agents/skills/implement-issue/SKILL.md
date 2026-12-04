@@ -62,11 +62,17 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   harder issues: the table stands once the first ten runs under it are read with `tools/usage.sh`
   against those figures, beside the pull requests merged, the maintainer's comments on each and the
   review's fixups.
+- An issue of the harness whose change applies a rule the tree holds to the spellings its cases pin, a
+  guard or the parser reading what it missed, runs its implementer and its fix on sonnet at high, and one
+  that needs a design, a contract no case pins or more than one mechanism on opus: over
+  luainkernel/harness#207, #210 and #212 sonnet took 20 to 40% more requests than opus over #202 and #203,
+  at about half the price a token, against the weekly limit the models share (D276).
 - An issue of the harness launches with `build` the run of its own checks, each step
   `.github/workflows/checks.yml` runs, `tools/checks/cases.sh` among them, over the branch against its
   base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
-  nobody settled. It launches with `reviewer: false` too, unless its change reaches a file `gh_proved`
-  of `tools/checks/commands.sh` names, as CONVENTIONS.md, *Patches and commits*, routes its merge: its
+  nobody settled. It launches with `reviewer: false` too, unless `gh_proved` of `tools/checks/commands.sh`
+  holds its change to a review, as CONVENTIONS.md, *Patches and commits*, routes its merge: a guard's
+  change with its own cases, and the parser's or `project.sh`'s with any, merge on their proof. Its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
 - `ceiling` holds the implementer, a fix and the reviewer to that many tokens of context, and a launch
