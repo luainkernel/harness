@@ -235,7 +235,8 @@ You read the kernel, build, test and hold the change to its contract as the proj
    the pull request opens only on a head the host run passed, and says of an example the host only loaded,
    and of what the body claims of one and the host did not show, what the build said. Open nothing.
 7. Remove your worktree (\`rm -rf <tree> && git worktree prune\`) once the branch is pushed: the review, the host
-   run and a fix each work in one of their own.
+   run and a fix each work in one of their own. The checkout at \`${a.repo}\` is not yours to remove: the review
+   is read from it.
 
 What you leave, a defect found on the way that is not this change's or a cell of the matrix no test covers,
 ${LEAVE}
@@ -254,7 +255,8 @@ commit that introduced it,
 request opens squashed, the project's build clean, and pushed with \`--force-with-lease\`; one it does not cause, a host process or a test already
 failing on ${trunk}, is said as such with its evidence and the open issue that reports it, and fixes nothing. Run no install, reload, suite or
 example: the host run that follows is another agent's. Append what you traced and committed to the checkpoint,
-and remove the worktree you worked in once the fix is pushed.${(implemented.defects || []).length ? `
+and remove the worktree you worked in once the fix is pushed, never the checkout at \`${a.repo}\`, which the host run
+that follows is read from.${(implemented.defects || []).length ? `
 
 The host run plants each defect below over your pushed head, and a fix over a line one carries leaves it unable
 to apply, so before you remove the worktree run \`git apply --check <patch>\` of each over that head; one that no
