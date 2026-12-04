@@ -957,9 +957,9 @@ gh_number() {
 }
 
 # what carries the text of the gh write <post>, a line for each flag that does: "file <path>", "input <path>"
-# for the JSON gh api sends whole, "inline" for text on the command line, nothing for a write without text;
-# the flags are the form's, since -F names a file to gh pr, gh issue and gh release and a field to gh api,
-# where the text is body, or message for a review's dismissal
+# for the JSON gh api sends whole, "inline" for text on the command line or in the tag a release takes its
+# notes from, nothing for a write without text; the flags are the form's, since -F names a file to gh pr,
+# gh issue and gh release and a field to gh api, where the text is body, or message for a review's dismissal
 gh_body() {
 	printf '%s\n' "$1" | awk '
 	function bare(s) {
@@ -996,7 +996,7 @@ gh_body() {
 				print "file " bare($(++i))
 			else if ($i ~ /^--notes-file=/)
 				print "file " bare(substr($i, 14))
-			else if ($i ~ /^(-b|--body|-n|--notes)$/ || $i ~ /^(--body=|--notes=)/)
+			else if ($i ~ /^(-b|--body|-n|--notes)$/ || $i ~ /^(--body=|--notes=|--notes-from-tag(=|$))/)
 				print "inline"
 	}'
 }
