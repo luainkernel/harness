@@ -669,11 +669,12 @@ gh_writes() {
 # the commands the hook input <input> runs, as commands prints them, or as <printer> does, words, with
 # each file a gh command reads, a body, notes, the JSON gh api sends or a field's @<file>, spelled as the
 # path gh reads it from: under the input's cwd, or the hook's directory when it names none, moved by every
-# cd before it as git_runs moves it
+# cd before it as git_runs moves it, and a gh command that runs past a cd ends with --cwd=<directory>, a space
+# it holds the unit separator, which gh_cwd reads
 gh_commands() {
 	local cwd
 	cwd=$(printf '%s' "$1" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
-	"${2:-commands}" "$1" | awk -v dir="${cwd:-$PWD}" "$FOLLOW_CD"'
+	"${2:-commands}" "$1" | awk -v dir="${cwd:-$PWD}" -v start="${cwd:-$PWD}" "$FOLLOW_CD"'
 	# the file <path> names, with the quotes gh_body takes off taken off; - is stdin, and a path that opens
 	# with ~ stays as written, since the shell expands it unquoted and gh reads it under the directory
 	# quoted, which the parser has taken the quotes off of by now
@@ -698,6 +699,11 @@ gh_commands() {
 				field(++i)
 			else if ($2 == "api" && $i ~ /^--field=./)
 				field(i)
+		if (dir != start) {
+			d = dir
+			gsub(/ /, "\037", d)
+			$0 = $0 " --cwd=" d
+		}
 	}
 	{
 		print
@@ -759,17 +765,35 @@ gh_self() {
 	project_repo "$(input_cwd "$1")"
 }
 
+# the directory the gh write <post> runs in: the one a cd before it moved it to, as gh_commands ends it, else
+# the cwd of the hook input <input>
+gh_cwd() {
+	printf '%s\n' "$2" | awk -v dir="$(input_cwd "$1")" '
+	{
+		for (i = 3; i <= NF; i++)
+			if ($i ~ /^--cwd=/)
+				dir = substr($i, 7)
+	}
+	END {
+		gsub(/\037/, " ", dir)
+		print dir
+	}'
+}
+
 # the branch the repository the gh write <post> targets merges into: the default branch GitHub answers for
 # a repository the write names other than the checkout's, asked with the credential the hook input
-# <input> carries, else the trunk of the checkout the hook input runs in (project_trunk)
+# <input> carries, else the trunk of the checkout the write runs in (gh_cwd, project_trunk), as gh takes
+# the repository of a write that names none
 gh_trunk() {
-	local repo trunk
+	local repo trunk dir
 	repo=$(gh_repo "$2" | awk -F/ 'NF > 1 { print tolower($(NF - 1) "/" $NF) }')
+	dir=$(input_cwd "$1")
 	case $repo in
-	""|'{owner}/{repo}'|"$(gh_self "$1" | tr '[:upper:]' '[:lower:]')") ;;
+	""|'{owner}/{repo}') dir=$(gh_cwd "$1" "$2") ;;
+	"$(gh_self "$1" | tr '[:upper:]' '[:lower:]')") ;;
 	*) trunk=$(GH_TOKEN=$(gh_token "$1") gh api "repos/$repo" --jq .default_branch 2> /dev/null) || trunk= ;;
 	esac
-	printf '%s\n' "${trunk:-$(project_trunk "$(input_cwd "$1")")}"
+	printf '%s\n' "${trunk:-$(project_trunk "$dir")}"
 }
 
 # whether the repository <repo> is the harness's own, by the name its checkout's origin gives

@@ -10,8 +10,8 @@
 # (exit 2) a gh write that creates a pull request on another base without asking for a draft, or
 # moves one there that GitHub, asked with the credential the command carries, does not answer is a
 # draft; silent (exit 0) on everything else. Reads the command field of the raw hook input through
-# commands.sh, as pr-body-guard.sh does, each flag and field as a word of its own; a base the
-# --input JSON gives where this cannot read it is unknown, and read as another.
+# commands.sh, as pr-body-guard.sh does, each flag and field as a word of its own, in the directory the
+# write runs in; a base the --input JSON gives where this cannot read it is unknown, and read as another.
 
 input=$(cat)
 
@@ -78,7 +78,7 @@ while IFS= read -r move; do
 		number=$(gh_number "$move")
 		;;
 	esac
-	[ -n "$number" ] && [ "$(GH_TOKEN=$(gh_token "$input") gh api "repos/${repo:-{owner\}/{repo\}}/pulls/$number" --jq .draft 2>/dev/null)" = true ] && continue
+	[ -n "$number" ] && [ "$(cd "$(gh_cwd "$input" "$move")" 2> /dev/null && GH_TOKEN=$(gh_token "$input") gh api "repos/${repo:-{owner\}/{repo\}}/pulls/$number" --jq .draft 2>/dev/null)" = true ] && continue
 	echo "stacked-guard: a pull request moved onto $base, not $trunk, is a draft first (gh pr ready --undo <number>): GitHub will not merge a draft before its base, and the merged skill marks it ready when it retargets it.$(unknown "$base")" >&2
 	exit 2
 done <<< "$moves"
