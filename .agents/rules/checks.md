@@ -168,7 +168,11 @@ A release takes it as well, through `release-body.sh`, which keeps the em dash, 
 `decision.sh`, adds the maintainer's rule for public notes, nothing promised of the API or of a release
 to come, and drops the paragraph count, since notes run as long as the release.
 An edit is read for the lines it adds to the body GitHub has, asked with the credential the command
-carries, so text a reporter posted is no edit's to rewrite. When GitHub does not answer, the whole body is read. This guard and the review
+carries, so text a reporter posted is no edit's to rewrite. When GitHub does not answer, the whole body is read. GitHub's REST API
+reads a pull request as an issue, and `gh issue edit` takes its number, so an issue edit that gives a
+title or a body is read as a pull request's too unless GitHub, asked where gh runs it, answers that the
+one number it names is an issue's: one that names two, a URL, a host other than github.com, by `GH_HOST`
+or `--hostname`, and one GitHub does not answer for are read as a pull request's (luainkernel/harness#165). This guard and the review
 guard read a write in every spelling gh takes of it: `new` beside `create`, `-R` before the verb, `-F`
 and `-b` on `gh pr` and `gh issue`, `--notes-file` and `-n` on `gh release`, a field attached to its
 flag or past an `=`, a flag in a cluster of short ones, `-iF`, an endpoint gh api takes anywhere among

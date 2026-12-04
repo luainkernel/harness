@@ -19,7 +19,8 @@
 # edit is read for the lines it adds to the body GitHub has in the repository the write
 # targets, asked with the credential the command carries: what the reporter posted, a
 # build log and its paths, is not the edit's to rewrite. The whole body is read when the
-# current one cannot be. A pull request body is read against the
+# current one cannot be. An issue edit that gives a title or a body is read as a pull
+# request's too, unless GitHub answers that the one number it names is an issue's. A pull request body is read against the
 # files its change carries, and one the session or its agents post to the checkout's repository, the
 # harness's or another the project names (gh_family) only once a reader
 # with none of the change's history passed its text (body-read.sh), or BODY_OK=1 says the session fixed
@@ -364,6 +365,37 @@ ours() {
 	done <<< "$1"
 }
 
+# the issue edits of <edits>, as words prints them, that give a title or a body, each written as the edit of a
+# pull request, which GitHub's REST API reads as an issue and gh issue edit takes the number of: an edit stays an
+# issue's where GitHub, asked where gh runs it with the credential the command carries, answers that the one
+# number it names is no pull request's, and is a pull request's where the answer cannot be had, a host other
+# than github.com, named by GH_HOST or --hostname, not asked
+pulls() {
+	local post number
+	while IFS= read -r post; do
+		[ -n "$post" ] && [ -n "$(gh_body "$post")$(gh_title "$post")" ] || continue
+		number=$(printf '%s\n' "$post" | awk '
+		$2 == "api" {
+			n = $3
+			sub(/.*\//, "", n)
+		}
+		$2 != "api" {
+			n = $4
+			for (i = 5; i <= NF; i++)
+				if ($i ~ /^#?[0-9]+$|:\/\//)
+					n = ""
+		}
+		!/ --hostname([= ]|$)/ && n ~ /^[0-9]+$/ {
+			print n
+		}')
+		case $(command_text "$input") in *GH_HOST*) number= ;; esac
+		[ -n "$number" ] && [ "$(gh=$(readlink -f "$(command -v gh)") token=$(gh_token "$input") named=$(gh_repo "$post") &&
+			cd "$(gh_cwd "$input" "$post")" && GH_TOKEN=$token "$gh" api "repos/${named:-{owner\}/{repo\}}/issues/$number" \
+			--jq '.pull_request != null' 2> /dev/null)" = false ] && continue
+		printf '%s\n' "$post" | awk '$2 == "api" { sub(/\/issues\//, "/pulls/", $3) } $2 == "issue" { $2 = "pr" } 1'
+	done <<< "$1"
+}
+
 cmds=$(gh_commands "$input")
 repo='^repos/[^/]+/[^/]+'
 environment "$(assignments "$input")" "$repo"
@@ -371,9 +403,12 @@ if [ -n "$(gh_writes "$cmds" '' '^repositories/')" ]; then
 	echo "pr-body-guard: gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it." >&2
 	exit 2
 fi
+parts=$(gh_commands "$input" words)
+pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
+cmds=$cmds$'\n'$pulled
+parts=$parts$'\n'$pulled
 # a review or a comment is review-post-guard's, on an endpoint below the pull request's or the issue's
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
-parts=$(gh_commands "$input" words)
 titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)' "$repo/(pulls|issues)(/[0-9]+)?\$")" \
 	"$(ours "$(gh_writes "$parts" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
 case "$(command_text "$input")" in

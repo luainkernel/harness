@@ -90,6 +90,34 @@ pass	gh api -X PATCH repos/luainkernel/lua/issues/5 -F body=@table.md
 block	gh api -X PATCH repos/luainkernel/lua/issues/5 -F body=@fifo.md
 pass	gh issue edit 5 --body-file new.md
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/5 -F body=@new.md
+# GitHub's REST API reads a pull request as an issue, and gh issue edit takes its number: an issue edit that gives a
+# title or a body is a pull request's where GitHub answers that the number it names is one, asked where gh runs it
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/25 -F body=@unread.md
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@unread.md
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/25.json -F body=@unread.md
+block	gh issue edit 25 --body-file unread.md
+pass	gh issue edit 26 --body-file unread.md
+block	gh issue edit 25 --title fifo
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/25 -f title=fifo
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -f title=fifo
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/25 --input bad-title.json
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 --input bad-title.json
+pass	gh issue edit 25 --title 'fifo: a megabyte buffer loads' --body-file named.md
+pass	gh issue edit 25 --add-label bug
+block	cd other && gh issue edit 26 --title fifo
+block	pushd other && gh issue edit 26 --title fifo
+block	cd other && gh api -X PATCH 'repos/{owner}/{repo}/issues/26' -f title=fifo
+pass	gh api -X PATCH 'repos/{owner}/{repo}/issues/26' -f title=fifo
+pass	gh issue edit 26 --title fifo
+# and where the answer cannot be had: no answer, two numbers, a number the command does not name alone, and a host
+# other than github.com, which the guard does not ask
+block	gh issue edit 27 --title fifo
+block	gh issue edit 26 25 --title fifo
+block	gh issue edit https://github.com/luainkernel/lunatik/issues/25 --title fifo
+block	gh issue edit '#25' --title fifo
+block	GH_HOST=ghe.example gh issue edit 26 --title fifo
+block	gh api --hostname ghe.example -X PATCH repos/luainkernel/lunatik/issues/26 -f title=fifo
+block	gh issue edit 26 -R ghe.example/luainkernel/lunatik --title fifo
 # an edit of a pull request's body is the session's post as its opening is, in either spelling; the gh on
 # stub/ answers for no pull request, so the body is read with no changed files, and another repository's
 # pull request waits for no reader

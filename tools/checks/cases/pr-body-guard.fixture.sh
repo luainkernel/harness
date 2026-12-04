@@ -27,7 +27,10 @@
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
 # carries no text. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
-# carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line, and that
+# carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line, that #25 of
+# luainkernel/lunatik is a pull request and every other number of luainkernel an issue, #5 and #26
+# of {owner}/{repo} issues where gh runs in a clone of luainkernel/lunatik and pull requests in other/, a
+# clone of luainkernel/luaebpf, and that
 # forker/harness forks luainkernel/harness and luainkernel/lunatik forks upstream/lunatik, and that
 # acme/ledger and other/ledger are private, acme/brochure public and acme/intranet internal; a gh on
 # keyed/ answers as stub/'s only with the token in key. For a title, one title.sh passes and one it names, each in
@@ -104,12 +107,17 @@ case "\$*" in
 	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
 	*"repos/acme/brochure --jq .visibility") echo public ;;
 	*"repos/acme/intranet --jq .visibility") echo internal ;;
+	"api repos/luainkernel/lunatik/issues/25 --jq .pull_request != null"|"api repos/{owner}/{repo}/issues/25 --jq .pull_request != null") echo true ;;
+	"api repos/luainkernel/"*"/issues/"[0-9]*" --jq .pull_request != null") echo false ;;
+	"api repos/{owner}/{repo}/issues/5 --jq .pull_request != null"|"api repos/{owner}/{repo}/issues/26 --jq .pull_request != null")
+		[ "\$(git remote get-url origin)" = https://github.com/luainkernel/lunatik.git ] && echo false || echo true ;;
 	*) exit 1 ;;
 esac
 STUB
 chmod +x stub/gh
 mkdir -p sub
 cp named.md sub/body.md
+git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
 # a checkout of the same repository whose tools/checks carries an examples-named.sh of its own, which
 # names spyglass where a body does not
 git worktree add -q --detach project master || exit 1
