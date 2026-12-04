@@ -27,8 +27,11 @@ refuse() {
 }
 
 token=$(gh_token "$input")
+# gh prints the body of an error where the answer would be, so an answer is printed only where gh
+# succeeded, and the error it prints on stderr says why one failed
 github() {
-	GH_TOKEN=$token gh api "$@" 2>/dev/null
+	local answer
+	answer=$(GH_TOKEN=$token gh api "$@") && printf '%s' "$answer"
 }
 
 while IFS= read -r publish; do
@@ -40,11 +43,11 @@ while IFS= read -r publish; do
 	gh_harness "$repo" || gh_judged "$repo" || refuse "$repo is not the harness's own repository nor one HARNESS_JUDGED names"
 
 	IFS=$'\t' read -r draft named cut <<< "$(github "repos/$repo/$id" --jq '[.draft, .tag_name, .target_commitish] | @tsv')"
-	[ -n "$draft" ] || refuse "GitHub did not answer for the release ${id#releases/} of $repo"
+	[ -n "$draft" ] || refuse "the lookup of the release ${id#releases/} of $repo failed"
 	[ "$draft" = true ] || refuse "the release ${id#releases/} of $repo is no draft"
 	[ "$named" = "$tag" ] || refuse "the draft carries the tag $named, not $tag"
 	[[ $cut =~ ^[0-9a-f]{40}$ ]] || refuse "the draft is cut on $cut, not on a full SHA"
-	refs=$(github "repos/$repo/git/matching-refs/tags/$tag" --jq '.[].ref') || refuse "GitHub did not answer for the tags of $repo"
+	refs=$(github "repos/$repo/git/matching-refs/tags/$tag" --jq '.[].ref') || refuse "the lookup of the tags of $repo failed"
 	! printf '%s\n' "$refs" | grep -qxF "refs/tags/$tag" || refuse "$repo already holds the tag $tag"
 
 	# gh_harness reads the name alone, so a layer over the harness that HARNESS_JUDGED names is judged
