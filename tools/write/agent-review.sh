@@ -110,16 +110,18 @@ recorded() {
 	done < <(reviewers)
 	[ -n "$fixed" ] || return 1
 	lines=$(changed "$1" "$fixed" "$at") && [ "$lines" -le 20 ] &&
-		gh_proof "$repo" "$3" "$(gh api user --jq .login 2> /dev/null)" "$1" || return 1
+		gh_proof "$repo" "$3" "$login" "$1" || return 1
 	echo "$what, $lines lines since, proved"
 }
 
-# gh prints the body of an error where the answer would be, so each lookup is read by its exit status
-commit=$(gh api "repos/$repo/commits/$2" --jq '[.sha, .commit.tree.sha] | @tsv' 2> /dev/null) ||
-	refuse "GitHub did not answer for $2 in $repo"
+# gh prints the body of an error where the answer would be, so each lookup is read by its exit status,
+# and the error it prints on stderr says why one failed
+commit=$(gh api "repos/$repo/commits/$2" --jq '[.sha, .commit.tree.sha] | @tsv') ||
+	refuse "the lookup of $2 in $repo failed"
 read -r sha tree <<< "$commit"
-pulls=$(gh api "repos/$repo/commits/$sha/pulls" --jq '.[] | [.number, .head.ref, .head.sha, .merged_at, .merge_commit_sha] | @tsv' 2> /dev/null) ||
-	refuse "GitHub did not answer for the pull requests of ${sha:0:9}"
+pulls=$(gh api "repos/$repo/commits/$sha/pulls" --jq '.[] | [.number, .head.ref, .head.sha, .merged_at, .merge_commit_sha] | @tsv') ||
+	refuse "the lookup of the pull requests of ${sha:0:9} failed"
+login=$(gh api user --jq .login) || refuse "the lookup of the account of the token failed"
 read -r open branch <<< "$(printf '%s\n' "$pulls" | awk -F '\t' -v sha="$sha" '$3 == sha && $4 == "" { print $1, $2; exit }')"
 
 if ! description=$(recorded "$sha" "$tree" "$open" "$branch"); then
@@ -130,11 +132,11 @@ if ! description=$(recorded "$sha" "$tree" "$open" "$branch"); then
 	# a base that moved before the merge gives the trunk commit a tree no reviewer returned
 	elif reviewed=$(recorded "$head" "$(tree "$head")" "$number" "$branch"); then
 		description="merged from #$number, $reviewed"
-	elif gh_proved "$repo" "$number" "$(gh api user --jq .login 2> /dev/null)" "$head"; then
+	elif gh_proved "$repo" "$number" "$login" "$head"; then
 		description="merged from #$number on its proof"
 	else
 		refuse "the newest review at high effort of ${head:0:9}, the head of #$number, is not ready or none ran," \
-			"nor does a proof name it"
+			"nor is it proved"
 	fi
 fi
 
