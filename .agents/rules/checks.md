@@ -846,6 +846,21 @@ never written too, since the session the clear starts has nothing to continue. O
 sessions of the week to 2026-11-26 ended on, the phrase reads 13: eleven that announced the clear, none
 of them on the block, and two decisions that described the mechanism.
 
+`idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` while the mark of the
+maintainer's absence stands, for a last paragraph that ends the turn on a run in flight, "rodando",
+"running", a wait on a suite, a CI, a review or a notification, or the wake-up it waits for, "quando o
+CI passar", its quotes and code left out, and sends it back once to launch, in parallel with what runs,
+each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull
+request whose CI passed, a run that returned, and to say the wait each item left has. A task's
+notification wakes the session when the task ends, so a turn that stops on one run while another item
+is ready loses the time that item would have run: on 2026-12-04 a session he had left ended its turn
+on "the suite of one pull request is running", with an issue free since the pull request it waited
+behind had merged, and he asked "nao consegue disparar nada em paralelo?", then "pq ta parado?", and
+wrote "vc ta errando constantemente isso.. sempre ficando ocioso.. isso deve ser corrigido"
+(luainkernel/harness#226). A reply that ends on what it launched passes, and so does one that waits on
+his decision alone; one that ends naming no wait while its hand-off queues a ready item is not read,
+since the check reads the reply and not the hand-off.
+
 `.claude/hooks/on-compact.sh`, run as a session starts again after a compaction (`SessionStart`, matcher
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or
 `.agents/rules/` by the words it opens with, so the hook keeps no copy: what the session corrected

@@ -7,10 +7,14 @@ block	Rode isto:\n\n! git -C /w push --force-with-lease=b:0123456789abcdef012345
 block	A sessão pode ser limpa.
 silent	Commitei e empurrei o branch.
 silent	D1 B: foi decisão sua, e o branch segue nela.
+silent	Lancei a #124.\n\nA suite da #123 está rodando.
 # a turn that ends on no text
 silent	
 # a maintainer away, for whom the session goes on in place of a clear
 # env: CLAUDE_PID=4242
 silent	A sessão pode ser limpa.
 block	A ordem dos commits é decisão sua.
+# a turn of a maintainer away that ends on a run in flight, and one that ends on what it launched
+block	Lancei a #124.\n\nA suite da #123 está rodando.
+silent	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
 

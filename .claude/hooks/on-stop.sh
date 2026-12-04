@@ -5,12 +5,14 @@
 #
 # Stop adapter: reads the reply a turn ends on through tools/checks/decision.sh,
 # tools/checks/reboot-capture.sh, tools/checks/handoff.sh, tools/checks/citation.sh,
-# tools/checks/tldr.sh, tools/checks/settled.sh and tools/checks/clear-notice.sh and sends it back once
+# tools/checks/tldr.sh, tools/checks/settled.sh and tools/checks/clear-notice.sh, or tools/checks/idle.sh
+# in its place while the maintainer is away, and sends it back once
 # when it hands the maintainer a decision without the question, the options and a recommendation, or
 # recommends an option for keeping an API, asks for a reboot
 # nothing captured for, hands him a long command to copy, cites a rule it does not quote from the
 # tree, runs long without a TL;DR, asks him whether to file a finding, or says the session can be
-# cleared, or ends the turn that wrote its hand-off, without the clear notice; the checks are plain
+# cleared, or ends the turn that wrote its hand-off, without the clear notice, or ends on a wait for a run
+# in flight while he is away; the checks are plain
 # path-taking scripts (.agents/rules/checks.md), this only translates.
 
 input=$(cat)
@@ -34,7 +36,7 @@ session=$(printf '%s' "$input" | jq -r '.session_id')
 handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$session.md
 away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
 findings=$(for check in decision reboot-capture handoff citation tldr settled; do bash "$checks/$check.sh" "$reply"; done
-	[ -e "$away" ] || bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript")
+	if [ -e "$away" ]; then bash "$checks/idle.sh" "$reply"; else bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript"; fi)
 [ -n "$findings" ] || exit 0
 jq -n --arg reason "${findings//$reply/the reply}" '{decision: "block", reason: $reason}'
 exit 0
