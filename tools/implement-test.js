@@ -1,0 +1,32 @@
+/*
+* SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+* SPDX-License-Identifier: MIT OR GPL-2.0-only
+*/
+
+// Runs implement.js over the answers a JSON file holds and holds its result's why to theirs; implement-test.sh says how.
+
+const fs = require('fs')
+const path = require('path')
+const script = path.join(__dirname, '..', '.agents', 'skills', 'implement-issue', 'implement.js')
+const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+// the Workflow tool runs a script as the body of an async function, so it may return and await at its top
+const body = fs.readFileSync(script, 'utf8').replace(/^export /m, '')
+const run = new (Object.getPrototypeOf(async function () {}).constructor)('args', 'agent', 'workflow', 'log', 'phase', body)
+const args = { issue: 1, github: 'owner/name', effort: 'low', scratch: '/scratch', repo: '/repo', ...answers.args }
+const agent = async (prompt, options) => answers[options.label.split(':')[0]] ?? null
+// a list answers one nested review a call, in order
+const reviews = [].concat(answers.review ?? null)
+const workflow = async () => {
+  const review = reviews.length > 1 ? reviews.shift() : reviews[0]
+  if (typeof review === 'string')
+    throw new Error(review)
+  return review
+}
+run(args, agent, workflow, () => {}, () => {}).then(result => {
+  const why = result.why || '', want = answers.why || ''
+  if (want ? !why.startsWith(want) : why) {
+    console.log(why || 'no why')
+    process.exitCode = 1
+  }
+})
+
