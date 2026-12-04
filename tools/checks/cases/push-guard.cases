@@ -16,8 +16,8 @@ block	env --f x git rebase origin/master && git push
 block	time -p git rebase origin/master && git push
 block	command -p git rebase origin/master && git push
 block	nohup -- git rebase origin/master && git push
-pass	command -v git rebase origin/master && git push
-pass	command -pV git rebase origin/master && git push
+pass	command -v git rebase origin/master && git push origin b
+pass	command -pV git rebase origin/master && git push origin b
 block	git rebase --onto master abc 2>&1 | tail -2 && git push
 block	git -c core.editor=true rebase -i master; git push origin x
 block	git -c user.name="A B" rebase master && git push
@@ -82,3 +82,82 @@ block	git -C other push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f
 block	cd other && git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50803 origin b
 block	git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50803 --force-with-lease=c:ecdae44730b99450784c7078770ac59df6f50804 origin b c
 block	PUSH_OK=1 git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50804 origin b
+# a push writes the trunk, master or main, by its refspec as git push maps it: the destination is what
+# follows the last colon, with a + and the heads/ or refs/heads/ of a branch's full name taken off
+block	git push origin master
+block	git push -u origin main
+block	git push origin HEAD:master
+block	git push origin +master
+block	git push origin :master
+block	git push origin x:heads/master
+block	git push origin +x:refs/heads/main
+block	git push origin ':/fix:master'
+block	git push origin b main
+pass	git push origin b master:b
+block	git push origin tag x:master
+block	git push -qo ci.skip origin HEAD:master
+block	git push --push-option ci.skip origin HEAD:master
+block	git push --recurse-submodules check origin HEAD:master
+block	git -C feature push origin -- -x:master
+block	git push origin --end-of-options -x:refs/heads/main
+block	git push - master
+block	git push -d origin master
+block	git push origin master --force-with-lease=master:ecdae44730b99450784c7078770ac59df6f50803
+block	git -C /nonexistent push origin master
+block	cd /nonexistent && git -c credential.helper=x push https://example.com/o/r HEAD:master
+block	cat <(git push origin master)
+block	coproc git push origin master
+# a pattern or ':' writes every branch the remote shares, the trunk with them
+block	git push origin 'refs/heads/*:refs/heads/*'
+block	git push origin 'refs/heads/m*:refs/heads/m*'
+block	git push origin :
+block	git push origin +:
+block	git push --all origin
+block	git push --mirror origin
+block	git push --branches origin
+block	git -C feature push --al origin
+block	git -C feature push --mi origin
+block	git -C feature push --b origin
+block	git push origin --all
+# the destination a push with no refspec or HEAD writes is the branch of its tree
+block	git push
+block	git push origin
+block	git push origin HEAD
+block	git push -u origin HEAD
+block	git push origin HEAD:HEAD
+block	git -C other push origin HEAD
+block	git push origin @
+block	cd other && git push
+pass	git -C feature push
+pass	git -C feature push origin HEAD
+pass	git -C feature push origin @
+pass	cd feature && git push -u origin
+pass	git -C detached push origin HEAD
+pass	git -C /nonexistent push origin HEAD
+pass	git -C "$W" push origin b
+pass	cd $W && git push origin HEAD
+pass	git push origin x:master2
+pass	git push origin master2:x
+pass	git push origin x:refs/tags/master
+pass	git push origin heads
+pass	git push origin refs/heads/b:refs/heads/b
+pass	git push origin --tags
+block	git push origin --tags master
+block	git push --follow-tags
+pass	git push origin -- b
+# the value an option takes is not a refspec, whatever it spells
+pass	git push origin -o master b
+pass	git push origin -qo master b
+block	git -C feature push -qoxo origin master
+pass	git push origin --push-option master b
+pass	git push origin --receive-pack master b
+pass	git push origin --exec master b
+pass	git push origin --repo master b
+pass	git push origin --recurse-submodules master b
+pass	git push origin --rece master b
+block	git push --push-opt x origin
+pass	git push --force-with-lease=master:ecdae44730b99450784c7078770ac59df6f50803 origin b
+pass	git push origin b:
+# the trunk is refused with the PUSH_OK marker too, which passes only a rebase in progress elsewhere
+block	PUSH_OK=1 git push origin master
+block	PUSH_OK=1 git push --all origin

@@ -7,7 +7,7 @@
 # commit, written with a fixed author, committer and date so that its hash, which the cases name as a
 # lease, is the same on every run, <dir>/other is a repository of its own that does not hold it, and
 # <dir>/stopped one with a rebase in progress, which <dir>/'stopped too' links to under a name that
-# holds a space.
+# holds a space, and <dir>/feature one on a branch that is not the trunk, <dir>/detached one on no branch.
 #
 # Usage: bash tools/checks/cases/push-guard.fixture.sh <dir>
 
@@ -17,4 +17,6 @@ export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid GIT_CO
 git init -q -b master . && git commit -q --allow-empty -m root || exit 1
 git init -q -b master other && git -C other commit -q --allow-empty -m other
 git init -q -b master stopped && mkdir stopped/.git/rebase-merge && ln -s stopped 'stopped too'
+git init -q -b feature feature
+git init -q -b master detached && git -C detached commit -q --allow-empty -m d && git -C detached checkout -q --detach
 
