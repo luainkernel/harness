@@ -334,6 +334,14 @@ pass	gh api repos/luainkernel/lunatik/pulls --input fifo.json
 pass	gh api repos/luainkernel/lua/pulls -f head=fifo-test -f base=master
 pass	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 -f state=closed
 pass	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 --input nobody.json
+# the JSON gh api sends to a pull request, an issue or a release reads as one object, which an empty file does not,
+# nor two objects, nor one followed by text
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 --input empty.json
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 --input trailing.json
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 --input twice.json
+block	gh api repos/luainkernel/lua/issues --input empty.json
+block	gh api repos/luainkernel/lua/releases --input empty.json
+pass	gh api repos/luainkernel/lua/releases --input nobody.json
 # a release's notes are read from the file --notes-file names, and none from the message of its tag; GitHub writes
 # --generate-notes alone
 block	gh release create v1 --notes-from-tag

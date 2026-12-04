@@ -35,7 +35,9 @@
 # acme/ledger and other/ledger are private, acme/brochure public and acme/intranet internal; a gh on
 # keyed/ answers as stub/'s only with the token in key. For a title, one title.sh passes and one it names, each in
 # a file and in the JSON gh api sends, and one that carries a path of a home directory beside one that does not,
-# the same; the JSON that opens a pull request with no body. Under vault/, a clone of a private repository,
+# the same; the JSON that opens a pull request with no body, an empty file, that JSON followed by a stray brace and
+# that JSON twice.
+# Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
 # beside it a body that names it.
 #
@@ -133,6 +135,9 @@ printf 'The probe reads a path\n' > plain.title
 jq -n --arg home "$home" '{title: "The probe reads \($home)"}' > leak-title.json
 jq -n '{title: "The probe reads a path"}' > plain-title.json
 jq -n '{head: "fifo-test", base: "master"}' > nobody.json
+: > empty.json
+{ cat nobody.json; echo "}"; } > trailing.json
+cat nobody.json nobody.json > twice.json
 printf 'luaebpf: a program file must name its default verdict\n' > good.title
 printf 'luaebpf: a program file names the verdict it returns where it stops\n' > bad.title
 for title in good bad; do

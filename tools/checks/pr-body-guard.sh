@@ -114,7 +114,7 @@ check() {
 
 		shown=$file
 		if [ "${body%% *}" = input ]; then # the JSON gh api sends: its other fields here, its body below
-			if ! jq -e 'type == "object"' "$file" > /dev/null 2>&1; then
+			if ! jq -se 'map(type) == ["object"]' "$file" > /dev/null 2>&1; then
 				echo "pr-body-guard: $file, the JSON the write sends, does not read as an object." >&2
 				exit 2
 			fi
