@@ -24,6 +24,8 @@ decision='\bD[0-9]+\b|\b(sua|your|his) (decis|call)|decis(ã|a)o (é |e )?sua'
 # the last paragraph: a wait quoted, or in code, is one talked about, not one the turn ends on
 last=$(awk '/^[[:space:]]*$/ { gap = 1; next } gap { para = ""; gap = 0 } { para = para $0 "\n" } END { printf "%s", para }' "$reply" |
 	sed -E 's/`[^`]*`//g; s/"[^"]*"//g')
+# a decision answered, "D1 B", reported taken or said to be none waits on nothing of his
+last=$(sed -E "s/\bD[0-9]+ [A-E]\b//g; s/\b(foi|por|was|n(ã|a)o (pede|precisa de|exige)|nenhuma|needs no|is not)( a| the)? ($decision)//gI" <<< "$last")
 grep -qiE "$flight|$wait|$wake" <<< "$last" || ! grep -qiE "$decision" <<< "$last" || exit 0
 echo "$reply: ends a turn of the maintainer's absence on more than a wait on his decision; before the stop, launch, in parallel with what runs, each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull request whose CI passed, a run that returned, and where none is ready, read the open issues of the repositories the session works on and launch the unblocked ones it can take (implement-issue), or say in the reply why none can be taken; say the wait each item left has"
 exit 1
