@@ -49,16 +49,18 @@ files=
 private=
 while IFS= read -r post; do
 	private=$private:$(gh_private "$post" "$input")
-	body=$(gh_body "$post")
-	case $body in
-	"") ;;
-	inline)
-		[ "$(printf '%s' "$post" | awk '{ print $2 }')" = api ] && body='-F body=@<file>' || body='--body-file <file>'
-		echo "review-post-guard: the text of a post is read from a file: pass it as $body." >&2
-		exit 2 ;;
-	*)
-		files="$files ${body#* }" ;;
-	esac
+	while IFS= read -r body; do
+		case $body in
+		"") ;;
+		inline)
+			[ "$(printf '%s' "$post" | awk '{ print $2 }')" = api ] && body='-F body=@<file>' || body='--body-file <file>'
+			echo "review-post-guard: the text of a post is read from a file: pass it as $body." >&2
+			exit 2 ;;
+		*)
+			path=${body#* }
+			files="$files ${path:-''}" ;;
+		esac
+	done <<< "$(gh_body "$post")"
 done <<< "$posts"
 
 for f in $files; do

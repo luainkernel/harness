@@ -947,9 +947,9 @@ gh_number() {
 	}' | head -n 1
 }
 
-# what carries the text of the gh write <post>: "file <path>", "input <path>" for the JSON gh api sends
-# whole, "inline" for text on the command line, nothing for a write without text; the flags are the
-# form's, since -F names a file to gh pr, gh issue and gh release and a field to gh api
+# what carries the text of the gh write <post>, a line for each flag that does: "file <path>", "input <path>"
+# for the JSON gh api sends whole, "inline" for text on the command line, nothing for a write without text;
+# the flags are the form's, since -F names a file to gh pr, gh issue and gh release and a field to gh api
 gh_body() {
 	printf '%s\n' "$1" | awk '
 	function bare(s) {
@@ -960,54 +960,34 @@ gh_body() {
 	function field(v, typed) {
 		v = bare(v)
 		if (v !~ /^body=/)
-			return 0
+			return
 		v = substr(v, 6)
 		print (typed && v ~ /^@/ ? "file " bare(substr(v, 2)) : "inline")
-		return 1
 	}
 	$2 == "api" {
 		for (i = 3; i <= NF; i++)
-			if ($i ~ /^(-F|--field|-f|--raw-field)$/) {
-				if (field($(i + 1), $i ~ /^(-F|--field)$/))
-					exit
-				i++
-			}
-			else if ($i ~ /^(--field=|--raw-field=)./) {
-				if (field(substr($i, $i ~ /^--field=/ ? 9 : 13), $i ~ /^--field=/))
-					exit
-			}
-			else if ($i == "--input") {
-				print "input " bare($(i + 1))
-				exit
-			}
-			else if ($i ~ /^--input=/) {
+			if ($i ~ /^(-F|--field|-f|--raw-field)$/)
+				field($(++i), $(i - 1) ~ /^(-F|--field)$/)
+			else if ($i ~ /^(--field=|--raw-field=)./)
+				field(substr($i, $i ~ /^--field=/ ? 9 : 13), $i ~ /^--field=/)
+			else if ($i == "--input")
+				print "input " bare($(++i))
+			else if ($i ~ /^--input=/)
 				print "input " bare(substr($i, 9))
-				exit
-			}
-		exit
+		next
 	}
 	{
 		for (i = 3; i <= NF; i++)
-			if ($i == "-F" || $i == "--body-file") {
-				print "file " bare($(i + 1))
-				exit
-			}
-			else if ($i ~ /^--body-file=/) {
+			if ($i == "-F" || $i == "--body-file")
+				print "file " bare($(++i))
+			else if ($i ~ /^--body-file=/)
 				print "file " bare(substr($i, 13))
-				exit
-			}
-			else if ($i == "--notes-file") {
-				print "file " bare($(i + 1))
-				exit
-			}
-			else if ($i ~ /^--notes-file=/) {
+			else if ($i == "--notes-file")
+				print "file " bare($(++i))
+			else if ($i ~ /^--notes-file=/)
 				print "file " bare(substr($i, 14))
-				exit
-			}
-			else if ($i ~ /^(-b|--body|-n|--notes)$/ || $i ~ /^(--body=|--notes=)/) {
+			else if ($i ~ /^(-b|--body|-n|--notes)$/ || $i ~ /^(--body=|--notes=)/)
 				print "inline"
-				exit
-			}
 	}'
 }
 

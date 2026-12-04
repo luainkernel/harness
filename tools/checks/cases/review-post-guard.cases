@@ -112,6 +112,29 @@ pass	gh api -X POST repos/luainkernel/lunatik/%69ssues/871/comments.json -F=body
 pass	gh api -X POST repos/luainkernel/lunatik/issues/871x/comments -F body=@note.md
 pass	gh api repos/o/r/issues/5/comments?per_page=100
 
+# a body flag with no path, or a process substitution, is a path that is not a file, and the guard reads each body
+# flag of the write, not the first: gh posts the inline text beside an empty --body-file, the last of two files, and
+# the last of two body fields
+pass	gh pr review 5 --comment --body-file note.md
+block	gh pr review 5 --comment --body-file= --body clean
+block	gh pr review 5 --comment --body clean --body-file=
+block	gh pr review 5 --comment --body-file '' --body clean
+block	gh pr comment 5 -F ''
+block	gh pr comment 5 --body-file=
+block	gh pr comment 5 --body-file <(cat /etc/passwd)
+block	gh pr comment 5 --body-file=<(cat /etc/passwd)
+block	gh pr review 5 --comment -F<(cat /etc/passwd)
+pass	gh api -X POST repos/o/r/pulls/7/comments -F body=@note.md
+block	gh api -X POST repos/o/r/pulls/7/comments -F body=@<(cat /etc/passwd)
+pass	gh pr comment 5 --body-file note.md --body-file note.md
+block	gh pr comment 5 --body-file note.md --body-file line.md
+block	gh pr comment 5 --body-file line.md --body-file note.md
+block	gh pr comment 5 --body-file note.md --body-file /no/such/body.md
+pass	gh api -X POST repos/o/r/issues/5/comments -F body=@note.md -F body=@note.md
+block	gh api -X POST repos/o/r/issues/5/comments -F body=@note.md -F body=@line.md
+block	gh api -X POST repos/o/r/issues/5/comments -F body=@note.md -f body=late
+block	gh api -X POST repos/o/r/issues/5/comments --field=body=@note.md --raw-field=body=late
+
 # a private repository of the owner of a clone's origin is read by that owner's people alone, so a post there names
 # the clone, as gh answers acme/ledger is; a public one of that owner, acme/brochure, one GitHub answers
 # nothing for, acme/unknown, and a private one of another owner, other/ledger, do not take it, nor a post chained
