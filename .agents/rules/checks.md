@@ -684,7 +684,10 @@ had none, and luainkernel/harness#113 listed the five hooks among what nothing e
 that takes paths keeps them under a `# file:` line, which writes each case to the file the check is
 handed, as `question.sh`, `table.sh` and `context.sh` do, whose fixtures were scratch files nobody ran
 again (luainkernel/harness#10), and one CI runs, which exits 1 where it names, reads `fails` there, as
-`wired.sh` does.
+`wired.sh` does. A script of `tools/` keeps its cases under an `# args` line, which hands each to it
+as its arguments, its verdict read as a check's: `ci-wait.sh` keeps its exits and its waits there, over
+a gh its fixture writes that answers a run pending at the first poll and completed at the next, where
+its review had run them once by hand (luainkernel/harness#86).
 
 `lunatik-lock.sh`, wired before a shell call, refuses a command that touches the device, an install, a
 reload, a run, a `list`, `-V`, the REPL on a pipe or with `-e`, or a suite, while another operation is on
