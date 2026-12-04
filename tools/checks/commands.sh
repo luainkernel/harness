@@ -980,9 +980,21 @@ gh_body() {
 	}'
 }
 
-# the gh api field <name> the write <post> passes, -f <name>=<value> in any spelling gh takes
+# the gh api field <name> the write <post> passes, -f <name>=<value> in any spelling gh takes, each read as
+# a word of its own: text inside a quoted word is no field
 gh_field() {
-	printf '%s' "$1" | grep -oE -- "(-f|-F|--raw-field|--field)[ =]$2=[\"']?[^[:space:]\"']+" | head -n 1 | sed "s/.*$2=[\"']\{0,1\}//"
+	printf '%s\n' "$1" | awk -v name="$2" '
+	{
+		for (i = 3; i <= NF; i++)
+			if ($i ~ /^(-f|-F|--raw-field|--field)$/ && index($(i + 1), name "=") == 1) {
+				print substr($(i + 1), length(name) + 2)
+				exit
+			}
+			else if (match($i, /^(--raw-field|--field)=/) && index(substr($i, RLENGTH + 1), name "=") == 1) {
+				print substr($i, RLENGTH + length(name) + 2)
+				exit
+			}
+	}'
 }
 
 # the value the gh pr write <post> passes to its option <long>, or to <short>

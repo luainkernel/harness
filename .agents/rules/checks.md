@@ -300,6 +300,8 @@ the trunk, unless it opens as a draft: the branch `origin`'s HEAD names, else `m
 write names, as a bump opened from the mount names the project's. GitHub does not merge a draft, and
 nothing else stops a stacked pull request merged before its base from going into the base's branch. A pull request moved onto such a
 base is made a draft first, `gh pr ready --undo <n>`, which the guard asks GitHub.
+It reads a write's flags and fields as gh does, one shell word each, so the text of a title or a body
+is none.
 
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a harness pull request an agent's review passed: opened by the posting account on the
