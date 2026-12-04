@@ -59,8 +59,9 @@ for run in "${runs[@]}"; do
 	files+=("${agents[@]}")
 done
 
+. "$(dirname "$0")/checks/commands.sh"
 # jq -R joins a last line with no newline, every .json's and a live .jsonl's, to the next file's first: awk ends it
-printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1' | jq -rR '
+printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1' | jq -rR --arg commit "${GIT_COMMAND#^} commit" '
 	if startswith("\u001e") then ["F", .[1:]]
 	else fromjson? |
 		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
@@ -71,7 +72,7 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			.message.usage as $u | select($u) |
 			["A", .timestamp, (.requestId // .message.id), .message.model, (.effort // "-"), ($u.input_tokens // 0),
 			 ($u.cache_creation_input_tokens // 0), ($u.cache_read_input_tokens // 0), ($u.output_tokens // 0),
-			 any(.message.content[]?; .type? == "tool_use" and (.input.command? // "" | test("git( -[cC] [^ ]+)* commit")))]
+			 any(.message.content[]?; .type? == "tool_use" and (.input.command? // "" | test($commit)))]
 		elif .type == "api-request" then ["S", .timestamp]
 		elif .type == "user" then ["U", .timestamp,
 			if .origin.kind == "human" then "prompt" elif .origin.kind == "task-notification" then "notification"
