@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: constants.lua
+silent	local EDIT <const> = "gh issue edit 25 --body-file BODY"\nlocal M <const> = 4\n
+fails	local N <const> = 3 -- a reason\nlocal M <const> = 4\n
+silent	local N <const> = 3\nlocal M <const> = 4\n
+silent	local EDIT <const> = 'a --b'\nlocal M <const> = 4\n
+silent	local EDIT <const> = "a\" --b"\nlocal M <const> = 4\n
+silent	local EDIT <const> = [[a --b]]\nlocal M <const> = 4\n
+silent	local EDIT <const> = [==[a ]] --b]==]\nlocal M <const> = 4\n
+fails	local EDIT <const> = [[ " ]] -- a reason "\nlocal M <const> = 4\n
+fails	local EDIT <const> = "x" -- it's a reason\nlocal M <const> = 4\n
+

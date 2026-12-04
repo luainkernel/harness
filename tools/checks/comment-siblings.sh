@@ -45,9 +45,17 @@ for file in "$@"; do
 		if (lang == "c") return s ~ /^[[:space:]]*\/\*[^*].*\*\/[[:space:]]*$/
 		return s ~ /^[[:space:]]*--[^-]/
 	}
-	function trailing(s) {
+	function trailing(s,    open, n) {	# in Lua, a -- outside the strings of the line
 		if (lang == "c") return s ~ /[^[:space:]].*\/\*.*\*\/[[:space:]]*\\?[[:space:]]*$/ && s !~ /^[[:space:]]*\/\*/
-		return s ~ /[^[:space:]-].*--/
+		while (match(s, "--|[\"\047]|\\[=*\\[")) {
+			open = substr(s, RSTART, RLENGTH)
+			if (open == "--") return 1
+			s = substr(s, RSTART + RLENGTH)
+			if (length(open) == 1) n = match(s, "^([^\\\\" open "]|\\\\.)*" open) ? RLENGTH : length(s)
+			else { gsub(/\[/, "]", open); n = index(s, open); n = n ? n + length(open) - 1 : length(s) }
+			s = substr(s, n + 1)
+		}
+		return 0
 	}
 	function kind(s) {
 		if (lang == "lua") return s ~ /^local [A-Z][A-Z0-9_]*[[:space:]]+<const>/ ? "const" : ""
