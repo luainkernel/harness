@@ -116,7 +116,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   the pull request opens on the checks, saying so of each example: a sentence of a guide page on #2231
   went through a whole suite. A failure
   goes to a fix agent with the implementer's checkpoint, and the build runs again, twice at most; the
-  fix is not reviewed again, which the hand-back says. The build answers the kernel it ran on and the line
+  fix is not reviewed again, which the hand-back says. A build that fails runs once more at the branch's
+  base, a later build compares with that run and does not repeat it, and a fix is handed only the failures
+  the base does not have: one whose every failure is the base's gets no fix, and the session reads it. The build answers the kernel it ran on and the line
   the suite printed for each case the implementer names as the change's, and the body names a case that
   skipped there: a skip counts as a pass in the totals, and a reader of #2378 asked which of its cases
   had run and which had skipped, which no part of the run had recorded.
