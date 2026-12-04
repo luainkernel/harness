@@ -102,6 +102,11 @@ block	gh pr edit 5 --body-file review5/edited.md
 block	gh api -X PATCH repos/luainkernel/lunatik/pulls/5 -F body=@backstage.md
 pass	gh pr edit 5 --title 'fifo: a megabyte buffer loads on a fragmented host'
 pass	gh api -X PATCH repos/luainkernel/lua/pulls/6 -F body=@unread.md
+# {owner}/{repo}, which gh fills with the repository of the directory it runs in, names the checkout's as a
+# write that names no repository does
+block	gh api -X PATCH 'repos/{owner}/{repo}/pulls/5' -F body=@unread.md
+pass	gh api -X PATCH 'repos/{owner}/{repo}/pulls/5' -F body=@named.md
+block	gh api -X PATCH 'repos/{owner}/{repo}/pulls/12' -f title=fifo
 # a title of this repository passes title.sh: the ones the maintainer took on 2026-11-15, and the ones they replaced
 pass	gh pr create --title "skb: data() reads a non-linear skb in a tc callback" --body-file named.md
 pass	gh pr create --title "luaebpf: compiled TC programs read non-linear packets" --body-file named.md

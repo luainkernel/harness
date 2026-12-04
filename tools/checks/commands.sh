@@ -895,13 +895,13 @@ gh_forks() {
 }
 
 # whether the gh write <post> publishes to one of the repositories <repos>, owner/name a line, as gh_self
-# names the checkout's, as one that names no other does, or to a repository of that name that forks one
+# names the checkout's, as one that names none or {owner}/{repo} does, or to a repository of that name that forks one
 # or that one forks, as gh_forks answers for the hook input <input>: another owner's repository of a
 # family name is a project of its own
 gh_ours() {
 	local repo kin
 	repo=$(gh_repo "$1" | awk -F/ 'NF > 1 { print tolower($(NF - 1) "/" $NF) }')
-	[ -n "$repo" ] || return 0
+	case $repo in ""|'{owner}/{repo}') return 0 ;; esac
 	for kin in $(printf '%s\n' "$2" | tr '[:upper:]' '[:lower:]' | awk -F/ -v name="${repo##*/}" '$NF == name'); do
 		[ "$kin" = "$repo" ] && return 0
 		{ gh_forks "$repo" "$3"; gh_forks "$kin" "$3"; } | grep -qxF -e "$kin" -e "$repo" && return 0
