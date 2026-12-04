@@ -18,7 +18,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-cmds=$(commands "$input")
+cmds=$(words "$input")
 cwd=$(input_cwd "$input")
 added=$(git_runs "$cmds" "$cwd" add)
 

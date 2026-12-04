@@ -9,6 +9,9 @@ block	g''it commit -e -F hash.msg
 block	g$'i't commit -e -F hash.msg
 block	git\tcommit -e -F hash.msg
 block	git commit --edit --file=hash.msg
+# a global option of git that takes its value in the next word, taken with that word
+block	git --work-tree . commit -e -F hash.msg
+block	git -c 'user.name=A B' commit -e -F hash.msg
 pass	GIT_EDITOR="cp plain.msg" git commit -q --fixup=amend:HEAD
 pass	GIT_EDITOR="cp hash.msg" git commit -q --cleanup=whitespace --fixup=amend:HEAD
 pass	git commit -F hash.msg

@@ -23,10 +23,9 @@ case "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')" in
 	*STAGE_OK=1*) exit 0 ;;
 esac
 
-# git past its global options, as push-guard.sh reads it
-git='^([^ ]*/)?git( -C [^ ]+| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*'
+git=$GIT_COMMAND
 whole=" (-A|--all|-u|--update|\\.|:/)( |\$)"
-printf '%s\n' "$(commands "$input")" |
+printf '%s\n' "$(words "$input")" |
 	grep -Eq "$git add( [^ ]+)*$whole|$git commit( [^ ]+)* (-a|--all|-[a-zA-Z]*a[a-zA-Z]*)( |\$)" || exit 0
 
 echo "stage-guard: stage by purpose: name the files of one change (git add <paths>), read git diff --cached against the message, then commit; STAGE_OK=1 stages a tree that holds one change only." >&2

@@ -8,6 +8,8 @@ block	git\tcommit -m "set: valued"
 block	git add lib/luaset.c && git commit -m "set: valued"
 block	bash -c 'git add lunatik_core.c && git commit -m "core: x"'
 block	git -C . commit -m "set: valued"
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
+block	git --namespace n -C . commit -m "set: valued"
 pass	git commit --fixup=HEAD
 pass	git commit --amend --no-edit
 pass	git commit -m "fixup! set: valued"

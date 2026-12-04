@@ -19,7 +19,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-cmds=$(commands "$input")
+cmds=$(words "$input")
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 found=
 

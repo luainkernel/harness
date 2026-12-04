@@ -4,6 +4,9 @@
 # names from the repository the guard runs the server in
 # env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
 block	git -C added push origin HEAD
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
+block	git --namespace n -C added push origin HEAD
+block	git -c 'a.b=x push' -C added push origin HEAD
 block	cd added && git push origin work
 pass	LUALS_OK=1 git -C added push origin HEAD
 # what the branch inherited from its trunk is not this push's to fix

@@ -20,7 +20,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-cmds=$(commands "$input")
+cmds=$(words "$input")
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
 case "$(command_text "$input")" in
 	*LUALS_OK=1*) exit 0 ;;

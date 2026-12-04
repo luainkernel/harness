@@ -14,6 +14,9 @@ block	git checkout HEAD -- lib/luaset.c
 block	git checkout -f other
 block	cd tools && git checkout -- checks
 block	git -C tools checkout -- checks/crash-guard.sh
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
+block	git --namespace n -C tools checkout -- checks/crash-guard.sh
+block	git -c 'a.b=x checkout' -C tools checkout -- checks/crash-guard.sh
 block	git restore tools/checks/crash-guard.sh
 block	git restore --source=origin/master -- tools
 block	git restore -s HEAD --staged --worktree lib/luaset.c
