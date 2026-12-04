@@ -476,6 +476,8 @@ const reviewArgs = (impl, extra) => ({
   agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, ...extra,
 })
+// a failure the base has too is no fix's to trace, so a build whose every failure is the base's gets none
+const regressed = (build) => !Array.isArray(build?.introduced) || build.introduced.length > 0
 // a tree whose a.build is false runs nothing, so its review returns no build; a run a.build spells in place of
 // the suite may print no suite totals, and then its clean is the verdict
 const passed = (build) => a.build === false || build && build.clean && (build.skipped || /fail:0\b/.test(build.totals || '')
@@ -522,17 +524,20 @@ if (implemented?.branch && a.push !== false) {
   // a rerun runs no reviewer, so its build is handed the body the reader last read, the reviewer's or a writer's
   const body = review?.read?.body || review?.reviewer?.body || implemented.body
   head = build?.head || review?.reviewer?.tip || implemented.head
-  while (review && !passed(build) && fixes.length < FIXES) {
+  let baseline = review?.baseline
+  while (review && !passed(build) && regressed(build) && fixes.length < FIXES) {
     phase('Fix')
-    const fix = await ceiled(FIX({ totals: build?.totals, clean: build?.clean, notes: build?.notes }, head), checkpoint, {
+    const failed = { totals: build?.totals, clean: build?.clean, introduced: build?.introduced, base: baseline, notes: build?.notes }
+    const fix = await ceiled(FIX(failed, head), checkpoint, {
       label: `fix:${a.issue}:${fixes.length + 1}`, phase: 'Fix', agentType: 'lunatik-implementer', schema: FIXED, ...fixer,
     })
     fixes.push(fix)
     if (!fix) break
     // a failure the change does not cause, a test that fails on a busy host among them, is read once more
     head = fix.head || head
-    const rerun = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head, reviewer: false, body }))
+    const rerun = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head, reviewer: false, body, baseline }))
     reruns.push(rerun)
+    baseline = rerun?.baseline || baseline
     build = rerun?.build
     head = build?.head || head
   }
@@ -564,7 +569,7 @@ if (implemented?.branch && a.push !== false) {
     } else
       log(`no pull request for #${a.issue}: no reader passed the body; the session reads the result`)
   } else {
-    const why = !passed(build) ? 'the host run did not pass' : missing.length ? `the host run left ${missing.join(', ')} unrun`
+    const why = !passed(build) ? `the host run did not pass${regressed(build) ? '' : ', failing only where its base fails'}` : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
     log(`no pull request for #${a.issue}: ${why}; the session reads the result`)

@@ -25,6 +25,8 @@
 //               head already passed the suite, with the examples run on it through
 //               tools/watchdog.sh, or null to build and run it here when functional.sh
 //               names a file of the branch
+//   baseline    the failures a build of this run's caller measured at base, which the build compares the tip's
+//               with and does not measure again
 //   examples    the examples the change touches, as tools/checks/examples-touched.sh lists
 //               them over the changed files; the build phase runs whichever of them
 //               validated does not carry
@@ -295,6 +297,11 @@ ${(a.examples || []).length ? `The examples the change touches: ${a.examples.joi
 the ones that ran clean, driven until they did what their README shows, spelled as they are listed here; one
 that only loaded and stopped, or could not run on this host, goes in loaded instead, with why.` : 'The change touches no example.'}
 ${unrun.length ? 'These have not been run on this head: ' + unrun.join(', ') + '.' : ''}
+A run that fails at the tip is read against its base: your answer's failed names each failure as the run printed
+it, the suite and the case or the check, and ${a.baseline ? `the base's, measured at \`${a.base}\` already and not
+run again, are ${JSON.stringify(a.baseline)}` : `base_failed names those of the same run, once, in a worktree of its own
+at \`${a.base}\`, after the tip's`}. Your answer's introduced names the failures of the tip the base does not
+have, and your notes trace only those: one the base has too is the base's.
 ${body ? `The pull request opens with the body below once this build passes. After the examples, read what its
 sentence on them claims against what you ran: each claim you did not make, a mode, a command, a query, an
 outcome, goes in your answer's unmet, with why: not run, could not run on this host, or ran and showed something
@@ -423,6 +430,9 @@ const BUILD_OUT = {
     totals: { type: 'string' }, core: { type: 'string' }, head: { type: 'string' },
     skipped: { type: 'boolean', description: 'true when functional.sh named nothing past the validated head, or past the base where none was' },
     examples: { type: 'array', items: { type: 'string' } }, clean: { type: 'boolean' }, notes: { type: 'string' },
+    failed: { type: 'array', items: { type: 'string' }, description: 'each failure of the run at the tip, as it printed it' },
+    base_failed: { type: 'array', items: { type: 'string' }, description: 'each failure of the same run at the base, empty where the tip passed or the base was handed' },
+    introduced: { type: 'array', items: { type: 'string' }, description: 'the failures of the tip the base does not have' },
     kernel: { type: 'string', description: 'what uname -srm prints on the host the build ran on' },
     cases: { type: 'array', items: { type: 'object', properties: {
       suite: { type: 'string' }, case: { type: 'string' }, line: { type: 'string', description: 'the KTAP line the suite printed for it' },
@@ -513,5 +523,7 @@ if (reviewer?.fit && !reviewer.fit.whole) {
 }
 
 const findings_left = [reviewer, build].flatMap(p => p?.findings_left || [])
-return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, findings_left, unsourced, read }
+// a tip that failed had its base measured, and a later build of the caller's compares with that
+const baseline = a.baseline || ((build?.failed || []).length ? build.base_failed || [] : undefined)
+return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unsourced, read }
 
