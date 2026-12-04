@@ -45,11 +45,14 @@ command_words() {
 # other quoted text is one word, another heredoc data. With -v redirections=1, the files the
 # redirections write instead; with -v assignments=1, each command after the names of the variables it
 # runs under, NAME=, its own and those of the shell that reads it; with -v words=1, a space a word
-# holds printed as the unit separator, so each word of a command is a field of its line
+# holds printed as the unit separator, so each word of a command is a field of its line; with -v
+# texts=1, the words that open with a line --- instead, each as it is, newlines kept
 COMMAND_PARSER='
 	function word() {
 		if (w == "" && !quoted)
 			return
+		if (texts && w ~ /^---\n/)
+			print w
 		if (redirect) {
 			if (write && redirections)
 				print w
@@ -301,7 +304,7 @@ COMMAND_PARSER='
 			line = W[i] " --git-dir=" gitdir substr(line, length(W[i]) + 1)
 		}
 		gsub(/\n/, " ", line) # a quoted newline is not a new command
-		if (line != "" && !redirections)
+		if (line != "" && !redirections && !texts)
 			print (assignments ? set : "") line
 		n = 0
 		return 0
@@ -462,6 +465,12 @@ commands() {
 # the files the command field's redirections write, one a line, with the quotes taken off
 redirections() {
 	command_text "$1" | awk -v redirections=1 "$COMMAND_PARSER"
+}
+
+# the words of the command field that open with a line ---, as they are: a quoted string that spans
+# lines, the front matter of a file the command writes
+texts() {
+	command_text "$1" | awk -v texts=1 "$COMMAND_PARSER"
 }
 
 # the commands the command field runs, each after the names of the variables it runs under, NAME=

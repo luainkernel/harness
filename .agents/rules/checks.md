@@ -551,11 +551,13 @@ redirection, a `tee` or a `sed -i` into a memory read through `commands.sh`, its
 through a variable the command assigns or under a directory it changes to, as
 `cd <memory> && cat >> <file>` spells it, a relative path read under every directory the command
 changes to: a path the command names anywhere passes it, and a write a script makes, `python3` over a
-heredoc, is not read. The type is read in the front matter of the memory as the call leaves it, the
-lines between a first line `---` and the next, at its top or under `metadata:`, its value as YAML reads
-it, quotes and a trailing comment dropped, for a shell write in the here-document that opens one, which
-a write that creates the file leaves, and in the file as it stands, which an append leaves, so an Edit
-that makes a memory a `feedback` one is held too, and one that makes it a `user` one passes where a
+heredoc, is not read, nor is a `printf` whose newlines are `\n` escapes, which the command spells in
+one line (luainkernel/harness#204). The type is read in the front matter of the memory as the call
+leaves it, the lines between a first line `---` and the next, at its top or under `metadata:`, its
+value as YAML reads it, quotes and a trailing comment dropped, for a shell write in the here-document
+that opens one, which a write that creates the file leaves, in the quoted string that opens one, where
+the file does not stand yet, and in the file as it stands, which an append leaves, so an Edit that
+makes a memory a `feedback` one is held too, and one that makes it a `user` one passes where a
 `sed -i` of the same line is refused; a `type: feedback` line of the body, which a `reference` memory
 quotes, is no type (luainkernel/harness#182). A memory that gives no
 type is a lesson when it, or the command that writes it, carries a `How to apply:` line, which Claude

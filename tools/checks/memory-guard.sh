@@ -16,9 +16,9 @@
 # or a sed -i into a memory read through commands.sh, its path spelled whole, through a variable the
 # command assigns or under a directory it changes to; the type is read in the front matter of the
 # memory as the call leaves it, the lines between a first line --- and the next, at its top or under
-# metadata:, as YAML reads its value, for a shell write in the here-document that opens one and in the
-# file as it stands, and a memory that gives no type is a lesson when it, or the command beside it,
-# carries a How to apply line.
+# metadata:, as YAML reads its value, for a shell write in the here-document that opens one, in the
+# quoted string that does, where the file does not stand yet, and in the file as it stands, and a
+# memory that gives no type is a lesson when it, or the command beside it, carries a How to apply line.
 
 input=$(cat)
 
@@ -133,9 +133,10 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 			file=$target
 			[ -f "$file" ] || file=/dev/null
 			# a here-document that opens a front matter is the memory a call that creates or overwrites the
-			# file leaves, and the file as it stands the one an append leaves: either one a lesson is one
+			# file leaves, and the file as it stands the one an append leaves: either one a lesson is one;
+			# a file that does not stand yet takes the quoted string that opens one, which the command writes
 			text=$(awk 'body; /<</ { body = 1 }' <<< "$command")
-			[ "${text%%$'\n'*}" = --- ] || text=$(cat "$file")
+			[ "${text%%$'\n'*}" = --- ] || if [ -f "$file" ]; then text=$(cat "$file"); else text=$(texts "$input"); fi
 			unplaced "$text"$'\n'"$command" "$command" ||
 				{ [ -f "$file" ] && unplaced "$(cat "$file")"$'\n'"$command" "$command"; } && found="$found ${target##*/}"
 			[ "${target##*/}" != MEMORY.md ] || shell=1
