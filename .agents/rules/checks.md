@@ -332,7 +332,8 @@ any file of the harness's own repository, and a head that carries the
 ready, or a fix of at most 20 lines after its review that a comment names, or, on a
 pull request that changes none of the files `gh_proved` names but as a port or a fix with its cases, a comment of the posting
 account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
-passed every check run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
+passed every check run with no workflow run of it still to end, since a run its concurrency group holds
+has no check run until its job starts, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
 `Checks` run warns of without failing. A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no check run, and a line `<owner>/<name> <ERE>` of
 `HARNESS_LOCAL_GATES` in the machine's environment names it: a comment of the posting account that

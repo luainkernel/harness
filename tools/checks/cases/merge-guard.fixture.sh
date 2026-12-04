@@ -32,7 +32,10 @@
 # harness, their heads carrying no agent-review status and failing their one check run: #22 is labelled harness and
 # a comment of the posting account names its head, #23 is the same unlabelled, #24 is labelled and the
 # comment names another head, #25 is #22 with a fixup! on top of its commit, and #26 is #23 asked of a
-# repository named harness. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
+# repository named harness. Every commit's workflow runs have completed but those of #52 to #54: #52 is #7
+# with a workflow run still queued on its head, #53 bumps the mount to a tagged commit of the harness's
+# trunk with one queued there, #54 is #17 with one queued on its head, and GitHub does not answer for the
+# runs of #55, #7 otherwise. A filter handed to --jq runs over their comments and the workflow runs. Under replaced/, a checkout whose .agents/harness.conf
 # replaces the merge convention.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
@@ -140,10 +143,23 @@ case "$*" in
 	*/contents/harness\?ref=1111111111111111111111111111111111111111\ *) printf 'submodule\t2121212121212121212121212121212121212121\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=1212121212121212121212121212121212121212\ *) printf 'submodule\t2222222222222222222222222222222222222222\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=4242424242424242424242424242424242424242\ *) printf 'submodule\t2323232323232323232323232323232323232323\thttps://github.com/luainkernel/harness.git\n' ;;
-	*/luainkernel/harness/tags*) printf '2020202020202020202020202020202020202020\n2121212121212121212121212121212121212121\n2222222222222222222222222222222222222222\n' ;;
+	*/luainkernel/harness/tags*) printf '2020202020202020202020202020202020202020\n2121212121212121212121212121212121212121\n2222222222222222222222222222222222222222\n2525252525252525252525252525252525252525\n' ;;
 	*/luainkernel/harness/compare/master...2222222222222222222222222222222222222222\ *) echo ahead ;;
 	*/luainkernel/harness/compare/master...*) echo behind ;;
 	*/commits/1010101010101010101010101010101010101010/status\ *|*/commits/1111111111111111111111111111111111111111/status\ *|*/commits/1212121212121212121212121212121212121212/status\ *|*/commits/2121212121212121212121212121212121212121/status\ *) ;;
+	*/pulls/52\ *) printf 'open\tmaster\tcases\t5252525252525252525252525252525252525252\n' ;;
+	*/pulls/53\ *) printf 'open\tmaster\tcases\t5353535353535353535353535353535353535353\n' ;;
+	*/pulls/54\ *) printf 'open\tmaster\tcases\t5454545454545454545454545454545454545454\n' ;;
+	*/pulls/55\ *) printf 'open\tmaster\tcases\t5555555555555555555555555555555555555555\n' ;;
+	*/pulls/5[245]/files*) echo tools/checks/cases.sh ;;
+	*/pulls/53/files*) echo harness ;;
+	*/contents/harness\?ref=5353535353535353535353535353535353535353\ *) printf 'submodule\t2525252525252525252525252525252525252525\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/pulls/5[2-5]/commits*) echo 'checks: name a case' ;;
+	*/issues/54/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 545454545:\n\n    gates: pass:2 fail:0"}]' | comments "$@" ;;
+	*/commits/5454*/check-runs*) ;;
+	*/actions/runs\?head_sha=5[24]5[24]*|*/actions/runs\?head_sha=2525*) printf '%s\n' '{"workflow_runs": [{"id": 1, "status": "completed"}, {"id": 2, "status": "queued"}]}' | comments "$@" ;;
+	*/actions/runs\?head_sha=5555*) exit 1 ;;
+	*/actions/runs*) printf '%s\n' '{"workflow_runs": [{"id": 1, "status": "completed"}]}' | comments "$@" ;;
 	*/status\ *|*/check-runs*) echo success ;;
 	*) exit 1 ;;
 esac

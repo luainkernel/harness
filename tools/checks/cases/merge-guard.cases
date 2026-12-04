@@ -36,10 +36,15 @@ pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls
 block	GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/8/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/9/merge -f merge_method=rebase
+# a head with a workflow run still to end, which has no check run until its job starts, waits, as one whose
+# runs GitHub does not answer for does
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/52/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/55/merge -f merge_method=rebase
 # a bump of the mount merges on the review and the CI of the commit it pins, on the harness's trunk
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/10/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/11/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/12/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/53/merge -f merge_method=rebase
 # and only where a release tag names that commit
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/40/merge -f merge_method=rebase
 # a pull request of the harness's own repository is the harness whole, its README and its licenses too
@@ -95,6 +100,7 @@ block	gh api -X PUT repos/example/tools/pulls/17/merge -f merge_method=rebase -f
 block	gh api -X PUT repos/example/tools/pulls/17/merge -f merge_method=rebase -f sha=1717171717171717171717171717171717171717
 # env: HARNESS_LOCAL_GATES=Example/Tools gates: pass:[0-9]+ fail:0
 pass	gh api -X PUT repos/example/tools/pulls/17/merge -f merge_method=rebase -f sha=1717171717171717171717171717171717171717
+block	gh api -X PUT repos/example/tools/pulls/54/merge -f merge_method=rebase -f sha=5454545454545454545454545454545454545454
 block	gh api -X PUT repos/example/tools/pulls/18/merge -f merge_method=rebase -f sha=1818181818181818181818181818181818181818
 block	gh api -X PUT repos/example/tools/pulls/19/merge -f merge_method=rebase -f sha=1919191919191919191919191919191919191919
 pass	gh api -X PUT repos/example/tools/pulls/20/merge -f merge_method=rebase -f sha=3030303030303030303030303030303030303030

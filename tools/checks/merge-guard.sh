@@ -6,8 +6,8 @@
 # PreToolUse (Bash) hook: the session merges a pull request without the maintainer only when the
 # posting account opened it on the repository's default branch, it changes the harness alone, its head carries the
 # agent-review status, or the pull request changes no file gh_proved names, but as a port or a fix with its cases, and a
-# comment of the posting account on it names the head, and passed every check run, and none of its
-# commits waits for a squash, which
+# comment of the posting account on it names the head, and passed every check run with no workflow run of
+# it still to end, and none of its commits waits for a squash, which
 # the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). A repository whose CI
 # runs no job, which a line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES names in the machine's
 # environment, passes where its head has no check run on a comment of the posting account that names
@@ -54,6 +54,15 @@ refuse() {
 token=$(gh_token "$input")
 github() {
 	GH_TOKEN=$token gh api "$@" 2>/dev/null
+}
+
+# whether no workflow run of the commit <sha> of the repository <repo> is still to end, since one its concurrency
+# group holds has no check run until its job starts, and gh_passed passes the commit, exiting 2 as it does
+passed() {
+	local pending
+	pending=$(github "repos/$1/actions/runs?head_sha=$2&per_page=100" --paginate \
+		--jq '.workflow_runs[] | select(.status != "completed") | .id') && [ -z "$pending" ] || return 1
+	GH_TOKEN=$token gh_passed "$1" "$2"
 }
 
 # whether a tag of the repository <repo> names the commit <sha>: a mount pins a release, and the trunk
@@ -139,12 +148,12 @@ while IFS= read -r merge; do
 		GH_TOKEN=$token gh_ontrunk "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is not on the trunk of $upstream"
 		tagged "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is no release tag of $upstream"
 		GH_TOKEN=$token gh_reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
-		GH_TOKEN=$token gh_passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
+		passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
 	else
 		GH_TOKEN=$token gh_reviewed "$repo" "$head" || GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" ||
 			refuse "the head of #$number, ${head:0:9}, carries no agent-review status, nor a proof that names it"
 	fi
-	GH_TOKEN=$token gh_passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
+	passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate HARNESS_LOCAL_GATES names for $repo in a comment that names that head"
 done <<< "$merges"
 
