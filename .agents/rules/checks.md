@@ -755,8 +755,9 @@ the posting account did not open waited for a marker he set once he had read the
 ordered on 2026-11-27 every post made without asking him (AGENTS.md, *Deciding what to change*). The
 text goes through `machine-leak.sh`, and text the guard cannot read, passed inline or on stdin, is
 refused rather than skipped, as is a body flag with no path or a process substitution, and each body
-flag of the write is read, not the first, since gh posts the last. Every text it lets through opens
-with GitHub's note that an LLM wrote it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
+flag of the write is read, not the first, since gh posts the last; the `message` of a review's
+dismissal is the text of that post. Every text it lets through opens with GitHub's note that an LLM
+wrote it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
 `This comment` in an inline comment or a reply, the review body and each inline comment alike, since
 the account is the maintainer's and an inline comment stands alone in the conversation. Its cases run
 under a gh their `# gh` lines answer only which repositories are private for, the one question

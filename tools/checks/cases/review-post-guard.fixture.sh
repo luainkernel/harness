@@ -6,7 +6,8 @@
 # Writes, in the empty directory <dir>, a checkout whose origin is luainkernel/lunatik and the texts
 # review-post-guard.cases posts: a comment and a review
 # that open with the note, one with the note at its end, as an issue filed elsewhere carries it, one with
-# the line the note replaced, a review whose inline comment lacks the note, and under sub/, read only
+# the line the note replaced, a review whose inline comment lacks the note, a dismissal as JSON with the note and
+# one without it, and under sub/, read only
 # after a cd into it, the comment that opens with the note; under vault/, a clone of
 # a private repository, acme/vault, and a comment that opens with the note and names it, there and
 # beside it, and under ledger/, a checkout of acme/ledger.
@@ -35,4 +36,6 @@ jq -n --arg body "$review" --arg comment "$comment" \
 jq -n --arg body "$review" \
 	'{event: "COMMENT", body: $body, comments: [{path: "a.c", line: 1, side: "RIGHT", body: "The callback returns."}]}' \
 	> bare.json
+jq -n --arg message "$comment" '{event: "DISMISS", message: $message}' > dismiss.json
+jq -n '{event: "DISMISS", message: "It reads clean."}' > bare-dismiss.json
 
