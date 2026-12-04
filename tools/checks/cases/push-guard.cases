@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the repositories push-guard.fixture.sh builds: its root commit is
 # ecdae44730b99450784c7078770ac59df6f50803, and other's 0a546312895b398d28f8dcd5157d2141c2ca0f67
+# the configuration git reads besides the tree's, the user's and the system's, is none, so this machine's decides no case
+# env: GIT_CONFIG_GLOBAL=/dev/null
+# env: GIT_CONFIG_NOSYSTEM=1
 block	git rebase origin/master && git push origin HEAD
 # the words as the shell reads them: a quote, an ANSI-C quote and a line continuation joined
 block	git rebase origin/master && git pu''sh origin HEAD
@@ -198,3 +201,52 @@ pass	git push origin b:
 # the trunk is refused with the PUSH_OK marker too, which passes only a rebase in progress elsewhere
 block	PUSH_OK=1 git push origin master
 block	PUSH_OK=1 git push --all origin
+# a push that names no destination goes where its tree's configuration maps it, as git push reads it
+block	git -C mapped push
+block	git -C mapped push origin b
+block	git -C mapped push -u origin refs/heads/b
+pass	git -C mapped push origin b:b
+pass	git -C mapped push origin HEAD
+# a detached HEAD pushes a remote's push refspecs all the same
+block	git -C detached push
+block	git -C upstream push
+block	git -C upstream push -u origin b
+block	cd upstream && git push origin heads/b
+pass	git -C upstream push origin HEAD
+pass	git -C upstream push origin b:b
+pass	git -C upstream push origin c
+block	git -C tracking push
+block	git -C matching push
+block	git -C matching push origin
+pass	git -C matching push origin b
+block	git -C mirror push
+pass	git -C mirror push origin b
+# a pattern among the push refspecs of a remote maps a branch named alone onto any, the trunk among them
+block	git -C patterned push origin b
+pass	git -C patterned push origin b:b
+# configuration the command hands git is read in no tree, and refused
+block	git -c push.default=matching -C feature push
+block	git -C feature -c remote.origin.push=HEAD:master push origin b
+block	git -c Branch.feature.merge=master -C feature push
+block	git --config-env=push.default=V -C feature push origin b
+block	git --config-env push.default=V -C feature push origin b
+block	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=push.default GIT_CONFIG_VALUE_0=matching git -C feature push
+block	export GIT_CONFIG_GLOBAL=x; git -C feature push origin b
+block	env GIT_CONFIG_PARAMETERS=x git -C feature push
+pass	git -c credential.helper=x -C feature push origin b
+pass	git -c 'a.b=x -c push.default=y' -C feature push origin b
+# and an alias or an include handed to any git, which can make it a push
+block	git -C feature -c include.path=/x push origin b
+block	git -c alias.p=push -C feature p origin b
+block	git --config-env=Alias.p=V -C feature p origin b
+block	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.p GIT_CONFIG_VALUE_0=push git -C feature p origin b
+pass	git -c core.pager=cat -C feature log
+# an alias that runs push, itself or through another alias, as the tree git runs it in defines it
+block	git -C aliased p origin b
+block	cd aliased && git q
+block	git -C aliased s
+block	git --git-dir=aliased/.git p origin b
+pass	git -C aliased st
+pass	git -C aliased loop1
+pass	git -C aliased status
+pass	git -C feature p origin b

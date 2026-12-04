@@ -16,10 +16,14 @@
 # or main, which only the merge of a pull request does, with no marker that lets it through: a refspec whose
 # destination, as git push maps it, is the trunk, a pattern, or ':', which pushes every branch the remote
 # shares, --all, --mirror or --branches, and a push naming no refspec or HEAD where the branch of its tree
-# is the trunk. The tree is read where the command names it with a literal cd, pushd, -C, --git-dir or
-# GIT_DIR; one named by a variable is read as the directory the command runs from, or not at all
-# (luainkernel/harness#150), and a push mapped by remote.<name>.push or push.default=upstream is read
-# as git's default.
+# is the trunk. A push naming no refspec, or a source with no destination, is read where its tree's
+# configuration maps it: the push refspecs and the mirror flag of any remote, push.default=matching, and
+# under push.default=upstream the branch's upstream. Configuration the command hands git, a -c or
+# --config-env of push, remote, remotes or branch given to a push, or of alias or include or a GIT_CONFIG
+# variable given to any git, which an alias makes a push, is refused, and so is an alias that runs push,
+# whose words the guard does not read. The tree is read where the command names it with a literal cd,
+# pushd, -C, --git-dir or GIT_DIR; one named by a variable is read as the directory the command runs from,
+# or not at all (luainkernel/harness#150).
 # Silent (exit 0) on everything else.
 # Reads the command field of the raw hook input, which embeds it verbatim; the description
 # beside it is not a command.
@@ -30,27 +34,49 @@ input=$(cat)
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*push*) ;;
+	*git*) ;;
 	*) exit 0 ;;
 esac
 
 # the destination the push of <words> from <tree> writes on the trunk, printed, if any
 trunk_write() {
-	local word name opts
-	local -a dsts=()
+	local word name opts branch default
+	local -a refspecs dsts=()
 	push_read "$2"
 	opts=" ${PUSH_OPTS[*]} "
 	for word in --all --mirror --branches; do
 		[[ $opts == *" $word "* ]] && { echo "$word"; return; }
 	done
-	for word in "${PUSH_ARGS[@]:1}"; do
+	branch=$(git -C "$1" symbolic-ref -q --short HEAD 2> /dev/null)
+	default=$(git -C "$1" config push.default 2> /dev/null)
+	refspecs=("${PUSH_ARGS[@]:1}")
+	# with no refspec git pushes as a remote's mirror flag or push.default says: builtin/push.c's do_push
+	# and setup_default_push_refspecs
+	if [ ${#refspecs[@]} -eq 0 ] && [[ $opts != *" --tags "* ]]; then
+		git -C "$1" config --type=bool --get-regexp '^remote\..*\.mirror$' 2> /dev/null | grep -q ' true$' &&
+			{ echo 'remote.<name>.mirror'; return; }
+		[ "$default" = matching ] && { echo push.default=matching; return; }
+		# the branch, an empty word on a detached HEAD, which still pushes a remote's push refspecs, read
+		# below for it
+		refspecs=("$branch")
+	fi
+	# a source with no destination, HEAD aside, goes where any remote's push refspecs map it, or with
+	# push.default=upstream its branch's upstream: refspec_append_mapped
+	for word in "${refspecs[@]}"; do
+		word=${word#+} name=${word#refs/}
+		[[ $word == *:* || $word == HEAD || $word == @ ]] && continue
+		mapfile -t -O ${#refspecs[@]} refspecs < <({
+			git -C "$1" config --get-regexp '^remote\..*\.push$' | cut -d ' ' -f 2-
+			[[ $default =~ ^(upstream|tracking)$ ]] && git -C "$1" config --get-all "branch.${name#heads/}.merge"
+		} 2> /dev/null)
+	done
+	for word in "${refspecs[@]}"; do
 		word=${word#+}
 		[ "$word" = : ] && { echo :; return; }
 		dsts+=("${word##*:}")
 	done
-	[ ${#dsts[@]} -gt 0 ] || [[ $opts == *" --tags "* ]] || dsts=(HEAD)
 	for word in "${dsts[@]}"; do
-		[[ $word = HEAD || $word = @ ]] && word=$(git -C "$1" symbolic-ref -q --short HEAD 2> /dev/null)
+		[[ $word = HEAD || $word = @ ]] && word=$branch
 		name=${word#refs/}
 		case ${name#heads/} in
 			*'*'*|master|main) echo "$word"; return ;;
@@ -61,6 +87,30 @@ trunk_write() {
 
 cmds=$(words "$input")
 git=$GIT_COMMAND
+cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+
+# configuration the command hands git, which the guard reads in the tree alone: what maps a push, given to a
+# push, and an alias, an include or a GIT_CONFIG variable, given to any git, which an alias makes a push
+if printf '%s\n' "$cmds" | grep -Eo "$git push( |\$)" | grep -Eiq " (-c|--config-env)[ =](push|remotes?|branch)\." ||
+	printf '%s\n' "$cmds" | grep -Eo "$git( |\$)" | grep -Eiq " (-c|--config-env)[ =](alias|include(if)?)\." ||
+	{ printf '%s\n' "$cmds" | grep -Eq "$git( |\$)" && assignments "$input" | grep -Eq '(^| )GIT_CONFIG[A-Z_]*='; }; then
+	echo "push-guard: the command hands git configuration that can map a push onto the trunk, or make one of an alias, which the guard reads in the tree alone; set it there, or run git without it." >&2
+	exit 2
+fi
+
+# an alias that runs push hides the words of the push: refused, through the aliases it names, as the
+# tree git runs it in defines them
+while IFS=$'\t' read -r tree words; do
+	verb=${words%% *} seen=" "
+	while [[ $seen != *" $verb "* ]] && value=$(git -C "$tree" config "alias.$verb" 2> /dev/null); do
+		if [[ $value =~ (^|[^[:alnum:]_.-])push([^[:alnum:]_.-]|$) ]]; then
+			echo "push-guard: 'git ${words%% *}' runs a push through an alias, whose words the guard does not read; run git push itself." >&2
+			exit 2
+		fi
+		seen+="$verb " verb=${value%% *}
+	done
+done < <(git_runs "$cmds" "$cwd" "" repo)
+
 printf '%s\n' "$cmds" | grep -Eq "$git push( |\$)" || exit 0
 
 if printf '%s\n' "$cmds" | grep -Eq "$git (rebase|merge|cherry-pick|am|revert|pull)( |\$)"; then
@@ -68,10 +118,9 @@ if printf '%s\n' "$cmds" | grep -Eq "$git (rebase|merge|cherry-pick|am|revert|pu
 	exit 2
 fi
 
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 while IFS=$'\t' read -r tree words; do
 	if dst=$(trunk_write "$tree" "$words"); then
-		echo "push-guard: '$dst' writes the trunk, master or main, which the merge of a pull request does; push a branch and open one." >&2
+		echo "push-guard: '$dst' writes the trunk, master or main, as the push's words or its tree's configuration map it, which the merge of a pull request does; push a branch to a destination it names and open one." >&2
 		exit 2
 	fi
 	git -C "$tree" rev-parse --git-dir > /dev/null 2>&1 || continue
