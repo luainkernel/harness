@@ -862,7 +862,7 @@ gh_proved() {
 	local files gate cases wiring=.claude/settings.json
 	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
 		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
-			else .filename, "-" + (.previous_filename // empty) end' 2> /dev/null) ||
+			else .filename, "-" + (.previous_filename // empty) end') ||
 		return 1
 	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml"
 	printf '%s\n' "$files" | grep -q '^[-+]\?tools/write/' && return 1
@@ -883,7 +883,7 @@ gh_proved() {
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names the
 # commit <sha>, asked with GH_TOKEN
 gh_proof() {
-	gh api "repos/$1/issues/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$3\") | .body" 2> /dev/null |
+	gh api "repos/$1/issues/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$3\") | .body" |
 		grep -qF "${4:0:9}"
 }
 
