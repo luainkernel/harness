@@ -151,13 +151,18 @@ check() {
 }
 
 # a write whose text no guard reads: curl to GitHub's API with a method other than GET or with data, which
-# curl sends as a POST, and a GraphQL mutation other than the textless ones
+# curl sends as a POST, a GraphQL mutation other than the textless ones, and a gh api call to GraphQL or to an
+# endpoint the shell writes with a word the shell may expand, which becomes another query, endpoint or field
 unread() {
 	local line query file names
 	while IFS= read -r line; do
 		[ -n "$line" ] || continue
 		if [ "$line" = curl ]; then
 			echo "pr-body-guard: a write to GitHub goes through gh, where the guards read its text; curl is for reads." >&2
+			exit 2
+		fi
+		if [ "$line" = shell ]; then
+			echo "pr-body-guard: a gh api call to GraphQL, or to an endpoint the shell writes, holds a word the shell may expand, a \$, a backtick, a brace, glob or tilde expansion or an extended glob, and the guard reads the command before the shell writes it, so it cannot tell its query from a mutation that carries text: spell the endpoint and the fields out, and pass the query as -F query=@<file>." >&2
 			exit 2
 		fi
 		query=$line
@@ -184,7 +189,14 @@ unread() {
 				next
 			}
 	}
-	$1 ~ /^([^ ]*\/)?gh$/ && $2 == "api" && $3 == "graphql"')"
+	$1 ~ /^([^ ]*\/)?gh$/ && $2 == "api" && ($3 == "graphql" || $3 ~ /^~|[$`{*?[]/) {
+		line = $0
+		sub(/ --cwd=.*/, "", line)
+		if (($3 == "graphql" ? line : $3) ~ /[$`*?]|\{[^}]*(,|\.\.)|\[[^]]+\]|(^|[ =:])~|[@+!]$/)
+			print "shell"
+		else if ($3 == "graphql")
+			print
+	}')"
 }
 
 # the writes the guards read among <cmds>, as assignments prints them, that run under GH_REPO, set
