@@ -29,7 +29,8 @@
 # A `# file: <name>` line makes the cases after it the contents of a file of that name, a `\n` a
 # newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
 # of an input, until `# file:`: its verdict is `named` where it prints, `fails` where it prints and exits
-# 1, as a check CI runs does, and `silent` where it does neither.
+# 1, as a check CI runs does, and `silent` where it does neither. A `\xHH` there is the byte HH, so the
+# cases of a check spell what it finds without the cases file carrying it.
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
@@ -116,6 +117,10 @@ for cases in "$@"; do
 		esac
 		[ -z "$file" ] || field=text
 		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; }
+		while [ -n "$file" ] && [[ $value =~ \\x([[:xdigit:]]{2}) ]]; do
+			printf -v byte %b "\\x${BASH_REMATCH[1]}"
+			value=${value//"${BASH_REMATCH[0]}"/"$byte"}
+		done
 		run=${cwd:-.}
 		[ "$event" = PreToolUse ] || run=${casecwd:-$run}
 		if [ -n "$file" ]; then

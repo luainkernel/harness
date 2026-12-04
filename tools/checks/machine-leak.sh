@@ -53,9 +53,16 @@ if [ -n "$LUNATIK_CONSUMERS" ]; then
 	consumers=${consumers#|}
 fi
 
-scan() {	# rule, pattern, what the rule says
+# a password's key in any case before its separator, past the quote, escaped by any run of
+# backslashes, and the index's bracket that close a key code quotes; a key negated before a word, a
+# path or the end of the line, or closed by a quote and joined to a name by a +, holds no password,
+# and what follows it is still read
+key='[Pp][Aa][Ss][Ss]([Ww][Oo][Rr][Dd]|[Ww][Dd])(\\*["'\''])?]?[[:space:]]*(is|=|:)'
+unkeyed="s/(\\<no|\\<NO|No)[[:space:]]*${key}[[:space:]]*([[:alnum:]_.\/~]|\$)/\\5/g; s/${key}[\"'][[:space:]]*\\+[[:space:]]*([[:alpha:]_])/\\4/g"
+
+scan() {	# rule, pattern, what the rule says, the lines it reads where they are not the file's
 	local n
-	for n in $(grep -nIE "$2" "$src" | cut -d: -f1); do
+	for n in $(grep -nIE "$2" "${4:-$src}" | cut -d: -f1); do
 		echo "$file:$n: $1: $3"
 		status=1
 	done
@@ -76,8 +83,9 @@ for file in "$@"; do
 
 	scan home-path '/(home|Users)/[A-Za-z0-9._-]+|/root/[A-Za-z0-9._-]+' \
 		'an absolute path in a home directory names one machine; take it from an argument or $HOME'
-	scan sudo-password 'sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|pass(word|wd)[[:space:]]*(is|=|:)' \
-		'a password handed to sudo; a machine that needs one says so in its own untracked notes'
+	scan sudo-password "sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|$key" \
+		'a password handed to sudo; a machine that needs one says so in its own untracked notes' \
+		<(sed -E "$unkeyed" "$src")
 	scan credential-file '\$\([[:space:]]*(cat|head|tr)[^)]*(token|secret|credential|passwd)' \
 		'a credential read out of a file; take it from the environment, as GH_TOKEN is taken'
 	scan url-credential '://[^/[:space:]]+:[^/[:space:]@]+@' \
