@@ -16,8 +16,8 @@
 # or main, which only the merge of a pull request does, with no marker that lets it through: a refspec whose
 # destination, as git push maps it, is the trunk, a pattern, or ':', which pushes every branch the remote
 # shares, --all, --mirror or --branches, and a push naming no refspec or HEAD where the branch of its tree
-# is the trunk. The tree is read where the command names it with a literal cd or -C; a tree named by a
-# variable, a pushd, GIT_DIR or --git-dir is read as the directory the command runs from, or not at all
+# is the trunk. The tree is read where the command names it with a literal cd, pushd, -C, --git-dir or
+# GIT_DIR; one named by a variable is read as the directory the command runs from, or not at all
 # (luainkernel/harness#150), and a push mapped by remote.<name>.push or push.default=upstream is read
 # as git's default.
 # Silent (exit 0) on everything else.
@@ -96,7 +96,7 @@ while IFS=$'\t' read -r tree words; do
 		echo "push-guard: the lease expects $sha, a commit $tree does not hold, and the remote refuses it as stale info; take the value from the checkout: --force-with-lease=$branch:\$(git rev-parse origin/$branch)" >&2
 		exit 2
 	done
-done < <(git_pushes "$cmds" "$cwd")
+done < <(git_runs "$cmds" "$cwd" push repo)
 
 case "$(command_text "$input")" in
 	*PUSH_OK=1*) exit 0 ;;
@@ -107,9 +107,9 @@ trees=$(printf '%s\n' "$cmds" | awk -v dir="$cwd" "$FOLLOW_CD"'
 	BEGIN {
 		print dir
 	}
-	$1 == "cd" && NF > 1 {
+	$1 ~ /^(cd|pushd)$/ && NF > 1 {
 		print dir
-	}'; git_pushes "$cmds" "$cwd" | cut -f 1)
+	}'; git_runs "$cmds" "$cwd" push repo | cut -f 1)
 while read -r tree; do
 	[ -d "$tree" ] || continue
 	gitdir=$(git -C "$tree" rev-parse --absolute-git-dir 2>/dev/null) || continue

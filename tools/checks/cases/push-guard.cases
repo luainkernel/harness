@@ -57,7 +57,7 @@ pass	git -c -C push origin b:b
 block	git -C stopped push origin b
 block	git -c a.b=x -C stopped push origin b
 block	git -c 'a.b=x push' -C stopped push origin b
-block	git --git-dir push -C stopped push origin b
+block	git --super-prefix push -C stopped push origin b
 block	git --work-tree . -C stopped push origin b
 # a directory whose name holds a space, one word to the walk
 block	git -C 'stopped too' push origin b
@@ -136,6 +136,40 @@ pass	git -C detached push origin HEAD
 pass	git -C /nonexistent push origin HEAD
 pass	git -C "$W" push origin b
 pass	cd $W && git push origin HEAD
+# a pushd moves the walk as a cd does, to a directory a literal path names
+block	pushd stopped && git push origin b
+block	pushd 'stopped too' && git push origin b
+pass	pushd feature && git push
+pass	pushd $W && git push origin b
+# the repository --git-dir, --git-dir= and GIT_DIR name is the tree of the push, in a directory that is no checkout
+block	git --git-dir stopped/.git push origin b
+block	git --git-dir=stopped/.git push origin b
+block	GIT_DIR=stopped/.git git push origin b
+block	GIT_DIR='stopped too/.git' git push origin b
+block	env GIT_DIR=stopped/.git git push origin b
+block	export GIT_DIR=stopped/.git; git push origin b
+block	GIT_DIR=../stopped/.git git -C feature push origin b
+block	GIT_DIR=feature/.git git --git-dir=stopped/.git push origin b
+block	cd feature && GIT_DIR=../stopped/.git git push origin b
+block	git --git-dir=other/.git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50803 origin b
+pass	git --git-dir=feature/.git push origin b
+pass	GIT_DIR=feature/.git git push origin HEAD
+pass	export GIT_DIR=feature/.git; git push
+pass	git --git-dir=other/.git push --force-with-lease=b:0a546312895b398d28f8dcd5157d2141c2ca0f67 origin b
+pass	PUSH_OK=1 GIT_DIR=stopped/.git git push origin b
+pass	GIT_DIR=stopped/.git git status && git -C feature push origin b
+pass	GIT_DIR="$D" git push origin b
+pass	git --git-dir="$D" push origin b
+pass	export GIT_DIR=$D; git push origin b
+# the trunk and the lease are read in that repository too, from a directory whose own branch is not the trunk
+# cwd: feature
+block	pushd ../other && git push
+block	git --git-dir=../other/.git push
+block	GIT_DIR=../other/.git git push origin HEAD
+block	export GIT_DIR=../other/.git; git push
+pass	pushd ../feature && git push
+pass	GIT_DIR=../feature/.git git push origin HEAD
+# cwd:
 pass	git push origin x:master2
 pass	git push origin master2:x
 pass	git push origin x:refs/tags/master

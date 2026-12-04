@@ -845,8 +845,9 @@ one through, `PUSH_OK=1` included. It reads each refspec as git push maps it: th
 follows the last colon, a `+` and the `heads/` or `refs/heads/` of a branch's full name taken off, and
 `--all`, `--mirror`, `--branches` and the prefixes git takes of them, `:` and a pattern, which write every
 branch the remote shares, are refused whatever they name. A push with no refspec, or with `HEAD`,
-writes the branch of its tree, read where the command names the tree with a literal `cd` or `-C`; a
-tree named by a variable, a `pushd`, `GIT_DIR` or `--git-dir` is read as the directory the command
-runs from or not at all (luainkernel/harness#150), and a push mapped by `remote.<name>.push` or
-`push.default=upstream` is read as git's default.
+writes the branch of its tree, read where the command names the tree with a literal `cd`, `pushd`,
+`-C`, `--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included; a
+tree named by a variable is read as the directory the command runs from or not at all
+(luainkernel/harness#150), and a push mapped by `remote.<name>.push` or `push.default=upstream` is read
+as git's default.
 

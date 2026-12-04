@@ -210,14 +210,17 @@ COMMAND_PARSER='
 		delim = d; tab = t; shell = h; outer = o
 	}
 	# prints the command W holds; returns whether it is a shell that reads its commands from stdin
-	function command(   i, k, c, stdin, noexec, line, set, dash) {
+	function command(   i, k, c, stdin, noexec, line, set, dash, gitdir) {
 		word()
 		set = outer
 		for (i = 1; i <= n; i++) {
 			k = W[i]
 			sub(/.*\//, "", k)
-			if (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/)
+			if (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/) {
 				set = set substr(W[i], 1, index(W[i], "=")) " "
+				if (W[i] ~ /^GIT_DIR=/)
+					gitdir = substr(W[i], 9)
+			}
 			else if (W[i] == "-" && dash) # the empty environment env reads
 				continue
 			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|lunatik-host|lua[0-9.]*)$/)
@@ -293,6 +296,10 @@ COMMAND_PARSER='
 			for (c = i; c <= n; c++)
 				gsub(/[ \n]/, "\037", W[c])
 		line = join(i)
+		if (words && gitdir != "" && k == "git") { # GIT_DIR=<path> git is git --git-dir=<path>
+			gsub(/[ \n]/, "\037", gitdir)
+			line = W[i] " --git-dir=" gitdir substr(line, length(W[i]) + 1)
+		}
 		gsub(/\n/, " ", line) # a quoted newline is not a new command
 		if (line != "" && !redirections)
 			print (assignments ? set : "") line
@@ -470,32 +477,44 @@ GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--conf
 # prints it, with the quotes taken off and so with any space it held, which words keeps in one word
 GIT_COMMAND="^([^ ]*/)?git( ($GIT_VALUE_OPTIONS) [^ ]+| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*"
 
-# the directory dir a walk over commands, one a line, has reached: each cd moves it, under it or to an
-# absolute path, a space a word of words holds read back
+# the directory dir a walk over commands, one a line, has reached: each cd or pushd moves it, under it or
+# to an absolute path, a space a word of words holds read back
 FOLLOW_CD='
 	function under(base, path) {
 		gsub(/\037/, " ", path)
 		return path ~ /^\// ? path : base "/" path
 	}
-	$1 == "cd" && NF > 1 {
+	$1 ~ /^(cd|pushd)$/ && NF > 1 {
 		dir = under(dir, $2)
 	}'
 
 # each git <verb> among <cmds>, the commands words prints, run from the directory <cwd>: the directory
 # it runs in, resolved against every cd before it and its own -C, a tab, and its words past <verb>, the
-# first word no global option takes
+# first word no global option takes. With a fourth argument, the repository a command names with
+# --git-dir or an exported GIT_DIR, or with a GIT_DIR before it, is the directory printed, for a verb that
+# reads the repository and no work tree
 git_runs() {
 	printf '%s\n' "$1" | awk -v dir="${2:-.}" -v verb="$3" -v run="$GIT_COMMAND $3( |\$)" \
-		-v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
+		-v repo="$4" -v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
+	$1 == "export" && $2 ~ /^GIT_DIR=/ {
+		gitdir = substr($2, 9)
+	}
 	$0 ~ run {
 		d = dir
+		g = gitdir
 		for (i = 2; $i ~ /^-/; i++)
 			if ($i == "-C")
 				d = under(d, $++i)
+			else if ($i == "--git-dir")
+				g = $++i
+			else if ($i ~ /^--git-dir=/)
+				g = substr($i, 11)
 			else if ($i ~ valued)
 				i++
 		if ($i != verb)
 			next
+		if (repo != "" && g != "")
+			d = under(d, g)
 		rest = ""
 		for (i++; i <= NF; i++)
 			rest = rest (rest == "" ? "" : " ") $i
