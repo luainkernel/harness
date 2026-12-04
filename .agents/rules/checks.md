@@ -854,7 +854,9 @@ of them on the block, and two decisions that described the mechanism.
 maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes
 and code left out, waits on his decision alone: it names a decision, "D3", "decisão sua", "your
 call", and no run in flight, "rodando", "running", a wait on a suite, a CI, a review or a
-notification, or the wake-up it waits for, "quando o CI passar". The stop goes back to launch, in
+notification, or the wake-up it waits for, "quando o CI passar". A decision answered, "D1 B",
+reported taken, "foi decisão sua", or said to be none, "não pede decisão sua", waits on nothing of
+his. The stop goes back to launch, in
 parallel with what runs, each item of the hand-off or of the reply whose wait is met, an issue whose
 blocker merged, a pull request whose CI passed, a run that returned, and where none is ready to read
 the open issues of the repositories the session works on and launch the unblocked ones it can take
