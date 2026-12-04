@@ -107,6 +107,10 @@ or none does, and the reason they share goes in the commit body. It runs at edit
 and over a pull request's diff and annotates, since a definition can hold the one constraint its
 siblings do not.
 
+`comment-style.sh` reads a line's comment, and `comment-siblings.sh` a Lua line's, from its first opener
+outside the strings that open on the line, as `comment()` of `comment.sh`, which both source, finds it: a
+`--` in a Lua string, a `/*` in a C one and a `#` in a shell one are text (luainkernel/harness#249).
+
 `lua-style.sh` reads a Lua file for the shape rules of `.agents/rules/lua.md` a line-based read can find: an `if`/`elseif` whose branches repeat the same steps, which is a dispatch table
 or a helper; one table of arguments spelled at two call sites, which is declared once, named where
 the change adds or edits one of them, since a pair the change leaves is not its to fix; and a

@@ -27,6 +27,7 @@ base=${CHECK_BASE:-HEAD}
 # what the build generates, which the project's .agents/harness.conf names (project.sh)
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 generated=$(project_conf generated)
+. "$(dirname "$(readlink -f "$0")")/comment.sh"
 
 for file in "$@"; do
 	[ -n "$generated" ] && [[ $file =~ $generated ]] && continue
@@ -39,23 +40,15 @@ for file in "$@"; do
 	lines=$(added "$file")
 	[ -n "$lines" ] || continue
 
-	awk -v lang="$lang" -v file="$file" -v lines="$lines" '
+	awk -v lang="$lang" -v file="$file" -v lines="$lines" "$comment_awk"'
 	BEGIN { all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1 }
 	function lone(s) {	# a comment alone on its line, LDoc left out
 		if (lang == "c") return s ~ /^[[:space:]]*\/\*[^*].*\*\/[[:space:]]*$/
 		return s ~ /^[[:space:]]*--[^-]/
 	}
-	function trailing(s,    open, n) {	# in Lua, a -- outside the strings of the line
+	function trailing(s) {	# in Lua, a -- outside the strings of the line
 		if (lang == "c") return s ~ /[^[:space:]].*\/\*.*\*\/[[:space:]]*\\?[[:space:]]*$/ && s !~ /^[[:space:]]*\/\*/
-		while (match(s, "--|[\"\047]|\\[=*\\[")) {
-			open = substr(s, RSTART, RLENGTH)
-			if (open == "--") return 1
-			s = substr(s, RSTART + RLENGTH)
-			if (length(open) == 1) n = match(s, "^([^\\\\" open "]|\\\\.)*" open) ? RLENGTH : length(s)
-			else { gsub(/\[/, "]", open); n = index(s, open); n = n ? n + length(open) - 1 : length(s) }
-			s = substr(s, n + 1)
-		}
-		return 0
+		return comment(s) > 0
 	}
 	function kind(s) {
 		if (lang == "lua") return s ~ /^local [A-Z][A-Z0-9_]*[[:space:]]+<const>/ ? "const" : ""

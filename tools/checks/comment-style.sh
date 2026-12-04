@@ -31,6 +31,7 @@ status=0
 # what the build generates, which the project's .agents/harness.conf names (project.sh)
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 generated=$(project_conf generated)
+. "$(dirname "$(readlink -f "$0")")/comment.sh"
 
 for file in "$@"; do
 	[ -n "$generated" ] && [[ $file =~ $generated ]] && continue
@@ -52,25 +53,23 @@ for file in "$@"; do
 	esac
 	[ -f "$file" ] || continue
 
-	awk -v lang="$lang" -v width="$width" -v file="$file" '
+	awk -v lang="$lang" -v width="$width" -v file="$file" "$comment_awk"'
 	function flag(n, why) { printf "%s:%d: %s\n", file, n, why; found = 1 }
-	function text(s) {
+	function text(s,    at) {
 		# the comment on this line, lowercased, or "" when the line carries none
+		if (!(at = comment(s))) return ""
 		if (lang == "c") {
 			if (s ~ /\/\*\*\*/) return ""	# LDoc block
-			if (match(s, /\/\*.*\*\//)) return tolower(substr(s, RSTART + 2, RLENGTH - 4))
-			if (match(s, /\/\*.*$/)) return tolower(substr(s, RSTART + 2))
-			if (match(s, /\/\/.*$/)) return tolower(substr(s, RSTART + 2))
-			return ""
+			s = substr(s, at)
+			if (match(s, /^\/\*.*\*\//)) return tolower(substr(s, 3, RLENGTH - 4))
+			return tolower(substr(s, 3))
 		}
 		if (lang == "lua") {
 			if (s ~ /^[[:space:]]*---/ || s ~ /^[[:space:]]*--[[:space:]]*@/) return ""	# LDoc
-			if (match(s, /--.*$/)) return tolower(substr(s, RSTART + 2))
-			return ""
+			return tolower(substr(s, at + 2))
 		}
 		if (s ~ /^#!/) return ""
-		if (match(s, /(^|[[:space:]])#.*$/)) return tolower(substr(s, RSTART + 1))
-		return ""
+		return tolower(substr(s, at + 1))
 	}
 	function whole(s) {	# the line is a comment and nothing else
 		if (lang == "c") return s ~ /^[[:space:]]*(\/\*|\*|\/\/)/
