@@ -47,10 +47,13 @@ while IFS= read -r publish; do
 	refs=$(github "repos/$repo/git/matching-refs/tags/$tag" --jq '.[].ref') || refuse "GitHub did not answer for the tags of $repo"
 	! printf '%s\n' "$refs" | grep -qxF "refs/tags/$tag" || refuse "$repo already holds the tag $tag"
 
+	# gh_harness reads the name alone, so a layer over the harness that HARNESS_JUDGED names is judged
+	own=false
+	gh_harness "$repo" && ! gh_judged "$repo" && own=true
 	GH_TOKEN=$token gh_ontrunk "$repo" "$cut" || refuse "${cut:0:9} is not on the trunk of $repo"
-	GH_TOKEN=$token gh_passed "$repo" "$cut" || { [ $? -eq 2 ] && ! gh_harness "$repo"; } ||
+	GH_TOKEN=$token gh_passed "$repo" "$cut" || { [ $? -eq 2 ] && ! $own; } ||
 		refuse "the CI of ${cut:0:9} has not passed"
-	! gh_harness "$repo" || GH_TOKEN=$token gh_reviewed "$repo" "$cut" || refuse "${cut:0:9} carries no agent-review status"
+	! $own || GH_TOKEN=$token gh_reviewed "$repo" "$cut" || refuse "${cut:0:9} carries no agent-review status"
 done <<< "$publishes"
 
 exit 0

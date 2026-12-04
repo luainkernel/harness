@@ -37,4 +37,10 @@ pass	gh api -X PATCH repos/example/judged/releases/6 -f tag_name=v0.1.2 -F draft
 block	gh api -X PATCH repos/example/judged/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/judged/releases/5 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# and so does one that shares the harness's name, a layer over it, while the harness's own stays held
+# env: HARNESS_JUDGED=Example/Harness
+pass	gh api -X PATCH repos/example/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+pass	gh api -X PATCH repos/example/harness/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 
