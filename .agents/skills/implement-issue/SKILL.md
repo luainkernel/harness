@@ -69,14 +69,16 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   of `tools/checks/commands.sh` names, as CONVENTIONS.md, *Patches and commits*, routes its merge: its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
-- `ceiling` holds the implementer, a fix and the reviewer to that many tokens of context, 120000 when
-  the launch names none: past it `tools/checks/ceiling-guard.sh` leaves the agent only its answer and
-  the calls that write its checkpoint, commit and push, and the run launches the same prompt again, for an
-  agent that reads the checkpoint first, once and then after each relaunch that pushed a commit (D265,
-  D266). The groomer takes none. Over 9656
-  requests of workflow agents of 2026-11-26 to 29, counting 15 to 30 requests to reorient each
-  relaunch, 120k saved the implementer 87 to 141M tokens and the reviewer 37 to 113M, more than 150k
-  did, and the groomer between -17 and +13M at any ceiling (D245).
+- `ceiling` holds the implementer, a fix and the reviewer to that many tokens of context, and a launch
+  names one only to bound a run it expects to outgrow its window, since none is set by default (D272):
+  past it `tools/checks/ceiling-guard.sh` leaves the agent only its answer and the calls that write its
+  checkpoint, commit and push, and the run launches the same prompt again, for an agent that reads the
+  checkpoint first, once and then after each relaunch that pushed a commit (D265, D266). The 120000 of
+  D245 rested on a simulation made before any relaunch was measured. Over 25 relaunches from
+  2026-12-03, each reoriented in 17 requests and restarted at 66% of the ceiling, and
+  `bash tools/usage.sh --ceiling 8 40 --since 2026-12-03`, which reads both from them, gave the
+  implementer -18.5M tokens net at 120k and +0.8M at 150k, and the reviewer -6.8M and -0.2M; no agent
+  reached 200k.
 - A groomer runs only when `agents.groom` names one. An issue is a request, and the groomer asks whether it
   should be done before anyone builds it: it weighs the issue's merit and its approach against the smallest
   shape and the kernel's own answer, and its verdict either settles the API in the issue under `Update:`

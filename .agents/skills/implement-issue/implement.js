@@ -49,7 +49,7 @@
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the implementer, a
 //               fix and the reviewer, review.js's own argument too: the agent closes its checkpoint and
 //               returns, and the same prompt is launched again for one that reads it first; default
-//               120000. The groomer takes none, which saved nothing at any ceiling (D245)
+//               none, since no ceiling saved anything net (D272)
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,
@@ -105,9 +105,10 @@ const PUSH = a.push === false
   : 'Push each commit as a command of its own, as you make it.'
 const DRAFT = base === trunk ? '' : ' It opens as a draft (`-F draft=true`), which GitHub will not merge before its base.'
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
-// ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt
-const CEILING = (file) => `
-CONTEXT CEILING: ${a.ceiling || 120000} tokens, checkpoint ${file}
+// ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt, which a launch with
+// no ceiling leaves out
+const CEILING = (file) => !a.ceiling ? '' : `
+CONTEXT CEILING: ${a.ceiling} tokens, checkpoint ${file}
 Past that context ${H}tools/checks/ceiling-guard.sh refuses every call but your answer, one that names the
 checkpoint and git: write in the checkpoint where you are, the worktree and what is left, commit what is done and
 push it as this prompt says, and answer with ceiling true and the rest as far as it stands; an agent launched in
