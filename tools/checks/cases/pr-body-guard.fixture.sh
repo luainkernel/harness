@@ -20,8 +20,12 @@
 # block, one whose first sentence runs past a plain one, one that carries a cell, and one no reader
 # passed, where a reader of the session in session.jsonl passed every other, its transcript where Claude
 # Code keeps it; under read/, one such a reader failed, one another agent drafted, one a reader wrote
-# before the one it left, which it passed, and one a reader of the session in elsewhere.jsonl passed;
+# before the one it left, which it passed, one a reader of the session in elsewhere.jsonl passed and one
+# a reader of the session in cycle2.jsonl passed;
 # cleared.jsonl, the transcript of the session a /clear started after the one in session.jsonl;
+# resumed.jsonl, that of a resumed session, which names its own, reopened.jsonl, that of a session a
+# /clear started after the one in session.jsonl and later resumed, which names that one first and its
+# own after, and cycle1.jsonl and cycle2.jsonl, each naming the other;
 # under review5/, the body a reader of #5 passed and a copy edited after it; under project/, a checkout
 # of the repository whose tools/checks carries an examples-named.sh of its own; under
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
@@ -179,14 +183,20 @@ for body in *.md sub/body.md; do
 	[ "$body" = unread.md ] || agent session.jsonl "r$((i += 1))" lunatik-reader pass "$body"
 done
 mkdir -p read review5
-for body in failed drafted draft redraft elsewhere; do
+for body in failed drafted draft redraft elsewhere cycled; do
 	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, in the %s body.\n' "$body" > "read/$body.md"
 done
 agent session.jsonl failed lunatik-reader fail read/failed.md
 agent session.jsonl drafted workflow-subagent pass read/drafted.md
 agent session.jsonl redraft lunatik-reader pass read/draft.md read/redraft.md
 agent elsewhere.jsonl elsewhere lunatik-reader pass read/elsewhere.md
+agent cycle2.jsonl cycled lunatik-reader pass read/cycled.md
 jq -nc '{type: "derived-from", v: 1, sessionId: "cleared", sessions: [{type: "claude_code_session", id: "session", via: "clear"}]}' > cleared.jsonl
+jq -nc '{type: "derived-from", v: 1, sessionId: "resumed", sessions: [{type: "claude_code_session", id: "resumed", via: "resume"}]}' > resumed.jsonl
+jq -nc '{type: "derived-from", v: 1, sessionId: "reopened", sessions: [{type: "claude_code_session", id: "session", via: "clear"}]}' > reopened.jsonl
+jq -nc '{type: "derived-from", v: 1, sessionId: "reopened", sessions: [{type: "claude_code_session", id: "reopened", via: "resume"}]}' >> reopened.jsonl
+jq -nc '{type: "derived-from", v: 1, sessionId: "cycle1", sessions: [{type: "claude_code_session", id: "cycle2", via: "clear"}]}' > cycle1.jsonl
+jq -nc '{type: "derived-from", v: 1, sessionId: "cycle2", sessions: [{type: "claude_code_session", id: "cycle1", via: "clear"}]}' > cycle2.jsonl
 # the body review.js hands a reader of #5, which passed it, and a copy edited after the read
 printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nNothing a script calls changes.\n' > review5/body.md
 sed 's/fragmented/busy/' review5/body.md > review5/edited.md
