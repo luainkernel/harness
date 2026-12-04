@@ -14,8 +14,11 @@
 # types, on the links the index holds already and on every other file. What a call adds is what
 # Write writes, the new_string of an Edit and the whole command of a shell write, a redirection, a tee
 # or a sed -i into a memory read through commands.sh, its path spelled whole, through a variable the
-# command assigns or under a directory it changes to; the type is read in the memory as the call
-# leaves it, for a shell write the file as it stands with the command beside it.
+# command assigns or under a directory it changes to; the type is read in the front matter of the
+# memory as the call leaves it, the lines between a first line --- and the next, at its top or under
+# metadata:, as YAML reads its value, for a shell write in the here-document that opens one and in the
+# file as it stands, and a memory that gives no type is a lesson when it, or the command beside it,
+# carries a How to apply line.
 
 input=$(cat)
 
@@ -61,9 +64,23 @@ landings() {
 }
 
 # whether the memory <text> is a lesson and <added>, what the call writes into it, names no path of
-# the repository
+# the repository: a How to apply line, which Claude Code asks of a feedback memory alone, makes one
+# of a memory whose front matter gives no type
 unplaced() {
-	grep -Eq '^[[:space:]]*type:[[:space:]]*feedback[[:space:]]*$' <<< "$1" &&
+	awk '
+	NR == 1 && $0 == "---" { front = 1; next }
+	$0 == "---" { front = 0 }
+	front && /^[^[:space:]]/ { metadata = /^metadata:/ }
+	front && (/^type:/ || metadata && /^[[:space:]]+type:/) {
+		type = $0
+		sub(/^[[:space:]]*type:[[:space:]]*/, "", type)
+		sub(/[[:space:]]+#.*/, "", type)
+		sub(/[[:space:]]+$/, "", type)
+		if (type ~ /^".*"$/ || type ~ /^\047.*\047$/)
+			type = substr(type, 2, length(type) - 2)
+	}
+	/How to apply[*_]*:/ { apply = 1 }
+	END { exit !(type == "feedback" || type == "" && apply) }' <<< "$1" &&
 		! grep -Eq 'AGENTS\.md|\.agents/|tools/|doc/' <<< "$2"
 }
 
@@ -115,7 +132,12 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 			[ -n "$target" ] || continue
 			file=$target
 			[ -f "$file" ] || file=/dev/null
-			unplaced "$(cat "$file")"$'\n'"$command" "$command" && found="$found ${target##*/}"
+			# a here-document that opens a front matter is the memory a call that creates or overwrites the
+			# file leaves, and the file as it stands the one an append leaves: either one a lesson is one
+			text=$(awk 'body; /<</ { body = 1 }' <<< "$command")
+			[ "${text%%$'\n'*}" = --- ] || text=$(cat "$file")
+			unplaced "$text"$'\n'"$command" "$command" ||
+				{ [ -f "$file" ] && unplaced "$(cat "$file")"$'\n'"$command" "$command"; } && found="$found ${target##*/}"
 			[ "${target##*/}" != MEMORY.md ] || shell=1
 		done <<< "$({
 			redirections "$input"
