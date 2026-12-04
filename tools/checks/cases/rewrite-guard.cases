@@ -23,5 +23,24 @@ pass	git push --force-with-lease origin ahead
 block	git push --force-with-lease=ahead:ahead.old origin ahead.new:ahead
 pass	git push -f origin HEAD
 pass	git push origin kept
+# a forced push that names no refspec, from the checkout on kept, whose remote-tracking head kept-dep keeps:
+# git pushes what its configuration resolves
+# cwd: on-kept
+block	git push -f
+block	git push -f origin
+block	git push --force-with-lease
+block	git push --force --all origin
+block	git push --mirror -f origin
+block	git push --mirror origin
+block	git push -f --repo origin
+block	git push -f -- origin
+block	git push -f --end-of-options origin
+block	git push -o -- -f origin
+block	git pu''sh -f
+pass	git push
+pass	git push origin
+# cwd:
+# from the detached root, which no branch is based on: the refusal reads no dependant
+block	git push -f origin
 pass	REWRITE_OK=1 git push -f origin kept
 pass	echo git push -f origin kept
