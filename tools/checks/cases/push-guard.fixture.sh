@@ -5,7 +5,9 @@
 #
 # Builds, in the empty directory <dir>, the repositories push-guard.cases pushes from: <dir> holds one
 # commit, written with a fixed author, committer and date so that its hash, which the cases name as a
-# lease, is the same on every run, and <dir>/other is a repository of its own that does not hold it.
+# lease, is the same on every run, <dir>/other is a repository of its own that does not hold it, and
+# <dir>/stopped one with a rebase in progress, which <dir>/'stopped too' links to under a name that
+# holds a space.
 #
 # Usage: bash tools/checks/cases/push-guard.fixture.sh <dir>
 
@@ -14,4 +16,5 @@ export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid GIT_AUTHOR_D
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid GIT_COMMITTER_DATE='2026-01-01T00:00:00Z'
 git init -q -b master . && git commit -q --allow-empty -m root || exit 1
 git init -q -b master other && git -C other commit -q --allow-empty -m other
+git init -q -b master stopped && mkdir stopped/.git/rebase-merge && ln -s stopped 'stopped too'
 

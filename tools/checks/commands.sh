@@ -433,32 +433,44 @@ words() {
 	command_text "$1" | awk -v words=1 "$COMMAND_PARSER"
 }
 
-# git past its global options, -C with its word and -c with its key=value, a value commands prints
-# with the quotes taken off and so with any space it held
-GIT_COMMAND='^([^ ]*/)?git( -C [^ ]+| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*'
+# git's global options that take their value in the next word, as handle_options() in git.c reads
+# them; --super-prefix is one up to git 2.40
+GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--shallow-file|--attr-source'
+
+# git past its global options, each of those with its word, and -c with its key=value too as commands
+# prints it, with the quotes taken off and so with any space it held, which words keeps in one word
+GIT_COMMAND="^([^ ]*/)?git( ($GIT_VALUE_OPTIONS) [^ ]+| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*"
 
 # the directory dir a walk over commands, one a line, has reached: each cd moves it, under it or to an
-# absolute path
+# absolute path, a space a word of words holds read back
 FOLLOW_CD='
 	function under(base, path) {
+		gsub(/\037/, " ", path)
 		return path ~ /^\// ? path : base "/" path
 	}
 	$1 == "cd" && NF > 1 {
 		dir = under(dir, $2)
 	}'
 
-# each git <verb> among <cmds>, run from the directory <cwd>: the directory it runs in, resolved against
-# every cd before it and its own -C, a tab, and its words past <verb>
+# each git <verb> among <cmds>, the commands words prints, run from the directory <cwd>: the directory
+# it runs in, resolved against every cd before it and its own -C, a tab, and its words past <verb>, the
+# first word no global option takes
 git_runs() {
-	printf '%s\n' "$1" | awk -v dir="${2:-.}" -v verb="$3" -v run="$GIT_COMMAND $3( |\$)" "$FOLLOW_CD"'
+	printf '%s\n' "$1" | awk -v dir="${2:-.}" -v verb="$3" -v run="$GIT_COMMAND $3( |\$)" \
+		-v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
 	$0 ~ run {
 		d = dir
-		for (i = 2; i <= NF && $i != verb; i++)
+		for (i = 2; $i ~ /^-/; i++)
 			if ($i == "-C")
 				d = under(d, $++i)
+			else if ($i ~ valued)
+				i++
+		if ($i != verb)
+			next
 		rest = ""
 		for (i++; i <= NF; i++)
 			rest = rest (rest == "" ? "" : " ") $i
+		gsub(/\037/, " ", rest)
 		print d "\t" rest
 	}'
 }

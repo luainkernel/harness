@@ -39,6 +39,19 @@ pass	git push origin pull
 # leaves it no push to stop on, and the walk ends with the command's words
 pass	git -C push
 pass	git -c -C push origin b:b
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it
+# read, a -c value one word whatever spaces it holds
+block	git -C stopped push origin b
+block	git -c a.b=x -C stopped push origin b
+block	git -c 'a.b=x push' -C stopped push origin b
+block	git --git-dir push -C stopped push origin b
+block	git --work-tree . -C stopped push origin b
+# a directory whose name holds a space, one word to the walk
+block	git -C 'stopped too' push origin b
+block	cd 'stopped too' && git push origin b
+block	git -c 'x.y=a -C' push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50804 origin b
+block	git --namespace -C push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50804 origin b
+pass	git -C stopped status && git push origin b
 pass	git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50803 origin b
 pass	git push --force-with-lease=refs/heads/b:ecdae4473 origin b
 pass	git -C other push --force-with-lease=b:0a546312895b398d28f8dcd5157d2141c2ca0f67 origin b

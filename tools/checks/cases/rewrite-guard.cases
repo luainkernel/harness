@@ -11,6 +11,16 @@ block	git pu''sh --force-with-lease origin kept
 block	git pu$'s'h --force-with-lease origin kept
 block	git push --force-with-lease=kept origin kept
 block	git -C on-kept push --force-with-lease origin HEAD
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
+block	git --shallow-file x push -f origin kept:kept
+block	git --work-tree . push -f origin kept:kept
+block	git --git-dir .git push -f origin kept:kept
+block	git --shallow-file x --attr-source y push -f origin kept:kept
+block	git --namespace n --super-prefix p/ --config-env a.b=V push -f origin kept:kept
+block	git -c core.bare push -f origin kept:kept
+block	git -c a.b=-x push -f origin kept:kept
+block	git -c 'a.b=x push' -C on-kept push --force-with-lease origin HEAD
+pass	git --git-dir push status && git push -f origin HEAD
 block	git push -f origin kept:kept
 block	git push -f origin HEAD:kept
 block	git push https://example.invalid/r.git kept:refs/heads/kept --force-with-lease=refs/heads/kept:kept.old

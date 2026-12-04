@@ -17,6 +17,12 @@ block	git add :/
 block	git commit -a -m x
 block	git commit -am x
 block	cd tools && git add . && git commit -m x
+# a global option of git that takes its value in the next word, taken with that word, and a quoted word read as one
+block	git --git-dir .git add -A
+block	git --work-tree . --namespace n commit -a -m x
+block	git -c core.quotepath add -A
+block	git -c 'user.name=A B' commit -am x
+pass	git commit -m 'x -a y'
 pass	git add tools/checks/cases.sh
 pass	git add -p lib/luarcu.c
 pass	git commit -m 'git add -A'

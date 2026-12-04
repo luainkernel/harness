@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory leak-guard.fixture.sh builds: leak/'s commit past the trunk names a home directory, clean/'s none
 block	git -C leak push origin HEAD
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
+block	git --namespace n -C leak push origin HEAD
+block	git -c 'a.b=x push' -C leak push origin HEAD
 block	cd leak && git push origin work
 block	git -C leak push --force-with-lease origin HEAD:refs/heads/work
 pass	git -C clean push origin HEAD

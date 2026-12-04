@@ -3,6 +3,8 @@
 # cwd: copied
 block	git commit -m "chore: carry the guards"
 block	git -C . commit -m "chore: carry the guards"
+# a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
+block	git --namespace n -C . commit -m "chore: carry the guards"
 block	git commit --amend --no-edit
 block	bash -c 'git commit -m "chore: carry the guards"'
 pass	git status && git diff --cached --stat

@@ -26,7 +26,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-cmds=$(commands "$input")
+cmds=$(words "$input")
 git=$GIT_COMMAND
 printf '%s\n' "$cmds" | grep -Eq "$git push( |\$)" || exit 0
 
@@ -53,24 +53,14 @@ case "$(command_text "$input")" in
 	*PUSH_OK=1*) exit 0 ;;
 esac
 
-# each directory resolved against the one the command is in when it gets there
-trees=$(printf '%s\n' "$cmds" | awk -v dir="$cwd" -v push="$git push( |\$)" '
-	function under(base, path) {
-		return path ~ /^\// ? path : base "/" path
-	}
+# each directory resolved against the one the command is in when it gets there, and each push's own
+trees=$(printf '%s\n' "$cmds" | awk -v dir="$cwd" "$FOLLOW_CD"'
 	BEGIN {
 		print dir
 	}
 	$1 == "cd" && NF > 1 {
-		print dir = under(dir, $2)
-	}
-	$0 ~ push {
-		d = dir
-		for (i = 2; i <= NF && $i != "push"; i++)
-			if ($i == "-C")
-				d = under(d, $++i)
-		print d
-	}')
+		print dir
+	}'; git_pushes "$cmds" "$cwd" | cut -f 1)
 while read -r tree; do
 	[ -d "$tree" ] || continue
 	gitdir=$(git -C "$tree" rev-parse --absolute-git-dir 2>/dev/null) || continue
