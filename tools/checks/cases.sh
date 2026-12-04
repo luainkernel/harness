@@ -26,8 +26,8 @@
 # which Claude Code adds to the turn, or `silent`; it runs, and CLAUDE_PROJECT_DIR names, the
 # directory of the case, its `# cwd:` where one is given, so a hook settings.json hands
 # "$CLAUDE_PROJECT_DIR" as its argument runs with none and reads that directory as `.`.
-# A `# file: <name>` line makes the cases after it the contents of a file of that name, a `\n` a
-# newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
+# A `# file: <name>` line makes the cases after it the contents of a file of that name, under its
+# directory where it has one, a `\n` a newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
 # of an input, until `# file:`: its verdict is `named` where it prints, `fails` where it prints and exits
 # 1, as a check CI runs does, and `silent` where it does neither. A `\xHH` there is the byte HH, so the
 # cases of a check spell what it finds without the cases file carrying it.
@@ -124,7 +124,7 @@ for cases in "$@"; do
 		run=${cwd:-.}
 		[ "$event" = PreToolUse ] || run=${casecwd:-$run}
 		if [ -n "$file" ]; then
-			printf '%s' "$value" > "$scratch/$file"
+			mkdir -p "$(dirname "$scratch/$file")" && printf '%s' "$value" > "$scratch/$file"
 			out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null)
 		else
 			out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \

@@ -20,6 +20,11 @@
 # unset: the names live on the machine holding the clones, the only one that can
 # leak them.
 #
+# A file the project's vendored key names, code another project wrote (project.sh), carries that
+# author's home and is not read for it; a credential committed in one is still committed, so every
+# other rule reads it. A run that read no file says so on stderr, so a gate that read nothing does
+# not read as one that found nothing.
+#
 # The working tree is read by default; CHECK_STAGED=1 reads the index instead, so
 # the commit gate sees what is committed and not a file edited after staging. The
 # ignored-artifact rule is a fact about the path rather than a line, and reads the
@@ -30,7 +35,11 @@
 # Usage: bash tools/checks/machine-leak.sh <file>...
 #        CHECK_STAGED=1 bash tools/checks/machine-leak.sh <file>...
 
+. "$(dirname "$(readlink -f "$0")")/project.sh"
+vendored=$(project_conf vendored)
+
 status=0
+scanned=0
 
 if [ -n "$CHECK_STAGED" ]; then
 	staged=$(mktemp)
@@ -80,9 +89,11 @@ for file in "$@"; do
 		[ -f "$file" ] || continue
 		src=$file
 	fi
+	scanned=$((scanned + 1))
 
-	scan home-path '/(home|Users)/[A-Za-z0-9._-]+|/root/[A-Za-z0-9._-]+' \
-		'an absolute path in a home directory names one machine; take it from an argument or $HOME'
+	[ -n "$vendored" ] && [[ $file =~ $vendored ]] ||
+		scan home-path '/(home|Users)/[A-Za-z0-9._-]+|/root/[A-Za-z0-9._-]+' \
+			'an absolute path in a home directory names one machine; take it from an argument or $HOME'
 	scan sudo-password "sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|$key" \
 		'a password handed to sudo; a machine that needs one says so in its own untracked notes' \
 		<(sed -E "$unkeyed" "$src")
@@ -95,6 +106,8 @@ for file in "$@"; do
 	[ -n "$consumers" ] && scan consumer-clone "$consumers" \
 		'names a repository from $LUNATIK_CONSUMERS; a clone this tree cannot see is named nowhere in it'
 done
+
+[ $scanned -gt 0 ] || echo "machine-leak: no file given was in scope, so nothing was read" >&2
 
 exit $status
 
