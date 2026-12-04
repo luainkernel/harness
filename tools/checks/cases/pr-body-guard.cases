@@ -71,6 +71,16 @@ block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --ba
 # transcript: cleared.jsonl
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
+# each session's runs are read once: a resumed session's transcript names its own, and two may name each other,
+# where a resumed /clear session still reads the one it ended
+# transcript: resumed.jsonl
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+# transcript: reopened.jsonl
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
+# transcript: cycle1.jsonl
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/cycled.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
 # transcript:
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
 # transcript: session.jsonl

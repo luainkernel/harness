@@ -16,7 +16,10 @@
 [ -f "$1" ] || { echo "body-read: no body file at $1" >&2; exit 2; }
 
 transcript=$2
-while [ -n "$transcript" ]; do
+# the transcript of a session resumed, or compacted before any /clear, names that session: its runs are read once
+declare -A walked
+while [ -n "$transcript" ] && [ -z "${walked[${transcript##*/}]}" ]; do
+	walked[${transcript##*/}]=1
 	for meta in "${transcript%.jsonl}"/subagents/workflows/*/agent-*.meta.json; do
 		grep -qE '"agentType"[[:space:]]*:[[:space:]]*"lunatik-reader"' "$meta" 2> /dev/null || continue
 		# the text, whatever newlines end it: a body gh api reads out of JSON ends in one
