@@ -44,6 +44,22 @@ block	cat <<< "---\nname: feedback-new\ntype: feedback\n---\nRead the journal fi
 block	printf -- '---\x5cnname: feedback-new\x5cntype: feedback\x5cn---\x5cnRead the journal first.\x5cn' > ~/.claude/projects/p/memory/feedback_new.md
 block	printf '---\x5cnname: x\x5cntype: feedback\x5cn---\x5cnbody\x5cn' > ~/.claude/projects/p/memory/x.md
 block	echo -e "---\x5cnname: feedback-new\x5cnmetadata:\x5cn  type: feedback\x5cn---\x5cnRead the journal first." > ~/.claude/projects/p/memory/feedback_new.md
+# a copy into a memory leaves a text the command can write before it copies, whatever the source holds
+block	cp big.md ~/.claude/projects/p/memory/MEMORY.md
+block	mv /srv/MEMORY.md "$HOME/.claude/projects/p/memory/MEMORY.md"
+block	install -m 644 /srv/MEMORY.md ~/.claude/projects/p/memory/MEMORY.md
+block	dd if=/srv/MEMORY.md of=~/.claude/projects/p/memory/MEMORY.md
+block	cat > /srv/lesson.md <<'EOF'\n---\ntype: feedback\n---\nRead the journal first.\nEOF\ncp /srv/lesson.md ~/.claude/projects/p/memory/feedback_new.md
+block	cp /srv/project_batch.md ~/.claude/projects/p/memory/project_batch.md
+block	sudo cp -f /srv/MEMORY.md ~/.claude/projects/p/memory/
+block	cp -t ~/.claude/projects/p/memory /srv/feedback_new.md
+block	mv --target-directory=$HOME/.claude/projects/p/memory /srv/feedback_new.md
+block	cp -r /srv/backup/memory ~/.claude/projects/q/
+block	cp -r /srv/backup/memory/ ~/.claude/projects/q
+block	ln -s /srv/feedback_new.md ~/.claude/projects/p/memory/feedback_new.md
+block	M=~/.claude/projects/p/memory; cp /srv/MEMORY.md $M
+block	cd ~/.claude/projects/p/memory && cp /srv/feedback_new.md .
+block	cd ~/.claude/projects/p/memory && ln -s /srv/feedback_new.md
 pass	cat >> ~/.claude/projects/p/memory/feedback_bare.md <<'EOF'\n- also after a reboot, in AGENTS.md\nEOF
 pass	cat >> ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n**How to apply:** wait for the fourth run.\nEOF
 pass	echo '- [New](feedback_new.md) - read the journal first' >> scratch/memory/MEMORY.md
@@ -70,6 +86,13 @@ pass	printf -- '---\x5cnname: feedback-new\x5cntype: user\x5cn---\x5cnReads Port
 pass	printf -- '---\x5cnname: feedback-new\x5cntype: feedback\x5cn---\x5cnRead the journal first: tools/journal.sh.\x5cn' > ~/.claude/projects/p/memory/feedback_new.md
 pass	echo '---\nname: feedback-new\ntype: feedback\n---\nRead the journal first: tools/journal.sh.' > ~/.claude/projects/p/memory/feedback_new.md
 pass	echo '---\nname: project-batch\ntype: feedback\n---\nRun twice.' >> ~/.claude/projects/p/memory/project_batch.md
+pass	cp ~/.claude/projects/p/memory/MEMORY.md /srv/MEMORY.md
+pass	cp ~/.claude/projects/p/memory/feedback_bare.md /srv/
+pass	cp -t /srv ~/.claude/projects/p/memory/MEMORY.md
+pass	cp -r ~/.claude/projects/p/memory /srv/backup
+pass	dd if=~/.claude/projects/p/memory/MEMORY.md of=/srv/MEMORY.md
+pass	cd ~/.claude/projects/p/memory && cp MEMORY.md /srv/
+pass	cp /srv/MEMORY.md scratch/memory/MEMORY.md
 # tool: Write
 block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.\n"}
 block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\ntype: feedback\n---\n\nRead the journal first.\n"}
