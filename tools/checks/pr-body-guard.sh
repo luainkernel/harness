@@ -257,26 +257,28 @@ severity() {
 # a body the session or its agents post to a pull request was passed first by a reader with none of the change's
 # history in one of the session's workflow runs (body-read.sh)
 reader() {
-	local post body file transcript
+	local post body file transcript opens
 	transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
 		body=$(gh_body "$post")
+		# a write that opens a pull request opens it on a text no reader passed when it gives no body: gh pr
+		# create on the commits' own text, as --fill asks, and gh api's POST to the collection on none
+		case $(printf '%s' "$post" | awk '{ print $2, $3 }') in
+		"pr create"|"pr new"|"api repos/"*"/pulls") opens=1 ;;
+		*) opens= ;;
+		esac
+		[ "${body%% *}" != input ] || jq -e 'has("body")' "${body#* }" > /dev/null 2>&1 || body=
 		case $body in
 		inline)
 			continue ;;
 		"")
-			# gh pr create opens on the commits' own text when it is given no body, as --fill asks
-			case $(printf '%s' "$post" | awk '{ print $2, $3 }') in
-			"pr create"|"pr new")
-				echo "pr-body-guard: gh pr create with no body file opens the pull request on the commits' own text, which no reader passed: write the body to a file, run the reader over it as the pr-prep skill says, and pass it as --body-file <file>." >&2
-				exit 2 ;;
-			esac
-			continue ;;
+			[ -n "$opens" ] || continue
+			echo "pr-body-guard: a write that opens a pull request with no body opens it on a text no reader passed: write the body to a file, run the reader over it as the pr-prep skill says, and pass it as --body-file <file>, or -F body=@<file> to gh api." >&2
+			exit 2 ;;
 		esac
 		file=${body#* }
 		if [ "${body%% *}" = input ]; then
-			jq -e 'has("body")' "$file" > /dev/null 2>&1 || continue
 			jq -r .body "$file" > "$tmp/read"
 			file=$tmp/read
 		fi
