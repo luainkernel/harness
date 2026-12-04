@@ -17,6 +17,12 @@ silent	D3 aguarda a sua decisão.
 silent	A suite da #123 está rodando.\n\nA ordem dos commits é decisão sua.
 silent	Merging it is your call.
 fails	D3 aguarda a sua decisão, e a suite da #123 está rodando.
+# a decision that ends on its recommendation, one citing a decision answered, and one beside a run in flight
+silent	**Recomendação:** B, porque sobre A o check lê o caso.
+silent	Recommendation: B, because over A it reads the case.
+silent	Recomendo B, porque sobre A o check lê o caso.
+silent	**Recomendação:** A, porque sobre B mantém o que D274 A decidiu.
+fails	**Recomendação:** B, porque sobre A o check lê o caso. A suite da #123 está rodando.
 # a decision answered, reported taken or said to be none, which waits on nothing of his
 fails	D1 B: foi decisão sua, e o branch segue nela.
 fails	Rebasing it was your call, and the branch is pushed.

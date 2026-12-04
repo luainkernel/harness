@@ -856,7 +856,8 @@ of them on the block, and two decisions that described the mechanism.
 `idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` while the mark of the
 maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes
 and code left out, waits on his decision alone: it names a decision, "D3", "decisão sua", "your
-call", and no run in flight, "rodando", "running", a wait on a suite, a CI, a review or a
+call", or a line of it opens a recommendation as `decision.sh` reads one, `Recommendation:`,
+`Recomendação:` or `Recomendo`, and it names no run in flight, "rodando", "running", a wait on a suite, a CI, a review or a
 notification, or the wake-up it waits for, "quando o CI passar". A decision answered, "D1 B",
 reported taken, "foi decisão sua", or said to be none, "não pede decisão sua", waits on nothing of
 his. The stop goes back to launch, in
