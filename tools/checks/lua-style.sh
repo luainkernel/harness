@@ -31,6 +31,7 @@ status=0
 base=${CHECK_BASE:-HEAD}
 
 . "$(dirname "$(readlink -f "$0")")/added.sh"
+. "$(dirname "$(readlink -f "$0")")/comment.sh"
 
 repeated() {
 	local file="$1" lines sibling siblings=()
@@ -41,7 +42,7 @@ repeated() {
 	done
 	[ ${#siblings[@]} -gt 0 ] || return 1
 
-	awk -v file="$file" -v added="$lines" '
+	awk -v lang=lua -v file="$file" -v added="$lines" "$comment_awk"'
 	BEGIN {
 		K = 4
 		if (added == "all") every = 1
@@ -49,7 +50,7 @@ repeated() {
 	}
 	FNR == 1 { n = 0 }
 	{
-		s = $0; sub(/--.*$/, "", s); gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); gsub(/[[:space:]]+/, " ", s)
+		s = $0; if (cut = comment(s)) s = substr(s, 1, cut - 1); gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); gsub(/[[:space:]]+/, " ", s)
 		if (s == "" || s ~ /^local [A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*require/) next
 		n++; txt[n] = s; at[n] = FNR; new[n] = (FILENAME == file && (every || (FNR in mine)))
 		if (n < K) next
@@ -90,7 +91,7 @@ for file in "$@"; do
 	host=0
 	[ -n "$hosted" ] && [[ $file =~ $hosted ]] && host=1
 
-	awk -v file="$file" -v added="$(added "$file")" -v host=$host '
+	awk -v lang=lua -v file="$file" -v added="$(added "$file")" -v host=$host "$comment_awk"'
 	BEGIN {
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
@@ -159,7 +160,7 @@ for file in "$@"; do
 		return out
 	}
 	{
-		code = own($0); sub(/^[[:space:]]*--.*$/, "", code); sub(/[[:space:]]--[^"\047]*$/, "", code)
+		code = own($0); if (cut = comment(code)) code = substr(code, 1, cut - 1)
 		while (match(code, /require[[:space:]]*\(?[[:space:]]*"[^"]+"/)) {
 			module = substr(code, RSTART, RLENGTH); sub(/^[^"]*"/, "", module); sub(/"$/, "", module)
 			if (module in required)
@@ -168,9 +169,8 @@ for file in "$@"; do
 				required[module] = NR
 			code = substr(code, RSTART + RLENGTH)
 		}
-		line = $0
+		line = $0; if (cut = comment(line)) line = substr(line, 1, cut - 1)
 		gsub(/"([^"\\]|\\.)*"/, "\"\"", line); gsub(/\047([^\047\\]|\\.)*\047/, "\"\"", line)
-		sub(/--.*$/, "", line)
 		d = indent(line)
 
 		if (line ~ /\[[[:space:]]*#[[:space:]]*[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*\+[[:space:]]*1[[:space:]]*\][[:space:]]*=[^=]/)

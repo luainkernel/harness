@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: repeated/x.lua
+silent	local a = run("gh issue edit --body-file one")\nlocal b = run("gh issue edit --body-file two")\nlocal c = run("gh issue edit --body-file six")\nlocal e = run("gh issue edit --body-file ten")\n
+# file: repeated/y.lua
+silent	local a = run("gh issue edit --title eins")\nlocal b = run("gh issue edit --title zwei")\nlocal c = run("gh issue edit --title drei")\nlocal e = run("gh issue edit --title vier")\n
+# file: repeated/x.lua
+silent	local a = run("gh issue edit --body-file one")\nlocal b = run("gh issue edit --body-file two")\nlocal c = run("gh issue edit --body-file six")\nlocal e = run("gh issue edit --body-file ten")\n
+# file: repeated/z.lua
+fails	local a = run("gh issue edit --body-file one") -- why\nlocal b = run("gh issue edit --body-file two")\nlocal c = run("gh issue edit --body-file six")\nlocal e = run("gh issue edit --body-file ten") -- and why\n
+# file: require.lua
+silent	local a = require("a") -- as require("a") does\n
+fails	local a = require("a")\nlocal b = require("a")\n
+# file: append.lua
+fails	local s = [[a --b]]; t[#t + 1] = s\n
+silent	local s = [[a]] -- t[#t + 1] = s\n
