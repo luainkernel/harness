@@ -36,6 +36,26 @@ command_words() {
 	esac
 }
 
+# what COMMAND_PARSER reads gh's options with, shared by a reader of its words that steps past a value
+GH_VALUED='
+	# whether the option o of the gh command at i takes the next word as its value, as gh 2.97 defines
+	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
+	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
+	# its verb gives them a value, since another verb reads each as a switch, and the long ones of gh pr
+	# create and edit
+	function valued(i, o,   v) {
+		if (W[i + 1] == "api")
+			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
+		v = W[i + 1] " " W[i + 2]
+		if (v ~ / (close|reopen)$/ && o == "--comment" ||
+			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
+			v == "pr edit" && o ~ /^--(milestone|(add|remove)-(assignee|label|project|reviewer))$/)
+			return 1
+		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" :
+			v == "issue close" ? "cr" : v ~ / (close|reopen)$/ ? "c" : ""
+		return o ~ ("^-([ABbFHlnRTt" v "]|-(body|body-file|title|subject|base|head|notes|notes-file|repo))$")
+	}'
+
 # the simple commands the command field runs, one a line, split into words as the shell splits them
 # and past the words that only lead into a command: an assignment, a keyword, sudo, env, timeout,
 # setsid, nice, xargs, ip netns exec, tools/lunatik-host, a shell or a lua given a script; gh with its
@@ -47,7 +67,7 @@ command_words() {
 # runs under, NAME=, its own and those of the shell that reads it; with -v words=1, a space a word
 # holds printed as the unit separator, so each word of a command is a field of its line; with -v
 # texts=1, the words that open with a line --- instead, each as printf reads it, a \n escape a newline
-COMMAND_PARSER='
+COMMAND_PARSER=$GH_VALUED'
 	function word(   text) {
 		if (w == "" && !quoted)
 			return
@@ -108,20 +128,6 @@ COMMAND_PARSER='
 				T[++k] = W[j]
 		for (j = 1; j <= k; j++)
 			W[i + j] = T[j]
-	}
-	# whether the option o of the gh command at i takes the next word as its value, as gh 2.97 defines
-	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
-	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
-	# its verb gives them a value, since another verb reads each as a switch
-	function valued(i, o,   v) {
-		if (W[i + 1] == "api")
-			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
-		v = W[i + 1] " " W[i + 2]
-		if (v ~ / (close|reopen)$/ && o == "--comment")
-			return 1
-		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" :
-			v == "issue close" ? "cr" : v ~ / (close|reopen)$/ ? "c" : ""
-		return o ~ ("^-([ABbFHlnRTt" v "]|-(body|body-file|title|subject|base|head|notes|notes-file|repo))$")
 	}
 	# gh, as pflag, reads a cluster of short options up to the first that takes a value, which takes the
 	# rest of the word past one =, or else the next word: each option of the gh command at i becomes a
@@ -644,22 +650,26 @@ runs_watchdog() {
 # noun and verb match <cli>, as `pr create`, or gh api on a matching endpoint with a method other than
 # GET, or with a field and no method, which gh sends as a POST. Each is printed with its noun and its
 # verb as the second and the third word: a repository option, which gh takes anywhere in any spelling
-# and obeys the last of, is dropped where it stands and the last one put at the end as -R <repo>. gh api
+# but as another option's value, and obeys the last of, is dropped where it stands and the last one put at the end as -R <repo>. gh api
 # takes none, so a -R among its words is text of a field, and stays where it is
 gh_writes() {
-	printf '%s\n' "$1" | path="$3" awk -v cli="^($2)\$" '
+	printf '%s\n' "$1" | path="$3" awk -v cli="^($2)\$" "$GH_VALUED"'
 	$1 !~ /^([^ ]*\/)?gh$/ {
 		next
 	}
 	$2 != "api" {
 		repo = line = ""
+		split($0, W, " ")
 		for (i = 1; i <= NF; i++)
 			if ($i ~ /^(-R|--repo)$/)
 				repo = $(++i)
 			else if ($i ~ /^--repo=./)
 				repo = substr($i, 8)
-			else
+			else {
 				line = line (i > 1 ? " " : "") $i
+				if (i < NF && valued(1, $i))
+					line = line " " $(++i)
+			}
 		if (repo != "")
 			$0 = line " -R " repo
 	}
@@ -1027,10 +1037,11 @@ gh_field() {
 	}'
 }
 
-# the value the gh pr write <post> passes to its option <long>, or to <short>
+# the value the gh pr write <post> passes to its option <long>, or to <short>, read past each value
 gh_option() {
-	printf '%s\n' "$1" | awk -v long="$2" -v short="$3" '
+	printf '%s\n' "$1" | awk -v long="$2" -v short="$3" "$GH_VALUED"'
 	{
+		split($0, W, " ")
 		for (i = 3; i <= NF; i++)
 			if ($i == long || $i == short) {
 				print $(i + 1)
@@ -1040,6 +1051,8 @@ gh_option() {
 				print substr($i, length(long) + 2)
 				exit
 			}
+			else if (valued(1, $i))
+				i++
 	}'
 }
 

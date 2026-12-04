@@ -70,6 +70,23 @@ pass	gh pr create --title 'rebase onto --base pr/a later' --base master
 pass	gh pr create --base pr/a --title 'not yet' -d
 pass	gh api repos/{owner}/{repo}/pulls -f base=pr/a -f head=h -f title='x' -F draft=true
 pass	gh api repos/{owner}/{repo}/pulls -f base=master -f head=h -f title='x -f base=pr/a'
+# gh, as pflag, takes the word after an option that takes a value as that value, whatever it spells
+block	gh pr create --base pr/a --title -d
+block	gh pr create --title --base --base pr/a
+pass	gh pr create --title --base --base master
+block	gh pr create --base pr/a -t -d
+block	gh pr create --base pr/a -t--draft
+block	gh pr create --title --draft --base pr/a
+block	gh pr create --title --base=master --base pr/a
+block	gh pr create --title -R --base pr/a
+block	gh pr create --title --repo --base pr/a
+block	gh pr create --base pr/a --label -d
+block	gh pr create --base pr/a --reviewer --draft
+pass	gh pr create --base pr/a --label -d -d
+pass	gh pr create --base pr/a --title=-d --draft
+block	gh pr edit --title 8 9 --base bump
+block	gh pr edit --add-label 8 9 --base bump
+pass	gh pr edit 9 --title --base --base master
 # a write that names no repository takes the trunk of the checkout it runs in, past each cd and pushd before it
 block	cd trunk && gh pr create --base master
 pass	cd trunk && gh pr create --base main
