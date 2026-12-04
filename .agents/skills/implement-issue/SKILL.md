@@ -25,6 +25,12 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   groomers that way, the cases having landed days after the issues were filed. A groomer's `decline` that
   shows an issue a workflow filed answered, or its premise false, closes it the same way, with the trace
   as its comment and no decision brought to the maintainer, who ordered it so that day.
+- Before launching an issue that moves a consumer from a copy of the harness to its mount, the session lists
+  the harness commits between the one the copy was taken from and the one the mount pins, with
+  `git diff --stat` over them. Where the move carries commits the consumer never ran, the bump of the copy to
+  the mount's commit is launched first, alone, and the move after it changes paths alone. A move launched as
+  a change of paths carried 95 harness commits, 6.6k lines, which the consumer's suites met all at once
+  (2026-12-03).
 - `notes` carries what only the session knows: what the maintainer asked for, what was already traced,
   what the issue leaves out. A rule pasted there is a copy of AGENTS.md its next change does not reach.
   A shape of the API the session settled after filing goes into the issue, under an `Update:` line, before the
