@@ -40,6 +40,10 @@ block	cat > ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n---\nname: pro
 block	printf -- '---\nname: feedback-new\ntype: feedback\n---\nRead the journal first.\n' > ~/.claude/projects/p/memory/feedback_new.md
 block	echo '---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.' > ~/.claude/projects/p/memory/feedback_new.md
 block	cat <<< "---\nname: feedback-new\ntype: feedback\n---\nRead the journal first." > ~/.claude/projects/p/memory/feedback_new.md
+# a quoted string that spells its newlines as \n escapes, as printf and echo -e read them
+block	printf -- '---\x5cnname: feedback-new\x5cntype: feedback\x5cn---\x5cnRead the journal first.\x5cn' > ~/.claude/projects/p/memory/feedback_new.md
+block	printf '---\x5cnname: x\x5cntype: feedback\x5cn---\x5cnbody\x5cn' > ~/.claude/projects/p/memory/x.md
+block	echo -e "---\x5cnname: feedback-new\x5cnmetadata:\x5cn  type: feedback\x5cn---\x5cnRead the journal first." > ~/.claude/projects/p/memory/feedback_new.md
 pass	cat >> ~/.claude/projects/p/memory/feedback_bare.md <<'EOF'\n- also after a reboot, in AGENTS.md\nEOF
 pass	cat >> ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n**How to apply:** wait for the fourth run.\nEOF
 pass	echo '- [New](feedback_new.md) - read the journal first' >> scratch/memory/MEMORY.md
@@ -62,6 +66,8 @@ pass	grep -c twice ~/.claude/projects/p/memory/feedback_bare.md > /dev/null
 pass	echo more >> scratch/memory/feedback_bare.md
 pass	cat > scratch/memory/feedback_new.md <<'EOF'\n---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.\nEOF
 pass	printf -- '---\nname: feedback-new\ntype: user\n---\nReads Portuguese.\n' > ~/.claude/projects/p/memory/feedback_new.md
+pass	printf -- '---\x5cnname: feedback-new\x5cntype: user\x5cn---\x5cnReads Portuguese.\x5cn' > ~/.claude/projects/p/memory/feedback_new.md
+pass	printf -- '---\x5cnname: feedback-new\x5cntype: feedback\x5cn---\x5cnRead the journal first: tools/journal.sh.\x5cn' > ~/.claude/projects/p/memory/feedback_new.md
 pass	echo '---\nname: feedback-new\ntype: feedback\n---\nRead the journal first: tools/journal.sh.' > ~/.claude/projects/p/memory/feedback_new.md
 pass	echo '---\nname: project-batch\ntype: feedback\n---\nRun twice.' >> ~/.claude/projects/p/memory/project_batch.md
 # tool: Write

@@ -6,7 +6,8 @@
 # Runs the command guards over the cases each one was proved against, so a later change to a guard,
 # or to commands.sh beneath them, is read against them again: tools/checks/cases/<guard>.cases holds
 # one case a line, `block` or `pass`, a tab and the tool input the guard reads, a command, where `\n`
-# is a newline and `\t` a tab, unless a `# tool: Agent` or `# tool: Workflow` line names the subagent
+# is a newline, `\t` a tab and `\x5c` a backslash, as `\x5cn` spells the two characters `\n`, unless
+# a `# tool: Agent` or `# tool: Workflow` line names the subagent
 # type or the script instead, or a `# tool:` line that names any other tool, Write or Read, the whole
 # input, as JSON, until a `# tool: Bash` line, and a second
 # tab the description the call carries beside it, which a guard reads for no verdict; a
@@ -116,7 +117,7 @@ for cases in "$@"; do
 			*) field= ;;
 		esac
 		[ -z "$file" ] || field=text
-		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; }
+		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; value=${value//\\x5c/\\}; }
 		while [ -n "$file" ] && [[ $value =~ \\x([[:xdigit:]]{2}) ]]; do
 			printf -v byte %b "\\x${BASH_REMATCH[1]}"
 			value=${value//"${BASH_REMATCH[0]}"/"$byte"}

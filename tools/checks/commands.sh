@@ -46,13 +46,17 @@ command_words() {
 # redirections write instead; with -v assignments=1, each command after the names of the variables it
 # runs under, NAME=, its own and those of the shell that reads it; with -v words=1, a space a word
 # holds printed as the unit separator, so each word of a command is a field of its line; with -v
-# texts=1, the words that open with a line --- instead, each as it is, newlines kept
+# texts=1, the words that open with a line --- instead, each as printf reads it, a \n escape a newline
 COMMAND_PARSER='
-	function word() {
+	function word(   text) {
 		if (w == "" && !quoted)
 			return
-		if (texts && w ~ /^---\n/)
-			print w
+		if (texts) {
+			text = w
+			gsub(/\\n/, "\n", text)
+			if (text ~ /^---\n/)
+				print text
+		}
 		if (redirect) {
 			if (write && redirections)
 				print w
@@ -467,8 +471,8 @@ redirections() {
 	command_text "$1" | awk -v redirections=1 "$COMMAND_PARSER"
 }
 
-# the words of the command field that open with a line ---, as they are: a quoted string that spans
-# lines, the front matter of a file the command writes
+# the words of the command field that open with a line ---, as printf reads them: a quoted string that
+# spans lines or spells them as \n escapes, the front matter of a file the command writes
 texts() {
 	command_text "$1" | awk -v texts=1 "$COMMAND_PARSER"
 }

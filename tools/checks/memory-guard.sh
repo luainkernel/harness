@@ -17,8 +17,9 @@
 # command assigns or under a directory it changes to; the type is read in the front matter of the
 # memory as the call leaves it, the lines between a first line --- and the next, at its top or under
 # metadata:, as YAML reads its value, for a shell write in the here-document that opens one, in the
-# quoted string that does, where the file does not stand yet, and in the file as it stands, and a
-# memory that gives no type is a lesson when it, or the command beside it, carries a How to apply line.
+# quoted string that does, its \n escapes newlines, where the file does not stand yet, and in the file
+# as it stands, and a memory that gives no type is a lesson when it, or the command beside it, carries
+# a How to apply line.
 
 input=$(cat)
 
