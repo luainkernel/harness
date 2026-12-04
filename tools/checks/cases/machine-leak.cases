@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# each case the contents of a file machine-leak.sh reads; a password's key, and sudo, spelt with an escape
+# so this file carries none of its own
+# file: notes.txt
+# a password's key in any case before its separator
+fails	pa\x73sword: hunter2
+fails	Pa\x73sword: hunter2
+fails	PA\x53SWORD=hunter2
+# sudo's -s runs a shell and hands it no password
+fails	su\x64o -S true
+silent	su\x64o -s
+# a key quoted as code quotes it, its quote escaped by a run of backslashes and an index's bracket after it
+# file: config.json
+fails	{"pa\x73sword": "hunter2"}
+fails	{"db": {"pa\x73swd": "hunter2"}}
+fails	{"PGPA\x53SWORD": "hunter2"}
+fails	{"dbNoPa\x73sword": "hunter2"}
+silent	{"allowNoPa\x73sword": true}
+# file: config.go
+fails	\tenv["PGPA\x53SWORD"] = "hunter2"
+silent	\tPa\x73sword string `json:"pa\x73sword"`
+# file: config_test.go
+fails	\tconst cfg = "{\"pa\x73sword\": \"hunter2\"}"
+fails	\tconst cfg = "{\"db\": {\"PGPA\x53SWORD\":\"hunter2\"}}"
+fails	\tconst cfg = "\"{\\\"pa\x73sword\\\": \\\"hunter2\\\"}\""
+silent	\tconst key = "\"pa\x73sword\""
+silent	\tkeys := []string{"\"pa\x73sword\"", "\"user\""}
+# file: connect.py
+fails	os.environ['PGPA\x53SWORD'] = 'hunter2'
+# a negated key before a word, a path or the end of the line holds no password, in any kind of file
+# file: store.go
+silent	var ErrPassfile = errors.New("passfile gives no pa\x73sword: the service cannot read its file")
+# file: errors.csv
+silent	s,"passfile gives no pa\x73sword: the service cannot read its file"
+# file: errors.json
+silent	{"error": "passfile gives no pa\x73sword: the service cannot read its file"}
+# file: errors.lua
+silent	error("passfile gives no pa\x73sword: the service cannot read its file")
+# file: errors.md
+silent	Use "passfile gives no pa\x73sword: the service cannot read its file".
+# file: errors.sh
+silent	echo "passfile gives no pa\x73sword: the service cannot read its file" >&2
+# file: errors.yml
+silent	error: "passfile gives no pa\x73sword: the service cannot read its file"
+# file: COMMIT_EDITMSG
+silent	  - TestOpenRefusesAPassfileThatGivesNoPa\x73sword is row 67 of
+# file: config.go
+silent	\tcfg := Config{NoPa\x73sword: true}
+silent	\tcfg.NoPa\x73sword = true
+# file: setup.sh
+silent	u ALL=(root) NOPA\x53SWD: ALL
+# a quoted value after a negated key, a key later on the line and what follows a negated key are still read
+fails	const DefaultNoPa\x73sword = "hunter2"
+fails	  - no pa\x73sword is set here, but the pa\x73sword: hunter2
+fails	pa\x73sword=no pa\x73sword: hunter2
+fails	X_NoPa\x73sword=PA\x53SWORD=hunter2
+fails	  - no pa\x73sword: su\x64o -S true
+# a negation opens a word, or a camel-cased name's part
+fails	casino pa\x73sword: hunter2
+fails	CASINOPA\x53SWORD=hunter2
+# a key closed by a quote and joined to a name by a + holds no password; joined to a literal it does
+# file: connection.go
+silent	\tprobe, err := pgconn.ParseConfig("pa\x73sword=" + pa\x73swordProbe + " " + conninfo)
+fails	\tconninfo := "host=db " + "pa\x73sword=" + "hunter2"
+fails	\t\t{"a pa\x73sword", cluster.Database(t) + " pa\x73sword=secret", "", pa\x73swordRule},
+
