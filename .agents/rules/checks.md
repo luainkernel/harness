@@ -839,3 +839,14 @@ origin/<branch>)`, which the refusal spells. A lease with no value, or one spell
 abbreviated hash, git resolves before it sends, and refuses there when it cannot, and the guard leaves
 it to git; `PUSH_OK=1` does not pass a lease it refuses.
 
+It refuses too a push that writes the trunk, master or main, since `AGENTS.md` says "Do not commit
+directly to `master`" and a change reaches it through the merge of a pull request, and no marker lets
+one through, `PUSH_OK=1` included. It reads each refspec as git push maps it: the destination is what
+follows the last colon, a `+` and the `heads/` or `refs/heads/` of a branch's full name taken off, and
+`--all`, `--mirror`, `--branches` and the prefixes git takes of them, `:` and a pattern, which write every
+branch the remote shares, are refused whatever they name. A push with no refspec, or with `HEAD`,
+writes the branch of its tree, read where the command names the tree with a literal `cd` or `-C`; a
+tree named by a variable, a `pushd`, `GIT_DIR` or `--git-dir` is read as the directory the command
+runs from or not at all (luainkernel/harness#150), and a push mapped by `remote.<name>.push` or
+`push.default=upstream` is read as git's default.
+

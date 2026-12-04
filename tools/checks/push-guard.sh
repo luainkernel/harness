@@ -12,7 +12,15 @@
 # the latter unless the command carries the PUSH_OK=1 marker, set once git status was read
 # and the push is meant. It also blocks a --force-with-lease=<ref>:<hash> whose full hash does not
 # name a commit the push's tree holds: git sends it, and the remote refuses it as stale info,
-# "failed to push some refs", with no word of the lease. Silent (exit 0) on everything else.
+# "failed to push some refs", with no word of the lease. And it blocks a push that writes the trunk, master
+# or main, which only the merge of a pull request does, with no marker that lets it through: a refspec whose
+# destination, as git push maps it, is the trunk, a pattern, or ':', which pushes every branch the remote
+# shares, --all, --mirror or --branches, and a push naming no refspec or HEAD where the branch of its tree
+# is the trunk. The tree is read where the command names it with a literal cd or -C; a tree named by a
+# variable, a pushd, GIT_DIR or --git-dir is read as the directory the command runs from, or not at all
+# (luainkernel/harness#150), and a push mapped by remote.<name>.push or push.default=upstream is read
+# as git's default.
+# Silent (exit 0) on everything else.
 # Reads the command field of the raw hook input, which embeds it verbatim; the description
 # beside it is not a command.
 
@@ -26,6 +34,43 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
+# the destination the push of <words> from <tree> writes on the trunk, printed, if any
+trunk_write() {
+	local word opt name skip=0 opts=1 args=0 tags=0
+	local -a words dsts=()
+	read -ra words <<< "$2"
+	for word in "${words[@]}"; do
+		if [ $skip -eq 1 ]; then
+			skip=0
+		elif [ $opts -eq 1 ] && [[ $word == -?* ]]; then
+			case $word in
+				--|--end-of-options) opts=0 ;;
+				--tags) tags=1 ;;
+				--*) for opt in --all:4 --mirror:3 --branches:3 --push-option:4 --receive-pack:6 --exec:3 \
+						--repo:5 --recurse-submodules:6; do
+					[[ ${#word} -ge ${opt#*:} && ${opt%:*} == "$word"* ]] || continue
+					[[ $opt == --[amb]* ]] && { echo "$word"; return; }
+					skip=1
+				done ;;
+				-*o) [[ $word =~ ^-[46dfnqukv]*o$ ]] && skip=1 ;;
+			esac
+		elif [ $((args++)) -gt 0 ]; then
+			word=${word#+}
+			[ "$word" = : ] && { echo :; return; }
+			dsts+=("${word##*:}")
+		fi
+	done
+	[ ${#dsts[@]} -gt 0 ] || [ $tags -eq 1 ] || dsts=(HEAD)
+	for word in "${dsts[@]}"; do
+		[[ $word = HEAD || $word = @ ]] && word=$(git -C "$1" symbolic-ref -q --short HEAD 2> /dev/null)
+		name=${word#refs/}
+		case ${name#heads/} in
+			*'*'*|master|main) echo "$word"; return ;;
+		esac
+	done
+	return 1
+}
+
 cmds=$(words "$input")
 git=$GIT_COMMAND
 printf '%s\n' "$cmds" | grep -Eq "$git push( |\$)" || exit 0
@@ -37,6 +82,10 @@ fi
 
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 while IFS=$'\t' read -r tree words; do
+	if dst=$(trunk_write "$tree" "$words"); then
+		echo "push-guard: '$dst' writes the trunk, master or main, which the merge of a pull request does; push a branch and open one." >&2
+		exit 2
+	fi
 	git -C "$tree" rev-parse --git-dir > /dev/null 2>&1 || continue
 	# shellcheck disable=SC2086 # the words of the push, as commands.sh split them
 	for word in $words; do
