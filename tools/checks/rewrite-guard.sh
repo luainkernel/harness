@@ -12,9 +12,11 @@
 # branch other branches descend from. What they descend from is the head the push replaces, which a
 # restack has already moved the local branch away from: the head the lease names for the refspec's
 # destination, else the remote-tracking ref, else the local branch of that name. A push that keeps that
-# head, a fixup on it, drops nothing, and so does one whose lease expects no branch there. Reads the
-# command field of the raw hook input through commands.sh, so a command that only mentions a push
-# passes. REWRITE_OK=1 runs it once the list below is known to be stale.
+# head, a fixup on it, drops nothing, and so does one whose lease expects no branch there. A forced push
+# that names no refspec is blocked: what it writes, the current branch under push.default, every branch
+# under --all or every ref under --mirror, which force-updates them, git resolves and its words do not
+# name. Reads the command field of the raw hook input through commands.sh, so a command that only
+# mentions a push passes. REWRITE_OK=1 runs it once the list below is known to be stale.
 
 input=$(cat)
 
@@ -40,7 +42,7 @@ while IFS=$'\t' read -r tree words; do
 	refspecs=()
 	for word; do
 		case "$word" in
-			--force|--force-with-lease|--force-with-lease=*|--force-if-includes|-f) forced=1 ;;
+			--force|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror|-f) forced=1 ;;
 			-*) ;;
 			+*) forced=1; refspecs+=("${word#+}") ;;
 			*) refspecs+=("$word") ;;
@@ -48,6 +50,10 @@ while IFS=$'\t' read -r tree words; do
 	done
 	[ $forced -eq 1 ] || continue
 	# the first word that is not an option is the remote
+	if [ ${#refspecs[@]} -lt 2 ]; then
+		echo "rewrite-guard: a forced push that names no refspec writes refs git resolves, which this guard cannot read; name the branch: git push --force-with-lease=<branch>:<tip> <remote> <branch>" >&2
+		exit 2
+	fi
 	for spec in "${refspecs[@]:1}"; do
 		src=${spec%%:*}
 		dst=${spec#*:}

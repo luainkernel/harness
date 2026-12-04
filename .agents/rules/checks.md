@@ -282,7 +282,10 @@ of a commit that no longer exists, in a pull request nobody edited. It reads the
 `commands.sh`, since the raw text read an `rm -f` beside a quoted push as one, and reads those branches
 against the head the push replaces, the one its lease names, else the remote-tracking ref, else the
 local branch: a restack moves the local branch to the new head before the push, and the branches based
-on that are the ones already rebased. `REWRITE_OK=1` runs it once that list is known to be stale.
+on that are the ones already rebased. A forced push that names no refspec, the remote alone or nothing
+past its options, is refused and asked to name the branch: git pushes what `push.default`, `--all` or
+`--mirror` resolves, which its words do not carry, and the guard passed every such push
+(luainkernel/harness#148). `REWRITE_OK=1` runs it once that list is known to be stale.
 
 `stacked-guard.sh`, wired before a shell call, refuses opening a pull request on a base other than
 the trunk, unless it opens as a draft: the branch `origin`'s HEAD names, else `master` or `main` as
