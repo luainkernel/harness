@@ -79,7 +79,7 @@ and not past it, so no review is asked to make and remove the same helper.
   case still refused, or, for text no command reads, the passage it replaces beside the new one: what
   a correction teaches binds the next session that day, and the maintainer reads it on master, in the
   report the merged skill hands him. One that changes what decides a post, a push, a merge or a
-  rewrite, but as a port that brings its cases, passes `review.js` at `high`
+  rewrite, but as a port or a fix that brings its cases, passes `review.js` at `high`
   first; the rest spends no agent on a review, as the maintainer asked on 2026-11-22, "devemos
   atualizar o harness tb para contemplar mudancas mecanicas como essa sem queimar token".
   `tools/checks/merge-guard.sh` refuses any other merge the session runs; `MERGE_OK=1` merges one he

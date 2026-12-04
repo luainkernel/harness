@@ -743,21 +743,30 @@ gh_passed() {
 # leak or the harness, write.sh, which runs every guarded write, and every route under write/, the settings that wire
 # the guards, or in the harness's own repository, whose Checks workflow runs wired.sh over them, that check
 # and that workflow, and .claude/settings.local.json, which Claude Code reads over the settings and no
-# check holds, unless it adds one with its cases, as a port of a guard does, and a comment of the account
-# <login> on it names its head <sha>, the proof it merges on in place of review.js (CONVENTIONS.md,
+# check holds, unless it changes one with its cases, as a port of a guard and a guard's fix that brings
+# the cases it reads right do: a guard with its own cases file, the parser and project.sh with any, and
+# never write.sh, a route or merge-guard.sh, which decide the merge itself, the settings or the workflow,
+# which no cases file runs, nor one it removes or renames, which leaves the names read here; and a comment
+# of the account <login> on it names its head <sha>, the proof it merges on in place of review.js (CONVENTIONS.md,
 # "Patches and commits"), asked with GH_TOKEN
 gh_proved() {
-	local files gate wiring=.claude/settings.json
+	local files gate cases wiring=.claude/settings.json
 	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
-		--jq '.[] | if .status == "added" then "+" + .filename else .filename, .previous_filename // empty end' 2> /dev/null) ||
+		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
+			else .filename, "-" + (.previous_filename // empty) end' 2> /dev/null) ||
 		return 1
 	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml"
-	printf '%s\n' "$files" | grep -q '^+\?tools/write/' && return 1
+	printf '%s\n' "$files" | grep -q '^[-+]\?tools/write/' && return 1
 	for gate in tools/checks/{commands,project,harness-mixed,machine-leak}.sh tools/write.sh \
 		$wiring .claude/settings.local.json tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh; do
-		printf '%s\n' "$files" | grep -qxF "$gate" && return 1
-		printf '%s\n' "$files" | grep -qxF "+$gate" &&
-			! printf '%s\n' "$files" | grep -qxF "+tools/checks/cases/$(basename "$gate" .sh).cases" && return 1
+		printf '%s\n' "$files" | grep -qxF -- "-$gate" && return 1
+		printf '%s\n' "$files" | grep -qxE "\+?${gate//./\\.}" || continue
+		case $gate in
+		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*) return 1 ;;
+		tools/checks/commands.sh|tools/checks/project.sh) cases='[^/]+' ;;
+		*) cases=$(basename "$gate" .sh) ;;
+		esac
+		printf '%s\n' "$files" | grep -qxE "\+?tools/checks/cases/$cases\.cases" || return 1
 	done
 	gh_proof "$@"
 }
