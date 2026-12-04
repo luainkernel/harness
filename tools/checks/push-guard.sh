@@ -66,7 +66,7 @@ trees=$(printf '%s\n' "$cmds" | awk -v dir="$cwd" -v push="$git push( |\$)" '
 	}
 	$0 ~ push {
 		d = dir
-		for (i = 2; $i != "push"; i++)
+		for (i = 2; i <= NF && $i != "push"; i++)
 			if ($i == "-C")
 				d = under(d, $++i)
 		print d

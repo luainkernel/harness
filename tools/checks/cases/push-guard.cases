@@ -35,6 +35,10 @@ pass	git status && git log -1
 pass	echo 'git rebase x && git push'
 pass	git log --grep 'rebase' && git push origin x
 pass	git push origin pull
+# a -C that the walk reads as taking the word push for its path, git's own or the value of a -c,
+# leaves it no push to stop on, and the walk ends with the command's words
+pass	git -C push
+pass	git -c -C push origin b:b
 pass	git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50803 origin b
 pass	git push --force-with-lease=refs/heads/b:ecdae4473 origin b
 pass	git -C other push --force-with-lease=b:0a546312895b398d28f8dcd5157d2141c2ca0f67 origin b
