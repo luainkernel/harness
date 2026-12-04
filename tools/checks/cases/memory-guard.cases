@@ -36,6 +36,10 @@ block	sed -i '/Run 001/d' ~/.claude/projects/r/memory/MEMORY.md
 block	cat > ~/.claude/projects/p/memory/no_sonnet.md <<'EOF'\nImplementation runs on Opus.\n\n**How to apply:** never set model sonnet.\nEOF
 block	cat >> ~/.claude/projects/p/memory/feedback_bare.md <<'EOF'\n---\n- also after a reboot\nEOF
 block	cat > ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n---\nname: project-batch\ntype: feedback\n---\nRun twice.\nEOF
+# a quoted string that spans lines, where the file does not stand yet
+block	printf -- '---\nname: feedback-new\ntype: feedback\n---\nRead the journal first.\n' > ~/.claude/projects/p/memory/feedback_new.md
+block	echo '---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.' > ~/.claude/projects/p/memory/feedback_new.md
+block	cat <<< "---\nname: feedback-new\ntype: feedback\n---\nRead the journal first." > ~/.claude/projects/p/memory/feedback_new.md
 pass	cat >> ~/.claude/projects/p/memory/feedback_bare.md <<'EOF'\n- also after a reboot, in AGENTS.md\nEOF
 pass	cat >> ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n**How to apply:** wait for the fourth run.\nEOF
 pass	echo '- [New](feedback_new.md) - read the journal first' >> scratch/memory/MEMORY.md
@@ -57,6 +61,9 @@ pass	sed 's/twice/three times/' ~/.claude/projects/p/memory/feedback_bare.md
 pass	grep -c twice ~/.claude/projects/p/memory/feedback_bare.md > /dev/null
 pass	echo more >> scratch/memory/feedback_bare.md
 pass	cat > scratch/memory/feedback_new.md <<'EOF'\n---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.\nEOF
+pass	printf -- '---\nname: feedback-new\ntype: user\n---\nReads Portuguese.\n' > ~/.claude/projects/p/memory/feedback_new.md
+pass	echo '---\nname: feedback-new\ntype: feedback\n---\nRead the journal first: tools/journal.sh.' > ~/.claude/projects/p/memory/feedback_new.md
+pass	echo '---\nname: project-batch\ntype: feedback\n---\nRun twice.' >> ~/.claude/projects/p/memory/project_batch.md
 # tool: Write
 block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.\n"}
 block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\ntype: feedback\n---\n\nRead the journal first.\n"}
