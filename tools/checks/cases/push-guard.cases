@@ -22,6 +22,14 @@ block	git -c pull.rebase=true pull && git push
 block	cd other && git pull --rebase && git push
 block	git -C other pull --rebase && git -C other push
 block	eval git pull\; git push
+# a redirection that ends the command names no file, and the commands before it are read
+block	git rebase origin/master && git push origin b:b >
+block	git rebase origin/master && git push origin b:b b:b>>
+block	git rebase origin/master && git push origin b:b <>
+block	git rebase origin/master && git push origin b:b &>
+block	git rebase origin/master\ngit push origin HEAD:master\nx >
+block	bash -c 'git rebase master && git push >'
+pass	git push origin b:b >
 pass	git push origin claude_x
 pass	git status && git log -1
 pass	echo 'git rebase x && git push'
