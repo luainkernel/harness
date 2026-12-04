@@ -65,3 +65,11 @@ silent	\tprobe, err := pgconn.ParseConfig("pa\x73sword=" + pa\x73swordProbe + " 
 fails	\tconninfo := "host=db " + "pa\x73sword=" + "hunter2"
 fails	\t\t{"a pa\x73sword", cluster.Database(t) + " pa\x73sword=secret", "", pa\x73swordRule},
 
+# a path the project's vendored key names (machine-leak.fixture.sh) is not read for the home of its author,
+# code another project wrote, and a credential committed in it is still committed
+# file: deps/upstream.lua
+silent	local notes = "/ho\x6de/upstream/notes"
+fails	local notes = "pa\x73sword: hunter2"
+fails	os.execute("su\x64o -S true")
+# file: lib/notes.lua
+fails	local notes = "/ho\x6de/upstream/notes"
