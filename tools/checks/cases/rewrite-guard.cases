@@ -123,3 +123,52 @@ pass	cd ~$U/r && git push -f origin kept:kept
 # cwd:
 pass	false && cd /tmp; git push -f origin kept:kept
 pass	cd /tmp || true; git push -f origin kept:kept
+# a push the configuration of the remotes it writes forces: remote.<name>.mirror where it names no refspec,
+# and a push refspec opening with +, which forces a source alone it maps too; a source alone any push refspec
+# maps writes a branch the words do not name (luainkernel/harness#192)
+# cwd: mirrored
+block	git push origin
+block	git push
+pass	git push other
+block	git -c remote.origin.mirror=yes push origin
+# the last value of the flag is the one git takes
+pass	git -c remote.origin.mirror=false push origin
+# cwd: forcing
+block	git push origin
+block	git push
+block	git push origin base
+block	git push both
+block	git push legacy
+block	git push -f gerrit base
+pass	git push gerrit
+pass	git push gerrit base
+# git maps a source alone that names a branch, and HEAD names none, nor a source with its +
+pass	git push origin HEAD
+pass	git push -u origin HEAD
+pass	git push -f origin HEAD
+pass	git push origin +base
+# the same from the command, its -c read and what moves the configuration git reads refused
+# cwd: on-kept
+block	git -c remote.origin.mirror=true push origin
+block	git -c remote.origin.mirror push origin
+block	git -c 'remote.origin.push=+refs/heads/*:refs/heads/*' push origin kept
+block	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=remote.origin.mirror GIT_CONFIG_VALUE_0=true git push origin
+block	export GIT_CONFIG_GLOBAL=x; git push origin
+block	HOME=x git push origin kept
+block	XDG_CONFIG_HOME=x git push origin kept
+block	GIT_COMMON_DIR=x git push origin
+block	GIT_CONFIG_PARAMETERS="'remote.origin.mirror'='true'" git push origin
+block	git --config-env remote.origin.mirror=M push origin
+pass	git -c remote.origin.mirror=false push origin
+# git refuses a refspec on a mirror, and maps none that names its destination
+pass	git -c remote.origin.mirror=true push origin kept
+pass	git -c 'remote.origin.push=+refs/heads/*:refs/heads/*' push origin kept:kept
+pass	HOME=x git push origin kept:kept
+# push.default=upstream maps a forced source alone onto the upstream its branch.<name>.merge names: restacked
+# onto kept, whose remote-tracking head kept-dep keeps (luainkernel/harness#239)
+# cwd:
+block	git -c push.default=upstream -c branch.restacked.merge=refs/heads/kept push -f origin restacked
+block	git -c push.default=tracking -c branch.restacked.merge=refs/heads/kept push -f origin refs/heads/restacked
+pass	git -c push.default=upstream -c branch.restacked.merge=refs/heads/restacked push -f origin restacked
+pass	git -c push.default=simple -c branch.restacked.merge=refs/heads/kept push -f origin restacked
+pass	git -c push.default=upstream -c branch.restacked.merge=refs/heads/kept push -f origin restacked:restacked

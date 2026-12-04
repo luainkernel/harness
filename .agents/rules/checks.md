@@ -302,7 +302,16 @@ does, a cluster of short flags up to the one that takes a value and a long optio
 names one, and skips the value of `-o`, `--push-option`, `--repo`, `--recurse-submodules`,
 `--receive-pack` and `--exec`, and the repository `--git-dir`, `GIT_DIR` or `pushd` names is the one it
 reads, a variable or `~` or a `cd` under `&&` or `||` read as `push-guard.sh` reads them
-(luainkernel/harness#150). `REWRITE_OK=1` runs it once that list is known to be stale.
+(luainkernel/harness#150). A push the configuration of the remotes it writes forces is read as forced:
+`remote.<name>.mirror` where it names no refspec, and a `remote.<name>.push` opening with `+`, which forces
+too a source alone it maps: `git push origin` passed under either, and `git push origin feature` under the
+second (luainkernel/harness#192). It reads that configuration with the command's `-c`, of the remote the push
+names, each of a group it names or every one where it names none, and the `Push:` lines of a remote
+`$GIT_DIR/remotes` defines; a forced push of a source alone that a push refspec, or `push.default=upstream`
+through its `branch.<name>.merge`, maps onto a branch it does not read is refused, as `git push -f origin
+feature` passed where git wrote its upstream (luainkernel/harness#239), and so is a push whose configuration
+a variable, `GIT_CONFIG_*`, `HOME`, `XDG_CONFIG_HOME` or `GIT_COMMON_DIR`, or `--config-env` moves.
+`REWRITE_OK=1` runs it once that list is known to be stale.
 
 `stacked-guard.sh`, wired before a shell call, refuses opening a pull request on a base other than
 the trunk, unless it opens as a draft: the branch `origin`'s HEAD names, else `master` or `main` as
