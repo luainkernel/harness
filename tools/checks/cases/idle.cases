@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply
+# a last paragraph on a run in flight, a wait on one or the wake-up it waits for, in Portuguese or English
+fails	A suite da #123 está rodando.
+fails	Mergeei a #122.\n\nAguardo a notificação do workflow da #124.
+fails	Quando o CI da #125 passar, mergeio.
+fails	The suite of one pull request is running.
+fails	Waiting for the review of #12.
+# a run in flight above the last paragraph, a wait quoted or in code, a wait on the maintainer
+silent	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
+silent	O texto "está rodando" é o que o check lê, e `aguardo o CI` também.
+silent	D3 aguarda a sua decisão.
+silent	Espero que a leitura esteja clara.
+# an empty reply
+silent	
