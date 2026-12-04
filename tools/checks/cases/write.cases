@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run under the gh cases.sh puts first on PATH, which fails every call: a route past its arguments
+# stops at its first lookup, before any write
+# args
+# a route write.sh does not list, none, one a shell would split and one that names a path: its usage, exit 2
+status 2	foo
+status 2
+status 2	merge;x
+status 2	../merge
+# each route is reached: past its arguments, its first lookup fails, exit 1
+status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key
+status 1	delete-branch luainkernel/harness b key
+status 1	release-publish luainkernel/harness 1 v0.1.0 key
+status 1	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key
+# each argument a route refuses before any lookup, its usage, exit 2: a count other than its own, a
+# repository with no owner, a number, a head, a branch or a tag of another form
+status 2	merge luainkernel/harness 1 4444444444444444444444444444444444444444
+status 2	merge luainkernel 1 4444444444444444444444444444444444444444 key
+status 2	merge luainkernel/harness x 4444444444444444444444444444444444444444 key
+status 2	merge luainkernel/harness 1 4444444 key
+status 2	delete-branch luainkernel/harness b
+status 2	delete-branch luainkernel b key
+status 2	delete-branch luainkernel/harness b;x key
+status 2	release-publish luainkernel/harness 1 v0.1.0
+status 2	release-publish luainkernel 1 v0.1.0 key
+status 2	release-publish luainkernel/harness x v0.1.0 key
+status 2	release-publish luainkernel/harness 1 0.1.0 key
+status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444
+status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key key
