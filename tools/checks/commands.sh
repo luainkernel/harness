@@ -299,9 +299,10 @@ COMMAND_PARSER='
 		n = 0
 		return 0
 	}
-	# a command substitution at i is a command of its own and part of the word; returns where it ends
-	function substitution(s, i,   j, depth, dollar) {
-		if (!(dollar = substr(s, i, 1) == "$"))
+	# a command substitution, or a process substitution, <(...) or >(...), at i is a command of its own and
+	# part of the word; returns where it ends
+	function substitution(s, i,   j, depth, paren) {
+		if (!(paren = substr(s, i, 1) != "`"))
 			j = i + index(substr(s, i + 1), "`")
 		else
 			for (j = i + 1; j <= length(s); j++)
@@ -309,7 +310,7 @@ COMMAND_PARSER='
 					break
 		if (j == i || j > length(s))
 			j = length(s)
-		Q[++nq] = substr(s, i + 1 + dollar, j - i - 1 - dollar)
+		Q[++nq] = substr(s, i + 1 + paren, j - i - 1 - paren)
 		O[nq] = outer # it runs under the variables of the shell that reads it
 		w = w substr(s, i, j - i + 1)
 		return j
@@ -395,7 +396,7 @@ COMMAND_PARSER='
 				i = ansi(s, i)
 			else if (c == "$" && substr(s, i + 1, 1) == "\"")
 				continue # a locale quote, $"...", reads as the double quote it opens
-			else if (c == "`" || c == "$" && substr(s, i + 1, 1) == "(")
+			else if (c == "`" || index("$<>", c) && substr(s, i + 1, 1) == "(")
 				i = substitution(s, i)
 			else if (c == " " || c == "\t")
 				word()
