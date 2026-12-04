@@ -39,7 +39,7 @@ refuse() {
 # the tree of the commit <sha>, read in the checkout <dir> when it holds the commit, else on GitHub
 tree() {
 	git -C "${2:-.}" rev-parse -q --verify "$1^{tree}" 2> /dev/null ||
-		gh api "repos/$repo/git/commits/$1" --jq .tree.sha 2> /dev/null
+		gh api "repos/$repo/git/commits/$1" --jq .tree.sha
 }
 
 # each reviewer of the repository's runs, newest first, a line each: when its run ended, whether it
@@ -92,7 +92,8 @@ recorded() {
 	local stamp verdict tip transcript checkout label effort lines same fixed at what
 	while IFS=$'\t' read -r stamp verdict tip transcript checkout label; do
 		same=
-		{ [ "$tip" = "$1" ] || [ "$(tree "$tip" "$checkout")" = "$2" ]; } && same=1
+		# a tip GitHub never received, of a checkout removed since, fails its lookup unprinted: another tree
+		{ [ "$tip" = "$1" ] || [ "$(tree "$tip" "$checkout" 2> /dev/null)" = "$2" ]; } && same=1
 		[ -n "$same" ] || { [ -z "$fixed" ] && [ "$verdict" != stopped ] && reviewing "$label" "$3" "$4"; } || continue
 		# an agent a run started after a /clear keeps its transcript in the session the clear started
 		[ -f "$transcript" ] || transcript=$(printf '%s\n' "${transcript%/*/subagents/workflows/*}"/*/subagents/workflows/"${transcript#*/subagents/workflows/}" | head -n 1)
@@ -130,7 +131,9 @@ if ! description=$(recorded "$sha" "$tree" "$open" "$branch"); then
 		refuse "the newest review at high effort of ${sha:0:9}, or of a commit of its tree, is not ready or none ran," \
 			"no fix of at most 20 lines after it is proved, and no pull request merged as it"
 	# a base that moved before the merge gives the trunk commit a tree no reviewer returned
-	elif reviewed=$(recorded "$head" "$(tree "$head")" "$number" "$branch"); then
+	elif ! tree=$(tree "$head"); then
+		refuse "the lookup of the tree of ${head:0:9} failed"
+	elif reviewed=$(recorded "$head" "$tree" "$number" "$branch"); then
 		description="merged from #$number, $reviewed"
 	elif gh_proved "$repo" "$number" "$login" "$head"; then
 		description="merged from #$number on its proof"
