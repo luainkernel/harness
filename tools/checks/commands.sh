@@ -674,10 +674,12 @@ gh_commands() {
 	local cwd
 	cwd=$(printf '%s' "$1" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
 	"${2:-commands}" "$1" | awk -v dir="${cwd:-$PWD}" "$FOLLOW_CD"'
-	# the file <path> names, with the quotes gh_body takes off taken off; - is stdin
+	# the file <path> names, with the quotes gh_body takes off taken off; - is stdin, and a path that opens
+	# with ~ stays as written, since the shell expands it unquoted and gh reads it under the directory
+	# quoted, which the parser has taken the quotes off of by now
 	function at(path) {
 		gsub(/^["\047\\]+|["\047\\]+$/, "", path)
-		return path == "" || path == "-" ? path : under(dir, path)
+		return path == "" || path == "-" || path ~ /^~/ ? path : under(dir, path)
 	}
 	# the gh api field at <i>, read from a file when it is <name>=@<file>
 	function field(i,   j) {

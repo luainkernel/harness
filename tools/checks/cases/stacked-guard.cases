@@ -70,6 +70,19 @@ pass	gh pr create --title 'rebase onto --base pr/a later' --base master
 pass	gh pr create --base pr/a --title 'not yet' -d
 pass	gh api repos/{owner}/{repo}/pulls -f base=pr/a -f head=h -f title='x' -F draft=true
 pass	gh api repos/{owner}/{repo}/pulls -f base=master -f head=h -f title='x -f base=pr/a'
+# a base the --input does not give is unknown, and a create on it opens as a draft or not at all
+block	gh api repos/{owner}/{repo}/pulls --input /no/such/pr.json
+block	gh api repos/{owner}/{repo}/pulls --input - <<< '{"base":"pr/a"}'
+block	gh api repos/{owner}/{repo}/pulls --input <(echo '{}')
+block	gh api repos/{owner}/{repo}/pulls --input ~/pr.json
+block	gh api repos/{owner}/{repo}/pulls --input '~/pr.json'
+block	gh api repos/{owner}/{repo}/pulls --input=~/pr.json
+block	gh api repos/{owner}/{repo}/pulls --input pr.json
+block	gh api -X PATCH repos/{owner}/{repo}/pulls/3 --input /no/such/pr.json
+block	gh api -X PATCH repos/{owner}/{repo}/pulls/3 --input '~/pr.json'
+pass	gh api -X PATCH repos/{owner}/{repo}/pulls/8 --input /no/such/pr.json
+pass	gh api repos/{owner}/{repo}/pulls --input master.json
+pass	gh api repos/{owner}/{repo}/pulls --input draft.json
 # a gh on keyed/ answers as stub/'s only with the token in key, which the command reads into GH_TOKEN
 # env: PATH=keyed:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=

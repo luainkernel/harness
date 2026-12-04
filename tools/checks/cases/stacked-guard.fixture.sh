@@ -9,7 +9,8 @@
 # a gh on stub/ that answers GitHub's pulls/9 is not a draft and pulls/8 is one, in luainkernel/lunatik or
 # the checkout's repository alone, and that the default branch of luainkernel/lunatik is master and that
 # of luainkernel/sibling main, and one on keyed/ that answers as it only with the token in key; under
-# trunk/, a checkout of luainkernel/sibling whose origin's HEAD names main.
+# trunk/, a checkout of luainkernel/sibling whose origin's HEAD names main, beside which the JSON of a
+# create on master under a directory named ~, which a path opening with ~ would read there.
 #
 # Usage: bash tools/checks/cases/stacked-guard.fixture.sh <dir>
 
@@ -19,6 +20,7 @@ jq -n '{head: "stacked", base: "bump", body: "A fifo."}' > stacked.json
 jq -n '{head: "stacked", base: "bump", draft: true, body: "A fifo."}' > draft.json
 jq -n '{head: "stacked", base: "master", body: "A fifo."}' > master.json
 jq -n '{base: "bump"}' > move.json
+mkdir ./~ && cp master.json ./~/pr.json
 cp stacked.json sub/s.json
 cp stacked.json sub/master.json
 git init -q trunk && git -C trunk remote add origin https://github.com/luainkernel/sibling.git &&
