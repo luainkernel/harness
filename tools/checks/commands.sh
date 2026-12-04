@@ -220,8 +220,20 @@ COMMAND_PARSER='
 				set = set substr(W[i], 1, index(W[i], "=")) " "
 			else if (W[i] == "-" && dash) # the empty environment env reads
 				continue
-			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|time|builtin|command|exec|nohup|lunatik-host|lua[0-9.]*)$/)
+			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|lunatik-host|lua[0-9.]*)$/)
 				continue
+			else if (k == "time") # GNU time, whose -p and -- the keyword takes too
+				i = options(i + 1, "f:o:", "format: output-file:") - 1
+			else if (k == "exec")
+				i = options(i + 1, "a:") - 1
+			else if (k == "command") {
+				for (c = options(i + 1); ++i < c; )
+					if (W[i] ~ /^-[^-]*[vV]/) { # it describes the command and runs none
+						n = 0
+						return 0
+					}
+				i--
+			}
 			else if (k == "coproc") # the name it gives stands only before a compound command
 				i += W[i + 1] ~ /^[A-Za-z_][A-Za-z_0-9]*$/ && W[i + 2] ~ /^(\{|if|while|until)$/
 			else if (k == "sudo")
@@ -239,7 +251,7 @@ COMMAND_PARSER='
 			else if (k == "xargs")
 				i = options(i + 1, "a:d:E:e::I:i::L:l::n:P:s:", "arg-file: delimiter: max-args: max-chars: " \
 					"max-procs: process-slot-var:") - 1
-			else if (k == "setsid")
+			else if (k ~ /^(builtin|nohup|setsid)$/)
 				i = options(i + 1) - 1
 			else if (k == "ip" && W[i + 1] == "netns" && W[i + 2] == "exec")
 				i += 3 # and the namespace
