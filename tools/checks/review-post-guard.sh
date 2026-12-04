@@ -13,7 +13,7 @@
 # Reads the command field of the raw hook input through commands.sh: the
 # description beside it and the commands chained with the post are not the post.
 #
-# The text of a post is read from the files the command names (body=@<file>,
+# The text of a post is read from the files the command names (body=@<file>, message=@<file> of a dismissal,
 # --body-file, --input) and run through machine-leak.sh, since a review comment
 # is how the machine escaped into GitHub before any file did, and through the
 # check that every text, the review body and each inline comment, opens with
@@ -53,7 +53,7 @@ while IFS= read -r post; do
 		case $body in
 		"") ;;
 		inline)
-			[ "$(printf '%s' "$post" | awk '{ print $2 }')" = api ] && body='-F body=@<file>' || body='--body-file <file>'
+			[ "$(printf '%s' "$post" | awk '{ print $2 }')" = api ] && body='-F body=@<file>, or message=@<file> on a dismissal' || body='--body-file <file>'
 			echo "review-post-guard: the text of a post is read from a file: pass it as $body." >&2
 			exit 2 ;;
 		*)
@@ -94,8 +94,8 @@ alert='> \[!NOTE\]'
 llm='> This [a-z]+ was written by an LLM, not a human\.'
 unsigned=$(for f in $files; do
 	case "$(head -c 1 "$f")" in
-		"{") grep -oE '"body"[[:space:]]*:[[:space:]]*"(\\.|[^"\\]){0,80}' "$f" |
-			grep -vE "^\"body\"[[:space:]]*:[[:space:]]*\"$alert"'\\n'"$llm" ;;
+		"{") grep -oE '"(body|message)"[[:space:]]*:[[:space:]]*"(\\.|[^"\\]){0,80}' "$f" |
+			grep -vE "^\"(body|message)\"[[:space:]]*:[[:space:]]*\"$alert"'\\n'"$llm" ;;
 		*) head -n 2 "$f" | tr '\n' '\t' | grep -qE "^$alert"$'\t'"$llm"$'\t' || echo "$f: $(head -n 1 "$f")" ;;
 	esac
 done)
