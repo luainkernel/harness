@@ -25,8 +25,8 @@ case "$command" in
 	*MESSAGE_OK=1*|*--cleanup=whitespace*|*--cleanup=verbatim*|*--cleanup=scissors*) exit 0 ;;
 esac
 
-git=$GIT_COMMAND
-commits=$(words "$input" | grep -E "$git commit( |\$)") || exit 0
+commits=$(git_words "$(words "$input")" . commit | cut -f 2- | sed 's/^/ /')
+[ -n "$commits" ] || exit 0
 
 # the files the commit's editor holds: the one GIT_EDITOR copies in, and the one -F reads under -e
 files=$(printf '%s' "$command" | sed -nE "s/.*GIT_EDITOR=[\"']?cp ([^ \"']+).*/\1/p")

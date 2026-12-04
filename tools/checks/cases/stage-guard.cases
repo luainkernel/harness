@@ -22,6 +22,10 @@ block	git --git-dir .git add -A
 block	git --work-tree . --namespace n commit -a -m x
 block	git -c core.quotepath add -A
 block	git -c 'user.name=A B' commit -am x
+# a value equal to a verb, taken as the value (#197)
+pass	git --git-dir add status .
+pass	git --work-tree commit log -a
+block	git --namespace add add .
 pass	git commit -m 'x -a y'
 pass	git add tools/checks/cases.sh
 pass	git add -p lib/luarcu.c
