@@ -119,6 +119,8 @@ block	git -C feature push --al origin
 block	git -C feature push --mi origin
 block	git -C feature push --b origin
 block	git push origin --all
+# --repo's value is the remote, so the word after it is a refspec
+block	cd feature && git push --repo origin master
 # the destination a push with no refspec or HEAD writes is the branch of its tree
 block	git push
 block	git push origin
@@ -176,6 +178,7 @@ pass	git push origin x:refs/tags/master
 pass	git push origin heads
 pass	git push origin refs/heads/b:refs/heads/b
 pass	git push origin --tags
+pass	git push origin --tag
 block	git push origin --tags master
 block	git push --follow-tags
 pass	git push origin -- b

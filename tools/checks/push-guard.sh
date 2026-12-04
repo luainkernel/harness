@@ -36,31 +36,19 @@ esac
 
 # the destination the push of <words> from <tree> writes on the trunk, printed, if any
 trunk_write() {
-	local word opt name skip=0 opts=1 args=0 tags=0
-	local -a words dsts=()
-	read -ra words <<< "$2"
-	for word in "${words[@]}"; do
-		if [ $skip -eq 1 ]; then
-			skip=0
-		elif [ $opts -eq 1 ] && [[ $word == -?* ]]; then
-			case $word in
-				--|--end-of-options) opts=0 ;;
-				--tags) tags=1 ;;
-				--*) for opt in --all:4 --mirror:3 --branches:3 --push-option:4 --receive-pack:6 --exec:3 \
-						--repo:5 --recurse-submodules:6; do
-					[[ ${#word} -ge ${opt#*:} && ${opt%:*} == "$word"* ]] || continue
-					[[ $opt == --[amb]* ]] && { echo "$word"; return; }
-					skip=1
-				done ;;
-				-*o) [[ $word =~ ^-[46dfnqukv]*o$ ]] && skip=1 ;;
-			esac
-		elif [ $((args++)) -gt 0 ]; then
-			word=${word#+}
-			[ "$word" = : ] && { echo :; return; }
-			dsts+=("${word##*:}")
-		fi
+	local word name opts
+	local -a dsts=()
+	push_read "$2"
+	opts=" ${PUSH_OPTS[*]} "
+	for word in --all --mirror --branches; do
+		[[ $opts == *" $word "* ]] && { echo "$word"; return; }
 	done
-	[ ${#dsts[@]} -gt 0 ] || [ $tags -eq 1 ] || dsts=(HEAD)
+	for word in "${PUSH_ARGS[@]:1}"; do
+		word=${word#+}
+		[ "$word" = : ] && { echo :; return; }
+		dsts+=("${word##*:}")
+	done
+	[ ${#dsts[@]} -gt 0 ] || [[ $opts == *" --tags "* ]] || dsts=(HEAD)
 	for word in "${dsts[@]}"; do
 		[[ $word = HEAD || $word = @ ]] && word=$(git -C "$1" symbolic-ref -q --short HEAD 2> /dev/null)
 		name=${word#refs/}

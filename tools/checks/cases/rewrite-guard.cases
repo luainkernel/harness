@@ -54,3 +54,72 @@ pass	git push origin
 block	git push -f origin
 pass	REWRITE_OK=1 git push -f origin kept
 pass	echo git push -f origin kept
+# the refspec ':' and a pattern write every branch they match, which git maps and the words do not name
+block	git push -f origin :
+block	git push -f origin -- :
+block	git push -f origin 'refs/heads/*'
+block	git push -f origin 'refs/heads/*:refs/heads/*'
+block	git push -f origin master --end-of-options 'refs/heads/*'
+block	git push -f origin +:
+pass	git push origin 'refs/heads/*'
+pass	git push origin :
+# a force among short flags, or abbreviated as parse-options takes it
+block	git push -uf origin kept
+block	git push -fu origin kept
+block	git push -fo ci.skip origin kept
+block	git push --force-w origin kept
+block	git push --force-with origin kept
+block	git push --force-w=kept:kept.old origin kept.new:kept
+block	git push --mir origin kept
+pass	git push -u origin kept
+pass	git push -of origin kept
+pass	git push -uf origin ahead
+pass	git push --force-w origin ahead
+# an abbreviation two names share is refused by git, which writes nothing
+pass	git push --force- origin kept
+pass	git push --forc origin kept
+# an option's value is no remote, in the next word or after an =
+block	git push -f -o ci.skip origin kept
+block	git push -f --push-option ci.skip origin kept
+block	git push -f --push-option=ci.skip origin kept
+block	git push -f --recurse-submodules check origin kept
+block	git push -f --recurse-submodules check origin
+block	git push -f --recu check origin
+block	git push -f --receive-pack /bin/x origin kept
+block	git push -f --exec /bin/x origin kept
+block	git push -f --repo origin kept:kept
+block	git push -f --no-verify origin kept
+pass	git push -f -o ci.skip origin ahead
+pass	git push -f --recurse-submodules check origin ahead
+pass	git push -f --recurse-submodules=check origin ahead
+pass	git push -f --repo origin ahead
+pass	git push -f --no-verify origin ahead
+# a long option git push does not know may take the next word, and a forced push that carries one is not read
+block	git push -f --newopt origin ahead
+block	git push -f --newopt value origin kept
+pass	git push --newopt origin ahead
+# the repository --git-dir, --git-dir= and GIT_DIR name is the one the push reads, from a directory that is
+# no checkout of the branch, and a pushd moves it as a cd does
+# cwd: elsewhere
+block	git --git-dir=../.git push -f origin kept:kept
+block	git --git-dir ../.git push -f origin kept:kept
+block	GIT_DIR=../.git git push -f origin kept:kept
+block	env GIT_DIR=../.git git push -f origin kept:kept
+block	export GIT_DIR=../.git && git push -f origin kept:kept
+block	export GIT_DIR=../.git; git push -f origin kept:kept
+block	pushd .. && git push -f origin kept:kept
+block	cd .. && git push -f origin kept:kept
+pass	git push -f origin kept:kept
+pass	git --git-dir=../.git push origin kept:kept
+pass	GIT_DIR=../.git git push -f origin ahead
+pass	git --git-dir=.git push -f origin kept:kept
+# a tree a variable or ~ names, and a cd that may not run, are read as the directory the command runs from
+# or not at all (luainkernel/harness#150), where git pushes from another
+pass	cd "$D" && git push -f origin kept:kept
+pass	git -C "$D" push -f origin kept:kept
+pass	GIT_DIR="$D" git push -f origin kept:kept
+pass	cd ~ && git push -f origin kept:kept
+pass	cd ~$U/r && git push -f origin kept:kept
+# cwd:
+pass	false && cd /tmp; git push -f origin kept:kept
+pass	cd /tmp || true; git push -f origin kept:kept

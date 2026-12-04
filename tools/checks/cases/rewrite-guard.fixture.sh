@@ -5,7 +5,8 @@
 #
 # Builds, in the empty directory <dir>, the repository rewrite-guard.cases reads. Each branch <b> has the
 # head the remote holds, tagged <b>.old, and the head a restack made, tagged <b>.new; origin/<b> is its
-# remote-tracking ref where it has one, and <b>-dep a branch based on one of the two heads.
+# remote-tracking ref where it has one, and <b>-dep a branch based on one of the two heads. <dir>/elsewhere is
+# a repository of its own with none of them.
 #
 # Usage: bash tools/checks/cases/rewrite-guard.fixture.sh <dir>
 
@@ -47,4 +48,8 @@ git checkout -q --detach "$(commit scratch detached.old)"
 git branch ahead "$(commit fixup ahead.old)"
 git branch ahead-dep "$(commit dep ahead.old)"
 git update-ref refs/remotes/origin/ahead ahead.old
+
+
+# a checkout the push is run from that holds none of them
+git init -q -b master elsewhere
 

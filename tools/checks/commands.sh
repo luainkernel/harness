@@ -527,6 +527,55 @@ git_pushes() {
 	git_runs "$1" "$2" push
 }
 
+# git push's long options, a colon after the one whose value is the next word where no = gives it
+GIT_PUSH_OPTIONS='all branches mirror delete tags dry-run porcelain force force-with-lease force-if-includes
+	thin set-upstream progress prune verify signed atomic follow-tags ipv4 ipv6 verbose quiet
+	repo: receive-pack: exec: push-option: recurse-submodules:'
+
+# the words <words> of a git push, read as parse-options reads them: PUSH_OPTS holds each option by the long
+# name it is, a flag of a cluster and the unique prefix of a name included, its value after an =, even the
+# one that took the next word; PUSH_ARGS the words that are no option, the remote and then the refspecs, the
+# value of --repo ahead of them; PUSH_UNKNOWN the first long option it does not know, which may take the
+# next word. The value of -o is the next word only where -o ends its cluster
+push_read() {
+	local word name long match value head i n opts=1 repo=
+	local -a words
+	PUSH_OPTS=() PUSH_ARGS=() PUSH_UNKNOWN=
+	read -ra words <<< "$1"
+	for ((i = 0; i < ${#words[@]}; i++)); do
+		word=${words[i]}
+		if [ $opts -eq 0 ] || [[ $word != -?* ]]; then
+			PUSH_ARGS+=("$word")
+		elif [[ $word == -- || $word == --end-of-options ]]; then
+			opts=0
+		elif [[ $word == --no-* ]]; then
+			PUSH_OPTS+=("$word")
+		elif [[ $word == --* ]]; then
+			name=${word%%=*} match= n=0
+			for long in $GIT_PUSH_OPTIONS; do
+				if [[ ${long%:} == "${name#--}" ]]; then
+					match=$long n=1
+					break
+				fi
+				[[ ${long%:} == "${name#--}"* ]] && { match=$long; n=$((n + 1)); }
+			done
+			if [ $n -ne 1 ]; then
+				PUSH_UNKNOWN=${PUSH_UNKNOWN:-$word}
+				continue
+			fi
+			value=${word#"$name"}
+			[[ $match == *: && -z $value ]] && value==${words[++i]}
+			PUSH_OPTS+=("--${match%:}$value")
+			[[ $match == repo: ]] && repo=${value#=}
+		else
+			head=${word%%o*}
+			[[ $head == *f* ]] && PUSH_OPTS+=(--force)
+			[[ $word == "${head}o" ]] && i=$((i + 1))
+		fi
+	done
+	[ -z "$repo" ] || PUSH_ARGS=("$repo" "${PUSH_ARGS[@]}")
+}
+
 # the CLI as the command, with a verb and what follows it matching the extended regex <rest>
 runs_lunatik() {
 	printf '%s\n' "$1" | grep -Eq "^([^ ]*/)?lunatik $2"

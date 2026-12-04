@@ -285,7 +285,14 @@ local branch: a restack moves the local branch to the new head before the push, 
 on that are the ones already rebased. A forced push that names no refspec, the remote alone or nothing
 past its options, is refused and asked to name the branch: git pushes what `push.default`, `--all` or
 `--mirror` resolves, which its words do not carry, and the guard passed every such push
-(luainkernel/harness#148). `REWRITE_OK=1` runs it once that list is known to be stale.
+(luainkernel/harness#148), as it passed `:` and a pattern, which write every branch they match, and a
+push that carries a long option it does not know, which may take the next word. It reads the push as
+`git push` does, as `push-guard.sh` does: `commands.sh` `push_read` takes the options as parse-options
+does, a cluster of short flags up to the one that takes a value and a long option by the prefix that
+names one, and skips the value of `-o`, `--push-option`, `--repo`, `--recurse-submodules`,
+`--receive-pack` and `--exec`, and the repository `--git-dir`, `GIT_DIR` or `pushd` names is the one it
+reads, a variable or `~` or a `cd` under `&&` or `||` read as `push-guard.sh` reads them
+(luainkernel/harness#150). `REWRITE_OK=1` runs it once that list is known to be stale.
 
 `stacked-guard.sh`, wired before a shell call, refuses opening a pull request on a base other than
 the trunk, unless it opens as a draft: the branch `origin`'s HEAD names, else `master` or `main` as

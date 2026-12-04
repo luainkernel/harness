@@ -15,8 +15,13 @@
 # head, a fixup on it, drops nothing, and so does one whose lease expects no branch there. A forced push
 # that names no refspec is blocked: what it writes, the current branch under push.default, every branch
 # under --all or every ref under --mirror, which force-updates them, git resolves and its words do not
-# name. Reads the command field of the raw hook input through commands.sh, so a command that only
-# mentions a push passes. REWRITE_OK=1 runs it once the list below is known to be stale.
+# name, as a refspec of ':' or a pattern does, and so is one that carries an option it does not know,
+# which may take the next word. Reads the push as git does, its options as commands.sh push_read
+# takes them and its tree as push-guard.sh does, where the command names it with a literal cd, pushd, -C,
+# --git-dir or GIT_DIR; a tree a variable or ~ names, or a cd under && or || that may not run, is read as
+# the directory the command runs from or not at all (luainkernel/harness#150). Reads the command field of
+# the raw hook input through commands.sh, so a command that only mentions a push passes. REWRITE_OK=1
+# runs it once the list below is known to be stale.
 
 input=$(cat)
 
@@ -36,19 +41,23 @@ esac
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 while IFS=$'\t' read -r tree words; do
 	git -C "$tree" rev-parse --git-dir > /dev/null 2>&1 || continue
-	# shellcheck disable=SC2086 # the words of the push, as commands.sh split them
-	set -- $words
+	push_read "$words"
 	forced=0
 	refspecs=()
-	for word; do
+	for word in "${PUSH_OPTS[@]}"; do
 		case "$word" in
-			--force|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror|-f) forced=1 ;;
-			-*) ;;
-			+*) forced=1; refspecs+=("${word#+}") ;;
-			*) refspecs+=("$word") ;;
+			--force|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror) forced=1 ;;
 		esac
 	done
+	for word in "${PUSH_ARGS[@]}"; do
+		[[ $word == +* ]] && forced=1
+		refspecs+=("${word#+}")
+	done
 	[ $forced -eq 1 ] || continue
+	if [ -n "$PUSH_UNKNOWN" ]; then
+		echo "rewrite-guard: a forced push that carries $PUSH_UNKNOWN, an option this guard does not know and which may take the next word, is not read; drop it or run the push as a command of its own with REWRITE_OK=1." >&2
+		exit 2
+	fi
 	# the first word that is not an option is the remote
 	if [ ${#refspecs[@]} -lt 2 ]; then
 		echo "rewrite-guard: a forced push that names no refspec writes refs git resolves, which this guard cannot read; name the branch: git push --force-with-lease=<branch>:<tip> <remote> <branch>" >&2
@@ -58,9 +67,13 @@ while IFS=$'\t' read -r tree words; do
 		src=${spec%%:*}
 		dst=${spec#*:}
 		dst=${dst#refs/heads/}
+		if [ -z "$dst" ] || [[ $dst == *'*'* ]]; then
+			echo "rewrite-guard: a forced push of '$spec', which names no one branch, writes refs this guard cannot read; name the branch: git push --force-with-lease=<branch>:<tip> <remote> <branch>" >&2
+			exit 2
+		fi
 		[ "$dst" = HEAD ] && dst=$(git -C "$tree" symbolic-ref -q --short HEAD)
 		old=refs/remotes/${refspecs[0]}/$dst
-		for word; do
+		for word in "${PUSH_OPTS[@]}"; do
 			case "$word" in
 				--force-with-lease="$dst":*|--force-with-lease=refs/heads/"$dst":*) old=${word#*:} ;;
 			esac
@@ -78,6 +91,6 @@ while IFS=$'\t' read -r tree words; do
 		} >&2
 		exit 2
 	done
-done < <(git_pushes "$cmds" "$cwd")
+done < <(git_runs "$cmds" "$cwd" push repo)
 exit 0
 
