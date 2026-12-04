@@ -110,7 +110,8 @@ request of each agent type, the requests that wrote the cache again with what ea
 pull requests the runs opened. It prints sums and counts, never a transcript's text. Given runs, it
 prints a line for each first, the one an implement-issue run's hand-back carries. Its baseline is
 its tables over 2026-10-28 to 2026-11-26, the window luainkernel/harness#6 measured, posted in
-https://github.com/luainkernel/harness/issues/6#issuecomment-7193630153.
+https://github.com/luainkernel/harness/issues/6#issuecomment-7193630153. `tools/checks/usage-cases.sh`
+holds what it prints over a fixture of transcripts to the tables it was proved on.
 
 ```sh
 bash tools/usage.sh --since 2026-11-27    # every run and session since that day

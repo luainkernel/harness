@@ -1,0 +1,33 @@
+#!/bin/bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# Runs tools/usage.sh over the transcripts cases/usage.fixture.sh writes and compares what it prints with
+# cases/usage.tables, which holds, under each line `$ usage.sh <arguments>`, what those arguments print:
+# what it counts rests on what Claude Code writes in a transcript, and no verdict of cases.sh reads a table.
+# Prints each case whose tables differ, with the diff, and a count, and exits 1 when one differs.
+#
+# Usage: bash tools/checks/usage-cases.sh
+
+dir=$(cd "$(dirname "$0")" && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+bash "$dir/cases/usage.fixture.sh" "$scratch" > /dev/null 2>&1 || { echo "usage.fixture.sh: fails"; exit 1; }
+awk -v cases="$scratch/" '/^\$ usage\.sh/ { n++; print > (cases n ".args"); next } n { print > (cases n ".tables") }' \
+	"$dir/cases/usage.tables"
+wrong=0
+total=0
+for args in "$scratch"/*.args; do
+	read -ra words < "$args"
+	case=${args%.args}
+	(cd "$scratch/project" && CLAUDE_CONFIG_DIR=$scratch/config bash "$dir/../usage.sh" "${words[@]:2}") > "$case.got" 2>&1
+	total=$((total + 1))
+	diff "$case.tables" "$case.got" > "$case.diff" && continue
+	echo "$(< "$args"): wrong tables"
+	cat "$case.diff"
+	wrong=$((wrong + 1))
+done
+echo "usage-cases: $((total - wrong)) of $total"
+[ $wrong -eq 0 ]
+
