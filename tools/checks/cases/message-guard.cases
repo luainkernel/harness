@@ -12,6 +12,8 @@ block	git commit --edit --file=hash.msg
 # a global option of git that takes its value in the next word, taken with that word
 block	git --work-tree . commit -e -F hash.msg
 block	git -c 'user.name=A B' commit -e -F hash.msg
+# a value equal to a verb, taken as the value (#197)
+pass	git --git-dir commit grep -e x -F hash.msg
 pass	GIT_EDITOR="cp plain.msg" git commit -q --fixup=amend:HEAD
 pass	GIT_EDITOR="cp hash.msg" git commit -q --cleanup=whitespace --fixup=amend:HEAD
 pass	git commit -F hash.msg
