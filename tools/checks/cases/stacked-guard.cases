@@ -70,6 +70,26 @@ pass	gh pr create --title 'rebase onto --base pr/a later' --base master
 pass	gh pr create --base pr/a --title 'not yet' -d
 pass	gh api repos/{owner}/{repo}/pulls -f base=pr/a -f head=h -f title='x' -F draft=true
 pass	gh api repos/{owner}/{repo}/pulls -f base=master -f head=h -f title='x -f base=pr/a'
+# a write that names no repository takes the trunk of the checkout it runs in, past each cd and pushd before it
+block	cd trunk && gh pr create --base master
+pass	cd trunk && gh pr create --base main
+block	pushd trunk && gh pr create --base master
+block	x=${| cd trunk; }; gh pr create --base master
+block	cd trunk && gh api repos/{owner}/{repo}/pulls -f head=a -f base=master -F body=@b.md
+pass	cd sub && gh pr create --base master
+block	cd sub && gh pr create --base main
+# cwd: trunk
+block	gh pr create --base master
+pass	cd .. && gh pr create --base master
+block	cd .. && gh pr create --base main
+pass	cd .. && gh -R luainkernel/sibling pr create --base main
+# cwd:
+# the draft a move reads is asked where the write runs, which answers only from trunk/
+# env: PATH=where:../where:/usr/local/bin:/usr/bin:/bin
+pass	cd trunk && gh pr edit 8 --base bump
+block	gh pr edit 8 --base bump
+block	cd sub && gh pr edit 8 --base bump
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 # a base the --input does not give is unknown, and a create on it opens as a draft or not at all
 block	gh api repos/{owner}/{repo}/pulls --input /no/such/pr.json
 block	gh api repos/{owner}/{repo}/pulls --input - <<< '{"base":"pr/a"}'
