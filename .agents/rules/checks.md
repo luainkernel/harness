@@ -902,6 +902,14 @@ branch the remote shares, are refused whatever they name. A push with no refspec
 writes the branch of its tree, read where the command names the tree with a literal `cd`, `pushd`,
 `-C`, `--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included; a
 tree named by a variable is read as the directory the command runs from or not at all
-(luainkernel/harness#150), and a push mapped by `remote.<name>.push` or `push.default=upstream` is read
-as git's default.
+(luainkernel/harness#150). A push with no refspec, or with a source and no destination, goes where the
+tree's configuration maps it, as `builtin/push.c` reads it: the push refspecs of a remote, read over every
+remote so that a group, `remote.pushDefault` and `branch.<name>.pushRemote` need no reading, its
+`mirror` flag and `push.default=matching`, refused as `--mirror` and `:` are, and under
+`push.default=upstream` or `tracking` the branch's `branch.<name>.merge`; `HEAD` git maps through none
+of them. A pattern among a remote's push refspecs refuses a branch named alone, which it may map onto
+the trunk. What the guard reads in no tree is refused: a `-c` or `--config-env` of a key under `push`,
+`remote`, `remotes` or `branch` given to a push, one under `alias` or `include` and a `GIT_CONFIG`
+variable given to any git, which an alias makes a push, and an alias, looked up in the tree git runs it
+in, that runs push, itself or through another alias (luainkernel/harness#208).
 

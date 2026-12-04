@@ -7,7 +7,10 @@
 # commit, written with a fixed author, committer and date so that its hash, which the cases name as a
 # lease, is the same on every run, <dir>/other is a repository of its own that does not hold it, and
 # <dir>/stopped one with a rebase in progress, which <dir>/'stopped too' links to under a name that
-# holds a space, and <dir>/feature one on a branch that is not the trunk, <dir>/detached one on no branch.
+# holds a space, and <dir>/feature one on a branch that is not the trunk, <dir>/detached one on no branch,
+# whose push refspec maps a branch onto the trunk.
+# <dir>/mapped, upstream, tracking, matching, mirror and patterned are on a branch b whose configuration
+# maps a push onto the trunk, and <dir>/aliased one whose aliases run push.
 #
 # Usage: bash tools/checks/cases/push-guard.fixture.sh <dir>
 
@@ -18,5 +21,16 @@ git init -q -b master . && git commit -q --allow-empty -m root || exit 1
 git init -q -b master other && git -C other commit -q --allow-empty -m other
 git init -q -b master stopped && mkdir stopped/.git/rebase-merge && ln -s stopped 'stopped too'
 git init -q -b feature feature
-git init -q -b master detached && git -C detached commit -q --allow-empty -m d && git -C detached checkout -q --detach
+git init -q -b master detached && git -C detached commit -q --allow-empty -m d && git -C detached checkout -q --detach &&
+	git -C detached config remote.origin.push refs/heads/x:refs/heads/master
+git init -q -b b mapped && git -C mapped config remote.origin.push refs/heads/b:refs/heads/master
+git init -q -b b upstream && git -C upstream config push.default upstream &&
+	git -C upstream config branch.b.merge refs/heads/master && git -C upstream config branch.c.merge refs/heads/c
+git init -q -b b tracking && git -C tracking config push.default tracking && git -C tracking config branch.b.merge master
+git init -q -b b matching && git -C matching config push.default matching
+git init -q -b b mirror && git -C mirror config remote.backup.mirror true
+git init -q -b b patterned && git -C patterned config remote.origin.push 'refs/heads/*:refs/heads/*'
+git init -q -b b aliased && git -C aliased config alias.p push && git -C aliased config alias.q 'p origin' &&
+	git -C aliased config alias.s '!git push origin HEAD:master' && git -C aliased config alias.st status &&
+	git -C aliased config alias.loop1 loop2 && git -C aliased config alias.loop2 loop1
 
