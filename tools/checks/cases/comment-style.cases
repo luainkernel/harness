@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: body.lua
+silent	local function f()\n\t-- the gh call that edits the body\n\tlocal cmd = "gh issue edit 25 --body-file BODY"\nend\n
+fails	local function f()\n\t-- the gh call that edits the body\n\tlocal cmd = "gh issue edit 25" -- and a second reason\nend\n
+silent	local function f()\n\t-- why\n\tlocal cmd = 'a\' --b'\nend\n
+silent	local function f()\n\t-- why\n\tlocal cmd = [==[a ]] --b]==]\nend\n
+fails	local function f()\n\t-- why\n\tlocal cmd = [[ " ]] -- and why "\nend\n
+fails	local function f()\n\t-- why\n\tlocal cmd = "a\" --b" -- and why\nend\n
+# file: body.c
+silent	void f(void)\n{\n\t/* why */\n\tg("a /* b */ // c");\n}\n
+silent	void f(void)\n{\n\t/* why */\n\tg('"', "a /* b */");\n}\n
+fails	void f(void)\n{\n\t/* why */\n\tg("a"); /* and why */\n}\n
+# file: body.sh
+silent	echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx #123"\n
+silent	echo 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"\" #1"\n
+silent	echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" a#bc\n
+fails	echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" # one reason\n
+fails	echo 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\' # one reason\n
