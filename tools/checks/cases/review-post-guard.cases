@@ -24,6 +24,19 @@ block	gh -R luainkernel/lunatik issue comment 871 --body-file line.md
 block	gh -Rluainkernel/lunatik pr comment 871 --body-file line.md
 block	gh pr close 871 --comment done
 block	gh -R luainkernel/lunatik pr close 871 --comment done
+# a word gh takes as the value of another option of the close, or reads past --, is no comment
+pass	gh issue close 5 -r 'not planned'
+pass	gh issue reopen 5
+pass	gh issue close 5 --reason --comment
+pass	gh issue close 5 --duplicate-of -c
+pass	gh issue close 5 -r -c
+pass	gh issue close 5 --reason -dc done
+pass	gh --reason -c issue close 5
+pass	gh issue close 5 -R -c
+pass	gh issue close 5 -- -c
+block	gh issue close 5 -r completed -c done
+block	gh issue close 5 --duplicate-of 4 --comment=done
+block	gh issue reopen 5 -c done
 # a private repository LUNATIK_CONSUMERS lists, the origin of vault/, is named in a post to any repository but itself
 # env: LUNATIK_CONSUMERS=vault
 block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@vault.md

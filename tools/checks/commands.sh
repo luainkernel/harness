@@ -112,12 +112,13 @@ COMMAND_PARSER='
 	# whether the option o of the gh command at i takes the next word as its value, as gh 2.97 defines
 	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
 	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
-	# its verb gives them a value, since another verb reads each as a switch
+	# its verb gives them a value, since another verb reads each as a switch, and so --comment of a close
+	# or a reopen, and --reason and --duplicate-of of gh issue close
 	function valued(i, o,   v) {
 		if (W[i + 1] == "api")
 			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
 		v = W[i + 1] " " W[i + 2]
-		if (v ~ / (close|reopen)$/ && o == "--comment")
+		if (v ~ / (close|reopen)$/ && o == "--comment" || v == "issue close" && o ~ /^--(reason|duplicate-of)$/)
 			return 1
 		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" :
 			v == "issue close" ? "cr" : v ~ / (close|reopen)$/ ? "c" : ""

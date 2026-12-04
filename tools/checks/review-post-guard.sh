@@ -34,7 +34,18 @@ case "$(command_words "$input")" in
 esac
 
 cmds=$(gh_commands "$input")
-if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | grep -qE -- ' (-c|--comment)([ =]|$)'; then
+# a comment flag as gh reads it: not the word another option of the close takes as its value, nor one past --
+if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | awk '
+	{
+		for (i = 4; i <= NF && $i != "--"; i++)
+			if ($i ~ /^(-c|--comment)(=|$)/)
+				found = 1
+			else if ($i ~ /^(-r|--reason|--duplicate-of|-R)$/)
+				i++
+	}
+	END {
+		exit !found
+	}'; then
 	echo "review-post-guard: a comment given to a close or a reopen is text no file carries: post it through the comments endpoint, where this guard reads it, then close." >&2
 	exit 2
 fi
