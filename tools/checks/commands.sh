@@ -506,19 +506,24 @@ FOLLOW_CD='
 # it runs in, resolved against every cd before it and its own -C, a tab, and its words past <verb>, the
 # first word no global option takes. With a fourth argument, the repository a command names with
 # --git-dir or an exported GIT_DIR, or with a GIT_DIR before it, is the directory printed, for a verb that
-# reads the repository and no work tree. An empty <verb> takes every git, its words from its verb on
+# reads the repository and no work tree; with a fifth, a tab and the key=value of each -c it carries follow,
+# a space between them and the unit separator for a space one holds. An empty <verb> takes every git, its
+# words from its verb on
 git_runs() {
 	printf '%s\n' "$1" | awk -v dir="${2:-.}" -v verb="$3" -v run="$GIT_COMMAND${3:+ $3}( |\$)" \
-		-v repo="$4" -v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
+		-v repo="$4" -v config="$5" -v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
 	$1 == "export" && $2 ~ /^GIT_DIR=/ {
 		gitdir = substr($2, 9)
 	}
 	$0 ~ run {
 		d = dir
 		g = gitdir
+		c = ""
 		for (i = 2; $i ~ /^-/; i++)
 			if ($i == "-C")
 				d = under(d, $++i)
+			else if ($i == "-c")
+				c = c (c == "" ? "" : " ") $++i
 			else if ($i == "--git-dir")
 				g = $++i
 			else if ($i ~ /^--git-dir=/)
@@ -533,7 +538,7 @@ git_runs() {
 		for (i += verb != ""; i <= NF; i++)
 			rest = rest (rest == "" ? "" : " ") $i
 		gsub(/\037/, " ", rest)
-		print d "\t" rest
+		print d "\t" rest (config != "" ? "\t" c : "")
 	}'
 }
 

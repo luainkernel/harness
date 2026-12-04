@@ -20,8 +20,14 @@
 # takes them and its tree as push-guard.sh does, where the command names it with a literal cd, pushd, -C,
 # --git-dir or GIT_DIR; a tree a variable or ~ names, or a cd under && or || that may not run, is read as
 # the directory the command runs from or not at all (luainkernel/harness#150). Reads the command field of
-# the raw hook input through commands.sh, so a command that only mentions a push passes. REWRITE_OK=1
-# runs it once the list below is known to be stale.
+# the raw hook input through commands.sh, so a command that only mentions a push passes. A push is forced
+# too by the configuration of the remotes it writes, remote.<name>.mirror where it names no refspec and a
+# remote.<name>.push opening with +, which also maps a refspec that names a source alone onto a destination,
+# as push.default=upstream does onto its upstream: for such a push it reads the configuration of the remote
+# it names, each of a group it names or every one where it names none, with the command's -c, and refuses a
+# forced push of a source alone that a push refspec or push.default=upstream maps, and one under a variable
+# or --config-env that moves the configuration git reads
+# (luainkernel/harness#192). REWRITE_OK=1 runs it once the list below is known to be stale.
 
 input=$(cat)
 
@@ -39,7 +45,11 @@ case "$(command_text "$input")" in
 esac
 
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
-while IFS=$'\t' read -r tree words; do
+moved=$({ printf '%s\n' "$cmds"; assignments "$input"; } |
+	grep -oE '(^| )(GIT_CONFIG[A-Z0-9_]*|HOME|XDG_CONFIG_HOME|GIT_COMMON_DIR)=|(^| )--config-env' | head -1 | tr -d ' =')
+while IFS= read -r run; do
+	tree=${run%%$'\t'*} run=${run#*$'\t'}
+	words=${run%$'\t'*} config=${run##*$'\t'}
 	git -C "$tree" rev-parse --git-dir > /dev/null 2>&1 || continue
 	push_read "$words"
 	forced=0
@@ -49,10 +59,59 @@ while IFS=$'\t' read -r tree words; do
 			--force|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror) forced=1 ;;
 		esac
 	done
+	plain=
 	for word in "${PUSH_ARGS[@]}"; do
 		[[ $word == +* ]] && forced=1
+		# a source alone that names a branch, which git maps through the configuration: HEAD names none, and
+		# set_refspecs matches a forced one with its +, which names none either
+		[ ${#refspecs[@]} -eq 0 ] || [[ $word == *:* || $word == +* || $word == HEAD || $word == @ ]] || plain+=" $word"
 		refspecs+=("${word#+}")
 	done
+	mapped=
+	# git reads the remotes' configuration for a push that names no refspec, or a source alone
+	if [ ${#refspecs[@]} -lt 2 ] || [ -n "$plain" ]; then
+		if [ -n "$moved" ]; then
+			echo "rewrite-guard: a push that names no refspec, or a source alone, under $moved, which moves the configuration git reads for it, is not read; name each refspec as <source>:<branch>, or run the push as a command of its own with REWRITE_OK=1." >&2
+			exit 2
+		fi
+		read -ra pairs <<< "$config"
+		cfg=()
+		for pair in "${pairs[@]}"; do
+			cfg+=(-c "${pair//$'\037'/ }")
+		done
+		remotes=('*')
+		[ ${#refspecs[@]} -eq 0 ] ||
+			read -ra remotes <<< "$(git -C "$tree" "${cfg[@]}" config --get-all "remotes.${refspecs[0]}" 2> /dev/null | tr '\n' ' ') ${refspecs[0]}"
+		# the last value of a remote's mirror flag, as git takes it
+		declare -A mirrors=()
+		while read -r key value; do
+			name=${key#remote.} name=${name%.*}
+			for remote in "${remotes[@]}"; do
+				# shellcheck disable=SC2053 # a remote's name, or * for any
+				[[ $name == $remote ]] || continue
+				case $key in
+					*.mirror) mirrors[$name]=$value ;;
+					*) mapped+=" $value" ;;
+				esac
+			done
+		done < <(git -C "$tree" "${cfg[@]}" config --type=bool --get-regexp '^remote\..*\.mirror$'
+			git -C "$tree" "${cfg[@]}" config --get-regexp '^remote\..*\.push$'
+			# a remote $GIT_DIR/remotes/<name> defines, which git still reads
+			for file in "$(git -C "$tree" rev-parse --path-format=absolute --git-path remotes)"/*; do
+				[ -f "$file" ] && sed -n "s/^Push:[[:space:]]*/remote.${file##*/}.push /p" "$file"
+			done)
+		# push.default=upstream maps a branch named alone onto the one its branch.<name>.merge names, read
+		# where that is another branch
+		if [[ $(git -C "$tree" "${cfg[@]}" config push.default 2> /dev/null) =~ ^(upstream|tracking)$ ]]; then
+			for word in $plain; do
+				word=${word#refs/} word=${word#heads/}
+				mapped+=$(git -C "$tree" "${cfg[@]}" config --get-all "branch.$word.merge" 2> /dev/null |
+					grep -Fvx -e "refs/heads/$word" -e "$word" | sed 's/^/ /')
+			done
+		fi
+		[[ $mapped == *' +'* ]] && forced=1
+		[ ${#refspecs[@]} -lt 2 ] && [[ " ${mirrors[*]} " == *' true '* ]] && forced=1
+	fi
 	[ $forced -eq 1 ] || continue
 	if [ -n "$PUSH_UNKNOWN" ]; then
 		echo "rewrite-guard: a forced push that carries $PUSH_UNKNOWN, an option this guard does not know and which may take the next word, is not read; drop it or run the push as a command of its own with REWRITE_OK=1." >&2
@@ -64,6 +123,10 @@ while IFS=$'\t' read -r tree words; do
 		exit 2
 	fi
 	for spec in "${refspecs[@]:1}"; do
+		if [[ "$plain " == *" $spec "* ]] && [ -n "$mapped" ]; then
+			echo "rewrite-guard: a forced push of '$spec', which remote.<name>.push or push.default=upstream maps onto a branch this guard does not read, is not read; name the branch: git push --force-with-lease=<branch>:<tip> <remote> $spec:<branch>" >&2
+			exit 2
+		fi
 		src=${spec%%:*}
 		dst=${spec#*:}
 		dst=${dst#refs/heads/}
@@ -91,6 +154,6 @@ while IFS=$'\t' read -r tree words; do
 		} >&2
 		exit 2
 	done
-done < <(git_runs "$cmds" "$cwd" push repo)
+done < <(git_runs "$cmds" "$cwd" push repo config)
 exit 0
 

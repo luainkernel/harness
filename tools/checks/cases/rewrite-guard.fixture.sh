@@ -53,3 +53,13 @@ git update-ref refs/remotes/origin/ahead ahead.old
 # a checkout the push is run from that holds none of them
 git init -q -b master elsewhere
 
+# checkouts whose remotes' configuration forces a push: origin a mirror in one, and in the other origin's
+# push refspec opening with +, gerrit's mapping a branch with none, a group of both and a remote
+# $GIT_DIR/remotes defines
+git init -q -b base mirrored && git -C mirrored config remote.origin.mirror true
+git init -q -b base forcing
+git -C forcing config remote.origin.push '+refs/heads/*:refs/heads/*'
+git -C forcing config remote.gerrit.push 'refs/heads/*:refs/for/*'
+git -C forcing config remotes.both 'gerrit origin'
+mkdir forcing/.git/remotes && printf 'URL: ../r.git\nPush: +refs/heads/*:refs/heads/*\n' > forcing/.git/remotes/legacy
+
