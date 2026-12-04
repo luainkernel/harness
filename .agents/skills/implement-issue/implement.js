@@ -104,7 +104,6 @@ const PUSH = a.push === false
   ? 'Push nothing: the session that launched this workflow pushes the branch.'
   : 'Push each commit as a command of its own, as you make it.'
 const DRAFT = base === trunk ? '' : ' It opens as a draft (`-F draft=true`), which GitHub will not merge before its base.'
-const RELAUNCHES = 3
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
 // ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt
 const CEILING = (file) => `
@@ -114,14 +113,17 @@ checkpoint and git: write in the checkpoint where you are, the worktree and what
 push it as this prompt says, and answer with ceiling true and the rest as far as it stands; an agent launched in
 your place reads the checkpoint first.
 `
-// an agent the ceiling stopped is launched again on its prompt, which reads the checkpoint first
+// an agent the ceiling stopped is launched again on its prompt, which reads the checkpoint first: once, and
+// again after each relaunch that pushed a commit
 const ceiled = async (prompt, file, options) => {
-  let answer = await agent(prompt + CEILING(file), options)
-  for (let n = 1; answer?.ceiling && n <= RELAUNCHES; n++)
-    answer = await agent(prompt + CEILING(file), { ...options, label: `${options.label}:${n + 1}` })
+  let answer = await agent(prompt + CEILING(file), options), last
+  for (let n = 2; answer?.ceiling && (n === 2 || answer.head !== last); n++) {
+    last = answer.head
+    answer = await agent(prompt + CEILING(file), { ...options, label: `${options.label}:${n}` })
+  }
   if (!answer?.ceiling)
     return answer
-  log(`${options.label} stopped at the ceiling ${RELAUNCHES + 1} times; the session reads ${file}`)
+  log(`${options.label} stopped at the ceiling with no commit since its last launch; the session reads ${file}`)
   return null
 }
 
