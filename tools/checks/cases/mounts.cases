@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory mounts.fixture.sh writes, each case the token the file mounts.sh is handed holds,
+# cases and what the case reads, over the repositories HARNESS_MOUNTS names, the machine's own replaced
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: RELEASE=v0.1.2
+# env: HARNESS_MOUNTS=
+# file: key
+# a mount at the release exits 0, its URL read in any case, with or without .git, its path by the
+# name it is mounted under, on the repository's default branch, and the trunk past the release fails
+# nothing
+named	cases, no repository
+# env: HARNESS_MOUNTS=example/release
+named	cases, at the release by https with .git
+# env: HARNESS_MOUNTS=example/upper
+named	cases, at the release by ssh in capitals under another name and branch
+# behind the release, on a commit the release does not hold, unreadable and with no mount, each exits 1
+# env: HARNESS_MOUNTS=example/behind
+fails	cases, behind the release
+# env: HARNESS_MOUNTS=example/diverged
+fails	cases, on a commit the release does not hold
+# env: HARNESS_MOUNTS=example/missing
+fails	cases, a repository that cannot be read
+# env: HARNESS_MOUNTS=example/file
+fails	cases, a file where the mount sits
+# env: HARNESS_MOUNTS=example/other
+fails	cases, a submodule of another repository
+# env: HARNESS_MOUNTS=example/none
+fails	cases, no .gitmodules
+# one repository behind exits 1 whatever the next reads, and a repository named twice, in any case, is
+# read once
+# env: HARNESS_MOUNTS=example/behind\nexample/release
+fails	cases, behind and then at the release
+# env: HARNESS_MOUNTS=example/release\n\nexample/upper\nExample/Release
+named	cases, a repository named twice
+# a harness with no release exits 1
+# env: HARNESS_MOUNTS=example/release
+# env: RELEASE=
+fails	cases, no release
