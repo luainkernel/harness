@@ -388,7 +388,7 @@ COMMAND_PARSER='
 					delim = "?"
 				}
 				else {
-					while (index("<>&|", substr(s, i + 1, 1)))
+					while (i < length(s) && index("<>&|", substr(s, i + 1, 1)))
 						i++
 					redirect = 1
 					write = c != "<"
