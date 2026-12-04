@@ -10,9 +10,11 @@
 # left, no send recorded. The session's first and sixth are written on two lines, the second carrying
 # more output, the sixth's past the window of usage.tables, and it carries a <synthetic> line and ends
 # in a half-written one. wf_1111aaaa-001, an implement-issue run, names its repository and opened #12,
-# and its implementer relaunched under a ceiling commits through git --work-tree; wf_2222bbbb-002, a
-# review-pr run, failed; wf_3333cccc-003, of another workflow, opened #7 and names no repository, and
-# wf_4444dddd-004 has no record. No run record and no meta file ends in a newline.
+# and its implementer relaunched under a ceiling runs a git -c whose value a verb follows and a git log
+# whose pattern names a commit, neither one, before it commits through git --work-tree and a path a
+# space holds; wf_2222bbbb-002, a review-pr run, failed; wf_3333cccc-003, of another workflow, opened #7
+# and names no repository, and wf_4444dddd-004 has no record. No run record and no meta file ends in a
+# newline.
 #
 # Usage: bash tools/checks/cases/usage.fixture.sh <dir>
 
@@ -121,10 +123,10 @@ record wf_1111aaaa-001 implement-issue completed 300 example/widget 12
 {
 	user 400 other "You implement the issue. CONTEXT CEILING: 100000 tokens, checkpoint IMPLEMENT.md"
 	send 401
-	answer 405 j1 claude-opus 5 40000 0 2000
+	answer 405 j1 claude-opus 5 40000 0 2000 "git -c color.ui=never show commit; git log --grep 'git commit'"
 	user 410 result
 	send 420
-	answer 425 j2 claude-opus 5 5000 45000 2500 "git --work-tree tree commit -m change"
+	answer 425 j2 claude-opus 5 5000 45000 2500 'git --work-tree "a tree" commit -m change'
 	user 430 result
 	send 440
 	answer 445 j3 claude-opus 5 1000 50000 100

@@ -59,9 +59,12 @@ for run in "${runs[@]}"; do
 	files+=("${agents[@]}")
 done
 
-. "$(dirname "$0")/checks/commands.sh"
+# exits 0 where a tool call of those on stdin, each a hook input in base64, one word whatever it holds, runs
+# a git commit as the guards read one: in any command it runs, past its quotes and git's global options
+commit='. "$0"; for c in $(cat); do git_words "$(words "$(base64 -d <<< "$c")")" . commit | grep -q . && exit; done; exit 1'
+check=$(printf 'bash -c %q %q' "$commit" "$(dirname "$0")/checks/commands.sh")
 # jq -R joins a last line with no newline, every .json's and a live .jsonl's, to the next file's first: awk ends it
-printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1' | jq -rR --arg commit "${GIT_COMMAND#^} commit" '
+printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1' | jq -rR '
 	if startswith("\u001e") then ["F", .[1:]]
 	else fromjson? |
 		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
@@ -72,14 +75,15 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			.message.usage as $u | select($u) |
 			["A", .timestamp, (.requestId // .message.id), .message.model, (.effort // "-"), ($u.input_tokens // 0),
 			 ($u.cache_creation_input_tokens // 0), ($u.cache_read_input_tokens // 0), ($u.output_tokens // 0),
-			 any(.message.content[]?; .type? == "tool_use" and (.input.command? // "" | test($commit)))]
+			 ([.message.content[]? | select(.type? == "tool_use") | .input.command? | strings | {command: .} | tojson |
+			   @base64] | join(" "))]
 		elif .type == "api-request" then ["S", .timestamp]
 		elif .type == "user" then ["U", .timestamp,
 			if .origin.kind == "human" then "prompt" elif .origin.kind == "task-notification" then "notification"
 			elif (.message.content | type) == "array" and any(.message.content[]; .type? == "tool_result") then "result"
 			else "other" end, (.message.content | strings | capture("CONTEXT CEILING: (?<c>[0-9]+) tokens").c // "")]
 		else empty end
-	end | @tsv' | gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" '
+	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" '
 BEGIN { FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc" }
 
 function epoch(t,  a) {
@@ -137,6 +141,11 @@ function request(t, model, effort, in_, cw, cr,  ctx, r, w) {
 	return r
 }
 
+function commits(calls) {
+	print calls | ENVIRON["check"]
+	return close(ENVIRON["check"]) == 0
+}
+
 function output(r, more) {
 	if (r == "") return
 	OUT[kind] += more; ALL[kind] += more; ROUT[r] += more; RALL[r] += more
@@ -191,7 +200,7 @@ $1 == "A" && $4 != "<synthetic>" {
 	if (!($3 in row)) row[$3] = request($2, $4, $5, $6, $7, $8)
 	if ($9 > written[$3]) { output(row[$3], $9 - written[$3]); written[$3] = $9 }
 	last = $2
-	if ($10 == "true" && relaunch && ceiling && $2 >= since && $2 < until) { MK += requests; MR += 100 * context / ceiling; MN++; relaunch = 0 }
+	if ($10 != "" && relaunch && ceiling && $2 >= since && $2 < until && commits($10)) { MK += requests; MR += 100 * context / ceiling; MN++; relaunch = 0 }
 }
 
 END {
