@@ -269,8 +269,9 @@ from 2026-10-17 to 2026-11-14 it names 233, 231 of them past the length, and of 
 took in that time, 322. `pr-body-guard.sh` refuses a write that gives a pull request of the family
 a title it names: `--title` or `-t` of `gh pr create`, `new` or `edit`, gh api's `title` field, read
 from the file `-F title=@` names, and the JSON `--input` sends. It refuses too a title it cannot read,
-one the shell expands, a file the same command writes or gh's stdin holds, and a `gh pr create` given
-none, which opens under a commit's subject or the name of the branch. The title of every pull request
+one the shell expands where `commands.sh` does not, a file the same command writes or gh's stdin holds,
+and a `gh pr create` given none, which opens under a commit's subject or the name of the branch.
+The title of every pull request
 and issue write goes through `machine-leak.sh` as its body does, to whichever repository it goes
 (luainkernel/harness#164), and a write that opens a pull request with no body, `gh pr create` or gh
 api's POST to the collection, is refused as one whose body no reader passed (luainkernel/harness#168).
@@ -904,9 +905,12 @@ one through, `PUSH_OK=1` included. It reads each refspec as git push maps it: th
 follows the last colon, a `+` and the `heads/` or `refs/heads/` of a branch's full name taken off, and
 `--all`, `--mirror`, `--branches` and the prefixes git takes of them, `:` and a pattern, which write every
 branch the remote shares, are refused whatever they name. A push with no refspec, or with `HEAD`,
-writes the branch of its tree, read where the command names the tree with a literal `cd`, `pushd`,
-`-C`, `--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included; a
-tree named by a variable is read as the directory the command runs from or not at all
+writes the branch of its tree, read where the command names the tree with a `cd`, `pushd`, `-C`,
+`--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included, its path
+literal or a variable an earlier command of the same shell surely gives a literal value, by an
+assignment alone or an `export`, and no other word names, as `commands.sh` expands it; a tree named by
+another variable, unset, given by a substitution or by a command the shell may not run before the push
+or in its shell, is read as the directory the command runs from or not at all
 (luainkernel/harness#150). A push with no refspec, or with a source and no destination, goes where the
 tree's configuration maps it, as `builtin/push.c` reads it: the push refspecs of a remote, read over every
 remote so that a group, `remote.pushDefault` and `branch.<name>.pushRemote` need no reading, its
