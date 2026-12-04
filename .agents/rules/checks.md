@@ -301,7 +301,7 @@ every file the harness as `harness-mixed.sh --outside` reads it, the mount a bum
 any file of the harness's own repository, and a head that carries the
 `agent-review` status, which `tools/write.sh agent-review` sets once `review.js` returned that head
 ready, or a fix of at most 20 lines after its review that a comment names, or, on a
-pull request that changes none of the files `gh_proved` names but as a port, a comment of the posting
+pull request that changes none of the files `gh_proved` names but as a port or a fix with its cases, a comment of the posting
 account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
 passed every check run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
 `Checks` run warns of without failing. A repository whose CI runs no job, its workflows suspended,

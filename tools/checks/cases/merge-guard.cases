@@ -45,7 +45,7 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 # a pull request of the harness's own repository is the harness whole, its README and its licenses too
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/13/merge -f merge_method=rebase
 # a pull request merges on a proof that names its head, posted by the account that opened it, unless it
-# changes what decides a post, a push, a merge or a rewrite other than as a port, which brings its cases
+# changes what decides a post, a push, a merge or a rewrite other than as a port or a fix, which brings its cases
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/14/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/15/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/16/merge -f merge_method=rebase
@@ -68,6 +68,22 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/35/merge -f merge_method=rebase
 # a guard renamed is read by the name it leaves
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/36/merge -f merge_method=rebase
+# a guard's fix that brings the cases it reads right merges on its proof, as a port does: a guard with its
+# own cases file, the parser with any guard's; merge-guard.sh, which decides the merge, and a guard with
+# another's cases alone, or the parser with none, wait for the review
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/42/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/43/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/44/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/45/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/46/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/47/merge -f merge_method=rebase
+# a guard removed, or renamed away from the name gh_proved reads, with its cases, is no fix, nor is a route
+# removed: they wait for the review
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/48/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/49/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/50/merge -f merge_method=rebase
+# settings and a workflow, which no cases file runs, wait for the review whatever cases file the change names
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/51/merge -f merge_method=rebase
 # the merge tools/write/merge.sh hands the guard, the head named and the token in GH_TOKEN, as the script exports it
 # env: GH_TOKEN=cases
 pass	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567
