@@ -34,7 +34,7 @@
 # 1, as a check CI runs does, and `silent` where it does neither. A `\xHH` there is the byte HH, so the
 # cases of a check spell what it finds without the cases file carrying it. An `# args` line makes the
 # cases after it the arguments the script runs with, split at blanks, in place of an input, its verdict
-# read as under `# file:`.
+# read as under `# file:`; a script under either reads no stdin, since the cases after its own are there.
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
@@ -136,10 +136,10 @@ for cases in "$@"; do
 		for _ in 1 2; do
 			if [ -n "$file" ]; then
 				mkdir -p "$(dirname "$scratch/$file")" && printf '%s' "$value" > "$scratch/$file"
-				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null)
+				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "$scratch/$file" 2> /dev/null < /dev/null)
 			elif [ -n "$args" ]; then
 				read -ra words <<< "$value"
-				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null)
+				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null < /dev/null)
 			else
 				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
 				'{session_id: "cases", hook_event_name: $event}
