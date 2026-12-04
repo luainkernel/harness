@@ -565,7 +565,13 @@ redirection, a `tee` or a `sed -i` into a memory read through `commands.sh`, its
 through a variable the command assigns or under a directory it changes to, as
 `cd <memory> && cat >> <file>` spells it, a relative path read under every directory the command
 changes to: a path the command names anywhere passes it, and a write a script makes, `python3` over a
-heredoc, is not read. The type is read in the front matter of the memory as the call leaves it, the
+heredoc, is not read, nor one of a command other than these and the copies below, `rsync` or `perl -i`.
+A `cp`, `mv`, `install`, `ln` or `dd` that lands in a memory directory, at its last operand, the
+directory `-t` names, `of=` or the one an `ln` of one operand runs in, or under it at a source's name,
+is refused whatever it carries, since the same command can write the source before it copies:
+`cp big.md <memory>/MEMORY.md` passed whatever size it left the index, and a copy passed a `feedback`
+memory whose text names no path of the tree (luainkernel/harness#17). The type is read in the front
+matter of the memory as the call leaves it, the
 lines between a first line `---` and the next, at its top or under `metadata:`, its value as YAML
 reads it, quotes and a trailing comment dropped, for a shell write in the here-document that opens
 one, which a write that creates the file leaves, in the quoted string that opens one, its `\n`
