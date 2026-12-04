@@ -33,7 +33,11 @@ block	echo '- [Placed](feedback_placed.md) - install before testing' | tee -a ~/
 block	sed -i 's/\[Bare\](feedback_bare.md) - run the suite twice/[Bare](feedback_bare.md) - run the suite three times/' ~/.claude/projects/p/memory/MEMORY.md
 block	sed -i 's/\](feedback_bare\.md) - run the suite twice/](feedback_bare.md) - run the suite three times/' ~/.claude/projects/p/memory/MEMORY.md
 block	sed -i '/Run 001/d' ~/.claude/projects/r/memory/MEMORY.md
+block	cat > ~/.claude/projects/p/memory/no_sonnet.md <<'EOF'\nImplementation runs on Opus.\n\n**How to apply:** never set model sonnet.\nEOF
+block	cat >> ~/.claude/projects/p/memory/feedback_bare.md <<'EOF'\n---\n- also after a reboot\nEOF
+block	cat > ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n---\nname: project-batch\ntype: feedback\n---\nRun twice.\nEOF
 pass	cat >> ~/.claude/projects/p/memory/feedback_bare.md <<'EOF'\n- also after a reboot, in AGENTS.md\nEOF
+pass	cat >> ~/.claude/projects/p/memory/project_batch.md <<'EOF'\n**How to apply:** wait for the fourth run.\nEOF
 pass	echo '- [New](feedback_new.md) - read the journal first' >> scratch/memory/MEMORY.md
 pass	grep -lF -e AGENTS.md -e '#6' ~/.claude/projects/r/memory/*.md
 pass	wc -c < ~/.claude/projects/r/memory/MEMORY.md
@@ -59,7 +63,20 @@ block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content":
 block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first (#2155).\n"}
 block	{"file_path": "user/.claude/projects/p/memory/MEMORY.md", "content": "- [Bare](feedback_bare.md) - run the suite twice\n- [New](feedback_new.md) - read the journal first\n"}
 block	{"file_path": "user/.claude/projects/p/memory/MEMORY.md", "content": "- [Loose](feedback_loose.md) - run the example once\n"}
+block	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "---\nname: no-sonnet\ntype: \"feedback\"\n---\nImplementation runs on Opus."}
+block	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "---\nname: no-sonnet\ntype: 'feedback'\n---\nImplementation runs on Opus."}
+block	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "---\nname: no-sonnet\nmetadata:\n  type: \"feedback\"\n---\nImplementation runs on Opus."}
+block	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "---\nname: no-sonnet\ntype: feedback # lesson\n---\nImplementation runs on Opus."}
+# a lesson by its body, where the front matter gives no type
+block	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "Implementation runs on Opus.\n\n**How to apply:** never set model sonnet."}
+block	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "---\nname: no-sonnet\n---\nImplementation runs on Opus.\n\n**How to apply:** never set model sonnet."}
 pass	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first: tools/journal.sh.\n"}
+# a type line outside the front matter, or under a key but metadata, is not the type
+pass	{"file_path": "user/.claude/projects/p/memory/notes.md", "content": "The tunnel restarts at boot.\ntype: feedback"}
+pass	{"file_path": "user/.claude/projects/p/memory/notes.md", "content": "---\nname: notes\n---\ntype: feedback"}
+pass	{"file_path": "user/.claude/projects/p/memory/notes.md", "content": "---\nname: notes\ntype: reference\n---\nAn example memory reads:\n  type: feedback"}
+pass	{"file_path": "user/.claude/projects/p/memory/notes.md", "content": "---\nname: notes\nexample:\n  type: feedback\n---\nThe tunnel restarts at boot."}
+pass	{"file_path": "user/.claude/projects/p/memory/no_sonnet.md", "content": "---\nname: no-sonnet\ntype: user\n---\nReads Portuguese.\n\n**How to apply:** answer in Portuguese."}
 pass	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first, as AGENTS.md says.\n"}
 pass	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first, as .agents/rules/checks.md says.\n"}
 pass	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "content": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first, as doc/guide/03-percpu.md says.\n"}
@@ -75,8 +92,10 @@ block	{"file_path": "user/.claude/projects/p/memory/feedback_bare.md", "old_stri
 block	{"file_path": "user/.claude/projects/p/memory/feedback_placed.md", "old_string": "Install before testing.", "new_string": "Install before testing, always.", "replace_all": false}
 block	{"file_path": "user/.claude/projects/p/memory/feedback_placed.md", "old_string": "Lives in .agents/skills/lunatik-cycle/SKILL.md.\n", "new_string": "", "replace_all": false}
 block	{"file_path": "user/.claude/projects/p/memory/project_batch.md", "old_string": "type: project", "new_string": "type: feedback", "replace_all": false}
+block	{"file_path": "user/.claude/projects/p/memory/project_batch.md", "old_string": "type: project", "new_string": "type: \"feedback\"", "replace_all": false}
 block	{"file_path": "user/.claude/projects/p/memory/feedback_new.md", "old_string": "", "new_string": "---\nname: feedback-new\nmetadata:\n  type: feedback\n---\n\nRead the journal first.\n", "replace_all": false}
 block	{"file_path": "user/.claude/projects/p/memory/MEMORY.md", "old_string": " - run the suite twice", "new_string": " - run the suite twice\n- [Loose](feedback_loose.md) - run the example once", "replace_all": false}
+block	{"file_path": "user/.claude/projects/p/memory/MEMORY.md", "old_string": " - run the suite twice", "new_string": " - run the suite twice\n- [Once](no_type.md) - run the example once", "replace_all": false}
 block	{"file_path": "user/.claude/projects/p/memory/MEMORY.md", "old_string": " - run the suite twice", "new_string": " - run the suite twice\n- [New](feedback_new.md) - read the journal first", "replace_all": false}
 block	{"file_path": "user/.claude/projects/q/memory/MEMORY.md", "old_string": " - reads Portuguese", "new_string": " - reads Portuguese\n- a run reads its checkpoint before anything else, and appends each step it", "replace_all": false}
 block	{"file_path": "user/.claude/projects/q/memory/MEMORY.md", "old_string": " - reads Portuguese", "new_string": " - reads Portuguese\n- o agente lê o checkpoint antes de qualquer coisa e anota cada passo dado", "replace_all": false}

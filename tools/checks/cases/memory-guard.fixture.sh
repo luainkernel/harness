@@ -6,8 +6,9 @@
 # Builds, in the empty directory <dir>, the home directory memory-guard.cases reads, user/: a
 # project's Claude Code memories, a lesson that names no place of the repository, one that names a
 # skill, a project memory, the index, which lists the first, and a second lesson that names no place
-# of the repository, which it does not list; and the indexes of two more projects, q's 75 bytes
-# under the ceiling memory-guard.sh holds an index to, 8192, and r's 350 bytes past it.
+# of the repository and a memory that gives no type and says how to apply it, neither of which it
+# lists; and the indexes of two more projects, q's 75 bytes under the ceiling memory-guard.sh holds
+# an index to, 8192, and r's 350 bytes past it.
 #
 # Usage: bash tools/checks/cases/memory-guard.fixture.sh <dir>
 
@@ -18,6 +19,7 @@ printf -- '---\nname: feedback-placed\ndescription: "Install before testing"\nme
 printf -- '---\nname: project-batch\ndescription: "A batch of runs"\nmetadata:\n  type: project\n---\n\nThree runs in flight.\n' > "$memory/project_batch.md"
 printf -- '- [Bare](feedback_bare.md) - run the suite twice\n' > "$memory/MEMORY.md"
 printf -- '---\nname: feedback-loose\ndescription: "Run it once"\nmetadata:\n  type: feedback\n---\n\nRun the example once.\n' > "$memory/feedback_loose.md"
+printf -- 'Run the example once.\n\n**How to apply:** after every install.\n' > "$memory/no_type.md"
 
 for project in q:95 r:100; do
 	memory=$1/user/.claude/projects/${project%:*}/memory
