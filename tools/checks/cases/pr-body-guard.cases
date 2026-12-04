@@ -226,6 +226,18 @@ block	gh api -X PATCH repos/o/r/pulls/%203 -F body=@/nonexistent/b.md
 block	gh api graphql -F body=@/no/such/body.md -f query='mutation($body: String!) { addComment(input: {subjectId: "I_1", body: $body}) { clientMutationId } }'
 block	gh api -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }' graphql
 block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }'
+# a write that opens a pull request with no body opens it on a text no reader passed, whichever way it is spelled;
+# an edit that sends none leaves the body GitHub has
+block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -f "title=fifo: a megabyte buffer loads"
+block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master
+block	gh api repos/luainkernel/lunatik/x/../pulls -f head=fifo-test -f base=master
+block	gh api repos/luainkernel/lunatik/pulls.json -f head=fifo-test -f base=master
+block	gh api https://api.github.com:443/repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master
+block	gh api repos/luainkernel/lunatik/pulls --input nobody.json
+pass	gh api repos/luainkernel/lunatik/pulls --input fifo.json
+pass	gh api repos/luainkernel/lua/pulls -f head=fifo-test -f base=master
+pass	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 -f state=closed
+pass	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 --input nobody.json
 # a release's notes are read from the file --notes-file names, and none from the message of its tag; GitHub writes
 # --generate-notes alone
 block	gh release create v1 --notes-from-tag

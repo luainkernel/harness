@@ -264,7 +264,9 @@ took in that time, 322. `pr-body-guard.sh` refuses a write that gives a pull req
 a title it names: `--title` or `-t` of `gh pr create`, `new` or `edit`, gh api's `title` field, read
 from the file `-F title=@` names, and the JSON `--input` sends. It refuses too a title it cannot read,
 one the shell expands or a file the same command writes holds, and a `gh pr create` given none, which
-opens under a commit's subject or the name of the branch. `commit-msg` refuses a commit whose subject
+opens under a commit's subject or the name of the branch. A write that opens a pull request with no body,
+`gh pr create` or gh api's POST to the collection, is refused as one whose body no reader passed
+(luainkernel/harness#168). `commit-msg` refuses a commit whose subject
 it names, reading the `title.sh` beside the hook, so a worktree on a base older than the check commits
 under it too; it is installed as `pre-commit` is:
 

@@ -31,7 +31,8 @@
 # forker/harness forks luainkernel/harness and luainkernel/lunatik forks upstream/lunatik, and that
 # acme/ledger and other/ledger are private, acme/brochure public and acme/intranet internal; a gh on
 # keyed/ answers as stub/'s only with the token in key. For a title, one
-# title.sh passes and one it names, each in a file and in the JSON gh api sends. Under vault/, a clone of a
+# title.sh passes and one it names, each in a file and in the JSON gh api sends; the JSON that opens a pull request
+# with no body. Under vault/, a clone of a
 # private repository, acme/vault, and beside it a body that names it; under crate/, a clone of another
 # owner's, other/crate, and beside it a body that names it.
 #
@@ -117,6 +118,7 @@ mkdir -p project/tools/checks
 printf 'grep -q examples/spyglass "$1" && exit 0\necho "$1: examples/spyglass is not named"\nexit 1\n' > project/tools/checks/examples-named.sh
 printf 'mutation { markPullRequestReadyForReview(input: {pullRequestId: "PR_1"}) { clientMutationId } }\n' > sub/ready.graphql
 
+jq -n '{head: "fifo-test", base: "master"}' > nobody.json
 printf 'luaebpf: a program file must name its default verdict\n' > good.title
 printf 'luaebpf: a program file names the verdict it returns where it stops\n' > bad.title
 for title in good bad; do
