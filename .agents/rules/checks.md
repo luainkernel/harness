@@ -178,8 +178,10 @@ reads by its digits, `pulls/3x` as `pulls/3` (luainkernel/harness#97), and the
 JSON `gh api --input` sends,
 whose other fields go through `machine-leak.sh` too; `gh issue comment` is the review guard's. A
 write whose text no guard reads is refused: one through curl to GitHub's API, a GraphQL mutation
-other than the textless ones the skills run, and a release whose notes come from its tag,
-`--notes-from-tag`, as inline notes are (luainkernel/harness#172). So is a write the guards read that its command runs under
+other than the textless ones the skills run, a gh api call to GraphQL, or to an endpoint the shell
+writes, with a word that holds a `$`, a backtick, a brace, glob or tilde expansion or an extended glob,
+which the shell may turn into another endpoint, query or field (luainkernel/harness#144), and a release
+whose notes come from its tag, `--notes-from-tag`, as inline notes are (luainkernel/harness#172). So is a write the guards read that its command runs under
 `GH_REPO`, set before it, among `env`'s words or by an `export` before it: gh takes the repository from
 it and the guards from `-R` and the endpoint, so they read a write to another repository as one to the
 checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. So is a gh api write to

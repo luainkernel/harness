@@ -83,8 +83,11 @@ them.
 A stacked pull request opens as a draft, which GitHub does not merge; on master it is marked
 ready, through GraphQL since REST has no endpoint for it:
 
-    gh api graphql -f query='mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { isDraft } } }' \
-        -f id="$(gh api repos/<owner>/<repo>/pulls/<M> --jq .node_id)"
+    gh api repos/<owner>/<repo>/pulls/<M> --jq .node_id
+    gh api graphql -f query='mutation { markPullRequestReadyForReview(input: {pullRequestId: "<node_id>"}) { pullRequest { isDraft } } }'
+
+with the `node_id` the first call prints spelled out in the second: `pr-body-guard.sh` refuses a GraphQL call
+whose words the shell may expand, since it reads the command before the shell writes it.
 
 # 3. Restack
 

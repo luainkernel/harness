@@ -226,6 +226,37 @@ block	gh api -X PATCH repos/o/r/pulls/%203 -F body=@/nonexistent/b.md
 block	gh api graphql -F body=@/no/such/body.md -f query='mutation($body: String!) { addComment(input: {subjectId: "I_1", body: $body}) { clientMutationId } }'
 block	gh api -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }' graphql
 block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }'
+# a GraphQL call, or one whose endpoint the shell writes, is read as written, and a word the shell may expand, a $, a
+# backtick, a brace, glob or tilde expansion or an extended glob, becomes the endpoint, the query or another query
+# field the guard did not read: a query, a mutation's name, the endpoint and a second field, each by each
+pass	gh api graphql -f query='{ viewer { login } }'
+pass	gh api graphql -f query='{ viewer { login } }' -f id=I_1 --jq .data.viewer.login
+pass	gh api graphql -f query='mutation { markPullRequestReadyForReview(input: {pullRequestId: "PR_1"}) { pullRequest { isDraft } } }'
+block	gh api graphql -f query="$QUERY"
+block	gh api graphql -f query="$(cat mutation.graphql)"
+block	q=mutation; gh api graphql -f query=" $q { addComment(input: {subjectId: \"I_1\", body: \"x\"}) { clientMutationId } }"
+block	gh api graphql -f query="mutation { ${OP}(input: {subjectId: \"I_1\", body: \"x\"}) { clientMutationId } }"
+block	gh api graphql -f query="mutation { `cat name`(input: {subjectId: \"I_1\", body: \"x\"}) { clientMutationId } }"
+block	gh api graphql -f query='mutati'{o..o}'n { createDiscussion(input: {body: "x"}) { clientMutationId } }'
+block	gh api graphql -fquery={x,mut}{y,'ation { createIssue(input: {repositoryId: "R_1", title: "t"}) { issue { number } } }'}
+block	gh api {,graphql} -f query='mutation { addSubIssue(input: {issueId: "I"}) { clientMutationId } }'
+block	EP=graphql; gh api "$EP" -f query='mutation { addSubIssue(input: {issueId: "I"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { '@(x)'createIssue(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -f query='mutation { '+(x)'createIssue(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -f query='mutation { '!(x)'createIssue(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -f query='{ viewer { login } }' -f id=$X
+block	gh api graphql -f query='{ viewer { login } }' `cat q.txt`
+block	gh api graphql -f query='{ viewer { login } }' ~
+block	gh api graphql -f query='{ viewer { login } }' -f x={1..2}
+block	gh api graphql -f query='{ viewer { login } }' -fq*
+block	gh api graphql -f query='{ viewer { login } }' -fq?ery=x
+block	gh api graphql -f query='{ viewer { login } }'{,' { viewer { id } }'}
+block	gh api graphql -f query=~/mutation.graphql
+pass	cd sub && gh api graphql -F query=@ready.graphql -f id=I_1
+block	cd sub && gh api graphql -F query=@ready.graphql -f id=$X
+pass	gh api repos/luainkernel/lunatik/pulls/5 --jq .title
+block	gh api repos/luainkernel/lunatik/pulls/$N --jq .title
+pass	gh api 'repos/{owner}/{repo}/pulls/7' --jq .title
 # a title is text posted to GitHub like a body, and goes through machine-leak.sh wherever the write goes: a pull
 # request's and an issue's, given to gh or as gh api's field, read from the file -F title=@ names or in the JSON
 # gh api sends, and none is read from gh's stdin or a device
