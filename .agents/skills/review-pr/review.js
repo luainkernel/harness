@@ -400,7 +400,7 @@ const FIT = { type: 'object', properties: {
 const FINDINGS = {
   type: 'object',
   properties: {
-    ready: { type: 'boolean' },
+    ready: { type: 'boolean', description: 'whether the tree of your tip, your fixups included, can merge: a defect a fixup of yours closed leaves it true, folded or not, since agent-review.sh reads it of that tree' },
     findings: { type: 'array', items: { type: 'object', properties: {
       file: { type: 'string' }, line: { type: 'integer' }, what: { type: 'string' }, disposition: { type: 'string' },
     }, required: ['file', 'what', 'disposition'] } },
