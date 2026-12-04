@@ -12,9 +12,11 @@ silent	Lancei a #124.\n\nA suite da #123 está rodando.
 silent	
 # a maintainer away, for whom the session goes on in place of a clear
 # env: CLAUDE_PID=4242
-silent	A sessão pode ser limpa.
+silent	A sessão pode ser limpa.\n\nD3 aguarda a sua decisão.
 block	A ordem dos commits é decisão sua.
-# a turn of a maintainer away that ends on a run in flight, and one that ends on what it launched
+# a turn of a maintainer away that ends on a run in flight, on what it launched or on nothing ready
 block	Lancei a #124.\n\nA suite da #123 está rodando.
-silent	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
+block	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
+block	Lancei a #124.
+block	Não há outro item pronto agora.
 

@@ -11,8 +11,8 @@
 # recommends an option for keeping an API, asks for a reboot
 # nothing captured for, hands him a long command to copy, cites a rule it does not quote from the
 # tree, runs long without a TL;DR, asks him whether to file a finding, or says the session can be
-# cleared, or ends the turn that wrote its hand-off, without the clear notice, or ends on a wait for a run
-# in flight while he is away; the checks are plain
+# cleared, or ends the turn that wrote its hand-off, without the clear notice, or ends on more than a
+# wait on his decision while he is away; the checks are plain
 # path-taking scripts (.agents/rules/checks.md), this only translates.
 
 input=$(cat)
