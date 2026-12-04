@@ -59,9 +59,10 @@
 // does as the project's AGENTS.md asks, which the groomer, the implementer, the fix and the verifier load:
 // the prompts restate none of it.
 //
-// It returns the implementer's answer, the review's, the last host run's build, the pull request, the
-// writes the session posts to GitHub in order, the labels, the groomer's Update and each entry of
-// findings_left the filing prepared, any entry left unfiled, and each one the tree refuted, with its trace.
+// It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
+// opened none, the writes the session posts to GitHub in order, the labels, the groomer's Update and each
+// entry of findings_left the filing prepared, any entry left unfiled, and each one the tree refuted, with its
+// trace.
 // findings_left holds what the implementer, the review, each fix and each build run again after one left,
 // but for what the tree refuted: the indexes of prepared count in it.
 
@@ -505,8 +506,9 @@ if ((a.agents || {}).groom) {
   phase('Groom')
   groomed = await agent(GROOM, { label: `groom:${a.issue}`, phase: 'Groom', agentType: 'lunatik-groomer', schema: GROOMED, ...role('groom') })
   if (groomed?.verdict !== 'implement') {
-    log(`#${a.issue} ${groomed ? `groomed: ${groomed.verdict}` : 'not groomed: the groomer died'}; the session reads the result`)
-    return { issue: a.issue, groomed, pr: 0 }
+    const why = groomed ? `groomed: ${groomed.verdict}` : 'not groomed: the groomer died'
+    log(`#${a.issue} ${why}; the session reads the result`)
+    return { issue: a.issue, groomed, pr: 0, why }
   }
 }
 
@@ -515,13 +517,13 @@ const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : ''),
   label: `implement:${a.issue}`, phase: 'Implement', agentType: 'lunatik-implementer', schema: IMPLEMENTED, ...implementer,
 })
 
-let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base
+let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
 const fixes = [], reruns = []
 if (implemented?.branch && a.push !== false) {
   try {
     review = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head: implemented.head }))
   } catch (e) {
-    log(`the review of ${implemented.branch} did not run: ${e.message}`)
+    why = `the review did not run: ${e.message}`
   }
   build = review?.build
   // a rerun runs no reviewer, so its build is handed the body the reader last read, the reviewer's or a writer's
@@ -548,7 +550,7 @@ if (implemented?.branch && a.push !== false) {
   const unsourced = review?.unsourced || []
   // a review without its reviewer read no body, which the Open phase reads
   const unread = a.reviewer !== false && !review?.read?.passed
-  if (passed(build) && !missing.length && !unsourced.length && !unread && a.gh !== false) {
+  if (review && passed(build) && !missing.length && !unsourced.length && !unread && a.gh !== false) {
     phase('Open')
     const unrelated = fixes.filter(f => f && !f.caused).map(f => f.notes)
     const title = review?.read?.title || review?.reviewer?.title || implemented.title
@@ -569,18 +571,19 @@ if (implemented?.branch && a.push !== false) {
       })
       pr = opened?.pr || 0
       complexity = opened?.complexity || null
+      if (!pr)
+        why = opened?.notes || 'the agent that opens it died'
     } else
-      log(`no pull request for #${a.issue}: no reader passed the body; the session reads the result`)
-  } else {
-    const why = !passed(build) ? `the host run did not pass${regressed(build) ? '' : ', failing only where its base fails'}` : missing.length ? `the host run left ${missing.join(', ')} unrun`
+      why = 'no reader passed the body'
+  } else
+    why ||= !passed(build) ? `the host run did not pass${regressed(build) ? '' : ', failing only where its base fails'}` : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
-    log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
-  }
-} else {
-  const why = !implemented ? 'the implementer died' : !implemented.branch ? 'the issue closes with no change' : 'the session pushes the branch'
-  log(`no review for #${a.issue}: ${why}`)
-}
+} else
+  why = !implemented ? 'no review: the implementer died' : !implemented.branch ? 'no review: the issue closes with no change'
+    : 'no review: the session pushes the branch'
+if (why)
+  log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
 
 const differs = (review?.reviewer?.requirements || []).filter(r => r.verdict === 'differs')
 if (differs.length)
@@ -622,5 +625,5 @@ const writes = [
   ...(groomed?.update ? [{ action: 'append', issue: a.issue, text: /^Update:/.test(groomed.update) ? groomed.update : `Update: ${groomed.update}` }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-return { issue: a.issue, groomed, pr, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
+return { issue: a.issue, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
 
