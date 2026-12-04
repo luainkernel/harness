@@ -815,7 +815,8 @@ instead of printed, and the hook's list follows it. It names too the hand-off th
 its process and its id, which a compaction keeps, to read before anything else.
 
 `push-guard.sh`, wired before a shell call, refuses a `git push` in a command that also runs a
-rebase, a merge, a cherry-pick, an am or a revert, and one from a tree with any of those in progress:
+rebase, a merge, a cherry-pick, an am, a revert or a pull, which runs a merge or a rebase, and one
+from a tree with any of those in progress:
 the one that stops on a conflict leaves HEAD on the base with the branch's commits still to apply,
 and a push chained after it publishes that base as the branch. The push is a command of its own, after `git status` has
 been read; `PUSH_OK=1` overrides the guard for a push meant while a rebase stays paused in another
