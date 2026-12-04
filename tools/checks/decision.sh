@@ -28,7 +28,7 @@ row='^\|[[:space:]]*(\*\*)?D[0-9]+'
 question="o que decidir|a decidir:|decis(a|ã)o( D[0-9]+)?:|to decide:|decision( D[0-9]+)?:|$row"
 option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
 recommend='recomend|recommend'
-recommendation="^[[:space:]>*-]*(\*\*)?($recommend)"
+recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 rival='([Oo]ver|than|[Ss]obre|que|[Vv]ersus|vs\.?|rela(ç|c)(ã|a)o (a|à)|[Ff]rente (a|à)|[Aa]gainst|[Ee]m vez de|[Ii]nstead of|[Rr]ather than|[Cc]omparad[oa] (a|com)|[Cc]ompared (to|with))'
 kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|mant(é|e)m (a api|o contrato)|n(ã|a)o (muda|quebra) (a api|o contrato)|sem (mudar|quebrar) (a api|o contrato)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
 

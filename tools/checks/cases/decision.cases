@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply.md
+# a recommendation opens with Recommendation:, Recomendação: or Recomendo, and names the option it beats
+fails	Recommendation: B, because it is smaller.
+fails	**Recommendation**: B, because it is smaller.
+fails	Recomendação: B, porque é menor.
+fails	Recomendo B, porque é menor.
+silent	Recommendation: B, because over A it is smaller.
+# a line that opens with the verb or with the noun in prose is no recommendation: AGENTS.md at a333f89,
+# lines 234 to 239, fenced and not, and wrapped one word earlier
+silent	```\n* A question from the maintainer is answered, and the turn changes nothing: what the answer\n  recommends is proposed with its decision, not done. "What is left?" asks for the list, not for the\n  work on it; `.claude/hooks/on-prompt.sh` reminds a turn that reads a question. A message that ends\n  in a question mark is a question whatever the text before it directs: "...; entendido?" asks\n  whether the order was understood, and the turn says what it would do and waits for the go. #1865\n  read one as an order, and the change it filed closed unmerged.\n```
+silent	* A question from the maintainer is answered, and the turn changes nothing: what the answer\n  recommends is proposed with its decision, not done. "What is left?" asks for the list, not for the\n  work on it; `.claude/hooks/on-prompt.sh` reminds a turn that reads a question. A message that ends\n  in a question mark is a question whatever the text before it directs: "...; entendido?" asks\n  whether the order was understood, and the turn says what it would do and waits for the go. #1865\n  read one as an order, and the change it filed closed unmerged.
+silent	* A question from the maintainer is answered, and the turn changes nothing: what the answer recommends\n  is proposed with its decision, not done. "What is left?" asks for the list, not for the\n  work on it; `.claude/hooks/on-prompt.sh` reminds a turn that reads a question. A message that ends\n  in a question mark is a question whatever the text before it directs: "...; entendido?" asks\n  whether the order was understood, and the turn says what it would do and waits for the go. #1865\n  read one as an order, and the change it filed closed unmerged.
+silent	the review followed the\nrecommendation A made, and it stands.
+
