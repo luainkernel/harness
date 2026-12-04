@@ -37,3 +37,38 @@ named	cases, a repository named twice
 # env: HARNESS_MOUNTS=example/release
 # env: RELEASE=
 fails	cases, no release
+# the lines a repository takes, each case the text the script prints and BASH_ENV=lines.sh holds to the
+# lines EXPECT names, the harness's trunk past the release among them: it reads `silent` where they are
+# the lines and the exit 0, `status 1` where they are and the exit 1, `named` or `fails` where they differ
+# env: RELEASE=v0.1.2
+# env: BASH_ENV=lines.sh
+# env: SUPER=
+# env: HARNESS_MOUNTS=example/behind
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/behind harness at 1111111, behind @harness's release v0.1.2 by 2
+status 1	cases, the line of a mount behind the release
+# env: HARNESS_MOUNTS=example/diverged
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/diverged harness at 3333333, which @harness's release v0.1.2 does not hold
+status 1	cases, the line of a mount the release does not hold
+# env: HARNESS_MOUNTS=example/release
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/release harness at 2222222, @harness's release v0.1.2
+silent	cases, the line of a mount at the release
+# env: HARNESS_MOUNTS=example/behind\nexample/release
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/behind harness at 1111111, behind @harness's release v0.1.2 by 2\nmounts: example/release harness at 2222222, @harness's release v0.1.2
+status 1	cases, the lines of a mount behind and one at the release
+# env: HARNESS_MOUNTS=example/release\n\nexample/upper\nExample/Release
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/release harness at 2222222, @harness's release v0.1.2\nmounts: example/upper tools/harness at 2222222, @harness's release v0.1.2
+silent	cases, the lines of a repository named twice
+# the repository of the checkout that mounts the harness comes first, then those its repos key names,
+# each read once whoever names it again
+# env: SUPER=project
+# env: HARNESS_MOUNTS=
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/project harness at 2222222, @harness's release v0.1.2\nmounts: example/behind harness at 1111111, behind @harness's release v0.1.2 by 2\nmounts: example/release harness at 2222222, @harness's release v0.1.2
+status 1	cases, the checkout's own repository and its repos key
+# env: HARNESS_MOUNTS=Example/Project\nexample/release\nExample/Behind
+status 1	cases, the checkout's own repository and its repos key named again
+# the script takes the token file alone: no argument and two words each exit 2, with the usage
+# env: BASH_ENV=
+# file:
+# args
+status 2
+status 2	cases-a cases-b

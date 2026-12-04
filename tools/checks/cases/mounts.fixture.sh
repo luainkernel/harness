@@ -19,11 +19,19 @@
 #   missing   which cannot be read
 # It answers none of them spelled in capitals, so a repository HARNESS_MOUNTS names twice is read
 # once or fails. A filter handed to --jq runs over what it prints.
+# It writes beside it lines.sh, which a case names as its BASH_ENV, so that bash reads it before
+# mounts.sh: the script's output is set aside and, as it ends, the difference from the lines EXPECT
+# holds is printed, @harness standing for the harness's name, so the case reads the text of each line, as
+# its verdict `silent` or `status 1` where there is no difference; and the superproject of the checkout,
+# which no case can give a checkout of its own, is the directory SUPER names (none where it is empty).
+# That is project, a git repository on example/project, on master mounting the harness at the release,
+# whose repos key names behind and release.
 #
 # Usage: bash tools/checks/cases/mounts.fixture.sh <dir>
 
 . "$(dirname "$0")/../project.sh"
-harness=$(project_repo "$(harness_root)")
+root=$(harness_root)
+harness=$(project_repo "$root")
 cd "$1" || exit 1
 mkdir -p stub
 {
@@ -70,4 +78,23 @@ printf '%s\n' "$json" | filtered "$@"
 STUB
 } > stub/gh
 chmod +x stub/gh
+git init -q project
+git -C project remote add origin https://github.com/example/project
+mkdir project/.agents
+echo 'repos=example/behind example/release' > project/.agents/harness.conf
+{
+	printf 'harness=%s\nroot=%s\n' "$harness" "$root"
+	cat <<'LINES'
+git() {
+	if [ "${SUPER+set}" ] && [ "$*" = "-C $root rev-parse --show-superproject-working-tree" ]; then
+		printf '%s\n' "$SUPER"
+	else
+		command git "$@"
+	fi
+}
+printed=$(mktemp)
+exec 3>&1 > "$printed"
+trap 'exec >&3; diff <(printf "%s\n" "${EXPECT//@harness/$harness}") "$printed"; rm -f "$printed"' EXIT
+LINES
+} > lines.sh
 
