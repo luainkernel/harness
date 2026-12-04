@@ -7,6 +7,11 @@ block	git rebase origin/master && git push origin HEAD
 block	git rebase origin/master && git pu''sh origin HEAD
 block	git rebase origin/master && git pu$'s'h origin HEAD
 block	git rebase origin/master && git pu\\nsh origin HEAD
+# past env and the file of variables uutils env reads, by its letter or any prefix of its long name
+block	env -f x git rebase origin/master && git push
+block	env -if x git rebase origin/master && git push
+block	env --file x git rebase origin/master && git push
+block	env --f x git rebase origin/master && git push
 block	git rebase --onto master abc 2>&1 | tail -2 && git push
 block	git -c core.editor=true rebase -i master; git push origin x
 block	git -c user.name="A B" rebase master && git push

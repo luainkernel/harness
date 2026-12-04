@@ -62,13 +62,22 @@ COMMAND_PARSER='
 		w = ""
 		quoted = 0
 	}
-	# the index past the options from i on, where an option matching arg takes the next word
-	function options(i, arg) {
+	# the index past the options from i on, read as the program reads them: a letter the getopt spec s
+	# gives a value takes the rest of its word, or else the next word, where :: makes it take only the
+	# rest; a long option takes the next word where it opens a name l lists with a :, as getopt_long
+	# takes an abbreviation, unless l lists it whole, a switch that opens a longer name
+	function options(i, s, l,   k, p) {
 		for (; i <= n && W[i] ~ /^-./; i++)
 			if (W[i] == "--")
 				return i + 1
-			else if (arg && W[i] ~ arg)
-				i++
+			else if (W[i] ~ /^--/)
+				i += index(" " l, " " substr(W[i], 3)) && !index(" " l " ", " " substr(W[i], 3) " ")
+			else
+				for (k = 2; k <= length(W[i]); k++)
+					if ((p = index(s, substr(W[i], k, 1)))) {
+						i += k == length(W[i]) && substr(s, p + 2, 1) != ":"
+						break
+					}
 		return i
 	}
 	# gh, as cobra, takes the word after an option --x or -x that holds no = as its value, and reads the
@@ -201,7 +210,7 @@ COMMAND_PARSER='
 		delim = d; tab = t; shell = h; outer = o
 	}
 	# prints the command W holds; returns whether it is a shell that reads its commands from stdin
-	function command(   i, k, c, stdin, noexec, line, set) {
+	function command(   i, k, c, stdin, noexec, line, set, dash) {
 		word()
 		set = outer
 		for (i = 1; i <= n; i++) {
@@ -209,20 +218,27 @@ COMMAND_PARSER='
 			sub(/.*\//, "", k)
 			if (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/)
 				set = set substr(W[i], 1, index(W[i], "=")) " "
+			else if (W[i] == "-" && dash) # the empty environment env reads
+				continue
 			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|time|builtin|command|exec|nohup|lunatik-host|lua[0-9.]*)$/)
 				continue
 			else if (k == "coproc") # the name it gives stands only before a compound command
 				i += W[i + 1] ~ /^[A-Za-z_][A-Za-z_0-9]*$/ && W[i + 2] ~ /^(\{|if|while|until)$/
 			else if (k == "sudo")
-				i = options(i + 1, "^-[^-]*[CDghpRrTtUu]$") - 1
-			else if (k == "env")
-				i = options(i + 1, "^-[^-]*[CSu]$") - 1
+				i = options(i + 1, "a:C:c:D:g:h:p:R:r:T:t:U:u:", "auth-type: chdir: chroot: close-from: " \
+					"command-timeout: group: host: login-class: login other-user: prompt: role: type: user:") - 1
+			else if (k == "env") {
+				i = options(i + 1, "a:C:f:S:u:", "argv0: chdir: env0-from: file: quoting-style: " \
+					"split-string: unset:") - 1
+				dash = 1
+			}
 			else if (k == "timeout")
-				i = options(i + 1, "^-([^-]*[ks]|-[ks][-a-z]*)$") # and the duration
+				i = options(i + 1, "k:s:", "kill-after: signal:") # and the duration
 			else if (k == "nice")
-				i = options(i + 1, "^-(n|-a[-a-z]*)$") - 1
+				i = options(i + 1, "n:", "adjustment:") - 1
 			else if (k == "xargs")
-				i = options(i + 1, "^-([^-]*[adEILnPs]|-(a|d|max-[acp]|p)[-a-z]*)$") - 1
+				i = options(i + 1, "a:d:E:e::I:i::L:l::n:P:s:", "arg-file: delimiter: max-args: max-chars: " \
+					"max-procs: process-slot-var:") - 1
 			else if (k == "setsid")
 				i = options(i + 1) - 1
 			else if (k == "ip" && W[i + 1] == "netns" && W[i + 2] == "exec")

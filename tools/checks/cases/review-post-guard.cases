@@ -48,6 +48,28 @@ block	nice --adjustment 5 gh pr comment 5 --body-file /no/such/body.md
 block	timeout --signal KILL 10 gh pr comment 5 --body-file /no/such/body.md
 block	xargs gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	xargs -n 1 gh pr comment 5 --body-file /no/such/body.md < /dev/null
+# a lead word read with its options as its program reads them: a value attached to its letter, an optional
+# one only attached, the value of a long option in the next word by any prefix getopt_long takes, a switch
+# that opens a longer name, and the empty environment of env -
+block	sudo -uroot gh pr comment 5 --body-file /no/such/body.md
+block	sudo -iu root gh pr comment 5 --body-file /no/such/body.md
+block	sudo --user root gh pr comment 5 --body-file /no/such/body.md
+block	sudo --user=root gh pr comment 5 --body-file /no/such/body.md
+block	sudo --login gh pr comment 5 --body-file /no/such/body.md
+block	sudo --co 5 gh pr comment 5 --body-file /no/such/body.md
+block	sudo --ro r gh pr comment 5 --body-file /no/such/body.md
+block	sudo --t t gh pr comment 5 --body-file /no/such/body.md
+block	timeout -k10s 10 gh pr comment 5 --body-file /no/such/body.md
+block	env --unset X gh pr comment 5 --body-file /no/such/body.md
+block	env --chdir /tmp gh pr comment 5 --body-file /no/such/body.md
+block	env --argv0 x gh pr comment 5 --body-file /no/such/body.md
+block	env --c /tmp gh pr comment 5 --body-file /no/such/body.md
+block	env - gh pr comment 5 --body-file /no/such/body.md
+block	env -u X -- - gh pr comment 5 --body-file /no/such/body.md
+block	env X=1 - gh pr comment 5 --body-file /no/such/body.md
+block	xargs -dn gh pr comment 5 --body-file /no/such/body.md < /dev/null
+block	xargs -is gh pr comment 5 --body-file /no/such/body.md < /dev/null
+block	xargs -i gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	builtin eval gh pr comment 5 --body-file /no/such/body.md
 pass	nice -n 5 gh issue comment 871 --body-file note.md
 
