@@ -403,6 +403,11 @@ COMMAND_PARSER='
 				i = ansi(s, i)
 			else if (c == "$" && substr(s, i + 1, 1) == "\"")
 				continue # a locale quote, $"...", reads as the double quote it opens
+			else if (c == "$" && substr(s, i + 1, 2) ~ /^[{][ \t\n|]/) { # a bash 5.3 ${ list; } runs in this shell
+				redirect = write = 0
+				command()
+				i++
+			}
 			else if (c == "`" || index("$<>", c) && substr(s, i + 1, 1) == "(")
 				i = substitution(s, i)
 			else if (c == " " || c == "\t")

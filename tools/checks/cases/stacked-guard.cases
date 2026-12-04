@@ -75,6 +75,10 @@ block	cd trunk && gh pr create --base master
 pass	cd trunk && gh pr create --base main
 block	pushd trunk && gh pr create --base master
 block	x=${| cd trunk; }; gh pr create --base master
+block	x=${ cd trunk; }; gh pr create --base master
+block	${ cd trunk; }; gh pr create --base master
+block	: <<< ${ cd trunk; }; gh pr create --base master
+pass	: <<< ${ cd trunk; }; gh pr create --base main
 block	cd trunk && gh api repos/{owner}/{repo}/pulls -f head=a -f base=master -F body=@b.md
 pass	cd sub && gh pr create --base master
 block	cd sub && gh pr create --base main
