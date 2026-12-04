@@ -851,19 +851,25 @@ sessions of the week to 2026-11-26 ended on, the phrase reads 13: eleven that an
 of them on the block, and two decisions that described the mechanism.
 
 `idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` while the mark of the
-maintainer's absence stands, for a last paragraph that ends the turn on a run in flight, "rodando",
-"running", a wait on a suite, a CI, a review or a notification, or the wake-up it waits for, "quando o
-CI passar", its quotes and code left out, and sends it back once to launch, in parallel with what runs,
-each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull
-request whose CI passed, a run that returned, and to say the wait each item left has. A task's
-notification wakes the session when the task ends, so a turn that stops on one run while another item
-is ready loses the time that item would have run: on 2026-12-04 a session he had left ended its turn
-on "the suite of one pull request is running", with an issue free since the pull request it waited
-behind had merged, and he asked "nao consegue disparar nada em paralelo?", then "pq ta parado?", and
-wrote "vc ta errando constantemente isso.. sempre ficando ocioso.. isso deve ser corrigido"
-(luainkernel/harness#226). A reply that ends on what it launched passes, and so does one that waits on
-his decision alone; one that ends naming no wait while its hand-off queues a ready item is not read,
-since the check reads the reply and not the hand-off.
+maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes
+and code left out, waits on his decision alone: it names a decision, "D3", "decisão sua", "your
+call", and no run in flight, "rodando", "running", a wait on a suite, a CI, a review or a
+notification, or the wake-up it waits for, "quando o CI passar". The stop goes back to launch, in
+parallel with what runs, each item of the hand-off or of the reply whose wait is met, an issue whose
+blocker merged, a pull request whose CI passed, a run that returned, and where none is ready to read
+the open issues of the repositories the session works on and launch the unblocked ones it can take
+through implement-issue, or to say in the reply why none can be taken, and to say the wait each item
+left has; the stop that follows passes. A task's notification wakes the session when the task ends,
+and a stop with nothing in flight is woken by nothing until he returns: on 2026-12-04 a session he had
+left ended its turn on "the suite of one pull request is running", with an issue free since the pull
+request it waited behind had merged, and he asked "nao consegue disparar nada em paralelo?", then "pq
+ta parado?", and wrote "vc ta errando constantemente isso.. sempre ficando ocioso.. isso deve ser
+corrigido" (luainkernel/harness#226); the same day another ended on "Nao ha outro item pronto agora",
+naming only what its runs in flight waited on, with dozens of open issues free in a backlog it never
+read, and he asked "pq vc nao disparou trabalho?", then wrote "vc ja tinha que ter corrigido isso..
+eh um problema grave" (luainkernel/harness#228). The check reads the reply and not the hand-off, so it
+costs one more request per stop of his absence, a stop that already said why nothing is ready
+included, in place of a format of the hand-off's queue that a check would read.
 
 `.claude/hooks/on-compact.sh`, run as a session starts again after a compaction (`SessionStart`, matcher
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or

@@ -7,10 +7,15 @@ fails	Mergeei a #122.\n\nAguardo a notificação do workflow da #124.
 fails	Quando o CI da #125 passar, mergeio.
 fails	The suite of one pull request is running.
 fails	Waiting for the review of #12.
-# a run in flight above the last paragraph, a wait quoted or in code, a wait on the maintainer
-silent	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
-silent	O texto "está rodando" é o que o check lê, e `aguardo o CI` também.
+# a last paragraph on what the turn launched, on nothing ready, on a wait quoted or in code, or on no wait
+fails	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
+fails	Não há outro item pronto agora.
+fails	O texto "está rodando" é o que o check lê, e `aguardo o CI` também.
+fails	Espero que a leitura esteja clara.
+# a wait on the maintainer's decision alone, and one beside a run in flight
 silent	D3 aguarda a sua decisão.
-silent	Espero que a leitura esteja clara.
+silent	A suite da #123 está rodando.\n\nA ordem dos commits é decisão sua.
+silent	Merging it is your call.
+fails	D3 aguarda a sua decisão, e a suite da #123 está rodando.
 # an empty reply
 silent	
