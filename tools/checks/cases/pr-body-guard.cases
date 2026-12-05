@@ -317,6 +317,43 @@ block	cd sub && gh api graphql -F query=@ready.graphql -f id=$X
 pass	gh api repos/luainkernel/lunatik/pulls/5 --jq .title
 block	gh api repos/luainkernel/lunatik/pulls/$N --jq .title
 pass	gh api 'repos/{owner}/{repo}/pulls/7' --jq .title
+# a word the shell may expand past a literal endpoint, or past the verb of a write the guards read, or a noun or a
+# verb the shell writes, becomes a field, an option or a write they did not read, and makes a read a write: the same
+# fields spelled out pass, and so do a filter --jq or --template gives, made of jq's brackets and braces, but where
+# its word may expand into an option, and a read of gh pr
+block	gh api repos/o/r/issues -f title=t -f 'labels[]=severity: low' $F
+pass	gh api repos/o/r/issues -f title=t -f 'labels[]=severity: low'
+block	gh api repos/o/r/issues -f title=t -f 'labels[]=severity: low' $(cat fields)
+block	gh api repos/o/r/issues -f title=t -f 'labels[]=severity: low' `cat fields`
+block	gh api repos/o/r/issues -f title=t -f 'labels[]=severity: low' {-F,body=@/no/such/body.md}
+block	gh api repos/o/r/issues -f title=t -f 'labels[]=severity: low' -F*
+block	gh api repos/o/r/issues -f title=t -f "$KV"
+block	gh api repos/o/r/issues/5 $F
+block	gh api -X GET repos/o/r/issues/5 $F
+block	gh api repos/o/r/pulls --jq "$Q"
+pass	gh api repos/o/r/pulls --jq '.[] | [.number, .title] | @tsv'
+pass	gh api repos/o/r/pulls -q '.[0].labels[]?.name'
+pass	gh api repos/o/r/pulls --template='{{range .}}{{.number}}{{end}}' --jq '.[] | {number, title}'
+block	gh api repos/o/r/issues/5 -q {.x,-Fbody=@/no/such/body.md}
+block	gh api graphql -F query=@sub/ready.graphql -q {.x,-fquery=mutation}
+block	gh api repos/o/r/issues/5 --jq {,}{,-Fbody=@/no/such/body.md}
+block	gh api repos/o/r/issues/5 -q -F*
+pass	gh api repos/o/r/pulls --jq='{number,title}'
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md $F
+block	gh issue create -R luainkernel/lua --title t --body-file new.md $F
+pass	gh issue create -R luainkernel/lua --title t --body-file new.md
+block	gh -R $R issue create --title t --body-file new.md
+block	gh issue close $N
+pass	gh pr view $N
+block	gh pr $V --title t --body-file named.md
+block	gh $N create --title t --body-file new.md
+block	gh {pr,} create --title t --body-file named.md
+pass	gh -R $R pr view 5
+# an expansion in the query or the fragment of an endpoint, which the path GitHub routes leaves out, is a word the
+# shell may split into a field (luainkernel/harness#225)
+block	gh api "repos/o/r/issues?x=$X" -f title=t
+block	gh api "graphql?x=$X" -f query='{ viewer { login } }'
+pass	gh api 'repos/luainkernel/lunatik/pulls?state=open&per_page=100' --jq .title
 # a title is text posted to GitHub like a body, and goes through machine-leak.sh wherever the write goes: a pull
 # request's and an issue's, given to gh or as gh api's field, read from the file -F title=@ names or in the JSON
 # gh api sends, and none is read from gh's stdin or a device
