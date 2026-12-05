@@ -29,6 +29,6 @@ last=$(awk '/^[[:space:]]*$/ { gap = 1; next } gap { para = ""; gap = 0 } { para
 # a decision answered, "D1 B", reported taken or said to be none waits on nothing of his
 last=$(sed -E "s/\bD[0-9]+ [A-E]\b//g; s/\b(foi|por|was|n(ã|a)o (pede|precisa de|exige)|nenhuma|needs no|is not)( a| the)? ($decision)//gI" <<< "$last")
 grep -qiE "$flight|$wait|$wake" <<< "$last" || ! grep -qiE "$decision|$recommendation" <<< "$last" || exit 0
-echo "$reply: ends a turn of the maintainer's absence on more than a wait on his decision; before the stop, launch, in parallel with what runs, each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull request whose CI passed, a run that returned, and where none is ready, read the open issues of the repositories the session works on and launch the unblocked ones it can take (implement-issue), or say in the reply why none can be taken; say the wait each item left has"
+echo "$reply: ends a turn of the maintainer's absence on more than a wait on his decision; before the stop, launch, in parallel with what runs and within the bound AGENTS.md, *Skills*, sets on what runs at once, each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull request whose CI passed, a run that returned, and where none is ready, read the open issues of the repositories the session works on and launch the unblocked ones it can take (implement-issue), or say in the reply why none can be taken, the bound reached among the reasons; say the wait each item left has"
 exit 1
 

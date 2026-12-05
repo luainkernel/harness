@@ -101,7 +101,9 @@ message resumes a copy of it from its transcript, which runs beside the original
 the host.
 `send-guard.sh`, wired before SendMessage, refuses one whose run's journal holds no result for it; what
 its report asks for is done outside it, on the host or in an issue, or by stopping the workflow and
-relaunching it with notes.
+relaunching it with notes, but a run that can still finish is waited on. A session runs at most two
+workflows and one gate or suite on the host at once, launching none while the host's load is past
+its CPUs.
 
 An issue goes to agents through the implement-issue skill's workflow: a groomer, when the launch names
 one, first judges whether and how the issue is to be done, an implementer commits the
@@ -120,9 +122,7 @@ last stage, once an agent read each one's premise in the tree, each under its se
 appended to the open issue it belongs to, and returns as
 `writes` with the pull request's label and the groomer's `Update:`, which the session posts as the run
 returns: the auto mode classifier refuses a workflow agent's write to GitHub. An entry quotes the
-contract its severity was read against, which the issue carries as a `Contract:` line. The implementer's
-answer and the reviewer's each carry the smallest shape beside the size of the diff and what every
-mechanism past it buys, and the hand-back shows it.
+contract its severity was read against, which the issue carries as a `Contract:` line.
 
 ## Rules by path
 

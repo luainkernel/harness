@@ -25,6 +25,17 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   groomers that way, the cases having landed days after the issues were filed. A groomer's `decline` that
   shows an issue a workflow filed answered, or its premise false, closes it the same way, with the trace
   as its comment and no decision brought to the maintainer, who ordered it so that day.
+- A launch takes its place under the bound AGENTS.md, *Skills*, sets on what a session runs at once,
+  where the host's load is the first figure `uptime` prints, which counts what every session runs
+  there, and its CPUs those `nproc` counts. Past the bound the launch waits for a run to return, and
+  the reply names it as queued. A stop of a run that can still finish takes the reading its agents had
+  not yet written down, and the relaunch pays for it again. On 2026-12-04 a
+  dozen workflows and several gates of one session took a shared host's load to 60 and 70, cases timed
+  out and read as failures of the branches under test, gates ran three times over, and the session
+  proposed stopping runs to relaunch them; the maintainer asked "pq vc ta rodando tanta issue em
+  paralelo?", "temos que ter um limite do que fazer em paralelo", and of the stop, "nao vamos perder
+  trabalho.. vamos aguardar". Run two at a time, and the gates one at a time at a low load, the same
+  queue passed every gate on its first run (luainkernel/harness#301).
 - Before launching an issue that moves a consumer from a copy of the harness to its mount, the session lists
   the harness commits between the one the copy was taken from and the one the mount pins, with
   `git diff --stat` over them. Where the move carries commits the consumer never ran, the bump of the copy to
