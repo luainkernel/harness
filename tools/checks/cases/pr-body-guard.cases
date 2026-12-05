@@ -10,6 +10,9 @@ pass	gh api repos/luainkernel/lunatik/pulls --input fifo.json
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
 # every body flag of the write is read, not the first: gh posts the last of two files
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md --body-file nocode.md
+# and no word gh takes as an option's value is a body flag
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --label -F --head fifo-test --base master --body-file named.md
+pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -H --field=body=@nocode.md -F body=@named.md
 block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -f title="from repos/torvalds/linux" -F body=@silent.md
 pass	cd sub && gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@body.md
 pass	cd sub && gh api graphql -F query=@ready.graphql

@@ -10,8 +10,9 @@
 # (exit 2) a gh write that creates a pull request on another base without asking for a draft, or
 # moves one there that GitHub, asked with the credential the command carries, does not answer is a
 # draft; silent (exit 0) on everything else. Reads the command field of the raw hook input through
-# commands.sh, as pr-body-guard.sh does, each flag and field as a word of its own, in the directory the
-# write runs in; a base the --input JSON gives where this cannot read it is unknown, and read as another.
+# commands.sh, as pr-body-guard.sh does, each flag and field as a word of its own and the word an option
+# takes as its value none, in the directory the write runs in; a base the --input JSON gives where this
+# cannot read it is unknown, and read as another.
 
 input=$(cat)
 
@@ -28,12 +29,22 @@ creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
 moves=$(gh_writes "$cmds" 'pr edit' '^repos/[^/]+/[^/]+/pulls/[0-9]+$')
 [ -n "$creates$moves" ] || exit 0
 
-# whether the create <write> asks for a draft: --draft or -d on gh pr, draft=true in the JSON gh api
-# sends, which takes the fields beside it to the query string, or a draft=true field
+# whether the create <write> asks for a draft: --draft or -d on gh pr, past each option's value,
+# draft=true in the JSON gh api sends, which takes the fields beside it to the query string, or a
+# draft=true field
 draft() {
 	local body
 	if [ "$(printf '%s' "$1" | awk '{ print $2 }')" = pr ]; then
-		printf '%s' "$1" | grep -qE "(^| )(--draft|-d)( |$)"
+		printf '%s' "$1" | awk "$GH_VALUED"'
+		{
+			split($0, W, " ")
+			for (i = 3; i <= NF; i++)
+				if ($i ~ /^(--draft|-d)$/)
+					exit 0
+				else if (valued(1, $i))
+					i++
+			exit 1
+		}'
 		return
 	fi
 	body=$(gh_body "$1")
@@ -72,7 +83,7 @@ while IFS= read -r move; do
 	repo=$(gh_repo "$move")
 	case "$(printf '%s' "$move" | awk '{ print $2 }')" in
 	pr)
-		number=$(printf '%s' "$move" | awk '{ for (i = 3; i <= NF; i++) if ($i ~ /^(#|.*\/pull\/)?[0-9]+$/) { sub(/.*[#\/]/, "", $i); print $i; exit } }')
+		number=$(printf '%s' "$move" | awk "$GH_VALUED"'{ split($0, W, " "); for (i = 3; i <= NF; i++) if (valued(1, $i)) i++; else if ($i ~ /^(#|.*\/pull\/)?[0-9]+$/) { sub(/.*[#\/]/, "", $i); print $i; exit } }')
 		;;
 	*)
 		number=$(gh_number "$move")
