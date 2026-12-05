@@ -877,11 +877,13 @@ call", or a line of it opens a recommendation as `decision.sh` reads one, `Recom
 notification, or the wake-up it waits for, "quando o CI passar". A decision answered, "D1 B",
 reported taken, "foi decisão sua", or said to be none, "não pede decisão sua", waits on nothing of
 his. The stop goes back to launch, in
-parallel with what runs, each item of the hand-off or of the reply whose wait is met, an issue whose
+parallel with what runs and within the bound `AGENTS.md`, *Skills*, sets on what runs at once, each
+item of the hand-off or of the reply whose wait is met, an issue whose
 blocker merged, a pull request whose CI passed, a run that returned, and where none is ready to read
 the open issues of the repositories the session works on and launch the unblocked ones it can take
-through implement-issue, or to say in the reply why none can be taken, and to say the wait each item
-left has; the stop that follows passes. A task's notification wakes the session when the task ends,
+through implement-issue, or to say in the reply why none can be taken, the bound reached among the
+reasons, and to say the wait each item left has; the stop that follows passes. A task's notification
+wakes the session when the task ends,
 and a stop with nothing in flight is woken by nothing until he returns: on 2026-12-04 a session he had
 left ended its turn on "the suite of one pull request is running", with an issue free since the pull
 request it waited behind had merged, and he asked "nao consegue disparar nada em paralelo?", then "pq

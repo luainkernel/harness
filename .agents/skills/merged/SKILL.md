@@ -206,7 +206,8 @@ push; the branches deleted, and a branch a worktree kept with whose it is; `bash
 for the queue that follows; the issues the merge closed, with any it names only as "Part of" that
 it finished; the issues whose wait it ends, a phase of an epic's plan whose "Waits on" it cleared
 among them, each one whose approach the maintainer decided, the decision recorded in the issue,
-launched through the implement-issue skill in the same turn and named as launched, and one that
+launched through the implement-issue skill in the same turn and named as launched, or as queued past
+the bound AGENTS.md, *Skills*, sets on what runs at once, and one that
 still waits on a decision of his named with it, since luainkernel/harness#106 cleared a phase of an
 epic's plan on 2026-11-29 that nothing launched until the maintainer asked why the work had stopped;
 the memory's notes retired and archived; and, after a merge of the harness, each project's bump with

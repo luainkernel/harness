@@ -158,7 +158,8 @@ A fan-out of agents is bounded before it is launched, not after: one unit as a p
 wall-clock cap, and an inactivity monitor over the agents' own logs, `tools/workflow-watch.sh` as a
 Monitor's command, with the launching session left idle so it can stop them. Report what a run cost
 before launching another, since the workflow runner
-restarts an agent from zero on a provider error and nothing else counts the restarts. What the reviews
+restarts an agent from zero on a provider error and nothing else counts the restarts. The runs a
+session has at once are bounded too, as AGENTS.md, *Skills*, says. What the reviews
 catch is read with `tools/review-stat.sh`: the commits and the comments each reviewed pull request
 still took after its label.
 

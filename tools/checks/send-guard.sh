@@ -27,7 +27,7 @@ transcript=$(field transcript_path)
 for agent in "${transcript%.jsonl}"/subagents/workflows/*/"agent-$to.jsonl"; do
 	[ -f "$agent" ] || continue
 	grep -qE "\"type\":\"result\",[^}]*\"agentId\":\"$to\"" "$(dirname "$agent")/journal.jsonl" 2>/dev/null && continue
-	echo "send-guard: $to is an agent of a workflow that is still waiting on it, and a message to it resumes a copy that runs beside it, in its worktree and on the host: act on its result when it returns, or stop the workflow and relaunch it with notes." >&2
+	echo "send-guard: $to is an agent of a workflow that is still waiting on it, and a message to it resumes a copy that runs beside it, in its worktree and on the host: act on its result when it returns, or, where the run cannot finish as launched, stop it and relaunch it with notes." >&2
 	exit 2
 done
 exit 0
