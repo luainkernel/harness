@@ -64,7 +64,8 @@ GH_VALUED='
 # routes. A shell's -c string, an eval, a substitution and a heredoc a shell reads are commands too;
 # other quoted text is one word, another heredoc data. With -v redirections=1, the files the
 # redirections write instead; with -v assignments=1, each command after the names of the variables it
-# runs under, NAME=, its own and those of the shell that reads it; with -v words=1, a space a word
+# runs under, NAME=, its own and those of the shell that reads it, each with its value, NAME=value, where
+# -v values=1 is given, a space it holds the unit separator; with -v words=1, a space a word
 # holds printed as the unit separator, so each word of a command is a field of its line, and a $NAME
 # or ${NAME} outside single quotes read as the value an assignment or an export gave it in a command
 # of this shell that surely runs before it, where no other word names it and the shell would split or
@@ -271,14 +272,16 @@ COMMAND_PARSER=$GH_VALUED'
 		return i + k
 	}
 	# prints the command W holds; returns whether it is a shell that reads its commands from stdin
-	function command(   i, k, c, stdin, noexec, line, set, dash, gitdir) {
+	function command(   i, k, c, v, stdin, noexec, line, set, dash, gitdir) {
 		word()
 		set = outer
 		for (i = 1; i <= n; i++) {
 			k = W[i]
 			sub(/.*\//, "", k)
 			if (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/) {
-				set = set substr(W[i], 1, index(W[i], "=")) " "
+				v = values ? W[i] : substr(W[i], 1, index(W[i], "="))
+				gsub(/[ \n]/, "\037", v)
+				set = set v " "
 				if (W[i] ~ /^GIT_DIR=/)
 					gitdir = substr(W[i], 9)
 			}
@@ -551,6 +554,12 @@ texts() {
 # the commands the command field runs, each after the names of the variables it runs under, NAME=
 assignments() {
 	command_text "$1" | awk -v assignments=1 "$COMMAND_PARSER"
+}
+
+# words, each command after the variables it runs under as NAME=value, a space a value holds the unit
+# separator, so that its lines are words' lines
+assigned() {
+	command_text "$1" | awk -v assignments=1 -v values=1 -v words=1 "$COMMAND_PARSER"
 }
 
 # the commands the command field runs, each word a field: a space a word holds is the unit separator
