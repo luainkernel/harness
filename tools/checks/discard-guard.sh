@@ -8,7 +8,8 @@
 # (exit 2) such a command while a file it writes over holds one, naming the files: the work is
 # committed first, and a defect planted to prove a test is reverted with `git apply -R` of its patch.
 # Reads the command field of the raw hook input through commands.sh, so a command that only mentions
-# a checkout passes. DISCARD_OK=1 runs it once the files it names hold nothing to keep.
+# a checkout passes. DISCARD_OK=1, an assignment before each such command (marked, commands.sh), runs it
+# once the files it names hold nothing to keep.
 
 input=$(cat)
 
@@ -94,9 +95,7 @@ while IFS=$'\t' read -r tree words; do
 done < <(git_runs "$cmds" "$cwd" switch)
 
 [ -n "$found" ] || exit 0
-case "$(command_text "$input")" in
-	*DISCARD_OK=1*) exit 0 ;;
-esac
+marked DISCARD_OK "$GIT_COMMAND (checkout|restore|reset|switch)( |\$)" "$input" && exit 0
 
 {
 	echo "discard-guard: this command writes over changes nobody committed:"

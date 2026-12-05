@@ -536,9 +536,7 @@ write itself.
 
 `luals-guard.sh`, wired before a shell call, refuses a push whose tree adds, on a line its branch
 introduced against the merge base with `origin`'s trunk, what `luals.sh` reads as a slip; what the branch
-inherited is not the push's to fix. `LUALS_OK=1` pushes a name that is the code's on purpose, as an
-assignment before the push, `commands.sh`'s `assigned` reading it with its value: the marker in a comment, in
-another command's words, after an `export` or with another value lifts nothing.
+inherited is not the push's to fix. `LUALS_OK=1` pushes a name that is the code's on purpose.
 
 `memory-guard.sh`, wired before a shell call and before Write and Edit, refuses a call that leaves in
 Claude Code's memory, a file under `.claude/projects/<project>/memory/`, a memory of type `feedback`
@@ -719,7 +717,12 @@ What a command runs is read by `commands.sh`, which the command
 guards share: a CLI verb, `make install`, a test script or `watchdog.sh` counts when it is the command,
 read through `sudo` and `env` with their options, `tools/lunatik-host` and a shell's `-c` string, and
 not when it is handed to `git`, `grep` or a check, to a shell's `-n`, which reads it and runs nothing,
-or written into a file by a heredoc. The post guards read through it too, the `gh` command that writes and not the raw input; an approval marker counts only in the command, in every guard, since the raw input carries the description too. A cycle a script file runs names nothing a
+or written into a file by a heredoc. The post guards read through it too, the `gh` command that writes and not the raw input. An approval marker
+counts, in every guard, only as an assignment, `NAME=1`, before each command of the kind its guard refuses,
+the last value given deciding, as `commands.sh`'s `marked` reads it through `assigned`: in the description
+the raw input carries, a comment, an echo, another command's words or after an `export` it lifts nothing. A
+consuming project's guard that refused the prefix before a forced push left a trailing comment as the one
+spelling that passed both (luainkernel/harness#303). A cycle a script file runs names nothing a
 text can read, so it goes through `tools/lunatik-host`, whose lock orders it against the cycles that
 take it too.
 

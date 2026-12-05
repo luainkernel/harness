@@ -31,4 +31,12 @@ pass	git add tools/checks/cases.sh
 pass	git add -p lib/luarcu.c
 pass	git commit -m 'git add -A'
 pass	STAGE_OK=1 git add -A
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+pass	STAGE_OK=1 git add -A && git commit -m x
+pass	STAGE_OK=1 git add -A && git add x
+block	git add -A # STAGE_OK=1
+block	echo STAGE_OK=1; git add -A
+block	STAGE_OK=1 git add -A && git commit -am x
+block	STAGE_OK=0 git add -A
+block	export STAGE_OK=1; git add -A
 pass	git commit --amend --no-edit

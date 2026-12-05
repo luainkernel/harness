@@ -23,7 +23,7 @@
 # request's too, unless GitHub answers that the one number it names is an issue's. A pull request body is read against the
 # files its change carries, and one the session or its agents post to the checkout's repository, the
 # harness's or another the project names (gh_family) only once a reader
-# with none of the change's history passed its text (body-read.sh), or BODY_OK=1 says the session fixed
+# with none of the change's history passed its text (body-read.sh), or BODY_OK=1 before the write says the session fixed
 # or answered each point a reader failed it on. A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, and a new issue there
 # carries its severity label. The examples a pull
@@ -238,13 +238,13 @@ examples() {
 		read -r target head <<< "$(gh_refs "$input" "$post")"
 		[ -n "$head" ] || continue
 		if ! change=$(gh_change "$input" "$post" "$target" "$head" "$project"); then
-			echo "pr-body-guard: the head $head or the base $target is not a ref this checkout can read, so the examples its change touches cannot be listed; fetch it, or pass EXAMPLES_OK=1 once the body says of each what it did." >&2
+			echo "pr-body-guard: the head $head or the base $target is not a ref this checkout can read, so the examples its change touches cannot be listed; fetch it, or prefix the write with EXAMPLES_OK=1 once the body says of each what it did." >&2
 			exit 2
 		fi
 		read -r from files <<< "$change"
 		findings=$(cd "$project" && CHECK_BASE=$from CHECK_HEAD=$head bash "$own/examples-named.sh" "$file" $files) && continue
 		echo "pr-body-guard: ${findings//$tmp\/examples-body/the body}" >&2
-		echo "pr-body-guard: say of each what it did, ran, only loaded or not run and why, or pass EXAMPLES_OK=1 once the body does." >&2
+		echo "pr-body-guard: say of each what it did, ran, only loaded or not run and why, or prefix the write with EXAMPLES_OK=1 once the body does." >&2
 		exit 2
 	done <<< "$1"
 }
@@ -296,7 +296,7 @@ reader() {
 			file=$tmp/read
 		fi
 		bash "$(dirname "$0")/body-read.sh" "$file" "$transcript" 2> /dev/null && continue
-		echo "pr-body-guard: no reader of this session's workflow runs passed this body. Run the reader over it as the pr-prep skill says, review.js with reviewer and build false, which reads it with none of the change's history, and post the file it leaves; a text changed after the read is read again. BODY_OK=1 posts a text a reader failed once each point it failed on is fixed or answered." >&2
+		echo "pr-body-guard: no reader of this session's workflow runs passed this body. Run the reader over it as the pr-prep skill says, review.js with reviewer and build false, which reads it with none of the change's history, and post the file it leaves; a text changed after the read is read again. BODY_OK=1, as a prefix of the write, posts a text a reader failed once each point it failed on is fixed or answered." >&2
 		exit 2
 	done <<< "$1"
 }
@@ -411,22 +411,17 @@ parts=$parts$'\n'$pulled
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
 titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)' "$repo/(pulls|issues)(/[0-9]+)?\$")" \
 	"$(ours "$(gh_writes "$parts" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
-case "$(command_text "$input")" in
-	*EXAMPLES_OK=1*) ;;
-	*) examples "$(ours "$(gh_writes "$cmds" 'pr (create|new)' "$repo/pulls\$")" "$self")" ;;
-esac
-case "$(command_text "$input")" in
-	*BODY_OK=1*) ;;
-	*) reader "$(ours "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")" ;;
-esac
+marked EXAMPLES_OK '^([^ ]*/)?gh (pr (create|new)|api repos/[^/ ]+/[^/ ]+/pulls)( |$)' "$input" ||
+	examples "$(ours "$(gh_writes "$cmds" 'pr (create|new)' "$repo/pulls\$")" "$self")"
+# an issue edit, which pulls reads as a pull request's, is read by the reader too
+marked BODY_OK '^([^ ]*/)?gh ((pr|issue) edit|pr (create|new)|api repos/[^/ ]+/[^/ ]+/(pulls|(pulls|issues)/[0-9]+))( |$)' "$input" ||
+	reader "$(ours "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/untraced.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/decision.sh" added
 # a new issue is a finding, read for a stimulus out of contract where the project has contract.sh; an edit or
 # a comment may argue about one
-case "$(command_text "$input")" in
-	*CONTRACT_OK=1*) ;;
-	*) [ ! -f "$own/contract.sh" ] || check "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$self")" "$own/contract.sh" ;;
-esac
+[ ! -f "$own/contract.sh" ] || marked CONTRACT_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues)( |$)' "$input" ||
+	check "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$self")" "$own/contract.sh"
 severity "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$family")"
 check "$(gh_writes "$cmds" 'release (create|new|edit)' "$repo/releases(/[0-9]+)?\$")" "$(dirname "$0")/release-body.sh"
 unread "$cmds"

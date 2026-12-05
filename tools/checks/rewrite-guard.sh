@@ -20,8 +20,8 @@
 # takes them and its tree as push-guard.sh does, where the command names it with a literal cd, pushd, -C,
 # --git-dir or GIT_DIR; a tree a variable or ~ names, or a cd under && or || that may not run, is read as
 # the directory the command runs from or not at all (luainkernel/harness#150). Reads the command field of
-# the raw hook input through commands.sh, so a command that only mentions a push passes. REWRITE_OK=1
-# runs it once the list below is known to be stale.
+# the raw hook input through commands.sh, so a command that only mentions a push passes. REWRITE_OK=1,
+# an assignment before each push (marked, commands.sh), runs it once the list below is known to be stale.
 
 input=$(cat)
 
@@ -34,9 +34,7 @@ esac
 
 cmds=$(words "$input")
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
-case "$(command_text "$input")" in
-	*REWRITE_OK=1*) exit 0 ;;
-esac
+marked REWRITE_OK "$GIT_COMMAND push( |\$)" "$input" && exit 0
 
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 while IFS=$'\t' read -r tree words; do
@@ -55,7 +53,7 @@ while IFS=$'\t' read -r tree words; do
 	done
 	[ $forced -eq 1 ] || continue
 	if [ -n "$PUSH_UNKNOWN" ]; then
-		echo "rewrite-guard: a forced push that carries $PUSH_UNKNOWN, an option this guard does not know and which may take the next word, is not read; drop it or run the push as a command of its own with REWRITE_OK=1." >&2
+		echo "rewrite-guard: a forced push that carries $PUSH_UNKNOWN, an option this guard does not know and which may take the next word, is not read; drop it or run the push as a command of its own prefixed with REWRITE_OK=1." >&2
 		exit 2
 	fi
 	# the first word that is not an option is the remote
@@ -87,7 +85,7 @@ while IFS=$'\t' read -r tree words; do
 		{
 			echo "rewrite-guard: these branches are based on '$dst' and keep what this push drops:"
 			printf '  %s\n' $based
-			echo "rewrite-guard: rebase them onto the rewritten branch, or re-run with REWRITE_OK=1 once that list is stale."
+			echo "rewrite-guard: rebase them onto the rewritten branch, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale."
 		} >&2
 		exit 2
 	done

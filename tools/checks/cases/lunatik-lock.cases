@@ -11,6 +11,10 @@ block	echo 'print(1)' | sudo lunatik
 block	bash tools/lunatik-host sudo lunatik reload
 block	sudo lunatik test set	re-runs with LUNATIK_LOCK_OK=1, the list known to be stale
 pass	LUNATIK_LOCK_OK=1 sudo lunatik test set
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+pass	LUNATIK_LOCK_OK=1 bash tools/lunatik-host sudo lunatik reload
+block	sudo lunatik test set # LUNATIK_LOCK_OK=1
+block	LUNATIK_LOCK_OK=1 true; sudo lunatik test set
 pass	git add tests/set/run.sh
 pass	cat tests/set/run.sh
 pass	grep -n lunatik tools/checks/lunatik-lock.sh

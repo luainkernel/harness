@@ -24,6 +24,10 @@ block	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=squa
 pass	MERGE_OK=1 gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=squash
 pass	MERGE_OK=1 gh pr merge 7 --squash
 pass	MERGE_OK=1 gh -R luainkernel/lunatik pr merge 7 --squash
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+pass	GH_TOKEN=$(cat key) MERGE_OK=1 gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=squash
+block	gh pr merge 7 --squash # MERGE_OK=1
+block	echo MERGE_OK=1; gh pr merge 7 --squash
 pass	gh api repos/luainkernel/lunatik/pulls/7/merge
 pass	gh api repos/luainkernel/lunatik/pulls/7 --jq .mergeable
 pass	git merge --ff-only origin/master

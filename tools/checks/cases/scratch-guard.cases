@@ -20,6 +20,9 @@ pass	rm scratch/b2066/issue2066/defect1.patch
 pass	rm -f scratch/b2066
 pass	rm -rf "$W"
 pass	SCRATCH_OK=1 rm -rf scratch/old
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	rm -rf scratch/old # SCRATCH_OK=1
+block	echo SCRATCH_OK=1; rm -rf scratch/old
 pass	git rm -r --cached scratch/notes
 pass	ls scratch/b2066
 pass	rm -rf build/scratch/a/b

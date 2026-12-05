@@ -6,7 +6,7 @@
 # PreToolUse (Bash) hook: a pull request reaches the maintainer's first review squashed, so it does
 # not open with a fixup!, amend! or squash! commit on its head. This blocks (exit 2) a gh write that
 # creates a pull request whose head, compared on GitHub with its base, carries one, unless the
-# command carries FIXUPS_OK=1; silent (exit 0) on everything else, and on a gh pr create that names
+# write runs under FIXUPS_OK=1, an assignment before it (marked, commands.sh); silent (exit 0) on everything else, and on a gh pr create that names
 # no head, whose branch is the checkout's. Reads the command field of the raw hook input through
 # commands.sh, as stacked-guard.sh does.
 
@@ -19,10 +19,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-# the marker counts in the command, not in its description
-case "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')" in
-	*FIXUPS_OK=1*) exit 0 ;;
-esac
+marked FIXUPS_OK '^([^ ]*/)?gh (pr (create|new)|api repos/[^/ ]+/[^/ ]+/pulls)( |$)' "$input" && exit 0
 
 cmds=$(gh_commands "$input")
 creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
@@ -39,7 +36,7 @@ while IFS= read -r create; do
 	{
 		echo "fixup-guard: $head reaches the maintainer's first review squashed, and it carries:"
 		printf '%s\n' "$folds" | sed 's/^/  /'
-		echo "fold them first (git rebase -i --autosquash, then git push --force-with-lease), or set FIXUPS_OK=1 on a pull request that is not the first he reads"
+		echo "fold them first (git rebase -i --autosquash, then git push --force-with-lease), or prefix the write with FIXUPS_OK=1 for a pull request that is not the first he reads"
 	} >&2
 	exit 2
 done <<< "$creates"

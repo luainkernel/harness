@@ -7,8 +7,8 @@
 # patches and worktrees, and a phase removes its own worktree, never the directory beside it. The
 # build of #2080's run removed scratch/b2066 whole under the runs in flight, and the next build found
 # its defect patches gone (#2123). This blocks (exit 2) a recursive rm of scratch itself, of a path
-# one component under it, or of everything such a path holds (a trailing /*), unless the command
-# carries SCRATCH_OK=1; silent (exit 0) on everything else, a worktree two components down among
+# one component under it, or of everything such a path holds (a trailing /*), unless each such rm
+# runs under SCRATCH_OK=1, an assignment before it (marked, commands.sh); silent (exit 0) on everything else, a worktree two components down among
 # them. Reads the command field of the raw hook input through commands.sh, so a target a variable
 # holds arrives unexpanded and passes.
 
@@ -21,10 +21,7 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-# the marker counts in the command, not in its description
-case "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')" in
-	*SCRATCH_OK=1*) exit 0 ;;
-esac
+marked SCRATCH_OK '^([^ ]*/)?rm( |$)' "$input" && exit 0
 
 roots=$(printf '%s\n' "$(commands "$input")" | awk '
 	$1 ~ /(^|\/)rm$/ {
@@ -41,6 +38,6 @@ roots=$(printf '%s\n' "$(commands "$input")" | awk '
 	}')
 [ -n "$roots" ] || exit 0
 
-echo "scratch-guard: $(printf '%s' "$roots" | tr '\n' ' ')is a workflow's scratch directory, where every phase keeps its checkpoints, defect patches and worktrees: remove your own worktree (rm -rf <scratch>/<tree> && git worktree prune), never the directory beside it; SCRATCH_OK=1 removes one known to hold nothing of another run's." >&2
+echo "scratch-guard: $(printf '%s' "$roots" | tr '\n' ' ')is a workflow's scratch directory, where every phase keeps its checkpoints, defect patches and worktrees: remove your own worktree (rm -rf <scratch>/<tree> && git worktree prune), never the directory beside it; SCRATCH_OK=1, as a prefix of the rm, removes one known to hold nothing of another run's." >&2
 exit 2
 

@@ -9,8 +9,8 @@
 # a CLI process, which the shebang shows as lua5.5 .../sbin/lunatik and, once its
 # command line is gone, as [lunatik]; or a test script, installed or in the tree.
 # A list, -V and the REPL, on a pipe or with -e, write a chunk to the device like a run.
-# Reads the tool command on stdin. Pass LUNATIK_LOCK_OK=1 to override, once the
-# processes it names are known to be stale.
+# Reads the tool command on stdin. LUNATIK_LOCK_OK=1, an assignment before each such command
+# (marked, commands.sh), overrides it once the processes it names are known to be stale.
 
 input=$(cat)
 
@@ -19,9 +19,7 @@ input=$(cat)
 cmds=$(commands "$input")
 runs_lunatik "$cmds" '(test|reload|load|unload|run|spawn|stop|list|-V|--version)( |$)' || runs_repl "$cmds" ||
 	runs_install "$cmds" || runs_test "$cmds" || runs_watchdog "$cmds" || exit 0
-case "$(command_text "$input")" in
-	*LUNATIK_LOCK_OK=1*) exit 0 ;;
-esac
+marked LUNATIK_LOCK_OK "^([^ ]*/)?(lunatik|run\.sh|tests/[^ ]*\.sh|watchdog\.sh)( |\$)|$MAKE_INSTALL" "$input" && exit 0
 
 busy=$(ps -eo pid,stat,args | awk '
 	$3 == "[lunatik]" || ($3 ~ /lua/ && $4 ~ /bin\/lunatik$/) ||
