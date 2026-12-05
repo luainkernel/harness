@@ -7,9 +7,10 @@
 # line the branch added. luals.sh names it at edit time, and an edit that goes on regardless reaches
 # the pull request; what the branch inherited from its base is not this push's to fix. This blocks
 # (exit 2) a git push whose tree, read against its merge base with origin's trunk (project_trunk),
-# adds such a line, unless the command carries LUALS_OK=1; silent (exit 0) on everything else, and
-# where the tree carries no .luarc.json. Reads the command field of the raw hook input through
-# commands.sh.
+# adds such a line, unless the push the guard reads runs under LUALS_OK=1, an assignment before it, as
+# commands.sh reads the command, so that the marker in a comment or in another command's words lifts
+# nothing; silent (exit 0) on everything else, and where the tree carries no .luarc.json. Reads the command
+# field of the raw hook input through commands.sh.
 
 input=$(cat)
 
@@ -22,9 +23,18 @@ esac
 
 cmds=$(words "$input")
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
-case "$(command_text "$input")" in
-	*LUALS_OK=1*) exit 0 ;;
-esac
+# the last push, the one whose tree is read below, under the assignment
+assigned "$input" | awk -v run="$GIT_COMMAND push( |\$)" '
+	{
+		match($0, /^([A-Za-z_][A-Za-z_0-9]*=[^ ]* )*/)
+		set = " " substr($0, 1, RLENGTH)
+		# the value the push runs under is the last one assigned
+		if (substr($0, RLENGTH + 1) ~ run)
+			lifted = sub(/.* LUALS_OK=/, "", set) && set ~ /^1 /
+	}
+	END {
+		exit !lifted
+	}' && exit 0
 
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 tree=$(git_pushes "$cmds" "$cwd" | tail -n 1 | cut -f 1)
@@ -54,7 +64,7 @@ done)
 {
 	echo "luals-guard: the push adds what lua-language-server reads as a slip:"
 	printf '%s\n' "$added" | sed 's/^/  /'
-	echo "fix it in the commit that added it, or set LUALS_OK=1 where the name is the code's on purpose"
+	echo "fix it in the commit that added it, or prefix the push with LUALS_OK=1 where the name is the code's on purpose"
 } >&2
 exit 2
 

@@ -535,7 +535,9 @@ write itself.
 
 `luals-guard.sh`, wired before a shell call, refuses a push whose tree adds, on a line its branch
 introduced against the merge base with `origin`'s trunk, what `luals.sh` reads as a slip; what the branch
-inherited is not the push's to fix. `LUALS_OK=1` pushes a name that is the code's on purpose.
+inherited is not the push's to fix. `LUALS_OK=1` pushes a name that is the code's on purpose, as an
+assignment before the push, `commands.sh`'s `assigned` reading it with its value: the marker in a comment, in
+another command's words, after an `export` or with another value lifts nothing.
 
 `memory-guard.sh`, wired before a shell call and before Write and Edit, refuses a call that leaves in
 Claude Code's memory, a file under `.claude/projects/<project>/memory/`, a memory of type `feedback`
