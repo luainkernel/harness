@@ -33,6 +33,10 @@ pass	LUALS_OK=0 env LUALS_OK=1 git -C added push origin HEAD
 block	export LUALS_OK=1; git -C added push origin HEAD
 # what the branch inherited from its trunk is not this push's to fix
 pass	git -C inherited push origin HEAD
+# a name declared in a directory the push does not change is the tree's, as the gates read it, and one no file
+# declares is a slip
+pass	git -C declared push origin HEAD
+block	git -C undeclared push origin HEAD
 # a tree with no .luarc.json, and what is not a push
 pass	git -C bare push origin HEAD
 pass	git -C added log -1

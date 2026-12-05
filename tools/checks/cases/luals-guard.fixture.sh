@@ -6,8 +6,11 @@
 # Builds, in the empty directory <dir>, the repositories luals-guard.cases pushes from, each one commit
 # past the trunk its origin/master names: added/, whose commit adds a local nobody reads; inherited/,
 # whose trunk holds such a local and whose commit adds a line beside it; and bare/, as added/ with no
-# .luarc.json. Beside them a lua-language-server on stub/ reports each line that declares the local
-# `unused`, so the verdicts read the guard and not the server a machine has.
+# .luarc.json. Then declared/ and undeclared/, two directories under one .luarc.json, whose commit adds to a/ a
+# field of the class Licences, which b/ declares in declared/ and no file does in undeclared/. Beside them a
+# lua-language-server on stub/ reports each line that declares the local `unused`, and each field of a class
+# no file under the directory it is given declares, as the server reads the workspace it is handed, so the
+# verdicts read the guard and not the server a machine has.
 #
 # Usage: bash tools/checks/cases/luals-guard.fixture.sh <dir>
 
@@ -25,6 +28,19 @@ repo added 'return 1' $'local unused = 1\nreturn 1' || exit 1
 repo inherited $'local unused = 1\nreturn 1' $'local unused = 1\nreturn 2' || exit 1
 repo bare 'return 1' $'local unused = 1\nreturn 1' && git -C bare rm -q .luarc.json && git -C bare commit -q -m "a: drop" || exit 1
 
+# <repo> whose trunk holds a/x.lua and b/<other>.lua, the class <class> declared there, and whose commit
+# gives a/x.lua a field of the class Licences
+classes() {
+	git init -q -b work "$1" && echo '{}' > "$1/.luarc.json" && mkdir "$1/a" "$1/b" &&
+		echo 'return 1' > "$1/a/x.lua" && printf -- '---@class %s\nreturn {}\n' "$2" > "$1/b/$3.lua" &&
+		git -C "$1" add . && git -C "$1" commit -q -m root &&
+		git -C "$1" update-ref refs/remotes/origin/master HEAD &&
+		printf -- '---@class Holder\n---@field licences Licences\nreturn 1\n' > "$1/a/x.lua" &&
+		git -C "$1" commit -q -am "a: grow"
+}
+classes declared Licences lic || exit 1
+classes undeclared Other lic || exit 1
+
 mkdir stub
 cat > stub/lua-language-server <<'STUB'
 #!/bin/bash
@@ -35,10 +51,17 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
-for file in "$dir"/*.lua; do
-	grep -n '^local unused ' "$file" | jq -R --arg uri "file://$file" '{($uri): [{code: "unused-local",
-		message: "Unused local `unused`.", range: {start: {line: ((split(":")[0] | tonumber) - 1)}}}]}'
-done | jq -s 'add // {}' > "$out"
+{
+	for file in $(find "$dir" -name '*.lua'); do
+		grep -n '^local unused ' "$file" | sed -E "s|^([0-9]+):.*|$file\t\1\tunused-local\tUnused local \`unused\`.|"
+		grep -nE '^---@field [^ ]+ [A-Za-z]+' "$file" | while IFS=: read -r line text; do
+			class=$(awk '{ print $3 }' <<< "$text")
+			grep -rqE "^---@class $class( |\$)" --include='*.lua' "$dir" ||
+				printf '%s\t%s\tundefined-doc-name\tUndefined type or alias `%s`.\n' "$file" "$line" "$class"
+		done
+	done
+} | jq -Rs 'split("\n") | map(select(. != "") | split("\t")) | group_by(.[0]) | map({key: "file://\(.[0][0])",
+	value: map({code: .[2], message: .[3], range: {start: {line: ((.[1] | tonumber) - 1)}}})}) | from_entries' > "$out"
 STUB
 chmod +x stub/lua-language-server
 

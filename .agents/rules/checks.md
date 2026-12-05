@@ -133,7 +133,8 @@ asked of, "why caching?", of the compiler, which runs once on the host; the Lua 
 its localized stdlib. A constant the module exports, a field in capitals, a module taken as
 `require("linux.xdp").action` and a value computed from a field are not aliases and pass.
 
-`luals.sh` reads the Lua files given with lua-language-server and the tree's `.luarc.json`, and names a
+`luals.sh` reads the Lua files given with lua-language-server and the tree's `.luarc.json`, over the
+tree from its root as the editor opens it, so that a name another directory declares resolves, and names a
 local or a function declared and never read and a global assigned where a local was meant; a `require` nobody reads loads its module into the kernel and keeps
 it there for the runtime's life. The configuration turns off what the server infers about types the
 bindings' C never declares to it, and says why beside each. It runs at edit time and over a pull
