@@ -41,6 +41,9 @@ jobs:
     - name: Guard cases
       # each command guard read again against the cases it was proved on, its own change or one beneath it
       run: bash tools/checks/cases.sh
+    - name: Usage cases
+      # usage.sh's tables over a fixture of transcripts, read again against those it was proved on
+      run: bash tools/checks/usage-cases.sh
     - name: Advisory checks
       # heuristics that nudge a review; they annotate the run and do not fail it
       if: github.event_name == 'pull_request'
