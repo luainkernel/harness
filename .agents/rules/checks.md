@@ -887,8 +887,8 @@ parallel with what runs and within the bound `AGENTS.md`, *Skills*, sets on what
 item of the hand-off or of the reply whose wait is met, an issue whose
 blocker merged, a pull request whose CI passed, a run that returned, and where none is ready to read
 the open issues of the repositories the session works on and launch the unblocked ones it can take
-through implement-issue, or to say in the reply why none can be taken, the bound reached among the
-reasons, and to say the wait each item left has; the stop that follows passes. A task's notification
+through implement-issue, of the harness only those its budget in `AGENTS.md`, *Skills*, lets in, or to
+say in the reply why none can be taken, the bound or the budget reached among the reasons, and to say the wait each item left has; the stop that follows passes. A task's notification
 wakes the session when the task ends,
 and a stop with nothing in flight is woken by nothing until he returns: on 2026-12-04 a session he had
 left ended its turn on "the suite of one pull request is running", with an issue free since the pull

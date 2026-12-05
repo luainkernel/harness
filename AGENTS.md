@@ -105,6 +105,13 @@ relaunching it with notes, but a run that can still finish is waited on. A sessi
 workflows and one gate or suite on the host at once, launching none while the host's load is past
 its CPUs.
 
+A harness issue's severity is its cost to a project: `high`, a block
+with no way around; `medium`, a manual step each time; `low`, met by no run or only by
+a deliberate spelling. A high one, or one the maintainer names, is launched at once; of the rest,
+at most five implement-issue runs of the harness open a pull request a week. A finding a review
+leaves is filed, not launched. The maintainer, on 2026-12-05: "temos que estabelecer um ponto de corte
+para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana".
+
 An issue goes to agents through the implement-issue skill's workflow: a groomer, when the launch names
 one, first judges whether and how the issue is to be done, an implementer commits the
 change, review-pr's workflow runs over the branch nested, so a review runs one way whoever launches it,
@@ -117,12 +124,6 @@ smaller model, and a pull request body is read in one that loads none so that it
 change. The implementer's prompt names the rule a step needs and restates
 none: every agent loads this file, and a rule pasted into a prompt is a copy the next change here
 does not reach.
-What the implementer and the review leave as issues, their `findings_left`, the workflow prepares as its
-last stage, once an agent read each one's premise in the tree, each under its severity label or
-appended to the open issue it belongs to, and returns as
-`writes` with the pull request's label and the groomer's `Update:`, which the session posts as the run
-returns: the auto mode classifier refuses a workflow agent's write to GitHub. An entry quotes the
-contract its severity was read against, which the issue carries as a `Contract:` line.
 
 ## Rules by path
 

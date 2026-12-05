@@ -204,7 +204,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   Nothing goes to a pull request, and a skip, `skip` in `prepared`, is what the branch fixed after the
   entry was written, a review's commit or a fix's, or a host failure a fix read as fixed by an open pull
   request. What it neither prepared nor skipped comes back as `unfiled`, and the hand-back carries the
-  three, since a wrong skip is a finding no issue holds.
+  three, since a wrong skip is a finding no issue holds. An entry quotes the contract its severity was
+  read against, which the issue carries as a `Contract:` line.
 - The run's agents write nothing to GitHub but the pull request: the auto mode classifier refuses a
   workflow agent's write ("External System Writes"), as it refused every label and every groomer's
   `Update:` of #2234's, #2238's and #2240's runs. The run returns `writes`, which the session posts in
