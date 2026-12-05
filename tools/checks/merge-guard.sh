@@ -21,8 +21,8 @@
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
-# the credential the command carries, does not answer is such a pull request, unless the command
-# carries MERGE_OK=1, set when the maintainer ordered that merge in his own words; silent (exit 0) on
+# the credential the command carries, does not answer is such a pull request, unless the merge
+# runs under MERGE_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered that merge in his own words; silent (exit 0) on
 # everything else, and in a project that replaces the merge convention (project.sh). Reads the command
 # field of the raw hook input through commands.sh, as stacked-guard.sh does.
 
@@ -37,17 +37,14 @@ case "$(command_words "$input")" in
 esac
 project_keeps merge "$(input_cwd "$input")" || exit 0
 
-# the marker counts in the command, not in its description
-case "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')" in
-	*MERGE_OK=1*) exit 0 ;;
-esac
+marked MERGE_OK '^([^ ]*/)?gh (pr merge|api repos/[^/ ]+/[^/ ]+/pulls/[0-9]+/merge)( |$)' "$input" && exit 0
 
 cmds=$(commands "$input")
 merges=$(gh_writes "$cmds" 'pr merge' '^repos/[^/]+/[^/]+/pulls/[0-9]+/merge$')
 [ -n "$merges" ] || exit 0
 
 refuse() {
-	echo "merge-guard: $1. The session merges only a harness pull request review.js passed (CONVENTIONS.md, \"Patches and commits\"); one the maintainer ordered merged in his own words takes MERGE_OK=1." >&2
+	echo "merge-guard: $1. The session merges only a harness pull request review.js passed (CONVENTIONS.md, \"Patches and commits\"); one the maintainer ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
 	exit 2
 }
 

@@ -8,8 +8,8 @@
 # session that reviewed #1893, and the maintainer sent the shape after it to implement-issue. This
 # blocks (exit 2) a git commit in the session's own thread that stages code, a path the code key of the
 # tree's .agents/harness.conf matches (project.sh), staged before the call or by a git add in it, unless
-# the commit is a fixup, a squash or an amend, which correct a commit a review reads, or the command
-# carries IMPLEMENT_OK=1, set when the maintainer asked the session to write it. Silent (exit 0) on
+# the commit is a fixup, a squash or an amend, which correct a commit a review reads, or each commit
+# runs under IMPLEMENT_OK=1, an assignment before it (marked, commands.sh), set when the maintainer asked the session to write it. Silent (exit 0) on
 # everything else, and on a tree whose project names no code.
 
 input=$(cat)
@@ -24,9 +24,7 @@ esac
 # a call inside a subagent carries agent_id, one of the main thread never does
 [ -n "$(printf '%s' "$input" | jq -r '.agent_id // empty' 2> /dev/null)" ] && exit 0
 
-case "$(command_text "$input")" in
-	*IMPLEMENT_OK=1*) exit 0 ;;
-esac
+marked IMPLEMENT_OK "$GIT_COMMAND commit( |\$)" "$input" && exit 0
 
 cmds=$(words "$input")
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)

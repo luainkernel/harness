@@ -25,6 +25,9 @@ block	git reset -q --hard origin/master
 block	git switch --discard-changes other
 block	git checkout HEAD -- tools/checks/crash-guard.sh	puts the head back, DISCARD_OK=1 since the edit is in the patch
 pass	DISCARD_OK=1 git checkout HEAD -- tools/checks/crash-guard.sh
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	git checkout HEAD -- tools/checks/crash-guard.sh # DISCARD_OK=1
+block	echo DISCARD_OK=1 && git checkout HEAD -- tools/checks/crash-guard.sh
 pass	git checkout -- tools/clean.sh lib/luaset.h
 pass	git checkout origin/master -- tools/clean.sh
 pass	git checkout other

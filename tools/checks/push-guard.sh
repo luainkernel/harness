@@ -9,10 +9,11 @@
 # command publishes that base as the branch. This blocks (exit 2) a git push in a command
 # that also runs one of those, and a git push from a tree with one in progress, the
 # session's cwd, any directory the command changes into or the one git -C gives the push,
-# the latter unless the command carries the PUSH_OK=1 marker, set once git status was read
-# and the push is meant. It also blocks a --force-with-lease=<ref>:<hash> whose full hash does not
-# name a commit the push's tree holds: git sends it, and the remote refuses it as stale info,
-# "failed to push some refs", with no word of the lease. And it blocks a push that writes the trunk, master
+# the latter unless each push runs under the PUSH_OK=1 marker, an assignment before it (marked,
+# commands.sh), set once git status was read and the push is meant. It also blocks a
+# --force-with-lease=<ref>:<hash> whose full hash does not name a commit the push's tree holds: git
+# sends it, and the remote refuses it as stale info, "failed to push some refs", with no word of the
+# lease. And it blocks a push that writes the trunk, master
 # or main, which only the merge of a pull request does, with no marker that lets it through: a refspec whose
 # destination, as git push maps it, is the trunk, a pattern, or ':', which pushes every branch the remote
 # shares, --all, --mirror or --branches, and a push naming no refspec or HEAD where the branch of its tree
@@ -136,9 +137,7 @@ while IFS=$'\t' read -r tree words; do
 	done
 done < <(git_runs "$cmds" "$cwd" push repo)
 
-case "$(command_text "$input")" in
-	*PUSH_OK=1*) exit 0 ;;
-esac
+marked PUSH_OK "$git push( |\$)" "$input" && exit 0
 
 # each directory resolved against the one the command is in when it gets there, and each push's own
 trees=$(printf '%s\n' "$cmds" | awk -v dir="$cwd" "$FOLLOW_CD"'

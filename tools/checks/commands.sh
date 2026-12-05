@@ -562,6 +562,30 @@ assigned() {
 	command_text "$1" | awk -v assignments=1 -v values=1 -v words=1 "$COMMAND_PARSER"
 }
 
+# whether each command of the hook input <input> that the extended regex <run> matches, as words prints it,
+# runs under the marker <name>=1, an assignment before it as assigned reads it, its own or one of the shell
+# that reads it, the last value given deciding, and one does: the marker in a comment, in an echo, in
+# another command's words, after an export or with another value lifts nothing
+marked() {
+	# -v would read the backslashes in the regex as escapes
+	assigned "$3" | run="$2" awk -v name="$1" '
+	BEGIN {
+		run = ENVIRON["run"]
+	}
+	{
+		match($0, /^([A-Za-z_][A-Za-z_0-9]*=[^ ]* )*/)
+		set = " " substr($0, 1, RLENGTH)
+		if (substr($0, RLENGTH + 1) !~ run)
+			next
+		seen = 1
+		if (!sub(".* " name "=", "", set) || set !~ /^1 /)
+			bare = 1
+	}
+	END {
+		exit !seen || bare
+	}'
+}
+
 # the commands the command field runs, each word a field: a space a word holds is the unit separator
 words() {
 	command_text "$1" | awk -v words=1 "$COMMAND_PARSER"

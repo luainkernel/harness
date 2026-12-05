@@ -20,4 +20,7 @@ pass	git commit -F hash.msg
 pass	git commit -e -F plain.msg
 pass	GIT_EDITOR="cp missing.msg" git commit --fixup=amend:HEAD
 pass	MESSAGE_OK=1 GIT_EDITOR="cp hash.msg" git commit --fixup=amend:HEAD
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	GIT_EDITOR="cp hash.msg" git commit --fixup=amend:HEAD # MESSAGE_OK=1
+block	echo MESSAGE_OK=1; GIT_EDITOR="cp hash.msg" git commit --fixup=amend:HEAD
 pass	git log --grep '#1905' -F hash.msg

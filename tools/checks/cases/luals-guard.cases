@@ -9,7 +9,7 @@ block	git --namespace n -C added push origin HEAD
 block	git -c 'a.b=x push' -C added push origin HEAD
 block	cd added && git push origin work
 pass	LUALS_OK=1 git -C added push origin HEAD
-# the marker lifts as an assignment before the push the guard reads, env's, among others, quoted or in a shell's -c
+# the marker lifts as an assignment before the push, env's, among others, quoted or in a shell's -c
 # string, and as nothing else
 pass	env LUALS_OK=1 git -C added push origin HEAD
 pass	cd added && FOO=a LUALS_OK='1' git push origin work
@@ -19,7 +19,8 @@ block	git -C added push origin HEAD # LUALS_OK=1
 block	echo LUALS_OK=1; git -C added push origin HEAD
 block	LUALS_OK=1 git -C added log -1; git -C added push origin HEAD
 block	git -C added push origin HEAD LUALS_OK=1
-# the push the guard reads is the last one, read word by word as the guard reads its tree, a word that holds a space too
+# each push of the command runs under the marker, read word by word as the guard reads its tree, a word that holds a space too
+block	git -C added push origin HEAD; LUALS_OK=1 git -C added push origin HEAD
 block	LUALS_OK=1 git -C added push origin HEAD; git -C added push origin HEAD
 block	LUALS_OK=1 git -C added push origin HEAD; git --namespace 'n m' -C added push origin HEAD
 pass	LUALS_OK=1 git --namespace 'n m' -C added push origin HEAD

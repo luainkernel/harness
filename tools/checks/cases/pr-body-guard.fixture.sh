@@ -27,7 +27,7 @@
 # /clear started after the one in session.jsonl and later resumed, which names that one first and its
 # own after, and cycle1.jsonl and cycle2.jsonl, each naming the other;
 # under review5/, the body a reader of #5 passed and a copy edited after it; under project/, a checkout
-# of the repository whose tools/checks carries an examples-named.sh of its own; under
+# of the repository whose tools/checks carries an examples-named.sh and a contract.sh of its own; under
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
 # carries no text. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
@@ -125,11 +125,13 @@ mkdir -p sub
 cp named.md sub/body.md
 git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
 # a checkout of the same repository whose tools/checks carries an examples-named.sh of its own, which
-# names spyglass where a body does not
+# names spyglass where a body does not, and a contract.sh, which names a finding that reaches the registry
 git worktree add -q --detach project master || exit 1
 cp -r .agents silent.md named.md project/
 mkdir -p project/tools/checks
 printf 'grep -q examples/spyglass "$1" && exit 0\necho "$1: examples/spyglass is not named"\nexit 1\n' > project/tools/checks/examples-named.sh
+printf 'grep -q getregistry "$1" || exit 0\necho "$1: reaches the registry"\nexit 1\n' > project/tools/checks/contract.sh
+printf 'The finding calls debug.getregistry() from a script.\n' > project/registry.md
 printf 'mutation { markPullRequestReadyForReview(input: {pullRequestId: "PR_1"}) { clientMutationId } }\n' > sub/ready.graphql
 
 # the home directory spelt with an escape, so this file carries none of its own

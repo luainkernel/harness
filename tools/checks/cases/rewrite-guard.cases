@@ -53,6 +53,9 @@ pass	git push origin
 # from the detached root, which no branch is based on: the refusal reads no dependant
 block	git push -f origin
 pass	REWRITE_OK=1 git push -f origin kept
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	git push -f origin kept # REWRITE_OK=1
+block	echo REWRITE_OK=1; git push -f origin kept
 pass	echo git push -f origin kept
 # the refspec ':' and a pattern write every branch they match, which git maps and the words do not name
 block	git push -f origin :

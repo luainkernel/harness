@@ -162,6 +162,9 @@ pass	GIT_DIR=feature/.git git push origin HEAD
 pass	export GIT_DIR=feature/.git; git push
 pass	git --git-dir=other/.git push --force-with-lease=b:0a546312895b398d28f8dcd5157d2141c2ca0f67 origin b
 pass	PUSH_OK=1 GIT_DIR=stopped/.git git push origin b
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	GIT_DIR=stopped/.git git push origin b # PUSH_OK=1
+block	PUSH_OK=1 git status; GIT_DIR=stopped/.git git push origin b
 pass	GIT_DIR=stopped/.git git status && git -C feature push origin b
 pass	GIT_DIR="$D" git push origin b
 pass	git --git-dir="$D" push origin b

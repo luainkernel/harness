@@ -33,6 +33,13 @@ pass	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=
 pass	BODY_OK=1 EXAMPLES_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@silent.md
 block	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=gone -F draft=true -F body=@named.md
 pass	BODY_OK=1 gh api repos/luainkernel/lua/pulls -f head=fifo-test -f base=master -F body=@silent.md
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@silent.md # EXAMPLES_OK=1
+block	EXAMPLES_OK=1 true; BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@silent.md
+# a new issue is read by the project's contract.sh, which CONTRACT_OK=1 lifts as an assignment before the write
+block	gh api repos/luainkernel/lunatik/issues -F body=@registry.md -f 'labels[]=severity: low'
+pass	CONTRACT_OK=1 gh api repos/luainkernel/lunatik/issues -F body=@registry.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues -F body=@registry.md -f 'labels[]=severity: low' # CONTRACT_OK=1
 # cwd:
 # a body is read against the files its change carries, and the session's only once a reader passed its text
 block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@nocode.md
@@ -89,6 +96,9 @@ block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --ba
 # transcript: session.jsonl
 # BODY_OK=1 posts a text a reader failed, past the reader and past no other refusal
 pass	BODY_OK=1 gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md
+# the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md # BODY_OK=1
+block	echo BODY_OK=1; gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md
 block	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@long.md
 # an issue edit is read against the body its issue has in the repository the write targets, which the
 # gh on stub/ answers
