@@ -672,6 +672,13 @@ most, for an agent that reads the checkpoint first. A call of a
 session's own thread, of an agent whose prompt sets no ceiling and below it passes. Its cases run
 over a fixture of three agents' transcripts, past the ceiling, under it and with none.
 
+`usage-cases.sh`, which the `Checks` workflow runs, holds `tools/usage.sh` to the tables it prints over
+the transcripts `cases/usage.fixture.sh` writes, which `cases/usage.tables` keeps under the arguments
+that print each: what it counts rests on what Claude Code writes in a transcript, a request's usage on
+each line of its answer and a record with no newline at its end, and the transcripts it was proved on
+are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
+reads no table.
+
 A check ships proved, the way a test does: run it against the mistake it is for, and against a case
 it must pass. A condition that cannot fire reads as protection and is none, and nothing downstream
 catches it. A command guard whose verdict the command alone decides keeps those cases in
