@@ -103,9 +103,9 @@ its CPUs.
 
 Sessions reach one another by message, never by a text the maintainer pastes. A session is
 addressed by its `--name` or `/rename`, which `/clear` keeps, so a project's session takes its name;
-one on another machine is listed only over Remote Control (`remoteControlAtStartup`). A message is
-answered at its `from`, and a peer missing from ListAgents is looked for among the rows listed before
-he is asked.
+one on another machine is listed only over Remote Control: `remoteControlAtStartup` turns it on as a
+process starts, `/remote-control` after; `/clear` starts none. A message is answered at its `from`,
+and a peer missing from ListAgents is looked for among the rows listed before he is asked.
 
 A harness issue's severity is its cost to a project: `high`, a block
 with no way around; `medium`, a manual step each time; `low`, met by no run or only by
