@@ -85,18 +85,14 @@ wrote them: a `permissions.deny` added
 there to sandbox one session's agents denied another session's commands, with no hook error to
 point at the cause. A sandbox belongs in an agent definition, or in a session started with its own
 permission mode. The checkout sessions start in is what every session and every agent it launches
-loads, this file, the skills and the guards, so it follows master: `checkout-behind.sh`, which
-`.claude/settings.json` runs as a session starts, prints how far its HEAD is behind `origin/master`
-and the `git merge --ff-only origin/master` that brings it level, with the `git submodule update` of
-the mount that a fast-forward leaves behind, and the session runs them when the checkout has no commit
-of its own and nothing tracked changed. It fetches nothing, since the
-remote-tracking ref is shared by every worktree's fetch.
+loads, this file, the skills and the guards, so it follows master: the session runs
+the fast-forward `checkout-behind.sh` prints when the checkout has no commit of its own and nothing
+tracked changed.
 
 An agent that works on this tree runs through the Workflow tool, whose `agent()` takes the model and
 the reasoning effort, and the maintainer's opt-in to workflows stands here: the Agent tool takes a
-model and no effort, so what it launches runs at the default effort whatever was asked. `agent-guard.sh`, wired before the Agent tool, refuses every type but a read-only search
-and the Claude Code guide; `workflow-effort-guard.sh`, wired before the Workflow tool, refuses a script
-whose `agent()` calls never name an effort. An agent a running workflow waits on is not messaged: the
+model and no effort, so what it launches runs at the default effort whatever was asked. `agent-guard.sh` and `workflow-effort-guard.sh`,
+wired before those two tools, hold it. An agent a running workflow waits on is not messaged: the
 message resumes a copy of it from its transcript, which runs beside the original in its worktree and on
 the host.
 `send-guard.sh`, wired before SendMessage, refuses one whose run's journal holds no result for it; what
@@ -104,6 +100,12 @@ its report asks for is done outside it, on the host or in an issue, or by stoppi
 relaunching it with notes, but a run that can still finish is waited on. A session runs at most two
 workflows and one gate or suite on the host at once, launching none while the host's load is past
 its CPUs.
+
+Sessions reach one another by message, never by a text the maintainer pastes. A session is
+addressed by its `--name` or `/rename`, which `/clear` keeps, so a project's session takes its name;
+one on another machine is listed only over Remote Control (`remoteControlAtStartup`). A message is
+answered at its `from`, and a peer missing from ListAgents is looked for among the rows listed before
+he is asked.
 
 A harness issue's severity is its cost to a project: `high`, a block
 with no way around; `medium`, a manual step each time; `low`, met by no run or only by
