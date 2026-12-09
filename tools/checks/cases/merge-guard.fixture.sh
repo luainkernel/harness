@@ -6,7 +6,7 @@
 # Writes, in the empty directory <dir>, what merge-guard.cases reads: a gh on stub/ that answers, only
 # with the token in key, that the repository's default branch is master and #7 is a pull request the
 # guard merges, opened on master by the posting account, changing one check and the settings that
-# wire the guards, its head carrying the agent-review status and passing its one check run, that #8
+# wire the guards, its head carrying the agent-review status and passing its one workflow run, that #8
 # is the same pull request with a fixup! on top of its commit, and that #9 is #7 opened on bump. #10,
 # #11 and #12 bump the mount, harness, their heads carrying no agent-review status, to a commit of
 # luainkernel/harness: #10's on its trunk and carrying the status, #11's on its trunk and carrying none,
@@ -24,15 +24,16 @@
 # alone, merge-guard.sh with its cases, machine-leak.sh with its cases and push-guard.sh with
 # rewrite-guard.sh's, #48 removes push-guard.sh and its cases, #49 renames both, #50 removes
 # tools/write/label.sh and #51 changes .claude/settings.local.json beside a cases file of its name. #17 to #20 change a check and their
-# heads have no check run: #17's head carries the agent-review status and a comment names it beside a
+# heads have no workflow run: #17's head carries the agent-review status and a comment names it beside a
 # passing gate's line, #18's carries it and the comment that names it holds a failing gate's line,
 # #19's carries it and the passing line is in a comment of another account or of another head, and
 # #20's carries no status and one comment names it beside the passing line; #21 is #17
-# with a failing check run on its head. #22 to #26 change a deps/ tree and a test, which are not the
-# harness, their heads carrying no agent-review status and failing their one check run: #22 is labelled harness and
+# with a failing workflow run on its head. #22 to #26 change a deps/ tree and a test, which are not the
+# harness, their heads carrying no agent-review status and failing their one workflow run: #22 is labelled harness and
 # a comment of the posting account names its head, #23 is the same unlabelled, #24 is labelled and the
 # comment names another head, #25 is #22 with a fixup! on top of its commit, and #26 is #23 asked of a
-# repository named harness. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
+# repository named harness. #52 is #7 with one of its two workflow runs pending, as a run its concurrency
+# group holds waits. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
 # replaces the merge convention.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
@@ -67,7 +68,7 @@ case "$*" in
 	*/pulls/2[2346]/commits*) echo 'chore: the checks run from deps' ;;
 	*/pulls/25/commits*) printf 'chore: the checks run from deps\nfixup! chore: the checks run from deps\n' ;;
 	*/commits/4[01]4[01]*/status\ *) ;;
-	*/commits/4[01]4[01]*/check-runs*) echo failure ;;
+	*/actions/runs\?head_sha=4[01]4[01]*) echo failure ;;
 	*/pulls/17\ *) printf 'open\tmaster\tcases\t1717171717171717171717171717171717171717\n' ;;
 	*/pulls/18\ *) printf 'open\tmaster\tcases\t1818181818181818181818181818181818181818\n' ;;
 	*/pulls/19\ *) printf 'open\tmaster\tcases\t1919191919191919191919191919191919191919\n' ;;
@@ -75,8 +76,8 @@ case "$*" in
 	*/pulls/21\ *) printf 'open\tmaster\tcases\t3131313131313131313131313131313131313131\n' ;;
 	*/pulls/1[789]/files*|*/pulls/2[01]/files*) echo tools/checks/cases.sh ;;
 	*/pulls/1[789]/commits*|*/pulls/2[01]/commits*) echo 'checks: name a case' ;;
-	*/commits/3131*/check-runs*) echo failure ;;
-	*/commits/1[789]1[789]*/check-runs*|*/commits/3030*/check-runs*|*/commits/3030*/status\ *) ;;
+	*/actions/runs\?head_sha=3131*) echo failure ;;
+	*/actions/runs\?head_sha=1[789]1[789]*|*/actions/runs\?head_sha=3030*|*/commits/3030*/status\ *) ;;
 	*/pulls/2[78]\ *) printf 'open\tmaster\tcases\t2727272727272727272727272727272727272727\n' ;;
 	*/pulls/27/files*) printf '%s\n' '[{"status": "added", "filename": "tools/checks/push-guard.sh"},
 		{"status": "added", "filename": "tools/checks/cases/push-guard.cases"}]' | comments "$@" ;;
@@ -123,6 +124,8 @@ case "$*" in
 	*/issues/16/comments*) echo 'The defect before and the case after, on 161616161' ;;
 	*/commits/1[456]1[456]*/status\ *) ;;
 	*/pulls/[78]\ *) printf 'open\tmaster\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
+	*/pulls/52\ *) printf 'open\tmaster\tcases\t5252525252525252525252525252525252525252\n' ;;
+	*/actions/runs\?head_sha=5252*) printf 'success\npending\n' ;;
 	*/pulls/9\ *) printf 'open\tbump\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
 	*/pulls/10\ *) printf 'open\tmaster\tcases\t1010101010101010101010101010101010101010\n' ;;
 	*/pulls/11\ *) printf 'open\tmaster\tcases\t1111111111111111111111111111111111111111\n' ;;
@@ -131,10 +134,10 @@ case "$*" in
 	*/pulls/40\ *) printf 'open\tmaster\tcases\t4242424242424242424242424242424242424242\n' ;;
 	api\ user\ *) echo cases ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
-	*/pulls/[78]/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;
+	*/pulls/[78]/files*|*/pulls/52/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;
 	*/pulls/1[012]/files*|*/pulls/40/files*) echo harness ;;
 	*/pulls/13/files*) printf 'README.md\nLICENSE-MIT\ntools/checks/cases.sh\n' ;;
-	*/pulls/7/commits*|*/pulls/1[0-3]/commits*|*/pulls/40/commits*) echo 'checks: name a case' ;;
+	*/pulls/7/commits*|*/pulls/52/commits*|*/pulls/1[0-3]/commits*|*/pulls/40/commits*) echo 'checks: name a case' ;;
 	*/pulls/8/commits*) printf 'checks: name a case\nfixup! checks: name a case\n' ;;
 	*/contents/harness\?ref=1010101010101010101010101010101010101010\ *) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=1111111111111111111111111111111111111111\ *) printf 'submodule\t2121212121212121212121212121212121212121\thttps://github.com/luainkernel/harness.git\n' ;;
@@ -144,7 +147,7 @@ case "$*" in
 	*/luainkernel/harness/compare/master...2222222222222222222222222222222222222222\ *) echo ahead ;;
 	*/luainkernel/harness/compare/master...*) echo behind ;;
 	*/commits/1010101010101010101010101010101010101010/status\ *|*/commits/1111111111111111111111111111111111111111/status\ *|*/commits/1212121212121212121212121212121212121212/status\ *|*/commits/2121212121212121212121212121212121212121/status\ *) ;;
-	*/status\ *|*/check-runs*) echo success ;;
+	*/status\ *|*/actions/runs*) echo success ;;
 	*) exit 1 ;;
 esac
 STUB

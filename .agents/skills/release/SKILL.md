@@ -49,7 +49,7 @@ only moved and not changed. Anything else runs the suite again on the cut.
 
 # 3. CI on the cut
 
-    gh api repos/<owner>/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+    gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | [.name, .status, .conclusion] | @tsv'
 
 The runs read are the cut's own, not a pull request head's, which passed on a tree the merge then
 changed. Every one completed with `success`, or the cut waits, unless the maintainer says to go on
