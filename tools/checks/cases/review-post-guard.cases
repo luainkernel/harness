@@ -177,3 +177,29 @@ block	gh api -X POST repos/acme/ledger/issues/3/comments -F body=@note.md; gh -R
 # cwd: ledger
 pass	gh issue comment 3 --body-file vault.md
 # cwd:
+
+# with no clone listed, a text names no repository GitHub does not answer as public, as gh answers acme/ledger and
+# acme/intranet are, in an issue's or a URL's spelling, a raw file's among them, nor one it answers nothing for,
+# acme/unknown, in a review's body or inline comment or a dismissal as in a comment, but where it is posted to a
+# private one; a public one, acme/brochure, and a path GitHub has no repository at, tools/checks, are named anywhere
+# env: LUNATIK_CONSUMERS=
+# gh repos/acme/intranet: internal
+# gh repos/tools/checks: gh: Not Found (HTTP 404)
+# a review's JSON is read as its strings: read raw, it glues the n of a "\n" onto acme, a name GitHub has no repository at
+# gh repos/nacme/ledger: gh: Not Found (HTTP 404)
+block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@ledger.md
+block	gh issue comment 871 --body-file intranet.md
+block	gh pr review 871 --comment --body-file ledger.md
+block	gh pr comment 871 --body-file raw.md
+block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@unknown.md
+block	gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input ledger.json
+block	gh api -X PUT repos/o/r/pulls/5/reviews/7/dismissals -F message=@ledger.md
+block	gh api -X POST repos/acme/intranet/issues/3/comments -F body=@ledger.md
+pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@brochure.md
+pass	gh api -X POST repos/acme/ledger/issues/3/comments -F body=@intranet.md
+pass	gh api -X POST repos/acme/ledger/pulls/3/reviews --input ledger.json
+# a write that names no repository posts to the origin of the checkout a cd before it moves to, not the session's
+# cwd: ledger
+block	cd .. && gh issue comment 871 --body-file ledger.md
+# cwd:
+pass	cd ledger && gh issue comment 3 --body-file ../ledger.md

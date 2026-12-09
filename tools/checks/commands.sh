@@ -1045,17 +1045,26 @@ gh_family() {
 	project_conf repos "$(input_cwd "$1")" | tr ' ' '\n'
 }
 
+# the repository the gh write <post> publishes to, owner/name in lower case: the one it names, else the origin
+# of the checkout it runs in (gh_cwd), the hook input <input>'s or one a cd before it moved to, as gh takes the
+# repository of a write that names none
+gh_target() {
+	local target
+	target=$(gh_repo "$1" | awk -F/ 'NF > 1 { print tolower($(NF - 1) "/" $NF) }')
+	case $target in
+	""|'{owner}/{repo}') target=$(project_repo "$(gh_cwd "$2" "$1")" | tr '[:upper:]' '[:lower:]') ;;
+	esac
+	printf '%s\n' "$target"
+}
+
 # the clones LUNATIK_CONSUMERS lists, in its form, whose repositories' names the text of the gh write
-# <post> does not carry: none where the write publishes to the origin of one of them, as the checkout of
-# the hook input <input> names its own where the write names none, which an issue filed there names by
+# <post> does not carry: none where the write publishes to the origin of one of them, as the checkout it
+# runs in names its own where the write names none (gh_target), which an issue filed there names by
 # right, else all but those of the owner of the repository the write publishes to where GitHub answers,
 # with the token <input> carries, that its visibility is private, which only that owner's people read
 gh_private() {
 	local target dir repo held=
-	target=$(gh_repo "$1" | awk -F/ 'NF > 1 { print tolower($(NF - 1) "/" $NF) }')
-	case $target in
-	""|'{owner}/{repo}') target=$(gh_self "$2" | tr '[:upper:]' '[:lower:]') ;;
-	esac
+	target=$(gh_target "$1" "$2")
 	for dir in $(printf '%s' "$LUNATIK_CONSUMERS" | tr ':' ' '); do
 		repo=$(project_repo "$dir" | tr '[:upper:]' '[:lower:]')
 		[ -n "$target" ] && [ "$repo" = "$target" ] && return 0
@@ -1064,6 +1073,32 @@ gh_private() {
 		held=$held${held:+:}$dir
 	done
 	printf '%s\n' "$held"
+}
+
+# each repository the files <file>... name, owner/name, owner/name#N or a GitHub URL, that GitHub, asked with
+# the token the hook input <input> carries, does not answer as public, with its answer: none where the gh
+# write <post> publishes to a repository GitHub answers as private, which only its owner's people read; a 404
+# is a path, which names no repository that token reads. A JSON file is read as its strings, since its "\n"
+# glues an n onto the owner that follows it
+gh_hidden() {
+	local post=$1 input=$2 token refs ref answer
+	shift 2
+	refs=$(for f in "$@"; do jq -r '.. | strings' "$f" 2> /dev/null || cat "$f" 2> /dev/null; done |
+		grep -oiE '(github(usercontent)?\.com[/:](repos/)?|(^|[^[:alnum:]_./@-]))[[:alnum:]][[:alnum:]-]*/[[:alnum:]._-]+' |
+		sed -E 's,^.*github(usercontent)?\.com[/:](repos/)?,,; s,^[^[:alnum:]],,; s,\.+$,,; s,\.git$,,' |
+		tr '[:upper:]' '[:lower:]' | sort -u)
+	[ -n "$refs" ] || return 0
+	token=$(gh_token "$input")
+	[ "$(GH_TOKEN=$token gh api "repos/$(gh_target "$post" "$input")" --jq .visibility 2> /dev/null)" = private ] &&
+		return 0
+	for ref in $refs; do
+		answer=$(GH_TOKEN=$token gh api "repos/$ref" --jq .visibility 2>&1)
+		case $answer in
+		public|*"(HTTP 404)"*) ;;
+		private|internal) printf '%s, which GitHub shows as %s\n' "$ref" "$answer" ;;
+		*) printf '%s, whose visibility gh api repos/%s does not answer\n' "$ref" "$ref" ;;
+		esac
+	done
 }
 
 # the issue or pull request the gh write <post> targets, by its number; nothing when it names none
@@ -1176,17 +1211,18 @@ gh_option() {
 	}'
 }
 
-# the title the gh write <post>, as words prints it, gives a pull request: the word gh pr takes as
-# --title or -t, or gh api as its title field. It is read as that one word, since among the words
-# commands prints a word of a title, --btf or -s, reads as an option, and the endpoint after as its last
+# the title the gh write <post>, as words prints it, gives a pull request, an issue or a release: the word gh
+# takes as --title or -t, or gh api as its title field, or name, a release's. It is read as that one word,
+# since among the words commands prints a word of a title, --btf or -s, reads as an option, and the endpoint
+# after as its last
 gh_title() {
 	printf '%s\n' "$1" | awk '
 	{
 		for (i = 3; i <= NF; i++) {
-			if ($2 == "api" && $i ~ /^(-f|-F|--raw-field|--field)$/ && $(i + 1) ~ /^title=/)
-				title = substr($(i + 1), 7)
-			else if ($2 == "api" && $i ~ /^(--raw-field=|--field=)title=/)
-				title = substr($i, index($i, "title=") + 6)
+			if ($2 == "api" && $i ~ /^(-f|-F|--raw-field|--field)$/ && $(i + 1) ~ /^(title|name)=/)
+				title = substr($(i + 1), index($(i + 1), "=") + 1)
+			else if ($2 == "api" && match($i, /^--(raw-)?field=(title|name)=/))
+				title = substr($i, RLENGTH + 1)
 			else if ($2 != "api" && ($i == "--title" || $i == "-t"))
 				title = $(i + 1)
 			else if ($2 != "api" && $i ~ /^--title=/)

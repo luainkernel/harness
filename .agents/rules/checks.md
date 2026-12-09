@@ -215,7 +215,13 @@ in every text but one published to that repository, the `origin` of its clone, s
 names it by right, and one published to another repository of its owner whose visibility GitHub answers,
 with the credential the command carries, as private, since that owner's people alone read it, and a plan
 filed there names the repositories it is for; an internal one, which every member of its enterprise reads,
-holds the name.
+holds the name. A clone the variable does not list is no less private, and where it is unset that hold reads
+nothing: every text this guard and `review-post-guard.sh` read names no repository, `owner/name`, `owner/name#N` or a URL of GitHub's,
+that GitHub, asked with the same credential, does not answer as public, but where it is published to one GitHub
+answers as private (`gh_hidden` in `commands.sh`). A name GitHub does not answer for is refused, and a 404 passes, a
+path that names no repository that credential reads (luainkernel/harness#322). The names are asked of GitHub
+and kept nowhere, since a list of them in this public tree would itself be the leak. A release's title, given by
+`--title`, `-t` or gh api's `name` field, is read as a pull request's or an issue's is.
 
 With the change's files, `pr-body.sh` reads three shapes of a body the checks of form passed in #2527's,
 which the maintainer received with "vc me fez perder tempo; custa muito para mim iniciar o review humano
@@ -789,15 +795,15 @@ pull request or an issue whose text gives a fixup reference as a backtick'd SHA,
 and does not link. It asks for no OK of the maintainer's, on any author's pull request: a post on one
 the posting account did not open waited for a marker he set once he had read the exact text, until he
 ordered on 2026-11-27 every post made without asking him (AGENTS.md, *Deciding what to change*). The
-text goes through `machine-leak.sh`, and text the guard cannot read, passed inline or on stdin, is
+text goes through `machine-leak.sh` and through `gh_hidden`, as a pull request's body does, and text the guard cannot read, passed inline or on stdin, is
 refused rather than skipped, as is a body flag with no path or a process substitution, and each body
 flag of the write is read, not the first, since gh posts the last; the `message` of a review's
 dismissal is the text of that post. Every text it lets through opens with GitHub's note that an LLM
 wrote it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
 `This comment` in an inline comment or a reply, the review body and each inline comment alike, since
 the account is the maintainer's and an inline comment stands alone in the conversation. Its cases run
-under a gh their `# gh` lines answer only which repositories are private for, the one question
-the guard asks GitHub. A comment
+under a gh their `# gh` lines answer only for a repository's visibility, the one question the guard
+asks GitHub. A comment
 given to gh's `close` or `reopen` is refused as text no file carries, since that route has no file to
 read.
 
