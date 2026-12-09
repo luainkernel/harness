@@ -18,7 +18,9 @@
 # is how the machine escaped into GitHub before any file did, and through the
 # check that every text, the review body and each inline comment, opens with
 # GitHub's note that an LLM wrote it, since the account it posts under is the
-# maintainer's. The raw input is not scanned: it carries the working directory
+# maintainer's. A text names no repository GitHub, asked with the
+# credential the command carries, does not answer as public, but where it is posted to a
+# private one. The raw input is not scanned: it carries the working directory
 # on every command, so a scan of it would fire on every post. Text the guard
 # cannot read, passed inline or on stdin, is refused rather than skipped, and so
 # is a comment given to gh's close or reopen, which no file carries.
@@ -58,8 +60,11 @@ files=
 # a private repository's name is a leak wherever a text is published but to that repository or to another
 # private one of its owner
 private=
+# so is the name of one GitHub does not answer as public, wherever it is published but to a private one
+named=
 while IFS= read -r post; do
 	private=$private:$(gh_private "$post" "$input")
+	these=
 	while IFS= read -r body; do
 		case $body in
 		"") ;;
@@ -69,9 +74,12 @@ while IFS= read -r post; do
 			exit 2 ;;
 		*)
 			path=${body#* }
-			files="$files ${path:-''}" ;;
+			these="$these ${path:-''}" ;;
 		esac
 	done <<< "$(gh_body "$post")"
+	files=$files$these
+	hide=$(gh_hidden "$post" "$input" $these)
+	[ -z "$hide" ] || named=$named$hide$'\n'
 done <<< "$posts"
 
 for f in $files; do
@@ -85,6 +93,12 @@ if [ -n "$leaked" ]; then
 	echo "review-post-guard: the text carries what belongs to the machine it was written on:" >&2
 	echo "$leaked" >&2
 	echo "review-post-guard: rewrite the line and re-run." >&2
+	exit 2
+fi
+if [ -n "$named" ]; then
+	echo "review-post-guard: the text names a repository GitHub does not answer as public, in a write to one it does not answer as private:" >&2
+	printf '%s' "$named" >&2
+	echo "review-post-guard: rewrite the text without it and re-run." >&2
 	exit 2
 fi
 

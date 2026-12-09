@@ -30,7 +30,8 @@
 # request of the checkout's repository names and the stimulus of a new issue there are read by the
 # project's own examples-named.sh and contract.sh, where the tools/checks of its checkout carries them. A
 # text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one or to
-# another private one of its owner.
+# another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
+# public but where it is published to a private one.
 
 input=$(cat)
 
@@ -84,6 +85,18 @@ changed() {
 	printf '%s\n' "$files"
 }
 
+# the text <file> of the write <post>, named <what>, is refused where it names a repository GitHub does not answer
+# as public, but in a write to one GitHub answers as private (gh_hidden)
+hidden() {
+	local named
+	named=$(gh_hidden "$1" "$input" "$2")
+	[ -n "$named" ] || return 0
+	echo "pr-body-guard: $3 names a repository GitHub does not answer as public, in a write to one it does not answer as private:" >&2
+	echo "$named" >&2
+	echo "pr-body-guard: rewrite the text without it and re-run." >&2
+	exit 2
+}
+
 # each body among the writes <writes> goes through machine-leak.sh, then through the check at the path
 # <check>; with <added>, only what an edit adds to the body GitHub has
 check() {
@@ -125,6 +138,7 @@ check() {
 				echo "${leaked//"$tmp/fields"/$file}" >&2
 				exit 2
 			fi
+			hidden "$post" "$tmp/fields" "$file, the JSON the write sends,"
 			jq -e 'has("body")' "$file" > /dev/null || continue
 			jq -r .body "$file" > "$tmp/body"
 			shown="$file .body"
@@ -143,6 +157,7 @@ check() {
 			echo "pr-body-guard: rewrite the line and re-run." >&2
 			exit 2
 		fi
+		hidden "$post" "$scan" "the body"
 
 		[ -z "$findings" ] && continue
 
@@ -301,7 +316,7 @@ reader() {
 	done <<< "$1"
 }
 
-# the title each write of <writes>, as words prints them, gives a pull request or an issue goes through machine-leak.sh,
+# the title each write of <writes>, as words prints them, gives a pull request, an issue or a release goes through machine-leak.sh,
 # and one a pull request of <bound>, the writes of the family, is given passes title.sh too: given to gh pr or gh
 # issue or as gh api's field, read from the file -F title=@ names, or in the JSON gh api sends; gh pr create is given
 # one, and one the guard cannot read, which the shell expands, the same command writes or gh reads from its stdin, is
@@ -348,6 +363,7 @@ titles() {
 			echo "pr-body-guard: rewrite the title and re-run." >&2
 			exit 2
 		fi
+		hidden "$post" "$tmp/title" "the title"
 		[ -n "$bound" ] || continue
 		findings=$(bash "$(dirname "$0")/title.sh" "$title") && continue
 		echo "pr-body-guard: the title $findings" >&2
@@ -409,7 +425,7 @@ cmds=$cmds$'\n'$pulled
 parts=$parts$'\n'$pulled
 # a review or a comment is review-post-guard's, on an endpoint below the pull request's or the issue's
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
-titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)' "$repo/(pulls|issues)(/[0-9]+)?\$")" \
+titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)|release (create|new|edit)' "$repo/(pulls|issues|releases)(/[0-9]+)?\$")" \
 	"$(ours "$(gh_writes "$parts" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
 marked EXAMPLES_OK '^([^ ]*/)?gh (pr (create|new)|api repos/[^/ ]+/[^/ ]+/pulls)( |$)' "$input" ||
 	examples "$(ours "$(gh_writes "$cmds" 'pr (create|new)' "$repo/pulls\$")" "$self")"

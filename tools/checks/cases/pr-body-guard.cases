@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the repository pr-body-guard.fixture.sh builds
 # transcript: session.jsonl
+# a path a text carries, examples/spyglass or tools/shade.sh, names no repository GitHub has, and luainkernel/lunatik is public
+# gh repos/examples/spyglass: gh: Not Found (HTTP 404)
+# gh repos/tools/shade.sh: gh: Not Found (HTTP 404)
+# gh repos/luainkernel/lunatik: public
 pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@named.md
 pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@ticked.md
 pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=fifo -F draft=true -F body=@silent.md
@@ -224,6 +228,27 @@ pass	gh api -X PATCH repos/luainkernel/luaebpf/pulls/6 -F body=@named.md
 block	gh api repos/luainkernel/luaebpf/issues -F body=@new.md
 pass	gh api repos/luainkernel/luaebpf/issues -F body=@new.md -f 'labels[]=severity: low'
 pass	gh api repos/luainkernel/lua/issues -F body=@new.md
+# with no clone listed, a text names no repository GitHub does not answer as public, as the gh on stub/ answers
+# acme/ledger and acme/intranet are, in an issue's or a URL's spelling, nor one it answers nothing for, acme/unknown, in
+# a body, the lines an edit adds, a title, a release's among them, or another field of the JSON gh api sends, but
+# where it is published to a private one; a public one, acme/brochure, is named anywhere
+# env: LUNATIK_CONSUMERS=
+block	gh api repos/luainkernel/lua/issues -F body=@ledger.md
+block	gh pr create -R luainkernel/lua --title 'fifo: a buffer' --head fifo-test --base master --body-file ledger.md
+pass	gh pr create -R luainkernel/lua --title 'fifo: a buffer' --head fifo-test --base master --body-file brochure.md
+block	gh issue create -R luainkernel/lua --title 'fifo: a buffer' --body-file intranet.md
+block	gh api repos/luainkernel/lua/issues -F body=@unknown.md
+block	gh issue edit 5 -R luainkernel/lua --body-file table-ledger.md
+block	gh issue create -R luainkernel/lua --title 'fifo: acme/ledger requires a buffer' --body-file new.md
+block	gh release create v2 -R luainkernel/lua --generate-notes --title 'The acme/ledger loader'
+block	gh api repos/luainkernel/lua/releases -f tag_name=v2 -f name='The acme/ledger loader'
+block	gh api repos/luainkernel/lua/releases --input release-ledger.json
+block	gh api repos/acme/intranet/issues -F body=@ledger.md
+pass	gh api repos/luainkernel/lua/issues -F body=@brochure.md
+pass	gh api repos/acme/ledger/issues -F body=@intranet.md
+pass	gh api repos/acme/ledger/releases --input release-ledger.json
+pass	gh issue create -R acme/ledger --title 'fifo: acme/ledger requires a buffer' --body-file new.md
+pass	gh release create v2 -R acme/ledger --generate-notes -t 'The acme/ledger loader'
 # a private repository LUNATIK_CONSUMERS lists, the origin of vault/, is named in a text published to any
 # repository but itself
 # env: LUNATIK_CONSUMERS=vault

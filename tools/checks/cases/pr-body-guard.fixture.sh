@@ -43,7 +43,10 @@
 # that JSON twice.
 # Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
-# beside it a body that names it.
+# beside it a body that names it. Bodies that name acme/ledger#4 at a line's start, a URL of
+# acme/intranet, acme/brochure and acme/unknown, the body of luainkernel/lua#5 with a line added that names
+# acme/ledger, and the JSON of a release whose name names it. The gh on stub/ answers luainkernel/lunatik as
+# public, and examples/spyglass and tools/shade.sh, paths the bodies and titles carry, as no repository GitHub has.
 #
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
@@ -113,6 +116,8 @@ case "\$*" in
 	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
 	*"repos/acme/brochure --jq .visibility") echo public ;;
 	*"repos/acme/intranet --jq .visibility") echo internal ;;
+	*"repos/luainkernel/lunatik --jq .visibility") echo public ;;
+	*"repos/examples/spyglass --jq .visibility"|*"repos/tools/shade.sh --jq .visibility") echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;
 	"api repos/luainkernel/lunatik/issues/25 --jq .pull_request != null"|"api repos/{owner}/{repo}/issues/25 --jq .pull_request != null") echo true ;;
 	"api repos/luainkernel/"*"/issues/"[0-9]*" --jq .pull_request != null") echo false ;;
 	"api repos/{owner}/{repo}/issues/5 --jq .pull_request != null"|"api repos/{owner}/{repo}/issues/26 --jq .pull_request != null")
@@ -154,6 +159,12 @@ git init -q vault && git -C vault remote add origin https://github.com/acme/vaul
 printf 'A fifo.\n\nThe vault loader requires the fifo.\n' > vault.md
 git init -q crate && git -C crate remote add origin https://github.com/other/crate.git || exit 1
 printf 'A fifo.\n\nThe crate loader requires the fifo.\n' > crate.md
+printf 'A fifo.\n\nacme/ledger#4 requires the fifo.\n' > ledger.md
+printf 'A fifo.\n\nThe loader of https://github.com/Acme/Intranet/pull/2 requires the fifo.\n' > intranet.md
+printf 'A fifo.\n\nThe acme/brochure loader requires the fifo.\n' > brochure.md
+printf 'A fifo.\n\nThe acme/unknown loader requires the fifo.\n' > unknown.md
+{ cat table.md; printf 'acme/ledger requires the table.\n'; } > table-ledger.md
+jq -n '{tag_name: "v1.0", name: "The acme/ledger loader", body: "The fifo loads.\n"}' > release-ledger.json
 
 printf cases > key
 mkdir -p keyed

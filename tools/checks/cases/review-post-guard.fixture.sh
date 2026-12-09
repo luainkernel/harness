@@ -10,7 +10,10 @@
 # one without it, and under sub/, read only
 # after a cd into it, the comment that opens with the note; under vault/, a clone of
 # a private repository, acme/vault, and a comment that opens with the note and names it, there and
-# beside it, and under ledger/, a checkout of acme/ledger.
+# beside it, and under ledger/, a checkout of acme/ledger; comments that open with the note and name
+# acme/ledger#4 at a line's start, a URL of acme/intranet, acme/brochure beside the path tools/checks, acme/unknown and a
+# raw file's URL of acme/ledger, and a review whose
+# inline comment names acme/ledger.
 #
 # Usage: bash tools/checks/cases/review-post-guard.fixture.sh <dir>
 
@@ -38,4 +41,11 @@ jq -n --arg body "$review" \
 	> bare.json
 jq -n --arg message "$comment" '{event: "DISMISS", message: $message}' > dismiss.json
 jq -n '{event: "DISMISS", message: "It reads clean."}' > bare-dismiss.json
+printf '%s\n\nacme/ledger#4 calls the callback.\n' "$note" > ledger.md
+printf '%s\n\nThe loader of https://github.com/Acme/Intranet/pull/2 calls the callback.\n' "$note" > intranet.md
+printf '%s\n\nThe loader of acme/brochure, under tools/checks, calls the callback.\n' "$note" > brochure.md
+printf '%s\n\nThe loader of acme/unknown calls the callback.\n' "$note" > unknown.md
+printf '%s\n\nhttps://raw.githubusercontent.com/acme/ledger/HEAD/loader.c calls the callback.\n' "$note" > raw.md
+jq -n --arg body "$review" --arg comment "$(cat ledger.md)" \
+	'{event: "COMMENT", body: $body, comments: [{path: "a.c", line: 1, side: "RIGHT", body: $comment}]}' > ledger.json
 
