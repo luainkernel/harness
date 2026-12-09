@@ -6,10 +6,12 @@
 # Writes, in the empty directory <dir>, what release-guard.cases reads: a gh on stub/ that answers, only
 # with the token in key, that the default branch of every repository is master, and for its releases:
 # 1 a draft tagged v0.1.2 cut on 1111..., on the trunk, carrying the agent-review status and passing its
-# check run; 2 the same draft tagged v0.1.3; 3 the same published; 4 the same cut on master, a branch's
-# name; 5 the same cut on 5555..., which is ahead of the trunk; 6 on 6666..., which carries no status;
-# 7 on 7777..., whose check run failed; 8 on 8888..., which has none; 9 a draft tagged
-# v0.1.1, which a ref of the repository holds already. A filter handed to --jq runs over what it prints.
+# workflow runs; 2 the same draft tagged v0.1.3; 3 the same published; 4 the same cut on master, a
+# branch's name; 5 the same cut on 5555..., which is ahead of the trunk; 6 on 6666..., which carries
+# no status; 7 on 7777..., one of whose workflow runs failed; 8 on 8888..., which has none; 9 a draft
+# tagged v0.1.1, which a ref of the repository holds already; 10 on aaaa..., one of whose workflow runs
+# has not ended; 11 on bbbb..., whose workflow runs GitHub refuses; 12 on cccc..., whose statuses GitHub
+# refuses. A filter handed to --jq runs over what it prints.
 #
 # Usage: bash tools/checks/cases/release-guard.fixture.sh <dir>
 
@@ -38,14 +40,20 @@ case "$*" in
 	*/releases/7\ *) release true v0.1.2 7777777777777777777777777777777777777777 | filtered "$@" ;;
 	*/releases/8\ *) release true v0.1.2 8888888888888888888888888888888888888888 | filtered "$@" ;;
 	*/releases/9\ *) release true v0.1.1 1111111111111111111111111111111111111111 | filtered "$@" ;;
+	*/releases/10\ *) release true v0.1.2 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | filtered "$@" ;;
+	*/releases/11\ *) release true v0.1.2 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | filtered "$@" ;;
+	*/releases/12\ *) release true v0.1.2 cccccccccccccccccccccccccccccccccccccccc | filtered "$@" ;;
 	*/git/matching-refs/tags/v0.1.1\ *) echo '[{"ref": "refs/tags/v0.1.1"}, {"ref": "refs/tags/v0.1.10"}]' | filtered "$@" ;;
 	*/git/matching-refs/tags/*) echo '[]' | filtered "$@" ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
 	*/compare/master...5555*) echo ahead ;;
 	*/compare/master...*) echo behind ;;
-	*/commits/7777*/check-runs*) echo '{"check_runs": [{"conclusion": "success"}, {"conclusion": "failure"}]}' | filtered "$@" ;;
-	*/commits/8888*/check-runs*) echo '{"check_runs": []}' | filtered "$@" ;;
-	*/check-runs*) echo '{"check_runs": [{"conclusion": "success"}]}' | filtered "$@" ;;
+	*/actions/runs\?head_sha=aaaa*) echo '{"workflow_runs": [{"conclusion": "success"}, {"conclusion": null}]}' | filtered "$@" ;;
+	*/actions/runs\?head_sha=bbbb*) exit 1 ;;
+	*/actions/runs\?head_sha=7777*) echo '{"workflow_runs": [{"conclusion": "success"}, {"conclusion": "failure"}]}' | filtered "$@" ;;
+	*/actions/runs\?head_sha=8888*) echo '{"workflow_runs": []}' | filtered "$@" ;;
+	*/actions/runs\?head_sha=*) echo '{"workflow_runs": [{"conclusion": "success"}, {"conclusion": "skipped"}]}' | filtered "$@" ;;
+	*/commits/cccc*/status\ *) exit 1 ;;
 	*/commits/6666*/status\ *) echo '{"statuses": []}' | filtered "$@" ;;
 	*/status\ *) echo '{"statuses": [{"context": "agent-review", "state": "success"}]}' | filtered "$@" ;;
 	*) exit 1 ;;

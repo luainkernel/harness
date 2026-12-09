@@ -958,17 +958,22 @@ gh_ontrunk() {
 	esac
 }
 
-# whether the commit <sha> of the repository <repo> carries the agent-review status, asked with GH_TOKEN
+# whether the commit <sha> of the repository <repo> carries the agent-review status, exiting 2 where
+# GitHub does not answer for its statuses, asked with GH_TOKEN
 gh_reviewed() {
-	[ "$(gh api "repos/$1/commits/$2/status" --jq '.statuses[] | select(.context == "agent-review") | .state' 2> /dev/null)" = success ]
+	local state
+	state=$(gh api "repos/$1/commits/$2/status" --jq '.statuses[] | select(.context == "agent-review") | .state' 2> /dev/null) ||
+		return 2
+	[ "$state" = success ]
 }
 
-# whether the commit <sha> of the repository <repo> has check runs and passed every one, exiting 2 where
-# it has none, asked with GH_TOKEN
+# whether the commit <sha> of the repository <repo> has workflow runs and passed every one, exiting 2 where
+# it has none and 3 where GitHub does not answer for them, asked with GH_TOKEN. The workflow runs and not
+# the check runs: a fine-grained token reads no check run, and a run its concurrency group holds has none yet
 gh_passed() {
 	local checks
-	checks=$(gh api "repos/$1/commits/$2/check-runs?per_page=100" --jq '.check_runs[] | .conclusion // "pending"' 2> /dev/null) ||
-		return 1
+	checks=$(gh api "repos/$1/actions/runs?head_sha=$2&per_page=100" --jq '.workflow_runs[] | .conclusion // "pending"' 2> /dev/null) ||
+		return 3
 	[ -n "$checks" ] || return 2
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
 }
