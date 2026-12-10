@@ -108,8 +108,14 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - The groomer judges merit before it builds or measures anything: who has the need, read in the tree and in
   the clones `LUNATIK_CONSUMERS` lists, and whether that consumer's own code, over the API it already holds,
   meets it, which is a `decline` (AGENTS.md, *Deciding what to change*); its answer's `consumer` says so.
-  That nobody uses the route is no `decline` of a limit whose premise stands: it sets the issue's
-  priority, and the clause that documents the limit is among the groomer's shapes (the same section). The
+  That nobody uses a route sets the priority of a limit it carries, never whether the limit is
+  documented or whether its issue stays open: "nao usarmos nao eh merito para nao documentar ou nao
+  manter em backlog, eh merito apenas para nao priorizarmos". A limit whose premise stands is no
+  `decline`: it is written where the API states its contract, the clause among the groomer's shapes,
+  and its issue waits in the backlog; a close is for a premise that does not stand. The groomer of
+  luainkernel/luaebpf#8, a `__le16`, `__le32` or `__le64` member read in kernel order on a big-endian
+  kernel, found it standing and recommended a close, since no host, test or consumer reads such a
+  member, and the maintainer had the limit written in `bpf.vmlinux.layout`'s doc instead. The
   session brings a `reshape` with the merit first and, among the options of its decision, the shape that
   changes nothing in this tree whenever the groomer weighed one. #2442's groomer measured the VM for three
   hours, the session brought two decisions on how to build the bound, and the maintainer asked twice what
