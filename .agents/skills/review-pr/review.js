@@ -224,7 +224,7 @@ taken${keeps('smallest') ? `; where correctness is equal and the shape is smalle
 makes it` : ''}. Your answer's smallest is that reading of the whole diff: the smallest shape, its size beside the
 diff's, and what each mechanism past it buys. Each one, the implementer's included, is kept or removed${keeps('smallest') ? `: it
 stays only with a source, a defect the smallest shape leaves reachable, traced, or a need the issue or the
-maintainer stated, quoted (CONVENTIONS.md, "Deciding what to change"), and one without is removed by a fixup and
+maintainer stated, quoted (${H}.agents/rules/shape.md), and one without is removed by a fixup and
 answered removed` : ` as the project's AGENTS.md weighs it, one removed by a fixup and answered removed`}.${a.smallest ? `
 The implementer's own reading, which yours is not bound by: ${JSON.stringify(a.smallest)}` : ''}${a.body && !a.pr ? `
 The pull request opens with this body once the build passes; read it with the commit bodies, and your answer's

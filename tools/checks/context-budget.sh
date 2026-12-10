@@ -15,7 +15,7 @@
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
 if [ "$(git rev-parse --show-toplevel 2> /dev/null)" -ef "$(harness_root)" ]; then
-	ceilings="AGENTS.md=32253 CONVENTIONS.md=8661"
+	ceilings="AGENTS.md=12772 CONVENTIONS.md=5409"
 else
 	budget=$(project_conf budget)
 	ceilings=${budget:+AGENTS.md=$budget}

@@ -154,7 +154,7 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    meets the need, written first, beside the one the issue proposes and
    the alternatives, each with what it buys and what it costs, the comparison starting where the project's
    AGENTS.md, "Deciding what to change", starts it. Read what the issue asks to be researched, in the
-   sources it names and on the web, and name what you read.${keeps('mechanism') ? ` A shape CONVENTIONS.md, "Patches and commits", splits into two
+   sources it names and on the web, and name what you read.${keeps('mechanism') ? ` A shape ${H}.agents/skills/pr-prep/conventions.md splits into two
    pull requests is two, the first in this run and the second in a run stacked on its branch, which the
    Update says.` : ''}
 3. Your verdict. implement settles, as text the issue takes under an Update: line, the API, the contract and
@@ -181,7 +181,7 @@ You implement issue #${a.issue} of ${a.github}, in a worktree of your own under 
 ${a.branch ? `the branch \`${a.branch}\`` : 'a branch named for the change'}, started from \`origin/${base}\` as
 fetched now. GitHub is read through its REST API, ${github}.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
-CHECKPOINT: ${checkpoint} is your memory across a death (AGENTS.md, "Patches and commits", on work an
+CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-prep/commits.md, "Patches and commits", on work an
 agent does for a workflow). If it exists, read it first and continue from it. Append a line per step as
 you take it, what you read, decided, committed and measured, and your answer before you return.
 You read the kernel, build, test and hold the change to its contract as the project's AGENTS.md asks.
@@ -198,11 +198,11 @@ You read the kernel, build, test and hold the change to its contract as the proj
    reading of your diff. Then write the smallest shape that makes the defect unreachable, or meets the
    need, in the checkpoint
    before any other, and take a larger one, a helper or a loop the issue prescribes included, which is a
-   shape to weigh and not the spec, only where ${keeps('smallest') ? 'CONVENTIONS.md, "Deciding what to change",' : 'the project\'s AGENTS.md'} keeps one. Your
+   shape to weigh and not the spec, only where ${keeps('smallest') ? `${H}.agents/rules/shape.md` : 'the project\'s AGENTS.md'} keeps one. Your
    answer's smallest carries that shape beside the diff, and names what each mechanism past it buys${keeps('smallest') ? ` with
    its source; the review keeps none without one` : ''}.
 3. Commit as "Patches and commits" asks: one change per commit,${keeps('mechanism') ? ' the harness apart from the code,' : ''} tests
-   wired and described, each doc where its reader looks.${keeps('mechanism') ? ` A change CONVENTIONS.md, "Patches and commits", splits
+   wired and described, each doc where its reader looks.${keeps('mechanism') ? ` A change ${H}.agents/skills/pr-prep/conventions.md splits
    into two pull requests commits the first alone on this branch, and your notes name the second's part,
    which the session launches as a run stacked on it.` : ''} The project's build is clean on every commit.
    ${PUSH}

@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Checks a pull request title or a commit subject against CONVENTIONS.md, "Patches and commits": its area,
+# Checks a pull request title or a commit subject against the pr-prep skill's conventions.md: its area,
 # a colon and what changes for whoever uses it, in one plain clause of 60 characters at most, with
 # none of the words that open a subordinate clause, where, whose, which, so, as and their kin; a
 # relative "that" is part of a plain clause. The why goes in the body. A fixup!, amend! or squash!

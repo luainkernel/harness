@@ -103,10 +103,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   what is scoped is the fixup, which touches only what a finding requires, not the finding. A review
   that reads the one file it expected the bug in and skips the rest is half a review, and the half it
   skipped is where the reader assumes it looked.
-* A review runs the passes of AGENTS.md, *Before opening a pull request*, over the diff as passes of its own, not
+* A review runs the passes of the pr-prep skill's `commits.md`, *Before opening a pull request*, over the diff as passes of its own, not
   only the rules it can cite: the simplification pass, field by field and helper by helper, asking
   what each buys over the minimal shape and keeping it, where the project keeps the source rule of
-  CONVENTIONS.md, *Deciding what to change*, only for a reachable defect or a stated need, with its
+  `.agents/rules/shape.md` only for a reachable defect or a stated need, with its
   source, and the shape pass, grepping the file's own siblings for the
   form the tree uses: a predicate written as a function in a header of macros, a comment on one
   member of a struct whose members carry none, a wrapper a vararg made unnecessary, a field the
@@ -120,7 +120,7 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   the module the change makes hold, one invariant in a line, and every path of the defect's family the
   module has, each with what holds it. A mechanism per path, each kept for a defect of its own, passes a
   reading of each alone and holds no rule, and a path of the family the body or a later issue leaves
-  open is the guarantee that holds on some paths AGENTS.md, *Deciding what to change*, refuses: the
+  open is the guarantee that holds on some paths `.agents/rules/code.md` refuses: the
   finding is the smallest shape that holds the rule on every path, which a structural one is not by
   being structural (#797), shipped as the fixups that replace what it subsumes, or the offer refused
   where no such shape exists. #2729 tested `cpu_online` in `lunatik_defer`, added a hotplug state for

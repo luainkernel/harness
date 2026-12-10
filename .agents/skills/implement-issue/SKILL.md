@@ -25,7 +25,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   groomers that way, the cases having landed days after the issues were filed. A groomer's `decline` that
   shows an issue a workflow filed answered, or its premise false, closes it the same way, with the trace
   as its comment and no decision brought to the maintainer, who ordered it so that day.
-- A launch takes its place under the bound AGENTS.md, *Skills*, sets on what a session runs at once,
+- A launch takes its place under the bound *Launching agents*, below, sets on what a session runs at once,
   where the host's load is the first figure `uptime` prints, which counts what every session runs
   there, and its CPUs those `nproc` counts. Past the bound the launch waits for a run to return, and
   the reply names it as queued. A stop of a run that can still finish takes the reading its agents had
@@ -53,7 +53,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   `complexity:` label, and `mechanism` nothing keeps the harness apart from the code or splits a change
   in two, as CONVENTIONS.md asks only of a project that keeps it. A project whose key names none, the
   harness's own checkout among them, passes none and keeps every convention.
-- `effort` has no default: an agent that names none runs at the session's default (AGENTS.md, "Skills").
+- `effort` has no default: an agent that names none runs at the session's default (*Launching agents*, below).
 - `agents` gives each agent its own model and effort, `{model, effort}` under `groom`, `implement`, `fix`,
   `review`, `build` and `github`. What it leaves out takes `model` and `effort`, the fix the implementer's,
   and the host's and GitHub's agents their definitions, sonnet, since they run and post and judge nothing.
@@ -114,7 +114,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   changes nothing in this tree whenever the groomer weighed one. #2442's groomer measured the VM for three
   hours, the session brought two decisions on how to build the bound, and the maintainer asked twice what
   the core bought before the issue closed for the embedding's own Lua to do.
-- A change CONVENTIONS.md, *Patches and commits*, splits into two pull requests runs twice on its issue: the
+- A change the pr-prep skill's `conventions.md` splits into two pull requests runs twice on its issue: the
   groomer's `Update:` says so, the first run's implementer commits the first part alone under `#N, which it
   does not close`, and the session launches the second with `base` the first's branch and `notes` naming
   the second part, which the first's notes give; the first review's `differs` on that part is the second
@@ -226,4 +226,40 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   and those of the runs it resumed, and the hand-back carries the lines the tool prints first, one a run,
   its agents, requests and tokens by kind and the pull request it opened: what a change of the harness
   saves is read in those lines.
+
+## Launching agents
+
+What runs a launch and how much of it runs at once.
+
+An agent that works on this tree runs through the Workflow tool, whose `agent()` takes the model and
+the reasoning effort, and the maintainer's opt-in to workflows stands here: the Agent tool takes a
+model and no effort, so what it launches runs at the default effort whatever was asked. `agent-guard.sh` and `workflow-effort-guard.sh`,
+wired before those two tools, hold it. An agent a running workflow waits on is not messaged: the
+message resumes a copy of it from its transcript, which runs beside the original in its worktree and on
+the host.
+`send-guard.sh`, wired before SendMessage, refuses one whose run's journal holds no result for it; what
+its report asks for is done outside it, on the host or in an issue, or by stopping the workflow and
+relaunching it with notes, but a run that can still finish is waited on. A session runs at most two
+workflows and one gate or suite on the host at once, launching none while the host's load is past
+its CPUs.
+
+A harness issue's severity is its cost to a project: `high`, a block
+with no way around; `medium`, a manual step each time; `low`, met by no run or only by
+a deliberate spelling. A high one, or one the maintainer names, is launched at once; of the rest,
+at most five implement-issue runs of the harness open a pull request a week. A finding a review
+leaves is filed, not launched. The maintainer, on 2026-12-05: "temos que estabelecer um ponto de corte
+para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana".
+
+An issue goes to agents through the implement-issue skill's workflow: a groomer, when the launch names
+one, first judges whether and how the issue is to be done, an implementer commits the
+change, review-pr's workflow runs over the branch nested, so a review runs one way whoever launches it,
+and its build is the one run on the host, in an agent of its own, before the pull request opens; so
+does a shape a review proposes, and `implement-guard.sh` refuses a commit of code in the session's
+own thread that is not a fixup. An
+agent's context is paid for on every turn it takes, so the work that only waits on the host, or only
+writes to GitHub, runs in agents `.agents/agents/` defines that load no CLAUDE.md and run on a
+smaller model, and a pull request body is read in one that loads none so that it knows nothing of the
+change. The implementer's prompt names the rule a step needs and restates
+none: every agent loads `AGENTS.md`, and a rule pasted into a prompt is a copy the next change here
+does not reach.
 
