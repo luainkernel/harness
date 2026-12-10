@@ -102,6 +102,21 @@ seconds apart, so a CI job outlasts a mirror or a download that stops answering 
 bash tools/retry.sh 5 90 sudo apt-get install -yq sparse
 ```
 
+## status-render.sh
+
+Renders the status a session keeps for the maintainer, `status.txt` beside its items, from the items
+the session writes, a theme, a reference or a name, a next step and who takes it, with the lines that
+say what each is about, why it matters, why it stopped and who does it, and from GitHub, read at each
+render for each reference's state, merge, head, labels, CI and last review. It names the item whose
+text says it runs or waits while GitHub says it merged, closed, or took a push or a review since the
+last render, and lists what moved on GitHub since the last status the maintainer was shown, which a run
+with `--ask`, as he asks for one, marks. `tools/checks/status-render-cases.sh` holds what it prints and
+writes to the file it was proved on.
+
+```sh
+bash tools/status-render.sh /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
+```
+
 ## usage.sh
 
 Measures where the tokens go, from the transcripts and the run records Claude Code keeps for the

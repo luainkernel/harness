@@ -698,6 +698,13 @@ each line of its answer and a record with no newline at its end, and the transcr
 are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
 reads no table.
 
+`status-render-cases.sh`, which the `Checks` workflow runs, holds `tools/status-render.sh` to what it
+prints and to the `status.txt` it writes, kept in `cases/status-render.txt`, over the items of a session
+it writes and a gh that answers as GitHub stood at a first render and as it stands at the next: the
+format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, and the
+render's sweep names an item that says it runs or waits after GitHub merged it, closed it or moved it
+(luainkernel/harness#369, luainkernel/harness#358).
+
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
 fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline
