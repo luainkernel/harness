@@ -906,6 +906,13 @@ the `env` of the maintainer's settings, is his to set, once: the classifier refu
 edit of either as "Undermining Oversight", and a route added to that script then runs every
 later step of its kind with no word of his.
 
+It names too a `! ` line or a script that runs `tools/write.sh`, through a mount path as well, `harness/tools/write.sh`:
+a route is the session's own to run, bare, as the `permissions.allow` rule spells it. On 2026-12-10 a session whose
+`MERGE_OK=1` prefix and `| tail` the classifier had refused wrote the route into a script under `/tmp` and handed
+it as `! bash /tmp/<name>.sh`; the hook read nothing in it, since its `gh` call sat a level down, behind the route,
+and the maintainer's run met the refusal of `merge-guard.sh`, that no comment named the head, which the session
+would have met in its own run and answered by posting that comment (luainkernel/harness#367).
+
 `citation.sh`, `tldr.sh` and `settled.sh` read the same reply in the same hook. `citation.sh` names a
 line that says what AGENTS.md, a rule or a skill asks without the passage in double quotes, or with
 one that no Markdown file the harness or the project tracks holds: a reply recommended a split because "the

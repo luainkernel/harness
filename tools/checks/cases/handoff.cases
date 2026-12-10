@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply.md
+# a route of tools/write.sh is the session's own to run, bare, whichever way the reply hands it: the
+# command of a "! " line, the script a "! bash" line runs and the script its prose names
+fails	! bash tools/write.sh merge o/r 1 abc\n
+fails	! bash harness/tools/write.sh delete-branch o/r b\n
+fails	Run this and it merges:\n\n! bash /tmp/handoff-cases-route.sh
+fails	The merge is in /tmp/handoff-cases-route.sh, which you run.
+fails	! bash /tmp/handoff-cases-sudo-route.sh
+# what only the maintainer can run is no route, with the line short or the script named
+silent	! bash /tmp/handoff-cases-reboot.sh
+silent	The reboot is in /tmp/handoff-cases-reboot.sh, which you run.
+silent	! sudo systemctl reboot\n
+silent	The route is bash tools/write.sh merge, which I run myself.
+

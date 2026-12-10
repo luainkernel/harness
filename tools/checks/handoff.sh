@@ -13,7 +13,8 @@
 # Takes text files, a reply; when one hands him a command, a line opening with "! " longer than 60
 # characters or continued on the next, or a command such a line spells, a script under /tmp a "! bash"
 # line runs or /tmp/<name>.sh its prose names, that deletes a branch, or that writes to GitHub with gh,
-# gh auth aside, and runs nothing as root, prints it and exits 1.
+# gh auth aside, and runs nothing as root, prints it and exits 1; so does one that runs a route of
+# tools/write.sh, with or without root, which is the session's own to run.
 #
 # Usage: bash tools/checks/handoff.sh <file>...
 
@@ -23,7 +24,9 @@ status=0
 why() {
 	local text
 	text=$(sed -E 's/(^|[[:space:];&|(])gh[[:space:]]+auth([[:space:]]|$)/\1\2/g')
-	if grep -qE 'push([[:space:]].*)?[[:space:]](--delete|-d|:[^[:space:]])|DELETE[[:space:]].*git/refs/heads/' <<< "$text"; then
+	if grep -qE 'tools/write\.sh' <<< "$text"; then
+		echo "runs a route of tools/write.sh, which is the session's own: it runs that route itself, bare, as the permissions.allow rule that names the script spells it, and a refusal from the route's guard names what the route lacks, which the session meets"
+	elif grep -qE 'push([[:space:]].*)?[[:space:]](--delete|-d|:[^[:space:]])|DELETE[[:space:]].*git/refs/heads/' <<< "$text"; then
 		echo "deletes a branch; a merged or closed branch's delete is the session's, through tools/write.sh delete-branch"
 	elif grep -qE '(^|[[:space:];&|(])gh[[:space:]]' <<< "$text" && ! grep -qE '(^|[[:space:];&|(])sudo[[:space:]]' <<< "$text"; then
 		echo "writes to GitHub; that write is the session's: post it, and where the auto mode classifier refuses it, give it in this turn a route the classifier passes, a route of tools/write.sh, whose guard decides, under the one permissions.allow rule that names that script"
