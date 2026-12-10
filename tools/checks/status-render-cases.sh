@@ -5,9 +5,10 @@
 #
 # Runs tools/status-render.sh over the items of a session this writes, under the gh of cases.sh answering
 # from GitHub as it stood at a first render and as it stands when the maintainer asks for the status, which
-# .claude/hooks/on-prompt.sh renders, and at the session's render after it, and compares what each step
-# prints and the status.txt it leaves with cases/status-render.txt: the format is the one the maintainer
-# took on 2026-12-10, and no verdict of cases.sh reads a file's text. Prints the diff and exits 1 when
+# .claude/hooks/on-prompt.sh renders, both opened on the header tools/usage.sh --session prints over a
+# transcript this writes, and at the session's render after it, for a session it keeps no transcript of,
+# and compares what each step prints and the status.txt it leaves with cases/status-render.txt: the
+# format is the one the maintainer took on 2026-12-10, and no verdict of cases.sh reads a file's text. Prints the diff and exits 1 when
 # they differ.
 #
 # Usage: bash tools/checks/status-render-cases.sh
@@ -20,7 +21,14 @@ trap 'rm -rf "$session" "$scratch"' EXIT
 name=${session#/tmp/session-}
 mkdir "$scratch/bin"
 ln -s "$dir/cases/stub/gh" "$scratch/bin/gh"
-export PATH=$scratch/bin:$PATH TZ=UTC
+export PATH=$scratch/bin:$PATH TZ=UTC CLAUDE_CONFIG_DIR=$scratch/config
+
+# the session s spent 12 M of a ceiling of 100 M in a week that opened an hour ago, which the renders run in
+git -C "$scratch" init -q && mkdir -p "$scratch/.agents" "$scratch/config/projects/-elsewhere" || exit 1
+printf 'week=%s\ncap=100\n' "$(date -u -d '1 hour ago' +%FT%TZ)" > "$scratch/.agents/harness.conf"
+jq -nc --arg t "$(date -u -d '30 minutes ago' +%FT%T.000Z)" '{type: "assistant", timestamp: $t, requestId: "s1",
+	message: {model: "claude-opus", usage: {input_tokens: 0, cache_creation_input_tokens: 12000000,
+	cache_read_input_tokens: 0, output_tokens: 0}}}' > "$scratch/config/projects/-elsewhere/s.jsonl"
 
 cat > "$session/items.txt" << 'EOF'
 # the session's items: sprint, tldr and done lines, then an item a line with its detail under it
@@ -74,7 +82,7 @@ sed -i '/issues\/369\t/s/"closed_at":null/"closed_at":"2026-12-10T18:00:00Z"/' "
 # what a render prints, its exit and the file it leaves
 run() {
 	echo "\$ status-render.sh $*"
-	bash "$render" "$@" 2>&1
+	(cd "$scratch" && bash "$render" "$@" 2>&1)
 	echo "exit $?"
 	cat "$session/status.txt" 2> /dev/null
 }
@@ -87,12 +95,13 @@ ask() {
 {
 	run "$session/none.txt"
 	ask none.jsonl
-	GH_ANSWERS=$scratch/first run "$session/items.txt"
+	GH_ANSWERS=$scratch/first run --session s "$session/items.txt"
 	GH_ANSWERS=$scratch/then ask named.jsonl
-	GH_ANSWERS=$scratch/then run "$session/items.txt"
+	GH_ANSWERS=$scratch/then run --session gone "$session/items.txt"
 } | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|$name|<name>|g" \
 	-e 's/^\(\[status\] .*\)Status: .*, lido agora no GitHub$/\1Status: <now>, lido agora no GitHub/' \
 	-e 's/^Status: .*, lido agora no GitHub$/Status: <now>, lido agora no GitHub/' \
-	-e 's/^Desde o último status (.*)$/Desde o último status (<shown>)/' > "$scratch/got"
+	-e 's/^Desde o último status (.*)$/Desde o último status (<shown>)/' \
+	-e 's/~[0-9]* M na semana ([0-9]*% do teto)$/~<pace> M na semana (<pace>% do teto)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/status-render.txt") "$scratch/got" && echo "status-render-cases: same"
 

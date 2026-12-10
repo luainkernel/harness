@@ -711,7 +711,9 @@ it writes and a gh that answers as GitHub stood at a first render and as it stan
 asks for the status, through `on-prompt.sh`, and at the session's render after it: the
 format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, and the
 render's sweep names an item that says it runs or waits after GitHub merged it, closed it or moved it
-(luainkernel/harness#369, luainkernel/harness#358).
+(luainkernel/harness#369, luainkernel/harness#358). The first two renders open on the header
+`tools/usage.sh --session` prints over a transcript it writes, what the session spent of the week's
+ceiling, and the last names a session Claude Code keeps no transcript of (luainkernel/harness#344).
 
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk

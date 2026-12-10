@@ -111,11 +111,12 @@ render for each reference's state, merge, head, labels, CI and last review. It n
 text says it runs or waits while GitHub says it merged, closed, or took a push or a review since the
 last render, and lists what moved on GitHub since the last status the maintainer was shown, which a run
 with `--ask`, as he asks for one, marks: `.claude/hooks/on-prompt.sh` runs it so over the items the
-session keeps in `/tmp/session-<name>/items.txt`. `tools/checks/status-render-cases.sh` holds what it
+session keeps in `/tmp/session-<name>/items.txt`. Given `--session`, the status opens on the header
+`tools/usage.sh --session` prints for that session, what it spent of the week's ceiling. `tools/checks/status-render-cases.sh` holds what it
 prints and writes to the file it was proved on.
 
 ```sh
-bash tools/status-render.sh /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
+bash tools/status-render.sh --session "$id" /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
 ```
 
 ## usage.sh

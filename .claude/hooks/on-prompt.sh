@@ -7,8 +7,8 @@
 # it asks rather than directs, adds to the turn that the reply opens on the answer and takes no step
 # it opens, and through tools/checks/table.sh and, when it asks for a table, how much a cell holds for
 # the table to be drawn, and through tools/checks/status.sh and, when it asks where the work stands, the
-# status tools/status-render.sh renders from the items the session keeps under its name, and reads the
-# session's transcript through tools/checks/context.sh and, when
+# status tools/status-render.sh renders from the items the session keeps under its name, opened on what
+# the session spent of the week, and reads the session's transcript through tools/checks/context.sh and, when
 # its last request carried more than 140k tokens of context, that the session writes a hand-off at the
 # next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints. A message of
 # only "auto" marks the maintainer away until one of only "auto off", whatever he sends between: past
@@ -40,11 +40,11 @@ status() {
 	fi
 	items=/tmp/session-$name/items.txt
 	if ! [ -f "$items" ]; then
-		echo '[status] The maintainer asks where the work stands. Keep its items in '"$items"', in the form the header of '"$render"' gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash '"$render $items"', which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
+		echo '[status] The maintainer asks where the work stands. Keep its items in '"$items"', in the form the header of '"$render"' gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash '"$render --session $session $items"', which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
 		return
 	fi
-	notes=$(timeout 30 bash "$render" --ask "$items" 2>&1)
-	echo '[status] The maintainer asks where the work stands. '"$render"' rendered '"${items%/*}"'/status.txt from the items in '"$items"' and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, the tldr: lines and the done: lines with what was done that GitHub does not show; then run bash '"$render $items"' again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
+	notes=$(timeout 30 bash "$render" --ask --session "$session" "$items" 2>&1)
+	echo '[status] The maintainer asks where the work stands. '"$render"' rendered '"${items%/*}"'/status.txt from the items in '"$items"' and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, the tldr: lines and the done: lines with what was done that GitHub does not show; then run bash '"$render --session $session $items"' again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
 	[ -z "$notes" ] || printf '%s\n' "$notes"
 	cat "${items%/*}/status.txt" 2> /dev/null
 }
