@@ -74,58 +74,16 @@ issue implemented through agents, a merge, a release — as agent skills in the 
 defers to this file as the authority and orders the steps; none replaces reading it. A project's own,
 its build cycle among them, live in its tree.
 
-For Claude Code, a project's `CLAUDE.md` imports this file, `CONVENTIONS.md` where it keeps the
-harness's conventions, and its own AGENTS.md, its
-`.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
-the mount, and its `.claude/skills/` links to the skills of both; nothing there holds logic of its
-own. Claude Code's settings include no other file, so this repository's `.claude/settings.json` is the
-list of the shared hooks each project's repeats under its mount. Those files, and an untracked
-`settings.local.json` beside them, bind every session opened on the checkout rather than the one that
-wrote them: a `permissions.deny` added
-there to sandbox one session's agents denied another session's commands, with no hook error to
-point at the cause. A sandbox belongs in an agent definition, or in a session started with its own
-permission mode. The checkout sessions start in is what every session and every agent it launches
-loads, this file, the skills and the guards, so it follows master: the session runs
-the fast-forward `checkout-behind.sh` prints when the checkout has no commit of its own and nothing
-tracked changed.
-
-An agent that works on this tree runs through the Workflow tool, whose `agent()` takes the model and
-the reasoning effort, and the maintainer's opt-in to workflows stands here: the Agent tool takes a
-model and no effort, so what it launches runs at the default effort whatever was asked. `agent-guard.sh` and `workflow-effort-guard.sh`,
-wired before those two tools, hold it. An agent a running workflow waits on is not messaged: the
-message resumes a copy of it from its transcript, which runs beside the original in its worktree and on
-the host.
-`send-guard.sh`, wired before SendMessage, refuses one whose run's journal holds no result for it; what
-its report asks for is done outside it, on the host or in an issue, or by stopping the workflow and
-relaunching it with notes, but a run that can still finish is waited on. A session runs at most two
-workflows and one gate or suite on the host at once, launching none while the host's load is past
-its CPUs.
+How Claude Code reaches the harness, its imports, its hooks and its settings: `.agents/rules/checks.md`,
+*Claude Code's wiring*. What runs a launch of agents, how much runs at once, a harness issue's severity
+and the route of an issue through agents: the implement-issue skill, *Launching agents*, read before a
+launch.
 
 Sessions reach one another by message, never by a text the maintainer pastes. A session is
 addressed by its `--name` or `/rename`, which `/clear` keeps, so a project's session takes its name;
 one on another machine is listed only over Remote Control: `remoteControlAtStartup` turns it on as a
 process starts, `/remote-control` after; `/clear` starts none. A message is answered at its `from`,
 and a peer missing from ListAgents is looked for among the rows listed before he is asked.
-
-A harness issue's severity is its cost to a project: `high`, a block
-with no way around; `medium`, a manual step each time; `low`, met by no run or only by
-a deliberate spelling. A high one, or one the maintainer names, is launched at once; of the rest,
-at most five implement-issue runs of the harness open a pull request a week. A finding a review
-leaves is filed, not launched. The maintainer, on 2026-12-05: "temos que estabelecer um ponto de corte
-para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana".
-
-An issue goes to agents through the implement-issue skill's workflow: a groomer, when the launch names
-one, first judges whether and how the issue is to be done, an implementer commits the
-change, review-pr's workflow runs over the branch nested, so a review runs one way whoever launches it,
-and its build is the one run on the host, in an agent of its own, before the pull request opens; so
-does a shape a review proposes, and `implement-guard.sh` refuses a commit of code in the session's
-own thread that is not a fixup. An
-agent's context is paid for on every turn it takes, so the work that only waits on the host, or only
-writes to GitHub, runs in agents `.agents/agents/` defines that load no CLAUDE.md and run on a
-smaller model, and a pull request body is read in one that loads none so that it knows nothing of the
-change. The implementer's prompt names the rule a step needs and restates
-none: every agent loads this file, and a rule pasted into a prompt is a copy the next change here
-does not reach.
 
 ## Rules by path
 
@@ -135,19 +93,8 @@ assistant reads the ones whose paths match the files it touches.
 
 ## Deciding what to change
 
-Code on `master` is not settled. When a new design makes an existing mechanism simpler, or subsumes
-it, change or remove it. Working around it to keep a diff small leaves two mechanisms doing one job,
-and every later change has to serve both. Authorship is not a reason to keep code, and neither is how
-recently it was merged; a commit that removes or subsumes something already on `master` names it in
-the body.
-
-The first shape of a fix is the smallest change that makes the observed defect unreachable, and
-every mechanism past it is named with what it buys that the small one does not. A structural
-answer the kernel offers is not the smaller one by being structural: four lines that decline a device
-of another namespace in the handler fixed #797, where moving the netdevice block to the per-namespace
-chain took a macro signature, two wrappers and an API newer than the tree's floor. Write the
-small shape down first, even when the larger one is chosen, so the choice is a comparison and not a
-default.
+The passages that govern the code a change writes: `.agents/rules/code.md`, read before code
+is written or judged.
 
 An issue states the need, its contract and the API the maintainer settled, the types, names and calls
 a script sees, and leaves the code's inner structure to whoever implements it: a sentence that
@@ -164,44 +111,6 @@ issue: the design notes of the Lua to eBPF compiler made phase 6 compile the SNI
 issues of those two phases, asked for, and that the plan carried for two months, until the
 maintainer read it: "isso foi um escape grave de dimensao" (#2567).
 
-Code another project wrote is reused, not copied. A function that still follows another's method names
-it in a note of one line above it, `/* based on math_random() @ lua/lmathlib.c */` in Lunatik's
-`lib/lualinux.c`, `-- based on bpf_core_calc_field_relo() @ tools/lib/bpf/relo_core.c` in the compiler's
-`vmlinux.lua`; the copyright lines of a header name who wrote the file, and a third party's does not go
-there. #2347 first copied the loop of `project()` into `lib/lualinux.c` under no note, and its fixup then
-put Lua.org's copyright on the whole file.
-
-Reshaping or renaming an API means updating every consumer, grepped for — including consumers in
-stacked or sibling pull requests that will rebase onto the change. A caller left on the old shape
-compiles against a Lua module and only fails when its code path runs. The grep is taken on the
-branch's own base when the change is written, not from a read made earlier in the session.
-
-The same holds for a value, not only a name. A change that keeps its own copy of something another
-field carries, because the kernel rewrites the original, has decided the two can differ:
-`luaprobe_t` keeps the address the script gave in `requested` because `register_kprobe` rewrites
-`kp.addr`, on x86 with IBT past the ENDBR. From then on every reader of the original is a decision,
-which of the two it wants. Grep the readers of what the change
-duplicates and settle each one, and read an architecture the host cannot run for every use, not only
-the one the diff touches.
-
-The kernel a consumer builds on bounds what a change may use, and not every consumer sits inside
-the range this file declares: a product built on Lunatik can ship on an older vendor kernel. An API newer than a known consumer's kernel is a decision taken here, with the floor it sets
-named, not one discovered at that consumer's build.
-
-* Do not land an implementation you already intend to replace. A guarantee that holds only on some
-  paths is not a guarantee: make it structural or do not offer it. Merging a half measure and opening
-  a follow up that deletes it pollutes the history across pull requests the same way a commit that
-  undoes another one pollutes a branch.
-* Removing a check as redundant is verified, not asserted: trace the invariant to whoever establishes
-  it and confirm every path that sets the value does.
-* A function's contract — that it only reads, that it never sleeps, what it returns — is read from its
-  body, not inferred from its name or its place in a method table. `connmark` reads and writes through
-  one overloaded method despite sitting among read-only accessors; calling it read-only from where it
-  sits is a guess, not a trace.
-* Refusing is a legitimate outcome. When a combination has no sound semantics yet, refuse it where it
-  is registered, with an error that names the reason, rather than shipping an approximation. Lifting
-  the refusal afterwards is one line and a test. The reason is written where the refusal is made, so
-  the change that removes it finds the refusal and lifts it.
 * A decision taken with the maintainer is not reversed alone. When the investigation that follows points
   the other way, that is a question to bring back, not a conclusion to announce. Bring the finding, say what it would change, and wait.
 * A step the session can take it takes. One only the maintainer can, a command the session's
@@ -253,155 +162,15 @@ named, not one discovered at that consumer's build.
 
 ## Patches and commits
 
-* Small, auditable, incremental commits. Each one stands alone and adds value.
-* A commit is one change and everything that change entails, even across modules: a new core check
-  adopted by four bindings is one commit. It is staged by purpose, the files of that change named and
-  `git diff --cached` read against the message, never the whole tree an edit left behind;
-  `tools/checks/stage-guard.sh` refuses `git add -A` and its kin. Independent fixes are separate commits, even when a single
-  review finding uncovered them all; the finding is the reviewer's unit, not the committer's.
-* A change to a function is read against the whole function, not the lines it touches: re-read it
-  and take the simplification the change enables. A guard left standing that the new shape made
-  redundant — `!cond || check(cond)` where the call now sits inside `if (cond)` — is a partial fix.
-* A change that removes the last reader of a value removes what was written for it, as the NUL
-  terminator and its byte go with the last read of a key as a C string. For every read the diff removes, ask what was stored, sized or kept only for that
-  read; `tools/checks/terminator.sh` names the NUL case.
-* Read the commit before pushing it, not only the working tree: `git show` the diff that is about to
-  be published. Instrumentation added while debugging — a `pr_err`, a hardcoded branch — is invisible
-  in a passing test and lands in the pull request.
-* After resolving a rebase or a merge, `git grep -n '^<<<<<<< '` before committing. `git add -A`
-  stages a conflict marker without complaining, and `git rebase --continue` runs no pre-commit hook,
-  so the markers reach the branch and surface far from the resolution.
-* Change only what the task requires. Do not reformat untouched lines, do not move code, do not
-  rename variables in passing. Compare `git diff` against `git diff -w` before committing to catch
-  stray whitespace.
-* No dead or unnecessary code. A branch that cannot execute — a nil check on a call that raises
-  instead of returning nil — is noise that misstates the API's contract.
-* No cosmetic changes inside a feature or fix commit, not even a blank line.
-* Never remove an existing comment unless the change made it factually wrong.
-* Restoring something that was removed puts it back exactly where and how it was.
-* A pull request's title and body are written as the pr-prep skill says.
-* A pull request that replaces another says so in the body, `Alternative to #N`, and the merge of
-  the replacement closes #N in the same breath: one left open is a claim about the queue nobody made.
-  `tools/pr-status.sh` marks an open pull request a merged body names that way as superseded and
-  keeps it out of `--ready`.
-* A mechanism of the harness that rests on a command an agent runs, a guard's record among them, is
-  exercised under the auto mode the sessions run in before it merges: the classifier can refuse such
-  a command, as it refused the reader's `body-read.sh --pass` on #2541's corrected body, and the guard
-  then refused the session's post of a body its reader had passed.
-* No session links or assistant footers in a commit or a pull request beyond the `Co-Authored-By`
-  trailer. The project settings turn the link off; one that slipped in is removed with a reword.
-* A root cause named in a commit body or a pull request rests on a captured stack or a source-traced
-  chain, not a correlated log line or a plausible mechanism. Until it is traced it is a hypothesis,
-  labelled as one; a fix may land on the observed behaviour without naming a cause it has not proven.
-  A release note, a changelog or any summary derived from commits is held to the same rule against
-  its source: read each commit and use its words.
-* A pull request reaches the maintainer's first review squashed: until he has read it, a correction
-  folds into the commit it corrects, `git commit --fixup=<hash>` and `git rebase -i --autosquash` at
-  once, and the branch goes up with `--force-with-lease`. After his review, a correction is
-  `git commit --fixup=<hash>`, not a standalone "address review comments" commit, so what changed
-  since he read it is a commit of its own. Never fixup a commit that is already on `master`; that
-  becomes a new commit on a new branch.
-* A fixup after the maintainer's review is pushed as soon as it is made, onto the pull request's own
-  branch. It adds a commit, so it
-  fast-forwards the branch and moves nothing a reviewer already read; what waits for the maintainer is
-  the squash, and a rewrite is said out loud. A fixup that lives only on the machine that wrote it is
-  outside the review, and a cleared worktree or a reboot takes it; one that lives only on `review/<n>`
-  is outside it too, since the pull request lists its own branch's commits and nothing else, and
-  "the fixups are on the pull request" is said after `gh api repos/.../pulls/<n>/commits` lists them,
-  not before. The same holds for work handed to a reviewing agent: telling it not to push leaves the
-  push owed by whoever gave the instruction.
-* Each comment the maintainer leaves on a pull request is answered on the pull request, an inline one
-  in its thread and one of the conversation by a comment that quotes its first line outside a quote,
-  with the fixup that meets it or the answer itself, as that fixup is pushed: an answer given in the
-  session's chat is one the pull request does not carry. #2630's review asked whether the collector
-  could be stopped in an `scx` callback, and the answer reached the chat alone.
-  `tools/checks/unanswered.sh <pr>` names each comment no reply answers, and the pull request goes back
-  to him only once it names none.
-* Work an agent does for a workflow outlives the agent. Its branch is pushed at each commit, pull
-  request or not, and what it measured and decided goes to a checkpoint file, a line per step, that
-  the agent relaunched in its place reads before anything else; the workflow then resumes with the
-  finished agents from its cache and the unfinished ones from their branch and checkpoint.
-* If a branch adds something in one commit and removes it in another, the second is a fixup of the
-  first.
-* After squashing, re read the comments, the commit bodies and the identifiers so they describe the
-  final state rather than the path taken. A name is a residue as easily as a sentence: a type renamed
-  to tell it apart from a sibling keeps that name after the sibling goes, and then the noun tells it
-  apart from nothing. For every name the branch introduces or changes, ask what it distinguishes from
-  in the final tree, and whether master already had a name for the same thing;
-  `tools/checks/rename-orphaned.sh` catches the typedef case, and `tools/checks/body-identifiers.sh`
-  the paragraph that still explains a mechanism a folded fixup removed.
-* Naming an existing literal is done by visiting every call site of what carries it: sweep for the
-  function's callers or the field's users, not for the literal, which misses positional arguments.
-* Changing the value of a field visits every reader of it, in the code and in the field's doc, and
-  asks what each does with the value: `class->name` is the type name a type error quotes and the
-  name every context error prints. A reader that merely compiles
-  against the new value is not accounted for.
-* A force-push that restructures a branch is not done until the pull request title and body are
-  re-read against it. They describe the branch; a rewrite that drops or replaces a mechanism turns
-  them into fiction the reviewer reads first.
-* A report of a push names the ref it moved and, separately, what it was rebased onto. "Force-pushed
-  onto current master" reads as the one thing nobody may do, and a reader who has to parse a sentence
-  to find out whether `master` was rewritten has already been alarmed for nothing. Say which branch
-  took the push; the base is a different clause.
-* Do not commit directly to `master`.
+In the pr-prep skill's `commits.md`, read before a commit or a push.
 
 ## Reviewing your own change
 
-The conventions in this document, in the `CONVENTIONS.md` a project keeps and in `.agents/rules/` are a checklist to run against your own diff before showing it, not
-reference to reach for after a reviewer objects. Code shown without that pass makes the reader the
-reviewer, and the deviations they then find — a prefix nothing else in the file uses, a comment on a
-body the file leaves bare, a handle closed by hand where the file uses `<close>` — were already rules
-here. The failure is not the missing rule; it is not running the ones that exist.
-
-Before presenting a change to an existing file, read the file as the authority and measure the
-addition against it — naming, comment density, idioms, resource handling, duplication — then prove
-the behaviour on the operation in isolation, not a round trip that hides a partial result: `unload`
-reaching zero, not `reload` returning to a full set. The pass covers the prose the change ships with,
-too: after any rewrite or force-push, the commit message and the pull request body go through the
-same review against the final code — a claim the code does not support, a mechanism the branch
-dropped or a rationale its call sites contradict, is caught there, as *Patches and commits* requires.
-Saying the prose matches is not the check; showing the claim-to-code mapping is. A change shown
-without that pass is not done.
-
-Before the hand-back, every function the diff touches is re-read whole, not by its changed lines:
-a new branch is asked whether it is this function's job or its caller's, a condition with stack
-juggling is asked whether it is a predicate helper, and a guard the new shape made redundant is
-removed. The maintainer reading a function and finding it dirtier than before is the pass not run.
-
-The hand-back lists each finding of your own review that the change does not apply, with the
-reason. A finding dropped in silence is found again by the maintainer, who then doubts the whole
-review; and "few sites" is not a reason against a rule that collapses a repeated pattern.
-
-A review comment names a principle, not a token. Read the words as written, say which principle they
-invoke, and fix that: a note that an `enum` is formatted inline asks for the formatting, not for a
-`#define`, and changing both leaves the reviewer to undo one.
+In the pr-prep skill's `commits.md`, read before a change is shown or handed back.
 
 ## Before opening a pull request
 
-Beside what the project's AGENTS.md asks here, its build, its suite and its examples among it:
-
-1. new tests are wired into their suite and described, and the hand-back carries the matrix the
-   change is held to: for each guard or mechanism it adds, the operations by types by outcomes,
-   each cell naming its test or saying why it is not covered. Wiring is what a check confirms; the
-   matrix is what a rewrite inherits from the branch it replaces unless it is written down;
-2. error paths audited: for each raise, everything already acquired is released;
-3. commits are small, ordered, and none of them undoes another;
-4. every helper the change introduces has a caller. A helper extracted to remove duplication but
-   left unused, while the duplication it replaces still stands, is the refactor half-done. Grep the
-   new symbols for a caller before sending.
-5. the branch is handed back merge-ready, not as a working scratch: the session's commits grouped into
-   a clean history that none of them undoes, nothing left to squash, the pull request title and body
-   describing the final state. On a harness or docs pull request you author, tidy it before returning
-   it, unasked — what comes back is reviewed and merged, not tidied first.
-6. the simplification pass, before sending. For each helper, collection, loop, or mechanism the
-   change adds, a registration path, an argument on an API, a name for a literal, name what it buys
-   over the minimal shape — weighing the whole cost, not the line count at one call site.
-   A loop that vanishes locally by generating a build-time list can add more surface than it removes
-   (an extra argument, an emitted table, a file to keep in sync); prefer the ground truth the system
-   already exposes — the kernel's own "Used by" list, a field already on the struct — over a structure
-   invented to encode it, and keep a loop that is doing honest work. The same holds for a comment: one
-   non-obvious reason, one line, at the site that needs it — not spread over two, not repeated wherever
-   the feature is touched.
+In the pr-prep skill's `commits.md`, read before a pull request opens.
 
 ## Reviewing a pull request
 

@@ -10,7 +10,7 @@
 # ter corrigido isso.. eh um problema grave". Reads the reply's last paragraph, its quotes and code
 # dropped, for his decision, and for a run in flight, a wait on one or the wake-up it waits for, which
 # a wait on his decision alone does not name; names a reply that ends on anything else and exits 1,
-# unless the transcript shows the session running the two workflows AGENTS.md, *Skills*, lets it run
+# unless the transcript shows the session running the two workflows the implement-issue skill, *Launching agents*, lets it run
 # at once, where it can launch nothing more and the rewrite would only say so again.
 #
 # Usage: bash tools/checks/idle.sh <reply> [<transcript>]
@@ -38,6 +38,6 @@ grep -qiE "$flight|$wait|$wake" <<< "$last" || ! grep -qiE "$decision|$recommend
 		else empty end | capture("^(Workflow launched in background\\. Task ID: (?<run>[a-z0-9]+)|<task-notification>\\s*<task-id>(?<end>[a-z0-9]+)|\\{\"message\":\"Successfully stopped task: (?<stop>[a-z0-9]+))") |
 		if .run then "+ " + .run else "- " + (.end // .stop) end' 2> /dev/null |
 	awk '$1 == "+" { runs[$2] } $1 == "-" { delete runs[$2] } END { n = 0; for (run in runs) n++; print n }')" -ge 2 ] && exit 0
-echo "$reply: ends a turn of the maintainer's absence on more than a wait on his decision; before the stop, launch, in parallel with what runs and within the bound AGENTS.md, *Skills*, sets on what runs at once, each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull request whose CI passed, a run that returned, and where none is ready, read the open issues of the repositories the session works on and launch the unblocked ones it can take (implement-issue), of the harness only those its budget in AGENTS.md, *Skills*, lets in, or say in the reply why none can be taken, the bound or the budget reached among the reasons; say the wait each item left has"
+echo "$reply: ends a turn of the maintainer's absence on more than a wait on his decision; before the stop, launch, in parallel with what runs and within the bound the implement-issue skill, *Launching agents*, sets on what runs at once, each item of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull request whose CI passed, a run that returned, and where none is ready, read the open issues of the repositories the session works on and launch the unblocked ones it can take (implement-issue), of the harness only those its budget in the implement-issue skill, *Launching agents*, lets in, or say in the reply why none can be taken, the bound or the budget reached among the reasons; say the wait each item left has"
 exit 1
 

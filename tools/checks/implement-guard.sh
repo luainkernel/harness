@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: an implementation is written by implement-issue's agents, so its implementer
-# and its review are not the session's (AGENTS.md, "Skills"); #1894 was written in the thread of the
+# and its review are not the session's (the implement-issue skill, "Launching agents"); #1894 was written in the thread of the
 # session that reviewed #1893, and the maintainer sent the shape after it to implement-issue. This
 # blocks (exit 2) a git commit in the session's own thread that stages code, a path the code key of the
 # tree's .agents/harness.conf matches (project.sh), staged before the call or by a git add in it, unless
@@ -43,6 +43,6 @@ staged=$(git_runs "$cmds" "$cwd" commit | while IFS=$'\t' read -r dir rest; do
 done | sort -u)
 [ -n "$staged" ] || exit 0
 
-echo "implement-guard: this commit, in the session's own thread, carries code ($(paste -sd' ' <<< "$staged")); an implementation goes to agents through implement-issue (AGENTS.md, \"Skills\"), and a correction is git commit --fixup=<hash>. IMPLEMENT_OK=1, as a command prefix, commits one the maintainer asked the session itself to write." >&2
+echo "implement-guard: this commit, in the session's own thread, carries code ($(paste -sd' ' <<< "$staged")); an implementation goes to agents through implement-issue (its \"Launching agents\"), and a correction is git commit --fixup=<hash>. IMPLEMENT_OK=1, as a command prefix, commits one the maintainer asked the session itself to write." >&2
 exit 2
 

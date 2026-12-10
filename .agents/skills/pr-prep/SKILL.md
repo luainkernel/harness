@@ -3,9 +3,10 @@ name: pr-prep
 description: Prepare a branch for a pull request and draft its title and body. Use when a branch is ready for a PR or when asked for a PR title and description.
 ---
 
-Run AGENTS.md, "Before opening a pull request" (every item), and write the pull request's title and
-body as this skill says: the title is a subject, `<area>: <what changes for whoever uses it>`, and the
-body says what and why, nothing the commits already say, with no "Test plan" section and no em dashes.
+Run `commits.md`, "Before opening a pull request" (every item), and `conventions.md` where the project
+keeps the harness's conventions, and write the pull request's title and body as this skill says: the
+title is a subject, `<area>: <what changes for whoever uses it>`, and the body
+says what and why, nothing the commits already say, with no "Test plan" section and no em dashes.
 On top of it:
 
 - A fix answers a finding a script using the API as documented reaches; one whose stimulus is a
@@ -90,7 +91,7 @@ On top of it:
 - After any force-push, re-read the title and body against the branch as it now stands.
 - Once open, the pull request of a project that keeps the `complexity` convention takes the label
   `bash tools/complexity.sh <N>` prints, and after a push that changes its size, the one it prints then
-  in place of the old (CONVENTIONS.md, *Patches and commits*).
+  in place of the old (`conventions.md`).
 - A pull request on another pull request's branch opens as a draft (`-F draft=true`), which GitHub
   will not merge before its base; `stacked-guard.sh` refuses one that does not.
 

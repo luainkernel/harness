@@ -168,7 +168,7 @@ wall-clock cap, and an inactivity monitor over the agents' own logs, `tools/work
 Monitor's command, with the launching session left idle so it can stop them. Report what a run cost
 before launching another, since the workflow runner
 restarts an agent from zero on a provider error and nothing else counts the restarts. The runs a
-session has at once are bounded too, as AGENTS.md, *Skills*, says. What the reviews
+session has at once are bounded too, as the implement-issue skill, *Launching agents*, says. What the reviews
 catch is read with `tools/review-stat.sh`: the commits and the comments each reviewed pull request
 still took after its label.
 
@@ -202,7 +202,7 @@ review he asked for is posted as written, on any author's pull request.
   reads that label as the sign that someone read it. Where the project keeps the `complexity`
   convention, one whose `complexity:` label is not the one
   `bash tools/complexity.sh <N>` prints, since the review's fixups moved it or since it carries none,
-  takes that one in the same call, and the old one is removed (CONVENTIONS.md, *Patches and commits*).
+  takes that one in the same call, and the old one is removed (the pr-prep skill's `conventions.md`).
 
 # After the merge
 

@@ -267,8 +267,8 @@ definition run from a session started for them in a worktree of the project whos
 the checkout the sessions start in follows master, and its mount moved to the change would hand every
 session opened on it a reader no review passed.
 
-`title.sh` holds a pull request title or a commit subject to the shape CONVENTIONS.md, *Patches and
-commits*, gives a subject, `<area>: <what changes for whoever uses it>` in one plain clause, which the
+`title.sh` holds a pull request title or a commit subject to the shape the pr-prep skill's `conventions.md`
+gives a subject, `<area>: <what changes for whoever uses it>` in one plain clause, which the
 maintainer asked for after #2541: "precisamos alem dessa melhoria no corpo, melhoria no titulo tb.. os
 titulos tao ruins e incompreensiveis.. o corpo melhorou"; #2484 had reached him as `skb: data() views a
 copy of a tc callback's non-linear skb, where it raised`, and he took `skb: data() reads a non-linear
@@ -913,11 +913,11 @@ call", or a line of it opens a recommendation as `decision.sh` reads one, `Recom
 notification, or the wake-up it waits for, "quando o CI passar". A decision answered, "D1 B",
 reported taken, "foi decisão sua", or said to be none, "não pede decisão sua", waits on nothing of
 his. The stop goes back to launch, in
-parallel with what runs and within the bound `AGENTS.md`, *Skills*, sets on what runs at once, each
+parallel with what runs and within the bound the implement-issue skill, *Launching agents*, sets on what runs at once, each
 item of the hand-off or of the reply whose wait is met, an issue whose
 blocker merged, a pull request whose CI passed, a run that returned, and where none is ready to read
 the open issues of the repositories the session works on and launch the unblocked ones it can take
-through implement-issue, of the harness only those its budget in `AGENTS.md`, *Skills*, lets in, or to
+through implement-issue, of the harness only those its budget in the implement-issue skill, *Launching agents*, lets in, or to
 say in the reply why none can be taken, the bound or the budget reached among the reasons, and to say the wait each item left has; the stop that follows passes. A task's notification
 wakes the session when the task ends,
 and a stop with nothing in flight is woken by nothing until he returns: on 2026-12-04 a session he had
@@ -981,4 +981,24 @@ the trunk. What the guard reads in no tree is refused: a `-c` or `--config-env` 
 `remote`, `remotes` or `branch` given to a push, one under `alias` or `include` and a `GIT_CONFIG`
 variable given to any git, which an alias makes a push, and an alias, looked up in the tree git runs it
 in, that runs push, itself or through another alias (luainkernel/harness#208).
+
+
+## Claude Code's wiring
+
+How Claude Code reaches the harness: its imports, its hooks and its settings.
+
+For Claude Code, a project's `CLAUDE.md` imports `AGENTS.md`, `CONVENTIONS.md` where it keeps the
+harness's conventions, and its own AGENTS.md, its
+`.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
+the mount, and its `.claude/skills/` links to the skills of both; nothing there holds logic of its
+own. Claude Code's settings include no other file, so this repository's `.claude/settings.json` is the
+list of the shared hooks each project's repeats under its mount. Those files, and an untracked
+`settings.local.json` beside them, bind every session opened on the checkout rather than the one that
+wrote them: a `permissions.deny` added
+there to sandbox one session's agents denied another session's commands, with no hook error to
+point at the cause. A sandbox belongs in an agent definition, or in a session started with its own
+permission mode. The checkout sessions start in is what every session and every agent it launches
+loads, `AGENTS.md`, the skills and the guards, so it follows master: the session runs
+the fast-forward `checkout-behind.sh` prints when the checkout has no commit of its own and nothing
+tracked changed.
 
