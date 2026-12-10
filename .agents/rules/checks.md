@@ -833,6 +833,9 @@ recommended one function under two names, the maintainer then asking what it bou
 A decision, two lettered options and a recommendation, that carries no ID `D1` is named,
 and so are two or more brought without a table whose rows open with their IDs: the maintainer answers
 by the ID, `D3 B`, and asked for both after a reply that made him spell out which decision he meant.
+In a text that carries an ID, a recommendation that does not open with its decision's ID and the
+letter, `Recommendation: D3 B, because over A it ...`, is named too, since the answer he copies is the
+ID with the letter (luainkernel/harness#348).
 
 `questions-file.sh` reads the same reply in the same hook, with the session's transcript, for the file of
 the decisions CONVENTIONS.md, *Deciding what to change*, places under `/tmp`: several sessions run at

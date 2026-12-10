@@ -13,9 +13,9 @@
 # recommended one function under two names for keeping the names an Update had settled, and the
 # maintainer had to ask what that bought over the other option.
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
-# hands a decision over without the three, brings one without the ID its answer names or two without
-# their table, recommends an option for keeping an API, or recommends one without naming another it
-# beats, prints the lines that do and exits 1; silent in a project that replaces the decision
+# hands a decision over without the three, brings one without the ID its answer names, recommends one
+# without that ID and its letter, brings two without their table, recommends an option for keeping
+# an API, or recommends one without naming another it beats, prints the lines that do and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 #
 # Usage: bash tools/checks/decision.sh <file>...
@@ -48,7 +48,7 @@ for file in "$@"; do
 		/^[[:space:]]*$/ { if (on) print text; on = 0; next }
 		on { text = text " " $0 }
 		END { if (on) print text }' | while IFS= read -r paragraph; do
-			chosen=$(printf '%s\n' "$paragraph" | sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//' |
+			chosen=$(printf '%s\n' "$paragraph" | sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//; s/\bD[0-9]+ ?([A-E]([^A-Za-z]|$))/\1/' |
 				grep -oE '(^|[^A-Za-z])[A-E]([^A-Za-z]|$)' | head -1 | tr -cd 'A-E')
 			[ -n "$chosen" ] || continue
 			others=$(printf 'ABCDE' | tr -d "$chosen")
@@ -67,9 +67,18 @@ for file in "$@"; do
 		if ! grep -qE '\bD[0-9]+\b' "$file"; then
 			echo "$file: brings a decision without its ID; number it D1, D2, kept until it is answered, so the answer names it"
 			status=1
-		elif [ "$decisions" -ge 2 ] && ! grep -qE "$row" "$file"; then
-			echo "$file: brings $decisions decisions without a table; open with one, ID | Decision | Options | Recommendation, and give below each ID what its options change"
-			status=1
+		else
+			# the answer is the ID with the letter, D3 B, so a recommendation carries both
+			bare=$(printf '%s\n' "$said" | grep -niE "$recommendation" | grep -vE '\bD[0-9]+ ?[A-E]([^A-Za-z]|$)')
+			if [ -n "$bare" ]; then
+				printf '%s\n' "$bare" | cut -c1-160 | sed "s|^|$file:|"
+				echo "$file: the recommendation names no decision; open it with the ID and the letter, \"Recommendation: D3 B, because over A it ...\""
+				status=1
+			fi
+			if [ "$decisions" -ge 2 ] && ! grep -qE "$row" "$file"; then
+				echo "$file: brings $decisions decisions without a table; open with one, ID | Decision | Options | Recommendation, and give below each ID what its options change"
+				status=1
+			fi
 		fi
 	fi
 	# a decision reported as taken, or said to be none, hands nothing over
