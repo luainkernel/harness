@@ -23,7 +23,9 @@
 # Prints, for the session, each item whose next step or detail says it runs or waits while GitHub says
 # it merged or closed, or it took a push or a review since the last render (luainkernel/harness#358),
 # each line of <items> it cannot read, each cell it cuts at 39 characters and what kept usage.sh from
-# the header, and exits 1 where it prints one; exits 2 without a readable <items>.
+# the header, and exits 1 where it prints one; exits 2 without a readable <items>. Writes status.sum beside
+# status.txt, the sums of that file and of <items>, which tools/checks/session-files.sh reads to name a
+# status.txt written by hand or items edited since the render.
 #
 # Usage: bash tools/status-render.sh [--ask] [--session <id>] <items>
 
@@ -275,5 +277,6 @@ wrap() {
 	printf '# rendered\t%s\n# shown\t%s\n' "$now" "${shown:-$now}"
 	cat "$tmp/facts"
 } > "$facts"
+(cd "$dir" && sha256sum status.txt "$(basename "$items")" > status.sum)
 exit $named
 

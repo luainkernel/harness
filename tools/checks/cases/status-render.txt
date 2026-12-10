@@ -170,3 +170,6 @@ Desde o último status (<shown>)
 
 Decisões abertas, em <session>/decisions.txt
 D3. Qual forma?
+--- sha256sum -c
+status.txt: OK
+items.txt: OK

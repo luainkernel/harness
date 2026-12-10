@@ -112,8 +112,9 @@ text says it runs or waits while GitHub says it merged, closed, or took a push o
 last render, and lists what moved on GitHub since the last status the maintainer was shown, which a run
 with `--ask`, as he asks for one, marks: `.claude/hooks/on-prompt.sh` runs it so over the items the
 session keeps in `/tmp/session-<name>/items.txt`. Given `--session`, the status opens on the header
-`tools/usage.sh --session` prints for that session, what it spent of the week's ceiling. `tools/checks/status-render-cases.sh` holds what it
-prints and writes to the file it was proved on.
+`tools/usage.sh --session` prints for that session, what it spent of the week's ceiling. It writes
+`status.sum` beside `status.txt`, the sums of that file and of its items.
+`tools/checks/status-render-cases.sh` holds what it prints and writes to the file it was proved on.
 
 ```sh
 bash tools/status-render.sh --session "$id" /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
