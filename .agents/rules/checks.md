@@ -688,6 +688,12 @@ each line of its answer and a record with no newline at its end, and the transcr
 are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
 reads no table.
 
+`commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
+a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
+fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline
+after a `:` of gawk's; and the end `commands.sh` gives a substitution, a heredoc or a case in it
+among them, is the end the bash of the host gives it.
+
 A check ships proved, the way a test does: run it against the mistake it is for, and against a case
 it must pass. A condition that cannot fire reads as protection and is none, and nothing downstream
 catches it. A command guard whose verdict the command alone decides keeps those cases in
