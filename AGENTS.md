@@ -65,6 +65,10 @@ half-applied rebase or cherry-pick measures neither side. Resolve and commit, th
 
 `tools/checks/` holds the mechanical checks, the harness's here and a project's own in its tree, and
 `.agents/rules/checks.md` says what each shared one reads, the mistake it is for and the guard it backs.
+What a check, a script or a hook can do on the machine is done there, not by a session's tokens each
+time, and a session does by hand only what needs judgment: "isso deveria ser uma regra geral nossa.. o
+maximo que puder ser automatizado do lado da maquina com checks, scripts, hooks, etc sem gastar tokens,
+melhor". The status a session wrote by hand is `tools/status-render.sh`'s since luainkernel/harness#369.
 
 ### Skills
 
@@ -151,14 +155,6 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
   escape the core would have closed has a fix over the Lua that embedding holds; its groomer spent
   three hours and 337k tokens measuring the VM, proposed two lines of the fork that gave it new
   behaviour, and the maintainer had to ask twice what the core bought before the issue closed.
-* That nobody uses a route sets the priority of a limit it carries, never whether the limit is
-  documented or whether its issue stays open: "nao usarmos nao eh merito para nao documentar ou nao
-  manter em backlog, eh merito apenas para nao priorizarmos". A limit whose premise stands is written
-  where the API states its contract, and its issue waits in the backlog; a close is for a premise that
-  does not stand. The groomer of luainkernel/luaebpf#8, a `__le16`, `__le32` or `__le64` member read in
-  kernel order on a big-endian kernel, found it standing and recommended a close, since no host, test
-  or consumer reads such a member, and the maintainer had the limit written in `bpf.vmlinux.layout`'s
-  doc instead.
 
 ## Patches and commits
 

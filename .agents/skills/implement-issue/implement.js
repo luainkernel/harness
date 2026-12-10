@@ -144,7 +144,7 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    the consumer's own code over the API it already holds, and whether it meets the need, which makes the
    verdict decline (AGENTS.md, "Deciding what to change"); whether its contract holds against the
    documentation of what it calls and the contract the project's AGENTS.md states; and what leaving it undone costs. That nobody
-   uses the route sets the issue's priority and not its merit (AGENTS.md, "Deciding what to change"): a limit whose premise
+   uses the route sets the issue's priority and not its merit (${H}.agents/skills/implement-issue/SKILL.md, on the groomer): a limit whose premise
    stands is no decline, and the clause that documents it is among its shapes. An experiment, a
    build or a measurement is for a shape whose merit stands. A private clone is named in nothing the run
    publishes.
