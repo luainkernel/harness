@@ -41,6 +41,9 @@ jobs:
     - name: Guard cases
       # each command guard read again against the cases it was proved on, its own change or one beneath it
       run: bash tools/checks/cases.sh
+    - name: Reader tests
+      # commands.sh under a failing awk and under mawk, and its end of a substitution against bash's
+      run: bash tools/checks/commands-test.sh
     - name: Usage cases
       # usage.sh's tables over a fixture of transcripts, read again against those it was proved on
       run: bash tools/checks/usage-cases.sh
