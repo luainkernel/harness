@@ -110,8 +110,9 @@ say what each is about, why it matters, why it stopped and who does it, and from
 render for each reference's state, merge, head, labels, CI and last review. It names the item whose
 text says it runs or waits while GitHub says it merged, closed, or took a push or a review since the
 last render, and lists what moved on GitHub since the last status the maintainer was shown, which a run
-with `--ask`, as he asks for one, marks. `tools/checks/status-render-cases.sh` holds what it prints and
-writes to the file it was proved on.
+with `--ask`, as he asks for one, marks: `.claude/hooks/on-prompt.sh` runs it so over the items the
+session keeps in `/tmp/session-<name>/items.txt`. `tools/checks/status-render-cases.sh` holds what it
+prints and writes to the file it was proved on.
 
 ```sh
 bash tools/status-render.sh /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
