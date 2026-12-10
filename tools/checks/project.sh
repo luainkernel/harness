@@ -24,6 +24,9 @@
 #              the post guards read as the checkout's (gh_family in commands.sh)
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
+#   week       a time one of its weeks starts at, the others seven days apart from it, which the header a
+#              status opens on measures from (usage.sh --session)
+#   cap        the ceiling of a week, in millions of tokens, the header's share is of (usage.sh --session)
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)

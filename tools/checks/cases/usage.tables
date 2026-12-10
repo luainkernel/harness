@@ -118,3 +118,17 @@ to 40% of the ceiling, as the call gives, no relaunch measured
 role             100k     120k     150k     200k     250k     best
 implementer       0.0      0.0      0.0      0.0      0.0     none
 session           0.0      0.0      0.0      0.0      0.0     none
+$ usage.sh --session c --until 2026-11-11T21:00:00
+Gasto da sessão na sprint, teto do harness ~100 M
+  tokens █████████████░░░░░░░  63%  63 M (sessão 43 M, runs 20 M)
+  tempo  ███████░░░░░░░░░░░░░  36%  dia 3 de 7
+  ⚠ no ritmo atual: ~176 M na semana (176% do teto)
+$ usage.sh --session c --until 2026-11-15T21:00:00
+Gasto da sessão na sprint, teto do harness ~100 M
+  tokens █████████████░░░░░░░  63%  63 M (sessão 43 M, runs 20 M)
+  tempo  ███████████████████░  93%  dia 7 de 7
+  no ritmo atual: ~68 M na semana (68% do teto)
+$ usage.sh --session gone
+usage.sh: Claude Code keeps no transcript of the session gone
+$ usage.sh --session c --ceiling 3 40
+usage.sh: --session takes no --since, --ceiling or run
