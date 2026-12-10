@@ -51,7 +51,7 @@ GH_VALUED='
 			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
 			v == "pr edit" && o ~ /^--(milestone|(add|remove)-(assignee|label|project|reviewer))$/)
 			return 1
-		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" :
+		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" : \
 			v == "issue close" ? "cr" : v ~ / (close|reopen)$/ ? "c" : ""
 		return o ~ ("^-([ABbFHlnRTt" v "]|-(body|body-file|title|subject|base|head|notes|notes-file|repo))$")
 	}'
