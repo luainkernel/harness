@@ -54,10 +54,13 @@ comments, after a round. Follow it whole; this card is only the GitHub mechanics
   passes of the first round, not of the second: #850's maintainer asked for the argcheck, the
   `lunatik_try` and the shared helper the first round had read past, and #618's for the dispatch
   and the route spelled once that a review calling it ready had read past.
-- A fixup is made on `review/<N>` and pushed onto the pull request's branch, a fast-forward:
-  `git push <url> HEAD:refs/heads/<branch>`; then `gh api repos/.../pulls/<N>/commits` is what says it
-  is on the pull request, since the pull request lists that branch alone. `review/<N>` left on its
-  own is invisible there. On a pull request another person opened, the fixup's message ends with
+- A fixup is made on `review/<N>` and, on a pull request the posting account opened, pushed onto its
+  branch, a fast-forward: `git push <url> HEAD:refs/heads/<branch>`; then
+  `gh api repos/.../pulls/<N>/commits` is what says it is on the pull request, since the pull request
+  lists that branch alone. `review/<N>` left on its own is invisible there. On a pull request another
+  person opened, whose `user.login` in `gh api repos/.../pulls/<N>` is not the one `gh api user`
+  gives, the fixup goes to `HEAD:refs/heads/review/<N>-fixups` and never to the author's branch
+  (`process.md`, "Fixups"), and its message ends with
   `Co-Authored-By: <name> <email>` of the posting account's owner, as `git config user.name` and
   `user.email` give them: squashed, an `amend!` leaves the commit with its first author, and the
   trailer is all that keeps the fixup's. The push is a command of its own, never chained after a rebase: one that
@@ -120,7 +123,10 @@ card is the workflow that follows them (`Workflow({scriptPath: '.agents/skills/r
   has one, passed as `args.examples`) is not among them. The suite is not the examples, and an example is the binding at
   the rate a user drives it. A first build, with no head validated, asks `tools/checks/functional.sh`
   over the branch against its base, and runs nothing, the examples included, when it names no file.
-  The check reads what this tree's suite reads, so it skips no run `args.build` spells.
+  The check reads what this tree's suite reads, so it skips no run `args.build` spells. On a pull
+  request another account opened, which the reviewer's `theirs` answers, a reviewer that did not
+  pass it or made a fixup leaves the build to the round after the author's answer (`process.md`,
+  *Before the verdict*).
 - A phase writes its own answer back into the checkpoint before it returns, not only the findings as
   it closes them, so an agent dropped between its last tool call and the runner's record still leaves
   the verdict on disk.
