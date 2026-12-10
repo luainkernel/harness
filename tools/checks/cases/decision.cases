@@ -17,5 +17,12 @@ silent	the review followed the\nrecommendation A made, and it stands.
 # recommends nothing
 fails	Decision: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nThe review recommends nothing here; it is the maintainer's call.
 fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nI recommend B; it is the maintainer's call.
-silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: B, because over A it never sleeps. It is the maintainer's call.
+silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: D1 B, because over A it never sleeps. It is the maintainer's call.
 
+# the answer is the ID with the letter, so a recommendation in a text that numbers its decisions names both
+fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: B, because over A it never sleeps.
+fails	Decisão D1: qual trava a varredura toma.\n\nA) o mutex\nB) o spinlock\n\nRecomendo B, porque sobre A ela nunca dorme.
+silent	Decisão D1: qual trava a varredura toma.\n\nA) o mutex\nB) o spinlock\n\nRecomendo D1B, porque sobre A ela nunca dorme.
+# the ID is not the letter: the option recommended is the one after it, which the one it beats differs from
+fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: D1 B, because over B it never sleeps.
+silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\nD) none\n\nRecommendation: D1 B, because over D it never sleeps.

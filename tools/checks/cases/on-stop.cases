@@ -12,7 +12,7 @@ silent	Lancei a #124.\n\nA suite da #123 está rodando.
 silent	
 # a decision laid out in a turn that wrote no file of the decisions, and one in a turn that wrote it
 # transcript: none.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 block	D61: where do the questions live?\n- (a) a txt under /tmp.\n- (b) PENDING.md.\n**Recommendation:** (a), because over (b) he reads one file.
 silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 silent	Recomendação: seguir com a issue.
@@ -23,43 +23,43 @@ silent	Recomendou-se a issue antes.\nA) rebase.\nB) merge.
 silent	Recomendação: seguir com a issue.\nVeja o item (a) da issue.\nO item (b) também.
 # a read of the file, a cat of it and a redirection before it to another file write nothing
 # transcript: read.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: cat.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: stamp.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a file of another name, under another directory, or past the name
 # transcript: named.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: workdir.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: srv.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: bak.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # the file written in the turn before the last prompt
 # transcript: earlier.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # each way a turn writes the file
 # transcript: write.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: edit.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: multiedit.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: heredoc.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: sed.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: tee.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: mv.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: cp.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a compaction's summary after the write is no prompt
 # transcript: compacted.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a write of the file whose options follow a question with no ID, and writes whose do not
 # transcript: unnumbered.jsonl
 block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
@@ -78,7 +78,7 @@ silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 # a project that replaces the decision convention keeps its own
 # cwd: replaced
 # transcript: ../none.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # cwd:
 # transcript:
 # a maintainer away, for whom the session goes on in place of a clear
