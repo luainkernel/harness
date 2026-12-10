@@ -80,7 +80,8 @@ block	env --argv0 x gh pr comment 5 --body-file /no/such/body.md
 block	env --c /tmp gh pr comment 5 --body-file /no/such/body.md
 block	env - gh pr comment 5 --body-file /no/such/body.md
 block	env -u X -- - gh pr comment 5 --body-file /no/such/body.md
-block	env X=1 - gh pr comment 5 --body-file /no/such/body.md
+# env reads a - as -i before its first assignment alone, and past one runs it as its command
+pass	env X=1 - gh pr comment 5 --body-file /no/such/body.md
 block	xargs -dn gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	xargs -is gh pr comment 5 --body-file /no/such/body.md < /dev/null
 block	xargs -i gh pr comment 5 --body-file /no/such/body.md < /dev/null
@@ -94,8 +95,9 @@ block	time time -p gh pr comment 5 --body-file /no/such/body.md
 block	x=1 time -p gh pr comment 5 --body-file /no/such/body.md
 block	'time' -p gh pr comment 5 --body-file /no/such/body.md
 block	/usr/bin/time -o f -- gh pr comment 5 --body-file /no/such/body.md
-block	time --output-file f gh pr comment 5 --body-file /no/such/body.md
-block	time -vf%e gh pr comment 5 --body-file /no/such/body.md
+# bash reads time as its keyword before a word other than -p and --, and runs that word as the command
+pass	time --output-file f gh pr comment 5 --body-file /no/such/body.md
+pass	time -vf%e gh pr comment 5 --body-file /no/such/body.md
 block	sudo time --format=x -v gh pr comment 5 --body-file /no/such/body.md
 block	sudo time --f x gh pr comment 5 --body-file /no/such/body.md
 block	command -- gh pr comment 5 --body-file /no/such/body.md

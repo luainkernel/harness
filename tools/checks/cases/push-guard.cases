@@ -270,6 +270,7 @@ block	git --config-env push.default=V -C feature push origin b
 block	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=push.default GIT_CONFIG_VALUE_0=matching git -C feature push
 block	export GIT_CONFIG_GLOBAL=x; git -C feature push origin b
 block	env GIT_CONFIG_PARAMETERS=x git -C feature push
+block	GIT_CONFIG_GLOBAL=x bash -c 'git -C feature push origin b'
 pass	git -c credential.helper=x -C feature push origin b
 pass	git -c 'a.b=x -c push.default=y' -C feature push origin b
 # and an alias or an include handed to any git, which can make it a push
@@ -287,3 +288,142 @@ pass	git -C aliased st
 pass	git -C aliased loop1
 pass	git -C aliased status
 pass	git -C feature p origin b
+
+# a $$ is a parameter, so the ' after it opens a plain quote, where a backslash escapes nothing
+block	echo $$'\x5c'; git pull && git push; echo ''
+# a substitution in the body of a heredoc whose word is unquoted runs, whatever program reads the body
+block	python3 - <<PYEOF\nx = "`git push origin master`"\nPYEOF
+pass	python3 - <<'PYEOF'\nx = "`git push origin master`"\nPYEOF
+# bash ends the body of a heredoc whose word holds a $( or a ${ cmd; } at a line that matches its
+# own print of the word, which the line as written may not match, so the body runs on, and a shell
+# reads it, or bash expands it where the word is unquoted
+block	cat <<$(git  push origin HEAD:master)\nx\n$(git  push origin HEAD:master)
+block	cat <<${ git  push origin HEAD:master; }\nx\n${ git  push origin HEAD:master; }
+block	bash <<"$(git  push origin HEAD:master)"\nx\n$(git  push origin HEAD:master)
+block	cat <<$(:  x)\nx\n$(:  x)\n'\n$(git push origin HEAD:master)\n'
+pass	cat <<"$(git  push origin HEAD:master)"\nx\n$(git  push origin HEAD:master)
+pass	cat <<`git  push origin HEAD:master`\nx\n`git  push origin HEAD:master`
+# bash reads a heredoc in a $(, a <(, a >( or a ${ cmd; } up to a line that opens with its word and
+# holds the stop of the substitution past it, and runs the rest of that line, past the word, as the
+# text before the next line, so a quote that opens there goes on past it; in a backquote and in the
+# string of an eval it reads the body up to its word
+block	x=$(cat <<EOF\nEOF git push origin HEAD:master)
+block	echo "$(cat <<EOF\nEOF git push origin HEAD:master)"
+block	x=$(cat <<EOF\nEOF git push origin HEAD:master; echo ")"\n)
+block	x=$(cat <<-EOF\n\tEOF git push origin HEAD:master)
+block	x=$(cat <<''\ngit push origin HEAD:master)
+block	x=$(cat <<EOF\nEO\x5c\nF git push origin HEAD:master)
+block	cat <(cat <<EOF\nEOF git push origin HEAD:master)
+block	x=${ cat <<EOF\nEOF git push origin HEAD:master; }
+pass	x=`cat <<EOF\nEOF git push origin HEAD:master`
+pass	x=$(cat <<EOF\nEOFgit push origin HEAD:master\nEOF\n)
+pass	x=$(eval "cat <<EOF\nEOF git push origin HEAD:master)")
+block	x=$(cat <<A\nA echo ")\n)"\ngit push origin HEAD:master\n)
+block	x=$(cat <<A\nA\x5c\n echo ")\n)"\ngit push origin HEAD:master\n)
+# where a heredoc ends so and another heredoc of its line waits for its body, bash reads that body
+# from the next lines, and the rest of the line past it, as the text before the line past that
+# body; the place of each command is unknown, and where the reader is not sure of the end of the
+# substitution, the lines past the line are read as commands as well, as where a \ joins the line
+# to the next one
+block	x=$(cat <<A <<B\nB\nA git push origin HEAD:master)\nB\n)
+block	x=$(cat <<A <<B\nB\nA )\ngit push origin HEAD:master\nB\n)
+block	x=$(cat <<A <<B\nB\nA )\necho '\nB\ngit push origin HEAD:master\n'\n)
+block	x=$(cat <<A <<B\nB\nA ) ;\x5c\ngit push origin HEAD:master\nB\n)
+# an assignment of an element of an array, or an append, leads into the command, which bash runs even
+# where it refuses the assignment
+block	a[0]=x git push origin HEAD:master
+block	b+=x git push origin HEAD:master
+pass	b+=x PUSH_OK=1 git push origin pr/claude_x:pr/claude_x
+# a script word of a shell that the shell writes over may be -s, - or -i, which read the commands
+# from stdin, so the heredocs and the here-strings of the shell are read as commands
+block	bash "$t" <<'EOF'\ngit push origin HEAD:master\nEOF
+block	bash "$t" <<< 'git push origin HEAD:master'
+pass	bash "$t" <<< 'echo hi'
+# a shell with no -c and no script, or with -s, reads its commands from stdin, which a here-string
+# is, as it reads a heredoc; a here-string of another program is data
+block	bash <<< 'git push origin HEAD:master'
+block	sh -s <<< 'git push origin HEAD:master'
+block	bash -s x <<< 'git push origin HEAD:master'
+pass	bash <<< 'git push origin pr/claude_x:pr/claude_x'
+pass	cat <<< 'git push origin HEAD:master'
+pass	bash -c 'cat' <<< 'git push origin HEAD:master'
+# a shell that an eval, the -c string of another shell or a group runs reads the stdin of that
+# command, so its here-strings and heredocs are read as commands where a command in it reads its
+# commands from stdin, whichever command that is
+block	eval bash <<< 'git push origin HEAD:master'
+block	eval 'bash; true' <<< 'git push origin HEAD:master'
+block	eval bash <<'EOF'\ngit push origin HEAD:master\nEOF
+block	bash -c bash <<< 'git push origin HEAD:master'
+block	bash -c 'bash; true' <<< 'git push origin HEAD:master'
+block	bash -P -c bash <<< 'git push origin HEAD:master'
+block	{ bash; } <<< 'git push origin HEAD:master'
+block	{ bash; } <<'EOF'\ngit push origin HEAD:master\nEOF
+block	{ { bash; }; } <<< 'git push origin HEAD:master'
+block	( bash ) <<< 'git push origin HEAD:master'
+block	if true; then bash; fi <<< 'git push origin HEAD:master'
+block	while read -r x; do bash; done <<< 'git push origin HEAD:master'
+block	for x in a; do bash; done <<< 'git push origin HEAD:master'
+block	case a in a) bash;; esac <<< 'git push origin HEAD:master'
+block	case a in (a) bash;; esac <<< 'git push origin HEAD:master'
+block	coproc { bash; } <<< 'git push origin HEAD:master'
+pass	eval cat <<< 'git push origin HEAD:master'
+pass	{ cat; } <<< 'git push origin HEAD:master'
+pass	( cat ) <<< 'git push origin HEAD:master'
+pass	while read -r x; do echo "$x"; done <<< 'git push origin HEAD:master'
+pass	{ bash -c true; } <<< 'git push origin HEAD:master'
+pass	bash -s < /dev/null; { cat; } <<< 'git push origin HEAD:master'
+# an option that the shell writes over, of a shell or of a word that leads into the command, may take
+# the next word or take none, and the option of a shell may be the c that runs the word after it; the
+# word that an option takes, and an assignment, hold their place
+block	bash "-$s" 'git push origin HEAD:master'
+block	bash "-$n" 'git push origin HEAD:master'
+block	bash "-$o" 'git push origin HEAD:master' y
+block	bash -x"$X" 'git push origin HEAD:master'
+block	bash "-$s" <<'EOF'\ngit push origin HEAD:master\nEOF
+block	/bin/bash "-$s" 'git push origin HEAD:master'
+pass	PUSH_OK=1 sudo -u "$U" git push origin pr/claude_x:pr/claude_x
+pass	PUSH_OK=1 nice -n "$N" git push origin pr/claude_x:pr/claude_x
+pass	PUSH_OK=1 env A="$X" git push origin pr/claude_x:pr/claude_x
+pass	bash -x "$t"
+# a shell reads its options as bash reads them: an o or an O anywhere in a word takes the next word,
+# a c or an s of either sign counts, a - alone ends the options and a + alone is none, and --rcfile
+# and --init-file, or -rcfile, take the next word before the letters; a syntax check still has its
+# commands read. An option that the reader does not know, a long option of a shell that may be dash,
+# and a word that an option takes that the shell may split leave the word that the shell runs unknown
+block	bash -oc posix 'git push origin HEAD:master'
+block	bash -ooc posix vi 'git push origin HEAD:master'
+block	bash -Oc extglob 'git push origin HEAD:master'
+block	bash -n +n -c 'git push origin HEAD:master'
+block	bash -o noexec +o noexec -c 'git push origin HEAD:master'
+block	bash -n -o "$x" +n -c 'git push origin HEAD:master'
+block	bash -n -c 'git push origin HEAD:master'
+block	bash -n -i -c 'git push origin HEAD:master'
+block	bash -o noexec -i -c 'git push origin HEAD:master'
+block	bash -n <<< 'git push origin HEAD:master'
+block	bash +c 'git push origin HEAD:master'
+block	bash + -c 'git push origin HEAD:master'
+block	bash +s <<< 'git push origin HEAD:master'
+block	bash +s x <<< 'git push origin HEAD:master'
+block	bash - <<< 'git push origin HEAD:master'
+block	bash --rcfile x -c 'git push origin HEAD:master'
+block	bash --init-file x -c 'git push origin HEAD:master'
+block	bash -rcfile x -c 'git push origin HEAD:master'
+block	bash --norc --noprofile -c 'git push origin HEAD:master'
+block	bash --rcfile $x 'git push origin HEAD:master'
+block	bash -o $x 'git push origin HEAD:master'
+block	bash --nope -c 'git push origin HEAD:master'
+block	bash -q 'git push origin HEAD:master'
+block	sh -posix vi <<< 'git push origin HEAD:master'
+block	sh -rcfile -c 'git push origin HEAD:master'
+block	bash -e --rcfile -c 'git push origin HEAD:master'
+pass	bash -eux -o pipefail -c 'git push origin pr/claude_x:pr/claude_x'
+pass	bash -eo pipefail +o errexit -c 'git push origin pr/claude_x:pr/claude_x'
+pass	bash --norc -c 'git push origin pr/claude_x:pr/claude_x'
+pass	bash -- 'git push origin HEAD:master'
+pass	bash - -c 'git push origin HEAD:master'
+pass	bash -- -c 'git push origin HEAD:master'
+pass	bash -s -- x <<< 'git push origin pr/claude_x:pr/claude_x'
+# a process substitution runs its command, after a redirection too, and that command is read whole,
+# from its first word
+block	git log -1 > >(git push origin HEAD:master)
+pass	cat <(echo git push origin master)
