@@ -700,7 +700,8 @@ over a fixture of three agents' transcripts, past the ceiling, under it and with
 `usage-cases.sh`, which the `Checks` workflow runs, holds `tools/usage.sh` to the tables it prints over
 the transcripts `cases/usage.fixture.sh` writes, which `cases/usage.tables` keeps under the arguments
 that print each: what it counts rests on what Claude Code writes in a transcript, a request's usage on
-each line of its answer and a record with no newline at its end, and the transcripts it was proved on
+each line of its answer, a record with no newline at its end and the `derived-from` record that names the
+session a `/clear` ended, and the transcripts it was proved on
 are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
 reads no table.
 

@@ -124,7 +124,11 @@ Measures where the tokens go, from the transcripts and the run records Claude Co
 sessions started in the directory it runs in: by kind of run, by role, model and effort, the first
 request of each agent type, the requests that wrote the cache again with what each waited on, and the
 pull requests the runs opened. It prints sums and counts, never a transcript's text. Given runs, it
-prints a line for each first, the one an implement-issue run's hand-back carries. Its baseline is
+prints a line for each first, the one an implement-issue run's hand-back carries. Given `--session`, it
+prints instead the header a status opens on: the session's tokens since the start of the project's week,
+its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
+the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
+and the week's total at the pace so far. Its baseline is
 its tables over 2026-10-28 to 2026-11-26, the window luainkernel/harness#6 measured, posted in
 https://github.com/luainkernel/harness/issues/6#issuecomment-7193630153. `tools/checks/usage-cases.sh`
 holds what it prints over a fixture of transcripts to the tables it was proved on.
@@ -132,6 +136,7 @@ holds what it prints over a fixture of transcripts to the tables it was proved o
 ```sh
 bash tools/usage.sh --since 2026-11-27    # every run and session since that day
 bash tools/usage.sh wf_fe988b09-8b6       # a run, its line first
+bash tools/usage.sh --session "$id"       # the session's spend this week, against the ceiling
 ```
 
 ## watchdog.sh

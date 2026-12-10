@@ -23,9 +23,18 @@
 # earlier agent's label and ":<n>", of the requests up to their first commit and the context there, and
 # the values the call gives while none in the window committed.
 #
+# --session prints in their place the header a status opens on: the tokens of the session <id> from the
+# start of the project's week to <date> or now, its own thread apart from the agents it launched, over its
+# chain of /clears, the parent each transcript's derived-from record names by "clear", back to the first
+# transcript started before the week. Beside the sum it draws the share of the project's ceiling spent and
+# the share of the week gone, 20 cells each, and the week's total at the pace so far. The week and the
+# ceiling are the keys week and cap of the project's .agents/harness.conf (checks/project.sh), and the
+# session's transcript is found by its id whatever directory it started in.
+#
 # Usage: bash tools/usage.sh [--since <date>] [--until <date>]   (a window, default all it keeps)
 #        bash tools/usage.sh <run id>...                          (these runs, a line each first)
 #        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
+#        bash tools/usage.sh --session <id> [--until <date>]
 
 since=1970-01-01T00:00:00
 until=9999-12-31T23:59:59
@@ -39,18 +48,51 @@ while [ $# -gt 0 ]; do
 		--ceiling)
 			[[ ${2-} =~ ^[0-9]+$ && ${3-} =~ ^[0-9]+$ ]] || { echo "usage.sh: --ceiling takes K requests and R%" >&2; exit 2; }
 			reorient=$2 restart=$3; shift 3 ;;
+		--session)
+			[[ ${2-} =~ ^[A-Za-z0-9_-]+$ ]] || { echo "usage.sh: --session takes a session id" >&2; exit 2; }
+			session=$2; shift 2 ;;
 		wf_*) runs+=("$1"); shift ;;
-		*) echo "usage: $0 [--ceiling <K> <R%>] [--since <date>] [--until <date>] [<run id>...]" >&2; exit 2 ;;
+		*) echo "usage: $0 [--ceiling <K> <R%>] [--since <date>] [--until <date>] [<run id>...] | --session <id> [--until <date>]" >&2
+			exit 2 ;;
 	esac
 done
 
-projects=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(pwd -P | sed 's/[^A-Za-z0-9]/-/g')
-[ -d "$projects" ] || { echo "usage.sh: Claude Code keeps no session started in $(pwd -P)" >&2; exit 2; }
+# the week sets the window of --session, and its sum is the session's alone
+[ -n "$session" ] && { [ "$since" != 1970-01-01T00:00:00 ] || [ -n "$reorient" ] || [ ${#runs[@]} -gt 0 ]; } &&
+	{ echo "usage.sh: --session takes no --since, --ceiling or run" >&2; exit 2; }
 
 shopt -s nullglob
+if [ -n "$session" ]; then
+	found=("${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$session".jsonl)
+	[ ${#found[@]} -gt 0 ] || { echo "usage.sh: Claude Code keeps no transcript of the session $session" >&2; exit 2; }
+	projects=${found[0]%/*}
+else
+	projects=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(pwd -P | sed 's/[^A-Za-z0-9]/-/g')
+	[ -d "$projects" ] || { echo "usage.sh: Claude Code keeps no session started in $(pwd -P)" >&2; exit 2; }
+fi
+
 files=("$projects"/*/subagents/agent-*.meta.json "$projects"/*/subagents/workflows/*/agent-*.meta.json
 	"$projects"/*/workflows/wf_*.json)
-if [ ${#runs[@]} -eq 0 ]; then
+if [ -n "$session" ]; then
+	. "$(dirname "$0")/checks/project.sh"
+	week=$(project_conf week) cap=$(project_conf cap)
+	anchor=$([ -n "$week" ] && date -u -d "$week" +%s 2> /dev/null) && [[ $cap =~ ^[0-9]+$ ]] || {
+		echo "usage.sh: --session reads week, a time a week starts at, and cap, its ceiling in millions of tokens," \
+			"from .agents/harness.conf" >&2
+		exit 2
+	}
+	[ "$until" != 9999-12-31T23:59:59 ] || until=$(date -u +%FT%T)
+	now=$(date -u -d "$until" +%s)
+	since=$(date -u -d "@$((now - ((now - anchor) % 604800 + 604800) % 604800))" +%FT%T)
+	id=$session
+	while [ -f "$projects/$id.jsonl" ]; do
+		files+=("$projects/$id.jsonl" "$projects/$id"/subagents/agent-*.jsonl "$projects/$id"/subagents/workflows/*/agent-*.jsonl)
+		# jq 1.6's first() over inputs repeats what it found
+		[[ $(jq -rR 'fromjson? | .timestamp? // empty' "$projects/$id.jsonl" | head -n 1) > $since ]] || break
+		id=$(jq -rR --arg id "$id" 'fromjson? | select(.type? == "derived-from") | .sessions[]? |
+			select(.via == "clear" and .id != $id) | .id' "$projects/$id.jsonl" | head -n 1)
+	done
+elif [ ${#runs[@]} -eq 0 ]; then
 	files+=("$projects"/*.jsonl "$projects"/*/subagents/agent-*.jsonl "$projects"/*/subagents/workflows/*/agent-*.jsonl)
 fi
 for run in "${runs[@]}"; do
@@ -83,7 +125,7 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			elif (.message.content | type) == "array" and any(.message.content[]; .type? == "tool_result") then "result"
 			else "other" end, (.message.content | strings | capture("CONTEXT CEILING: (?<c>[0-9]+) tokens").c // "")]
 		else empty end
-	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" '
+	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" '
 BEGIN { FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc" }
 
 function epoch(t,  a) {
@@ -188,6 +230,24 @@ function ceilings(  i, j, n, r, c, e, prev, off, CEIL, B, N, R, S, V, X, net, to
 	}
 }
 
+# the header a status opens on
+function spend(  k, all, gone, pace) {
+	for (k in ALL) all += ALL[k]
+	all /= 1e6; gone = (epoch(until) - epoch(since)) / 604800
+	printf "Gasto da sessão na sprint, teto do harness ~%s M\n", cap
+	printf "  tokens %s %3.0f%%  %.0f M (sessão %.0f M, runs %.0f M)\n", bar(all / cap), 100 * all / cap, all,
+		ALL["sessions"] / 1e6, all - ALL["sessions"] / 1e6
+	printf "  tempo  %s %3.0f%%  dia %d de 7\n", bar(gone), 100 * gone, int(7 * gone) + 1
+	if (!gone) return
+	pace = all / gone
+	printf "  %sno ritmo atual: ~%.0f M na semana (%.0f%% do teto)\n", (pace > cap ? "⚠ " : ""), pace, 100 * pace / cap
+}
+
+function bar(share,  i, cells) {
+	for (i = 0; i < 20; i++) cells = cells (i < int(20 * share + 0.5) ? "█" : "░")
+	return cells
+}
+
 $1 == "F" { path = $2; if (path ~ /\.jsonl$/) open(path); next }
 $1 == "M" {
 	sub(/\.meta\.json$/, ".jsonl", path); type[path] = $2; label[path] = $3; role[path] = $3; sub(/:.*/, "", role[path])
@@ -205,6 +265,7 @@ $1 == "A" && $4 != "<synthetic>" {
 
 END {
 	if (K != "") { ceilings(); exit }
+	if (cap != "") { spend(); exit }
 	from = epoch(since) * 1000; to = epoch(until) * 1000
 	for (q in workflow) {
 		if (only != "" ? !index(" " only " ", " " q " ") : started[q] < from || started[q] >= to)

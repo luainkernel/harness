@@ -149,3 +149,28 @@ record wf_3333cccc-003 release completed 7000 "" 7
 	answer 8005 n1 claude-opus 5 11000 0 100
 } | workflow wf_4444dddd-004 n1 worker worker
 
+
+# the project's week, which opens on 2026-11-09 at 09:00, and its ceiling, which usage.sh --session reads
+git -C "$1/project" init -q || exit 1
+mkdir -p "$1/project/.agents" || exit 1
+printf 'week=2026-11-09T09:00:00Z\ncap=100\n' > "$1/project/.agents/harness.conf"
+
+# a session c started in another directory by a /clear of p, which started before the week: p's first
+# request counts nowhere, its second and its run's agent count, and c's one request, on two lines, counts
+# its context once and the larger output
+elsewhere=$1/config/projects/-elsewhere
+mkdir -p "$elsewhere/p/subagents/workflows/wf_5555eeee-005" "$elsewhere/c" || exit 1
+{
+	user 525000 prompt
+	answer 525600 p1 claude-opus 0 50000000 0 0
+	answer 604800 p2 claude-opus 0 10000000 0 0
+} > "$elsewhere/p.jsonl"
+answer 608400 w1 claude-opus 0 20000000 0 0 > "$elsewhere/p/subagents/workflows/wf_5555eeee-005/agent-w1.jsonl"
+{
+	jq -nc '{type: "derived-from", v: 1, sessionId: "c", sessions: [{type: "claude_code_session", id: "c", via: "compact"},
+		{type: "claude_code_session", id: "p", via: "clear"}]}'
+	user 687000 prompt
+	answer 687600 c1 claude-opus 0 30000000 0 1000000
+	answer 687700 c1 claude-opus 0 30000000 0 3000000
+} > "$elsewhere/c.jsonl"
+
