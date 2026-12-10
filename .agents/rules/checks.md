@@ -460,9 +460,9 @@ a branch already gone passes. The classifier refused, on 2026-11-29, the session
 branch of a pull request another had replaced, after the maintainer had asked that a refused step take
 a route and never reach him. Its arguments are held to a repository's name and a branch's.
 
-`tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
-and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
-where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer.
+`tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit, at
+least one, completed, prints the workflow runs with their conclusions, and exits 0 where each passed as
+`merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer.
 On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
 `[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
 had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,

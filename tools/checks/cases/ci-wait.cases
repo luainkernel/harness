@@ -3,17 +3,16 @@
 # run in the directory ci-wait.fixture.sh writes, whose gh and sleep come first
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 # args
-# every check run passed, skipped or neutral: each printed, exit 0
+# every workflow run passed, skipped or neutral: each printed, exit 0
 named	luainkernel/harness 1111111111111111111111111111111111111111 key
 # one failed: each printed, exit 1
 fails	luainkernel/harness 2222222222222222222222222222222222222222 key
-# the waits: a workflow run queued, a check run in progress, no check run yet, each read once it ended
-fails	luainkernel/harness 3333333333333333333333333333333333333333 key
+# the waits: a workflow run queued, one in progress, none yet, each read once it ended
+named	luainkernel/harness 3333333333333333333333333333333333333333 key
 named	luainkernel/harness 4444444444444444444444444444444444444444 key
 named	luainkernel/harness 5555555555555555555555555555555555555555 key
-# a request GitHub does not answer, its runs, its check runs, or any with the token in wrong: exit 1
+# a request GitHub does not answer, its workflow runs, or any with the token in wrong: exit 1
 status 1	luainkernel/harness 6666666666666666666666666666666666666666 key
-status 1	luainkernel/harness 7777777777777777777777777777777777777777 key
 status 1	luainkernel/harness 1111111111111111111111111111111111111111 wrong
 # an argument that is not a repository, a full SHA or a readable file, or a count of them other than three
 status 2	luainkernel 1111111111111111111111111111111111111111 key

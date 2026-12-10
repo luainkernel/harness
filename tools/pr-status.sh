@@ -41,8 +41,8 @@ for n in $numbers; do
 	fi
 	fixups=$(gh api "repos/$repo/pulls/$n/commits" \
 		-q '[.[] | select(.commit.message | test("^(fixup|amend|squash)! "))] | length')
-	ci=$(gh api "repos/$repo/commits/$sha/check-runs" \
-		-q '[.check_runs[].conclusion] | if length == 0 then "none" else (unique | join(",")) end' 2>/dev/null)
+	ci=$(gh api "repos/$repo/actions/runs?head_sha=$sha" \
+		-q '[.workflow_runs[].conclusion] | if length == 0 then "none" else (unique | join(",")) end' 2>/dev/null)
 	superseded=$(gh api -X GET search/issues -f q="repo:$repo is:pr is:merged \"Alternative to #$n\"" \
 		-q "[.items[].number | select(. != $n) | \"#\\(.)\"] | join(\",\")" 2>/dev/null)
 

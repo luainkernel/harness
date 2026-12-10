@@ -5,12 +5,12 @@ Each GitHub tool here reads the repository the checkout's `origin` names, and `i
 
 ## ci-wait.sh
 
-Waits until the CI of a commit ends, every workflow run and every check run completed, prints the check
+Waits until the CI of a commit ends, every workflow run, at least one, completed, prints the workflow
 runs with their conclusions, and exits 0 where each passed as `checks/merge-guard.sh` reads a pass (the
 merged skill, section 0).
 
 ```sh
-bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>    # success Convention checks
+bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>    # success Checks
 ```
 
 ## complexity.sh
