@@ -22,7 +22,8 @@
 #   range      the rev-range checks of its own review-packet.sh runs over a change
 #   repos      the other repositories that mount the harness, owner/name, whose pull requests and issues
 #              the post guards read as the checkout's (gh_family in commands.sh)
-#   budget     the ceiling in bytes of the project's AGENTS.md (context-budget.sh)
+#   budget     the ceiling in bytes of what a session of the project loads before its first turn,
+#              24576 where it names none (context-budget.sh)
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)
@@ -32,7 +33,7 @@
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests)
-# A key the project leaves out gives nothing: no path, no check, no repository.
+# A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
 
 # the checkout of the harness this file is in, through any link to it
 harness_root() {

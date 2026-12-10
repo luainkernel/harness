@@ -41,16 +41,22 @@ gate with:
 
     ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
-`context-budget.sh` holds the AGENTS.md at the top of a checkout, as the index holds it, to a ceiling
-of bytes, and `pre-commit` runs it, so it fails the commit and the `Checks` run of every tree that runs
-the mount's gate: each session and each workflow agent that loads CLAUDE.md loads harness/AGENTS.md and
-the project's AGENTS.md before its first turn, and from 2026-10-09 to 2026-11-22 the one file they
-replaced grew from 42268 bytes to the 66014 the two weigh (luainkernel/harness#6, D172 D). The
-harness's ceilings, its AGENTS.md's and that of the CONVENTIONS.md a project imports beside it, are a
-line of the check, and a project's the `budget` key of its
-`.agents/harness.conf`; a project that names none is not read. A lesson that needs room moves an older
-passage to the check, the skill or the path rule that holds its subject, and a pull request that moves
-a ceiling says why.
+`context-budget.sh` holds to a ceiling of bytes the sum of what a session of a checkout loads before
+its first turn, and again on every request, and `pre-commit` runs it, so it fails the commit and the
+`Checks` run of every tree that runs the mount's gate: its `CLAUDE.md`, or its `AGENTS.md` where it
+tracks none, as Claude Code reads them, each file they import with `@` followed to its end, and each
+rule `.claude/rules` holds that names no `paths`, through the links into the mounts, a file reached
+twice counted once, each as the index of the repository that tracks it holds it. From 2026-10-09 to
+2026-11-22 the one AGENTS.md the harness's and a project's replaced grew from 42268 bytes to the 66014
+the two weigh (luainkernel/harness#6, D172 D), and a ceiling on each file moved no total:
+luainkernel/lunatik@ca96f6ffe took Lunatik's AGENTS.md from 24121 bytes to 3915 and left the 40906 of
+the harness's files every project carried, and a layer's rules that name no paths, 60058 bytes, were
+read by nothing (luainkernel/harness#361). In the harness's own checkout the sum is of what a project
+loads of it, its AGENTS.md, its CONVENTIONS.md and its rules that name no paths, held to a line of the
+check; a project's ceiling is the `budget` key of its `.agents/harness.conf`, and 24576 where it names
+none. When it fails it lists each file by its bytes, largest first. A lesson that needs room moves an
+older passage to the check, the skill or the path rule that holds its subject, and a pull request that
+moves a ceiling says why.
 
 `title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
 `pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its

@@ -3,31 +3,72 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Holds the AGENTS.md at the top of the checkout, as the index holds it, to a ceiling of bytes, and in
-# the harness's own checkout its CONVENTIONS.md too, which a project imports beside it: every session
-# and every workflow agent that loads CLAUDE.md loads them before its first turn (luainkernel/harness#6,
-# D172 D). The harness's ceilings are the line below, and a project's the budget key of its
-# .agents/harness.conf (project.sh); a project that names none is not read. A pull request that moves
-# a ceiling says why.
-# Prints what fails and exits 1, silent otherwise.
-# Usage: bash tools/checks/context-budget.sh
+# Holds to a ceiling of bytes the sum of what a session of the checkout <dir> loads before its first
+# turn, and again on every request (luainkernel/harness#6, luainkernel/harness#361): its CLAUDE.md and
+# .claude/CLAUDE.md, or its AGENTS.md and .claude/AGENTS.md where it tracks neither, as Claude Code reads
+# them, each file they import with @ followed to its end, and each rule .claude/rules holds that names no
+# paths, a file reached twice counted once, each as the index of the repository that tracks it holds it,
+# through the links into the mounts; a file the tree does not track, or outside it, is not counted. In
+# the harness's own checkout the sum is of what a project loads of it, its AGENTS.md, its CONVENTIONS.md
+# and its rules that name no paths, and its ceiling the line below; a project's is the budget key of its
+# .agents/harness.conf (project.sh), and 24576 where it names none. A pull request that moves a ceiling
+# says why.
+# Prints the sum and each file, largest first, and exits 1 past the ceiling, silent otherwise.
+# Usage: bash tools/checks/context-budget.sh [<dir>]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
-if [ "$(git rev-parse --show-toplevel 2> /dev/null)" -ef "$(harness_root)" ]; then
-	ceilings="AGENTS.md=12772 CONVENTIONS.md=5409"
+cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
+if [ "$top" -ef "$(harness_root)" ]; then
+	roots="AGENTS.md CONVENTIONS.md" rules=.agents/rules ceiling=18181
 else
-	budget=$(project_conf budget)
-	ceilings=${budget:+AGENTS.md=$budget}
+	roots="CLAUDE.md .claude/CLAUDE.md" rules=.claude/rules ceiling=$(project_conf budget)
+	ceiling=${ceiling:-24576}
+	[ -n "$(git ls-files -- $roots)" ] || roots="AGENTS.md .claude/AGENTS.md"
 fi
 
-status=0
-for entry in $ceilings; do
-	file=${entry%=*} ceiling=${entry#*=}
-	size=$(git show ":$file" 2> /dev/null | wc -c)
-	[ "$size" -le "$ceiling" ] && continue
-	echo "$file: $size bytes, past its ceiling of $ceiling; a lesson that needs room moves an older passage to the check, the skill or the path rule that holds its subject"
-	status=1
+# the bytes of <file>, a path with no link in it, as the index of the repository that holds it does; nothing
+# where it lies outside the checkout or no index holds it
+tracked() {
+	local repo
+	[ "${1#"$top"/}" != "$1" ] && repo=$(git -C "${1%/*}" rev-parse --show-toplevel 2> /dev/null) &&
+		git -C "$repo" show ":${1#"$repo"/}" 2> /dev/null
+}
+
+declare -A seen
+loaded=
+sum=0
+# counts <path> and what it imports, unless it was counted already
+load() {
+	local file size import
+	file=$(readlink -f "$1") && [ -z "${seen[$file]}" ] || return
+	seen[$file]=1
+	size=$(tracked "$file" | wc -c)
+	[ "$size" -gt 0 ] || return
+	loaded+="$size ${file#"$top"/}"$'\n'
+	sum=$((sum + size))
+	# an import is an @ that opens a word outside a code span or block, its path read from the importing file
+	while read -r import; do
+		[[ $import == /* ]] || import=${file%/*}/$import
+		load "$import"
+	done < <(tracked "$file" | awk '/^[ \t]*(```|~~~)/ { fenced = !fenced; next } !fenced {
+		line = " " $0; gsub(/`[^`]*`/, "", line)
+		while (match(line, /[ \t]@[^ \t]+/)) { print substr(line, RSTART + 2, RLENGTH - 2); line = substr(line, RSTART + RLENGTH) }
+	}')
+}
+
+for root in $roots; do
+	load "$root"
 done
-exit $status
+# a rule names paths in the frontmatter that opens it, which a rule without loads at every start
+while read -r rule; do
+	tracked "$(readlink -f "$rule")" | awk 'NR == 1 && $0 != "---" || NR > 1 && $0 == "---" { exit } /^paths:/ { found = 1; exit }
+		END { exit !found }' || load "$rule"
+done < <(git ls-files -- "$rules" | xargs -r -d '\n' -I {} find -L {} -type f -name '*.md')
+
+[ "$sum" -le "$ceiling" ] && exit 0
+echo "context-budget: $sum bytes load before a session's first turn, past the ceiling of $ceiling:"
+printf '%s' "$loaded" | sort -rn | sed 's/^/  /'
+echo "A passage that governs a step belongs to the skill of that step, one that governs a kind of file to the path rule of that kind, which load only when the step runs or the file is read."
+exit 1
 
