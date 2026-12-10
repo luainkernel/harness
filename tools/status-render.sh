@@ -18,18 +18,21 @@
 # decisions, the `D<n>.` lines of decisions.txt beside <items>; it is in the maintainer's language.
 # status.github beside it keeps what GitHub answered at the last render and at the last status the
 # maintainer was shown: --ask, the run as he asks for one, makes the last render that status, so the
-# session's render after its edits lists the same changes.
+# session's render after its edits lists the same changes. --session opens the status on the header
+# tools/usage.sh --session prints for the session <id>, what it spent of the week's ceiling.
 # Prints, for the session, each item whose next step or detail says it runs or waits while GitHub says
 # it merged or closed, or it took a push or a review since the last render (luainkernel/harness#358),
-# each line of <items> it cannot read and each cell it cuts at 39 characters, and exits 1 where it
-# prints one; exits 2 without a readable <items>.
+# each line of <items> it cannot read, each cell it cuts at 39 characters and what kept usage.sh from
+# the header, and exits 1 where it prints one; exits 2 without a readable <items>.
 #
-# Usage: bash tools/status-render.sh [--ask] <items>
+# Usage: bash tools/status-render.sh [--ask] [--session <id>] <items>
 
 ask=
 [ "$1" = --ask ] && { ask=1; shift; }
+session=
+[ "$1" = --session ] && { session=$2; shift 2; }
 items=$1
-[ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 [--ask] <items>" >&2; exit 2; }
+[ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 [--ask] [--session <id>] <items>" >&2; exit 2; }
 # column aligns by characters, and in the C locale it escapes each byte of an accented one
 export LC_ALL=C.UTF-8
 dir=$(dirname "$items")
@@ -139,14 +142,16 @@ github() {
 parse 2> "$tmp/unread" > "$tmp/items"
 while IFS= read -r line; do name "$line"; done < "$tmp/unread"
 
-# GitHub read once a reference, all at once
+# GitHub read once a reference, all at once, and the header beside it
 i=0
 while IFS=$'\t' read -r _ ref _; do
 	i=$((i + 1))
 	[[ $ref =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$ ]] || continue
 	{ github "$ref" > "$tmp/$i" || : > "$tmp/$i.none"; } &
 done < "$tmp/items"
+[ -z "$session" ] || { bash "$(dirname "$0")/usage.sh" --session "$session" > "$tmp/spend" 2>&1 || mv "$tmp/spend" "$tmp/spend.none"; } &
 wait
+[ -f "$tmp/spend.none" ] && name "$(< "$tmp/spend.none")"
 
 # what status.github kept: the time and the facts of the last render and of the last status shown
 declare -A last since
@@ -242,6 +247,7 @@ wrap() {
 	echo "Status: $(date '+%Y-%m-%d %H:%M %Z'), lido agora no GitHub"
 	sed -n 's/^sprint: //p' "$items"
 	echo
+	[ -s "$tmp/spend" ] && { cat "$tmp/spend"; echo; }
 	echo "TL;DR"
 	sed -n 's/^tldr: /- /p' "$items" | wrap
 	echo

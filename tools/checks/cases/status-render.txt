@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 
 $ status-render.sh <session>/none.txt
-usage: <render> [--ask] <items>
+usage: <render> [--ask] [--session <id>] <items>
 exit 2
 $ on-prompt.sh status, none.jsonl
-[status] The maintainer asks where the work stands. Keep its items in <session>-none/items.txt, in the form the header of <render> gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash <render> <session>-none/items.txt, which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
-$ status-render.sh <session>/items.txt
+[status] The maintainer asks where the work stands. Keep its items in <session>-none/items.txt, in the form the header of <render> gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash <render> --session s <session>-none/items.txt, which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
+$ status-render.sh --session s <session>/items.txt
 <session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
 <session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
 <session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
@@ -14,6 +14,11 @@ luainkernel/harness#7: GitHub does not answer; the row says so
 exit 1
 Status: <now>, lido agora no GitHub
 Sprint 3 · o status sai de um script
+
+Gasto da sessão na sprint, teto do harness ~100 M
+  tokens ██░░░░░░░░░░░░░░░░░░  12%  12 M (sessão 12 M, runs 0 M)
+  tempo  ░░░░░░░░░░░░░░░░░░░░   1%  dia 1 de 7
+  ⚠ no ritmo atual: ~<pace> M na semana (<pace>% do teto)
 
 TL;DR
 - O status é montado por tools/status-render.sh; a sessão edita só os itens
@@ -53,7 +58,7 @@ Desde o último status
 Decisões abertas, em <session>/decisions.txt
 D3. Qual forma?
 $ on-prompt.sh status, named.jsonl
-[status] The maintainer asks where the work stands. <render> rendered <session>/status.txt from the items in <session>/items.txt and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, the tldr: lines and the done: lines with what was done that GitHub does not show; then run bash <render> <session>/items.txt again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
+[status] The maintainer asks where the work stands. <render> rendered <session>/status.txt from the items in <session>/items.txt and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, the tldr: lines and the done: lines with what was done that GitHub does not show; then run bash <render> --session s <session>/items.txt again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
 <session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
 <session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
 <session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
@@ -62,6 +67,11 @@ luainkernel/luaebpf#40: the item says it runs or waits, "review rodando", and Gi
 luainkernel/harness#7: GitHub does not answer; the row says so
 Status: <now>, lido agora no GitHub
 Sprint 3 · o status sai de um script
+
+Gasto da sessão na sprint, teto do harness ~100 M
+  tokens ██░░░░░░░░░░░░░░░░░░  12%  12 M (sessão 12 M, runs 0 M)
+  tempo  ░░░░░░░░░░░░░░░░░░░░   1%  dia 1 de 7
+  ⚠ no ritmo atual: ~<pace> M na semana (<pace>% do teto)
 
 TL;DR
 - O status é montado por tools/status-render.sh; a sessão edita só os itens
@@ -107,10 +117,11 @@ Desde o último status (<shown>)
 
 Decisões abertas, em <session>/decisions.txt
 D3. Qual forma?
-$ status-render.sh <session>/items.txt
+$ status-render.sh --session gone <session>/items.txt
 <session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
 <session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
 <session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
+usage.sh: Claude Code keeps no transcript of the session gone
 luainkernel/lunatik#2800: the item says it runs or waits, "aguardando o CI", and GitHub says it merged; read it there and edit the item
 luainkernel/harness#7: GitHub does not answer; the row says so
 exit 1
