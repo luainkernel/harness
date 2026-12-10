@@ -98,6 +98,8 @@ ask() {
 	GH_ANSWERS=$scratch/first run --session s "$session/items.txt"
 	GH_ANSWERS=$scratch/then ask named.jsonl
 	GH_ANSWERS=$scratch/then run --session gone "$session/items.txt"
+	echo "--- sha256sum -c"
+	(cd "$session" && sha256sum -c status.sum 2>&1)
 } | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|$name|<name>|g" \
 	-e 's/^\(\[status\] .*\)Status: .*, lido agora no GitHub$/\1Status: <now>, lido agora no GitHub/' \
 	-e 's/^Status: .*, lido agora no GitHub$/Status: <now>, lido agora no GitHub/' \
