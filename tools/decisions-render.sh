@@ -1,0 +1,194 @@
+#!/bin/bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# Renders the decisions that wait on the maintainer, decisions.txt in the directory of the session, from
+# the items the session keeps in decisions-items.txt there, so a decision costs an edit of its item and
+# a run, and its layout, the part of it the maintainer corrected one session after another, is the
+# script's and not the session's memory (luainkernel/harness#385). <directory> is the session's, the
+# one tools/status-render.sh renders its status.txt in, which reads the decisions.txt this writes.
+# <directory>/decisions-items.txt holds, for each decision and in the order the maintainer reads them,
+# the lines `D<n>. <question>`, `📌 <what it is about>`, `❗ <why it matters>`, optionally `⏸ <why it
+# stopped>`, an option a line, `A) <the recommended one>`, `B) <another>` and so on, in the order they are
+# shown, and `over <letter>: <why the recommended one beats it>` for each option but the first; a line
+# that opens with none of them continues the line above it, and a line opening with # is a comment.
+# `answered: <the answer>` under an item moves it, with its question and the answer, to
+# decisions-respondidas.txt, and out of the items. A decision already shown keeps its letters, so the
+# recommended option is the first of the items, always `A)`, and a decision rewritten with another
+# recommended one takes a new ID.
+# The file is plain text in the maintainer's language, the header with the date, the line he answers by,
+# the legend of the marks and the path of the answered ones, then each decision under two blank lines and
+# a rule of = above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
+# a blank line between its parts and between its options, wrapped at 78 columns, and the line
+# `Recomendo D<n>A, porque sobre B ... e sobre C ...`, whose ID and letter are the item's. Writes
+# decisions.sum beside it, which tools/checks/session-files.sh reads to name a decisions.txt written by
+# hand.
+# Prints each item it cannot lay out, an ID repeated, a missing question, 📌 or ❗, fewer than two options,
+# letters that do not run from A, an option with no `over`, and exits 1 without writing a file; exits 2
+# without a readable decisions-items.txt.
+#
+# Usage: bash tools/decisions-render.sh <directory>
+
+dir=${1%/}
+items=$dir/decisions-items.txt
+[ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 <directory of the session, which holds decisions-items.txt>" >&2; exit 2; }
+WIDTH=78
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for a mark
+LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -v out="$tmp" '
+	function columns(s,   wide) { wide = gsub(/📌|❗|⏸/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
+	function rule(   s, i) { for (i = 0; i < width; i++) s = s "="; return s }
+	# a continuation stands under the text past the mark or the letter its line opens with, and flat under the line
+	function wrap(lead, text, file, flat,   n, w, i, line) {
+		n = split(text, w, " ")
+		line = lead w[1]
+		for (i = 2; i <= n; i++)
+			if (columns(line) + 1 + columns(w[i]) > width) {
+				print line > file
+				line = lead (flat ? "" : "   ") w[i]
+			} else
+				line = line " " w[i]
+		print line > file
+	}
+	function problem(msg) {
+		printf "%s:%d: %s%s\n", items, first, id == "" ? "" : id ": ", msg > "/dev/stderr"
+		bad = 1
+	}
+	function reason(s) { sub(/[.[:space:]]+$/, "", s); return s }
+	function field(key, text) { cur = key; f[key] = text }
+	function mark(m, key,   text) {
+		text = line
+		sub("^" m "[[:space:]]*", "", text)
+		sub(/^\357\270\217[[:space:]]*/, "", text)
+		field(key, text)
+	}
+	function part(m, key, file) {
+		if (f[key] == "")
+			return
+		wrap("   ", m " " f[key], file)
+		print "" > file
+	}
+	function check(   i, l) {
+		if (f["q"] == "") problem("no question")
+		if (f["pin"] == "") problem("no 📌 line")
+		if (f["why"] == "") problem("no ❗ line")
+		if (nopt < 2) problem("fewer than two options")
+		for (i = 1; i <= nopt; i++) {
+			l = substr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", i, 1)
+			if (f["let" i] != l) problem("option " i " is lettered " f["let" i] ", where it takes " l)
+			if (i > 1 && f["over" l] == "") problem("no `over " l ":` line, and the recommendation names every other option")
+		}
+		for (l in over)
+			if (index("BCDEFGHIJKLMNOPQRSTUVWXYZ", l) == 0 || index("ABCDEFGHIJKLMNOPQRSTUVWXYZ", l) > nopt)
+				problem("`over " l ":` names no option but the first")
+	}
+	function flush(   o, i, l, why) {
+		if (id == "")
+			return
+		if (f["answered"] != "") {
+			wrap("", id " (" now "): " f["q"], out "/answered")
+			wrap("   ", "Resposta: " f["answered"], out "/answered")
+			print "" > out "/answered"
+		} else {
+			printf "%s", raw > out "/rest"
+			check()
+			o = out "/open"
+			print "\n\n" rule() > o
+			wrap("", id ". " f["q"], o)
+			print rule() "\n" > o
+			part("📌", "pin", o)
+			part("❗", "why", o)
+			part("⏸", "stop", o)
+			for (i = 1; i <= nopt; i++) {
+				wrap("   ", f["let" i] ") " f["opt" i], o)
+				print "" > o
+			}
+			for (i = 2; i <= nopt; i++) {
+				l = f["let" i]
+				why = why (why == "" ? "" : " e ") "sobre " l " " reason(f["over" l])
+			}
+			wrap("   ", "Recomendo " id "A, porque " why ".", o, 1)
+		}
+		id = ""
+		raw = ""
+		nopt = 0
+		split("", f)
+		split("", over)
+	}
+	{ line = $0; sub(/^[[:space:]]+/, "", line); sub(/[[:space:]]+$/, "", line) }
+	line ~ /^D[0-9]+\./ {
+		flush()
+		id = line
+		sub(/\..*/, "", id)
+		if (id in seen) { first = NR; problem("the ID is in the items twice") }
+		seen[id] = 1
+		first = NR
+		raw = $0 "\n"
+		text = line
+		sub(/^D[0-9]+\.[[:space:]]*/, "", text)
+		field("q", text)
+		next
+	}
+	id == "" {
+		if (line == "" || line ~ /^#/) print $0 > out "/rest"
+		else { first = NR; problem("a line before any item") }
+		next
+	}
+	{ raw = raw $0 "\n" }
+	line == "" || line ~ /^#/ { next }
+	line ~ /^📌/ { mark("📌", "pin"); next }
+	line ~ /^❗/ { mark("❗", "why"); next }
+	line ~ /^⏸/ { mark("⏸", "stop"); next }
+	line ~ /^[A-Z]\)/ {
+		nopt++
+		f["let" nopt] = substr(line, 1, 1)
+		text = substr(line, 3)
+		sub(/^[[:space:]]+/, "", text)
+		field("opt" nopt, text)
+		next
+	}
+	line ~ /^over [A-Z]:/ {
+		text = substr(line, 8)
+		sub(/^[[:space:]]+/, "", text)
+		over[substr(line, 6, 1)] = 1
+		field("over" substr(line, 6, 1), text)
+		next
+	}
+	line ~ /^answered:/ { sub(/^answered:[[:space:]]*/, "", line); field("answered", line); next }
+	{ f[cur] = f[cur] " " line }
+	END {
+		flush()
+		printf "" > out "/rest"
+		exit bad
+	}' "$items" || exit 1
+
+answered=$dir/decisions-respondidas.txt
+open=$(grep -m 1 -oE '^D[0-9]+' "$tmp/open" 2> /dev/null)
+{
+	echo "Decisões: $(date '+%Y-%m-%d, %Hh%M')"
+	echo
+	echo "Responda pelo ID e pela letra${open:+ (ex.: ${open}A)}."
+	echo
+	echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou"
+	echo
+	echo "As respondidas ficam em $answered."
+	if [ -s "$tmp/open" ]; then
+		cat "$tmp/open"
+	else
+		echo
+		echo "Nenhuma decisão aberta."
+	fi
+} > "$dir/decisions.txt"
+
+if [ -s "$tmp/answered" ]; then
+	[ -f "$answered" ] || printf 'Decisões respondidas, na ordem em que foram respondidas\n\n' > "$answered"
+	cat "$tmp/answered" >> "$answered"
+	cat "$tmp/rest" > "$items"
+fi
+(cd "$dir" && sha256sum decisions.txt decisions-items.txt > decisions.sum)
+exit 0
+

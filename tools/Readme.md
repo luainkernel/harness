@@ -119,6 +119,22 @@ prints and writes to the file it was proved on.
 bash tools/status-render.sh --session "$id" /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
 ```
 
+## decisions-render.sh
+
+Renders the decisions that wait on the maintainer, `decisions.txt` in the directory of the session, from
+the items the session keeps in `decisions-items.txt` there: for each decision its question, what it is
+about, why it matters, why it stopped, its options in the order they are shown, the recommended one first
+and lettered `A)`, and why that one beats each other. The header, the rules above and under each
+question, the indent, the wrap at 78 columns, the blank lines between the parts and the options, and the
+line `Recomendo D<n>A, porque sobre B ...`, whose ID and letter are the item's, are the script's. An item
+that carries `answered: <the answer>` moves, with its answer, to `decisions-respondidas.txt` in the same
+directory and out of the items. An item that breaks the layout is named and nothing is written.
+`tools/checks/decisions-render-cases.sh` holds what it prints and writes to the file it was proved on.
+
+```sh
+bash tools/decisions-render.sh /tmp/session-harness    # writes /tmp/session-harness/decisions.txt
+```
+
 ## usage.sh
 
 Measures where the tokens go, from the transcripts and the run records Claude Code keeps for the

@@ -1,0 +1,68 @@
+#!/bin/bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# Runs tools/decisions-render.sh over the items of a session this writes, a first render, the render
+# after an answer, one over items it refuses and one with nothing open, and compares what each prints and
+# the decisions.txt, decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
+# cases/decisions-render.txt: the layout is the one the maintainer took on 2026-12-10, and no verdict of
+# cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
+#
+# Usage: bash tools/checks/decisions-render-cases.sh
+
+dir=$(cd "$(dirname "$0")" && pwd)
+render=$(readlink -f "$dir/../decisions-render.sh")
+session=$(mktemp -d /tmp/session-decisions-render-cases.XXXXXX) || exit 1
+scratch=$(mktemp -d) || exit 1
+trap 'rm -rf "$session" "$scratch"' EXIT
+export TZ=UTC
+
+cat > "$session/decisions-items.txt" << 'ITEMS'
+# the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
+📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
+❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+⏸ espera a escolha do formato, que só ele faz
+A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
+   e não da memória de uma sessão, que o reescreve a cada turno.
+B) A sessão escreve o arquivo à mão, como até aqui.
+C) O arquivo é escrito por um hook a cada resposta.
+over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
+over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
+
+D8. Mantém o nome do arquivo?
+📌 o nome é o que ele abre a cada turno, o caminho que ele guarda de cabeça, sem procurar
+❗ trocá-lo leva a perder o que ele já sabe onde achar
+A) Sim.
+B) Não.
+over B: ele abre o mesmo caminho há semanas e um nome novo é um passo a mais.
+ITEMS
+
+# what a render prints, its exit and the files it leaves
+run() {
+	echo "\$ decisions-render.sh $*"
+	bash "$render" "$@" 2>&1
+	echo "exit $?"
+	for f in decisions.txt decisions-respondidas.txt decisions-items.txt decisions.sum; do
+		[ -f "$session/$f" ] && { echo "--- $f"; cat "$session/$f"; }
+	done
+}
+{
+	run "$session/none"
+	run "$session"
+	# the maintainer answers D8, which moves out of the items with its answer
+	sed -i '/^over B: ele abre/a answered: A, mantém' "$session/decisions-items.txt"
+	run "$session"
+	# an item that breaks the layout is named, and the files stay as they were
+	printf 'D9. sem o resto\nA) um\nC) outro\nover B: x\n' >> "$session/decisions-items.txt"
+	run "$session"
+	# nothing open, the last item answered with no line above it
+	printf 'D10. Outra?\n📌 a\n❗ b\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
+	run "$session"
+	echo "--- sha256sum -c"
+	(cd "$session" && sha256sum -c decisions.sum 2>&1)
+} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" \
+	-e 's/^[0-9a-f]\{64\}  /<sum>  /' -e 's/^Decisões: .*/Decisões: <now>/' -e 's/^\(D[0-9]* \)([0-9/ :]*)/\1(<now>)/' > "$scratch/got"
+diff <(sed '1,/^$/d' "$dir/cases/decisions-render.txt") "$scratch/got" && echo "decisions-render-cases: same"
+

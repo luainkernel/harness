@@ -50,6 +50,9 @@ jobs:
     - name: Status cases
       # status-render.sh's status over a session's items and a gh that answers, read again against the one it was proved on
       run: bash tools/checks/status-render-cases.sh
+    - name: Decisions cases
+      # decisions-render.sh's file of the decisions over a session's items, read again against the one it was proved on
+      run: bash tools/checks/decisions-render-cases.sh
     - name: Advisory checks
       # heuristics that nudge a review; they annotate the run and do not fail it
       if: github.event_name == 'pull_request'
