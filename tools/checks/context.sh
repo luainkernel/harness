@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Names a session's transcript whose last request carried more than 150k tokens of context, or the
+# Names a session's transcript whose last request carried more than 140k tokens of context, or the
 # limit the second argument names, what the request read from the cache, wrote to it and took
 # uncached: every request past that carries all of it again, and a thread cleared at a boundary
 # carries none. A compaction's boundary stands for the
@@ -12,7 +12,7 @@
 #
 # Usage: bash tools/checks/context.sh <transcript> [<limit>]
 
-LIMIT=${2:-150000}
+LIMIT=${2:-140000}
 
 [ -f "$1" ] || exit 0
 tail -n 200 "$1" | jq -Rn --argjson limit "$LIMIT" '[inputs | fromjson? |

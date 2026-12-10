@@ -8,7 +8,7 @@
 # it opens, and through tools/checks/table.sh and, when it asks for a table, how much a cell holds for
 # the table to be drawn, and through tools/checks/status.sh and, when it asks where the work stands,
 # what the reply holds, and reads the session's transcript through tools/checks/context.sh and, when
-# its last request carried more than 150k tokens of context, that the session writes a hand-off at the
+# its last request carried more than 140k tokens of context, that the session writes a hand-off at the
 # next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints. A message of
 # only "auto" marks the maintainer away until one of only "auto off", whatever he sends between: past
 # the limit the session keeps its hand-off current and goes on, read on a notification too, and Claude
