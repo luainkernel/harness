@@ -29,3 +29,14 @@ fails	Rebasing it was your call, and the branch is pushed.
 fails	A ordem dos commits não pede decisão sua.
 # an empty reply
 silent	
+# file:
+# run in the directory idle.fixture.sh writes
+# args
+# the transcript shows the two workflows the session may run at once in flight: it can launch nothing more
+silent	wait two
+silent	wait three
+# one of them ended, by its notification or by a stop, or no transcript is read: a slot is free
+fails	wait notified
+fails	wait stopped
+fails	wait missing
+
