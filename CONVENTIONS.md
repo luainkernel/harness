@@ -39,25 +39,26 @@ and not past it, so no review is asked to make and remove the same helper.
 * A recommendation's reason is what the option buys. That an option leaves an API as it stands is
   not one: the break is a cost of the option that makes it, weighed with the API's users counted, in
   the tree and in the known consumers, against what that option buys. A reason that holds for every
-  option, "nothing uses it yet", decides between none. #1965 recommended reading a map's struct value
-  by position because the kernel's array was "the existing contract", where a read by name holds when
-  a field moves and one test was all the array had; `tools/checks/decision.sh` names a recommendation
-  that rests on keeping an API. The reason is what the option buys over the one it beats, named by
-  its letter, `B, because over A it ...`: a list of what the option does leaves the maintainer to ask
-  what it buys over the others. D19 on #2202 recommended one function under two names,
-  `xdp.runtime` and `tc.runtime`, for keeping the names #878's Update had settled, and the
-  maintainer asked what that bought over one `bpf.runtime`: a line of `require`; `decision.sh` names a
-  recommendation that names no other option.
+  option, "nothing uses it yet", decides between none; `tools/checks/decision.sh` names a
+  recommendation that rests on keeping an API. The reason is what the option buys over the one it
+  beats, named by its letter, `B, because over A it ...`: a list of what the option does leaves the
+  maintainer to ask what it buys over the others; `decision.sh` names a recommendation that names no
+  other option.
+* The decisions and the questions that wait on the maintainer live in `/tmp/<repository>-decisoes.txt`,
+  `<repository>` its name on GitHub, which every session of the repository writes, in his language,
+  opening with the date and "Responda pelo ID e pela letra". An item is `D<number>. <question>` on a
+  line, its options `A)`, `B)` a line each, then the recommendation and its reason, the sections first
+  that hold work the session could start at once. The turn that asks a decision, records an answer or
+  finds a question rewrites it, an answered item leaves it, and the reply names the file and the IDs,
+  not the questions: "assim nao preciso ficar scrollando o terminal" (2026-12-05).
 
 ## Patches and commits
 
 * A subject line is `<area>: <what changes for whoever uses it>`, one plain clause of about 60
   characters at most, with no subordinate clause, "where", "so", "whose", "as ...": the why goes in the
-  body. #2484 reached the maintainer as `skb: data() views a copy of a tc callback's non-linear skb,
-  where it raised`, he took `skb: data() reads a non-linear skb in a tc callback` in its place, and of
-  the titles before it he said "os titulos tao ruins e incompreensiveis". `tools/checks/title.sh` holds
-  a subject or a title to the length and the clauses. A body only when there is something the diff
-  does not say: a new API, a behaviour change, a non obvious rationale. No bullet list of every detail.
+  body. `tools/checks/title.sh` holds a subject or a title to the length and the clauses. A body only
+  when there is something the diff does not say: a new API, a behaviour change, a non obvious
+  rationale. No bullet list of every detail.
 * A pull request carries the `complexity:` label `tools/complexity.sh` prints for it, `small`,
   `medium` or `large` by the lines it adds: the maintainer picks what he reviews by that label, the
   small first, and asked on 2026-11-05 that every pull request take it. An implement-issue run returns
