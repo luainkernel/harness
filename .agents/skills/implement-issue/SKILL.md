@@ -251,10 +251,14 @@ its CPUs.
 
 A harness issue's severity is its cost to a project: `high`, a block
 with no way around; `medium`, a manual step each time; `low`, met by no run or only by
-a deliberate spelling. A high one, or one the maintainer names, is launched at once; of the rest,
+a deliberate spelling. A high one, or one the maintainer names, takes the first place the bound
+frees, ahead of the queue, and no run that can still finish is stopped to make it one; of the rest,
 at most five implement-issue runs of the harness open a pull request a week. A finding a review
 leaves is filed, not launched. The maintainer, on 2026-12-05: "temos que estabelecer um ponto de corte
-para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana".
+para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana". On 2026-12-10 a
+session stopped a running implement to launch an issue another session had raised to high, then
+stopped that one when he set it back to medium, and he said of it: "O pior erro foi interromper o
+trabalho no meio desperdiçando o que já tinha sido gasto".
 
 An issue goes to agents through the implement-issue skill's workflow: a groomer, when the launch names
 one, first judges whether and how the issue is to be done, an implementer commits the
