@@ -116,6 +116,18 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   diff adds or rewrites is read as a stranger would, with the code around it and nothing else, a fixup
   included: a word that names nothing in that code, or a reason that does not say what runs and what it
   would break, is a finding (`.agents/rules/comments.md`).
+* A fallback route, a second lookup the change makes where the first one fails, is a mechanism past
+  the smallest shape, and the simplification pass keeps it only on the source `CONVENTIONS.md` asks
+  for. The review asks whether one route alone meets the issue, and compares the verdict of each route
+  for each input that reaches it, each kind of token among them: two routes whose verdicts differ make
+  the result depend on which one ran. A fact that makes the fallback harmless, as every repository
+  running Actions alone, is read for what it says of the first route too. The review also greps the
+  tree for the other readers of the endpoint the change stops reading or reads in a new way, and files
+  an issue for each one the change does not cover. luainkernel/harness#330 kept the check runs first
+  and the workflow runs where GitHub refused them, so a check of another app gated a classic token
+  alone; its review passed the fallback because the comment and the body documented it, and the
+  maintainer's review found it, with two other readers of the check runs left
+  (luainkernel/harness#346).
 * A fix is read against the module it lands in before its mechanisms are read one by one: the rule of
   the module the change makes hold, one invariant in a line, and every path of the defect's family the
   module has, each with what holds it. A mechanism per path, each kept for a defect of its own, passes a
