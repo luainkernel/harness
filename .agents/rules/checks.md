@@ -715,6 +715,13 @@ render's sweep names an item that says it runs or waits after GitHub merged it, 
 `tools/usage.sh --session` prints over a transcript it writes, what the session spent of the week's
 ceiling, and the last names a session Claude Code keeps no transcript of (luainkernel/harness#344).
 
+`decisions-render-cases.sh`, which the `Checks` workflow runs, holds `tools/decisions-render.sh` the same way, to what
+it prints and to the `decisions.txt`, `decisions-respondidas.txt`, `decisions-items.txt` and `decisions.sum` it
+leaves, kept in `cases/decisions-render.txt`, over the items of a session it writes, at a first render, after an
+answer, over an item that breaks the layout and with nothing open: the maintainer's layout of 2026-12-10, the
+rule above and under each question, the body at three spaces, the recommendation that names every other option
+and an option never relettered once shown, is the script's and no session's memory (luainkernel/harness#385).
+
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
 fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline
