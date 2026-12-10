@@ -7,6 +7,43 @@
 
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/project.sh"
 
+# the ASCII unit separator, which commands prints between the words of a command: the hook input is
+# JSON, which escapes every control character, and command_text undoes only \n and \t, so no word
+# holds it
+US=$'\037'
+# the ASCII record separator, which commands prints, given its sixth argument, at the start of a word
+# that the shell may write over: no word that the JSON holds has it, and a word that names it with an
+# ANSI-C quote reads as one that the shell writes over
+RW=$'\036'
+# the ASCII group separator, which commands prints, given its sixth argument, after the RW of a word
+# that the shell may also split into several words or remove, so that a word after it may stand in
+# its place: no word that the JSON holds has it, and a word that names it with an ANSI-C quote reads
+# as one whose place the guard does not know
+SPLIT=$'\035'
+
+# awk, as each guard that sources this file runs it, and each bash that the guard runs, as
+# pr-body.sh, which takes the function from the environment: an awk that writes to its
+# standard error gives no verdict, as one that cannot parse the program or stops at an error as it
+# runs it, so the guard refuses the call, exit 2, once the command that ran the awk ends, with what
+# the awk wrote. The awk runs in the C locale, so gawk reads bytes, as mawk does, and writes no
+# warning of a byte that is no UTF-8, which a call or a text may hold
+trap 'echo "${0##*/}: awk failed and gave no verdict, so the call is refused" >&2; exit 2' USR2
+AWK_GUARD=$$
+awk() {
+	{ LC_ALL=C command awk "$@" 2>&1 >&3 3>&- | awk_failed 3>&-; return "${PIPESTATUS[0]}"; } 3>&1
+}
+
+# the standard error of an awk on stdin, written to the guard's own, and the signal that refuses the
+# call when it holds a line
+awk_failed() {
+	local line
+	IFS= read -r line || [ -n "$line" ] || return 0
+	{ printf '%s\n' "$line"; cat; } >&2
+	kill -s USR2 "$AWK_GUARD"
+}
+export AWK_GUARD
+export -f awk awk_failed
+
 # the command field, closed by the first bare quote, escapes undone: a line of its own is a command
 command_text() {
 	printf '%s' "$1" | awk '
@@ -36,7 +73,1580 @@ command_words() {
 	esac
 }
 
-# what COMMAND_PARSER reads gh's options with, shared by a reader of its words that steps past a value
+# the awk function canon(), which reads the absolute path p with its . and .. segments as cd reads
+# them, logically, and as RFC 3986, 5.2.4, removes the dot segments of a URL: each . segment and each
+# empty one dropped, and each .. segment dropped with the segment before it; a relative path as it
+# stands. shell_commands reads a cd with it
+CANON='
+function canon(p,   part, out, i, k, m) {
+	if (p !~ /^\//)
+		return p
+	m = split(p, part, "/")
+	for (i = 1; i <= m; i++)
+		if (part[i] == "..")
+			k -= k > 0
+		else if (part[i] != "" && part[i] != ".")
+			out[++k] = part[i]
+	p = ""
+	for (i = 1; i <= k; i++)
+		p = p "/" out[i]
+	return p == "" ? "/" : p
+}'
+
+# the simple commands the command field runs, one a line, its words split as the shell splits
+# them and joined by US, past the words that only lead into a command: an assignment, a keyword,
+# the -p of a time and the -- after a time or its -p, builtin, command but with a -v or a -V,
+# which runs nothing, exec and nohup with their options, sudo, env, whose -S string is words of
+# the command, time where it runs as a program, timeout, setsid, nice, taskset, setpriv, xargs,
+# ip netns exec, coproc and the name it gives a compound command, tools/lunatik-host, a shell or
+# a lua given a script. gh reads a flag before its noun as one after it, so the noun moves ahead
+# of the flags: gh's second word is its noun. A shell's -c string, an eval, a substitution and
+# a heredoc or a here-string a shell reads are commands too, the shell among them that an eval,
+# a -c string, the remote command of an ssh or a group runs with the stdin that the heredoc or
+# the here-string of that command gives it; other quoted text is one word, another heredoc data,
+# but for each substitution in it when its word is unquoted, as bash expands it there, and the
+# word of a heredoc text, a substitution in it too, since bash runs no part of that word; bash
+# ends the body of a word that holds a $( or a ${ cmd; } at a line that matches its own print
+# of the word, so that body is read to the end of the text as well. A process substitution,
+# <(...) or >(...), is read as a command substitution is: a command, and a part of the word
+# that holds it, and so is a ${ that a blank, a newline or a | opens, which bash 5.3 runs as
+# commands in this shell. A substitution ends where bash ends it, past each quote, each comment,
+# each backquote that a backslash quotes, the body of each heredoc and each pattern of a case,
+# as listed reads it, and its text and all the text after it are read as commands as well where
+# the reader is not sure of that end. The text of a ${...}, of a $[...], of an arithmetic command
+# ((...)) and of the subscript after a name is a part of a word, where a << is a shift, and
+# each substitution in it a command, as unit reads it, and its text and all the text after it
+# are read as commands as well where the reader is not sure that bash reads a subscript or a
+# (( so. With a second argument, each line opens with a tab, after && when the command runs
+# only once the one before it succeeded. With a third, the words are what the command reads:
+# the file a < redirects its input from is a word of it, the remote command of an ssh and a
+# heredoc an ssh hands a remote shell are commands, and each line opens with a tab, after $
+# when the command runs inside a command substitution, whose output the command around it takes,
+# and after the $ the mark of that command: the number of its line, counted over every line,
+# those with a $ too, where its words hold the substitution, that number, a = and the name
+# of the variable where an assignment that leads into it holds the substitution, a + where
+# another word that leads into it holds it, as the duration of a timeout, the user of a sudo
+# or an assignment past a nice, which runs it as a program, or where the word of a redirection
+# that is no here-string and no heredoc holds it, as < <word>, > <word> or 2> <word>, since bash
+# names that word in its error where it opens no file, whatever the command, that number after
+# a < where the substitution stands in a here-string of it or in the body of a heredoc of it
+# whose word is unquoted, which it reads as its input, a < alone for such a substitution of a
+# command that prints no line, and nothing when it prints no line and holds the substitution in
+# no redirection. A substitution inside another takes its mark from the command that holds it,
+# as one outside does, since that command prints its errors past the substitution around it,
+# and a line whose command an assignment leads into ends with a tab and a =. The command of
+# a process substitution opens with no $: it is read as a command that stands alone. With a
+# fourth argument alone, the directory the call starts in, each line opens with the place of its
+# command. With a fifth argument, each line opens with a tab more,
+# each & that sends a command to the background prints a line &, as each coproc does, and each
+# redirection that opens a file for writing prints a line of its own, > and a tab and the word
+# it writes: >, >>, >|, &>, &>> and <> write the file their word names, and so does >& with a
+# word that names no descriptor, as >& out does and >&2 does not; a redirection to /dev/null
+# writes no file. With a sixth argument, each word that the shell may write over opens with
+# RW: a word that holds a $ or a backquote that the shell expands, bare or in a double quote,
+# a substitution, a *, a ? or a [ that a bare ] closes, which file names may replace, a brace
+# whose , or .. it expands before a later }, a ~ that opens the word or follows the = or a :
+# of a word that may assign, or an extended glob. An extended glob is a bare @, +, !, * or
+# ? before a (, and bash reads it as one word up to the ) that closes it where extglob is on,
+# so the reader reads it so, each substitution in it a command, but for a ! where a keyword
+# may stand, which opens a subshell where extglob is off. SPLIT follows the RW of a word that
+# the shell may also split into several words or remove: one that holds such a character bare,
+# but a ~, or a "$@" or a ${ with a @ in a double quote. The program word keeps its mark where
+# it may name any program, and the noun of gh takes one where another word may stand in its
+# place, as the comments of command and of noun say. With a seventh argument, each line opens
+# with the assignments that lead into its command and into the shell, the eval or the heredoc
+# that runs it, after a GH_REPO and a GIT_DIR that it runs under, its own or theirs. With an eighth,
+# a $NAME or ${NAME} outside single quotes reads as the value an assignment or an export gave
+# it in a command of this shell that surely runs before it, where no other word names it and
+# the shell would split or glob it into no other words. With a ninth, the words that open
+# with a line --- are printed instead of the commands, each as printf reads it, a \n escape
+# a newline. The program runs in the C locale, so it reads and writes bytes, as bash reads a
+# command, and a numeric escape writes the bytes bash writes for it
+shell_commands() {
+	command_text "$1" | LC_ALL=C awk -v joins="$2" -v reads="$3" -v start="$4" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v rw="$RW" -v sp="$SPLIT" -v home="$HOME" -v us="$US" "$CANON"'
+	function word(   t) {
+		if (w == "" && !quoted)
+			return
+		if (texts) {
+			t = w
+			gsub(/\\n/, "\n", t)
+			if (t ~ /^---\n/)
+				print t
+		}
+		if (redirect) {
+			if (reads && redirect == "<") {
+				A[++n] = 0
+				W[n] = w
+				X[n] = written
+				S[n] = splits
+			}
+			else if (writes && redirect ~ />/ && w != "/dev/null" && !(redirect ~ /&$/ && w ~ /^([0-9]+-?|-)$/))
+				print ">\t" w
+			if (redirect == "<<<") # a here-string, which a shell that reads its stdin runs as commands
+				HSTR[++sn] = w
+			redirect = 0
+		}
+		else if (wanted) { # the word of a heredoc, queued with whether a part of it is quoted
+			HW[++hn] = w
+			HQ[hn] = quoted
+			HA[hn] = again # and whether bash prints it again, as substitution says
+			HT[hn] = tab
+			HS[hn] = wanted = 0
+			HN[hn] = "" # the mark of the command that reads it, as command sets it
+		}
+		else {
+			# whether the word may lead into an assignment, as bash reads one: an assignment whose name
+			# holds no quote, 1, or a keyword that holds none and that a command may follow, 2, as the
+			# -p of a time and the -- after a time or its -p are, as bash reads them, where it opens the
+			# command or follows a keyword,
+			# since past an assignment bash reads no keyword
+			n++
+			A[n] = !quoted && (w ~ /^(!|\{|if|then|elif|else|do|while|until|time)$/ ||
+				w == "-p" && W[n - 1] == "time" || w == "--" && (W[n - 1] == "time" || W[n - 1] == "-p")) &&
+				(n == 1 || A[n - 1] == 2) ? 2 : (quoted ? bare : w) ~ /^[A-Za-z_][A-Za-z_0-9]*(\[.*\])?\+?=/
+			W[n] = w
+			X[n] = written
+			S[n] = splits
+			K[n] = quoted
+		}
+		w = ""
+		quoted = written = splits = brace = bracket = again = 0
+		plain = dot = -1
+	}
+	# the character c, bare at i of s, added to the word, where written says whether the shell writes
+	# over the word: a $ that opens a parameter, a * or a ?, a ] that closes a bare [ before it, which
+	# bracket holds open, as a glob does, a ~ at the start of the word or past the = or a : of a word
+	# that may assign, or a brace, which brace holds open, 1, and sets to 2 past a , or a .. in it,
+	# before a later } that closes it; and splits whether the shell may also split the word into
+	# several words or remove it, as it may do with each of these but a ~. plain is the length of the
+	# word past the last bare character, and dot past the last bare .
+	function letter(s, i, c,   last) {
+		last = plain == length(w) ? substr(w, length(w), 1) : ""
+		if (c == "$" && substr(s, i + 1, 1) ~ /[A-Za-z_0-9@*#?!$-]/ || index("*?", c) || c == "]" && bracket)
+			written = splits = 1
+		else if (c == "~" && (w == "" && !quoted || index("=:", last) && last != "" &&
+			(quoted ? bare : w) ~ /^[A-Za-z_][A-Za-z_0-9]*=/))
+			written = 1
+		if (c == "[")
+			bracket = 1
+		if (c == "{" && !brace)
+			brace = 1
+		else if (brace == 1 && (c == "," || c == "." && dot == length(w)))
+			brace = 2
+		else if (c == "}" && brace == 2)
+			written = splits = 1
+		w = w c
+		plain = length(w)
+		if (c == ".")
+			dot = plain
+	}
+	# a quote opens in the word: bare keeps the text the word held before its first quote
+	function quote() {
+		if (!quoted)
+			bare = w
+		quoted = 1
+	}
+	# whether the word at i is the -p of a time or the -- after a time or its -p, which word reads as a
+	# keyword: bash reads them as options of the time keyword, and a command after them
+	function timed(i) {
+		return A[i] == 2 && W[i] ~ /^(-p|--)$/
+	}
+	# the variables the words from j on give the shell, as the assignments of a command that runs none or
+	# of export, or take from it, as those of unset: each name counted, and each value kept for
+	# substitute but that of a variable the shell sets itself
+	function remember(j, verb,   name) {
+		for (; j <= n; j++) {
+			name = W[j]
+			sub(/=.*/, "", name)
+			seen[name]++
+			if (verb == "unset" || name ~ "^(_|PWD|OLDPWD|REPLY|MAPFILE|COPROC|OPT(ARG|IND)|S?RANDOM|SECONDS|" \
+			    "LINENO|HISTCMD|DIRSTACK|PIPESTATUS|GROUPS|FUNCNAME|PPID|E?UID|SHELLOPTS|BASH[A-Z_]*|EPOCH[A-Z]*)$")
+				delete VAL[name]
+			else if (W[j] ~ /^[A-Za-z_][A-Za-z_0-9]*=/)
+				VAL[name] = substr(W[j], length(name) + 2)
+		}
+	}
+	# how many times the command field names the variable name otherwise than as $name or ${name}
+	function mentions(name,   t, T, k, c) {
+		t = text
+		gsub("[$]([{]" name "[}]|" name ")", "", t)
+		for (k = split(t, T, /[^A-Za-z_0-9]+/); k > 0; k--)
+			c += T[k] == name
+		return c + 0
+	}
+	# whether the value VAL keeps for the variable name is the one the shell gives it: remember counted
+	# each word that names it, so no command the shell may run elsewhere, later or not at all assigns it,
+	# and a bare one the shell splits or globs into no other words
+	function known(name, bare) {
+		return (name in VAL) && mentions(name) == seen[name] &&
+		    !(bare && (VAL[name] ~ /[ \t\n*?[]/ || mentions("IFS")))
+	}
+	# the variable $NAME or ${NAME} a $ at i of s names, bare or in double quotes, its value appended to
+	# the word where it is known; returns where its name ends, or i where it appends none
+	function substitute(s, i, bare,   name, k) {
+		if (!expanding || child || nest || wanted ||
+			!match(substr(s, i + 1), /^([A-Za-z_][A-Za-z_0-9]*|[{][A-Za-z_][A-Za-z_0-9]*[}])/))
+			return i
+		k = RLENGTH
+		name = substr(s, i + 1, k)
+		gsub(/[{}]/, "", name)
+		if (!known(name, bare))
+			return i
+		w = w VAL[name]
+		return i + k
+	}
+	# the words of the string s of an env -S, split at its blanks, in place of the word at t, or past
+	# the word at -t, which holds the option and the string; the substitutions from from to to that
+	# stand in a word after them move with it. Each is a word that env runs, where no shell reads a
+	# keyword; returns the index of the first
+	function spread(t, s, from, to,   part, m, d, j, b) {
+		m = split(s, part, " ")
+		b = t > 0 ? t : 1 - t
+		d = m - (t > 0)
+		if (d > 0)
+			for (j = n; j >= b + (t > 0); j--)
+				shift(j, j + d)
+		else
+			for (j = b + 1; j <= n; j++)
+				shift(j, j + d)
+		n += d
+		for (j = from; j <= to; j++)
+			QW[j] += QW[j] >= b + (t > 0) ? d : 0
+		for (j = 1; j <= m; j++) {
+			W[b + j - 1] = part[j]
+			X[b + j - 1] = S[b + j - 1] = A[b + j - 1] = V[b + j - 1] = F[b + j - 1] = 0
+			K[b + j - 1] = 1
+		}
+		return b
+	}
+	# the word at i moved to j
+	function shift(i, j) {
+		W[j] = W[i]; X[j] = X[i]; S[j] = S[i]; A[j] = A[i]; K[j] = K[i]; V[j] = V[i]; F[j] = F[i]
+	}
+	# the index past the options from i on, where an option matching arg takes the next word, which V
+	# records
+	function options(i, arg) {
+		for (; i <= n && W[i] ~ /^-./; i++)
+			if (W[i] == "--")
+				return i + 1
+			else if (arg && W[i] ~ arg)
+				V[++i] = 1
+		return i
+	}
+	# whether the text s holds an arithmetic expansion, a ${ with an operator or a command
+	# substitution, which may assign a variable where the reader does not follow, as ${X:=v} does
+	function expands(s) {
+		return s ~ /\$(\(|\[|\{([^A-Za-z_}]|[A-Za-z_][A-Za-z_0-9]*[^A-Za-z_0-9}]))|`/
+	}
+	# whether the word w is an assignment the reader models: a literal GH_REPO, GIT_DIR or GH_TOKEN,
+	# a GH_TOKEN that cat reads from a plain path, or a marker that a guard of this tree reads in the
+	# text and no program reads
+	function modelled(w) {
+		return w ~ /^((GH_REPO|GIT_DIR|GH_TOKEN)=[^$`]*|GH_TOKEN=\$\(cat [^$`;&|()<>\047" ]+\))$/ ||
+			w ~ /^[A-Z][A-Z_]*_OK=1$/
+	}
+	function join(i, separator,   line) {
+		for (line = i <= n ? W[i] : ""; ++i <= n; )
+			line = line separator W[i]
+		return line
+	}
+	# the noun of the gh command at i moved ahead of the flags before it, where a -x or --name word
+	# takes the next for its value, as gh reads them to find its noun. Where a word before the noun
+	# may split, or a flag before it opens a name that the shell writes over, which may then take the
+	# next word as its value or take none, another word may be the noun, so the noun, or the word after
+	# gh where there is none, takes the mark of a word that the shell writes over
+	function noun(i,   j, t, x, y, odd) {
+		for (j = i + 1; W[j] ~ /^-/; j++) {
+			odd = odd || S[j] || X[j] && W[j] ~ /^-(-[^=]*)?[$`{}*?[~]/
+			if (W[j] ~ /^(-.|--[^=]+)$/)
+				odd = odd || S[++j]
+		}
+		if (odd)
+			X[j <= n ? j : i + 1] = 1
+		if (j > n)
+			return
+		x = X[j]
+		y = S[j]
+		for (t = W[j]; j > i + 1; j--) {
+			W[j] = W[j - 1]
+			X[j] = X[j - 1]
+			S[j] = S[j - 1]
+		}
+		W[j] = t
+		X[j] = x
+		S[j] = y
+	}
+	# the words of W from i on, joined by US as the command prints them, each that the shell may write
+	# over opened by RW where marks asks for it
+	function printed(i,   line, j) {
+		for (j = i; j <= n; j++)
+			line = line (j > i ? us : "") (marks && X[j] ? rw (S[j] ? sp : "") : "") W[j]
+		return line
+	}
+	# the place of a command: dir, the directory the shell runs it in, empty where the guard cannot
+	# know it; old, the one a cd - goes back to; stack, the directories of pushd, each ended by a
+	# newline, the top first; xrepo and xgit, the GH_REPO and the GIT_DIR an export set; and lost,
+	# whether a command the guard does not follow exactly came before it, past which it knows no part
+	# of the place for the rest of the call, a substitution of the call among it
+	# the directory a cd to the word p reaches from dir, ~ and - read: nothing when the shell would
+	# expand the word, or when dir is unknown and p relative
+	function reach(p) {
+		if (p == "-")
+			p = old
+		else if (p ~ /^~(\/|$)/)
+			p = home substr(p, 2)
+		if (p == "" || p ~ /[$`*?[~]/ || p !~ /^\// && dir == "")
+			return ""
+		return canon(p ~ /^\// ? p : dir "/" p)
+	}
+	# the top of stack, removed from it
+	function pop(   j, top) {
+		j = index(stack, "\n")
+		top = substr(stack, 1, j - 1)
+		stack = substr(stack, j + 1)
+		return top
+	}
+	# moves the place by the command of W whose name k is at i, which odd says a word before it
+	# leads into where the guard does not follow: a cd with no option and a directory or none, which
+	# goes to HOME, a pushd with no option and one directory, a popd with no argument, and an export of
+	# a literal GH_REPO or GIT_DIR alone. A command that a short list names changes neither the
+	# directory nor the environment, as git, gh, cat or a printf with no -v. Every other command, and
+	# each of these after && or ||, which skip says may not run, loses the place, since it may change
+	# it where the guard does not follow, as a source, a function, a set -P or a cd -P does. A command
+	# in a pipeline or sent to the background runs in a subshell, and moves nothing
+	function move(i, k, skip,   j, t) {
+		if (!n || start == "")
+			return
+		lost = lost || odd # in a pipeline too, since its own GH_REPO and GIT_DIR are unknown
+		if (fork || op ~ /(^|[^|])\|&?\n*$/)
+			return
+		j = i + 1
+		if (i > n || skip && k ~ /^(cd|pushd|popd|export)$/ ||
+			k !~ /^(cd|pushd|popd|export|git|gh|ls|cat|echo|printf|test|\[|true|false|:|pwd)$/ ||
+			k == "printf" && join(j, " ") ~ /(^| )-v/ || k == "pushd" && (j != n || W[j] ~ /^[-+]/) ||
+			k == "popd" && j <= n || k == "cd" && W[j] == "--" && j + 1 < n ||
+			k == "cd" && W[j] != "--" && (j < n || W[j] ~ /^-./))
+			lost = 1
+		else if (k == "cd") {
+			j += W[j] == "--"
+			t = reach(j <= n ? W[j] : "~")
+			old = dir
+			dir = t
+		}
+		else if (k == "pushd") {
+			stack = dir "\n" stack
+			old = dir
+			dir = reach(W[j])
+		}
+		else if (k == "popd" && stack != "") {
+			old = dir
+			dir = pop()
+		}
+		else if (k == "export")
+			for (; j <= n; j++)
+				if (W[j] !~ /^(GH_REPO|GIT_DIR)=[^$`]*$/)
+					lost = 1
+				else if (W[j] ~ /^GH_REPO=/)
+					xrepo = substr(W[j], 9)
+				else
+					xgit = substr(W[j], 9)
+	}
+	# a subshell opens with the place it is in, and closes back to the place outside it
+	function enter() {
+		depth++
+		SD[depth] = dir; SO[depth] = old; SS[depth] = stack; SR[depth] = xrepo; SG[depth] = xgit
+	}
+	function leave() {
+		if (!depth)
+			return
+		dir = SD[depth]; old = SO[depth]; stack = SS[depth]; xrepo = SR[depth]; xgit = SG[depth]
+		depth--
+	}
+	# parses s, returns whether a command of s reads its commands from stdin, as parse says; s runs in
+	# the place it is in, which it moves only when keep says it runs in this shell, as an eval does, and
+	# under the GH_REPO repo and the GIT_DIR git of the command that runs it, where it gives them, and
+	# under the assignments ld of the command that runs it, as prelude prints them
+	function nested(s, keep, repo, git, ld,   d, t, hb, he, hl, r, k, pd, po, ps, pr, pg, pa, e, pl) {
+		d = wanted; t = tab; hb = hr; he = hn; hl = hc; k = depth; pa = pattern; e = eot
+		pd = dir; po = old; ps = stack; pr = xrepo; pg = xgit; pl = xlead
+		xlead = xlead ld
+		xrepo = repo != "" ? repo : xrepo
+		xgit = git != "" ? git : xgit
+		nest++ # its lines end no line of the call
+		eot = "" # bash parses the text as a string of its own, which a heredoc body reads to its word
+		r = parse(s)
+		nest--
+		# a heredoc s leaves open has no body here
+		wanted = d; tab = t; hr = hb; hn = he; hc = hl; depth = k; pattern = pa; eot = e; xlead = pl
+		if (!keep) {
+			dir = pd; old = po; stack = ps
+		}
+		if (!keep || repo != "" || git != "") {
+			xrepo = pr; xgit = pg
+		}
+		return r
+	}
+	# reads as commands each here-string of a command, from from to to, which a shell that reads its
+	# stdin runs
+	function fed(from, to, repo, git, ld,   j) {
+		for (j = from; j <= to; j++)
+			nested(HSTR[j], "", repo, git, ld)
+	}
+	# the assignments before the word i of the command, each NAME=value and a US, but a GH_REPO and a
+	# GIT_DIR, which r and g carry
+	function prelude(i,   j, s) {
+		for (j = 1; j < i; j++)
+			if (W[j] ~ /^[A-Za-z_][A-Za-z_0-9]*=/ && W[j] !~ /^(GH_REPO|GIT_DIR)=/)
+				s = s W[j] us
+		return s
+	}
+	# gives the mark m to each substitution that the command reads as its input: those of its
+	# here-strings among the substitutions from to to, and those of the bodies of its heredocs, from hf
+	# on, as expanded reads them
+	function input(m, from, to, hf,   j) {
+		for (j = from; j <= to; j++)
+			if (R[j] == "<<<")
+				O[j] = m
+		for (j = hf; j <= hn; j++)
+			HN[j] = m
+	}
+	# prints the command W holds; returns whether it is a shell that reads its commands from stdin, or
+	# may read them there, as a shell whose script word the shell writes over, or whether it runs one
+	# that does with its own stdin, as an eval, the -c string of a shell, the remote command of an ssh
+	# and the command that closes a group do.
+	# Its place is unknown past an option or an assignment that leads into it, but a literal GH_REPO
+	# or GIT_DIR and a GH_TOKEN, literal or read by $(cat <path>), which selects a credential alone;
+	# odd says so
+	function command(   i, k, c, stdin, line, first, last, r, g, here, j, hf, pre, a, assign, script, shell,
+		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac) {
+		word()
+		redirected = redirs
+		redirs = 0
+		hf = hc + 1 # the heredocs this command reads: those queued since the command before it
+		hc = hn
+		sf = sc + 1 # and its here-strings
+		se = sc = sn
+		first = owned + 1 # the substitutions of this command, which a command nested in it does not own
+		last = owned = nq
+		# a < alone until the command prints a line, which a command that runs what it reads, as eval,
+		# a shell or an ssh, or a command of assignments alone never prints
+		input("<", first, last, hf)
+		# and a + where it stands in the word of another redirection, which bash names in its error
+		# where it opens no file, as true < "$(cat <file>)" prints the content of <file>
+		for (j = first; j <= last; j++)
+			if (R[j] && R[j] !~ /^<</)
+				O[j] = "+"
+		# a pattern of a case, one word with no redirection that a ) or a | ends, where pattern says that
+		# one may stand, as after a case <word> in or a ;; : bash matches it and runs no command. Bash
+		# refuses there a second word or a redirection, so any other command there is read as a command.
+		# The reserved word esac ends the case. matched says that the command was such a pattern
+		matched = 0
+		if (pattern && n) {
+			pattern = 0
+			if (n == 1 && !redirected && index(")|", term) && term != "") {
+				pattern = term == "|" && !(W[1] == "esac" && !K[1])
+				matched = 1
+				n = 0
+				return 0
+			}
+		}
+		# a group hands its stdin to each command in it. A {, an if, a while, an until, a for, a select
+		# or a case where a keyword may stand, or the ( of a subshell, as parse reads it, opens a level
+		# of GS, which a command that reads its commands from stdin sets, as parse records it. The
+		# command that closes the group, a }, a fi, a done or an esac, or the redirections past its ),
+		# then reads its own here-strings and heredocs as commands, as a shell that reads its stdin does.
+		# One that closes no level that s opened reads them so where any command of s before it reads
+		# its stdin
+		stdin = after
+		after = 0
+		if (n && !K[1] && W[1] ~ /^(\}|fi|done|esac)$/)
+			stdin = gd > bottom ? GS[gd--] : GS[gd]
+		for (j = 1; j <= n && !K[j] && (j == 1 || A[j - 1] == 2); j++)
+			if (W[j] ~ /^(\{|if|while|until|for|select|case)$/)
+				GS[++gd] = 0
+		r = xrepo
+		g = xgit
+		odd = 0
+		# whether an assignment fills the environment of the command: 1 before a word that runs another
+		# command, 2 after env or sudo, which set it, and 0 past any other word, which runs it as the
+		# program and prints it in an error, as nice or exec do, or past a keyword after env or sudo, which
+		# runs as a program; F holds it for each assignment of this command
+		fill = 1
+		split("", F)
+		split("", V)
+		for (i = 1; i <= n; i++) {
+			k = W[i]
+			sub(/.*\//, "", k)
+			if (W[i] ~ /^GH_REPO=/)
+				r = substr(W[i], 9)
+			else if (W[i] ~ /^GIT_DIR=/)
+				g = substr(W[i], 9)
+			cr = r # the GH_REPO and the GIT_DIR of a heredoc a shell of this command reads
+			cg = g
+			cl = prelude(i) # and the assignments
+			# an assignment, of an element of an array or an append among them, which bash runs the
+			# command after even where it refuses the assignment, as a[1]=x git push does
+			assign = W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*(\[.*\])?\+?=/
+			if (assign || k ~ /^(!|\{|if|then|elif|else|do|while|until|lunatik-host|lua[0-9.]*)$/ ||
+				k == "time" && A[i] == 2 || timed(i)) {
+				odd = odd || assign && !modelled(W[i])
+				if (assign)
+					F[i] = fill
+				else
+					fill = fill == 1 && (k ~ /^(!|\{|if|then|elif|else|do|while|until|time)$/ || timed(i))
+				if (k ~ /^lua[0-9.]*$/)
+					script = i + 1
+				continue
+			}
+			if (k ~ /^(builtin|command|nohup)$/) { # no option of them takes a word, as command -p takes none
+				# command -v and command -V print how the shell reads each word past them and run none of
+				# them, so command is the program. An option of command that the shell writes over may be a
+				# -p, so the word past the options stays the program, which takes the mark of that option
+				for (j = i + 1; j < options(i + 1) && !(k == "command" && W[j] ~ /^-[pvV]*[vV][pvV]*$/); j++)
+					;
+				if (j < options(i + 1))
+					break
+				i = j - 1
+			}
+			else if (k == "exec") # -a takes the name the command runs as
+				i = options(i + 1, "^-[cl]*a$") - 1
+			else if (k == "sudo")
+				i = options(i + 1, "^-([AbBEeHiKklNnPSsVv]*[CDghpRrTtUu]|-(chd|chr|cl|co|g|ho|o|pro|ro|t|u)[-a-z]*)$") - 1
+			else if (k == "env") {
+				# the string of a -S, or of a --split-string by any prefix, is the words that env runs, as
+				# spread puts them in its place, and env reads its options again from them on. One that
+				# the shell writes over, or that holds a character that env reads otherwise than a blank
+				# between two words, as a quote, a \, a $ or a #, leaves the command that env runs unknown,
+				# and env is then a program that the guard does not know, which keeps its mark
+				for (j = i + 1; !unknown && j <= n && W[j] ~ /^-./; j++) {
+					if (W[j] == "--") {
+						j++
+						break
+					}
+					if (W[j] ~ /^-[0iv]*S$|^--s[-a-z]*$/)
+						t = ++j # the string is the next word
+					else if (W[j] ~ /^-[0iv]*S|^--s[-a-z]*=/)
+						t = -j # the string is the rest of the word, past the S or the =
+					else {
+						# -a, -C, -f and -u take the next word, as the file of variables of a -f, which
+						# uutils env reads, and which GNU env refuses as an option it does not know
+						if (W[j] ~ /^-([0iv]*[aCfu]|-(a|c|f|u)[-0-9a-z]*)$/)
+							V[++j] = 1
+						continue
+					}
+					line = t > 0 ? W[t] : substr(W[j], match(W[j], /S|=/) + 1)
+					if (X[j] || line ~ /[\\\047"$#\n\r\v\f]/)
+						unknown = i
+					else
+						j = spread(t, line, first, last) - 1
+				}
+				if (unknown) {
+					X[i = unknown] = 1
+					break
+				}
+				i = j - 1
+				i += W[i + 1] == "-" # env reads a - past its options as -i
+			}
+			else if (k == "time") # the program, where bash reads no keyword, as GNU time with its options
+				i = options(i + 1, "^-([apqvV]*[fo]|-(f|o)[a-z]*)$") - 1
+			else if (k == "timeout")
+				i = options(i + 1, "^-([fpv]*[ks]|-(k|s)[-a-z]*)$") # and the duration
+			else if (k == "setsid")
+				i = options(i + 1) - 1
+			else if (k == "nice")
+				i = options(i + 1, "^-(n|-a[a-z]*)$") - 1
+			else if (k == "taskset")
+				i = options(i + 1) # and the mask, since no option of taskset takes a word
+			else if (k == "setpriv") # an option that takes a word, by the shortest prefix getopt_long admits
+				i = options(i + 1, "^--(inh|am|ap|ru|rg|reu|reg|eu|eg|g|b|secu|secc|sel|pd|pt|landlock-[ar]|list-landlock-r)[-a-z]*$") - 1
+			else if (k == "xargs")
+				i = options(i + 1, "^-([0oprtx]*[adEILnPs]|-(a|d|max-[acp]|p)[-a-z]*)$") - 1
+			else if (k == "ip" && W[i + 1] == "netns" && W[i + 2] == "exec")
+				i += 3 # and the namespace
+			else if (k == "coproc") {
+				# a coprocess runs its command in the background and sets its name in this shell, which
+				# loses the place; the name stands only before a compound command
+				lost = 1
+				if (writes)
+					print "&"
+				i += W[i + 1] ~ /^[A-Za-z_][A-Za-z_0-9]*$/ &&
+					W[i + 2] ~ /^(\{|\[\[|if|for|select|case|while|until)$/
+			}
+			else if (k == "eval") {
+				lost = 1 # as a source, since its words are expanded twice
+				# a command of the words that reads its commands from stdin reads the stdin of the eval
+				if ((rd = nested(join(i + 1, " "), 1, r, g, prelude(i))))
+					fed(sf, se, r, g, prelude(i))
+				return rd
+			}
+			else if (k ~ /^(ba|da)?sh$/) {
+				for (j = 1; j < i; j++) # a shell that exec or an odd word starts may move as it starts
+					lost = lost || odd || W[j] ~ /^(exec|-.*)$/
+				# the options as bash reads them: first the long options of bash, which -- or - opens, where
+				# --rcfile and --init-file take the next word; then each letter of each word that - or +
+				# opens, where a c, of either sign, runs the first word past the options, an s reads the
+				# commands from stdin, and each o or O takes the next word; a - or a -- alone ends them. A
+				# syntax check, as -n, still has its commands read, which costs a refusal at most. An option
+				# of bash passes where it changes neither how cd reads a path, nor whether aliases expand,
+				# nor the environment of the commands: a letter of a short list, an o of a short list of
+				# names and a long option that only reads less or prints. Any other, as -P, -o physical,
+				# -O cdable_vars, -i, -l or -a, leaves the place lost, and the shell is then a program that
+				# the guard does not know, which keeps its mark; its commands are still read where it runs
+				# a string or reads stdin. So is an option whose reading guess says the reader is not sure
+				# of: an option that the reader does not know, one that the shell writes over, which may
+				# hold any letter, a long option of a shell other than bash, which may be dash, and a word
+				# that an option takes that the shell may split. The reader then reads the options past it
+				# as it reads them where it is sure, and reads as commands both the first word past them
+				# and what the shell reads from stdin, since either may run
+				c = stdin = risky = guess = 0
+				long = 1
+				for (p = i; ++i <= n && W[i] ~ /^[-+]/; ) {
+					if (W[i] ~ /^--?$/) {
+						i++
+						break
+					}
+					if (long && W[i] ~ /^--?(debug|debugger|dump-po-strings|dump-strings|help|init-file|login|noediting|noprofile|norc|posix|pretty-print|rcfile|restricted|verbose|version)$/) {
+						risky = risky || W[i] ~ /^--?(debug|debugger|login|posix|pretty-print|restricted)$/
+						guess = guess || k != "bash"
+						if (W[i] ~ /(rcfile|init-file)$/)
+							guess = guess || S[++i]
+						continue
+					}
+					long = 0
+					guess = guess || X[i] || W[i] !~ /^[-+][abcefhiklmnoprstuvxBCDEHIOPTV]*$/
+					risky = risky || W[i] !~ /^[-+][bcefhmnopstuvxBCDET]*$/
+					t = W[i]
+					for (m = 2; m <= length(t); m++) {
+						a = substr(t, m, 1)
+						if (a == "c")
+							c = 1
+						else if (a == "s")
+							stdin = 1
+						else if (a ~ /[oO]/) {
+							guess = guess || S[++i]
+							risky = risky || W[i] !~ /^(errexit|nounset|pipefail|xtrace)$/
+						}
+					}
+				}
+				line = i <= n ? W[i] : ""
+				if (risky || guess) {
+					lost = 1
+					if (c || guess)
+						later = line # read once the shell is printed, since nested reads into W
+					if (!c)
+						stdin = stdin || guess || i > n || X[i]
+					X[i = unknown = p] = 1
+					break
+				}
+				if (c || stdin || i > n) {
+					n = 0
+					# a shell with no -c and no script reads its commands from stdin, and a command of a -c
+					# string that reads its commands from stdin reads the stdin of the shell
+					if ((rd = !c || line != "" && nested(line, "", r, g, prelude(p))))
+						fed(sf, se, r, g, prelude(p))
+					return rd
+				}
+				script = i
+				shell = 1
+				# a script word that the shell writes over may be -s, - or -i, which read the commands from
+				# stdin, so its heredocs and here-strings are read as commands
+				stdin = X[i]
+				i-- # the script is the command
+			}
+			else if (reads && k == "ssh") {
+				line = "^-[^-]*[BbcDEeFIiJLlmOoPpQRSWw]$" # an option that takes the next word
+				i = options(options(i + 1, line) + 1, line) # past the host, as ssh reads options again
+				line = join(i, " ") # ssh joins the words of the remote command as one line
+				n = 0
+				# the remote shell reads its commands from the stdin of the ssh where no command follows the
+				# host, and else hands that stdin to a command that reads its commands from it
+				if ((rd = line == "" || nested(line)))
+					fed(sf, se)
+				return rd
+			}
+			else
+				break
+			fill = k ~ /^(sudo|env)$/ ? 2 : 0
+		}
+		# a case <word> in, where bash reads the reserved word case, so a pattern may follow: case is the
+		# first word, or follows keywords alone, and no redirection or assignment stands before it, past
+		# which bash reads it as a program; and the command is the three words alone, the last an in that
+		# no quote holds
+		if (n)
+			pattern = W[i] == "case" && !K[i] && (i == 1 || A[i - 1] == 2) && !redirected && n == i + 2 &&
+				W[n] == "in" && !K[n]
+		# a compound command or a function runs its commands where the guard does not follow them: the
+		# word that opens one, or a body of one, loses the place
+		for (j = 1; j <= n; j++)
+			lost = lost || W[j] ~ /^(if|then|elif|else|while|until|for|do|\{|case|function)$/
+		# an option of sudo, env or another word that leads in; and a cd, a pushd, a popd or an export
+		# that is not the first word of its command, or whose name holds a /, since it may then run as a
+		# program of its own and move nothing of this shell
+		for (j = 1; j < i && j <= n; j++)
+			odd = odd || W[j] ~ /^-/ && !timed(j)
+		odd = odd || k ~ /^(cd|pushd|popd|export)$/ && (i > 1 || W[1] ~ /\//)
+		# a body may run or not
+		surely = surely && !(n && !K[1] && W[1] ~ /^(if|then|elif|else|do|while|until)$/)
+		for (ac = 1; ac < i && W[ac] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; ac++)
+			;
+		if (surely && !child && !nest && ac == i && i > n)
+			remember(1)
+		else if (surely && !child && !nest && ac == i && i <= n && !K[i] && W[i] ~ /^(export|unset)$/)
+			remember(i + 1, W[i])
+		here = lost || odd ? "" : dir # the place the command runs in, before it moves it
+		# a word that expands, but a modelled GH_TOKEN, may assign a variable where the reader does not
+		# follow
+		for (j = 1; j <= n; j++)
+			lost = lost || !modelled(W[j]) && expands(W[j])
+		move(i, k, op ~ /(&&|\|\|)\n*$/) # a command after && or || may not run
+		# the program word, where the shell writes it over, may name any program, and keeps its mark. It
+		# names a program the guard knows where no part of it may split and its last segment, past its
+		# last /, holds no expansion, as "$D"/x.sh and ~/bin/x do. The script of a shell or of a lua is a
+		# file that it reads, and no program that it runs by name, where no option may be read from it:
+		# where it opens with a letter that no expansion, no glob, no - and no + is, as
+		# tests/${t}_test.lua, or, for a shell, where no part of it may split and it is the last word, as
+		# bash "$t", since an option of a shell then takes no command. A word before the program that may
+		# split, but an assignment that leads into the command and a modelled GH_TOKEN, which selects a
+		# credential alone, may move the program to another word, so the program word then takes the mark.
+		# So does a word before it that the shell writes over, but an assignment and the word that an
+		# option takes, since a word that leads into the command may read it as an option that takes the
+		# next word or takes none, as nice "-$X" 5 git does
+		if (i <= n && X[i] && i != unknown && (!S[i] && W[i] ~ /\/[^]\/$`{}()*?[]+$/ ||
+			script == i && (W[i] !~ /^[-+$`{*?[@!]/ || shell && !S[i] && i == n)))
+			X[i] = 0
+		for (j = lead = 1; j < i && i <= n; j++) {
+			lead = lead && A[j]
+			X[i] = X[i] || S[j] && !(lead && A[j] == 1) && !modelled(W[j]) || X[j] && A[j] != 1 && !V[j]
+		}
+		if (k == "gh")
+			noun(i)
+		# in reads mode a word that leads into a command, as env, xargs or sudo, runs as the command
+		# where no command follows it, as a bare env prints the environment
+		if (reads && i > n)
+			for (i = 1; i <= n && (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/ ||
+				W[i] ~ /^(!|\{|if|then|elif|else|do|while|until|time|builtin|command|exec|nohup|lunatik-host|lua[0-9.]*)$/ || timed(i)); i++)
+				;
+		for (j = 1; j < i && j <= n && !(reads && W[j] ~ /^[A-Za-z_][A-Za-z_0-9]*(\[.*\])?\+?=/); j++)
+			;
+		pre = j < i && i <= n # an assignment leads into the command
+		line = printed(i)
+		if (leading) {
+			line = prelude(i) line
+			if (line != "" || i > 1)
+				line = (r != "" ? "GH_REPO=" r us : "") (g != "" ? "GIT_DIR=" g us : "") xlead line
+		}
+		gsub(/\n/, " ", line) # a quoted newline is not a new command
+		if (line != "") {
+			# past && the shell admits only a newline or a ( before the next command
+			if (joins)
+				line = (op ~ /&&/ ? "&&" : "") "\t" line
+			if (reads) {
+				line = (inner ? "$" O[q] : "") "\t" line
+				input("<" (lines + 1), first, last, hf)
+				for (; first <= last; first++)
+					if (!R[first]) {
+						a = W[QW[first]] # the word that holds it
+						O[first] = QW[first] >= i ? lines + 1 : \
+							a ~ /^[A-Za-z_][A-Za-z_0-9]*=/ && F[QW[first]] ? lines + 1 "=" substr(a, 1, index(a, "=") - 1) : "+"
+					}
+				lines++
+				if (pre)
+					line = line "\t="
+			}
+			if (start == "" && !texts)
+				emit((writes ? "\t" : "") line)
+			else if (start != "") { # held until its line of the call ends, as flush prints it
+				HP[++nh] = here "\t" (lost ? "?" : (r != "" ? "GH_REPO=" r : "") \
+					(r != "" && g != "" ? us : "") (g != "" ? "GIT_DIR=" g : "")) "\t"
+				# a tab, a newline or US in the directory or in a value would move the fields of the
+				# line, so its place is unknown
+				if (index(here r g, "\t") || index(here r g, "\n") || index(here r g, us))
+					HP[nh] = "\t?\t"
+				H[nh] = line
+			}
+			op = ""
+		}
+		n = 0
+		if (later != "" && nested(later, "", r, g, prelude(i)))
+			stdin = 1
+		if (stdin)
+			fed(sf, se, r, g, prelude(i))
+		return stdin
+	}
+	# the index of the backquote that ends the one at i, past each \ and the character it quotes, or
+	# past the end of s when none does
+	function tick(s, i) {
+		for (i++; i <= length(s); i++)
+			if (substr(s, i, 1) == "\\")
+				i++
+			else if (substr(s, i, 1) == "`")
+				return i
+		return i
+	}
+	# 1 when the (( at i opens an arithmetic text, as bash reads one where the ) that closes its second
+	# ( stands before a ), and 0 for two subshells; 2 where the reader is not sure, as where its text
+	# holds a newline or a #, which closing may read as a comment where bash reads none, or a
+	# substitution whose end listed is not sure of
+	function arithmetic(s, i,   j, u, r) {
+		u = unsure
+		unsure = 0
+		j = closing(s, i + 2, ")")
+		r = unsure || substr(s, i + 2, j - i - 2) ~ /[#\n]/ ? 2 : substr(s, j + 1, 1) == ")"
+		unsure = u
+		return r
+	}
+	# the index of the stop that ends the text from i on, as bash reads it: the } of a ${, the ] of a
+	# $[ or of a subscript, the ) of an arithmetic text, of an extended glob or of the list of an array,
+	# or the " of a double quote; past the end of s when none does. A \ quotes the character after it,
+	# a quote, a $'...', a backquote, each $(, <( and >(, as ends ends it, each ${ cmd; }, as listed
+	# ends it, and each ${ and $[ hold their own text, an open ( or [ of the stop nests, and in a ( a #
+	# that opens a word opens a comment, as in the list of an array. In a double quote only a \, a
+	# backquote, a $(, a ${ and a $[ are read. With record, each substitution it meets is a command, as
+	# substitution reads it
+	function closing(s, i, stop, record,   c, open, depth) {
+		open = stop == ")" ? "(" : stop == "]" ? "[" : ""
+		for (; i <= length(s); i++) {
+			c = substr(s, i, 1)
+			if (c == stop && !depth)
+				return i
+			if (c == "\\")
+				i++
+			else if (c == "`" || substr(s, i + 1, 1) == "(" && (c == "$" || index("<>", c) && stop != "\""))
+				i = record ? substitution(s, i, stop == "\"") : c == "`" ? tick(s, i) : ends(s, i)
+			else if (c == "$" && substr(s, i + 1, 2) ~ /^\{[ \t\n|]/) # a ${ cmd; }
+				i = record ? substitution(s, i, stop == "\"") : listed(s, i + 2 + (substr(s, i + 2, 1) == "|"), "}")
+			else if (c == "$" && index("{[", substr(s, i + 1, 1)))
+				i = closing(s, i + 2, substr(s, i + 1, 1) == "{" ? "}" : "]", record)
+			else if (stop == "\"")
+				continue
+			else if (c == "$" && substr(s, i + 1, 1) == "\047")
+				for (i += 2; i <= length(s) && substr(s, i, 1) != "\047"; i++)
+					i += substr(s, i, 1) == "\\"
+			else if (c == "\047")
+				i = (c = index(substr(s, i + 1), "\047")) ? i + c : length(s)
+			else if (c == "\"")
+				i = closing(s, i + 1, "\"", record)
+			else if (c == "#" && stop == ")" && substr(s, i - 1, 1) ~ /^[ \t\n;&|()]?$/)
+				while (i < length(s) && substr(s, i + 1, 1) != "\n")
+					i++
+			else
+				depth += (c == open) - (c == stop)
+		}
+		return i
+	}
+	# the index of the ) that ends the $(, the <( or the >( at i: the second ) of a $(( that
+	# arithmetic reads as arithmetic, and else the ) that ends its commands, as listed reads them,
+	# where the end is unsure as well when arithmetic is not sure that a $(( is no arithmetic
+	function ends(s, i,   a) {
+		if (substr(s, i, 3) == "$((" && (a = arithmetic(s, i + 1)) == 1)
+			return closing(s, i + 3, ")") + 1
+		unsure = unsure || a == 2
+		return listed(s, i + 2, ")")
+	}
+	# the index of the stop that ends the commands from i on, as the parser of bash ends a $(, a <(, a
+	# >( or a ${ cmd; }, the ) or the } that stop names: past the end of s when none does. The reader
+	# reads the commands word by word, as lexed reads each word, past each quote, each comment, each
+	# substitution, each redirection, the body of each heredoc, as body reads it with stop, and each
+	# pattern of a case, whose ) ends nothing, as bash does; a } ends a ${ cmd; } where it opens a word
+	# where a reserved word may stand and closes no group of {. Where the reader is not sure of how
+	# bash reads the commands, as at a << or a case in a ( of the commands, a word of a heredoc that
+	# holds a $ or a backquote, or a newline in a quote or a substitution past a << on its line, it sets
+	# unsure and gives the first stop past from that closing finds
+	function listed(s, i, stop,   from, c, d, j, k, w, depth, L) {
+		from = i
+		L["start"] = 1
+		for (; i <= length(s); i++) {
+			c = substr(s, i, 1)
+			d = substr(s, i + 1, 1)
+			# bash 5.3 splits a } off the word that it opens in a ${ cmd; }, and reads it as the reserved
+			# word where one may stand, as in no pattern of a case
+			if (w == "" && c == "}" && stop == "}" && !depth && L["start"] && !L["braces"] && !L["redir"] &&
+				!L["cond"] && !L["part"])
+				return i
+			if (c == "\\") {
+				if (d != "\n")
+					w = w c d
+				i++
+				continue
+			}
+			j = 0
+			if (c == "\047")
+				j = (k = index(substr(s, i + 1), "\047")) ? i + k : length(s) + 1
+			else if (c == "$" && d == "\047")
+				for (j = i + 2; j <= length(s) && substr(s, j, 1) != "\047"; j++)
+					j += substr(s, j, 1) == "\\"
+			else if (c == "\"")
+				j = closing(s, i + 1, "\"")
+			else if (c == "`")
+				j = tick(s, i)
+			else if (d == "(" && index("$<>", c))
+				j = ends(s, i)
+			else if (c == "$" && substr(s, i + 1, 2) ~ /^\{[ \t\n|]/)
+				j = listed(s, i + 2 + (substr(s, i + 2, 1) == "|"), "}")
+			else if (c == "$" && index("{[", d))
+				j = closing(s, i + 2, d == "{" ? "}" : "]")
+			# an extended glob, but a ! where a reserved word stands, and the list of an array
+			else if (c == "(" && (w != "" && index("@+!*?", substr(w, length(w), 1)) && !(w == "!" && L["start"]) ||
+				w ~ /^[A-Za-z_][A-Za-z_0-9]*\+?=$/))
+				j = closing(s, i + 1, ")")
+			if (j) {
+				if (j > length(s))
+					return j
+				if (L["pend"] && index(substr(s, i, j - i + 1), "\n"))
+					return doubt(s, from, stop)
+				w = w substr(s, i, j - i + 1)
+				i = j
+				continue
+			}
+			if (c == "#" && w == "") {
+				while (i < length(s) && substr(s, i + 1, 1) != "\n")
+					i++
+				continue
+			}
+			if (!index(" \t\n;&|()<>", c)) {
+				w = w c
+				continue
+			}
+			# a word ends: the digits before a < or a > name its descriptor
+			if (w ~ /^[0-9]+$/ && index("<>", c))
+				w = ""
+			if (w != "" && (depth ? w ~ /^(case|esac)$/ || stop == "}" && w ~ /^}/ : lexed(L, w) < 0))
+				return doubt(s, from, stop)
+			w = ""
+			if (index(";&|<>", c) && L["part"] && !(c == "|" && L["part"] == 4))
+				return doubt(s, from, stop)
+			if (c == "\n") {
+				if (L["part"] == 1 || L["part"] >= 4)
+					return doubt(s, from, stop)
+				for (k = 1; k <= L["pend"]; k++) {
+					i = body(s, i, L["word", k], L["quoted", k], L["tab", k], stop, 0)
+					if (rest != "") {
+						if (k < L["pend"] || !past)
+							return doubt(s, from, stop)
+						i = past - 1
+						break
+					}
+					if (i >= length(s))
+						return length(s) + 1
+				}
+				L["pend"] = 0
+				L["start"] = L["start"] || !L["part"]
+			}
+			else if (c == ";" && index(";&", d)) { # the ;; , ;& or ;;& that ends an item of a case
+				if (depth || !L["cases"] || L["part"])
+					return doubt(s, from, stop)
+				i += 1 + (substr(s, i, 3) == ";;&")
+				L["part"] = 3
+			}
+			else if (c == "&" && d == ">" || index("<>", c)) {
+				if (c == "<" && d == "<" && substr(s, i + 2, 1) != "<") { # a heredoc
+					if (depth || !(i = delimiter(L, s, i)))
+						return doubt(s, from, stop)
+					continue
+				}
+				# the operator whole, as <<<, &>>, >>, <&, >&, <> or >|
+				for (j = i; i < j + 2 && index("<>&|", substr(s, i + 1, 1)) && !(c == "<" && substr(s, i + 1, 1) == "("); )
+					i++
+				L["redir"] = 1
+			}
+			else if (c == "|" && L["part"] == 4)
+				L["part"] = 5
+			else if (c == "(") {
+				if (L["part"] == 3 && !depth) # a ( may open a pattern
+					L["part"] = 5
+				else if (L["part"])
+					return doubt(s, from, stop)
+				else if (d == "(" && L["start"] && (k = arithmetic(s, i))) { # an arithmetic command
+					if (k == 2)
+						return doubt(s, from, stop)
+					i = closing(s, i + 2, ")") + 1
+					L["start"] = 1
+				}
+				else {
+					depth++
+					L["start"] = 1
+				}
+			}
+			else if (c == ")") {
+				if (depth)
+					depth--
+				else if (L["part"] == 4)
+					L["part"] = 0
+				else if (L["part"] || stop != ")" || L["cases"] || L["pend"])
+					return doubt(s, from, stop)
+				else
+					return i
+				L["start"] = 1
+			}
+			else if (index(";&|", c)) {
+				i += index("&|", d) && d != "" && (c != ";")
+				L["start"] = 1
+			}
+		}
+		return i
+	}
+	# sets unsure, and returns the first stop past i that closing finds, where listed is not sure of
+	# the end
+	function doubt(s, i, stop) {
+		unsure = 1
+		return closing(s, i, stop)
+	}
+	# reads the word w of the commands that listed reads, whose state L holds; returns -1 where the
+	# reader is not sure of how bash reads w, and 0 else. L holds: start, whether a reserved word may
+	# stand at w, as reserved_word_acceptable in parse.y of bash reads it; time, whether a -p or a --
+	# of time may stand there; name, whether w names the function of a function or the coprocess of a
+	# coproc, past which a reserved word may stand; redir, whether w is the word of a redirection;
+	# cond, whether w stands in a [[; part, the part of a case that w stands in: 1 its word, 2 its in,
+	# 3 the start of a pattern, 4 past a word of a pattern and 5 past its ( or a |; and cases and
+	# braces, the cases and the groups of { open
+	function lexed(L, w,   k, t, m) {
+		k = L["start"]
+		t = L["time"]
+		m = L["name"]
+		L["start"] = L["time"] = L["name"] = 0
+		if (L["redir"]) {
+			L["redir"] = 0
+			return 0
+		}
+		if (L["part"] == 3 && w == "esac") {
+			L["cases"]--
+			L["part"] = 0
+			L["start"] = 1
+			return 0
+		}
+		if (L["part"] == 1 || L["part"] == 2 && w == "in" || L["part"] == 3 || L["part"] == 5) {
+			L["part"] = L["part"] == 1 ? 2 : L["part"] == 2 ? 3 : 4
+			return 0
+		}
+		if (L["part"]) # no in after the word of a case, or a second word in a pattern
+			return -1
+		if (L["cond"]) {
+			L["cond"] = w != "]]"
+			L["start"] = !L["cond"]
+			return w ~ /^(case|esac)$/ ? -1 : 0
+		}
+		if (k && w == "case") {
+			L["cases"]++
+			L["part"] = 1
+		}
+		else if (k && w == "esac") {
+			if (!L["cases"]--)
+				return -1
+			L["start"] = 1
+		}
+		else if (k && w == "{")
+			L["start"] = ++L["braces"]
+		else if (k && w == "}" && L["braces"]) {
+			L["braces"]--
+			L["start"] = 1
+		}
+		else if (k && w == "[[")
+			L["cond"] = 1
+		else if (k && w ~ /^(function|coproc)$/) {
+			L["name"] = 1
+			L["start"] = w == "coproc"
+		}
+		else if (k && (w ~ /^(!|if|then|elif|else|fi|do|done|while|until|time)$/ || t && w ~ /^(-p|--)$/)) {
+			L["start"] = 1
+			L["time"] = w == "time" || w == "-p"
+		}
+		else if (m)
+			L["start"] = 1
+		else if (w ~ /^(case|esac)$/)
+			return -1
+		return 0
+	}
+	# the word of the heredoc whose << or <<- opens at i, as listed reads it, queued in L: its text
+	# with its quotes removed, whether a part of it is quoted, and whether a - strips the tabs of its
+	# body; returns where it ends, or 0 where the reader is not sure of its text, as where it holds a $
+	# or a backquote, or where no word follows
+	function delimiter(L, s, i,   c, w, q, t, k) {
+		t = substr(s, i + 2, 1) == "-"
+		for (i += 2 + t; index(" \t", substr(s, i, 1)) && i <= length(s); i++)
+			;
+		for (; i <= length(s) && !index(" \t\n;&|()<>", c = substr(s, i, 1)); i++)
+			if (c == "\\") {
+				if ((c = substr(s, ++i, 1)) != "\n") {
+					w = w c
+					q = 1
+				}
+			}
+			else if (c == "\047") {
+				if (!(k = index(substr(s, i + 1), "\047")))
+					return 0
+				w = w substr(s, i + 1, k - 1)
+				i += k
+				q = 1
+			}
+			else if (c == "\"") {
+				for (q = 1; (c = substr(s, ++i, 1)) != "\""; w = w c)
+					if (c == "" || c == "$" || c == "`" || c == "\\" && substr(s, i + 1, 1) == "\n")
+						return 0
+					else if (c == "\\" && index("\\\"$`", substr(s, i + 1, 1)))
+						c = substr(s, ++i, 1)
+			}
+			else if (c == "$" || c == "`")
+				return 0
+			else
+				w = w c
+		if (w == "" && !q)
+			return 0
+		k = ++L["pend"]
+		L["word", k] = w
+		L["quoted", k] = q
+		L["tab", k] = t
+		return i - 1
+	}
+	# the expansion ${...} or $[...], the arithmetic command ((...)) or the subscript after a name
+	# at i, whose text runs from from on to the stop that ends it, as one part of the word: bash reads
+	# a << in it as a shift, and no heredoc, and each substitution in it as a command. Where sure says
+	# the reader is not sure that bash reads it so, or that bash ends it where closing does, its text
+	# and all the text after it are read as commands that stand alone as well, and the rest of the call,
+	# and every command of its line, is unknown; returns where it ends
+	function unit(s, i, from, stop, sure,   t, j) {
+		t = w
+		j = closing(s, from, stop, sure)
+		w = t substr(s, i, j - i + 1)
+		if (!sure) {
+			queue(substr(s, from), 1)
+			lost = unknown = 1
+		}
+		return j
+	}
+	# whether a word that opens here surely may assign, as bash reads it: each word before it in its
+	# command may lead into an assignment, as word records it, and no redirection stands before it
+	function assigns(   j) {
+		for (j = 1; j <= n; j++)
+			if (!A[j])
+				return 0
+		return !redirs
+	}
+	# queues the text t as a command, read once the call is read: in the place it runs in, and one that
+	# stands alone where p says so, as the command of a process substitution. e is the stop that ends
+	# the text in the call, a ) or a }, where t is the text of a $(, a <(, a >( or a ${ cmd; }, whose
+	# heredocs bash then reads as body says
+	function queue(t, p, e) {
+		Q[++nq] = t
+		QE[nq] = e
+		R[nq] = redirect # the redirection it stands in, as <<< for a here-string, and so in no word
+		QW[nq] = n + 1 # the word of the command that holds it, where it stands in none
+		P[nq] = p
+		QD[nq] = dir; QO[nq] = old; QS[nq] = stack; QR[nq] = xrepo; QG[nq] = xgit; QX[nq] = xlead # where it runs
+		QL[nq] = cur ? cur : nout + 1 # the line of the command that holds it, as emit counts them
+	}
+	# prints the line of a command, past those emitted before it; a ${ cmd; } runs in this shell before
+	# the command that holds it, so cur, while the reader parses one, puts its lines before that line
+	function emit(line) {
+		if (writes)
+			print line
+		else if (cur)
+			BEF[cur] = BEF[cur] line "\n"
+		else
+			OUT[++nout] = line
+	}
+	# a command substitution at i, a process substitution or a ${ cmd; } of bash 5.3 is a command of
+	# its own and part of the word: a $(, a <( or a >( ends where ends ends it, a ${ cmd; } where
+	# listed ends it, past the | of a ${| cmd; }, and a backquote at the next backquote that no \
+	# quotes, its command with each \ that quotes a \, a $, a backquote, or a " where dq says a double
+	# quote holds it, removed, as bash reads it. A ${ cmd; } runs in this shell, so the place of the
+	# command that holds it, and of each command after it, is lost, and the command of a ${| cmd; }
+	# stands alone, as one of a process substitution does, since bash prints its output and gives the
+	# value of REPLY in its place. In the word of a heredoc, which wanted says the reader reads, it is
+	# text alone, since bash only removes the quotes of that word and runs no part of it. bash parses
+	# a $( or a ${ cmd; } there, though, and prints it again in the word that ends the body, where
+	# again records it; returns where it ends
+	function substitution(s, i, dq,   j, k, c, t, e, from) {
+		unsure = 0
+		if (substr(s, i, 1) == "`") {
+			j = tick(s, i)
+			for (k = i + 1; k < j; k++) {
+				c = substr(s, k, 1)
+				if (c == "\\" && index(dq ? "\\$`\"" : "\\$`", substr(s, k + 1, 1)))
+					c = substr(s, ++k, 1)
+				t = t c
+			}
+		}
+		else {
+			e = substr(s, i + 1, 1) == "{" ? "}" : ")"
+			from = i + 2 + (e == "}" && substr(s, i + 2, 1) == "|")
+			j = e == "}" ? listed(s, from, "}") : ends(s, i)
+			t = substr(s, from, j - from)
+			lost = lost || e == "}"
+		}
+		# a substitution that nothing ends, or whose end the reader is not sure of, may run where the
+		# guard cannot be sure of the commands that follow it: the rest of the call, and every command
+		# of its line, is unknown. The text past an unsure end may belong to the substitution, so the
+		# text from its start on is read as commands as well
+		if (j > length(s) || unsure) {
+			lost = unknown = 1
+			if (unsure)
+				queue(substr(s, from), 1, e)
+		}
+		if (!wanted)
+			queue(t, index("<>", substr(s, i, 1)) || substr(s, i, 3) == "${|", e)
+		else if (substr(s, i, 1) != "`")
+			again = 1
+		w = w substr(s, i, j - i + 1)
+		return j
+	}
+	# prints each command line held since the last line of the call ended, opened by its place, or by
+	# an unknown place where the body of a heredoc on that line expanded: the shell expands it before
+	# the command that reads it runs, and it may assign as a word does
+	function flush(   k) {
+		for (k = 1; k <= nh; k++)
+			print (writes ? "\t" : "") (unknown ? "\t?\t" : HP[k]) H[k]
+		nh = unknown = 0
+	}
+	# the line of s past i, into got; returns where it ends
+	function take(s, i,   j) {
+		j = index(substr(s, i + 1), "\n")
+		got = j ? substr(s, i + 1, j - 1) : substr(s, i + 1)
+		return j ? i + j : length(s)
+	}
+	# the body of a heredoc whose word is delim, from the line past i of s on, as bash reads it, into
+	# held: up to the line that is the word; returns where that line ends, or past the end of s where
+	# no line is. Under an unquoted word, which quoted says, bash joins a line that an unquoted \ ends
+	# to the next one before it reads the line as the word, and <<-, which tab says, strips the tabs
+	# that open the joined line. In the text of a $(, a <(, a >( or a ${ cmd; }, whose stop eot names,
+	# bash also ends the body at a line that opens with the word and holds eot past it, and reads the
+	# rest of that line, past the word, as commands of the text, as make_here_document in make_cmd.c
+	# of bash does: rest then holds that rest, and past where it starts in s, or 0 where the line was
+	# joined. cut says that s ends before its stop, so the line that ends s with no newline held it
+	function body(s, i, delim, quoted, tab, eot, cut,   line, text, at, t) {
+		rest = ""
+		past = 0
+		for (; i < length(s); text = text line "\n") {
+			at = i + 1
+			i = take(s, i)
+			for (line = got; !quoted && line ~ /(^|[^\\])(\\\\)*\\$/ && i < length(s); line = line got) {
+				line = substr(line, 1, length(line) - 1)
+				i = take(s, i)
+				at = 0
+			}
+			for (t = 0; tab && substr(line, 1, 1) == "\t"; t++)
+				line = substr(line, 2)
+			if (line == delim)
+				break
+			if (eot != "" && substr(line, 1, length(delim)) == delim &&
+				(index(substr(line, length(delim) + 1), eot) || cut && i >= length(s) && substr(s, length(s), 1) != "\n")) {
+				rest = substr(line, length(delim) + 1)
+				past = at ? at + t + length(delim) : 0
+				break
+			}
+		}
+		held = text
+		return i
+	}
+	# the bodies of the heredocs queued on the line that ends at i, in the order of their words, each
+	# as body reads it: its substitutions read as commands when its word is unquoted, and the body as
+	# bash hands it over read as commands when a shell on that line reads its stdin; returns where the
+	# last delimiter line ends. Where body ends one at a line that holds the stop of the text, bash
+	# reads the bodies of the heredocs after it from the next lines, and then the rest of that line as
+	# the text that comes before the line past the last body, the rest of a later body first, so a
+	# quote that opens in a rest goes on past it. spliced holds each rest, on a line of its own, for
+	# parse to read there. Where a heredoc of the line follows such a body, the place of the line and
+	# of each command after it is unknown. The body of a word that bash prints again, as again says,
+	# ends at a line that matches that print, which the reader does not make: a line that matches the
+	# word as written may not end it, so the body read is the text to the end of s, and the line past
+	# the word as written is read as commands as well
+	function heredoc(s, i,   k, text, more, from) {
+		for (k = hr; k <= hn; k++) {
+			from = i
+			i = body(s, i, HW[k], HQ[k], HT[k], eot, eot != "")
+			text = HA[k] ? substr(s, from + 1) : held
+			if (rest != "") {
+				more = rest "\n" more
+				if (k < hn)
+					lost = unknown = 1
+			}
+			if (!HQ[k])
+				text = expanded(text, HN[k])
+			if (HS[k])
+				nested(text, "", HR[k], HG[k], HL[k])
+		}
+		hr = hn + 1
+		spliced = more
+		return i
+	}
+	# the substitutions of the heredoc body s, as bash expands a body whose word is unquoted, each a
+	# command: a \ quotes a \, a $ or a ` after it, and opens no substitution with another character,
+	# and a quote is a letter of the body. Each stands in a redirection, no word of the command that
+	# reads the body, whose mark it takes from mark, and the body loses the place where a word that
+	# holds it would, for the commands of its operator line too; returns the body as bash hands it
+	# over, each \ that quotes removed
+	function expanded(s, mark,   i, c, j, out) {
+		if (expands(s))
+			lost = unknown = 1
+		for (i = 1; i <= length(s); i++) {
+			c = substr(s, i, 1)
+			if (c == "\\") {
+				c = substr(s, ++i, 1)
+				out = out (index("\\$`", c) ? "" : "\\") c
+			}
+			else if (c == "`" || c == "$" && substr(s, i + 1, 1) == "(" ||
+				substr(s, i, 3) ~ /^\$\{[ \t\n|]/) {
+				j = i
+				i = substitution(s, i)
+				R[nq] = "<<"
+				O[nq] = mark
+				out = out substr(s, j, i - j + 1)
+			}
+			else
+				out = out c
+		}
+		w = ""
+		return out
+	}
+	# the number the digits of base b spell from i of s on, at most m of them; e is where they end
+	function number(s, i, b, m,   v, d) {
+		for (e = i; e < i + m && (d = index("0123456789abcdef", tolower(substr(s, e, 1)))) && d <= b; e++)
+			v = v * b + d - 1
+		return v
+	}
+	# the bytes of the code point v in the UTF-8 that bash writes for a \u or a \U escape in a UTF-8
+	# locale: from one byte to six, and none past 0x7fffffff
+	function utf8(v,   n, out) {
+		if (v < 128 || v >= 2 ^ 31)
+			return v < 128 ? sprintf("%c", v) : ""
+		for (n = 1; v >= 2 ^ (5 * n + 6); n++)
+			;
+		for (; n; n--) {
+			out = sprintf("%c", 128 + v % 64) out
+			v = int(v / 64)
+		}
+		return sprintf("%c", 256 - 2 ^ (7 - length(out)) + v) out
+	}
+	# the ANSI-C quote $'...' opening at i, its escapes undone but \c, an octal one to its low byte
+	# and a \u or a \U to its UTF-8, and its text ended at a NUL, as bash ends it, added to the word;
+	# returns where it ends
+	function ansi(s, i,   c, k, v, nul) {
+		quote()
+		for (i += 2; i <= length(s) && (c = substr(s, i, 1)) != "\047"; i++) {
+			if (c == "\\") {
+				c = substr(s, ++i, 1)
+				k = index("xuU", c)
+				v = number(s, i + !!k, k ? 16 : 8, k ? 2 ^ k : 3)
+				if (e > i + !!k) {
+					v = k ? v : v % 256
+					nul = nul || !v
+					c = k > 1 ? utf8(v) : sprintf("%c", v)
+					i = e - 1
+				}
+				else if ((k = index("abeEfnrtv", c)))
+					c = substr("\a\b\033\033\f\n\r\t\v", k, 1)
+				else if (!index("\\\047\"?", c))
+					c = "\\" c
+			}
+			if (!nul)
+				w = w c
+		}
+		return i
+	}
+	# parses s; returns whether a command of s reads its commands from stdin, which is then the stdin of
+	# s: a command that command says so of, or a group that holds one, as command reads a group, or a
+	# group that s leaves open with one in it
+	function parse(s,   i, c, d, j, r, b) {
+		n = quoted = redirect = wanted = redirs = written = splits = brace = bracket = pattern = 0
+		plain = dot = -1
+		w = ""
+		b = bottom
+		GS[bottom = ++gd] = 0 # the level of s, under the groups it opens
+		hr = hn + 1 # the heredocs of s queue past those of the text around it
+		hc = hn # the last heredoc that a command of s reads, none yet
+		sc = sn # and here-string
+		for (i = 1; i <= length(s); i++) {
+			c = substr(s, i, 1)
+			if (c == "\\") {
+				if ((d = substr(s, ++i, 1)) != "\n") {
+					quote()
+					w = w d
+				}
+			}
+			else if (c == "$" && (j = substitute(s, i, 1)) > i)
+				i = j
+			else if (substr(s, i, 2) == "$$") {
+				written = splits = 1
+				w = w substr(s, i++, 2) # the process ID of the shell: a quote after it opens no ANSI-C quote
+			}
+			else if (c == "$" && substr(s, i + 1, 1) == "\047")
+				i = ansi(s, i)
+			else if (c == "\047") {
+				j = index(substr(s, i + 1), "\047")
+				j = j ? j : length(s) - i + 1
+				quote()
+				w = w substr(s, i + 1, j - 1)
+				i += j
+			}
+			else if (c == "\"") {
+				quote()
+				for (i++; i <= length(s) && (d = substr(s, i, 1)) != "\""; i++) {
+					if (d == "$" && (j = substitute(s, i, 0)) > i) {
+						i = j
+						continue
+					}
+					if (d == "`" || d == "$" && substr(s, i + 1, 2) ~ /^[({[A-Za-z_0-9@*#?!$-]/)
+						written = 1
+					# a "$@", and a ${ whose text holds a @, as "${a[@]}" or "${!p@}", which the shell
+					# splits into a word for each value, or none, inside the quote too
+					if (d == "$" && (substr(s, i + 1, 1) == "@" || substr(s, i + 1, 1) == "{" &&
+						index(substr(s, i, closing(s, i + 2, "}") - i + 1), "@")))
+						splits = 1
+					if (substr(s, i, 3) == "$((" && arithmetic(s, i + 1) == 1)
+						i = unit(s, i, i + 2, ")", 1) # an arithmetic expansion, as the one outside a quote
+					else if (d == "`" || d == "$" && substr(s, i + 1, 1) == "(")
+						i = substitution(s, i, 1)
+					else if (substr(s, i, 3) ~ /^\$\{[ \t\n|]/) # a ${ cmd; }
+						i = substitution(s, i, 1)
+					else if (d == "\\" && index("\"\\$`", substr(s, i + 1, 1)))
+						w = w substr(s, ++i, 1)
+					else
+						w = w d
+				}
+			}
+			# an arithmetic expansion, where arithmetic reads its text as arithmetic: a part of the word,
+			# and each substitution in it a command, as unit reads it, since bash runs no command of its text
+			else if (substr(s, i, 3) == "$((" && arithmetic(s, i + 1) == 1) {
+				written = splits = 1
+				i = unit(s, i, i + 2, ")", 1)
+			}
+			# a ${ that a blank, a newline or a | opens is a command substitution of bash 5.3
+			else if (c == "`" || index("$<>", c) && substr(s, i + 1, 1) == "(" || substr(s, i, 3) ~ /^\$\{[ \t\n|]/) {
+				written = splits = 1
+				i = substitution(s, i)
+			}
+			else if (c == "$" && index("{[", d = substr(s, i + 1, 1))) {
+				written = splits = 1
+				i = unit(s, i, i + 2, d == "{" ? "}" : "]", 1)
+			}
+			# the subscript after a name that opens a word, which bash reads as a part of the word where
+			# the word may assign, as assigns reads it, and never in the word of a heredoc
+			else if (c == "[" && !quoted && !wanted && w ~ /^[A-Za-z_][A-Za-z_0-9]*$/) {
+				written = splits = 1 # a glob where the word does not assign
+				i = unit(s, i, i + 1, "]", assigns())
+			}
+			# a (( that opens a word, a part of the word where arithmetic reads it as arithmetic or is
+			# not sure, and two subshells otherwise
+			else if (substr(s, i, 2) == "((" && w == "" && !quoted && (d = arithmetic(s, i)))
+				i = unit(s, i, i + 1, ")", d == 1)
+			else if (c == " " || c == "\t")
+				word()
+			else if (c == "#" && w == "" && !quoted)
+				while (i < length(s) && substr(s, i + 1, 1) != "\n")
+					i++
+			else if (c == "<" || c == ">" || c == "&" && substr(s, i + 1, 1) == ">") {
+				redirs = 1
+				if (w ~ /^[0-9]+$/ && !quoted)
+					w = "" # the descriptor the redirection names
+				word()
+				if (substr(s, i, 3) == "<<<") {
+					i += 2
+					redirect = "<<<" # a here-string is data
+				}
+				else if (substr(s, i, 2) == "<<") {
+					tab = substr(s, i + 2, 1) == "-"
+					i += 1 + tab
+					wanted = 1
+				}
+				else {
+					# the operator whole, which tells a redirection of the input from one that writes, up to
+					# the end of s, past which substr gives an empty string, which index finds in any string
+					for (j = i; i < length(s) && index("<>&|", substr(s, i + 1, 1)); )
+						i++
+					redirect = substr(s, j, i - j + 1)
+				}
+			}
+			# an extended glob: a ( past a bare @, +, !, * or ?, but a ! where a keyword may stand, which
+			# opens a subshell where extglob is off, and its pattern up to the ) that closes it, each
+			# substitution in it a command, as unit reads it
+			else if (c == "(" && w != "" && plain == length(w) && index("@+!*?", substr(w, length(w), 1)) &&
+				!(w == "!" && (n == 0 || A[n] == 2))) {
+				written = splits = 1
+				d = w
+				j = closing(s, i + 1, ")", 1)
+				w = d substr(s, i, j - i + 1)
+				i = j
+			}
+			# the list of an assignment of an array, as a=(...) or a+=(...): a part of the word up to the )
+			# that closes it, and each substitution in it a command, as unit reads it, since bash runs no
+			# command of the list
+			else if (c == "(" && !quoted && w ~ /^[A-Za-z_][A-Za-z_0-9]*\+?=$/) {
+				written = 1
+				i = unit(s, i, i + 1, ")", 1)
+			}
+			else if (index(";&|()\n", c)) {
+				# a | that is no ||, or an & that is no && and no |&, forks the command it ends
+				fork = c == "|" && substr(s, i + 1, 1) != "|" && substr(s, i - 1, 1) != "|" ||
+					c == "&" && substr(s, i + 1, 1) !~ /[&|]/ && substr(s, i - 1, 1) !~ /[&|]/
+				if (writes && fork && c == "&")
+					print "&"
+				# a command before a pipe, a & or a parenthesis runs in another shell, and one past && or || may not run
+				surely = surely && index(";\n", c)
+				term = c # the character that ends the command
+				if (command()) { # a shell on the line reads the bodies queued before it ends
+					for (j = hr; j <= hn; j++) {
+						HS[j] = 1
+						HR[j] = cr
+						HG[j] = cg
+						HL[j] = cl
+					}
+					GS[gd] = 1
+				}
+				fork = 0
+				# a bare ;; , ;& or ;;& ends an item of a case, and a pattern may follow
+				if (c == ";" && substr(s, i + 1, 1) ~ /^[;&]$/)
+					pattern = 1
+				if (c == "(" && substr(s, i + 1) ~ /^[ \t]*\)/)
+					lost = 1 # the () of a function definition
+				else if (start != "" && c == "(")
+					enter()
+				else if (start != "" && c == ")")
+					leave()
+				# a subshell opens a level of the groups, as command reads them, and the redirections past
+				# its ) close it; the ( and the ) of a pattern of a case do not
+				if (c == "(" && !pattern)
+					GS[++gd] = 0
+				else if (c == ")" && !matched)
+					after = gd > bottom ? GS[gd--] : GS[gd]
+				op = op c
+				if (c == "\n" && hr <= hn) {
+					i = heredoc(s, i)
+					s = substr(s, 1, i) spliced substr(s, i + 1)
+				}
+				if (c == "\n" && !nest)
+					flush()
+			}
+			else if (substr(s, i, 2) != "$\"") # the shell ignores the $ of an untranslated $"string"
+				letter(s, i, c)
+		}
+		term = ""
+		if (command())
+			GS[gd] = 1
+		if (!nest)
+			flush()
+		for (r = 0; gd >= bottom; gd--)
+			r = r || GS[gd]
+		bottom = b
+		return r
+	}
+	{ text = (NR > 1 ? text "\n" : "") $0 }
+	END {
+		dir = canon(start)
+		surely = 1
+		parse(text)
+		child = 1 # a substitution parsed here runs before the commands after it
+		for (q = 1; q <= nq; q++) {
+			inner = !P[q]
+			dir = QD[q]; old = QO[q]; stack = QS[q]; xrepo = QR[q]; xgit = QG[q]; xlead = QX[q]; depth = 0
+			eot = QE[q]
+			cur = QE[q] == "}" ? QL[q] : 0
+			parse(Q[q])
+		}
+		for (k = 1; k <= nout + 1; k++)
+			printf "%s%s", BEF[k], k <= nout ? OUT[k] "\n" : ""
+	}'
+}
+
+# what GH_CANON reads gh's options with, shared by a reader of its words that steps past a value
 GH_VALUED='
 	# whether the option o of the gh command at i takes the next word as its value, as gh 2.97 defines
 	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
@@ -56,61 +1666,9 @@ GH_VALUED='
 		return o ~ ("^-([ABbFHlnRTt" v "]|-(body|body-file|title|subject|base|head|notes|notes-file|repo))$")
 	}'
 
-# the simple commands the command field runs, one a line, split into words as the shell splits them
-# and past the words that only lead into a command: an assignment, a keyword, sudo, env, timeout,
-# setsid, nice, xargs, ip netns exec, tools/lunatik-host, a shell or a lua given a script; gh with its
-# noun and its verb next to it, as gh finds them past the options before them, each short option a
-# word of its own and its value the next, and gh api with its endpoint after api, as the path GitHub
-# routes. A shell's -c string, an eval, a substitution and a heredoc a shell reads are commands too;
-# other quoted text is one word, another heredoc data. With -v redirections=1, the files the
-# redirections write instead; with -v assignments=1, each command after the names of the variables it
-# runs under, NAME=, its own and those of the shell that reads it, each with its value, NAME=value, where
-# -v values=1 is given, a space it holds the unit separator; with -v words=1, a space a word
-# holds printed as the unit separator, so each word of a command is a field of its line, and a $NAME
-# or ${NAME} outside single quotes read as the value an assignment or an export gave it in a command
-# of this shell that surely runs before it, where no other word names it and the shell would split or
-# glob it into no other words; with -v texts=1, the words that open with a line --- instead, each as
-# printf reads it, a \n escape a newline
-COMMAND_PARSER=$GH_VALUED'
-	function word(   text) {
-		if (w == "" && !quoted)
-			return
-		if (texts) {
-			text = w
-			gsub(/\\n/, "\n", text)
-			if (text ~ /^---\n/)
-				print text
-		}
-		if (redirect) {
-			if (write && redirections)
-				print w
-			redirect = write = 0
-		}
-		else if (delim == "?")
-			delim = w
-		else
-			W[++n] = w
-		w = ""
-		quoted = 0
-	}
-	# the index past the options from i on, read as the program reads them: a letter the getopt spec s
-	# gives a value takes the rest of its word, or else the next word, where :: makes it take only the
-	# rest; a long option takes the next word where it opens a name l lists with a :, as getopt_long
-	# takes an abbreviation, unless l lists it whole, a switch that opens a longer name
-	function options(i, s, l,   k, p) {
-		for (; i <= n && W[i] ~ /^-./; i++)
-			if (W[i] == "--")
-				return i + 1
-			else if (W[i] ~ /^--/)
-				i += index(" " l, " " substr(W[i], 3)) && !index(" " l " ", " " substr(W[i], 3) " ")
-			else
-				for (k = 2; k <= length(W[i]); k++)
-					if ((p = index(s, substr(W[i], k, 1)))) {
-						i += k == length(W[i]) && substr(s, p + 2, 1) != ":"
-						break
-					}
-		return i
-	}
+# the gh command of a line that shell_commands prints, its noun and its verb next to gh, its api endpoint
+# after api as GitHub routes it, and each short option a word of its own and its value the next
+GH_CANON=$GH_VALUED'
 	# gh, as cobra, takes the word after an option --x or -x that holds no = as its value, and reads the
 	# options anywhere: the noun and the verb move next to gh at i, where the guards read them
 	function gh_order(i,   j, k, m, M, T) {
@@ -215,353 +1773,67 @@ COMMAND_PARSER=$GH_VALUED'
 			s = s "/" P[j]
 		return s
 	}
-	function join(i,   line) {
-		for (line = i <= n ? W[i] : ""; ++i <= n; )
-			line = line " " W[i]
-		return line
-	}
-	function nested(s, set,   d, t, h, o, u) {
-		d = delim; t = tab; h = shell; o = outer; u = sure
-		outer = set
-		child++
-		parse(s)
-		child--
-		delim = d; tab = t; shell = h; outer = o; sure = u
-	}
-	# the variables the words from j on give the shell, as the assignments of a command that runs none or
-	# of export, or take from it, as those of unset: each name counted, and each value kept for expand but
-	# that of a variable the shell sets itself
-	function remember(j, verb,   name) {
-		for (; j <= n; j++) {
-			name = W[j]
-			sub(/=.*/, "", name)
-			seen[name]++
-			if (verb == "unset" || name ~ "^(_|PWD|OLDPWD|REPLY|MAPFILE|COPROC|OPT(ARG|IND)|S?RANDOM|SECONDS|" \
-			    "LINENO|HISTCMD|DIRSTACK|PIPESTATUS|GROUPS|FUNCNAME|PPID|E?UID|SHELLOPTS|BASH[A-Z_]*|EPOCH[A-Z]*)$")
-				delete V[name]
-			else if (W[j] ~ /^[A-Za-z_][A-Za-z_0-9]*=/)
-				V[name] = substr(W[j], length(name) + 2)
-		}
-	}
-	# how many times the command field names the variable name otherwise than as $name or ${name}
-	function mentions(name,   t, T, k, c) {
-		t = text
-		gsub("[$]([{]" name "[}]|" name ")", "", t)
-		for (k = split(t, T, /[^A-Za-z_0-9]+/); k > 0; k--)
-			c += T[k] == name
-		return c + 0
-	}
-	# whether the value V keeps for the variable name is the one the shell gives it: remember counted each
-	# word that names it, so no command the shell may run elsewhere, later or not at all assigns it, and a
-	# bare one the shell splits or globs into no other words
-	function known(name, bare) {
-		return (name in V) && mentions(name) == seen[name] &&
-		    !(bare && (V[name] ~ /[ \t\n*?[]/ || mentions("IFS")))
-	}
-	# the variable $NAME or ${NAME} a $ at i of s names, bare or in double quotes, its value appended to the
-	# word where it is known; returns where its name ends, or i where it appends none
-	function expand(s, i, bare,   name, k) {
-		if (child || !match(substr(s, i + 1), /^([A-Za-z_][A-Za-z_0-9]*|[{][A-Za-z_][A-Za-z_0-9]*[}])/))
-			return i
-		k = RLENGTH
-		name = substr(s, i + 1, k)
-		gsub(/[{}]/, "", name)
-		if (!known(name, bare))
-			return i
-		w = w V[name]
-		return i + k
-	}
-	# prints the command W holds; returns whether it is a shell that reads its commands from stdin
-	function command(   i, k, c, v, stdin, noexec, line, set, dash, gitdir) {
-		word()
-		set = outer
-		for (i = 1; i <= n; i++) {
-			k = W[i]
-			sub(/.*\//, "", k)
-			if (W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/) {
-				v = values ? W[i] : substr(W[i], 1, index(W[i], "="))
-				gsub(/[ \n]/, "\037", v)
-				set = set v " "
-				if (W[i] ~ /^GIT_DIR=/)
-					gitdir = substr(W[i], 9)
-			}
-			else if (W[i] == "-" && dash) # the empty environment env reads
-				continue
-			else if (k ~ /^(!|\{|if|then|elif|else|do|while|until|lunatik-host|lua[0-9.]*)$/) # a body may run or not
-				sure = sure && k !~ /^(if|then|elif|else|do|while|until)$/
-			else if (k == "time") # GNU time, whose -p and -- the keyword takes too
-				i = options(i + 1, "f:o:", "format: output-file:") - 1
-			else if (k == "exec")
-				i = options(i + 1, "a:") - 1
-			else if (k == "command") {
-				for (c = options(i + 1); ++i < c; )
-					if (W[i] ~ /^-[^-]*[vV]/) { # it describes the command and runs none
-						n = 0
-						return 0
-					}
-				i--
-			}
-			else if (k == "coproc") # the name it gives stands only before a compound command
-				i += W[i + 1] ~ /^[A-Za-z_][A-Za-z_0-9]*$/ && W[i + 2] ~ /^(\{|if|while|until)$/
-			else if (k == "sudo")
-				i = options(i + 1, "a:C:c:D:g:h:p:R:r:T:t:U:u:", "auth-type: chdir: chroot: close-from: " \
-					"command-timeout: group: host: login-class: login other-user: prompt: role: type: user:") - 1
-			else if (k == "env") {
-				i = options(i + 1, "a:C:f:S:u:", "argv0: chdir: env0-from: file: quoting-style: " \
-					"split-string: unset:") - 1
-				dash = 1
-			}
-			else if (k == "timeout")
-				i = options(i + 1, "k:s:", "kill-after: signal:") # and the duration
-			else if (k == "nice")
-				i = options(i + 1, "n:", "adjustment:") - 1
-			else if (k == "xargs")
-				i = options(i + 1, "a:d:E:e::I:i::L:l::n:P:s:", "arg-file: delimiter: max-args: max-chars: " \
-					"max-procs: process-slot-var:") - 1
-			else if (k ~ /^(builtin|nohup|setsid)$/)
-				i = options(i + 1) - 1
-			else if (k == "ip" && W[i + 1] == "netns" && W[i + 2] == "exec")
-				i += 3 # and the namespace
-			else if (k == "eval") {
-				nested(join(i + 1), set)
-				split("", V) # what it runs may assign a variable it never names
-				return 0
-			}
-			else if (k ~ /^(ba|da)?sh$/) {
-				for (c = stdin = noexec = 0; ++i <= n && W[i] ~ /^[-+]./ && W[i] != "--"; ) {
-					c = c || W[i] ~ /^-[^-]*c/
-					stdin = stdin || W[i] ~ /^-[^-]*s/
-					noexec = noexec || W[i] ~ /^-[^-]*n/
-					if (W[i] ~ /^[-+][^-]*[oO]$/)
-						i++
-				}
-				i += i <= n && W[i] == "--"
-				if (noexec) { # a syntax check reads the script and runs nothing
-					n = 0
-					return 0
-				}
-				line = i <= n ? W[i] : ""
-				if (c || stdin || i > n) {
-					n = 0
-					if (c && line != "")
-						nested(line, set)
-					piped = set
-					return !c
-				}
-				i-- # the script is the command
-			}
-			else
-				break
-		}
-		for (c = 1; c < i && W[c] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; c++)
-			;
-		if (words && sure && !child && c == i && i > n)
-			remember(1)
-		else if (words && sure && !child && c == i && W[i] ~ /^(export|unset)$/)
-			remember(i + 1, W[i])
-		else if (i <= n && k ~ /^(source|\.)$/)
-			split("", V)
-		if (k == "gh" && i <= n) {
-			gh_order(i)
-			gh_flags(i)
-		}
-		if (words)
-			for (c = i; c <= n; c++)
-				gsub(/[ \n]/, "\037", W[c])
-		line = join(i)
-		if (words && gitdir != "" && k == "git") { # GIT_DIR=<path> git is git --git-dir=<path>
-			gsub(/[ \n]/, "\037", gitdir)
-			line = W[i] " --git-dir=" gitdir substr(line, length(W[i]) + 1)
-		}
-		gsub(/\n/, " ", line) # a quoted newline is not a new command
-		if (line != "" && !redirections && !texts)
-			print (assignments ? set : "") line
-		n = 0
-		return 0
-	}
-	# a command substitution, or a process substitution, <(...) or >(...), at i is a command of its own and
-	# part of the word; returns where it ends
-	function substitution(s, i,   j, depth, paren) {
-		if (!(paren = substr(s, i, 1) != "`"))
-			j = i + index(substr(s, i + 1), "`")
-		else
-			for (j = i + 1; j <= length(s); j++)
-				if (!(depth += (substr(s, j, 1) == "(") - (substr(s, j, 1) == ")")))
-					break
-		if (j == i || j > length(s))
-			j = length(s)
-		Q[++nq] = substr(s, i + 1 + paren, j - i - 1 - paren)
-		O[nq] = outer # it runs under the variables of the shell that reads it
-		w = w substr(s, i, j - i + 1)
-		return j
-	}
-	# the body of the heredoc whose operator line ends at i, read as commands when a shell on that line
-	# reads its stdin; returns where the delimiter line ends
-	function heredoc(s, i,   j, line, body) {
-		while (i < length(s)) {
-			j = index(substr(s, i + 1), "\n")
-			line = j ? substr(s, i + 1, j - 1) : substr(s, i + 1)
-			i = j ? i + j : length(s)
-			if (tab)
-				sub(/^\t+/, "", line)
-			if (line == delim)
-				break
-			body = body line "\n"
-		}
-		if (shell)
-			nested(body, piped)
-		delim = ""
-		shell = 0
-		return i
-	}
-	# the number the digits of base b spell from i of s on, at most m of them; e is where they end
 	function number(s, i, b, m,   v, d) {
 		for (e = i; e < i + m && (d = index("0123456789abcdef", tolower(substr(s, e, 1)))) && d <= b; e++)
 			v = v * b + d - 1
 		return v
 	}
-	# the ANSI-C quote a $ opens at i, its escapes undone but \c, and its text ended at a NUL, as bash
-	# ends it; returns where it ends
-	function ansi(s, i,   c, k, v, nul) {
-		for (i += 2; i <= length(s) && (c = substr(s, i, 1)) != "\047"; i++) {
-			if (c == "\\") {
-				c = substr(s, ++i, 1)
-				k = index("xuU", c)
-				v = number(s, i + !!k, k ? 16 : 8, k ? 2 ^ k : 3)
-				if (e > i + !!k) {
-					nul = nul || !v
-					c = sprintf("%c", v)
-					i = e - 1
-				}
-				else if ((k = index("abeEfnrtv", c)))
-					c = substr("\a\b\033\033\f\n\r\t\v", k, 1)
-				else if (!index("\\\047\"?", c))
-					c = "\\" c
+	{
+		n = split($0, W, us)
+		for (i = 1; i <= n && W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; i++)
+			if (W[i] ~ /^GIT_DIR=/)
+				gitdir = substr(W[i], 9)
+		# GIT_DIR=<path> git is git --git-dir=<path>, and the assignments go where no reader asks for them
+		if (!keep) {
+			for (j = i; j <= n; j++)
+				W[j - i + 1] = W[j]
+			n -= i - 1
+			i = 1
+			if (gitdir != "" && W[1] ~ /(^|\/)git$/) {
+				for (j = ++n; j > 2; j--)
+					W[j] = W[j - 1]
+				W[2] = "--git-dir=" gitdir
 			}
-			if (!nul)
-				w = w c
 		}
-		quoted = 1
-		return i
-	}
-	function parse(s,   i, c, d, j) {
-		n = quoted = redirect = shell = 0
-		w = delim = ""
-		for (i = 1; i <= length(s); i++) {
-			c = substr(s, i, 1)
-			if (c == "\\") {
-				if ((d = substr(s, ++i, 1)) != "\n") {
-					w = w d
-					quoted = 1
-				}
-			}
-			else if (c == "\047") {
-				j = index(substr(s, i + 1), "\047")
-				j = j ? j : length(s) - i + 1
-				w = w substr(s, i + 1, j - 1)
-				i += j
-				quoted = 1
-			}
-			else if (c == "\"") {
-				for (i++; i <= length(s) && (d = substr(s, i, 1)) != "\""; i++)
-					if (d == "`" || d == "$" && substr(s, i + 1, 1) == "(")
-						i = substitution(s, i)
-					else if (d == "\\" && index("\"\\$`", substr(s, i + 1, 1)))
-						w = w substr(s, ++i, 1)
-					else if (d == "$" && words && (j = expand(s, i, 0)) > i)
-						i = j
-					else
-						w = w d
-				quoted = 1
-			}
-			else if (c == "$" && substr(s, i + 1, 1) == "\047")
-				i = ansi(s, i)
-			else if (c == "$" && substr(s, i + 1, 1) == "\"")
-				continue # a locale quote, $"...", reads as the double quote it opens
-			else if (c == "$" && substr(s, i + 1, 2) ~ /^[{][ \t\n|]/) { # a bash 5.3 ${ list; } runs in this shell
-				redirect = write = 0
-				command()
-				i++
-			}
-			else if (c == "`" || index("$<>", c) && substr(s, i + 1, 1) == "(")
-				i = substitution(s, i)
-			else if (c == "$" && words && (j = expand(s, i, 1)) > i)
-				i = j
-			else if (c == " " || c == "\t")
-				word()
-			else if (c == "#" && w == "" && !quoted)
-				while (i < length(s) && substr(s, i + 1, 1) != "\n")
-					i++
-			else if (c == "<" || c == ">" || c == "&" && substr(s, i + 1, 1) == ">") {
-				if (w ~ /^[0-9]+$/ && !quoted)
-					w = "" # the descriptor the redirection names
-				word()
-				if (substr(s, i, 3) == "<<<") {
-					i += 2
-					redirect = 1 # a here-string is data
-				}
-				else if (substr(s, i, 2) == "<<") {
-					tab = substr(s, i + 2, 1) == "-"
-					i += 1 + tab
-					delim = "?"
-				}
-				else {
-					while (i < length(s) && index("<>&|", substr(s, i + 1, 1)))
-						i++
-					redirect = 1
-					write = c != "<"
-				}
-			}
-			else if (index(";&|()\n", c)) {
-				# a command before a pipe, a & or a parenthesis runs in another shell, and one past && or || may not run
-				sure = sure && index(";\n", c)
-				if (command() && delim != "")
-					shell = 1
-				if (c == "\n" && delim != "" && delim != "?")
-					i = heredoc(s, i)
-			}
-			else
-				w = w c
+		gitdir = ""
+		if (W[i] ~ /(^|\/)gh$/ && i < n) {
+			gh_order(i)
+			gh_flags(i)
 		}
-		command()
-	}
-	{ text = (NR > 1 ? text "\n" : "") $0 }
-	END {
-		sure = 1
-		parse(text)
-		child = 1 # a substitution parsed here runs before the commands after it
-		for (q = 1; q <= nq; q++) {
-			outer = O[q]
-			parse(Q[q])
+		for (i = 1; i <= n; i++) {
+			if (words)
+				gsub(/[ \n]/, us, W[i])
+			printf "%s%s", W[i], i < n ? " " : "\n"
 		}
 	}'
 
+# the simple commands the command field runs, one a line, as shell_commands reads them, with gh as
+# GH_CANON orders it
 commands() {
-	command_text "$1" | awk "$COMMAND_PARSER"
+	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" "$GH_CANON"
 }
 
 # the files the command field's redirections write, one a line, with the quotes taken off
 redirections() {
-	command_text "$1" | awk -v redirections=1 "$COMMAND_PARSER"
+	shell_commands "$1" "" "" "" 1 | awk -F '\t' '$1 == ">" { print $2 }'
 }
 
-# the words of the command field that open with a line ---, as printf reads them: a quoted string that
-# spans lines or spells them as \n escapes, the front matter of a file the command writes
+# the words of the command field that open with a line ---, as printf reads them
 texts() {
-	command_text "$1" | awk -v texts=1 "$COMMAND_PARSER"
+	shell_commands "$1" "" "" "" "" "" "" "" 1
 }
 
 # the commands the command field runs, each after the names of the variables it runs under, NAME=
 assignments() {
-	command_text "$1" | awk -v assignments=1 "$COMMAND_PARSER"
+	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" -v keep=1 -v words=1 "$GH_CANON" |
+		awk -F '[ ]' -v us="$US" '{ for (i = 1; i <= NF && $i ~ /^[A-Za-z_][A-Za-z_0-9]*=/; i++) sub(/=.*/, "=", $i); gsub(us, " ") } 1'
 }
 
 # words, each command after the variables it runs under as NAME=value, a space a value holds the unit
 # separator, so that its lines are words' lines
 assigned() {
-	command_text "$1" | awk -v assignments=1 -v values=1 -v words=1 "$COMMAND_PARSER"
+	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v keep=1 -v words=1 "$GH_CANON"
 }
-
 # whether each command of the hook input <input> that the extended regex <run> matches, as words prints it,
 # runs under the marker <name>=1, an assignment before it as assigned reads it, its own or one of the shell
 # that reads it, the last value given deciding, and one does: the marker in a comment, in an echo, in
@@ -588,7 +1860,7 @@ marked() {
 
 # the commands the command field runs, each word a field: a space a word holds is the unit separator
 words() {
-	command_text "$1" | awk -v words=1 "$COMMAND_PARSER"
+	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v words=1 "$GH_CANON"
 }
 
 # git's global options that take their value in the next word, as handle_options() in git.c reads
