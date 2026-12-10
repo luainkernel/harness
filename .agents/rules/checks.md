@@ -270,7 +270,9 @@ session opened on it a reader no review passed.
 `title.sh` holds a pull request title or a commit subject to the shape CONVENTIONS.md, *Patches and
 commits*, gives a subject, `<area>: <what changes for whoever uses it>` in one plain clause, which the
 maintainer asked for after #2541: "precisamos alem dessa melhoria no corpo, melhoria no titulo tb.. os
-titulos tao ruins e incompreensiveis.. o corpo melhorou". It names a title with no area before its
+titulos tao ruins e incompreensiveis.. o corpo melhorou"; #2484 had reached him as `skb: data() views a
+copy of a tc callback's non-linear skb, where it raised`, and he took `skb: data() reads a non-linear
+skb in a tc callback` in its place. It names a title with no area before its
 colon, one past 60 characters and one that carries a word opening a subordinate clause, his "where",
 "so", "whose" and "as ...", and their kin, which, since, because, unless, when, while, whereas, though,
 although and if, its code spans left out, and a name that holds one, `socket.so`, is none; a relative
@@ -831,6 +833,19 @@ recommended one function under two names, the maintainer then asking what it bou
 A decision, two lettered options and a recommendation, that carries no ID `D1` is named,
 and so are two or more brought without a table whose rows open with their IDs: the maintainer answers
 by the ID, `D3 B`, and asked for both after a reply that made him spell out which decision he meant.
+
+`questions-file.sh` reads the same reply in the same hook, with the session's transcript, for the file of
+the decisions CONVENTIONS.md, *Deciding what to change*, places under `/tmp`: several sessions run at
+once, and a decision laid out in a reply scrolls away in the terminal of each. It reads the turn the
+reply ends, from the transcript's end back to its last prompt, an entry the maintainer typed and not a
+tool's result, a note of Claude Code's, a compaction's summary or a subagent's prompt, for each write of
+`/tmp/<repository>-decisoes.txt`: a Write, an Edit or a MultiEdit of it, or a shell call that names it
+after a redirection, `tee`, `sed -i`, `mv` or `cp`, whose text is what it wrote. It names a reply that
+lays out a decision, a recommendation as `decision.sh` reads one beside two lettered options, in a turn
+that wrote no such file, and a write whose options follow a line that opens with no ID, `D<number>.`; a
+reply already shown is not taken back, so a turn that wrote the file passes. A write by another route,
+a script or an interpreter, is not read: the reply it ends is named once, and the IDs of what it wrote
+are not. It is silent where the transcript cannot be read, and where the project replaces `decision`.
 
 `reboot-capture.sh` reads the same reply in the same hook, for a request for a reboot the checkout
 holds no capture for: the host is the one both projects run their suites on. `tools/prereboot.sh` saves what a reboot erases for every session on the host,

@@ -3,10 +3,69 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Builds, in the empty directory <dir>, the mark on-prompt.sh leaves for a maintainer away, of the
-# process 4242 the last cases of on-stop.cases name.
+# Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions in
+# on-stop.cases read, each a turn that opens on a prompt and makes the calls its name says; replaced, a
+# project that replaces the decision convention; and the mark on-prompt.sh leaves for a maintainer away,
+# of the process 4242 the last cases of on-stop.cases name.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
-mkdir -p "$1/scratch/auto" && touch "$1/scratch/auto/4242"
+dir=$1
+file=/tmp/harness-decisoes.txt
+
+# the transcript <name>.jsonl: a prompt, then each <tool> <input as JSON> pair as a call and its result
+turn() {
+	local name=$1
+	shift
+	jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' > "$dir/$name.jsonl" || exit 1
+	while [ $# -gt 1 ]; do
+		jq -nc --arg tool "$1" --argjson input "$2" '
+			{type: "assistant", message: {role: "assistant", content: [{type: "tool_use", id: "t", name: $tool, input: $input}]}},
+			{type: "user", message: {role: "user", content: [{type: "tool_result", tool_use_id: "t", content: "ok"}]}}' \
+			>> "$dir/$name.jsonl" || exit 1
+		shift 2
+	done
+}
+
+# a Write of <path> with <content>, an Edit of the file with <new_string>, and a Bash call of <command>
+write() { jq -nc --arg path "$1" --arg content "$2" '{file_path: $path, content: $content}'; }
+edit() { jq -nc --arg file "$file" --arg new "$1" '{file_path: $file, old_string: "x", new_string: $new}'; }
+shell() { jq -nc --arg command "$1" '{command: $command}'; }
+
+item=$'D61. Onde ficam as perguntas?\nA) um txt no /tmp.\nB) no PENDING.md.'
+unnumbered=$'Onde ficam as perguntas?\nA) um txt no /tmp.\nB) no PENDING.md.'
+
+turn none
+turn read Read "$(jq -nc --arg file "$file" '{file_path: $file}')"
+turn cat Bash "$(shell "cat $file")"
+turn stamp Bash "$(shell "date > /w/stamp; cat $file")"
+turn write Write "$(write "$file" "$item")"
+turn edit Edit "$(edit y)"
+turn multiedit MultiEdit "$(jq -nc --arg file "$file" '{file_path: $file, edits: [{old_string: "x", new_string: "y"}]}')"
+turn heredoc Bash "$(shell "cat > $file <<'Q'"$'\n'"$item"$'\nQ')"
+turn sed Bash "$(shell "sed -i '/^D60/d' $file")"
+turn tee Bash "$(shell "printf 'D61\\n' | tee -a $file")"
+turn mv Bash "$(shell "grep -v D60 $file > /w/q && mv /w/q $file")"
+turn cp Bash "$(shell "cp /w/q $file")"
+turn named Write "$(write /w/QUESTIONS.txt "$item")"
+turn workdir Write "$(write /w/harness-decisoes.txt "$item")"
+turn srv Write "$(write "/srv$file" "$item")"
+turn bak Write "$(write "$file.bak" "$item")"
+turn unnumbered Write "$(write "$file" "$unnumbered")"
+turn listed Write "$(write "$file" $'1. Onde ficam as perguntas?\n\n  a) um txt no /tmp.\n  b) no PENDING.md.')"
+turn edit-unnumbered Edit "$(edit $'D60. Qual base?\nA) master.\n\nOnde ficam as perguntas?\nA) um txt no /tmp.')"
+turn multiedit-unnumbered MultiEdit "$(jq -nc --arg file "$file" '{file_path: $file,
+	edits: [{old_string: "x", new_string: "D60. Qual base?"}, {old_string: "y", new_string: "Onde ficam as perguntas?\nA) um txt no /tmp."}]}')"
+turn heredoc-unnumbered Bash "$(shell "cat > $file <<'Q'"$'\n'"$unnumbered"$'\nQ')"
+turn whole Write "$(write "$file" $'Decisões de 2026-12-05. Responda pelo ID e pela letra.\n\nRegras\n\n'"$item"$'\nRecomendo A, porque sobre B ele lê um arquivo só.')"
+turn note Write "$(write "$file" $'Decisões de hoje.\nNota: veja a) do D61.\nD61. Onde ficam as perguntas?\nA) um txt no /tmp.')"
+# the file written in the turn before the last prompt, and in this one before a compaction's summary
+turn earlier Write "$(write "$file" "$item")"
+jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> "$dir/earlier.jsonl" || exit 1
+turn compacted Write "$(write "$file" "$item")"
+jq -nc '{type: "user", isCompactSummary: true, message: {role: "user", content: "This session is being continued."}}' \
+	>> "$dir/compacted.jsonl" || exit 1
+
+git init -q "$dir/replaced" && mkdir "$dir/replaced/.agents" && printf 'replaces=decision\n' > "$dir/replaced/.agents/harness.conf" || exit 1
+mkdir -p "$dir/scratch/auto" && touch "$dir/scratch/auto/4242"
 
