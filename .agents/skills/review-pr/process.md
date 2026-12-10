@@ -40,7 +40,9 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
    #2360 met two requirements of #2341 in part, and neither issue said so until a reader asked.
 4. A PR based on another branch rather than `master` is stacked: review it against its own base, and
    read the whole stack first, because what one PR seems to delete may have moved to a PR stacked on
-   top of it — check there before reporting a deletion as a loss.
+   top of it — check there before reporting a deletion as a loss. On a pull request another person
+   opened, the review reads the patch against its own base and does not check that it rebases onto
+   master, which is the author's task; on one of the posting account's own, the rebase is ours.
 5. Work on `review/<pr number>`, started from the author's head. The number is what lets the author,
    and the next reviewer, find the branch; a name of your own choosing does not.
 
