@@ -18,7 +18,9 @@
 //
 // Usage: Workflow({scriptPath: '.agents/skills/review-pr/review.js', args: {...}})
 //   pr          the pull request, or 0 for a branch none opened yet, which has no conversation to read
-//   branch      the author's branch, fetched and pushed by name
+//   branch      the author's branch, fetched by name, and pushed by name only where the posting account opened
+//               the pull request: on another author's, the fixups go on review/<pr>-fixups and the build waits
+//               for the author's answer to them
 //   head, base  the head to review and the base it sits on, as full or short SHAs
 //   scratch     an absolute directory for worktrees and the checkpoint
 //   validated   {suite: "pass:N fail:0 skip:0", core: "<srcversion>", examples: [...]} when the exact
@@ -142,6 +144,12 @@ fork point, so a base that moved past it does not carry the branch onto it), sin
 and the maintainer's first review reads it squashed; push it with \`git push origin HEAD:refs/heads/${a.branch}
 --force-with-lease=refs/heads/${a.branch}:<the head you started from>\` (where \`origin\` is not writable from
 this machine, CLAUDE.local.md says how it pushes), and your answer's tip is the head after the fold.`
+// a review's fixups reach a pull request's branch only where the posting account opened it
+const THEIRS = !a.pr ? '' : ` Read who opened the pull request before your first fixup, or before your answer where you
+make none, \`user.login\` of \`${api(`repos/${github}/pulls/${a.pr}`)}\`, against the account that posts, \`login\` of
+\`${api('user')}\`: where they differ, or the account cannot be read, \`${a.branch}\` is the author's and takes nothing
+from this review, and the fixups go to \`refs/heads/review/${a.pr}-fixups\` in its place, a branch of ours the review
+links as suggestions. Your answer's theirs says so.`
 
 // a SHA handed by hand can name no commit, and the branch's tip, which an agent then reaches for, is not the one meant
 const NAMED = (shas, answer) => `Resolve ${[...new Set(shas.filter(Boolean))].map(s => `\`${s}\``).join(', ')} once
@@ -245,7 +253,7 @@ does not reach is dropped.
 
 ${FIXUP} Its SHA goes in the checkpoint line. Ask of each one whether the finding is answered by removing
 rather than adding. A fixup that changes what the project builds must at least build clean before it leaves
-your phase; the suite is the Build phase's.${(a.defects || []).length ? `
+your phase; the suite is the Build phase's.${THEIRS}${(a.defects || []).length ? `
 
 The Build phase plants each defect below over your tip, and a fixup over a line one carries leaves it unable to
 apply. After your last fixup, run \`git apply --check <patch>\` of each over your tip; one that no longer
@@ -270,7 +278,7 @@ longer stands alone, a message the move made untrue. A commit range-diff marks \
 the branch: the new base carries it when a pull request below merged, as \`git log --oneline <old>..${a.base}\`
 shows, and the move dropped it otherwise.
 
-${FIXUP} Its SHA goes in the checkpoint line.
+${FIXUP} Its SHA goes in the checkpoint line.${THEIRS}
 `
 
 const unrun = (a.examples || []).filter(e => !(a.validated?.examples || []).includes(e))
@@ -418,10 +426,11 @@ const FINDINGS = {
     body: { type: 'string', description: 'the body the pull request opens with, when one was handed to correct' },
     title: { type: 'string', description: 'the title the pull request opens with, when one was handed to correct' },
     findings_left: LEFT,
+    theirs: { type: 'boolean', description: 'true when the pull request was opened by an account other than the one that posts, or the account could not be read; false for a branch with no pull request' },
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'findings_left', 'notes'],
+  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'findings_left', 'theirs', 'notes'],
 }
 
 const BUILD_OUT = {
@@ -453,7 +462,7 @@ const BUILD_OUT = {
   required: ['totals', 'core', 'head', 'clean', 'findings_left'],
 }
 
-let reviewer = null
+let reviewer = null, waits = false
 if (a.reviewer !== false) {
   phase('Review')
   const prompt = (a.reviewed ? REREAD : REVIEW) + CEILING
@@ -465,6 +474,8 @@ if (a.reviewer !== false) {
     last = reviewer.tip
     reviewer = await agent(prompt, { ...options, label: `${options.label}:${n}` })
   }
+  // what the review found on another author's pull request is the author's to answer before the host runs it
+  waits = !!reviewer?.theirs && (!reviewer.ready || reviewer.fixups.length > 0)
   if (reviewer?.ceiling) {
     log(`the reviewer stopped at the ceiling with no fixup since its last launch; the session reads ${checkpoint}`)
     reviewer = null
@@ -506,6 +517,8 @@ const changed = a.reviewer !== false && (!reviewer || reviewer.fixups.length > 0
 let build = null
 if (a.build === false)
   log('build skipped: nothing runs on the host for this tree')
+else if (waits)
+  log(`build skipped: #${a.pr} is another author's and its review did not pass it, so the round after the author's answer builds it`)
 else if (!a.validated || changed || unrun.length) {
   phase('Build')
   build = await agent(BUILD(tip, !a.pr && (read?.body || reviewer?.body || a.body)), { label: `build:${a.pr || a.branch}`, phase: 'Build', agentType: agents.build?.type || 'lunatik-host', schema: BUILD_OUT, ...builder })

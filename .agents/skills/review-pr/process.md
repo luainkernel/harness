@@ -22,7 +22,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
    rejects may load under a current one — and exhaust the working path before writing "could not run".
    A reviewer with the machine drives it to ground rather than asking the author to confirm what the
    machine could have said. The base to diff against is `origin/master`, not the local `master`, which
-   may have drifted; `git rev-list --count origin/master..master` says whether it did.
+   may have drifted; `git rev-list --count origin/master..master` says whether it did. On a pull request
+   another account opened, the build waits once the review found problems: the author answers them, and
+   the round after the answer builds what it leaves, since a run of a head still to change is work the
+   merge never reads.
 2. List every file the pull request touches (`gh pr view <n> --json files`) and read from that list.
    The patch spans the repo, not the feature's folder, so a claim that the PR contains or lacks a file
    is grounded in that changeset, never in a directory listing scoped to where you assumed it would
@@ -163,6 +166,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   shape is a snapshot of a plan, not the API's documentation, and stays out. A fixup is the
   reviewer's code with no reviewer, so it gets the pass the author's code got. A consistency fix on
   the branch's own code is done now, not deferred.
+* A fixup reaches the pull request's branch only where the posting account opened it. On one another
+  account opened, from a fork or from a branch of the repository alike, the fixups go on
+  `review/<N>-fixups`, a branch of ours, and each comment offers its fixup there as a suggestion: the
+  author's branch is theirs to change, and the author takes or answers what the review found.
 * A script or command handed to the author is one you ran, not one you syntax-checked or copied from a
   doc. `bash -n` passing is not the script working, and "it is the README's own command" is not "it
   runs here". If the environment cannot verify it — a stale module, a skewed signature in the way —
