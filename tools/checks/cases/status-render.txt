@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+
+$ status-render.sh <session>/none.txt
+usage: <render> [--ask] <items>
+exit 2
+$ status-render.sh <session>/items.txt
+<session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
+<session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
+<session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
+luainkernel/harness#7: GitHub does not answer; the row says so
+exit 1
+Status: <now>, lido agora no GitHub
+Sprint 3 · o status sai de um script
+
+TL;DR
+- O status é montado por tools/status-render.sh; a sessão edita só os itens
+   que mudaram.
+- Uma linha de TL;DR que passa da largura do arquivo é quebrada sob o traço
+   que a abre, como esta.
+
+Tema     Item                      Onde está                        Próximo passo                            Quem
+harness  luainkernel/harness#369   issue aberta                     review                                   agent
+lunatik  luainkernel/lunatik#2800  PR aberta, CI rodando, revisada  aguardando o CI                          maintainer
+luaebpf  luainkernel/luaebpf#40    rascunho, sem CI                 review rodando                           agent
+plano    um item sem issue         -                                escrever o plano de uma fase que não t…  session
+harness  luainkernel/harness#7     GitHub não respondeu             ler                                      session
+vazio    -                         -                                uma célula de 39 caracteres, acentuação  session
+
+Detalhe por item
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub
+- luainkernel/harness#369 (harness)
+  📌 o status sai dos itens e do GitHub, não de memória
+  ❗ cada status escrito à mão gasta tokens | e perde detalhe
+  🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
+- luainkernel/lunatik#2800 (lunatik)
+  👤 ele lê
+  🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0 · revisão
+     APPROVED de lneto 10/12 17:00
+- luainkernel/luaebpf#40 (luaebpf)
+  🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
+     small · head 1111111
+- um item sem issue (plano)
+  ⏸ espera a D3
+- luainkernel/harness#7 (harness)
+- - (vazio)
+
+Desde o último status
+- nada ainda
+
+Decisões abertas, em <session>/decisions.txt
+D3. Qual forma?
+$ status-render.sh <session>/items.txt
+<session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
+<session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
+<session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
+luainkernel/lunatik#2800: the item says it runs or waits, "aguardando o CI", and GitHub says it merged; read it there and edit the item
+luainkernel/luaebpf#40: the item says it runs or waits, "review rodando", and GitHub says it took a push and got a review since the last render; read it there and edit the item
+luainkernel/harness#7: GitHub does not answer; the row says so
+exit 1
+Status: <now>, lido agora no GitHub
+Sprint 3 · o status sai de um script
+
+TL;DR
+- O status é montado por tools/status-render.sh; a sessão edita só os itens
+   que mudaram.
+- Uma linha de TL;DR que passa da largura do arquivo é quebrada sob o traço
+   que a abre, como esta.
+
+Tema     Item                      Onde está                       Próximo passo                            Quem
+harness  luainkernel/harness#369   issue fechada 10/12 18:00       review                                   agent
+lunatik  luainkernel/lunatik#2800  mergeada 10/12 19:00            aguardando o CI                          maintainer
+luaebpf  luainkernel/luaebpf#40    PR aberta, CI falhou, revisada  review rodando                           agent
+plano    um item sem issue         -                               escrever o plano de uma fase que não t…  session
+harness  luainkernel/harness#7     GitHub não respondeu            ler                                      session
+vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
+
+Detalhe por item
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub
+- luainkernel/harness#369 (harness)
+  📌 o status sai dos itens e do GitHub, não de memória
+  ❗ cada status escrito à mão gasta tokens | e perde detalhe
+  🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
+- luainkernel/lunatik#2800 (lunatik)
+  👤 ele lê
+  🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0
+  ⚠ o GitHub passou deste item: mergeada 10/12 19:00; o item ainda diz
+     "aguardando o CI"
+- luainkernel/luaebpf#40 (luaebpf)
+  🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
+     small · head 2222222 · revisão CHANGES_REQUESTED de lneto 10/12 19:30
+  ⚠ o GitHub passou deste item: PR aberta, CI falhou, revisada; o item ainda
+     diz "review rodando"
+- um item sem issue (plano)
+  ⏸ espera a D3
+- luainkernel/harness#7 (harness)
+- - (vazio)
+
+Desde o último status (<shown>)
+- nada ainda
+- ✅ luainkernel/harness#369 fechada 10/12 18:00
+- ✅ luainkernel/lunatik#2800 mergeada 10/12 19:00
+- 🔄 luainkernel/luaebpf#40: push, head 2222222
+- 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
+
+Decisões abertas, em <session>/decisions.txt
+D3. Qual forma?

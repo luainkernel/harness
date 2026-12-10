@@ -19,7 +19,7 @@ jobs:
       with:
         fetch-depth: 0
     - name: Install dependencies
-      run: bash tools/retry.sh 5 90 sudo apt-get install -yq gawk jq
+      run: bash tools/retry.sh 5 90 sudo apt-get install -yq gawk jq bsdextrautils
     - name: Stage the pull request's diff
       # pre-commit reads the index, so the diff against the base is staged as a commit would be
       if: github.event_name == 'pull_request'
@@ -47,6 +47,9 @@ jobs:
     - name: Usage cases
       # usage.sh's tables over a fixture of transcripts, read again against those it was proved on
       run: bash tools/checks/usage-cases.sh
+    - name: Status cases
+      # status-render.sh's status over a session's items and a gh that answers, read again against the one it was proved on
+      run: bash tools/checks/status-render-cases.sh
     - name: Advisory checks
       # heuristics that nudge a review; they annotate the run and do not fail it
       if: github.event_name == 'pull_request'
