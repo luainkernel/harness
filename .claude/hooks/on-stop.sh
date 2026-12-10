@@ -39,7 +39,7 @@ handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$ses
 away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
 findings=$(for check in decision reboot-capture handoff citation tldr settled; do bash "$checks/$check.sh" "$reply"; done
 	bash "$checks/questions-file.sh" "$reply" "$transcript"
-	if [ -e "$away" ]; then bash "$checks/idle.sh" "$reply"; else bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript"; fi)
+	if [ -e "$away" ]; then bash "$checks/idle.sh" "$reply" "$transcript"; else bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript"; fi)
 [ -n "$findings" ] || exit 0
 jq -n --arg reason "${findings//$reply/the reply}" '{decision: "block", reason: $reason}'
 exit 0

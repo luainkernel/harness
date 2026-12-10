@@ -920,7 +920,13 @@ naming only what its runs in flight waited on, with dozens of open issues free i
 read, and he asked "pq vc nao disparou trabalho?", then wrote "vc ja tinha que ter corrigido isso..
 eh um problema grave" (luainkernel/harness#228). The check reads the reply and not the hand-off, so it
 costs one more request per stop of his absence, a stop that already said why nothing is ready
-included, in place of a format of the hand-off's queue that a check would read.
+included, in place of a format of the hand-off's queue that a check would read. One stop it lets pass
+unread: where the session's transcript, which `on-stop.sh` hands it, shows two workflows it launched
+whose notification or stop has not come, the bound of *Skills*, a slot no stop can fill. Over one
+session's two days, from 2026-12-04 to 2026-12-06, it had sent back 52 stops at exactly that bound:
+37 came back as a reply rewritten and nothing more, each about 0.44M tokens of cache read, and 15
+took work no workflow does, a comment, a merge, a triage, which the stop at the bound no longer asks
+for (luainkernel/harness#311).
 
 `.claude/hooks/on-compact.sh`, run as a session starts again after a compaction (`SessionStart`, matcher
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or
