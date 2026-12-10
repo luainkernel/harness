@@ -629,13 +629,19 @@ reply that answered "numa tabela" with a paragraph in each cell reached the main
 all, in four sessions.
 
 `status.sh` reads the same message for a request for where the work stands, "status" or "andamento",
-and `on-prompt.sh` tells the turn what the reply holds: read from GitHub, the runs and the hand-off, a
-TL;DR that places the work in the epic it serves and its phase of how many, then a table with a row per
-issue or pull request, the epic's phases among them, where it stands and its next step with who takes
-it, and below it what was done since the last status and the decisions that wait on him. The
-maintainer asked on 2026-12-03 that the status be "uma regra nossa para mostrar o andamento e o que
-falta", and the same day, given a status of a run in flight, a grant and a queue of pull requests,
-asked "mas em alto nivel, em que ponto estamos do projeto?" and "vc deveria saber responder o 'status'".
+and `on-prompt.sh` runs `tools/status-render.sh --ask` over the items the session keeps in
+`/tmp/session-<name>/items.txt`, its name the last title its transcript carries, and hands the turn
+what the render printed and the `status.txt` it wrote: a TL;DR that places the work in the epic it
+serves and its phase of how many, a table with a row per issue or pull request, the epic's phases among
+them, where GitHub says it stands and its next step with who takes it, the detail of each, what was done
+since the last status and the decisions that wait on him. The session edits only the items that changed,
+renders again and points the reply to the file; where it keeps no items yet, the turn is told where to
+keep them. The maintainer asked on 2026-12-03 that the status be "uma regra nossa para mostrar o
+andamento e o que falta", and the same day, given a status of a run in flight, a grant and a queue of
+pull requests, asked "mas em alto nivel, em que ponto estamos do projeto?" and "vc deveria saber
+responder o 'status'"; on 2026-12-10, after a session rebuilt it by hand and lost the detail of each
+item, he wrote "eu tinha dado ordem expressa de termos um script para montar esse status"
+(luainkernel/harness#369).
 
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
@@ -700,7 +706,8 @@ reads no table.
 
 `status-render-cases.sh`, which the `Checks` workflow runs, holds `tools/status-render.sh` to what it
 prints and to the `status.txt` it writes, kept in `cases/status-render.txt`, over the items of a session
-it writes and a gh that answers as GitHub stood at a first render and as it stands at the next: the
+it writes and a gh that answers as GitHub stood at a first render and as it stands when the maintainer
+asks for the status, through `on-prompt.sh`, and at the session's render after it: the
 format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, and the
 render's sweep names an item that says it runs or waits after GitHub merged it, closed it or moved it
 (luainkernel/harness#369, luainkernel/harness#358).

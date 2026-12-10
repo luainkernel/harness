@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs tools/status-render.sh over the items of a session this writes, under the gh of cases.sh answering
-# from GitHub as it stood at a first render and as it stands at a later one, and compares what each render
+# from GitHub as it stood at a first render and as it stands when the maintainer asks for the status, which
+# .claude/hooks/on-prompt.sh renders, and at the session's render after it, and compares what each step
 # prints and the status.txt it leaves with cases/status-render.txt: the format is the one the maintainer
 # took on 2026-12-10, and no verdict of cases.sh reads a file's text. Prints the diff and exits 1 when
 # they differ.
@@ -16,6 +17,7 @@ render=$(readlink -f "$dir/../status-render.sh")
 session=$(mktemp -d /tmp/session-status-render-cases.XXXXXX) || exit 1
 scratch=$(mktemp -d) || exit 1
 trap 'rm -rf "$session" "$scratch"' EXIT
+name=${session#/tmp/session-}
 mkdir "$scratch/bin"
 ln -s "$dir/cases/stub/gh" "$scratch/bin/gh"
 export PATH=$scratch/bin:$PATH TZ=UTC
@@ -38,6 +40,10 @@ quebrado | luainkernel/harness#1 | sem o quarto campo
 harness | luainkernel/harness#7 | ler | session
 vazio |  | uma célula de 39 caracteres, acentuação | session
 EOF
+# the transcript names the session by its last title, which a /rename writes
+printf '{"type":"custom-title","customTitle":"other"}\n{"type":"custom-title","customTitle":"%s"}\n' "$name" \
+	> "$scratch/named.jsonl"
+printf '{"type":"custom-title","customTitle":"%s"}\n' "$name-none" > "$scratch/none.jsonl"
 printf 'Decisões, responda pelo ID e pela letra\nD3. Qual forma?\nA) uma\nB) outra\n- D2 respondida\n' > "$session/decisions.txt"
 issue='{"state":"open","html_url":"https://github.com/luainkernel/harness/issues/369","labels":[{"name":"medium"}],"closed_at":null}'
 pull='{"state":"open","html_url":"https://github.com/luainkernel/lunatik/pull/2800","labels":[],"pull_request":{},"closed_at":null}'
@@ -72,11 +78,20 @@ run() {
 	echo "exit $?"
 	cat "$session/status.txt" 2> /dev/null
 }
+# what the hook hands the turn as the maintainer asks for the status in the session <transcript> names
+ask() {
+	echo "\$ on-prompt.sh status, $1"
+	jq -cn --arg transcript "$scratch/$1" '{prompt: "status", session_id: "s", transcript_path: $transcript}' |
+		(cd "$scratch" && bash "$dir/../../.claude/hooks/on-prompt.sh") | jq -r .hookSpecificOutput.additionalContext
+}
 {
 	run "$session/none.txt"
+	ask none.jsonl
 	GH_ANSWERS=$scratch/first run "$session/items.txt"
+	GH_ANSWERS=$scratch/then ask named.jsonl
 	GH_ANSWERS=$scratch/then run "$session/items.txt"
-} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" \
+} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|$name|<name>|g" \
+	-e 's/^\(\[status\] .*\)Status: .*, lido agora no GitHub$/\1Status: <now>, lido agora no GitHub/' \
 	-e 's/^Status: .*, lido agora no GitHub$/Status: <now>, lido agora no GitHub/' \
 	-e 's/^Desde o último status (.*)$/Desde o último status (<shown>)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/status-render.txt") "$scratch/got" && echo "status-render-cases: same"
