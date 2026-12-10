@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory context-budget.fixture.sh builds, each case the checkout the check is handed
+# args
+# at its ceiling: a rule that names paths adds nothing, and a file imported twice adds it once
+silent	at
+# with no budget key, the default, and an AGENTS.md read where no CLAUDE.md is
+silent	none
+fails	over
+fails	agents
+# a byte under: each file counted, the rule that names no paths and the import of an import among them,
+# listed largest first
+# env: BASH_ENV=lines.sh
+# env: EXPECT=context-budget: 1023 bytes load before a session's first turn, past the ceiling of 1022:\n  400 mount/AGENTS.md\n  300 mount/rules/free.md\n  200 b.md\n  100 a.md\n  23 CLAUDE.md\nA passage that governs a step belongs to the skill of that step, one that governs a kind of file to the path rule of that kind, which load only when the step runs or the file is read.
+status 1	past

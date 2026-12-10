@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Pre-commit hook: reject any staged file that carries the machine it was written
-# on (machine-leak.sh), a copy of a file of the harness (copies.sh), an AGENTS.md
-# or a CONVENTIONS.md past its ceiling (context-budget.sh) and, each where the
+# on (machine-leak.sh), a copy of a file of the harness (copies.sh), a tree whose
+# sessions load past its ceiling before a first turn (context-budget.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
