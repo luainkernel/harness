@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# args
+# what a render left, the items of a session never rendered, a directory with neither and one that is not there
+silent	rendered
+silent	answered
+silent	empty
+silent	nothere
+# a file written by hand, edited after its render, or rendered from items edited since
+fails	byhand
+fails	edited
+fails	stale
+fails	editedstatus
+fails	staleitems
+fails	noitems

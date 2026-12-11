@@ -722,6 +722,15 @@ answer, over an item that breaks the layout and with nothing open: the maintaine
 rule above and under each question, the body at three spaces, the recommendation that names every other option
 and an option never relettered once shown, is the script's and no session's memory (luainkernel/harness#385).
 
+`session-files.sh` reads the directory of a session, `/tmp/session-<name>` as `session-dir.sh` names it from the last
+title of its transcript, for the `status.txt` and the `decisions.txt` it keeps for the maintainer, and names each that
+its renderer did not write: one with no `status.sum` or `decisions.sum` beside it, which is a file written by hand, one
+that no longer matches its sums, and the items edited since the render. `.claude/hooks/on-stop.sh` runs it when a
+turn ends and sends the finding back once, and `on-prompt.sh` keeps the status's items in the same directory, so the
+scripts and the check read one. Sessions rebuilt both files by hand and lost, each time, the layout the maintainer
+had corrected: the check is the machine's, where the rule of luainkernel/harness#369 had been a line a session
+forgot (luainkernel/harness#385).
+
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
 fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline

@@ -7,6 +7,7 @@
 # tools/checks/reboot-capture.sh, tools/checks/handoff.sh, tools/checks/citation.sh,
 # tools/checks/tldr.sh, tools/checks/settled.sh, tools/checks/questions-file.sh and
 # tools/checks/clear-notice.sh, or tools/checks/idle.sh in its place while the maintainer is away, and
+# tools/checks/session-files.sh over the directory tools/checks/session-dir.sh names for the session, and
 # sends it back once
 # when it hands the maintainer a decision without the question, the options and a recommendation, or
 # recommends an option for keeping an API, lays out a decision in a turn that wrote no file of the
@@ -14,7 +15,8 @@
 # nothing captured for, hands him a long command to copy, cites a rule it does not quote from the
 # tree, runs long without a TL;DR, asks him whether to file a finding, or says the session can be
 # cleared, or ends the turn that wrote its hand-off, without the clear notice, or ends on more than a
-# wait on his decision while he is away; the checks are plain
+# wait on his decision while he is away, or leaves a status.txt or a decisions.txt of the session's
+# directory that its renderer did not write; the checks are plain
 # path-taking scripts (.agents/rules/checks.md), this only translates.
 
 input=$(cat)
@@ -38,6 +40,7 @@ session=$(printf '%s' "$input" | jq -r '.session_id')
 handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$session.md
 away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
 findings=$(for check in decision reboot-capture handoff citation tldr settled; do bash "$checks/$check.sh" "$reply"; done
+	bash "$checks/session-files.sh" "$(bash "$checks/session-dir.sh" "$transcript")"
 	bash "$checks/questions-file.sh" "$reply" "$transcript"
 	if [ -e "$away" ]; then bash "$checks/idle.sh" "$reply" "$transcript"; else bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript"; fi)
 [ -n "$findings" ] || exit 0

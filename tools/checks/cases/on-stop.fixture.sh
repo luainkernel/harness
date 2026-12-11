@@ -69,3 +69,7 @@ jq -nc '{type: "user", isCompactSummary: true, message: {role: "user", content: 
 git init -q "$dir/replaced" && mkdir "$dir/replaced/.agents" && printf 'replaces=decision\n' > "$dir/replaced/.agents/harness.conf" || exit 1
 mkdir -p "$dir/scratch/auto" && touch "$dir/scratch/auto/4242"
 
+# a session its transcript titles, whose directory under /tmp, a link to one here, holds a decisions.txt no render wrote
+jq -nc '{type: "custom-title", customTitle: "on-stop-cases"}' > "$dir/titled.jsonl" || exit 1
+mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && ln -sfn "$dir/session" /tmp/session-on-stop-cases || exit 1
+
