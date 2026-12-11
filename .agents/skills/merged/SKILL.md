@@ -172,7 +172,7 @@ copy, which no bump moves, and takes a pull request that mounts it in its place:
 The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's CI, which runs the shared
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
 D102 B): `merge-guard.sh` reads that commit on the harness's trunk, named by a tag, carrying the
-`agent-review` status and passing the check runs its push to the trunk started, and asks no status of
+`agent-review` status and passing the workflow runs its push to the trunk started, and asks no status of
 the bump's own head.
 
 The bump's body says what the release changes for the project, from its notes, and the line that names

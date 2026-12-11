@@ -17,11 +17,16 @@ block	gh api -X PATCH repos/luainkernel/harness/releases/9 -f tag_name=v0.1.1 -F
 # a release already published, and a draft cut on a branch's name, which moves under it
 block	gh api -X PATCH repos/luainkernel/harness/releases/3 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/luainkernel/harness/releases/4 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
-# a cut off the trunk, with no agent-review status, whose CI failed, and with no check run
+# a cut off the trunk, with no agent-review status, whose CI failed, with no workflow run, and one of whose
+# workflow runs has not ended
 block	gh api -X PATCH repos/luainkernel/harness/releases/5 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/luainkernel/harness/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/luainkernel/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/luainkernel/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/10 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# GitHub refuses the workflow runs of the cut, and its statuses
+block	gh api -X PATCH repos/luainkernel/harness/releases/11 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/luainkernel/harness/releases/12 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # a repository other than the harness's, and gh's own form, which the script never writes
 block	gh api -X PATCH repos/luainkernel/lunatik/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh release edit v0.1.2 -R luainkernel/harness --draft=false
@@ -29,12 +34,13 @@ block	gh release edit v0.1.2 -R luainkernel/harness --draft=false
 # env: GH_TOKEN=
 block	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # env: GH_TOKEN=cases
-# a repository HARNESS_JUDGED names takes no agent-review status, and a cut with no check run, its CI
-# suspended, but one whose CI failed or off its trunk stays refused
+# a repository HARNESS_JUDGED names takes no agent-review status, and a cut with no workflow run, its CI
+# suspended, but one whose CI failed, whose workflow runs GitHub refuses or off its trunk stays refused
 # env: HARNESS_JUDGED=Example/Judged
 pass	gh api -X PATCH repos/example/judged/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 pass	gh api -X PATCH repos/example/judged/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/judged/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/judged/releases/11 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/judged/releases/5 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # and so does one that shares the harness's name, a layer over it, while the harness's own stays held

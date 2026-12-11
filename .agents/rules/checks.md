@@ -351,9 +351,9 @@ any file of the harness's own repository, and a head that carries the
 ready, or a fix of at most 20 lines after its review that a comment names, or, on a
 pull request that changes none of the files `gh_proved` names but as a port or a fix with its cases, a comment of the posting
 account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
-passed every check run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
+passed every workflow run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
 `Checks` run warns of without failing. A repository whose CI runs no job, its workflows suspended,
-passes on its local gate where its head has no check run, and a line `<owner>/<name> <ERE>` of
+passes on its local gate where its head has no workflow run, and a line `<owner>/<name> <ERE>` of
 `HARNESS_LOCAL_GATES` in the machine's environment names it: a comment of the posting account that
 names the head holds a line the ERE matches, the one the gate prints on a pass. Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
@@ -367,7 +367,7 @@ a merge went to him as a script once the classifier refused the session's `MERGE
 `/clear` had started, which held none of his order, and he answered "vc deveria ter feito a estrutural de
 inicio e nao tentar contorna-la me empurrando trabalho" (2026-11-29). A bump of the mount, a pull request whose one file is the
 submodule, carries no status of its own: the commit it pins does, on the harness's trunk, where the
-merged skill sets it after the merge, with the check runs the push to that trunk started, all passed,
+merged skill sets it after the merge, with the workflow runs the push to that trunk started, all passed,
 and a tag of the harness names that commit, since a mount pins a release and nothing between two:
 the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik and luaebpf through
 some forty pull requests each (D259 C).
@@ -443,9 +443,11 @@ que publica, nao eu", and the publish waited on his "publica a v0.1.1". It hands
 a hook input, the write that publishes the draft, and runs it only where the guard exits 0: a draft of
 the harness's own repository, or of one `HARNESS_JUDGED` names, whose tag is `v<major>.<minor>.<patch>`
 and held by no ref yet, cut on a full SHA of the default branch, since GitHub reads a branch's name at
-the publish, whose check runs all passed and which carries the `agent-review` status `merge-guard.sh`
-asks of the pin of a bump; a repository `HARNESS_JUDGED` names takes neither the status nor a check run,
-since its merges took neither, but one whose CI failed stays refused. The guard is wired to no hook: a
+the publish, whose workflow runs all passed and which carries the `agent-review` status `merge-guard.sh`
+asks of the pin of a bump; a repository `HARNESS_JUDGED` names takes neither the status nor a workflow run,
+since its merges took neither, but one whose CI failed stays refused. Both guards read the workflow
+runs and not the check runs, which GitHub gives a fine-grained token no permission for, and
+`release-guard.sh` names in its refusal a lookup GitHub did not answer. The guard is wired to no hook: a
 publish the maintainer orders goes as the skill spells it. Its arguments are held to a repository's
 name, a number and a tag.
 

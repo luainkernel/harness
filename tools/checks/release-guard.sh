@@ -7,7 +7,7 @@
 # release, and runs that write only where this exits 0: the session publishes a release of the harness's
 # own repository, or of one a line of $HARNESS_JUDGED names, only when the draft carries the tag the
 # write names, a v<major>.<minor>.<patch> no ref of the repository holds yet, and is cut on a full SHA
-# of the repository's default branch whose check runs all passed, a repository HARNESS_JUDGED names
+# of the repository's default branch whose workflow runs all passed, a repository HARNESS_JUDGED names
 # passing where it has none, and which carries the agent-review status that merge-guard.sh asks of the
 # pin of a bump, in the harness's own (the release skill, step 5). Blocks (exit 2) such a write
 # otherwise, or where GitHub, asked with the credential the command carries, does not answer; silent
@@ -51,9 +51,15 @@ while IFS= read -r publish; do
 	own=false
 	gh_harness "$repo" && ! gh_judged "$repo" && own=true
 	GH_TOKEN=$token gh_ontrunk "$repo" "$cut" || refuse "${cut:0:9} is not on the trunk of $repo"
-	GH_TOKEN=$token gh_passed "$repo" "$cut" || { [ $? -eq 2 ] && ! $own; } ||
-		refuse "the CI of ${cut:0:9} has not passed"
-	! $own || GH_TOKEN=$token gh_reviewed "$repo" "$cut" || refuse "${cut:0:9} carries no agent-review status"
+	GH_TOKEN=$token gh_passed "$repo" "$cut" || case $? in
+		2) ! $own || refuse "the CI of ${cut:0:9} has not passed" ;;
+		3) refuse "GitHub did not answer for the workflow runs of ${cut:0:9}" ;;
+		*) refuse "the CI of ${cut:0:9} has not passed" ;;
+	esac
+	! $own || GH_TOKEN=$token gh_reviewed "$repo" "$cut" || case $? in
+		2) refuse "GitHub did not answer for the statuses of ${cut:0:9}" ;;
+		*) refuse "${cut:0:9} carries no agent-review status" ;;
+	esac
 done <<< "$publishes"
 
 exit 0

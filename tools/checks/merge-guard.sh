@@ -6,17 +6,17 @@
 # PreToolUse (Bash) hook: the session merges a pull request without the maintainer only when the
 # posting account opened it on the repository's default branch, it changes the harness alone, its head carries the
 # agent-review status, or the pull request changes no file gh_proved names, but as a port or a fix with its cases, and a
-# comment of the posting account on it names the head, and passed every check run, and none of its
+# comment of the posting account on it names the head, and passed every workflow run, and none of its
 # commits waits for a squash, which
 # the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). A repository whose CI
 # runs no job, which a line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES names in the machine's
-# environment, passes where its head has no check run on a comment of the posting account that names
+# environment, passes where its head has no workflow run on a comment of the posting account that names
 # the head and holds a line the ERE matches, the one its local gate prints on a pass. A repository a line
 # of $HARNESS_JUDGED names, where the maintainer ordered the session's harness pull requests merged on its
 # own evaluation, passes on a comment of the posting account that names the head, on a pull request
 # labelled harness or of the harness's own repository, in place of the paths, the review and the CI. A bump of the mount, whose
 # one file is the submodule, carries the agent-review status of the harness commit it pins instead, a
-# commit on the harness's trunk that a release tag names and that passed every check run of its own
+# commit on the harness's trunk that a release tag names and that passed every workflow run of its own
 # (the merged skill, section 5).
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. This blocks
