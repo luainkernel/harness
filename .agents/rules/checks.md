@@ -514,6 +514,22 @@ by path would take a check of the project's own that shares a name with one of t
 the trees that mount the harness it names no file. Neither takes a marker: what a project needs of
 the harness it runs from the mount.
 
+`placement-guard.sh`, wired before Write and Edit, refuses a file of a checkout that mounts the harness
+whose path below the checkout's root is one the mount tracks under `tools/`, `.agents/` or
+`.claude/hooks/`, and a skill directory, an agent or a rule under a `.agents/` of any depth whose name
+is one of the mount's, and names the mount's file and `.agents/rules/placement.md`: `copies.sh` reads a
+file's bytes, so a copy edited once passed it and every later fix went to the copy
+(luainkernel/harness#395). It reads the checkout of the file edited and not the one the session runs
+in, so a worktree and a layer are read as their own. It passes the harness's own checkout and its
+worktrees, a file edited inside the mount, a path that resolves into it through a link, a checkout that
+mounts none, a path the `own` key of the checkout's `.agents/harness.conf` matches, an extended regex
+over the project's paths for what it keeps its own at a mount's path, and a skill or an agent the
+layer lists under its `converging` key, named by one variable of the script, which luainkernel/harness#359
+settles. The root documents, `.claude/settings.json` and `.github/` are each project's own and are not
+read. A write through the shell, a redirection, `sed -i` or `cp`, is no Write or Edit and is not
+held. Its cases run over a fixture of a project, a layer, the harness's checkout and a checkout with no
+mount, and read the exit status alone, so the message it prints is read by hand.
+
 `scratch-guard.sh`, wired before a shell call, refuses a recursive `rm` of `scratch` itself, of a path one
 component under it, or of everything such a path holds: that is a workflow's scratch directory, where every
 phase of a batch keeps its checkpoints, defect patches and worktrees, and a phase removes its own worktree,

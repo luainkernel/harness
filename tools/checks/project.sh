@@ -36,6 +36,8 @@
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests)
+#   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
+#              mount's, which placement-guard.sh lets an edit write
 # A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
 
 # the checkout of the harness this file is in, through any link to it
