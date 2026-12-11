@@ -713,7 +713,8 @@ it writes and a gh that answers as GitHub stood at a first render and as it stan
 asks for the status, through `on-prompt.sh`, and at the session's render after it: the
 format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, and the
 render's sweep names an item that says it runs or waits after GitHub merged it, closed it or moved it
-(luainkernel/harness#369, luainkernel/harness#358). The first two renders open on the header
+(luainkernel/harness#369, luainkernel/harness#358), and it lists the open decisions of the `decisions.txt` that
+`decisions-render.sh` writes beside the items, a question that wraps over two lines listed whole (luainkernel/harness#388). The first two renders open on the header
 `tools/usage.sh --session` prints over a transcript it writes, what the session spent of the week's
 ceiling, and the last names a session Claude Code keeps no transcript of (luainkernel/harness#344).
 

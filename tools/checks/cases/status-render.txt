@@ -57,7 +57,10 @@ Desde o último status
 - nada ainda
 
 Decisões abertas, em <session>/decisions.txt
-D3. Qual forma?
+D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
+   inteira e não só a primeira linha dela?
+D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
+   duas colunas no terminal?
 $ on-prompt.sh status, named.jsonl
 [status] The maintainer asks where the work stands. <render> rendered <session>/status.txt from the items in <session>/items.txt and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, the tldr: lines and the done: lines with what was done that GitHub does not show; then run bash <render> --session s <session>/items.txt again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
 <session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
@@ -118,7 +121,10 @@ Desde o último status (<shown>)
 - 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
 
 Decisões abertas, em <session>/decisions.txt
-D3. Qual forma?
+D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
+   inteira e não só a primeira linha dela?
+D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
+   duas colunas no terminal?
 $ status-render.sh --session gone <session>/items.txt
 <session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
 <session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
@@ -172,7 +178,10 @@ Desde o último status (<shown>)
 - 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
 
 Decisões abertas, em <session>/decisions.txt
-D3. Qual forma?
+D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
+   inteira e não só a primeira linha dela?
+D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
+   duas colunas no terminal?
 --- sha256sum -c
 status.txt: OK
 items.txt: OK
