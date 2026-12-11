@@ -701,7 +701,9 @@ over a fixture of three agents' transcripts, past the ceiling, under it and with
 the transcripts `cases/usage.fixture.sh` writes, which `cases/usage.tables` keeps under the arguments
 that print each: what it counts rests on what Claude Code writes in a transcript, a request's usage on
 each line of its answer, a record with no newline at its end and the `derived-from` record that names the
-session a `/clear` ended, and the transcripts it was proved on
+session a `/clear` ended, the `nested_memory` attachment of a rule a path match loaded, the `instructions`
+attachment of the files of the start and the snapshot of the system prompt and the tools that
+`--context` reads, and the transcripts it was proved on
 are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
 reads no table.
 
