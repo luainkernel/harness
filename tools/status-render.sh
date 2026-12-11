@@ -228,14 +228,22 @@ while IFS=$'\t' read -r theme ref next who lines; do
 	} >> "$detail"
 done < "$tmp/items"
 
-# a continuation stands under the text past the mark or the dash its line opens with
+# a continuation stands under the text past the mark or the dash its line opens with; in the C locale awk
+# reads a byte at a time, as mawk does, and a column is a byte that continues none, two for an emoji
 wrap() {
-	awk -v width=$WIDTH '{
+	LC_ALL=C awk -v width=$WIDTH '
+	function columns(s,   wide, bytes, cont) {
+		wide = gsub(/[\360-\364]|❗|⏸|✅/, "&", s)
+		bytes = length(s)
+		cont = gsub(/[\200-\277]/, "", s)
+		return bytes - cont + wide
+	}
+	{
 		lead = substr($0, 1, match($0, /[^ ]/) - 1)
 		n = split($0, words, " ")
 		out = lead words[1]
 		for (w = 2; w <= n; w++) {
-			if (length(out) + 1 + length(words[w]) > width) {
+			if (columns(out) + 1 + columns(words[w]) > width) {
 				print out
 				out = lead "   " words[w]
 			} else
@@ -256,7 +264,7 @@ wrap() {
 	column -t -s $'\t' "$table"
 	echo
 	echo "Detalhe por item"
-	echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub"
+	echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub" | wrap
 	sed '/^- /!s/^/  /' "$detail" | wrap
 	echo
 	echo "Desde o último status${shown:+ ($(date -d "@$shown" '+%d/%m %H:%M'))}"
