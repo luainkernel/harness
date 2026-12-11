@@ -35,7 +35,8 @@ harness  luainkernel/harness#7     GitHub não respondeu             ler        
 vazio    -                         -                                uma célula de 39 caracteres, acentuação  session
 
 Detalhe por item
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
+   faz · 🔗 o GitHub
 - luainkernel/harness#369 (harness)
   📌 o status sai dos itens e do GitHub, não de memória
   ❗ cada status escrito à mão gasta tokens | e perde detalhe
@@ -88,7 +89,8 @@ harness  luainkernel/harness#7     GitHub não respondeu            ler         
 vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
 
 Detalhe por item
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
+   faz · 🔗 o GitHub
 - luainkernel/harness#369 (harness)
   📌 o status sai dos itens e do GitHub, não de memória
   ❗ cada status escrito à mão gasta tokens | e perde detalhe
@@ -143,7 +145,8 @@ harness  luainkernel/harness#7     GitHub não respondeu            ler         
 vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
 
 Detalhe por item
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
+   faz · 🔗 o GitHub
 - luainkernel/harness#369 (harness)
   📌 o status sai dos itens e do GitHub, não de memória
   ❗ cada status escrito à mão gasta tokens | e perde detalhe
