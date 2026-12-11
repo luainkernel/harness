@@ -7,6 +7,7 @@
 # from GitHub as it stood at a first render and as it stands when the maintainer asks for the status, which
 # .claude/hooks/on-prompt.sh renders, both opened on the header tools/usage.sh --session prints over a
 # transcript this writes, and at the session's render after it, for a session it keeps no transcript of,
+# and, beside the items, the decisions.txt tools/decisions-render.sh lays out, a question of it over two lines,
 # and compares what each step prints and the status.txt it leaves with cases/status-render.txt: the
 # format is the one the maintainer took on 2026-12-10, and no verdict of cases.sh reads a file's text. Prints the diff and exits 1 when
 # they differ.
@@ -52,7 +53,23 @@ EOF
 printf '{"type":"custom-title","customTitle":"other"}\n{"type":"custom-title","customTitle":"%s"}\n' "$name" \
 	> "$scratch/named.jsonl"
 printf '{"type":"custom-title","customTitle":"%s"}\n' "$name-none" > "$scratch/none.jsonl"
-printf 'Decisões, responda pelo ID e pela letra\nD3. Qual forma?\nA) uma\nB) outra\n- D2 respondida\n' > "$session/decisions.txt"
+# the decisions that wait, laid out by the script that writes them: a question that runs past a line wraps over two,
+# and one whose emoji take two columns each wraps short of where a count of one would break it
+cat > "$session/decisions-items.txt" << 'ITEMS'
+D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta inteira e não só a primeira linha dela?
+📌 o status copiava só a linha que abre a pergunta
+❗ ele lê a decisão pelo status e responde pelo ID
+A) A pergunta inteira.
+B) A primeira linha.
+over B: a pergunta cortada no meio não se responde.
+D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com duas colunas no terminal?
+📌 uma marca toma duas colunas
+❗ a linha que as conta como uma passa da largura
+A) Sim.
+B) Não.
+over B: o terminal as mostra assim.
+ITEMS
+bash "$dir/../decisions-render.sh" "$session" > /dev/null || exit 1
 issue='{"state":"open","html_url":"https://github.com/luainkernel/harness/issues/369","labels":[{"name":"medium"}],"closed_at":null}'
 pull='{"state":"open","html_url":"https://github.com/luainkernel/lunatik/pull/2800","labels":[],"pull_request":{},"closed_at":null}'
 ebpf='{"state":"open","html_url":"https://github.com/luainkernel/luaebpf/pull/40","labels":[{"name":"complexity: small"}],"pull_request":{},"closed_at":null}'

@@ -38,9 +38,9 @@ WIDTH=78
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
-# in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for a mark
+# in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for an emoji
 LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -v out="$tmp" '
-	function columns(s,   wide) { wide = gsub(/📌|❗|⏸/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
+	function columns(s,   wide) { wide = gsub(/[\360-\364]|❗|⏸|✅/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
 	function rule(   s, i) { for (i = 0; i < width; i++) s = s "="; return s }
 	# a continuation stands under the text past the mark or the letter its line opens with, and flat under the line
 	function wrap(lead, text, file, flat,   n, w, i, line) {

@@ -15,7 +15,8 @@
 # the session does not write.
 # The file is a TL;DR, a table aligned by column -t, plain text read in a terminal, under 40 characters
 # a cell and five columns, the detail of each item, what was done since the last status and the open
-# decisions, the `D<n>.` lines of decisions.txt beside <items>; it is in the maintainer's language.
+# decisions, the questions of decisions.txt beside <items>, each over the lines it takes there; it is in the
+# maintainer's language.
 # status.github beside it keeps what GitHub answered at the last render and at the last status the
 # maintainer was shown: --ask, the run as he asks for one, makes the last render that status, so the
 # session's render after its edits lists the same changes. --session opens the status on the header
@@ -273,7 +274,8 @@ wrap() {
 	decisions=$dir/decisions.txt
 	if [ -f "$decisions" ] && grep -qE '^D[0-9]+\.' "$decisions"; then
 		echo "Decisões abertas, em $decisions"
-		grep -E '^D[0-9]+\.' "$decisions" | wrap
+		# decisions-render.sh wraps a question at the same width over the lines up to the rule of = under it
+		awk '/^D[0-9]+\./ { question = 1 } /^=+$/ { question = 0 } question' "$decisions"
 	elif [ -f "$decisions" ]; then
 		echo "Decisões: nenhuma aberta em $decisions"
 	else
