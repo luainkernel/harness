@@ -14,7 +14,10 @@
 # whose pattern names a commit, neither one, before it commits through git --work-tree and a path a
 # space holds; wf_2222bbbb-002, a review-pr run, failed; wf_3333cccc-003, of another workflow, opened #7
 # and names no repository, and wf_4444dddd-004 has no record. No run record and no meta file ends in a
-# newline.
+# newline. Between the session's requests sit the lines --context reads, each of a size pad writes: the
+# files of the start, a rule a path match loaded, a system prompt, a meta line, a tool result that holds an
+# image, a thinking block and a compaction after which the start files load again; the agent's tool
+# definitions arrive in a snapshot after its first request, and a rule a path match loaded after it.
 #
 # Usage: bash tools/checks/cases/usage.fixture.sh <dir>
 
@@ -28,14 +31,26 @@ at() {
 	date -u -d "@$((start + $1))" +%FT%T.000Z
 }
 
+# pad <bytes> prints that many bytes, so a kind's share is known from the fixture
+pad() {
+	printf '%*s' "$1" '' | tr ' ' x
+}
+
 user() {
 	case $2 in
 		prompt) jq -nc --arg t "$(at "$1")" '{type: "user", timestamp: $t, origin: {kind: "human"},
 			message: {role: "user", content: "go on"}}' ;;
 		notification) jq -nc --arg t "$(at "$1")" '{type: "user", timestamp: $t, origin: {kind: "task-notification"},
 			message: {role: "user", content: "a task ended"}}' ;;
-		result) jq -nc --arg t "$(at "$1")" '{type: "user", timestamp: $t,
-			message: {role: "user", content: [{type: "tool_result", content: "done"}]}}' ;;
+		result) jq -nc --arg t "$(at "$1")" --arg text "$(pad "${3-4}")" '{type: "user", timestamp: $t,
+			message: {role: "user", content: [{type: "tool_result", content: $text}]}}' ;;
+		image) jq -nc --arg t "$(at "$1")" --arg text "$(pad "$3")" --arg data "$(pad "$4")" '{type: "user", timestamp: $t,
+			message: {role: "user", content: [{type: "tool_result", content: [{type: "text", text: $text},
+			{type: "image", source: {type: "base64", media_type: "image/png", data: $data}}]}]}}' ;;
+		summary) jq -nc --arg t "$(at "$1")" --arg text "$(pad "$3")" '{type: "user", timestamp: $t, isCompactSummary: true,
+			message: {role: "user", content: $text}}' ;;
+		meta) jq -nc --arg t "$(at "$1")" --arg text "$(pad "$3")" '{type: "user", timestamp: $t, isMeta: true,
+			message: {role: "user", content: $text}}' ;;
 		*) jq -nc --arg t "$(at "$1")" --arg text "$3" '{type: "user", timestamp: $t, message: {role: "user", content: $text}}' ;;
 	esac
 }
@@ -44,13 +59,40 @@ send() {
 	jq -nc --arg t "$(at "$1")" '{type: "api-request", timestamp: $t}'
 }
 
-# answer <second> <request> <model> <input> <cache write> <cache read> <output> [<command>]
+# answer <second> <request> <model> <input> <cache write> <cache read> <output> [<command> [<thinking bytes>]]
 answer() {
 	jq -nc --arg t "$(at "$1")" --arg id "$2" --arg model "$3" --argjson in "$4" --argjson cw "$5" --argjson cr "$6" \
-		--argjson out "$7" --arg command "${8-}" '{type: "assistant", timestamp: $t, requestId: $id, effort: "high",
-		message: {id: ("msg_" + $id), model: $model, content: (if $command == "" then [{type: "text", text: "ok"}]
-			else [{type: "tool_use", name: "Bash", input: {command: $command}}] end),
+		--argjson out "$7" --arg command "${8-}" --arg think "$(pad "${9-0}")" '{type: "assistant", timestamp: $t,
+		requestId: $id, effort: "high", message: {id: ("msg_" + $id), model: $model,
+		content: ((if $think == "" then [] else [{type: "thinking", thinking: $think, signature: "sig"}] end) +
+			(if $command == "" then [{type: "text", text: "ok"}]
+			else [{type: "tool_use", name: "Bash", input: {command: $command}}] end)),
 		usage: {input_tokens: $in, cache_creation_input_tokens: $cw, cache_read_input_tokens: $cr, output_tokens: $out}}}'
+}
+
+# the lines usage.sh --context reads beside the requests: attach <second> <attachment>, the system prompt and
+# the tool definitions of a snapshot, the files of the start and a rule a path match loaded
+attach() {
+	jq -nc --arg t "$(at "$1")" --argjson a "$2" '{type: "attachment", timestamp: $t, attachment: $a}'
+}
+
+snapshot() {
+	attach "$1" "$(jq -nc --arg prompt "$(pad "$2")" --arg tool "$(pad "${3-0}")" '{type: "prompt_snapshot",
+		systemPrompt: [$prompt]} + (if $tool == "" then {} else {tools: [{name: "t", description: $tool}]} end)')"
+}
+
+instructions() {
+	attach "$1" "$(jq -nc --arg a "$(pad "$2")" --arg b "$(pad "$3")" '{type: "instructions",
+		files: [{path: "CLAUDE.md", content: $a}, {path: "AGENTS.md", content: $b}]}')"
+}
+
+rule() {
+	attach "$1" "$(jq -nc --arg c "$(pad "$2")" '{type: "nested_memory", path: "rule.md",
+		content: {path: "rule.md", content: $c, rawContent: ("---\n" + $c)}}')"
+}
+
+compaction() {
+	jq -nc --arg t "$(at "$1")" '{type: "system", subtype: "compact_boundary", timestamp: $t}'
 }
 
 # meta <transcript> <agent type> <description>, and record <run> <workflow> <status> <second> [<repository> <pr>]
@@ -66,30 +108,37 @@ record() {
 }
 
 {
+	snapshot 0 1000
+	instructions 0 3000 1000
 	user 0 prompt
 	send 1
 	answer 5 s1 claude-opus 3 30000 0 100
 	answer 8 s1 claude-opus 3 30000 0 400
-	user 10 result
+	user 10 result 600
 	answer 20 syn '<synthetic>' 50000 50000 0 9000
 	user 50 other "a hook's text"
 	send 60
 	answer 62 s2 claude-opus 1000 25000 1000 200
+	rule 900 2000
+	user 950 meta 300
 	user 1000 notification
 	send 1001
 	answer 1003 s3 claude-opus 10 30000 2000 300
 	user 5000 prompt
 	send 5001
 	answer 5003 s4 claude-opus 10 40000 3000 500
-	user 5010 result
+	user 5010 image 300 5000
 	send 5400
 	send 5500
-	answer 5502 s5 claude-opus 10 45000 4000 600
-	user 5510 result
+	answer 5502 s5 claude-opus 10 45000 4000 600 "" 100
+	user 5510 result 1000
 	send 5900
 	answer 5902 s6 claude-opus 10 50000 5000 50
 	answer 6300 s6 claude-opus 10 50000 5000 700
 	user 6310 result
+	compaction 6315
+	user 6316 summary 700
+	instructions 6317 3000 1000
 	send 6320
 	answer 6322 s7 claude-opus 10 55000 6000 800
 	user 6800 result
@@ -99,7 +148,10 @@ record() {
 } > "$session.jsonl"
 
 {
+	snapshot 90 200
 	answer 100 a1 claude-sonnet 5 5000 0 40
+	snapshot 110 200 800
+	rule 120 1000
 	answer 200 a2 claude-sonnet 5 41000 1000 60
 } > "$session/subagents/agent-a1.jsonl"
 meta "$session/subagents/agent-a1.jsonl" Explore "find the guard"

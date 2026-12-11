@@ -132,3 +132,69 @@ $ usage.sh --session gone
 usage.sh: Claude Code keeps no transcript of the session gone
 $ usage.sh --session c --ceiling 3 40
 usage.sh: --session takes no --since, --ceiling or run
+$ usage.sh --context
+from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC, what the model wrote counted by its tokens and the rest in the proportion of the bytes of each kind
+
+sessions: 8 requests, mean context 50883 tokens
+kind           per request    tokens read  share
+tool output           3073          24588   6.0%
+rule by path          5197          41579  10.2%
+start files          30684         245474  60.3%
+conversation          3477          27818   6.8%
+other                 8451          67605  16.6%
+
+agents: 10 requests, mean context 26805 tokens
+kind           per request    tokens read  share
+tool output            951           9514   3.5%
+rule by path          2068          20683   7.7%
+start files              0              0   0.0%
+conversation         17355         173551  64.7%
+other                 6430          64302  24.0%
+$ usage.sh --context --since 2026-11-02T11:20:00 --until 2026-11-02T11:40:00
+from 2026-11-02T11:20:00 to 2026-11-02T11:40:00 UTC, what the model wrote counted by its tokens and the rest in the proportion of the bytes of each kind
+
+sessions: 3 requests, mean context 49010 tokens
+kind           per request    tokens read  share
+tool output           6431          19294  13.1%
+rule by path         11219          33657  22.9%
+start files          22438          67314  45.8%
+conversation          1630           4889   3.3%
+other                 7292          21877  14.9%
+$ usage.sh --context --session c
+from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC, what the model wrote counted by its tokens and the rest in the proportion of the bytes of each kind
+
+sessions: 3 requests, mean context 30000000 tokens
+kind           per request    tokens read  share
+tool output              0              0   0.0%
+rule by path             0              0   0.0%
+start files              0              0   0.0%
+conversation      30000000       90000000 100.0%
+other                    0              0   0.0%
+
+agents: 1 requests, mean context 20000000 tokens
+kind           per request    tokens read  share
+tool output              0              0   0.0%
+rule by path             0              0   0.0%
+start files              0              0   0.0%
+conversation             0              0   0.0%
+other             20000000       20000000 100.0%
+$ usage.sh --context --session c --since 2026-11-09T09:00:00
+from 2026-11-09T09:00:00 to 9999-12-31T23:59:59 UTC, what the model wrote counted by its tokens and the rest in the proportion of the bytes of each kind
+
+sessions: 2 requests, mean context 20000000 tokens
+kind           per request    tokens read  share
+tool output              0              0   0.0%
+rule by path             0              0   0.0%
+start files              0              0   0.0%
+conversation      20000000       40000000 100.0%
+other                    0              0   0.0%
+
+agents: 1 requests, mean context 20000000 tokens
+kind           per request    tokens read  share
+tool output              0              0   0.0%
+rule by path             0              0   0.0%
+start files              0              0   0.0%
+conversation             0              0   0.0%
+other             20000000       20000000 100.0%
+$ usage.sh --context --ceiling 3 40
+usage.sh: --context takes no --ceiling or run

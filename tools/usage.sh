@@ -31,10 +31,26 @@
 # ceiling are the keys week and cap of the project's .agents/harness.conf (checks/project.sh), and the
 # session's transcript is found by its id whatever directory it started in.
 #
+# --context prints in their place what the context of a request holds, for the sessions and for the agents
+# apart: the share of the context the requests read that is tool output, a rule `.claude/rules` loaded by a
+# path match (a `nested_memory` attachment), the files loaded at the start (the `instructions` attachment),
+# the conversation, the prompts and what the model wrote, and the rest, the system prompt, the tool
+# definitions and the other attachments. A transcript keeps a request's total, not its parts. What the
+# model wrote is its output tokens, which the thinking it keeps in the context holds where the transcript
+# keeps no text of it, and goes to the conversation; the rest is read from the lines of the conversation
+# in order, by the bytes of their text, and split over the kinds in the proportion of the bytes the
+# transcript holds of each before the request, a bytes per token that ran from 2.4 to 3.1, the tenth to
+# the ninetieth percentile, over the requests of three sessions. A compaction empties what the lines
+# before it carried, the summary being a line of the conversation, an image counts nothing, and thinking
+# the client drops from the context still counts.
+# With --session it reads that session's transcripts, over its chain of /clears, in the window of
+# --since and --until where given.
+#
 # Usage: bash tools/usage.sh [--since <date>] [--until <date>]   (a window, default all it keeps)
 #        bash tools/usage.sh <run id>...                          (these runs, a line each first)
 #        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
 #        bash tools/usage.sh --session <id> [--until <date>]
+#        bash tools/usage.sh --context [--session <id>] [--since <date>] [--until <date>]
 
 since=1970-01-01T00:00:00
 until=9999-12-31T23:59:59
@@ -51,15 +67,19 @@ while [ $# -gt 0 ]; do
 		--session)
 			[[ ${2-} =~ ^[A-Za-z0-9_-]+$ ]] || { echo "usage.sh: --session takes a session id" >&2; exit 2; }
 			session=$2; shift 2 ;;
+		--context) context=1; shift ;;
 		wf_*) runs+=("$1"); shift ;;
-		*) echo "usage: $0 [--ceiling <K> <R%>] [--since <date>] [--until <date>] [<run id>...] | --session <id> [--until <date>]" >&2
+		*) echo "usage: $0 [--ceiling <K> <R%>] [--since <date>] [--until <date>] [<run id>...] | --session <id> [--until <date>]" \
+			"| --context [--session <id>] [--since <date>] [--until <date>]" >&2
 			exit 2 ;;
 	esac
 done
 
 # the week sets the window of --session, and its sum is the session's alone
-[ -n "$session" ] && { [ "$since" != 1970-01-01T00:00:00 ] || [ -n "$reorient" ] || [ ${#runs[@]} -gt 0 ]; } &&
+[ -n "$session" ] && [ -z "$context" ] && { [ "$since" != 1970-01-01T00:00:00 ] || [ -n "$reorient" ] || [ ${#runs[@]} -gt 0 ]; } &&
 	{ echo "usage.sh: --session takes no --since, --ceiling or run" >&2; exit 2; }
+[ -n "$context" ] && { [ -n "$reorient" ] || [ ${#runs[@]} -gt 0 ]; } &&
+	{ echo "usage.sh: --context takes no --ceiling or run" >&2; exit 2; }
 
 shopt -s nullglob
 if [ -n "$session" ]; then
@@ -74,16 +94,18 @@ fi
 files=("$projects"/*/subagents/agent-*.meta.json "$projects"/*/subagents/workflows/*/agent-*.meta.json
 	"$projects"/*/workflows/wf_*.json)
 if [ -n "$session" ]; then
-	. "$(dirname "$0")/checks/project.sh"
-	week=$(project_conf week) cap=$(project_conf cap)
-	anchor=$([ -n "$week" ] && date -u -d "$week" +%s 2> /dev/null) && [[ $cap =~ ^[0-9]+$ ]] || {
-		echo "usage.sh: --session reads week, a time a week starts at, and cap, its ceiling in millions of tokens," \
-			"from .agents/harness.conf" >&2
-		exit 2
-	}
-	[ "$until" != 9999-12-31T23:59:59 ] || until=$(date -u +%FT%T)
-	now=$(date -u -d "$until" +%s)
-	since=$(date -u -d "@$((now - ((now - anchor) % 604800 + 604800) % 604800))" +%FT%T)
+	if [ -z "$context" ]; then
+		. "$(dirname "$0")/checks/project.sh"
+		week=$(project_conf week) cap=$(project_conf cap)
+		anchor=$([ -n "$week" ] && date -u -d "$week" +%s 2> /dev/null) && [[ $cap =~ ^[0-9]+$ ]] || {
+			echo "usage.sh: --session reads week, a time a week starts at, and cap, its ceiling in millions of tokens," \
+				"from .agents/harness.conf" >&2
+			exit 2
+		}
+		[ "$until" != 9999-12-31T23:59:59 ] || until=$(date -u +%FT%T)
+		now=$(date -u -d "$until" +%s)
+		since=$(date -u -d "@$((now - ((now - anchor) % 604800 + 604800) % 604800))" +%FT%T)
+	fi
 	id=$session
 	while [ -f "$projects/$id.jsonl" ]; do
 		files+=("$projects/$id.jsonl" "$projects/$id"/subagents/agent-*.jsonl "$projects/$id"/subagents/workflows/*/agent-*.jsonl)
@@ -107,6 +129,7 @@ commit='. "$0"; for c in $(cat); do git_words "$(words "$(base64 -d <<< "$c")")"
 check=$(printf 'bash -c %q %q' "$commit" "$(dirname "$0")/checks/commands.sh")
 # jq -R joins a last line with no newline, every .json's and a live .jsonl's, to the next file's first: awk ends it
 printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1' | jq -rR '
+	def text: if type == "string" then utf8bytelength else map(select(.type? == "text") | .text | utf8bytelength) | add // 0 end;
 	if startswith("\u001e") then ["F", .[1:]]
 	else fromjson? |
 		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
@@ -123,9 +146,19 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 		elif .type == "user" then ["U", .timestamp,
 			if .origin.kind == "human" then "prompt" elif .origin.kind == "task-notification" then "notification"
 			elif (.message.content | type) == "array" and any(.message.content[]; .type? == "tool_result") then "result"
-			else "other" end, (.message.content | strings | capture("CONTEXT CEILING: (?<c>[0-9]+) tokens").c // "")]
+			else "other" end, (.message.content | strings | capture("CONTEXT CEILING: (?<c>[0-9]+) tokens").c // "")],
+			# the bytes it adds to the context of the requests after it, the tool output apart from the turn
+			(.message.content | arrays | ["B", 1, ([.[] | select(.type? == "tool_result") | .content | text] | add // 0)]),
+			["B", (if .isMeta then 5 else 4 end), (.message.content | arrays |= map(select(.type? != "tool_result")) | text)]
+		elif .type == "attachment" then .attachment |
+			if .type == "prompt_snapshot" then
+				["P", ([.systemPrompt[]? | utf8bytelength] | add // 0), ([.tools[]? | tojson | utf8bytelength] | add // 0)]
+			elif .type == "nested_memory" then ["B", 2, (.content.content | utf8bytelength)]
+			elif .type == "instructions" then ["B", 3, ([.files[].content | utf8bytelength] | add // 0)]
+			else ["B", 5, (del(.type) | [.. | strings | utf8bytelength] | add // 0)] end
+		elif .type == "system" and .subtype == "compact_boundary" then ["C"]
 		else empty end
-	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" '
+	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" -v parts="$context" '
 BEGIN { FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc" }
 
 function epoch(t,  a) {
@@ -144,6 +177,7 @@ function open(path,  p, n) {
 	kind = run != "-" ? kindof(run) : p[n - 1] == "subagents" ? "Agent tool" : "sessions"
 	who = kind == "sessions" ? "session" : path in type ? type[path] : "-"
 	what = kind == "Agent tool" ? who : path in role ? role[path] : "-"
+	split("", B); SP = ST = said = 0
 	split("", row); split("", written); psend = last = lastu = ukind = lasts = ceiling = ""; tries = requests = 0
 	relaunch = K != "" && run != "-" && match(label[path], /:[0-9]+$/) && ((run, substr(label[path], 1, RSTART - 1)) in labels)
 	files++
@@ -162,6 +196,14 @@ function wait(  d, gen, tool, entry, gap) {
 	return gap (gen >= tool ? "the turn before ran past 5 minutes" : "the tool call ran past 5 minutes")
 }
 
+# what the model wrote goes to the conversation by its tokens, the rest of ctx by the bytes of each kind
+function part(ctx,  g, s, i, rest) {
+	g = kind == "sessions" ? kind : "agents"; s = SP + ST; CN[g]++; CC[g] += ctx; rest = ctx > said ? ctx - said : 0
+	for (i = 1; i <= 5; i++) s += B[i]
+	for (i = 1; i <= 5; i++) CT[g, i] += s ? rest * (B[i] + (i == 5) * (SP + ST)) / s : (i == 5) * rest
+	CT[g, 4] += ctx - rest
+}
+
 function request(t, model, effort, in_, cw, cr,  ctx, r, w) {
 	ctx = in_ + cw + cr
 	if (t >= since && t < until) {
@@ -175,6 +217,7 @@ function request(t, model, effort, in_, cw, cr,  ctx, r, w) {
 		}
 		if (!requests) { FN[who]++; FCTX[who] += ctx; FCW[who] += cw; FCR[who] += cr; FZ[who] += !cr }
 		else if (ctx > 20000 && cw > ctx / 2) { w = who "\t" wait(); WN[w]++; WT[w] += cw }
+		if (parts) part(ctx)
 	}
 	if (K != "" && (kind == "sessions" || run != "-")) {
 		SN++; SF[SN] = files; SR[SN] = kind == "sessions" ? "session" : what; SC[SN] = ctx; SW[SN] = t >= since && t < until
@@ -230,6 +273,17 @@ function ceilings(  i, j, n, r, c, e, prev, off, CEIL, B, N, R, S, V, X, net, to
 	}
 }
 
+function contexts(  j, k, i, name, order) {
+	split("tool output|rule by path|start files|conversation|other", name, "|"); split("sessions agents", order, " ")
+	printf "from %s to %s UTC, what the model wrote counted by its tokens and the rest in the proportion of the bytes of each kind\n", since, until
+	for (j = 1; j <= 2; j++) if (CN[k = order[j]]) {
+		printf "\n%s: %d requests, mean context %.0f tokens\n%-14s %11s %14s %6s\n", k, CN[k], CC[k] / CN[k],
+			"kind", "per request", "tokens read", "share"
+		for (i = 1; i <= 5; i++)
+			printf "%-14s %11.0f %14.0f %5.1f%%\n", name[i], CT[k, i] / CN[k], CT[k, i], 100 * CT[k, i] / CC[k]
+	}
+}
+
 # the header a status opens on
 function spend(  k, all, gone, pace) {
 	for (k in ALL) all += ALL[k]
@@ -256,9 +310,12 @@ $1 == "M" {
 $1 == "R" { workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7; next }
 $1 == "U" { lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
 $1 == "S" { if (lasts == "" || epoch($2) - epoch(lasts) > 1) tries++; lasts = $2; next }
+$1 == "B" { B[$2] += $3; next }
+$1 == "P" { if ($2) SP = $2; if ($3) ST = $3; next }
+$1 == "C" { split("", B); said = 0; next }
 $1 == "A" && $4 != "<synthetic>" {
 	if (!($3 in row)) row[$3] = request($2, $4, $5, $6, $7, $8)
-	if ($9 > written[$3]) { output(row[$3], $9 - written[$3]); written[$3] = $9 }
+	if ($9 > written[$3]) { output(row[$3], $9 - written[$3]); said += $9 - written[$3]; written[$3] = $9 }
 	last = $2
 	if ($10 != "" && relaunch && ceiling && $2 >= since && $2 < until && commits($10)) { MK += requests; MR += 100 * context / ceiling; MN++; relaunch = 0 }
 }
@@ -266,6 +323,7 @@ $1 == "A" && $4 != "<synthetic>" {
 END {
 	if (K != "") { ceilings(); exit }
 	if (cap != "") { spend(); exit }
+	if (parts) { contexts(); exit }
 	from = epoch(since) * 1000; to = epoch(until) * 1000
 	for (q in workflow) {
 		if (only != "" ? !index(" " only " ", " " q " ") : started[q] < from || started[q] >= to)

@@ -148,7 +148,17 @@ prints a line for each first, the one an implement-issue run's hand-back carries
 prints instead the header a status opens on: the session's tokens since the start of the project's week,
 its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
 the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
-and the week's total at the pace so far. Its baseline is
+and the week's total at the pace so far. Given `--context`, it prints instead what the context of a
+request holds, for the sessions and for the agents apart: how much of what the requests read is tool
+output, a rule loaded by a path match, the files loaded at the start, the conversation and the rest, which
+is the system prompt, the tool definitions and the other attachments. A transcript keeps the total of a
+request and not its parts: what the model wrote, the thinking it keeps among it whose text no transcript
+holds, is counted by its output tokens as the conversation, and the rest is read from the bytes the lines
+of the conversation before the request carry and split in their proportion; over three sessions the
+bytes of a token ran from 2.4 to 3.1 between the tenth and the ninetieth percentile of the requests, so a
+share is read to within that, and the first request of a transcript is split before the snapshot that
+holds its tool definitions. With `--session` it reads that session's
+transcripts, over its `/clear`s, in the window of `--since` and `--until` where given. Its baseline is
 its tables over 2026-10-28 to 2026-11-26, the window luainkernel/harness#6 measured, posted in
 https://github.com/luainkernel/harness/issues/6#issuecomment-7193630153. `tools/checks/usage-cases.sh`
 holds what it prints over a fixture of transcripts to the tables it was proved on.
@@ -157,6 +167,7 @@ holds what it prints over a fixture of transcripts to the tables it was proved o
 bash tools/usage.sh --since 2026-11-27    # every run and session since that day
 bash tools/usage.sh wf_fe988b09-8b6       # a run, its line first
 bash tools/usage.sh --session "$id"       # the session's spend this week, against the ceiling
+bash tools/usage.sh --context --session "$id" --since 2026-12-11   # what its requests read since that day
 ```
 
 ## watchdog.sh
