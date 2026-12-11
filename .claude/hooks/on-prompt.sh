@@ -31,14 +31,14 @@ ctx=
 
 # the status of the session the transcript names, rendered by tools/status-render.sh from the items it keeps
 status() {
-	local render name items notes
+	local render dir items notes
 	render=$(readlink -f "$(dirname "$0")/../../tools/status-render.sh")
-	name=$(grep -F '"custom-title"' "$transcript" 2> /dev/null | tail -n 1 | jq -r '.customTitle // empty' 2> /dev/null)
-	if ! [[ $name =~ ^[A-Za-z0-9._-]+$ ]]; then
+	dir=$(bash "$checks/session-dir.sh" "$transcript")
+	if [ -z "$dir" ]; then
 		echo '[status] The maintainer asks where the work stands, and this session has no name to keep its status under: name it, /rename, and keep its items in /tmp/session-<name>/items.txt, in the form the header of '"$render"' gives, which renders status.txt beside them from them and from GitHub. A step the status finds ready is taken after the reply, in the same turn.'
 		return
 	fi
-	items=/tmp/session-$name/items.txt
+	items=$dir/items.txt
 	if ! [ -f "$items" ]; then
 		echo '[status] The maintainer asks where the work stands. Keep its items in '"$items"', in the form the header of '"$render"' gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash '"$render --session $session $items"', which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
 		return

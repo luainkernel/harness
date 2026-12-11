@@ -81,6 +81,10 @@ silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # cwd:
 # transcript:
+# a turn that ends over a decisions.txt of the session's directory that no render wrote
+# transcript: titled.jsonl
+block	Commitei e empurrei o branch.
+# transcript:
 # a maintainer away, for whom the session goes on in place of a clear
 # env: CLAUDE_PID=4242
 silent	A sessão pode ser limpa.\n\nD3 aguarda a sua decisão.

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: session.jsonl
+# a session titled, the last title winning, and one never titled or titled with a character a path does not take
+named	{"type":"user"}\n{"type":"custom-title","customTitle":"harness"}
+named	{"type":"custom-title","customTitle":"a/b"}\n{"type":"custom-title","customTitle":"harness-2.x_y"}
+silent	{"type":"custom-title","customTitle":"harness"}\n{"type":"custom-title","customTitle":"../etc"}
+silent	{"type":"custom-title","customTitle":"two words"}
+silent	{"type":"custom-title"}
+silent	{"type":"user"}
+silent	
