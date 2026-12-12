@@ -44,7 +44,7 @@ status() {
 		return
 	fi
 	notes=$(timeout 30 bash "$render" --session "$session" "$items" 2>&1)
-	echo '[status] The maintainer asks where the work stands. '"$render"' rendered '"${items%/*}"'/status.txt from the items in '"$items"' and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, an item that moved from next: to now:, the tldr: lines and the done: lines with what the sprint did that GitHub does not show, kept until the sprint ends; then run bash '"$render --session $session $items"' again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
+	echo '[status] The maintainer asks where the work stands. '"$render"' rendered '"${items%/*}"'/status.txt from the items in '"$items"' and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, an item that moved from next: to now:, the tldr: lines and the done: lines with what the sprint delivered that GitHub does not show, each the value an owner of the product would read in it and not the step the session took, an answer, a launch or a pull request opened, kept until the sprint ends; then run bash '"$render --session $session $items"' again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.'
 	[ -z "$notes" ] || printf '%s\n' "$notes"
 	cat "${items%/*}/status.txt" 2> /dev/null
 }
