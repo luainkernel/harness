@@ -727,7 +727,9 @@ reads no table.
 prints and to the `status.txt` it writes, kept in `cases/status-render.txt`, over the items of a session
 it writes and a gh that answers as GitHub stood at a first render and as it stands when the maintainer
 asks for the status, through `on-prompt.sh`, and at the session's render after it: the
-format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, and the
+format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, each part
+under its title between two rules of `=` and a blank line between two items, since a status that ran one
+item into the next read, on 2026-12-12, "sem quebra de linhas, visualmente dificil de identificar"; the
 render's sweep names an item that says it runs or waits after GitHub merged it, closed it or moved it
 (luainkernel/harness#369, luainkernel/harness#358), and it lists the open decisions of the `decisions.txt` that
 `decisions-render.sh` writes beside the items, a question that wraps over two lines listed whole (luainkernel/harness#388). The first two renders open on the header
