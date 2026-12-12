@@ -8,6 +8,11 @@ fails	No new decision for you.\nThe design PR (#187) waits for your agreement.
 fails	No decision is open for you.\nThe design PR (#187) is waiting for your approval.
 fails	Nenhuma decisão para você.\nO design está aguardando sua aprovação.
 fails	Não há decisão nova para você.\nO PR depende da sua decisão.
+fails	Não há decisões novas para você.\nO design espera sua concordância.
+fails	Sem decisões novas.\nO design aguarda sua aprovação.
+fails	Não há novas decisões para você.\nO design espera sua concordância.
+fails	Nenhuma nova decisão para você.\nO PR aguarda sua aprovação.
+fails	Sem novas decisões.\nO PR aguarda sua aprovação.
 # the wait carries its ID, the claim is absent, or what waits is no decision of his
 silent	Não há decisão nova para você.\n- O PR que pesa o parsing (#187) espera sua concordância, D576.
 silent	O PR que pesa o parsing (#187) espera sua concordância.
