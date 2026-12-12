@@ -14,8 +14,8 @@
 # gives each reference its state, its merge, its head, its labels, its CI and its last review, which
 # the session does not write.
 # The file is a TL;DR, a table aligned by column -t, plain text read in a terminal, under 40 characters
-# a cell and five columns, the detail of each item, what was done since the last status and the open
-# decisions, the questions of decisions.txt beside <items>, each over the lines it takes there; it is in the
+# a cell and five columns, the detail of each item, a blank line between two, what was done since the last
+# status and the open decisions, each part under its title between two rules of =, the questions of decisions.txt beside <items>, each over the lines it takes there; it is in the
 # maintainer's language.
 # status.github beside it keeps what GitHub answered at the last render and at the last status the
 # maintainer was shown: --ask, the run as he asks for one, makes the last render that status, so the
@@ -222,6 +222,7 @@ while IFS=$'\t' read -r theme ref next who lines; do
 	fi
 	printf '%s\t%s\t%s\t%s\t%s\n' "$theme" "$ref" "$cell" "$next" "$who" >> "$table"
 	{
+		[ -s "$detail" ] && echo
 		echo "- $ref ($theme)"
 		[ -z "$lines" ] || printf '%s\n' "${lines//$'\x1f'/$'\n'}"
 		[ -z "$link" ] || echo "$link"
@@ -254,32 +255,41 @@ wrap() {
 	}'
 }
 
+# a section opens on its title between two rules of =, as decisions-render.sh sets off a question
+section() {
+	printf '%*s\n' $WIDTH '' | tr ' ' =
+	echo "$1"
+	printf '%*s\n' $WIDTH '' | tr ' ' =
+}
+
 {
 	echo "Status: $(date '+%Y-%m-%d %H:%M %Z'), lido agora no GitHub"
-	sed -n 's/^sprint: //p' "$items"
+	sed -n 's/^sprint: //p' "$items" | wrap
 	echo
 	[ -s "$tmp/spend" ] && { cat "$tmp/spend"; echo; }
-	echo "TL;DR"
+	section "TL;DR"
 	sed -n 's/^tldr: /- /p' "$items" | wrap
 	echo
+	section "Itens"
 	column -t -s $'\t' "$table"
 	echo
-	echo "Detalhe por item"
+	section "Detalhe por item"
 	echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub" | wrap
-	sed '/^- /!s/^/  /' "$detail" | wrap
 	echo
-	echo "Desde o último status${shown:+ ($(date -d "@$shown" '+%d/%m %H:%M'))}"
+	sed '/^- \|^$/!s/^/  /' "$detail" | wrap
+	echo
+	section "Desde o último status${shown:+ ($(date -d "@$shown" '+%d/%m %H:%M'))}"
 	{ sed -n 's/^done: /- /p' "$items"; sed 's/^/- /' "$changes"; } | wrap
 	echo
 	decisions=$dir/decisions.txt
 	if [ -f "$decisions" ] && grep -qE '^D[0-9]+\.' "$decisions"; then
-		echo "Decisões abertas, em $decisions"
+		section "Decisões abertas, em $decisions"
 		# decisions-render.sh wraps a question at the same width over the lines up to the rule of = under it
 		awk '/^D[0-9]+\./ { question = 1 } /^=+$/ { question = 0 } question' "$decisions"
 	elif [ -f "$decisions" ]; then
-		echo "Decisões: nenhuma aberta em $decisions"
+		section "Decisões: nenhuma aberta em $decisions"
 	else
-		echo "Decisões: não há $decisions"
+		section "Decisões: não há $decisions"
 	fi
 } > "$dir/status.txt"
 

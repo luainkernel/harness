@@ -20,12 +20,17 @@ Gasto da sessão na sprint, teto do harness ~100 M
   tempo  ░░░░░░░░░░░░░░░░░░░░   1%  dia 1 de 7
   ⚠ no ritmo atual: ~<pace> M na semana (<pace>% do teto)
 
+==============================================================================
 TL;DR
+==============================================================================
 - O status é montado por tools/status-render.sh; a sessão edita só os itens
    que mudaram.
 - Uma linha de TL;DR que passa da largura do arquivo é quebrada sob o traço
    que a abre, como esta.
 
+==============================================================================
+Itens
+==============================================================================
 Tema     Item                      Onde está                        Próximo passo                            Quem
 harness  luainkernel/harness#369   issue aberta                     review                                   agent
 lunatik  luainkernel/lunatik#2800  PR aberta, CI rodando, revisada  aguardando o CI                          maintainer
@@ -34,29 +39,41 @@ plano    um item sem issue         -                                escrever o p
 harness  luainkernel/harness#7     GitHub não respondeu             ler                                      session
 vazio    -                         -                                uma célula de 39 caracteres, acentuação  session
 
+==============================================================================
 Detalhe por item
+==============================================================================
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
    faz · 🔗 o GitHub
+
 - luainkernel/harness#369 (harness)
   📌 o status sai dos itens e do GitHub, não de memória
   ❗ cada status escrito à mão gasta tokens | e perde detalhe
   🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
+
 - luainkernel/lunatik#2800 (lunatik)
   👤 ele lê
   🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0 · revisão
      APPROVED de lneto 10/12 17:00
+
 - luainkernel/luaebpf#40 (luaebpf)
   🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
      small · head 1111111
+
 - um item sem issue (plano)
   ⏸ espera a D3
+
 - luainkernel/harness#7 (harness)
+
 - - (vazio)
 
+==============================================================================
 Desde o último status
+==============================================================================
 - nada ainda
 
+==============================================================================
 Decisões abertas, em <session>/decisions.txt
+==============================================================================
 D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
    inteira e não só a primeira linha dela?
 D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
@@ -77,12 +94,17 @@ Gasto da sessão na sprint, teto do harness ~100 M
   tempo  ░░░░░░░░░░░░░░░░░░░░   1%  dia 1 de 7
   ⚠ no ritmo atual: ~<pace> M na semana (<pace>% do teto)
 
+==============================================================================
 TL;DR
+==============================================================================
 - O status é montado por tools/status-render.sh; a sessão edita só os itens
    que mudaram.
 - Uma linha de TL;DR que passa da largura do arquivo é quebrada sob o traço
    que a abre, como esta.
 
+==============================================================================
+Itens
+==============================================================================
 Tema     Item                      Onde está                       Próximo passo                            Quem
 harness  luainkernel/harness#369   issue fechada 10/12 18:00       review                                   agent
 lunatik  luainkernel/lunatik#2800  mergeada 10/12 19:00            aguardando o CI                          maintainer
@@ -91,36 +113,48 @@ plano    um item sem issue         -                               escrever o pl
 harness  luainkernel/harness#7     GitHub não respondeu            ler                                      session
 vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
 
+==============================================================================
 Detalhe por item
+==============================================================================
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
    faz · 🔗 o GitHub
+
 - luainkernel/harness#369 (harness)
   📌 o status sai dos itens e do GitHub, não de memória
   ❗ cada status escrito à mão gasta tokens | e perde detalhe
   🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
+
 - luainkernel/lunatik#2800 (lunatik)
   👤 ele lê
   🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0
   ⚠ o GitHub passou deste item: mergeada 10/12 19:00; o item ainda diz
      "aguardando o CI"
+
 - luainkernel/luaebpf#40 (luaebpf)
   🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
      small · head 2222222 · revisão CHANGES_REQUESTED de lneto 10/12 19:30
   ⚠ o GitHub passou deste item: PR aberta, CI falhou, revisada; o item ainda
      diz "review rodando"
+
 - um item sem issue (plano)
   ⏸ espera a D3
+
 - luainkernel/harness#7 (harness)
+
 - - (vazio)
 
+==============================================================================
 Desde o último status (<shown>)
+==============================================================================
 - nada ainda
 - ✅ luainkernel/harness#369 fechada 10/12 18:00
 - ✅ luainkernel/lunatik#2800 mergeada 10/12 19:00
 - 🔄 luainkernel/luaebpf#40: push, head 2222222
 - 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
 
+==============================================================================
 Decisões abertas, em <session>/decisions.txt
+==============================================================================
 D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
    inteira e não só a primeira linha dela?
 D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
@@ -136,12 +170,17 @@ exit 1
 Status: <now>, lido agora no GitHub
 Sprint 3 · o status sai de um script
 
+==============================================================================
 TL;DR
+==============================================================================
 - O status é montado por tools/status-render.sh; a sessão edita só os itens
    que mudaram.
 - Uma linha de TL;DR que passa da largura do arquivo é quebrada sob o traço
    que a abre, como esta.
 
+==============================================================================
+Itens
+==============================================================================
 Tema     Item                      Onde está                       Próximo passo                            Quem
 harness  luainkernel/harness#369   issue fechada 10/12 18:00       review                                   agent
 lunatik  luainkernel/lunatik#2800  mergeada 10/12 19:00            aguardando o CI                          maintainer
@@ -150,34 +189,46 @@ plano    um item sem issue         -                               escrever o pl
 harness  luainkernel/harness#7     GitHub não respondeu            ler                                      session
 vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
 
+==============================================================================
 Detalhe por item
+==============================================================================
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
    faz · 🔗 o GitHub
+
 - luainkernel/harness#369 (harness)
   📌 o status sai dos itens e do GitHub, não de memória
   ❗ cada status escrito à mão gasta tokens | e perde detalhe
   🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
+
 - luainkernel/lunatik#2800 (lunatik)
   👤 ele lê
   🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0
   ⚠ o GitHub passou deste item: mergeada 10/12 19:00; o item ainda diz
      "aguardando o CI"
+
 - luainkernel/luaebpf#40 (luaebpf)
   🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
      small · head 2222222 · revisão CHANGES_REQUESTED de lneto 10/12 19:30
+
 - um item sem issue (plano)
   ⏸ espera a D3
+
 - luainkernel/harness#7 (harness)
+
 - - (vazio)
 
+==============================================================================
 Desde o último status (<shown>)
+==============================================================================
 - nada ainda
 - ✅ luainkernel/harness#369 fechada 10/12 18:00
 - ✅ luainkernel/lunatik#2800 mergeada 10/12 19:00
 - 🔄 luainkernel/luaebpf#40: push, head 2222222
 - 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
 
+==============================================================================
 Decisões abertas, em <session>/decisions.txt
+==============================================================================
 D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
    inteira e não só a primeira linha dela?
 D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
