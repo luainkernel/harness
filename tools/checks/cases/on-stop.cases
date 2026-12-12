@@ -93,6 +93,29 @@ silent	Minha próxima tarefa é a atualização dos guias.
 silent	Minha próxima tarefa é a atualização dos guias.
 # transcript: queried.jsonl
 block	Minha próxima tarefa é a atualização dos guias.
+# transcript: searched.jsonl
+block	Minha próxima tarefa é a atualização dos guias.
+# transcript: edit.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: multiedit.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: notebook.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: workflow.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: agent.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: committed.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: opened.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: posted.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: mutated.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# a step taken before the last prompt is no step of this turn
+# transcript: earlier.jsonl
+block	Minha próxima tarefa é a atualização dos guias.
 # a reply that says no decision is open beside a wait on him with no ID
 # transcript: none.jsonl
 block	Não há decisão nova para você.\nO design espera sua concordância.
