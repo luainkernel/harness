@@ -107,11 +107,12 @@ bash tools/retry.sh 5 90 sudo apt-get install -yq sparse
 Renders the status a session keeps for the maintainer, `status.txt` beside its items, from the items
 the session writes, a theme, a reference or a name, a next step and who takes it, with the lines that
 say what each is about, why it matters, why it stopped and who does it, and from GitHub, read at each
-render for each reference's state, merge, head, labels, CI and last review. It names the item whose
-text says it runs or waits while GitHub says it merged, closed, or took a push or a review since the
-last render, and lists what moved on GitHub since the last status the maintainer was shown, which a run
-with `--ask`, as he asks for one, marks: `.claude/hooks/on-prompt.sh` runs it so over the items the
-session keeps in `/tmp/session-<name>/items.txt`. Given `--session`, the status opens on the header
+render for each reference's state, merge, head, labels, CI and last review. The status sets apart
+what the sprint did, the session's `done:` lines and each reference GitHub says merged or closed, what
+is being done, the items under `now:`, and what the sprint plans, those under `next:`. It names the item
+whose text says it runs or waits while GitHub says it merged, closed, or took a push or a review since
+the last render: `.claude/hooks/on-prompt.sh` runs it over the items the session keeps in
+`/tmp/session-<name>/items.txt` as the maintainer asks for the status. Given `--session`, the status opens on the header
 `tools/usage.sh --session` prints for that session, what it spent of the week's ceiling. It writes
 `status.sum` beside `status.txt`, the sums of that file and of its items.
 `tools/checks/status-render-cases.sh` holds what it prints and writes to the file it was proved on.

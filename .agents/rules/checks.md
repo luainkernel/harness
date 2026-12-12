@@ -645,12 +645,12 @@ reply that answered "numa tabela" with a paragraph in each cell reached the main
 all, in four sessions.
 
 `status.sh` reads the same message for a request for where the work stands, "status" or "andamento",
-and `on-prompt.sh` runs `tools/status-render.sh --ask` over the items the session keeps in
+and `on-prompt.sh` runs `tools/status-render.sh` over the items the session keeps in
 `/tmp/session-<name>/items.txt`, its name the last title its transcript carries, and hands the turn
 what the render printed and the `status.txt` it wrote: a TL;DR that places the work in the epic it
-serves and its phase of how many, a table with a row per issue or pull request, the epic's phases among
-them, where GitHub says it stands and its next step with who takes it, the detail of each, what was done
-since the last status and the decisions that wait on him. The session edits only the items that changed,
+serves and its phase of how many, what the sprint did, then what is being done and what it plans, each
+a table with a row per issue or pull request, the epic's phases among them, where GitHub says it stands
+and its next step with who takes it, over the detail of each, and the decisions that wait on him. The session edits only the items that changed,
 renders again and points the reply to the file; where it keeps no items yet, the turn is told where to
 keep them. The maintainer asked on 2026-12-03 that the status be "uma regra nossa para mostrar o
 andamento e o que falta", and the same day, given a status of a run in flight, a grant and a queue of

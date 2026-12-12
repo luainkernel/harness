@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 
 $ status-render.sh <session>/none.txt
-usage: <render> [--ask] [--session <id>] <items>
+usage: <render> [--session <id>] <items>
 exit 2
 $ on-prompt.sh status, none.jsonl
-[status] The maintainer asks where the work stands. Keep its items in <session>-none/items.txt, in the form the header of <render> gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash <render> --session s <session>-none/items.txt, which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
+[status] The maintainer asks where the work stands. Keep its items in <session>-none/items.txt, in the form the header of <render> gives, a line per piece of work, the phases of the epic it serves among them, with its theme, its reference, its next step and who takes it, the session, a run in flight or him, and its detail lines, those being done under a line now: and those the sprint plans under a line next:, and tldr: lines that place the work in the epic and its phase of how many, read from the epic and its issues (tools/issues.sh); what waits stays an item, since what is left is half of what he asks for; then run bash <render> --session s <session>-none/items.txt, which writes status.txt beside them from them and from GitHub, and point the reply to that file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
 $ status-render.sh --session s <session>/items.txt
-<session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
-<session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
-<session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
+<session>/items.txt:14: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
+<session>/items.txt:16: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
+<session>/items.txt:18: cell 2 is empty; it takes a word, a - where there is none
 luainkernel/harness#7: GitHub does not answer; the row says so
 exit 1
 Status: <now>, lido agora no GitHub
@@ -29,19 +29,18 @@ TL;DR
    que a abre, como esta.
 
 ==============================================================================
-Itens
+Feito na sprint
 ==============================================================================
-Tema     Item                      Onde está                        Próximo passo                            Quem
-harness  luainkernel/harness#369   issue aberta                     review                                   agent
-lunatik  luainkernel/lunatik#2800  PR aberta, CI rodando, revisada  aguardando o CI                          maintainer
-luaebpf  luainkernel/luaebpf#40    rascunho, sem CI                 review rodando                           agent
-plano    um item sem issue         -                                escrever o plano de uma fase que não t…  session
-harness  luainkernel/harness#7     GitHub não respondeu             ler                                      session
-vazio    -                         -                                uma célula de 39 caracteres, acentuação  session
+- escrevi os itens do status
 
 ==============================================================================
-Detalhe por item
+Em andamento
 ==============================================================================
+Tema     Item                      Onde está                        Próximo passo    Quem
+harness  luainkernel/harness#369   issue aberta                     review           agent
+lunatik  luainkernel/lunatik#2800  PR aberta, CI rodando, revisada  aguardando o CI  maintainer
+luaebpf  luainkernel/luaebpf#40    rascunho, sem CI                 review rodando   agent
+
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
    faz · 🔗 o GitHub
 
@@ -59,17 +58,20 @@ Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · �
   🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
      small · head 1111111
 
+==============================================================================
+Programado
+==============================================================================
+Tema     Item                   Onde está             Próximo passo                            Quem
+plano    um item sem issue      -                     escrever o plano de uma fase que não t…  session
+harness  luainkernel/harness#7  GitHub não respondeu  ler                                      session
+vazio    -                      -                     uma célula de 39 caracteres, acentuação  session
+
 - um item sem issue (plano)
   ⏸ espera a D3
 
 - luainkernel/harness#7 (harness)
 
 - - (vazio)
-
-==============================================================================
-Desde o último status
-==============================================================================
-- nada ainda
 
 ==============================================================================
 Decisões abertas, em <session>/decisions.txt
@@ -79,10 +81,10 @@ D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
 D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
    duas colunas no terminal?
 $ on-prompt.sh status, named.jsonl
-[status] The maintainer asks where the work stands. <render> rendered <session>/status.txt from the items in <session>/items.txt and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, the tldr: lines and the done: lines with what was done that GitHub does not show; then run bash <render> --session s <session>/items.txt again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
-<session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
-<session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
-<session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
+[status] The maintainer asks where the work stands. <render> rendered <session>/status.txt from the items in <session>/items.txt and from GitHub, which it reads at each render; what it printed and the file follow. Edit in the items only what changed since, the next step, who takes it, a detail line, an item the work added or ended, an item that moved from next: to now:, the tldr: lines and the done: lines with what the sprint did that GitHub does not show, kept until the sprint ends; then run bash <render> --session s <session>/items.txt again and point the reply to the file rather than writing the status in it. A step the status finds ready is taken after the reply, in the same turn.
+<session>/items.txt:14: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
+<session>/items.txt:16: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
+<session>/items.txt:18: cell 2 is empty; it takes a word, a - where there is none
 luainkernel/lunatik#2800: the item says it runs or waits, "aguardando o CI", and GitHub says it merged; read it there and edit the item
 luainkernel/luaebpf#40: the item says it runs or waits, "review rodando", and GitHub says it took a push and got a review since the last render; read it there and edit the item
 luainkernel/harness#7: GitHub does not answer; the row says so
@@ -103,38 +105,34 @@ TL;DR
    que a abre, como esta.
 
 ==============================================================================
-Itens
+Feito na sprint
 ==============================================================================
-Tema     Item                      Onde está                       Próximo passo                            Quem
-harness  luainkernel/harness#369   issue fechada 10/12 18:00       review                                   agent
-lunatik  luainkernel/lunatik#2800  mergeada 10/12 19:00            aguardando o CI                          maintainer
-luaebpf  luainkernel/luaebpf#40    PR aberta, CI falhou, revisada  review rodando                           agent
-plano    um item sem issue         -                               escrever o plano de uma fase que não t…  session
-harness  luainkernel/harness#7     GitHub não respondeu            ler                                      session
-vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
+- escrevi os itens do status
+- ✅ luainkernel/harness#369 (harness): issue fechada 10/12 18:00
+- ✅ luainkernel/lunatik#2800 (lunatik): mergeada 10/12 19:00
 
 ==============================================================================
-Detalhe por item
+Em andamento
 ==============================================================================
+Tema     Item                    Onde está                       Próximo passo   Quem
+luaebpf  luainkernel/luaebpf#40  PR aberta, CI falhou, revisada  review rodando  agent
+
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
    faz · 🔗 o GitHub
-
-- luainkernel/harness#369 (harness)
-  📌 o status sai dos itens e do GitHub, não de memória
-  ❗ cada status escrito à mão gasta tokens | e perde detalhe
-  🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
-
-- luainkernel/lunatik#2800 (lunatik)
-  👤 ele lê
-  🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0
-  ⚠ o GitHub passou deste item: mergeada 10/12 19:00; o item ainda diz
-     "aguardando o CI"
 
 - luainkernel/luaebpf#40 (luaebpf)
   🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
      small · head 2222222 · revisão CHANGES_REQUESTED de lneto 10/12 19:30
   ⚠ o GitHub passou deste item: PR aberta, CI falhou, revisada; o item ainda
      diz "review rodando"
+
+==============================================================================
+Programado
+==============================================================================
+Tema     Item                   Onde está             Próximo passo                            Quem
+plano    um item sem issue      -                     escrever o plano de uma fase que não t…  session
+harness  luainkernel/harness#7  GitHub não respondeu  ler                                      session
+vazio    -                      -                     uma célula de 39 caracteres, acentuação  session
 
 - um item sem issue (plano)
   ⏸ espera a D3
@@ -144,15 +142,6 @@ Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · �
 - - (vazio)
 
 ==============================================================================
-Desde o último status (<shown>)
-==============================================================================
-- nada ainda
-- ✅ luainkernel/harness#369 fechada 10/12 18:00
-- ✅ luainkernel/lunatik#2800 mergeada 10/12 19:00
-- 🔄 luainkernel/luaebpf#40: push, head 2222222
-- 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
-
-==============================================================================
 Decisões abertas, em <session>/decisions.txt
 ==============================================================================
 D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
@@ -160,9 +149,9 @@ D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta
 D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com
    duas colunas no terminal?
 $ status-render.sh --session gone <session>/items.txt
-<session>/items.txt:12: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
-<session>/items.txt:14: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
-<session>/items.txt:16: cell 2 is empty; it takes a word, a - where there is none
+<session>/items.txt:14: "escrever o plano de uma fase que não tem nome ainda" runs past 39 characters; shorten it
+<session>/items.txt:16: an item line holds 3 cells; it takes four, theme | reference or name | next step | who
+<session>/items.txt:18: cell 2 is empty; it takes a word, a - where there is none
 usage.sh: Claude Code keeps no transcript of the session gone
 luainkernel/lunatik#2800: the item says it runs or waits, "aguardando o CI", and GitHub says it merged; read it there and edit the item
 luainkernel/harness#7: GitHub does not answer; the row says so
@@ -179,36 +168,32 @@ TL;DR
    que a abre, como esta.
 
 ==============================================================================
-Itens
+Feito na sprint
 ==============================================================================
-Tema     Item                      Onde está                       Próximo passo                            Quem
-harness  luainkernel/harness#369   issue fechada 10/12 18:00       review                                   agent
-lunatik  luainkernel/lunatik#2800  mergeada 10/12 19:00            aguardando o CI                          maintainer
-luaebpf  luainkernel/luaebpf#40    PR aberta, CI falhou, revisada  review rodando                           agent
-plano    um item sem issue         -                               escrever o plano de uma fase que não t…  session
-harness  luainkernel/harness#7     GitHub não respondeu            ler                                      session
-vazio    -                         -                               uma célula de 39 caracteres, acentuação  session
+- escrevi os itens do status
+- ✅ luainkernel/harness#369 (harness): issue fechada 10/12 18:00
+- ✅ luainkernel/lunatik#2800 (lunatik): mergeada 10/12 19:00
 
 ==============================================================================
-Detalhe por item
+Em andamento
 ==============================================================================
+Tema     Item                    Onde está                       Próximo passo   Quem
+luaebpf  luainkernel/luaebpf#40  PR aberta, CI falhou, revisada  review rodando  agent
+
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem
    faz · 🔗 o GitHub
-
-- luainkernel/harness#369 (harness)
-  📌 o status sai dos itens e do GitHub, não de memória
-  ❗ cada status escrito à mão gasta tokens | e perde detalhe
-  🔗 https://github.com/luainkernel/harness/issues/369 · rótulos: medium
-
-- luainkernel/lunatik#2800 (lunatik)
-  👤 ele lê
-  🔗 https://github.com/luainkernel/lunatik/pull/2800 · head abcdef0
-  ⚠ o GitHub passou deste item: mergeada 10/12 19:00; o item ainda diz
-     "aguardando o CI"
 
 - luainkernel/luaebpf#40 (luaebpf)
   🔗 https://github.com/luainkernel/luaebpf/pull/40 · rótulos: complexity:
      small · head 2222222 · revisão CHANGES_REQUESTED de lneto 10/12 19:30
+
+==============================================================================
+Programado
+==============================================================================
+Tema     Item                   Onde está             Próximo passo                            Quem
+plano    um item sem issue      -                     escrever o plano de uma fase que não t…  session
+harness  luainkernel/harness#7  GitHub não respondeu  ler                                      session
+vazio    -                      -                     uma célula de 39 caracteres, acentuação  session
 
 - um item sem issue (plano)
   ⏸ espera a D3
@@ -216,15 +201,6 @@ Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · �
 - luainkernel/harness#7 (harness)
 
 - - (vazio)
-
-==============================================================================
-Desde o último status (<shown>)
-==============================================================================
-- nada ainda
-- ✅ luainkernel/harness#369 fechada 10/12 18:00
-- ✅ luainkernel/lunatik#2800 mergeada 10/12 19:00
-- 🔄 luainkernel/luaebpf#40: push, head 2222222
-- 👀 luainkernel/luaebpf#40: revisão CHANGES_REQUESTED de lneto 10/12 19:30
 
 ==============================================================================
 Decisões abertas, em <session>/decisions.txt
