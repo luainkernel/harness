@@ -16,11 +16,16 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   the project's build, its suite, its kernel readings and its contract, which the prompts of the shared
   workflows name and do not restate, and `<mount>/CONVENTIONS.md` where it keeps those conventions in
   place of its own;
-- its `.claude/settings.json` repeats the hooks of this one's under `<mount>/`, beside its own guards,
-  and its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
+- its `.claude/settings.json` repeats the hooks of this one's under `<mount>/`, `placement-guard.sh`
+  among them, `bash "$CLAUDE_PROJECT_DIR/<mount>/tools/checks/placement-guard.sh"` under `Write|Edit`,
+  beside its own guards, and its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into
+  `<mount>/.agents/`; `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook
+  a script of the mount declares that the settings leave out;
 - its `.agents/harness.conf` gives what the shared scripts read of it, the keys
   `tools/checks/project.sh` names, `replaces` among them, the conventions of `CONVENTIONS.md` it keeps
-  its own in place of, whose checks it skips and whose steps the workflows it launches drop;
+  its own in place of, whose checks it skips and whose steps the workflows it launches drop, and `own`,
+  the paths where it keeps a file of its own at one the mount tracks, a `tools/Readme.md` or a
+  `pre-commit` that runs the mount's, which `placement-guard.sh` refuses an edit of where none matches;
 - it carries a `lunatik-cycle` skill, its host cycle, which the shared `lunatik-host` agent loads by
   name;
 - its own checks, their cases and its own rules and skills live at the same paths of its tree, and
