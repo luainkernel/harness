@@ -28,15 +28,9 @@ recommendation='^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(
 option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
 file='/tmp/[^/[:space:]]+-decisoes\.txt'
 
-# the input of each tool call since the last prompt, a prompt being an entry the maintainer typed and
-# not a tool's result, a note of Claude Code's, a compaction's summary or a subagent's prompt
-calls=$(tac "$transcript" | jq -cR 'fromjson? |
-	if .type == "user" and (.isCompactSummary | not) and (.isMeta | not) and (.isSidechain | not)
-		and (.message.content | type == "string" or (map(.type?) | index("text") and (index("tool_result") | not)))
-	then "prompt"
-	else select(.type == "assistant") | .message.content[]? | select(.type? == "tool_use") | .input end' 2> /dev/null |
-	awk '$0 == "\"prompt\"" { exit } 1')
-written=$(jq -r --arg file "$file" '
+# the calls of the turn, since the last prompt
+calls=$(bash "$(dirname "$(readlink -f "$0")")/turn-calls.sh" "$transcript")
+written=$(jq -r --arg file "$file" '.input |
 	if (has("content") or has("new_string") or has("edits")) and (.file_path // "" | test("^" + $file + "$"))
 	then [.content, .new_string, .edits[]?.new_string] | map(strings) | join("\n")
 	elif .command // "" | test("(>|\\btee\\b|\\bsed -i|\\bmv\\b|\\bcp\\b)[^;&|]*" + $file) then .command
