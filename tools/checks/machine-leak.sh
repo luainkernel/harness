@@ -91,9 +91,15 @@ for file in "$@"; do
 	fi
 	scanned=$((scanned + 1))
 
+	# a web page's address names a path on its host's server, as https://www.example.com/en/home/
+	# does, and not a home directory: the address, a host and the characters a path may hold, leaves
+	# the line before the home is looked for; its query and its fragment stay, since a local path is
+	# handed there as a value, as ?folder=/home/<user>/<project> hands one, and a file:// address,
+	# which names no host, stays
 	[ -n "$vendored" ] && [[ $file =~ $vendored ]] ||
 		scan home-path '/(home|Users)/[A-Za-z0-9._-]+|/root/[A-Za-z0-9._-]+' \
-			'an absolute path in a home directory names one machine; take it from an argument or $HOME'
+			'an absolute path in a home directory names one machine; take it from an argument or $HOME' \
+			<(sed -E 's|https?://[A-Za-z0-9.:@_-]+[A-Za-z0-9._~:/@!$&*+,;=%-]*||g' "$src")
 	scan sudo-password "sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|$key" \
 		'a password handed to sudo; a machine that needs one says so in its own untracked notes' \
 		<(sed -E "$unkeyed" "$src")
