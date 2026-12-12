@@ -980,8 +980,8 @@ never written too, since the session the clear starts has nothing to continue. O
 sessions of the week to 2026-11-26 ended on, the phrase reads 13: eleven that announced the clear, none
 of them on the block, and two decisions that described the mechanism.
 
-`idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` while the mark of the
-maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes
+`idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` and `next-idle.sh`
+while the mark of the maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes
 and code left out, waits on his decision alone: it names a decision, "D3", "decisão sua", "your
 call", or a line of it opens a recommendation as `decision.sh` reads one, `Recommendation:`,
 `Recomendação:` or `Recomendo`, and it names no run in flight, "rodando", "running", a wait on a suite, a CI, a review or a
@@ -1011,6 +1011,18 @@ session's two days, from 2026-12-04 to 2026-12-06, it had sent back 52 stops at 
 37 came back as a reply rewritten and nothing more, each about 0.44M tokens of cache read, and 15
 took work no workflow does, a comment, a merge, a triage, which the stop at the bound no longer asks
 for (luainkernel/harness#311).
+
+`next-idle.sh` reads the same reply in the same hook while he is here, beside `clear-notice.sh`, for
+a line that names the session's own next item as ready, "minha próxima tarefa", "the next task",
+"agora faço", and says nothing of what it waits for, a decision's ID, "espera", "aguardo", "waiting",
+"blocked", or the event it starts at, "quando", "once", and sends the stop back once where the turn
+took no step: a Write, an Edit, a Workflow, an Agent or a Monitor call, or a shell call run in the
+background or that commits, pushes or writes to GitHub, a `gh api` with a field among them, since gh
+sends it as a POST, read from the calls `turn-calls.sh` prints of the turn since its last prompt. A
+session answered a status question, named the update of its guides as its next task with nothing
+waiting, and stopped, and the maintainer asked "pq nao disparou a continuacao do trabalho?": a
+question about the work stops no work an earlier order gave the session, and the stop that names such
+an item is the one that left it.
 
 `no-decision-claim.sh` reads the same reply in the same hook for a line that tells the maintainer no
 decision of his is open, "não há decisão nova para você", "no decision is open", beside a line that
