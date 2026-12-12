@@ -69,6 +69,11 @@ fi
 key='[Pp][Aa][Ss][Ss]([Ww][Oo][Rr][Dd]|[Ww][Dd])(\\*["'\''])?]?[[:space:]]*(is|=|:)'
 unkeyed="s/(\\<no|\\<NO|No)[[:space:]]*${key}[[:space:]]*([[:alnum:]_.\/~]|\$)/\\5/g; s/${key}[\"'][[:space:]]*\\+[[:space:]]*([[:alpha:]_])/\\4/g"
 
+# a web page's address names a path on its host's server, as https://www.example.com/en/home/ does, and
+# not a home directory: the address, a host and the characters a path may hold, leaves the line before
+# the home is looked for, and a file:// address, which names no host, stays
+weburl='s|https?://[A-Za-z0-9.:@_-]+[A-Za-z0-9._~:/?#@!$&*+,;=%-]*||g'
+
 scan() {	# rule, pattern, what the rule says, the lines it reads where they are not the file's
 	local n
 	for n in $(grep -nIE "$2" "${4:-$src}" | cut -d: -f1); do
@@ -93,7 +98,8 @@ for file in "$@"; do
 
 	[ -n "$vendored" ] && [[ $file =~ $vendored ]] ||
 		scan home-path '/(home|Users)/[A-Za-z0-9._-]+|/root/[A-Za-z0-9._-]+' \
-			'an absolute path in a home directory names one machine; take it from an argument or $HOME'
+			'an absolute path in a home directory names one machine; take it from an argument or $HOME' \
+			<(sed -E "$weburl" "$src")
 	scan sudo-password "sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|$key" \
 		'a password handed to sudo; a machine that needs one says so in its own untracked notes' \
 		<(sed -E "$unkeyed" "$src")

@@ -73,3 +73,11 @@ fails	local notes = "pa\x73sword: hunter2"
 fails	os.execute("su\x64o -S true")
 # file: lib/notes.lua
 fails	local notes = "/ho\x6de/upstream/notes"
+# a web page's address names a path on its host's server, not a home directory; a file:// address and a
+# home that follows an address both stay
+# file: doc/sources.md
+silent	- [1] Calix, <https://www.example.com/us/en/ho\x6de/products/protectiq.html>, read 2026-12-12.
+silent	See http://www.example.com:8080/Users/guide?id=1#top for the guide.
+fails	Open file:///ho\x6de/someone/notes.
+fails	[notes](https://www.example.com)/ho\x6de/someone/notes
+fails	Read https://www.example.com/x and /ho\x6de/someone/notes.
