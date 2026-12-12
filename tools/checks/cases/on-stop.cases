@@ -75,6 +75,24 @@ block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 # transcript: note.jsonl
 silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+# a reply that names its next item as ready, in a turn that took no step of it, ones that only read,
+# and turns that wrote, pushed, ran or watched a call in the background or wrote to GitHub
+# transcript: none.jsonl
+block	Minha próxima tarefa é a atualização dos guias.
+# transcript: cat.jsonl
+block	Minha próxima tarefa é a atualização dos guias.
+# transcript: write.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: pushed.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: background.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: monitor.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: commented.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: queried.jsonl
+block	Minha próxima tarefa é a atualização dos guias.
 # a reply that says no decision is open beside a wait on him with no ID
 # transcript: none.jsonl
 block	Não há decisão nova para você.\nO design espera sua concordância.

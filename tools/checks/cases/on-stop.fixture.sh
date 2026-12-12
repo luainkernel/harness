@@ -59,6 +59,13 @@ turn multiedit-unnumbered MultiEdit "$(jq -nc --arg file "$file" '{file_path: $f
 turn heredoc-unnumbered Bash "$(shell "cat > $file <<'Q'"$'\n'"$unnumbered"$'\nQ')"
 turn whole Write "$(write "$file" $'Decisões de 2026-12-05. Responda pelo ID e pela letra.\n\nRegras\n\n'"$item"$'\nRecomendo A, porque sobre B ele lê um arquivo só.')"
 turn note Write "$(write "$file" $'Decisões de hoje.\nNota: veja a) do D61.\nD61. Onde ficam as perguntas?\nA) um txt no /tmp.')"
+# a turn that pushed, one that ran a call in the background, one that watched one, one that commented
+# through gh api, whose field makes it a POST, and one that only read GitHub through a GraphQL query
+turn pushed Bash "$(shell "git -C /w push origin HEAD")"
+turn background Bash "$(jq -nc '{command: "bash /w/wait.sh", run_in_background: true}')"
+turn monitor Monitor "$(jq -nc '{command: "bash /w/wait.sh", description: "the suite"}')"
+turn commented Bash "$(shell "gh api repos/o/r/issues/1/comments -f body=taken")"
+turn queried Bash "$(shell "gh api graphql -f query='{viewer{login}}'")"
 # the file written in the turn before the last prompt, and in this one before a compaction's summary
 turn earlier Write "$(write "$file" "$item")"
 jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> "$dir/earlier.jsonl" || exit 1
