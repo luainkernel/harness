@@ -7,7 +7,7 @@
 # session writes and from GitHub, so a status costs a run and an edit of the items that changed rather
 # than a rewrite of the whole file, and what GitHub answers is read at each render rather than kept by
 # hand (luainkernel/harness#369). <items> holds, a line each, `sprint: <text>`, `tldr: <text>` and
-# `done: <text>`, what the session did in the sprint, kept until it ends, and then the items, each a line
+# `done: <text>`, what the sprint delivered, kept until it ends, and then the items, each a line
 # `<theme> | <owner>/<repo>#<n>, or a name | <next step> | <who takes it>` followed by its detail lines,
 # 📌 what it is about, ❗ why it matters, ⏸ why it stopped and 👤 who does it, and a line that opens
 # with none of them and holds no | is a detail line too; a line opening with # is a comment. A line
