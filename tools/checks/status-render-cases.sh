@@ -32,17 +32,19 @@ jq -nc --arg t "$(date -u -d '30 minutes ago' +%FT%T.000Z)" '{type: "assistant",
 	cache_read_input_tokens: 0, output_tokens: 0}}}' > "$scratch/config/projects/-elsewhere/s.jsonl"
 
 cat > "$session/items.txt" << 'EOF'
-# the session's items: sprint, tldr and done lines, then an item a line with its detail under it
+# the session's items: sprint, tldr and done lines, then an item a line with its detail under it, those
+# being done first and those the sprint plans under next:
 sprint: Sprint 3 · o status sai de um script
 tldr: O status é montado por tools/status-render.sh; a sessão edita só os itens que mudaram.
 tldr: Uma linha de TL;DR que passa da largura do arquivo é quebrada sob o traço que a abre, como esta.
-done: nada ainda
+done: escrevi os itens do status
 harness | luainkernel/harness#369 | review | agent
 📌 o status sai dos itens e do GitHub, não de memória
 ❗ cada status escrito à mão gasta tokens | e perde detalhe
 lunatik | luainkernel/lunatik#2800 | aguardando o CI | maintainer
 👤 ele lê
 luaebpf | luainkernel/luaebpf#40 | review rodando | agent
+next:
 plano | um item sem issue | escrever o plano de uma fase que não tem nome ainda | session
 ⏸ espera a D3
 quebrado | luainkernel/harness#1 | sem o quarto campo
@@ -120,7 +122,6 @@ ask() {
 } | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|$name|<name>|g" \
 	-e 's/^\(\[status\] .*\)Status: .*, lido agora no GitHub$/\1Status: <now>, lido agora no GitHub/' \
 	-e 's/^Status: .*, lido agora no GitHub$/Status: <now>, lido agora no GitHub/' \
-	-e 's/^Desde o último status (.*)$/Desde o último status (<shown>)/' \
 	-e 's/~[0-9]* M na semana ([0-9]*% do teto)$/~<pace> M na semana (<pace>% do teto)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/status-render.txt") "$scratch/got" && echo "status-render-cases: same"
 

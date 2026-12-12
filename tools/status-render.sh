@@ -7,20 +7,22 @@
 # session writes and from GitHub, so a status costs a run and an edit of the items that changed rather
 # than a rewrite of the whole file, and what GitHub answers is read at each render rather than kept by
 # hand (luainkernel/harness#369). <items> holds, a line each, `sprint: <text>`, `tldr: <text>` and
-# `done: <text>`, what the session did that GitHub does not show, and then the items, each a line
+# `done: <text>`, what the session did in the sprint, kept until it ends, and then the items, each a line
 # `<theme> | <owner>/<repo>#<n>, or a name | <next step> | <who takes it>` followed by its detail lines,
 # 📌 what it is about, ❗ why it matters, ⏸ why it stopped and 👤 who does it, and a line that opens
-# with none of them and holds no | is a detail line too; a line opening with # is a comment. GitHub
+# with none of them and holds no | is a detail line too; a line opening with # is a comment. A line
+# `now:` opens the items being done, the default, and a line `next:` those the sprint plans. GitHub
 # gives each reference its state, its merge, its head, its labels, its CI and its last review, which
 # the session does not write.
-# The file is a TL;DR, a table aligned by column -t, plain text read in a terminal, under 40 characters
-# a cell and five columns, the detail of each item, a blank line between two, what was done since the last
-# status and the open decisions, each part under its title between two rules of =, the questions of decisions.txt beside <items>, each over the lines it takes there; it is in the
-# maintainer's language.
-# status.github beside it keeps what GitHub answered at the last render and at the last status the
-# maintainer was shown: --ask, the run as he asks for one, makes the last render that status, so the
-# session's render after its edits lists the same changes. --session opens the status on the header
-# tools/usage.sh --session prints for the session <id>, what it spent of the week's ceiling.
+# The file, plain text read in a terminal and in the maintainer's language, holds a TL;DR, what the sprint
+# did, the done: lines and each item GitHub says merged or closed, what is being done and what is planned,
+# each of the two a table aligned by column -t, under 40 characters a cell and five columns, over the
+# detail of each item, a blank line between two, and the questions of decisions.txt beside <items> that
+# wait on him, each over the lines it takes there, each part under its title between two rules of =: he
+# asked on 2026-12-12 for the done, the doing and the planned apart, and read what moved since the last
+# status as noise. status.github beside it keeps what GitHub answered at the last render. --session
+# opens the status on the header tools/usage.sh --session prints for the session <id>, what it spent of
+# the week's ceiling.
 # Prints, for the session, each item whose next step or detail says it runs or waits while GitHub says
 # it merged or closed, or it took a push or a review since the last render (luainkernel/harness#358),
 # each line of <items> it cannot read, each cell it cuts at 39 characters and what kept usage.sh from
@@ -28,14 +30,12 @@
 # status.txt, the sums of that file and of <items>, which tools/checks/session-files.sh reads to name a
 # status.txt written by hand or items edited since the render.
 #
-# Usage: bash tools/status-render.sh [--ask] [--session <id>] <items>
+# Usage: bash tools/status-render.sh [--session <id>] <items>
 
-ask=
-[ "$1" = --ask ] && { ask=1; shift; }
 session=
 [ "$1" = --session ] && { session=$2; shift 2; }
 items=$1
-[ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 [--ask] [--session <id>] <items>" >&2; exit 2; }
+[ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 [--session <id>] <items>" >&2; exit 2; }
 # column aligns by characters, and in the C locale it escapes each byte of an accented one
 export LC_ALL=C.UTF-8
 dir=$(dirname "$items")
@@ -58,7 +58,7 @@ clock() {
 	date -d "$1" '+%d/%m %H:%M'
 }
 
-# the items, a line each: theme, reference or name, next step, who, then the detail lines joined by \x1f
+# the items, a line each: now or next, theme, reference or name, next step, who, then the detail lines joined by \x1f
 parse() {
 	# in the C locale gawk counts bytes as mawk does, and a character is a byte that continues none
 	LC_ALL=C awk -v items="$items" -v cell=$CELL -F ' *[|] *' '
@@ -69,8 +69,10 @@ parse() {
 				break
 		return substr(s, 1, i - 1)
 	}
-	function flush() { if (item != "") print item "\t" detail; item = ""; detail = "" }
+	function flush() { if (item != "") print part "\t" item "\t" detail; item = ""; detail = "" }
+	BEGIN { part = "now" }
 	/^#/ || /^[[:space:]]*$/ { next }
+	/^(now|next):[[:space:]]*$/ { flush(); part = substr($0, 1, index($0, ":") - 1); next }
 	/^(sprint|tldr|done): / { next }
 	NF > 1 && !/^[[:space:]]*(📌|❗|⏸|👤)/ {
 		flush()
@@ -147,7 +149,7 @@ while IFS= read -r line; do name "$line"; done < "$tmp/unread"
 
 # GitHub read once a reference, all at once, and the header beside it
 i=0
-while IFS=$'\t' read -r _ ref _; do
+while IFS=$'\t' read -r _ _ ref _; do
 	i=$((i + 1))
 	[[ $ref =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$ ]] || continue
 	{ github "$ref" > "$tmp/$i" || : > "$tmp/$i.none"; } &
@@ -156,51 +158,31 @@ done < "$tmp/items"
 wait
 [ -f "$tmp/spend.none" ] && name "$(< "$tmp/spend.none")"
 
-# what status.github kept: the time and the facts of the last render and of the last status shown
-declare -A last since
-rendered=
-shown=
+# what status.github kept: the facts of the last render, the last of two where an earlier render kept two
+declare -A last
 if [ -f "$facts" ]; then
-	while IFS=$'\t' read -r ref sincefacts lastfacts; do
-		case $ref in
-			"# rendered") rendered=$sincefacts ;;
-			"# shown") shown=$sincefacts ;;
-			*) since[$ref]=$sincefacts last[$ref]=$lastfacts ;;
-		esac
+	while IFS=$'\t' read -r ref was is; do
+		[ "${ref:0:1}" = "#" ] || last[$ref]=${is:-$was}
 	done < "$facts"
 fi
-if [ -n "$ask" ]; then
-	shown=$rendered
-	for ref in "${!last[@]}"; do since[$ref]=${last[$ref]}; done
-fi
-now=$(date +%s)
 
-table=$tmp/table
-detail=$tmp/detail
-changes=$tmp/changes
-printf 'Tema\tItem\tOnde está\tPróximo passo\tQuem\n' > "$table"
-: > "$detail"
-: > "$changes"
+for part in now next; do
+	printf 'Tema\tItem\tOnde está\tPróximo passo\tQuem\n' > "$tmp/table.$part"
+	: > "$tmp/detail.$part"
+done
+: > "$tmp/done"
 : > "$tmp/facts"
 i=0
-while IFS=$'\t' read -r theme ref next who lines; do
+while IFS=$'\t' read -r part theme ref next who lines; do
 	i=$((i + 1))
+	state=
 	cell=-
 	link=
 	warning=
 	if [ -s "$tmp/$i" ]; then
 		IFS=$'\t' read -r state head review cell link closed < "$tmp/$i"
 		facts_now="$state $head $review"
-		printf '%s\t%s\t%s\n' "$ref" "${since[$ref]:-$facts_now}" "$facts_now" >> "$tmp/facts"
-		read -r was washead wasreview <<< "${since[$ref]:-$facts_now}"
-		[ "$was" = "$state" ] || case $state in
-			merged) echo "✅ $ref mergeada $(clock "$closed")" ;;
-			closed) echo "✅ $ref fechada $(clock "$closed")" ;;
-			*) echo "$ref reaberta" ;;
-		esac >> "$changes"
-		[ "$washead" = "$head" ] || echo "🔄 $ref: push, head ${head:0:7}" >> "$changes"
-		# a merged or closed pull request is read with no review, which is no new one
-		[ "$wasreview" = "$review" ] || [ "$review" = - ] || echo "👀 $ref: ${link##* · }" >> "$changes"
+		printf '%s\t%s\n' "$ref" "$facts_now" >> "$tmp/facts"
 		# the sweep: an item that says it runs or waits, against what GitHub says since the last render
 		says=$(printf '%s\n' "$next" "${lines//$'\x1f'/$'\n'}" | grep -m 1 -iE "$WAITS")
 		read -r _ lasthead lastreview <<< "${last[$ref]:-$facts_now}"
@@ -220,14 +202,19 @@ while IFS=$'\t' read -r theme ref next who lines; do
 		cell="GitHub não respondeu"
 		name "$ref: GitHub does not answer; the row says so"
 	fi
-	printf '%s\t%s\t%s\t%s\t%s\n' "$theme" "$ref" "$cell" "$next" "$who" >> "$table"
+	# what GitHub says merged or closed is what the sprint did, a line with no detail
+	if [ "$state" = merged ] || [ "$state" = closed ]; then
+		echo "✅ $ref ($theme): $cell" >> "$tmp/done"
+		continue
+	fi
+	printf '%s\t%s\t%s\t%s\t%s\n' "$theme" "$ref" "$cell" "$next" "$who" >> "$tmp/table.$part"
 	{
-		[ -s "$detail" ] && echo
+		[ -s "$tmp/detail.$part" ] && echo
 		echo "- $ref ($theme)"
 		[ -z "$lines" ] || printf '%s\n' "${lines//$'\x1f'/$'\n'}"
 		[ -z "$link" ] || echo "$link"
 		[ -z "$warning" ] || echo "$warning"
-	} >> "$detail"
+	} >> "$tmp/detail.$part"
 done < "$tmp/items"
 
 # a continuation stands under the text past the mark or the dash its line opens with; in the C locale awk
@@ -262,6 +249,26 @@ section() {
 	printf '%*s\n' $WIDTH '' | tr ' ' =
 }
 
+# a part of the items, its table over the detail of each, the legend over the first detail the file shows
+legend=
+part() {
+	section "$1"
+	if ! [ -s "$tmp/detail.$2" ]; then
+		echo "- nada"
+		echo
+		return
+	fi
+	column -t -s $'\t' "$tmp/table.$2"
+	echo
+	if [ -z "$legend" ]; then
+		echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub" | wrap
+		echo
+		legend=1
+	fi
+	sed '/^- \|^$/!s/^/  /' "$tmp/detail.$2" | wrap
+	echo
+}
+
 {
 	echo "Status: $(date '+%Y-%m-%d %H:%M %Z'), lido agora no GitHub"
 	sed -n 's/^sprint: //p' "$items" | wrap
@@ -270,17 +277,13 @@ section() {
 	section "TL;DR"
 	sed -n 's/^tldr: /- /p' "$items" | wrap
 	echo
-	section "Itens"
-	column -t -s $'\t' "$table"
+	section "Feito na sprint"
+	{ sed -n 's/^done: /- /p' "$items"; sed 's/^/- /' "$tmp/done"; } > "$tmp/did"
+	[ -s "$tmp/did" ] || echo "- nada ainda" > "$tmp/did"
+	wrap < "$tmp/did"
 	echo
-	section "Detalhe por item"
-	echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou · 👤 quem faz · 🔗 o GitHub" | wrap
-	echo
-	sed '/^- \|^$/!s/^/  /' "$detail" | wrap
-	echo
-	section "Desde o último status${shown:+ ($(date -d "@$shown" '+%d/%m %H:%M'))}"
-	{ sed -n 's/^done: /- /p' "$items"; sed 's/^/- /' "$changes"; } | wrap
-	echo
+	part "Em andamento" now
+	part "Programado" next
 	decisions=$dir/decisions.txt
 	if [ -f "$decisions" ] && grep -qE '^D[0-9]+\.' "$decisions"; then
 		section "Decisões abertas, em $decisions"
@@ -293,10 +296,7 @@ section() {
 	fi
 } > "$dir/status.txt"
 
-{
-	printf '# rendered\t%s\n# shown\t%s\n' "$now" "${shown:-$now}"
-	cat "$tmp/facts"
-} > "$facts"
+cp "$tmp/facts" "$facts"
 (cd "$dir" && sha256sum status.txt "$(basename "$items")" > status.sum)
 exit $named
 
