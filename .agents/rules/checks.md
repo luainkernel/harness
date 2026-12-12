@@ -1012,6 +1012,13 @@ session's two days, from 2026-12-04 to 2026-12-06, it had sent back 52 stops at 
 took work no workflow does, a comment, a merge, a triage, which the stop at the bound no longer asks
 for (luainkernel/harness#311).
 
+`no-decision-claim.sh` reads the same reply in the same hook for a line that tells the maintainer no
+decision of his is open, "não há decisão nova para você", "no decision is open", beside a line that
+says an item waits for his agreement, approval or decision with no ID: a wait on him is a decision
+the file of the decisions holds by its ID, and a reply that said none was open and then listed a
+design pull request as waiting for his agreement drew "vc disse que nao tinha mais decisao aberta
+para mim". It passes silent where the project replaces the decision convention.
+
 `.claude/hooks/on-compact.sh`, run as a session starts again after a compaction (`SessionStart`, matcher
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or
 `.agents/rules/` by the words it opens with, so the hook keeps no copy: what the session corrected

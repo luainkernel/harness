@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply
+# a reply that says no decision is open and lists a wait on his agreement with no ID, in Portuguese or English
+fails	Não há decisão nova para você.\n- O PR que pesa o parsing (#187) espera sua concordância.
+fails	Nenhuma decisão para você.\nO design (#1974) aguarda sua aprovação.
+fails	No new decision for you.\nThe design PR (#187) waits for your agreement.
+fails	No decision is open for you.\nThe design PR (#187) is waiting for your approval.
+fails	Nenhuma decisão para você.\nO design está aguardando sua aprovação.
+fails	Não há decisão nova para você.\nO PR depende da sua decisão.
+# the wait carries its ID, the claim is absent, or what waits is no decision of his
+silent	Não há decisão nova para você.\n- O PR que pesa o parsing (#187) espera sua concordância, D576.
+silent	O PR que pesa o parsing (#187) espera sua concordância.
+silent	Não há decisão nova para você. O relatório espera sua leitura.
+# a wait in a fenced block or a quoted line is one talked about
+silent	Nenhuma decisão nova.\n```\nespera sua concordância\n```
+silent	Nenhuma decisão nova.\n> O design espera sua aprovação.
+# an empty reply
+silent	
