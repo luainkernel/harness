@@ -75,10 +75,14 @@ block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
 # transcript: note.jsonl
 silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+# a reply that says no decision is open beside a wait on him with no ID
+# transcript: none.jsonl
+block	Não há decisão nova para você.\nO design espera sua concordância.
 # a project that replaces the decision convention keeps its own
 # cwd: replaced
 # transcript: ../none.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Não há decisão nova para você.\nO design espera sua concordância.
 # cwd:
 # transcript:
 # a turn that ends over a decisions.txt of the session's directory that no render wrote
