@@ -3,10 +3,10 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions in
-# on-stop.cases read, each a turn that opens on a prompt and makes the calls its name says; replaced, a
-# project that replaces the decision convention; and the mark on-prompt.sh leaves for a maintainer away,
-# of the process 4242 the last cases of on-stop.cases name.
+# Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions and of
+# the next item named ready in on-stop.cases read, each a turn that opens on a prompt and makes the
+# calls its name says; replaced, a project that replaces the decision convention; and the mark
+# on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -66,6 +66,16 @@ turn background Bash "$(jq -nc '{command: "bash /w/wait.sh", run_in_background: 
 turn monitor Monitor "$(jq -nc '{command: "bash /w/wait.sh", description: "the suite"}')"
 turn commented Bash "$(shell "gh api repos/o/r/issues/1/comments -f body=taken")"
 turn queried Bash "$(shell "gh api graphql -f query='{viewer{login}}'")"
+# one that read with a field under GET, one that edited a notebook, launched a workflow or an agent,
+# committed, opened a pull request, posted through gh api's method, or ran a GraphQL mutation
+turn searched Bash "$(shell "gh api -X GET search/issues -f q=repo:o/r")"
+turn notebook NotebookEdit "$(jq -nc '{notebook_path: "/w/n.ipynb", new_source: "x"}')"
+turn workflow Workflow "$(jq -nc '{scriptPath: "/w/run.js"}')"
+turn agent Agent "$(jq -nc '{subagent_type: "Explore", prompt: "x"}')"
+turn committed Bash "$(shell "git -C /w commit -m x")"
+turn opened Bash "$(shell "gh pr create --fill")"
+turn posted Bash "$(shell "gh api -X POST repos/o/r/issues/1/labels")"
+turn mutated Bash "$(shell "gh api graphql -f query='mutation{closeIssue(input:{issueId:\"x\"}){clientMutationId}}'")"
 # the file written in the turn before the last prompt, and in this one before a compaction's summary
 turn earlier Write "$(write "$file" "$item")"
 jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> "$dir/earlier.jsonl" || exit 1
