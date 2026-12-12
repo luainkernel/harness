@@ -380,8 +380,12 @@ own words.
 `wired.sh`, which the harness's `Checks` workflow runs, holds its `.claude/settings.json` in place of
 `gh_proved`, which listed it, so that a port's wiring of the guard it brings merges on its proof: no
 reading by file name tells that wiring from an unhook, and an edit that adds lines alone can unhook every
-guard (luainkernel/harness#122). A project's settings stay in `gh_proved`, since no check its CI runs
-reads the hooks it wires under its mount (luainkernel/harness#1). It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
+guard (luainkernel/harness#122). A project's settings stay in `gh_proved`, since no project's `Checks`
+workflow runs it yet (luainkernel/harness#1). Run from a project's root, it reads the scripts of the mount
+as it reads the project's own, its second argument naming the mount, the path `project_mount` gives where
+it names none, the layer's where the project mounts the harness through one, whose own mount stays
+unread, and a hook of the mount that the project's settings leave out is named as
+`<mount>/<script>` (luainkernel/harness#406). It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
 that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
