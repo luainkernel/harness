@@ -1722,11 +1722,15 @@ GH_CANON=$GH_VALUED'
 		gh_place(i, W[i + 1] == "api" ? at : 0, T, m)
 	}
 	# the words T[1] to T[m] after the noun and the verb of the gh command at i, or after its api, with
-	# T[at], the one word that is no option of gh api, its endpoint, before them as route spells it
+	# T[at], the one word that is no option of gh api, its endpoint, before them as route spells it, and after it
+	# what route drops from a ? or a # on where that holds a $, a backtick or a brace expansion, which the shell may
+	# turn into more words
 	function gh_place(i, at, T, m,   j, k) {
 		k = i + 1 + (W[i + 1] != "api")
 		if (at)
 			W[++k] = route(T[at])
+		if (at && match(T[at], /[?#].*([$`]|\{[^}]*(,|\.\.))/))
+			W[++k] = substr(T[at], RSTART)
 		for (j = 1; j <= m; j++)
 			if (j != at)
 				W[++k] = T[j]

@@ -39,7 +39,7 @@ input=$(cat)
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh -"*|*curl*api.github.com*) ;;
+	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*) ;;
 	*) exit 0 ;;
 esac
 
@@ -167,18 +167,13 @@ check() {
 }
 
 # a write whose text no guard reads: curl to GitHub's API with a method other than GET or with data, which
-# curl sends as a POST, a GraphQL mutation other than the textless ones, and a gh api call to GraphQL or to an
-# endpoint the shell writes with a word the shell may expand, which becomes another query, endpoint or field
+# curl sends as a POST, and a GraphQL mutation other than the textless ones
 unread() {
 	local line query file names
 	while IFS= read -r line; do
 		[ -n "$line" ] || continue
 		if [ "$line" = curl ]; then
 			echo "pr-body-guard: a write to GitHub goes through gh, where the guards read its text; curl is for reads." >&2
-			exit 2
-		fi
-		if [ "$line" = shell ]; then
-			echo "pr-body-guard: a gh api call to GraphQL, or to an endpoint the shell writes, holds a word the shell may expand, a \$, a backtick, a brace, glob or tilde expansion or an extended glob, and the guard reads the command before the shell writes it, so it cannot tell its query from a mutation that carries text: spell the endpoint and the fields out, and pass the query as -F query=@<file>." >&2
 			exit 2
 		fi
 		query=$line
@@ -205,14 +200,36 @@ unread() {
 				next
 			}
 	}
-	$1 ~ /^([^ ]*\/)?gh$/ && $2 == "api" && ($3 == "graphql" || $3 ~ /^~|[$`{*?[]/) {
-		line = $0
-		sub(/ --cwd=.*/, "", line)
-		if (($3 == "graphql" ? line : $3) ~ /[$`*?]|\{[^}]*(,|\.\.)|\[[^]]+\]|(^|[ =:])~|[@+!]$/)
-			print "shell"
-		else if ($3 == "graphql")
-			print
+	$1 ~ /^([^ ]*\/)?gh$/ && $2 == "api" && $3 == "graphql" {
+		print
 	}')"
+}
+
+# a gh command among <words>, the commands words prints, whose noun or verb the shell may expand, or a word past the
+# api of a gh api call or the verb of a write of gh's own commands the guards read (verbs): a $, a backtick, a brace,
+# glob or tilde expansion or an extended glob, which the shell turns into an endpoint, a verb, a field, an option or a
+# query no guard read; the filter --jq or --template gives is jq's, whose brackets and braces are its own, and is held
+# to the $, the backtick and, in a word of its own, what may expand into an option: a word that opens with -, * or ?,
+# or a brace expansion that spells a -
+expanded() {
+	printf '%s\n' "$1" | awk -v cli="^($verbs)\$" '
+	function filter(i) {
+		return $2 == "api" && ($(i - 1) ~ /^(-q|--jq|-t|--template)$/ || $i ~ /^--(jq|template)=/)
+	}
+	function option(i) {
+		return $i ~ /[$`]/ || $i !~ /^--(jq|template)=/ && ($i ~ /^[-*?]/ || $i ~ /\{[^}]*(,|\.\.)/ && $i ~ /[{,}]-/)
+	}
+	$1 ~ /^([^ ]*\/)?gh$/ {
+		last = NF - ($NF ~ /^--cwd=/)
+		for (i = 2; i <= last; i++)
+			if (filter(i) ? option(i) : $i ~ /[$`*?]|\{[^}]*(,|\.\.)|\[[^]]+\]|^~|[=:]~/ || i == last && $i ~ /[@+!]$/)
+				found = found || i < 4 || $2 == "api" || ($2 " " $3) ~ cli
+	}
+	END {
+		exit !found
+	}' || return 0
+	echo "pr-body-guard: a word of this gh command holds what the shell may expand, a \$, a backtick, a brace, glob or tilde expansion or an extended glob, and the guard reads the command before the shell writes it, so it cannot tell the verb, the endpoint, the field, the option or the GraphQL query that word becomes from one that carries text no guard read: spell the endpoint and the fields out, and pass a text from a file, -F <field>=@<file> to gh api." >&2
+	exit 2
 }
 
 # the writes the guards read among <cmds>, as assignments prints them, that run under GH_REPO, set
@@ -228,8 +245,7 @@ environment() {
 			exported = exported || / GH_REPO(=| |$)/
 		else if (set)
 			print
-	}')" \
-		'pr (create|new|edit|merge|review|comment|close|reopen)|issue (create|new|edit|comment|close|reopen)|release (create|new|edit)' "$2")
+	}')" "$verbs" "$2")
 	[ -z "$writes" ] && return
 	echo "pr-body-guard: gh takes the repository of this write from GH_REPO, which no guard reads: drop it and name the repository with -R, which gh obeys over GH_REPO, or, to gh api, in the endpoint." >&2
 	exit 2
@@ -414,12 +430,15 @@ pulls() {
 
 cmds=$(gh_commands "$input")
 repo='^repos/[^/]+/[^/]+'
+# the writes of gh's own commands the guards read
+verbs='pr (create|new|edit|merge|review|comment|close|reopen)|issue (create|new|edit|comment|close|reopen)|release (create|new|edit)'
 environment "$(assignments "$input")" "$repo"
 if [ -n "$(gh_writes "$cmds" '' '^repositories/')" ]; then
 	echo "pr-body-guard: gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it." >&2
 	exit 2
 fi
 parts=$(gh_commands "$input" words)
+expanded "$parts"
 pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
 cmds=$cmds$'\n'$pulled
 parts=$parts$'\n'$pulled
