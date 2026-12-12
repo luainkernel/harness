@@ -12,16 +12,23 @@
 # .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter", that no hook of that
 # event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
 # matchers that take each tool, or each source of a session's start, it names, or every one where it
-# names none. Exits 1 when it names one, silent otherwise.
+# names none. Run from the root of a project that mounts the harness, it reads the scripts of the mount
+# too, the second argument, default the path project_mount gives, the layer's where the project mounts
+# the harness through one, whose own mount stays unread, and each is run as
+# bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
+# declares is named there. Exits 1 when it names one, silent otherwise.
+
+. "$(dirname "$(readlink -f "$0")")/project.sh"
 
 settings=${1:-.claude/settings.json}
+mount=${2-$(project_mount)}
 jq -e 'type == "object"' "$settings" > /dev/null 2>&1 || { echo "wired: $settings does not parse as a JSON object"; exit 1; }
 
 named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns every hook off" else empty end,
 	if has("env") then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
 	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
 
-for script in tools/checks/*.sh .claude/hooks/*.sh; do
+for script in tools/checks/*.sh .claude/hooks/*.sh ${mount:+"$mount"/tools/checks/*.sh "$mount"/.claude/hooks/*.sh}; do
 	[ -f "$script" ] || continue
 	declared=$(awk 'NR > 1 && !/^#/ { exit }
 		match($0, /^# [A-Za-z]+( \([^)]*\))? (hook|adapter)[:,]/) {

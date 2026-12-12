@@ -10,7 +10,7 @@
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
 
-cd "$1" && mkdir -p tools/checks .claude/hooks || exit 1
+cd "$1" && mkdir -p tools/checks .claude/hooks mount/tools/checks mount/.claude/hooks || exit 1
 header() {
 	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'
 	printf '# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n%s\n\nexit 0\n' "$1"
@@ -22,4 +22,28 @@ header '# SessionStart hook: a check of every start.' > tools/checks/d.sh
 header '# A check no hook runs.' > tools/checks/plain.sh
 header '# Stop adapter: reads the reply a turn ends on.' > .claude/hooks/on-x.sh
 header '# SessionStart (startup and clear) adapter: a start that is not a compaction.' > .claude/hooks/on-y.sh
+header '# PreToolUse (Write and Edit) hook: a guard of a write, the mount'"'"'s.' > mount/tools/checks/e-guard.sh
+header '# Stop adapter: reads the reply a turn ends on, the mount'"'"'s.' > mount/.claude/hooks/on-z.sh
+
+# an event, a matcher, a script and whether the hook is handed "$CLAUDE_PROJECT_DIR", a tab apart
+entries=$(printf '%s\t%s\t%s\t%s\n' \
+	PreToolUse Bash tools/checks/a-guard.sh '' \
+	PreToolUse 'Write|Edit' tools/checks/b-guard.sh '' \
+	PreToolUse '*' tools/checks/c-guard.sh '' \
+	PreToolUse 'Write|Edit' mount/tools/checks/e-guard.sh '' \
+	Stop '' .claude/hooks/on-x.sh y \
+	Stop '' mount/.claude/hooks/on-z.sh y \
+	SessionStart '' tools/checks/d.sh y \
+	SessionStart 'startup|clear' .claude/hooks/on-y.sh '')
+# the settings that wire every script but <omit>
+settings() {
+	printf '%s\n' "$entries" | jq -Rnc --arg omit "$1" '[inputs | split("\t") | select(.[2] != $omit)] | group_by(.[0]) |
+		map({key: .[0][0], value: map({matcher: .[1], hooks: [{type: "command", command: ("bash \"$CLAUDE_PROJECT_DIR/" + .[2] + "\"" +
+			(if .[3] == "" then "" else " \"$CLAUDE_PROJECT_DIR\"" end))}]} | if .matcher == "" then del(.matcher) else . end)}) |
+		from_entries | {hooks: .}'
+}
+settings '' > full.json
+settings mount/tools/checks/e-guard.sh > no-guard.json
+settings mount/.claude/hooks/on-z.sh > no-adapter.json
+jq -c '(.hooks.PreToolUse[] | select(.hooks[0].command | test("mount/"))).matcher = "Write"' full.json > narrow.json
 

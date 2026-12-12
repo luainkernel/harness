@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the directory wired.fixture.sh writes, the settings handed as a file
+# run in the directory wired.fixture.sh writes, the settings handed as a file, or as its name beside the mount to read
 # file: settings.json
 # each hook a header declares, run at its event on the tools or sources it names, an adapter handed its directory
 silent	{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\""}]},{"matcher":"Write|Edit","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/b-guard.sh\""}]},{"matcher":"*","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/c-guard.sh\""}]}],"Stop":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-x.sh\" \"$CLAUDE_PROJECT_DIR\""}]}],"SessionStart":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/d.sh\" \"$CLAUDE_PROJECT_DIR\""}]},{"matcher":"startup|clear","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-y.sh\""}]}]}}
@@ -23,3 +23,12 @@ fails	{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","comm
 fails	{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\""}]},{"matcher":"Write|Edit","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/b-guard.sh\""}]},{"matcher":"*","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/c-guard.sh\""}]}],"SessionStart":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-x.sh\" \"$CLAUDE_PROJECT_DIR\""}]},{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/d.sh\" \"$CLAUDE_PROJECT_DIR\""}]},{"matcher":"startup|clear","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-y.sh\""}]}]}}
 fails	{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\""}]},{"matcher":"Write|Edit","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/b-guard.sh\""}]},{"matcher":"*","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/c-guard.sh\""}]}],"Stop":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-x.sh\" \"$CLAUDE_PROJECT_DIR\""}]}],"SessionStart":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/d.sh\" \"$CLAUDE_PROJECT_DIR\""}]},{"matcher":"startup","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-y.sh\""}]}]}}
 fails	{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\""}]},{"matcher":"Write|Edit","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/b-guard.sh\""}]},{"matcher":"*","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/c-guard.sh\""}]}],"Stop":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-x.sh\" \"$CLAUDE_PROJECT_DIR\""}]}],"SessionStart":[{"hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/tools/checks/d.sh\" \"$CLAUDE_PROJECT_DIR\""}],"matcher":"compact"},{"matcher":"startup|clear","hooks":[{"type":"command","command":"bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-y.sh\""}]}]}}
+# file:
+# args
+# the scripts of a project's mount, the second argument, held as the project's own are: a hook of the mount left out, or run on fewer tools
+silent	full.json mount
+fails	no-guard.json mount
+fails	no-adapter.json mount
+fails	narrow.json mount
+# a run that names no mount reads the one project_mount gives, no directory of the fixture's, and not the mount beside it
+silent	no-guard.json
