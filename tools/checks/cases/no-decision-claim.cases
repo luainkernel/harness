@@ -19,6 +19,11 @@ fails	Não há decisão nova para você.\nOs PRs aguardam por sua aprovação.
 fails	Não há decisão nova para você.\nOs PRs estão pendentes da sua concordância.
 fails	Não há decisão nova para você.\nO PR espera pelo seu OK.
 fails	Não há decisão nova para você.\nO PR aguarda o seu OK.
+fails	Não há mais decisões para você.\nO PR aguarda sua aprovação.
+fails	Não há mais nenhuma decisão para você.\nO PR aguarda sua aprovação.
+fails	No more decisions for you.\nThe design PR waits for your approval.
+fails	No further decision for you.\nThe design PR waits for your approval.
+fails	No pending decisions for you.\nThe design PR waits for your approval.
 # the wait carries its ID, the claim is absent, or what waits is no decision of his
 silent	Não há decisão nova para você.\n- O PR que pesa o parsing (#187) espera sua concordância, D576.
 silent	O PR que pesa o parsing (#187) espera sua concordância.
