@@ -21,7 +21,7 @@ reply=$1
 none='n(ã|a)o h(á|a) (nenhuma )?(novas? )?decis((ã|a)o|(õ|o)es)|nenhuma (nova )?decis(ã|a)o|sem (decis((ã|a)o nova|(õ|o)es novas)|novas? decis((ã|a)o|(õ|o)es))|\bno (new |open )?decisions?\b'
 sua='(sua|seu) (concord(â|a)ncia|aprova(ç|c)(ã|a)o|decis(ã|a)o|resposta|ok)\b'
 your='(your|the maintainer.s) (agreement|approval|decision|answer|go)\b'
-wait="\\b((esper|aguard)[a-z]* (a )?|dependem? d[ao] )$sua|\\b(a?wait(s|ing)?( for| on)?|pending( on)?) $your"
+wait="\\b((esper|aguard)[a-z]* ((a|o|pel[ao]|por) )?|(dependem?|pendentes?) d[aoe] )$sua|\\b(a?wait(s|ing)?( for| on)?|pending( on)?) $your"
 
 # a claim quoted, or in a fenced block, is one talked about
 prose=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:space:]]*>/' "$reply")
