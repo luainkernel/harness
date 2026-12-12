@@ -92,6 +92,8 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pull
 # env: GH_TOKEN=cases
 pass	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567
 block	gh api -X PUT repos/luainkernel/lunatik/pulls/8/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567
+# a lookup gh fails, where it prints the error's body in place of the answer, merges nothing
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/52/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567
 # a repository whose CI runs no job merges on the line of its local gate the machine's environment names,
 # in a comment of the posting account that names the head
 block	gh api -X PUT repos/example/tools/pulls/17/merge -f merge_method=rebase -f sha=1717171717171717171717171717171717171717
@@ -116,6 +118,8 @@ block	gh api -X PUT repos/example/judged/pulls/22/merge -f merge_method=squash -
 block	gh api -X PUT repos/example/judged/pulls/23/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
 block	gh api -X PUT repos/example/judged/pulls/24/merge -f merge_method=rebase -f sha=4141414141414141414141414141414141414141
 block	gh api -X PUT repos/example/judged/pulls/25/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
+# and a lookup of the comments gh fails reads none
+block	gh api -X PUT repos/example/judged/pulls/53/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
 block	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
 # env: HARNESS_JUDGED=example/harness
 pass	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
