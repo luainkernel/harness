@@ -109,6 +109,10 @@ silent	Minha próxima tarefa é a atualização dos guias.
 silent	Minha próxima tarefa é a atualização dos guias.
 # transcript: opened.jsonl
 silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: dispatched.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
+# transcript: reran.jsonl
+silent	Minha próxima tarefa é a atualização dos guias.
 # transcript: posted.jsonl
 silent	Minha próxima tarefa é a atualização dos guias.
 # transcript: mutated.jsonl

@@ -29,7 +29,7 @@ lines=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:spac
 step=$(bash "$(dirname "$(readlink -f "$0")")/turn-calls.sh" "$transcript" | jq -r '
 	select((.name | IN("Write", "Edit", "MultiEdit", "NotebookEdit", "Workflow", "Agent", "Monitor"))
 		or (.name == "Bash" and (.input.run_in_background == true or (.input.command // "" |
-			test("\\bgit\\b[^;&|]* (commit|push)\\b|\\bgh\\b[^;&|]* (issue|pr|release|label) (create|comment|edit|merge|close|reopen|review|ready|delete|upload)\\b|\\bgh api\\b[^;&|]* (-X|--method)[ =]?(POST|PATCH|PUT|DELETE)\\b")
+			test("\\bgit\\b[^;&|]* (commit|push)\\b|\\bgh\\b[^;&|]* (issue|pr|release|label|workflow|run) (create|comment|edit|merge|close|reopen|review|ready|delete|upload|run|rerun|cancel|enable|disable)\\b|\\bgh api\\b[^;&|]* (-X|--method)[ =]?(POST|PATCH|PUT|DELETE)\\b")
 			or (test("\\bgh api\\b[^;&|]* (-f|-F|--field|--raw-field|--input)[ =]")
 				and (test("\\bgh api\\b[^;&|]* (-X|--method)[ =]?GET\\b|\\bgh api graphql\\b") | not))
 			or test("\\bgh api graphql\\b[^;&|]*\\bmutation\\b")))))
