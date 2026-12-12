@@ -67,13 +67,16 @@ turn monitor Monitor "$(jq -nc '{command: "bash /w/wait.sh", description: "the s
 turn commented Bash "$(shell "gh api repos/o/r/issues/1/comments -f body=taken")"
 turn queried Bash "$(shell "gh api graphql -f query='{viewer{login}}'")"
 # one that read with a field under GET, one that edited a notebook, launched a workflow or an agent,
-# committed, opened a pull request, posted through gh api's method, or ran a GraphQL mutation
+# committed, opened a pull request, started or reran a CI run, posted through gh api's method, or
+# ran a GraphQL mutation
 turn searched Bash "$(shell "gh api -X GET search/issues -f q=repo:o/r")"
 turn notebook NotebookEdit "$(jq -nc '{notebook_path: "/w/n.ipynb", new_source: "x"}')"
 turn workflow Workflow "$(jq -nc '{scriptPath: "/w/run.js"}')"
 turn agent Agent "$(jq -nc '{subagent_type: "Explore", prompt: "x"}')"
 turn committed Bash "$(shell "git -C /w commit -m x")"
 turn opened Bash "$(shell "gh pr create --fill")"
+turn dispatched Bash "$(shell "gh workflow run checks.yml --ref review/1")"
+turn reran Bash "$(shell "gh run rerun 42 --failed")"
 turn posted Bash "$(shell "gh api -X POST repos/o/r/issues/1/labels")"
 turn mutated Bash "$(shell "gh api graphql -f query='mutation{closeIssue(input:{issueId:\"x\"}){clientMutationId}}'")"
 # the file written in the turn before the last prompt, and in this one before a compaction's summary
