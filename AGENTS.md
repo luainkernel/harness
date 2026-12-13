@@ -64,7 +64,7 @@ half-applied rebase or cherry-pick measures neither side. Resolve and commit, th
 ### Checks
 
 `tools/checks/` holds the mechanical checks, the harness's here and a project's own in its tree, and
-`.agents/rules/checks.md` says what each shared one reads, the mistake it is for and the guard it backs.
+`tools/checks.md` says what each shared one reads, the mistake it is for and the guard it backs.
 What a check, a script or a hook can do on the machine is done there, not by a session's tokens each
 time, and a session does by hand only what needs judgment: "isso deveria ser uma regra geral nossa.. o
 maximo que puder ser automatizado do lado da maquina com checks, scripts, hooks, etc sem gastar tokens,
@@ -78,7 +78,7 @@ issue implemented through agents, a merge, a release — as agent skills in the 
 defers to this file as the authority and orders the steps; none replaces reading it. A project's own,
 its build cycle among them, live in its tree.
 
-How Claude Code reaches the harness, its imports, its hooks and its settings: `.agents/rules/checks.md`,
+How Claude Code reaches the harness, its imports, its hooks and its settings: `tools/checks.md`,
 *Claude Code's wiring*. What runs a launch of agents, how much runs at once, a harness issue's severity
 and the route of an issue through agents: the implement-issue skill, *Launching agents*, read before a
 launch.
