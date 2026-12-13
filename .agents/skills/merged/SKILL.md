@@ -44,7 +44,7 @@ shows the defect before, its result after and the case still refused, or, for te
 the passage it replaces beside the new one, and the merge names that head. A repository whose CI runs
 no job, which `HARNESS_LOCAL_GATES` names beside the line its local gate prints on a pass, merges in
 place of that CI on a comment that names the head beside the line, its gate run at that head first
-(`.agents/rules/checks.md`, of `merge-guard.sh`). What the review left as
+(`tools/checks.md`, of `merge-guard.sh`). What the review left as
 issues is filed before the merge, as implement-issue's last stage files it. A pull request the
 maintainer orders merged in his own words takes `MERGE_OK=1` on the `gh api` merge, run without
 `tools/write.sh`, which never carries it. One of a repository where he ordered the session's harness
