@@ -14,7 +14,7 @@
 # only "auto" marks the maintainer away until one of only "auto off", whatever he sends between: past
 # the limit the session keeps its hand-off current and goes on, read on a notification too, and Claude
 # Code compacts it in place of his clear. The checks are plain path-taking scripts
-# (.agents/rules/checks.md), this only translates.
+# (tools/checks.md), this only translates.
 
 input=$(cat)
 command -v jq > /dev/null || exit 0

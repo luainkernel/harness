@@ -7,7 +7,7 @@
 # edited file, the harness's and those the edit key of the project's
 # .agents/harness.conf names under its own tools/checks, and hand their findings
 # back through the hook protocol, so the model is nudged at edit time. The checks
-# are plain path-taking scripts (.agents/rules/checks.md); this wrapper only translates.
+# are plain path-taking scripts (tools/checks.md); this wrapper only translates.
 
 input=$(cat)
 file=$(printf '%s' "$input" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)

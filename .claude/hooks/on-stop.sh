@@ -19,7 +19,7 @@
 # wait on his decision while he is away, says no decision of his is open beside a wait on him with no
 # ID, names its next item as ready in a turn that took no step of it, or leaves a status.txt or a
 # decisions.txt of the session's directory that its renderer did not write; the checks are plain
-# path-taking scripts (.agents/rules/checks.md), this only translates.
+# path-taking scripts (tools/checks.md), this only translates.
 
 input=$(cat)
 command -v jq > /dev/null || exit 0
