@@ -69,7 +69,7 @@ turn render Bash "$(shell "bash /w/tools/decisions-render.sh /tmp/session-harnes
 turn render-run Bash "$(shell "date > /w/stamp; /w/tools/decisions-render.sh /tmp/session-harness")"
 turn render-read Bash "$(shell "sed -n 1,20p /w/tools/decisions-render.sh")"
 turn items-read Read "$(jq -nc --arg file "$items" '{file_path: $file}')"
-turn whole Write"$(write "$file" $'Decisões de 2026-12-05. Responda pelo ID e pela letra.\n\nRegras\n\n'"$item"$'\nRecomendo A, porque sobre B ele lê um arquivo só.')"
+turn whole Write "$(write "$file" $'Decisões de 2026-12-05. Responda pelo ID e pela letra.\n\nRegras\n\n'"$item"$'\nRecomendo A, porque sobre B ele lê um arquivo só.')"
 turn note Write "$(write "$file" $'Decisões de hoje.\nNota: veja a) do D61.\nD61. Onde ficam as perguntas?\nA) um txt no /tmp.')"
 # a turn that pushed, one that ran a call in the background, one that watched one, one that commented
 # through gh api, whose field makes it a POST, and one that only read GitHub through a GraphQL query
