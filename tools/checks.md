@@ -920,6 +920,19 @@ another route,
 a script or an interpreter, is not read: the reply it ends is named once, and the IDs of what it wrote
 are not. It is silent where the transcript cannot be read, and where the project replaces `decision`.
 
+`long-answer.sh` reads the same reply in the same hook, with the session's transcript, for an answer the
+terminal scrolls away: past 30 lines that are not blank, CONVENTIONS.md, *Deciding what to change*,
+sends it to a txt of the session beside its file of the decisions, "jogue as respostas no txt para
+evitar a rolagem aqui" (2026-12-13), in the maintainer's language, its lines of 78 columns at most, a
+section for each question under a banner of `=` lines and each command he copies alone on its line, as
+the check's message says. It names such a reply unless the reply names a
+`/tmp/session-<name>/<subject>.txt` that the turn wrote, read back to the last prompt as
+`questions-file.sh` reads it: a Write, an Edit or a MultiEdit of it, or a shell call that names it after
+a redirection, `tee`, `sed -i`, `mv` or `cp`. A path that runs on past `.txt`, as `respostas.txt.bak`,
+is not that txt, and a full stop after it ends the path. The reply is the turn's last message, so the
+text between its calls, already shown, is not counted. It is silent where the transcript cannot be read,
+and where the project replaces `decision`.
+
 `reboot-capture.sh` reads the same reply in the same hook, for a request for a reboot the checkout
 holds no capture for: the host is the one both projects run their suites on. `tools/prereboot.sh` saves what a reboot erases for every session on the host,
 and the others learn of the reboot when it is done, so the session that asks runs it. It

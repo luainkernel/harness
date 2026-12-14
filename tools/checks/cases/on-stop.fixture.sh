@@ -90,9 +90,19 @@ turn dispatched Bash "$(shell "gh workflow run checks.yml --ref review/1")"
 turn reran Bash "$(shell "gh run rerun 42 --failed")"
 turn posted Bash "$(shell "gh api -X POST repos/o/r/issues/1/labels")"
 turn mutated Bash "$(shell "gh api graphql -f query='mutation{closeIssue(input:{issueId:\"x\"}){clientMutationId}}'")"
-# the file written in the turn before the last prompt, and in this one before a compaction's summary
+# a txt of the answers written by a Write or a heredoc, one written by a name that runs on past .txt,
+# and one written under another root than /tmp
+answers=/tmp/session-harness/respostas.txt
+turn answers Write "$(write "$answers" $'Respostas\n')"
+turn answers-heredoc Bash "$(shell "cat > $answers <<'Q'"$'\nRespostas\nQ')"
+turn answers-bak Write "$(write "$answers.bak" $'Respostas\n')"
+turn answers-srv Write "$(write "/srv$answers" $'Respostas\n')"
+# the file and the txt of the answers written in the turn before the last prompt, and the file in this
+# one before a compaction's summary
 turn earlier Write "$(write "$file" "$item")"
 jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> "$dir/earlier.jsonl" || exit 1
+turn earlier-answers Write "$(write "$answers" $'Respostas\n')"
+jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> "$dir/earlier-answers.jsonl" || exit 1
 turn compacted Write "$(write "$file" "$item")"
 jq -nc '{type: "user", isCompactSummary: true, message: {role: "user", content: "This session is being continued."}}' \
 	>> "$dir/compacted.jsonl" || exit 1
