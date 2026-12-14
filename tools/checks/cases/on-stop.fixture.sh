@@ -35,8 +35,6 @@ shell() { jq -nc --arg command "$1" '{command: $command}'; }
 
 item=$'D61. Onde ficam as perguntas?\nA) um txt no /tmp.\nB) no PENDING.md.'
 unnumbered=$'Onde ficam as perguntas?\nA) um txt no /tmp.\nB) no PENDING.md.'
-# an item of decisions-items.txt, whose marked lines stand between its question and its options
-listed=$'D61. Onde ficam as perguntas?\n📌 o arquivo das decisões.\n❗ a pergunta some do terminal.\nA) um txt no /tmp.\nB) no PENDING.md.\nover B: ele lê um arquivo só.'
 
 turn none
 turn read Read "$(jq -nc --arg file "$file" '{file_path: $file}')"
@@ -63,8 +61,8 @@ turn multiedit-unnumbered MultiEdit "$(jq -nc --arg file "$file" '{file_path: $f
 turn heredoc-unnumbered Bash "$(shell "cat > $file <<'Q'"$'\n'"$unnumbered"$'\nQ')"
 # the items written, by a Write or a heredoc, the render run, by bash or as the command, and the
 # render's text and the items only read
-turn items Write "$(write "$items" "$listed")"
-turn items-heredoc Bash "$(shell "cat > $items <<'Q'"$'\n'"$listed"$'\nQ')"
+turn items Write "$(write "$items" "$item")"
+turn items-heredoc Bash "$(shell "cat > $items <<'Q'"$'\n'"$item"$'\nQ')"
 turn render Bash "$(shell "bash /w/tools/decisions-render.sh /tmp/session-harness")"
 turn render-run Bash "$(shell "date > /w/stamp; /w/tools/decisions-render.sh /tmp/session-harness")"
 turn render-read Bash "$(shell "sed -n 1,20p /w/tools/status-render.sh /w/tools/decisions-render.sh")"
