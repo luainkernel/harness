@@ -70,6 +70,7 @@ silent	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: items-heredoc.jsonl
 silent	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: render.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: render-run.jsonl
