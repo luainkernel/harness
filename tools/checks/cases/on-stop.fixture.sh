@@ -59,11 +59,12 @@ turn edit-unnumbered Edit "$(edit $'D60. Qual base?\nA) master.\n\nOnde ficam as
 turn multiedit-unnumbered MultiEdit "$(jq -nc --arg file "$file" '{file_path: $file,
 	edits: [{old_string: "x", new_string: "D60. Qual base?"}, {old_string: "y", new_string: "Onde ficam as perguntas?\nA) um txt no /tmp."}]}')"
 turn heredoc-unnumbered Bash "$(shell "cat > $file <<'Q'"$'\n'"$unnumbered"$'\nQ')"
-# the items written, by a Write or a heredoc, the render run, by bash or as the command, and the
+# the items written, by a Write or a heredoc, the render run, by bash, sh or as the command, and the
 # render's text and the items only read
 turn items Write "$(write "$items" "$item")"
 turn items-heredoc Bash "$(shell "cat > $items <<'Q'"$'\n'"$item"$'\nQ')"
 turn render Bash "$(shell "bash /w/tools/decisions-render.sh /tmp/session-harness")"
+turn render-sh Bash "$(shell "/bin/sh /w/tools/decisions-render.sh /tmp/session-harness")"
 turn render-run Bash "$(shell "date > /w/stamp; /w/tools/decisions-render.sh /tmp/session-harness")"
 turn render-read Bash "$(shell "sed -n 1,20p /w/tools/status-render.sh /w/tools/decisions-render.sh")"
 turn items-read Read "$(jq -nc --arg file "$items" '{file_path: $file}')"

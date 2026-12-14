@@ -69,8 +69,10 @@ silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: cp.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
-# the render run, by bash or as the command
+# the render run, by bash, sh or as the command
 # transcript: render.jsonl
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: render-sh.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: render-run.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
