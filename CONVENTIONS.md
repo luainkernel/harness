@@ -36,13 +36,14 @@ written or judged.
   beats, named by its letter, `B, because over A it ...`: a list of what the option does leaves the
   maintainer to ask what it buys over the others; `decision.sh` names a recommendation that names no
   other option.
-* The decisions and the questions that wait on the maintainer live in `/tmp/<repository>-decisoes.txt`,
-  `<repository>` its name on GitHub, which every session of the repository writes, in his language,
-  opening with the date and "Responda pelo ID e pela letra". An item is `D<number>. <question>` on a
-  line, its options `A)`, `B)` a line each, then the recommendation and its reason, the sections first
-  that hold work the session could start at once. The turn that asks a decision, records an answer or
-  finds a question rewrites it, an answered item leaves it, and the reply names the file and the IDs,
-  not the questions: "assim nao preciso ficar scrollando o terminal" (2026-12-05).
+* The decisions and the questions that wait on the maintainer live in one file a session,
+  `/tmp/session-<name>/decisions.txt`, `<name>` the session's title, for every repository the session
+  works on, in his language. The session keeps each decision as an item of `decisions-items.txt` in that
+  directory, `D<number>. <question>` on a line, what it is about and why it matters, its options `A)`,
+  `B)`, the recommended one first, and what that one buys over each other, and `tools/decisions-render.sh`
+  writes the file from the items. The turn that asks a decision, records an answer or finds a question
+  renders it again, an answered item leaves it, and the reply names the file and the IDs, not the
+  questions: "assim nao preciso ficar scrollando o terminal" (2026-12-05).
 
 ## Patches and commits
 

@@ -11,7 +11,8 @@
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
 dir=$1
-file=/tmp/harness-decisoes.txt
+file=/tmp/session-harness/decisions.txt
+items=/tmp/session-harness/decisions-items.txt
 
 # the transcript <name>.jsonl: a prompt, then each <tool> <input as JSON> pair as a call and its result
 turn() {
@@ -34,6 +35,8 @@ shell() { jq -nc --arg command "$1" '{command: $command}'; }
 
 item=$'D61. Onde ficam as perguntas?\nA) um txt no /tmp.\nB) no PENDING.md.'
 unnumbered=$'Onde ficam as perguntas?\nA) um txt no /tmp.\nB) no PENDING.md.'
+# an item of decisions-items.txt, whose marked lines stand between its question and its options
+listed=$'D61. Onde ficam as perguntas?\n📌 o arquivo das decisões.\n❗ a pergunta some do terminal.\nA) um txt no /tmp.\nB) no PENDING.md.\nover B: ele lê um arquivo só.'
 
 turn none
 turn read Read "$(jq -nc --arg file "$file" '{file_path: $file}')"
@@ -48,7 +51,8 @@ turn tee Bash "$(shell "printf 'D61\\n' | tee -a $file")"
 turn mv Bash "$(shell "grep -v D60 $file > /w/q && mv /w/q $file")"
 turn cp Bash "$(shell "cp /w/q $file")"
 turn named Write "$(write /w/QUESTIONS.txt "$item")"
-turn workdir Write "$(write /w/harness-decisoes.txt "$item")"
+turn workdir Write "$(write /w/session-harness/decisions.txt "$item")"
+turn old Write "$(write /tmp/harness-decisoes.txt "$item")"
 turn srv Write "$(write "/srv$file" "$item")"
 turn bak Write "$(write "$file.bak" "$item")"
 turn unnumbered Write "$(write "$file" "$unnumbered")"
@@ -57,7 +61,15 @@ turn edit-unnumbered Edit "$(edit $'D60. Qual base?\nA) master.\n\nOnde ficam as
 turn multiedit-unnumbered MultiEdit "$(jq -nc --arg file "$file" '{file_path: $file,
 	edits: [{old_string: "x", new_string: "D60. Qual base?"}, {old_string: "y", new_string: "Onde ficam as perguntas?\nA) um txt no /tmp."}]}')"
 turn heredoc-unnumbered Bash "$(shell "cat > $file <<'Q'"$'\n'"$unnumbered"$'\nQ')"
-turn whole Write "$(write "$file" $'Decisões de 2026-12-05. Responda pelo ID e pela letra.\n\nRegras\n\n'"$item"$'\nRecomendo A, porque sobre B ele lê um arquivo só.')"
+# the items written, by a Write or a heredoc, the render run, by bash or as the command, and the
+# render's text and the items only read
+turn items Write "$(write "$items" "$listed")"
+turn items-heredoc Bash "$(shell "cat > $items <<'Q'"$'\n'"$listed"$'\nQ')"
+turn render Bash "$(shell "bash /w/tools/decisions-render.sh /tmp/session-harness")"
+turn render-run Bash "$(shell "date > /w/stamp; /w/tools/decisions-render.sh /tmp/session-harness")"
+turn render-read Bash "$(shell "sed -n 1,20p /w/tools/decisions-render.sh")"
+turn items-read Read "$(jq -nc --arg file "$items" '{file_path: $file}')"
+turn whole Write"$(write "$file" $'Decisões de 2026-12-05. Responda pelo ID e pela letra.\n\nRegras\n\n'"$item"$'\nRecomendo A, porque sobre B ele lê um arquivo só.')"
 turn note Write "$(write "$file" $'Decisões de hoje.\nNota: veja a) do D61.\nD61. Onde ficam as perguntas?\nA) um txt no /tmp.')"
 # a turn that pushed, one that ran a call in the background, one that watched one, one that commented
 # through gh api, whose field makes it a POST, and one that only read GitHub through a GraphQL query

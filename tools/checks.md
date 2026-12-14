@@ -907,11 +907,15 @@ the decisions CONVENTIONS.md, *Deciding what to change*, places under `/tmp`: se
 once, and a decision laid out in a reply scrolls away in the terminal of each. It reads the turn the
 reply ends, from the transcript's end back to its last prompt, an entry the maintainer typed and not a
 tool's result, a note of Claude Code's, a compaction's summary or a subagent's prompt, for each write of
-`/tmp/<repository>-decisoes.txt`: a Write, an Edit or a MultiEdit of it, or a shell call that names it
-after a redirection, `tee`, `sed -i`, `mv` or `cp`, whose text is what it wrote. It names a reply that
-lays out a decision, a recommendation as `decision.sh` reads one beside two lettered options, in a turn
-that wrote no such file, and a write whose options follow a line that opens with no ID, `D<number>.`; a
-reply already shown is not taken back, so a turn that wrote the file passes. A write by another route,
+`/tmp/session-<name>/decisions.txt` or of the `decisions-items.txt` beside it: a Write, an Edit or a
+MultiEdit of one, or a shell call that names one after a redirection, `tee`, `sed -i`, `mv` or `cp`, and
+for each run of `tools/decisions-render.sh`, by `bash`, `sh` or as the command, and not a read of it. It
+names a reply that lays out a decision, a recommendation as `decision.sh` reads one beside two lettered
+options, in a turn that did none of these, and a write of `decisions.txt` whose options follow a line
+that opens with no ID, `D<number>.`, the text of its call being what it wrote; the layout of the items
+is the render's, which names an item with no question. A reply already shown is not taken back, so a
+turn that wrote the file passes, and `session-files.sh` names a `decisions.txt` the render did not
+write (luainkernel/harness#372). A write by another route,
 a script or an interpreter, is not read: the reply it ends is named once, and the IDs of what it wrote
 are not. It is silent where the transcript cannot be read, and where the project replaces `decision`.
 
