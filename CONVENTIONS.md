@@ -44,8 +44,8 @@ written or judged.
   that one buys over each other, and `tools/decisions-render.sh` writes the file from the items, in
   their order. The turn that asks a decision, records an answer or finds a question renders it again, an
   answered item leaves it, and the reply names the file and the IDs, not the questions: "assim nao
-  preciso ficar scrollando o terminal" (2026-12-05). An answer past 30 lines
-  that are not blank goes the same way to `/tmp/session-<name>/<subject>.txt` (`long-answer.sh`).
+  preciso ficar scrollando o terminal" (2026-12-05). An answer past 30 lines that are not blank goes
+  the same way to `/tmp/session-<name>/<subject>.txt`, in the form `long-answer.sh` gives.
 
 ## Patches and commits
 
