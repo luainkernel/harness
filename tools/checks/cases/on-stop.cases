@@ -14,7 +14,7 @@ silent
 # transcript: none.jsonl
 block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 block	D61: where do the questions live?\n- (a) a txt under /tmp.\n- (b) PENDING.md.\n**Recommendation:** (a), because over (b) he reads one file.
-silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+silent	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 silent	Recomendação: seguir com a issue.
 silent	Opções:\nA) rebase.\nB) merge.\nAmbas rodam no CI.
 silent	Sigo com a única opção:\nA) rebase sobre o master.\nRecomendação: A, porque sobre B o CI passou.
@@ -37,6 +37,18 @@ block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.
 block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: bak.jsonl
 block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# the file of the decisions of before the session's directory, the render's text and the items only
+# read, and the items written with no render, which reaches no file
+# transcript: old.jsonl
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: render-read.jsonl
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: items-read.jsonl
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: items.jsonl
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: items-heredoc.jsonl
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # the file written in the turn before the last prompt
 # transcript: earlier.jsonl
 block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
@@ -57,24 +69,31 @@ silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: cp.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# the render run, by bash, sh or as the command
+# transcript: render.jsonl
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: render-sh.jsonl
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# transcript: render-run.jsonl
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a compaction's summary after the write is no prompt
 # transcript: compacted.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a write of the file whose options follow a question with no ID, and writes whose do not
 # transcript: unnumbered.jsonl
-block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+block	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # transcript: listed.jsonl
-block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+block	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # transcript: edit-unnumbered.jsonl
-block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+block	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # transcript: multiedit-unnumbered.jsonl
-block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+block	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # transcript: heredoc-unnumbered.jsonl
-block	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+block	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # transcript: whole.jsonl
-silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+silent	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # transcript: note.jsonl
-silent	As decisões D61 e D62 estão em /tmp/harness-decisoes.txt, D61 primeiro.
+silent	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 # a reply that names its next item as ready, in a turn that took no step of it, ones that only read,
 # and turns that wrote, pushed, ran or watched a call in the background or wrote to GitHub
 # transcript: none.jsonl
