@@ -31,7 +31,7 @@ option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1
 file='/tmp/session-[^/[:space:]]+/decisions\.txt'
 items='/tmp/session-[^/[:space:]]+/decisions-items\.txt'
 # a run of the render, by bash or sh or as the command itself, and not a read of it
-render='(^|[;&|(]|\b(ba)?sh) *[^[:space:];&|]*decisions-render\.sh'
+render='(^|[;&|(]|(^|[[:space:];&|(/])(ba)?sh) *[^[:space:];&|]*decisions-render\.sh'
 
 # the calls of the turn, since the last prompt
 calls=$(bash "$(dirname "$(readlink -f "$0")")/turn-calls.sh" "$transcript")
