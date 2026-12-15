@@ -656,18 +656,19 @@ item, he wrote "eu tinha dado ordem expressa de termos um script para montar ess
 
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
-turn past 140k tokens to write a hand-off at the next boundary, a run returned or a pull request merged,
+turn at 300k tokens or more to write a hand-off at the next boundary, a run returned or a pull request merged,
 to the project's `scratch/handoff/` under its process and the session's id: the open decisions by their IDs, the runs in
 flight with their scratch directories and the pull requests that wait, and then to end the reply on the
 clear notice `clear-notice.sh` prints. Each request carries the whole thread again: from 2026-10-28 to 2026-11-25 the sessions' own
 thread weighed 33.8% of all the project's requests, 77% of its requests past 300k tokens, and the
 maintainer chose the hand-off over a compaction at the boundary, whose summary is all that survives of
-what the session corrected (luainkernel/harness#6, D175). The limit is 140k:
-over the sessions' 6741 requests of 2026-11-26 to 29, whose mean context was 255k, a clear at 150k
-followed by the 15 to 30 requests a cleared session takes to reorient saves 27 to 40% of the tokens they
-read, where one at 100k can cost more than it saves (D243). The settings set no `autoCompactWindow`,
-so Claude Code compacts at its own default, near 367k in 56 compactions on two machines from 2026-12-03
-to 10: a window of 183000 compacted near 150k from 2026-12-10 to 15, and the maintainer, on 2026-12-15,
+what the session corrected (luainkernel/harness#6, D175). The limit is 300k, the maintainer's on
+2026-12-15, "o handoff tem que ser em 300k no minimo, menos que isso fica impraticavel o trabalho":
+the 140k before it (D243), chosen because a clear at 150k saved 27 to 40% of the tokens the sessions
+read from 2026-11-26 to 29, left a session whose rules, tools and memory weigh near 90k as it starts
+too little room to work before the next hand-off. The settings set no `autoCompactWindow`, so Claude
+Code compacts at its own default, near 367k in 56 compactions on two machines from 2026-12-03 to 10:
+a window of 183000 compacted near 150k from 2026-12-10 to 15, and the maintainer, on 2026-12-15,
 "temos que descartar a configuracao do harness de mudanca do limite e usar a default do claude". A
 process keeps the window it read as it started, so a change reaches a session when its process starts
 again: one that started under 183000 still compacted near 150k after its settings lost the key.

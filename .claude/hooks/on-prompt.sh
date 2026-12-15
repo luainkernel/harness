@@ -9,7 +9,7 @@
 # the table to be drawn, and through tools/checks/status.sh and, when it asks where the work stands, the
 # status tools/status-render.sh renders from the items the session keeps under its name, opened on what
 # the session spent of the week, and reads the session's transcript through tools/checks/context.sh and, when
-# its last request carried more than 140k tokens of context, that the session writes a hand-off at the
+# its last request carried 300k tokens or more of context, that the session writes a hand-off at the
 # next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints. A message of
 # only "auto" marks the maintainer away until one of only "auto off", whatever he sends between: past
 # the limit the session keeps its hand-off current and goes on, read on a notification too, and Claude
