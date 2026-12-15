@@ -665,11 +665,13 @@ maintainer chose the hand-off over a compaction at the boundary, whose summary i
 what the session corrected (luainkernel/harness#6, D175). The limit is 140k:
 over the sessions' 6741 requests of 2026-11-26 to 29, whose mean context was 255k, a clear at 150k
 followed by the 15 to 30 requests a cleared session takes to reorient saves 27 to 40% of the tokens they
-read, where one at 100k can cost more than it saves (D243). Claude Code compacts some 33k tokens before
-the `autoCompactWindow` the settings give, so their 183000 compacts a session near 150k, one left on
-"auto" past the hand-off among them, and the hand-off is asked before it, at 140k (the maintainer, on
-2026-12-10). With no window set, 56 compactions on two machines from 2026-12-03 to 10 came near 367k,
-and 24 under a window of 200000 came at 167k to 172k. A compaction's boundary stands for the
+read, where one at 100k can cost more than it saves (D243). The settings set no `autoCompactWindow`,
+so Claude Code compacts at its own default, near 367k in 56 compactions on two machines from 2026-12-03
+to 10: a window of 183000 compacted near 150k from 2026-12-10 to 15, and the maintainer, on 2026-12-15,
+"temos que descartar a configuracao do harness de mudanca do limite e usar a default do claude". A
+process keeps the window it read as it started, so a change reaches a session when its process starts
+again: one that started under 183000 still compacted near 150k after its settings lost the key.
+A compaction's boundary stands for the
 request it replaced, with the context the compaction left, so the prompt after one is not read at the
 size before it. `.claude/hooks/on-start.sh`, run as a session starts or is cleared (`SessionStart`,
 matchers `startup` and `clear`), lists the hand-offs there, newest first, to the session that starts,
