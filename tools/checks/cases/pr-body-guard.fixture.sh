@@ -47,9 +47,12 @@
 # acme/intranet, acme/brochure and acme/unknown, the body of luainkernel/lua#5 with a line added that names
 # acme/ledger, and the JSON of a release whose name names it. The gh on stub/ answers luainkernel/lunatik as
 # public, and examples/spyglass and tools/shade.sh, paths the bodies and titles carry, as no repository GitHub has.
+# Under ws/, the workspace of workspace.sh, whose project-wt carries project/'s contract.sh and the finding
+# it names.
 #
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
+cases=$(cd "$(dirname "$0")" && pwd)
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
@@ -219,4 +222,7 @@ jq -nc '{type: "derived-from", v: 1, sessionId: "cycle2", sessions: [{type: "cla
 printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nNothing a script calls changes.\n' > review5/body.md
 sed 's/fragmented/busy/' review5/body.md > review5/edited.md
 agent session.jsonl review5 lunatik-reader pass review5/body.md
+mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
+mkdir -p ws/project-wt/tools/checks && cp project/tools/checks/contract.sh ws/project-wt/tools/checks/ &&
+	cp project/registry.md ws/project-wt/ || exit 1
 

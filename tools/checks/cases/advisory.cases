@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the workspace advisory.fixture.sh builds, over a change of no commit
+# args
+# a project of a workspace runs the checks of its own its tree carries, and the workspace its own
+# env: BASH_ENV=../super.sh
+# cwd: project-wt
+named	HEAD HEAD
+# cwd: workspace
+silent	HEAD HEAD
+# and a checkout whose root names no projects runs none it does not name
+# env: BASH_ENV=
+# cwd: project-wt
+silent	HEAD HEAD

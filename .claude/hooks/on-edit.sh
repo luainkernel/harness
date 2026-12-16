@@ -18,14 +18,21 @@ file=$(printf '%s' "$input" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\
 # the checks of the tree the file belongs to, which in a worktree is not the session's: the harness's
 # where the tree holds it, at its path in the first superproject up from the harness, the layer or the
 # project, whose submodule toward the harness the tree holds too, or the ones beside this hook where the
-# tree holds its mount empty, as a worktree added without its submodules does, or at its top in a tree
-# older than the mount or in the harness itself
+# tree holds its mount empty, as a worktree added without its submodules does, or where it is of a
+# project of the workspace, which mounts none (project_sub), or at its top in a tree older than the
+# mount or in the harness itself
 dir=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null)
 [ -n "$dir" ] || exit 0
 harness=$(harness_root)
 shared=$dir/tools/checks
 mount=$harness
-while super=$(git -C "$mount" rev-parse --show-superproject-working-tree 2>/dev/null) && [ -n "$super" ]; do
+if [ -n "$(project_sub "$dir")" ]; then
+	shared=$harness/tools/checks mount=
+	# the checks read the keys of the checkout they run in, the project's here and not the session's
+	[[ $file == /* ]] || file=$PWD/$file
+	cd "$dir" || exit 0
+fi
+while [ -n "$mount" ] && super=$(git -C "$mount" rev-parse --show-superproject-working-tree 2>/dev/null) && [ -n "$super" ]; do
 	if [ -d "$dir/${mount#"$super"/}" ]; then
 		shared=$dir/${harness#"$super"/}/tools/checks
 		[ -d "$shared" ] || shared=$harness/tools/checks

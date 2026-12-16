@@ -18,7 +18,7 @@ head=$2
 base=$(git merge-base "$base" "$head") || exit 2
 dir=$(dirname "$0")
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
-own=$(project_root)/tools/checks
+own=$(project_checks)
 
 echo "# Commits"
 git log --reverse --format='## %h %s%n%n%b' "$base..$head"

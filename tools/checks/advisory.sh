@@ -19,7 +19,7 @@ head=$2
 
 dir=$(dirname "$0")
 . "$(dirname "$(readlink -f "$0")")/project.sh"
-own=$(project_root)/tools/checks
+own=$(project_checks)
 files=$(git diff --name-only --diff-filter=ACM "$base" "$head")
 commits=$(git rev-list --reverse "$base..$head")
 

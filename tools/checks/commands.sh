@@ -2313,13 +2313,14 @@ gh_ours() {
 }
 
 # the repositories whose pull requests and issues the session's posts are read for as the checkout's,
-# owner/name a line: the checkout's own, the harness's and those the repos key of the project's
+# owner/name a line: the checkout's own, the harness's, those the repos key of the project's
 # .agents/harness.conf names, the other projects that mount the harness, read in the checkout the hook
-# input <input> runs in
+# input <input> runs in, and in a workspace those of its projects (project_family)
 gh_family() {
 	gh_self "$1"
 	project_repo "$(harness_root)"
 	project_conf repos "$(input_cwd "$1")" | tr ' ' '\n'
+	project_family
 }
 
 # the repository the gh write <post> publishes to, owner/name in lower case: the one it names, else the origin

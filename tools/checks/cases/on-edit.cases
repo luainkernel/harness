@@ -12,3 +12,19 @@ silent	{"file_path": "gone.txt", "content": "the key"}
 # tool: Edit
 block	{"file_path": "leak.txt", "old_string": "key", "new_string": "keys"}
 
+# a project of a workspace mounts no harness, and its edits run the harness's checks beside the hook
+# env: BASH_ENV=ws/super.sh
+# tool: Write
+block	{"file_path": "ws/workspace/plain/leak.txt", "content": "the key"}
+block	{"file_path": "ws/project-wt/leak.txt", "content": "the key"}
+silent	{"file_path": "ws/workspace/plain/clean.txt", "content": "the key"}
+# and read the project's keys, not those of the workspace the session runs in
+# env: BASH_ENV=../super.sh
+# cwd: ws/workspace
+silent	{"file_path": "../project-wt/vendor/leak.txt", "content": "the key"}
+block	{"file_path": "../project-wt/leak.txt", "content": "the key"}
+# cwd:
+# env: BASH_ENV=ws/super.sh
+# and the workspace's own file is no project's, though a project it names sits empty, where git reads the workspace
+silent	{"file_path": "ws/workspace/leak.txt", "content": "the key"}
+# env: BASH_ENV=

@@ -28,7 +28,8 @@
 # repositories is given, opened or edited, is posted only when title.sh passes on it, and a new issue there
 # carries its severity label. The examples a pull
 # request of the checkout's repository names and the stimulus of a new issue there are read by the
-# project's own examples-named.sh and contract.sh, where the tools/checks of its checkout carries them. A
+# project's own examples-named.sh and contract.sh, where the tools/checks of its checkout carries them, a
+# workspace's project's own where the call runs in a checkout of that project. A
 # text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one or to
 # another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
 # public but where it is published to a private one.
@@ -45,7 +46,10 @@ esac
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-project=${CLAUDE_PROJECT_DIR:-$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)}
+# the checkout of the project the call writes as, a project of the workspace where the call runs in a checkout
+# of one (project_tree), else the session's
+project=$(project_tree "$(input_cwd "$input")")
+project=${project:-${CLAUDE_PROJECT_DIR:-$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)}}
 self=$(gh_self "$input")
 family=$(gh_family "$input")
 # the checks of the project's own, examples-named.sh and contract.sh, which a write to its repository answers to
