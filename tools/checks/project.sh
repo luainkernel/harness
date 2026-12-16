@@ -38,6 +38,11 @@
 #              split into two pull requests)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
 #              mount's, which placement-guard.sh lets an edit write
+#   projects   where the checkout is a workspace, one that mounts the harness and beside it, as submodules,
+#              projects of its own that mount none, the path of each: the scripts read a checkout of one
+#              of them, any clone of its repository, as that project, its keys from its own
+#              .agents/harness.conf, and the post guards read its repository's pull requests and issues
+#              as the workspace's (project_sub, project_family)
 # A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
 
 # the checkout of the harness this file is in, through any link to it
@@ -83,14 +88,73 @@ project_mount() {
 	printf '%s\n' "${mount#"$project"/}"
 }
 
-# the value of <key> in the .agents/harness.conf of the checkout <dir> belongs to, or of the project's
-# where that checkout, of the project's own repository, carries none, as a tree older than the mount
-# does; a checkout of another repository that carries none reads no key
+# the paths the projects key of the .agents/harness.conf of the project's root names, read there and not
+# through project_conf, which reads through project_sub
+project_projects() {
+	sed -n 's/^projects=//p' "$(project_root)/.agents/harness.conf" 2> /dev/null | tail -n 1
+}
+
+# the path, under the project's root, of the project of the workspace whose repository the checkout <dir>
+# is of, the one its origin names as that submodule's does: the submodule, a worktree of it, or another
+# clone, as the submodule a worktree of the workspace holds is; nothing where <dir> is of none, as in a
+# checkout whose root names no projects
+project_sub() {
+	local repo workspace path
+	repo=$(project_repo "${1:-.}")
+	[ -n "$repo" ] || return 0
+	workspace=$(project_root)
+	for path in $(project_projects); do
+		# a submodule left empty is no checkout, and git there reads the root's own repository
+		[ -e "$workspace/$path/.git" ] || continue
+		[ "$(project_repo "$workspace/$path")" = "$repo" ] && { printf '%s\n' "$path"; return; }
+	done
+}
+
+# the top of the checkout <dir> is in where it is of a project of the workspace (project_sub), whose own
+# tree holds its checks; nothing elsewhere
+project_tree() {
+	[ -z "$(project_sub "${1:-.}")" ] || git -C "${1:-.}" rev-parse --show-toplevel
+}
+
+# the directory of the project's own checks, under the tree of a project of the workspace where the checkout
+# <dir> is of one (project_tree), else under the project's root
+project_checks() {
+	local tree
+	tree=$(project_tree "$1")
+	printf '%s/tools/checks\n' "${tree:-$(project_root)}"
+}
+
+# the repositories of the workspace, owner/name a line, where the project's root names projects: the
+# root's origin, each project's and those the root's repos key names; nothing where it names none
+project_family() {
+	local workspace paths path
+	workspace=$(project_root)
+	paths=$(project_projects)
+	[ -n "$paths" ] || return 0
+	project_repo "$workspace"
+	for path in $paths; do
+		[ ! -e "$workspace/$path/.git" ] || project_repo "$workspace/$path"
+	done
+	project_conf repos "$workspace" | tr ' ' '\n'
+}
+
+# the value of <key> in the .agents/harness.conf of the checkout <dir> belongs to, or where that checkout
+# carries none, as a tree older than the mount does, of the checkout the project's root holds of its
+# repository: its submodule where the checkout is of a project of the workspace (project_sub), else the
+# root itself where the checkout is of the root's repository; a checkout of another repository that
+# carries none reads no key
 project_conf() {
-	local top conf
+	local top conf sub
 	top=$(git -C "${2:-.}" rev-parse --show-toplevel 2> /dev/null) || return
 	conf=$top/.agents/harness.conf
-	[ -f "$conf" ] || [ "$(project_common "$top")" != "$(project_common "$(project_root)")" ] || conf=$(project_root)/.agents/harness.conf
+	if [ ! -f "$conf" ]; then
+		sub=$(project_sub "$top")
+		if [ -n "$sub" ]; then
+			conf=$(project_root)/$sub/.agents/harness.conf
+		elif [ "$(project_common "$top")" = "$(project_common "$(project_root)")" ]; then
+			conf=$(project_root)/.agents/harness.conf
+		fi
+	fi
 	sed -n "s/^$1=//p" "$conf" 2> /dev/null | tail -n 1
 }
 

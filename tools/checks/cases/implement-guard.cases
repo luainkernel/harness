@@ -30,3 +30,17 @@ block	git add lib/luaset.c && git commit -m "set: valued"
 pass	git commit -m "test: x"
 pass	git add tests/x.lua && git commit -m "test: x"
 # cwd:
+# a project of a workspace reads its code of its own .agents/harness.conf, in a worktree whose tree carries none
+# of its submodule's in the workspace, and never of the workspace's
+# env: BASH_ENV=ws/super.sh
+# cwd: ws/workspace/plain
+pass	git commit -m "a: x"
+# and so does the clone of a project a worktree of the workspace holds, though git reads it through its superproject
+# cwd: ws/workspace-wt/plain
+pass	git commit -m "a: x"
+# cwd: ws/workspace/project
+block	git commit -m "b: x"
+# cwd: ws/project-wt
+block	git commit -m "b: x"
+# cwd:
+# env: BASH_ENV=

@@ -61,7 +61,7 @@ dir=$(cd "$(dirname "$0")" && pwd)
 if [ $# -eq 0 ]; then
 	set -- "$dir"/cases/*.cases
 	# the mount, where it is a layer over the harness, carries cases of the harness too
-	for checks in "$(project_root)/$(project_mount)/tools/checks" "$(project_root)/tools/checks"; do
+	for checks in "$(project_root)/$(project_mount)/tools/checks" "$(project_checks)"; do
 		[ "$checks" -ef "$dir" ] || for cases in "$checks"/cases/*.cases; do
 			[ -f "$cases" ] && set -- "$@" "$cases"
 		done

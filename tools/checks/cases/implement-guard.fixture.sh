@@ -9,6 +9,7 @@
 #
 # Usage: bash tools/checks/cases/implement-guard.fixture.sh <dir>
 
+cases=$(cd "$(dirname "$0")" && pwd)
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
@@ -27,4 +28,18 @@ git init -q -b master other || exit 1
 mkdir other/tests
 printf 'return true\n' > other/tests/x.lua
 git -C other add tests/x.lua
+
+# under ws/, the workspace of workspace.sh, whose .agents/harness.conf names lib/ as its code, and
+# workspace-wt, a worktree of it whose plain is a clone of its own, with a change staged to lib/a.c of
+# the two plain, project and project-wt, and to src/b.c of the last two
+mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
+printf 'code=^lib/\n' >> ws/workspace/.agents/harness.conf
+git -C ws/workspace worktree add -q --detach "$PWD/ws/workspace-wt" HEAD &&
+	git -C ws/workspace-wt -c protocol.file.allow=always submodule update -q --init plain &&
+	git -C ws/workspace-wt/plain remote set-url origin https://github.com/example/plain || exit 1
+for tree in ws/workspace/plain ws/workspace-wt/plain ws/workspace/project ws/project-wt; do
+	printf '/* a change */\n' >> "$tree/lib/a.c"
+	printf '/* a change */\n' >> "$tree/src/b.c" 2> /dev/null
+	git -C "$tree" add -u || exit 1
+done
 

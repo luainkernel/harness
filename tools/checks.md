@@ -30,6 +30,15 @@ gate with:
 
     ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
+A workspace, a checkout that mounts the harness and beside it, as submodules, projects of its own that
+mount none, names their paths under the `projects` key of its `.agents/harness.conf`, and the scripts
+read a checkout of one of them, any clone of its repository, as that project (`project.sh`): its
+origin, its trunk, its commits and its keys, of its own `.agents/harness.conf` and never the
+workspace's. A commit there runs the hooks of the project's repository, so the gate goes in its hooks
+too, from the workspace's top:
+
+    ln -s "$PWD/<mount>/tools/checks/pre-commit" "$(git -C <project> rev-parse --path-format=absolute --git-path hooks)/pre-commit"
+
 `context-budget.sh` holds to a ceiling of bytes the sum of what a session of a checkout loads before
 its first turn, and again on every request, and `pre-commit` runs it, so it fails the commit and the
 `Checks` run of every tree that runs the mount's gate: its `CLAUDE.md`, or its `AGENTS.md` where it
@@ -202,7 +211,9 @@ names, and `EXAMPLES_OK=1` opens one whose body says of each what it did. The ex
 are the project's tree's, so they bind a write to the repository the checkout's `origin` names or a fork
 of it; the title, the reader and the severity label are the process's, and bind a write to any repository
 of the family, that one, the harness's, by the name its checkout's `origin` gives, and those the `repos`
-key of the project's `.agents/harness.conf` names (`gh_family` in `commands.sh`); a write to another repository
+key of the project's `.agents/harness.conf` names (`gh_family` in `commands.sh`), and in a workspace the
+workspace's own and each of its projects', those its `projects` key names (`project_family` in
+`project.sh`), whose own examples and contract bind a write run in a checkout of one; a write to another repository
 answers to that repository's own guards. Another owner's repository of one of those names is a fork only where
 GitHub answers that it forks one or that one forks it (`gh_forks`): read by the name alone, a pull request of
 another owner's `harness` could take no title in that project's own form (luainkernel/harness#78). The name of a private repository `LUNATIK_CONSUMERS` lists is held

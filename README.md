@@ -38,6 +38,12 @@ project mounts the layer, `<mount>` above is the harness's path in the project, 
 shared scripts read the project as the project, with its own `.agents/harness.conf`, and the layer as
 part of its harness.
 
+A workspace mounts the harness and, beside it, as submodules, projects of its own that mount none, and its
+`.agents/harness.conf` names their paths under `projects`: the shared scripts read a checkout of one of
+them, any clone of its repository, as that project, with its own `.agents/harness.conf`, the post
+guards read its pull requests and issues as the workspace's, and its commits take the commit gate through
+its own hooks, as `tools/checks.md` says.
+
 A change to the harness is written and reviewed from a project's mount, in a session opened on that
 project: this repository carries no `CLAUDE.md` and no `.claude/skills/`, `.claude/agents/` or
 `.claude/rules/`, so a session opened here runs the guards of its `.claude/settings.json` and loads no
