@@ -37,6 +37,11 @@
 //               a relative path resolves against the session's directory when the review starts
 //   mount       where the checkout mounts the harness, relative to its top, default its top, as a tree
 //               that carries the harness there does; the harness's scripts below are read under it
+//   project     the path, relative to repo's top, of a project repo mounts beside the harness as a workspace
+//               does, under the projects key of its .agents/harness.conf (tools/checks/project.sh), whose
+//               issue this is, and github that project's repository: the agents work in worktrees of that
+//               submodule's repository and read the harness's scripts under the mount of repo, since a tree
+//               of the project carries none, and the review reads the branch there
 //   machine     how this machine gets root and authenticates gh, for the agents that load no
 //               CLAUDE.local.md, the host's and GitHub's; the launching session copies it from there
 //   gh          false where gh is absent: the agents write nothing to GitHub, and the pull request and
@@ -78,8 +83,14 @@ for (const key of ['issue', 'github', 'effort', 'scratch', 'repo'])
 
 const trunk = a.trunk || 'master'
 const base = a.base || trunk
-// the harness's scripts, under the mount in the checkout
-const H = a.mount ? `${a.mount}/` : ''
+// the harness's scripts, under the mount in an agent's worktree, or in repo's where the worktree is a project's
+const H = a.project ? `${a.repo}/${a.mount ? `${a.mount}/` : ''}` : a.mount ? `${a.mount}/` : ''
+// the harness's own files, in the checkout
+const HARNESS = a.project ? H : `${a.repo}/${H}`
+// the checkout of the repository under change, the project's submodule where a project is named
+const TREE = a.project ? `${a.repo}/${a.project}` : a.repo
+// whose worktree an agent works in, where that is not the checkout's own repository
+const OF = a.project ? ` of the repository of \`${TREE}\`` : ''
 // an agent's model and effort: its own under agents, else the fallback, else its definition's
 const role = (name, fallback = { model: a.model, effort: a.effort }) => {
   const own = { ...fallback, ...((a.agents || {})[name] || {}) }
@@ -94,13 +105,13 @@ const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
 const checkpoint = `${a.scratch}/${unit}/IMPLEMENT.md`
 const bodyFile = `${a.scratch}/${unit}/pull-request.md`
-const REVIEW = `${a.repo}/${H}.agents/skills/review-pr/review.js`
+const REVIEW = `${HARNESS}.agents/skills/review-pr/review.js`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const FIXES = 2
 // where gh is absent curl reads GitHub and writes nothing to it, since no guard reads a write through curl
 const github = a.gh === false
-  ? `curl against https://api.github.com with \`Authorization: Bearer $GH_TOKEN\`, as \`${a.repo}/${H}.agents/skills/review-pr/SKILL.md\` spells it, to read only`
-  : `\`gh api\`, as \`${a.repo}/${H}.agents/skills/review-pr/SKILL.md\` spells it`
+  ? `curl against https://api.github.com with \`Authorization: Bearer $GH_TOKEN\`, as \`${HARNESS}.agents/skills/review-pr/SKILL.md\` spells it, to read only`
+  : `\`gh api\`, as \`${HARNESS}.agents/skills/review-pr/SKILL.md\` spells it`
 const PUSH = a.push === false
   ? 'Push nothing: the session that launched this workflow pushes the branch.'
   : 'Push each commit as a command of its own, as you make it.'
@@ -130,7 +141,7 @@ const ceiled = async (prompt, file, options) => {
 }
 
 const GROOM = `
-You groom issue #${a.issue} of ${a.github} before anyone implements it, in a worktree of your own under ${a.scratch}/
+You groom issue #${a.issue} of ${a.github} before anyone implements it, in a worktree${OF} of your own under ${a.scratch}/
 at \`origin/${base}\` as fetched now, removed when you are done. GitHub is read through its REST API,
 ${github}, and you write nothing to it.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
@@ -177,7 +188,7 @@ ${H}.agents/skills/review-pr/process.md "Findings" names, read against the contr
 home the open issue it belongs to, where one exists; nothing is left in prose alone.`
 
 const IMPLEMENT = `
-You implement issue #${a.issue} of ${a.github}, in a worktree of your own under ${a.scratch}/ on
+You implement issue #${a.issue} of ${a.github}, in a worktree${OF} of your own under ${a.scratch}/ on
 ${a.branch ? `the branch \`${a.branch}\`` : 'a branch named for the change'}, started from \`origin/${base}\` as
 fetched now. GitHub is read through its REST API, ${github}.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
@@ -223,7 +234,7 @@ You read the kernel, build, test and hold the change to its contract as the proj
    not proved by a case of something else. Your answer's cases names each case the change adds or changes,
    as the test prints it, with its suite.
 5. Run "Before opening a pull request" with the pr-prep skill, which you read at
-   \`${a.repo}/${H}.agents/skills/pr-prep/SKILL.md\`, except what needs the host: the suite and
+   \`${HARNESS}.agents/skills/pr-prep/SKILL.md\`, except what needs the host: the suite and
    the examples run once, after the review, in an agent of their own, and a failure comes back to a fix.
    Run no install, reload, suite or example yourself. List the examples the project's
    tools/checks/examples-touched.sh names over the changed files, where it has one.
@@ -243,7 +254,7 @@ ${LEAVE}
 `
 
 const FIX = (failed, head) => `
-You fix what the host run of issue #${a.issue}'s branch failed, on \`${head}\`. Read ${checkpoint} first: the
+You fix what the host run of issue #${a.issue}'s branch failed, on \`${head}\`${a.project ? `, in a worktree${OF}` : ''}. Read ${checkpoint} first: the
 implementer's memory of the change. You read the journal and build as the project's AGENTS.md asks.
 The run reported:
 ${JSON.stringify(failed, null, 2)}
@@ -353,8 +364,8 @@ ${JSON.stringify(entries.map((entry, index) => ({ index, ...entry })), null, 2)}
 
 const VERIFY = (entries, ref, since) => `
 Each entry below is a finding an agent of the run on issue #${a.issue} left, to be filed as an issue of
-${a.github}. Before it is filed, read its premise in the tree at \`${ref}\` (\`git -C ${a.repo} show
-${ref}:<path>\`, and in a submodule, \`git -C ${a.repo}/<submodule> show $(git -C ${a.repo} rev-parse ${ref}:<submodule>):<path>\`),
+${a.github}. Before it is filed, read its premise in the tree at \`${ref}\` (\`git -C ${TREE} show
+${ref}:<path>\`, and in a submodule, \`git -C ${TREE}/<submodule> show $(git -C ${TREE} rev-parse ${ref}:<submodule>):<path>\`),
 along the path its body traces, as the project builds it, and a claim on a kernel API in its source
 across the supported range (AGENTS.md, "Verify, do not assume"), both read as the project's AGENTS.md asks.
 You write nothing and run nothing on the host.
@@ -363,7 +374,7 @@ An entry is refuted when the tree shows its premise false: its stimulus cannot b
 another path than the one it traces, or the value it names cannot reach the line it names. Answer the line that
 shows it, as file:line with what it says. An entry the tree confirms holds, and so does one that asks for a run
 the tree cannot answer, a race or a measurement, whose body says what it did not run. So does one whose premise
-a commit of the branch, \`git -C ${a.repo} log ${since}..${ref}\`, made false after it was written: the filing
+a commit of the branch, \`git -C ${TREE} log ${since}..${ref}\`, made false after it was written: the filing
 skips it with that commit, or cuts it to the part the commit leaves.
 
 ENTRIES:
@@ -479,7 +490,7 @@ const reviewArgs = (impl, extra) => ({
   pr: 0, branch: impl.branch, base: impl.base, scratch: a.scratch, validated: null, examples: impl.examples, defects: impl.defects,
   focus: a.focus || a.notes, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
   issue: a.issue, update: groomed?.update || '', cases: impl.cases, ceiling: a.ceiling,
-  agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, github: a.github, machine: a.machine, gh: a.gh,
+  agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, project: a.project, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, ...extra,
 })
 // a failure the base has too is no fix's to trace, so a build whose every failure is the base's gets none

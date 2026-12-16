@@ -8,8 +8,10 @@
 # where the file gives none, where the run gives one. The file maps the first word of an agent's label,
 # implement, open, compose, to the agent's answer, absent where the agent died; review to what a nested
 # review.js returns, or to a string, the message it throws with, or to a list of those, one a call; and
-# args to what the launch passes over issue, github, effort, scratch and repo. The cases of
-# tools/checks/cases/implement-test.cases run it.
+# args to what the launch passes over issue, github, effort, scratch and repo; and prompted maps such a
+# word, or review, to the strings the agent's prompt, or the arguments of a nested review as JSON, carries,
+# where it exits 1 too and prints each one they lack. The cases of tools/checks/cases/implement-test.cases
+# run it.
 #
 # Usage: bash tools/implement-test.sh <answers.json>
 

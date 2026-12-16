@@ -13,10 +13,22 @@ const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const body = fs.readFileSync(script, 'utf8').replace(/^export /m, '')
 const run = new (Object.getPrototypeOf(async function () {}).constructor)('args', 'agent', 'workflow', 'log', 'phase', body)
 const args = { issue: 1, github: 'owner/name', effort: 'low', scratch: '/scratch', repo: '/repo', ...answers.args }
-const agent = async (prompt, options) => answers[options.label.split(':')[0]] ?? null
+// what the run hands an agent, its prompt, or a nested review, its arguments as JSON, lacks of the strings
+// prompted lists under the first word of the agent's label or under review
+const lacking = []
+const prompted = (word, text) => {
+  for (const want of (answers.prompted || {})[word] || [])
+    if (!text.includes(want))
+      lacking.push(`${word} lacks ${want}`)
+}
+const agent = async (prompt, options) => {
+  prompted(options.label.split(':')[0], prompt)
+  return answers[options.label.split(':')[0]] ?? null
+}
 // a list answers one nested review a call, in order
 const reviews = [].concat(answers.review ?? null)
-const workflow = async () => {
+const workflow = async (options, reviewArgs) => {
+  prompted('review', JSON.stringify(reviewArgs))
   const review = reviews.length > 1 ? reviews.shift() : reviews[0]
   if (typeof review === 'string')
     throw new Error(review)
@@ -26,6 +38,10 @@ run(args, agent, workflow, () => {}, () => {}).then(result => {
   const why = result.why || '', want = answers.why || ''
   if (want ? !why.startsWith(want) : why) {
     console.log(why || 'no why')
+    process.exitCode = 1
+  }
+  if (lacking.length) {
+    console.log(lacking.join('\n'))
     process.exitCode = 1
   }
 })
