@@ -10,6 +10,11 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
                      repo: '<checkout>', mount: '<mount>', notes: '<the session's words>',
                      machine: '<how this machine gets root and gh>'}})
 
+  An issue of a project a workspace mounts beside the harness, one its `projects` key names, is launched
+  from the workspace with `repo` the workspace, `project` the project's path in it and `github` the
+  project's repository: the agents work in worktrees of the project's repository and the pull request opens
+  there.
+
 - The implementer traces the issue, writes the fit and then the smallest shape down before any other, commits and
   pushes what builds as it goes, and drafts the pull request's title and body; it runs nothing on the
   host. Its answer's `smallest`, the shape beside the size of the diff and what each

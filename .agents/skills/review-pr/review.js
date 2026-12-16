@@ -73,6 +73,10 @@
 //               own, its kernel readings, its contract, its build and its suite, they do as its AGENTS.md asks
 //   mount       where the checkout mounts the harness, relative to its top, default its top, as a tree
 //               that carries the harness there does; the harness's scripts below are read under it
+//   project     the path, relative to repo's top, of a project repo mounts beside the harness as a workspace
+//               does, under the projects key of its .agents/harness.conf (tools/checks/project.sh), whose
+//               branch this is: the phases work in that submodule's checkout, and since a tree of the
+//               project carries no harness, read the harness's scripts under the mount of repo
 //   packet      the script that writes the packet, default tools/review-packet.sh of the harness in the tree under
 //               review; an absolute path to this tree's where that tree carries none
 //   build       what the build phase runs instead of the project's build and suite, for a tree that
@@ -102,8 +106,8 @@ const model = agents.review?.model || a.model ? { model: agents.review?.model ||
 const builder = { effort: (agents.build || {}).effort || 'medium', ...((agents.build || {}).model ? { model: agents.build.model } : {}) }
 if (!a.github) throw new Error('review-pr: args.github is required')
 const github = a.github
-// the harness's scripts, under the mount in the tree under review
-const H = a.mount ? `${a.mount}/` : ''
+// the harness's scripts, under the mount in the tree under review, or in repo's where a project's is
+const H = a.project ? `${a.repo}/${a.mount ? `${a.mount}/` : ''}` : a.mount ? `${a.mount}/` : ''
 const packetTool = a.packet || `${H}tools/review-packet.sh`
 // the repositories that share the harness share no numbering, so a checkpoint carries the repository's name
 const unit = a.pr ? `review-${github.split('/')[1]}-${a.pr}` : `review-${a.branch}`
@@ -111,7 +115,9 @@ const checkpoint = `${a.scratch}/${unit}/REVIEW.md`
 const packet = `${a.scratch}/${unit}/packet.txt`
 const bodyFile = `${a.scratch}/${unit}/body.md`
 // the prompt is read by an agent with a shell, so the default resolves on the machine that runs it
-const repo = a.repo || '$(git rev-parse --show-toplevel)'
+const repo = a.project ? `${a.repo}/${a.project}` : a.repo || '$(git rev-parse --show-toplevel)'
+// the harness's own files, in the checkout
+const HARNESS = a.project ? H : `${repo}/${H}`
 // gh is not on every machine; the same REST call goes through curl where it is absent
 const api = (path) => a.gh === false
   ? `curl -sS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/${path}?per_page=100"`
@@ -341,7 +347,7 @@ The body of ${a.pr ? `pull request #${a.pr}` : `the pull request the branch \`${
 the file ${bodyFile}, which you write first with your Write tool, exactly as this text: ${JSON.stringify(text)}.${title ? `
 Its title is ${JSON.stringify(title)}.` : ''}
 The checkout is at \`${repo}\`; the rules a title and a body are held to are
-\`${repo}/${H}.agents/skills/pr-prep/SKILL.md\`.
+\`${HARNESS}.agents/skills/pr-prep/SKILL.md\`.
 `
 
 const READ_OUT = { type: 'object', properties: {
@@ -362,7 +368,7 @@ body below, and a reader with none of the change's history failed them on the pr
 it could not follow and the rule it holds them to. The change is the branch \`${a.branch}\` at \`${tip}\` over
 \`${a.base}\`, in the checkout at \`${repo}\`: read its commits, \`git -C ${repo} log ${a.base}..${tip}\`, and the files
 of its diff, \`git -C ${repo} diff --name-only ${a.base}...${tip}\`, each as \`git -C ${repo} show ${tip}:<file>\`, and the
-rules a title and a body are held to, \`${repo}/${H}.agents/skills/pr-prep/SKILL.md\`.
+rules a title and a body are held to, \`${HARNESS}.agents/skills/pr-prep/SKILL.md\`.
 
 Rewrite what each problem quotes so that the reader can follow it and its rule holds, true to the change as its commits
 and its diff show it, and keep the rest as it stands, the issues it closes and what it says of each example among it.
