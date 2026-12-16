@@ -34,7 +34,8 @@
 # 1, as a check CI runs does, and `silent` where it does neither. A `\xHH` there is the byte HH, so the
 # cases of a check spell what it finds without the cases file carrying it. An `# args` line makes the
 # cases after it the arguments the script runs with, split at blanks, in place of an input, its verdict
-# read as under `# file:`; a script under either reads no stdin, since the cases after its own are there.
+# read as under `# file:`; a script under either reads no stdin, since the cases after its own are there,
+# and runs in the directory a `# cwd:` gives, as a script that reads the checkout it runs in needs.
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
@@ -131,7 +132,7 @@ for cases in "$@"; do
 			value=${value//"${BASH_REMATCH[0]}"/"$byte"}
 		done
 		run=${cwd:-.}
-		[ "$event" = PreToolUse ] || run=${casecwd:-$run}
+		[ "$event" = PreToolUse ] && [ -z "$file$args" ] || run=${casecwd:-$run}
 		# a case the limit kills runs once more, since a loaded host delays a guard that returns
 		for _ in 1 2; do
 			if [ -n "$file" ]; then
