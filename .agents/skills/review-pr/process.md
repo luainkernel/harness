@@ -88,6 +88,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   handed back as prose is a defect nobody owns. Before the fix is written, `tools/pr-status.sh` says
   whether an open pull request already carries one: a second fix of the same defect collides with the
   first and is dropped.
+* A finding about a file under a harness mount, the project's `harness/` or a layer mounted inside it,
+  is filed in the repository of the layer that holds the file, read from the submodules, never in the
+  project: the project's tracker cannot fix it, and `pr-body-guard.sh` refuses a new issue that names
+  such a file and is posted to the project, naming the layer (luainkernel/harness#450).
 * A finding is resolved, not parked. When something looks wrong, run it to ground — reproduce it, find
   the cause, then fix it or dismiss it. "I'll flag it to the author", "let's look into it separately",
   or asking whether to investigate is dropping it, not handling it. Deferral is for work that belongs
