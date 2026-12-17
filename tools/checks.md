@@ -709,6 +709,32 @@ a window of 183000 compacted near 150k from 2026-12-10 to 15, and the maintainer
 "temos que descartar a configuracao do harness de mudanca do limite e usar a default do claude". A
 process keeps the window it read as it started, so a change reaches a session when its process starts
 again: one that started under 183000 still compacted near 150k after its settings lost the key.
+The margin between the limit and the compaction is derived from what one request adds, and a hook reads
+it at each request: Claude Code's documentation (model-config, "Default auto-compact thresholds") gives
+the models whose window is `auto` one of 400K, "tuned per model", and compaction "at about 367K", the
+two 367425 and 368338 the sessions without a window compacted at agreeing with it, so the pair 300k and
+near 367k leaves 67k, a figure the documentation can change for a model and no setting of ours pins. What
+a compaction reloads is far under the limit: the summary, 15 to 40k, and the rules and memory from disk
+put a round at 92 to 110k, and the rules a `paths` line scopes, near 27k together, come back at the first
+read of a file they name, one request that adds them to the step. A request adds, over the 27,041 of
+this host's sessions' own thread, 887 tokens at the median and 7,704 at the 99th percentile, at most
+51,054 but for two of 91,100 and 125,198, a resume among them; the margin holds when it is no less than
+the largest step, reloaded rules among its terms, and 67k holds the 27,039 below the two. It does not
+hold every turn: one whose requests add more than 67k with no message between reaches the window unasked,
+and 6 of the 61 that began under the limit and ended past it also ended past 367k, with no message
+between for `on-prompt.sh` to read the context at (4 of 68, counting a task's notification as a
+boundary, which it is only while the maintainer is away) (luainkernel/harness#429). `.claude/hooks/on-batch.sh`, wired
+at `PostToolBatch`, which runs once the tool calls of a request resolve and before the next request,
+reads the transcript through `context.sh` with `CROSSING` set, which prints only for the request that
+crossed the limit, the one before it under 300k, and tells the turn through
+`handoff-ask.sh`, the text `on-prompt.sh` prints, to write the hand-off with its next call, since the
+turn may reach the window before it ends; the next batches are silent. The hook leaves a subagent's
+call to its own context, which `ceiling-guard.sh` reads, since the transcript a subagent's call
+carries is the main thread's. The transcript is written asynchronously and may lag the hook by a
+request: the crossing is then read at the next batch, and a crossing it never reads is read at the next
+message as before. What rests on this host's measure and on that documentation alone: the 367k, the
+reserve of 33k under the 400K window that follows from it, and the steps; a window of 183000 left no margin,
+since it compacted under the limit, and the settings set none.
 A compaction's boundary stands for the
 request it replaced, with the context the compaction left, so the prompt after one is not read at the
 size before it. `.claude/hooks/on-start.sh`, run as a session starts or is cleared (`SessionStart`,

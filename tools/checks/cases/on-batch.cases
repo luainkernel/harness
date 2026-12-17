@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# event: PostToolBatch
+# a turn that grows 250k, 290k, 340k, 380k tokens: the hand-off is asked at the batch after the request that crossed the 300k limit, before the request that reaches Claude Code's window
+# transcript: before.jsonl
+silent	a batch under the limit
+# transcript: crossed.jsonl
+inject	the batch after the request that crossed the limit, 340k, before the one at 380k
+# transcript: later.jsonl
+silent	a batch after the window's request, which the hand-off was asked for before
+# a request written as two lines, a text and a tool call, is one request
+# transcript: split.jsonl
+inject	the crossing request written as two lines
+# a compaction left the context under the limit, and the thread crossed it again
+# transcript: compacted.jsonl
+inject	the crossing after a compaction
+# a subagent's call carries the main thread's transcript, which is not its context
+# transcript: crossed.jsonl
+# agent: agent-1
+silent	a subagent's batch past the limit
+# agent:
+# transcript:
+silent	no transcript
+
