@@ -72,31 +72,49 @@ pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F 
 block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -f title='luaebpf: a program file names the verdict it returns where it stops' -F body=@named.md
 # agent:
 # a reader passed a body when its transcript, kept beside the session's, holds the text it wrote last and
-# answered pass on: no text a reader failed, another agent drafted or another session's reader passed
+# answered pass on with no passage listed: no text a reader failed, another agent drafted or a session of
+# another checkout's reader passed. Another session of the checkout counts while its run is recent, by the
+# time its answer carries and not the time its file was written, the same text only and not one changed by a word
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/drafted.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/draft.md
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/redraft.md
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/sibling.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/changed.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/old.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/copied.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/listed.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
-# transcript: elsewhere.jsonl
+# transcript: foreign/session.jsonl
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
-# a session a /clear started reads the readers of the one it ended, and still no other session's
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/sibling.md
+# a session a /clear started reads the readers of the one it ended however long ago they ran, and no other
+# session's that is not recent
 # transcript: cleared.jsonl
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/ended.md
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/old.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
 # each session's runs are read once: a resumed session's transcript names its own, and two may name each other,
 # where a resumed /clear session still reads the one it ended
 # transcript: resumed.jsonl
-block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/ended.md
 # transcript: reopened.jsonl
-pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/ended.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
 # transcript: cycle1.jsonl
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/cycled.md
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/elsewhere.md
 # transcript:
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+# the agent type of the reader is the reader key of the project's .agents/harness.conf, which names body-checker
+# in project/, and lunatik-reader where it names none, as in the checkout above
+# cwd: project
+# transcript: project/typed.jsonl
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/keyed.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/default.md
+# cwd:
 # transcript: session.jsonl
 # BODY_OK=1 posts a text a reader failed, past the reader and past no other refusal
 pass	BODY_OK=1 gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md

@@ -20,12 +20,16 @@
 # block, one whose first sentence runs past a plain one, one that carries a cell, and one no reader
 # passed, where a reader of the session in session.jsonl passed every other, its transcript where Claude
 # Code keeps it; under read/, one such a reader failed, one another agent drafted, one a reader wrote
-# before the one it left, which it passed, one a reader of the session in elsewhere.jsonl passed and one
-# a reader of the session in cycle2.jsonl passed;
-# cleared.jsonl, the transcript of the session a /clear started after the one in session.jsonl;
+# before the one it left, which it passed, one a reader of the session in foreign/session.jsonl passed,
+# the directory of another checkout, one a reader of sibling.jsonl passed, a session of this checkout, and
+# one it changed by a word, one a reader of old.jsonl passed three days ago and one of copied.jsonl, in a file
+# written today, one a reader passed with a passage listed, and one a reader of ended.jsonl and one of cycle2.jsonl passed three days ago;
+# cleared.jsonl, the transcript of the session a /clear started after the one in ended.jsonl;
 # resumed.jsonl, that of a resumed session, which names its own, reopened.jsonl, that of a session a
-# /clear started after the one in session.jsonl and later resumed, which names that one first and its
-# own after, and cycle1.jsonl and cycle2.jsonl, each naming the other;
+# /clear started after the one in ended.jsonl and later resumed, which names that one first and its
+# own after, and cycle1.jsonl and cycle2.jsonl, each naming the other; under project/, whose
+# .agents/harness.conf names body-checker as the reader, one a body-checker passed, in typed.jsonl, and
+# one a lunatik-reader passed;
 # under review5/, the body a reader of #5 passed and a copy edited after it; under project/, a checkout
 # of the repository whose tools/checks carries an examples-named.sh and a contract.sh of its own; under
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
@@ -140,6 +144,12 @@ mkdir -p project/tools/checks
 printf 'grep -q examples/spyglass "$1" && exit 0\necho "$1: examples/spyglass is not named"\nexit 1\n' > project/tools/checks/examples-named.sh
 printf 'grep -q getregistry "$1" || exit 0\necho "$1: reaches the registry"\nexit 1\n' > project/tools/checks/contract.sh
 printf 'The finding calls debug.getregistry() from a script.\n' > project/registry.md
+# the project of this checkout names the agent type whose pass its post guard reads
+printf 'reader=body-checker\n' >> project/.agents/harness.conf
+mkdir project/read
+for body in keyed default; do
+	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, in the %s body.\n' "$body" > "project/read/$body.md"
+done
 printf 'mutation { markPullRequestReadyForReview(input: {pullRequestId: "PR_1"}) { clientMutationId } }\n' > sub/ready.graphql
 
 # the home directory spelt with an escape, so this file carries none of its own
@@ -179,7 +189,8 @@ STUB
 chmod +x keyed/gh
 
 # the transcripts Claude Code keeps of the workflow agents of the session in <session>.jsonl, beside it:
-# agent <id>, of type <type>, wrote each <body> with its Write tool and answered <verdict>
+# agent <id>, of type <type>, wrote each <body> with its Write tool and answered <verdict>, listing the
+# problems $PROBLEMS holds, none where it is unset, its answer stamped $STAMP, now where it is unset
 agent() {
 	local run=${1%.jsonl}/subagents/workflows/wf_cases body
 	mkdir -p "$run"
@@ -193,8 +204,8 @@ agent() {
 				{type: "user", message: {role: "user", content: [{type: "tool_result", tool_use_id: "toolu_w",
 					content: "File created successfully at: \($path)"}]}}'
 		done
-		jq -nc --arg verdict "$4" '{type: "assistant", message: {role: "assistant", content: [{type: "tool_use",
-			id: "toolu_s", name: "StructuredOutput", input: {restated: "A fifo.", problems: [], verdict: $verdict}}]}}'
+		jq -nc --arg verdict "$4" --arg problems "${PROBLEMS:-[]}" --arg at "${STAMP:-$(date -u +%FT%T.000Z)}" '{type: "assistant", timestamp: $at, message: {role: "assistant", content: [{type: "tool_use",
+			id: "toolu_s", name: "StructuredOutput", input: {restated: "A fifo.", problems: ($problems | fromjson), verdict: $verdict}}]}}'
 	} > "$run/agent-$2.jsonl"
 }
 
@@ -203,18 +214,29 @@ i=0
 for body in *.md sub/body.md; do
 	[ "$body" = unread.md ] || agent session.jsonl "r$((i += 1))" lunatik-reader pass "$body"
 done
-mkdir -p read review5
-for body in failed drafted draft redraft elsewhere cycled; do
+mkdir -p read review5 foreign
+for body in failed drafted draft redraft elsewhere cycled sibling old listed ended copied; do
 	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, in the %s body.\n' "$body" > "read/$body.md"
 done
 agent session.jsonl failed lunatik-reader fail read/failed.md
 agent session.jsonl drafted workflow-subagent pass read/drafted.md
 agent session.jsonl redraft lunatik-reader pass read/draft.md read/redraft.md
-agent elsewhere.jsonl elsewhere lunatik-reader pass read/elsewhere.md
-agent cycle2.jsonl cycled lunatik-reader pass read/cycled.md
-jq -nc '{type: "derived-from", v: 1, sessionId: "cleared", sessions: [{type: "claude_code_session", id: "session", via: "clear"}]}' > cleared.jsonl
+sed 's/^A fifo of a megabyte/A fifo of a few megabytes/' read/sibling.md > read/changed.md
+agent foreign/session.jsonl elsewhere lunatik-reader pass read/elsewhere.md
+agent sibling.jsonl sibling lunatik-reader pass read/sibling.md
+old=$(date -u -d '3 days ago' +%FT%T.000Z)
+STAMP=$old agent old.jsonl old lunatik-reader pass read/old.md
+PROBLEMS='[{"quote": "a fifo", "rule": "a plain clause", "why": "it cannot be restated"}]' agent session.jsonl listed lunatik-reader pass read/listed.md
+STAMP=$old agent ended.jsonl ended lunatik-reader pass read/ended.md
+STAMP=$old agent cycle2.jsonl cycled lunatik-reader pass read/cycled.md
+# a copy of a run three days old, which a session that adopts the run writes today
+STAMP=$old agent copied.jsonl copied lunatik-reader pass read/copied.md
+# the runs of a session the chain reaches stay read however long ago they ran, and those of a session it does
+# not reach are read only within the last day
+touch -d '3 days ago' {old,ended,cycle2}/subagents/workflows/wf_cases/agent-*
+jq -nc '{type: "derived-from", v: 1, sessionId: "cleared", sessions: [{type: "claude_code_session", id: "ended", via: "clear"}]}' > cleared.jsonl
 jq -nc '{type: "derived-from", v: 1, sessionId: "resumed", sessions: [{type: "claude_code_session", id: "resumed", via: "resume"}]}' > resumed.jsonl
-jq -nc '{type: "derived-from", v: 1, sessionId: "reopened", sessions: [{type: "claude_code_session", id: "session", via: "clear"}]}' > reopened.jsonl
+jq -nc '{type: "derived-from", v: 1, sessionId: "reopened", sessions: [{type: "claude_code_session", id: "ended", via: "clear"}]}' > reopened.jsonl
 jq -nc '{type: "derived-from", v: 1, sessionId: "reopened", sessions: [{type: "claude_code_session", id: "reopened", via: "resume"}]}' >> reopened.jsonl
 jq -nc '{type: "derived-from", v: 1, sessionId: "cycle1", sessions: [{type: "claude_code_session", id: "cycle2", via: "clear"}]}' > cycle1.jsonl
 jq -nc '{type: "derived-from", v: 1, sessionId: "cycle2", sessions: [{type: "claude_code_session", id: "cycle1", via: "clear"}]}' > cycle2.jsonl
@@ -222,6 +244,8 @@ jq -nc '{type: "derived-from", v: 1, sessionId: "cycle2", sessions: [{type: "cla
 printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nNothing a script calls changes.\n' > review5/body.md
 sed 's/fragmented/busy/' review5/body.md > review5/edited.md
 agent session.jsonl review5 lunatik-reader pass review5/body.md
+agent project/typed.jsonl keyed body-checker pass project/read/keyed.md
+agent project/typed.jsonl default lunatik-reader pass project/read/default.md
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
 mkdir -p ws/project-wt/tools/checks && cp project/tools/checks/contract.sh ws/project-wt/tools/checks/ &&
 	cp project/registry.md ws/project-wt/ || exit 1
