@@ -231,7 +231,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   reads none of it in the hand-back, and a reader of #2378 asked for the matrix #2369 had asked for.
 - The session watches a run with `tools/workflow-watch.sh <run id>` as a Monitor's command, which names
   the agent a quiet run waits on and the last entry of its log. A dead run is resumed as the review-pr
-  card says, from `journal.jsonl` and `resumeFromRunId`; the implementer's checkpoint is
+  card says, from `journal.jsonl` and `resumeFromRunId`, after `bash tools/resume-run.sh <run id>`; the
+  implementer's checkpoint is
   `<scratch>/issue-<name>-<N>/IMPLEMENT.md`, and the review's its own.
 - As the run returns, the session runs `tools/usage.sh` in the directory it started in, over the run's id
   and those of the runs it resumed, and the hand-back carries the lines the tool prints first, one a run,

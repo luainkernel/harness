@@ -155,7 +155,11 @@ What a dead run left is read before it is launched again: `<transcriptDir>/journ
 `result` line for every phase that finished, the checkpoints carry what each one wrote, and the fixup
 branches carry the commits. Editing only the failing unit's arguments in the persisted script and
 relaunching with `resumeFromRunId` replays the rest from the cache; a phase that completed is not run
-again to be safe, which is the cost the checkpoint exists to avoid.
+again to be safe, which is the cost the checkpoint exists to avoid. The Workflow tool reads that journal
+only under the id of the session that resumes the run, which a `/clear`, a compaction and a restart each
+change ("The journal for workflow run … is not on disk"), so `bash tools/resume-run.sh <run id>` runs
+before each relaunch: it copies the journal and the record of the run into the session's own where it
+holds none newer, and refuses a run another checkout launched.
 
 A live run is not stopped to make way for a merge or a restack: a reviewer writes its findings as it
 closes them, so one stopped while it reads takes its reading with it, and the run launched after pays it
