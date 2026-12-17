@@ -67,17 +67,7 @@ else
 	[ -n "$(bash "$checks/status.sh" "$prompt")" ] && ctx="${ctx:+$ctx }$(status)"
 fi
 context=$(bash "$checks/context.sh" "$transcript")
-if [ -n "$context" ]; then
-	handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$session.md
-	ctx="${ctx:+$ctx }[handoff] This session's last request carried $((context / 1000))k tokens of context, and every request after it carries them again. At the next boundary, a run returned or a pull request merged, write the hand-off to $handoff: the open decisions by their IDs, the runs in flight with their scratch directories and the pull requests that wait; "
-	if [ -e "$away" ]; then
-		ctx+="then go on working: the maintainer is away, and Claude Code compacts the session at its window, after which the session reads that hand-off before anything else."
-	else
-		ctx+="then end the reply on these lines, the clear notice, exactly, a blank line above them, and say nowhere else that the session can be cleared:
-$(bash "$checks/clear-notice.sh" --block "$handoff")
-The session started after the clear is shown the hand-offs there."
-	fi
-fi
+[ -z "$context" ] || ctx="${ctx:+$ctx }$(bash "$checks/handoff-ask.sh" "$context" "$session")"
 [ -n "$ctx" ] || exit 0
 
 jq -cn --arg ctx "$ctx" \
