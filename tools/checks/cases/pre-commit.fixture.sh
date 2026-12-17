@@ -9,6 +9,12 @@
 #   clean    a text file that carries nothing of its machine
 #   leaky    a text file that names a home directory
 #   none     nothing
+#   with/workspace, without/workspace  the workspaces of workspace.sh, each with lib/c.c staged, a file
+#            with a header and no trailing blank line, in plain, which holds no .agents/, in project,
+#            whose own .agents/harness.conf gains replaces=blank, and in project-wt, a worktree of it
+#            whose tree holds no .agents/ and whose project's file is read. In with/, the workspace's file for plain
+#            states replaces=blank, and its file for project states replaces=title, which the project's own
+#            file is read over; in without/, the workspace states nothing
 # and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
@@ -16,6 +22,7 @@
 # Usage: bash tools/checks/cases/pre-commit.fixture.sh <dir>
 
 dir=$1
+cases=$(cd "$(dirname "$0")" && pwd)
 for name in gitlink clean leaky none; do
 	git init -q "$dir/$name" && cd "$dir/$name" || exit 1
 done
@@ -26,4 +33,15 @@ cat > "$dir/stderr.sh" <<'STDERR'
 exec 2>&1
 unset BASH_ENV
 STDERR
+for name in with without; do
+	mkdir "$dir/$name" && (. "$cases/workspace.sh" "$dir/$name") || exit 1
+	printf 'replaces=blank\n' >> "$dir/$name/workspace/project/.agents/harness.conf"
+	for project in workspace/plain workspace/project project-wt; do
+		printf '// SPDX-FileCopyrightText: (c) 2026 cases\n// SPDX-License-Identifier: MIT\nint c;\n' > "$dir/$name/$project/lib/c.c"
+		git -C "$dir/$name/$project" add lib/c.c || exit 1
+	done
+done
+mkdir -p "$dir/with/workspace/.agents/projects/plain" "$dir/with/workspace/.agents/projects/project"
+printf 'replaces=blank\n' > "$dir/with/workspace/.agents/projects/plain/harness.conf"
+printf 'replaces=title\n' > "$dir/with/workspace/.agents/projects/project/harness.conf"
 

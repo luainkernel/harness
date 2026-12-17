@@ -34,8 +34,10 @@ A workspace, a checkout that mounts the harness and beside it, as submodules, pr
 mount none, names their paths under the `projects` key of its `.agents/harness.conf`, and the scripts
 read a checkout of one of them, any clone of its repository, as that project (`project.sh`): its
 origin, its trunk, its commits and its keys, of its own `.agents/harness.conf` and never the
-workspace's. A commit there runs the hooks of the project's repository, so the gate goes in its hooks
-too, from the workspace's top:
+workspace's own. A project whose tree holds no file of the harness states its keys in the workspace, in
+`.agents/projects/<path>/harness.conf` under the path `projects` names, which is read where its tree holds
+no `.agents/harness.conf`. A commit there runs the hooks of the project's repository, so the gate goes in
+its hooks too, from the workspace's top:
 
     ln -s "$PWD/<mount>/tools/checks/pre-commit" "$(git -C <project> rev-parse --path-format=absolute --git-path hooks)/pre-commit"
 
