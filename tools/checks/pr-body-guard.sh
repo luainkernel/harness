@@ -27,7 +27,9 @@
 # another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the session fixed
 # or answered each point a reader failed it on. A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, and a new issue there
-# carries its severity label. The examples a pull
+# carries its severity label and, where its body names a file under the mount the project carries the harness
+# through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
+# where the issue is about the project and names such a file only as context. The examples a pull
 # request of the checkout's repository names and the stimulus of a new issue there are read by the
 # project's own examples-named.sh and contract.sh, where the tools/checks of its checkout carries them, a
 # workspace's project's own where the call runs in a checkout of that project. A
@@ -287,6 +289,33 @@ severity() {
 	done <<< "$1"
 }
 
+# a new issue whose body names a path under the mount the project carries the harness through is filed in the
+# repository of the submodule that holds the path, the layer's or the harness's, which the project reaches
+# through its mount: a fix made there is the one every project takes, and one filed here stays in this queue
+layer() {
+	local post body file top target held path repo
+	top=$(git -C "$project" rev-parse --show-toplevel 2> /dev/null) || return 0
+	while IFS= read -r post; do
+		[ -n "$post" ] || continue
+		body=$(gh_body "$post")
+		case $body in ""|inline) continue ;; esac
+		file=${body#* }
+		if [ "${body%% *}" = input ]; then
+			jq -r '.body // empty' "$file" > "$tmp/layer" 2> /dev/null
+			file=$tmp/layer
+		fi
+		[ -f "$file" ] || continue
+		target=$(gh_target "$post" "$input")
+		held=$(project_holders "$top" $(grep -oE '(^|[^[:alnum:]_./-])[[:alnum:]_.-]+(/[[:alnum:]_.-]+)+' "$file" |
+			sed -E 's/^[^[:alnum:]_.-]//' | sort -u) | awk -F'\t' -v target="$target" 'tolower($2) != target')
+		[ -n "$held" ] || continue
+		while IFS=$'\t' read -r path repo; do
+			echo "pr-body-guard: the issue names $path, a file of $repo, which the project mounts, and is posted to ${target:-no repository}: a finding about a file of a mount is filed in the repository of the layer that holds it, which each project reaches through its mount (.agents/skills/review-pr/process.md, \"Findings\"): post it to $repo, or prefix the write with LAYER_OK=1 where the issue is about the project, its files or its use of the mount, and names $path only as context, a rule it cites or a check it ran." >&2
+		done <<< "$held"
+		exit 2
+	done <<< "$1"
+}
+
 # a body the session or its agents post to a pull request was passed first by a reader with none of the change's
 # history in a workflow run of the session or of another of the checkout (body-read.sh)
 reader() {
@@ -444,6 +473,8 @@ check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")
 [ ! -f "$own/contract.sh" ] || marked CONTRACT_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues)( |$)' "$input" ||
 	check "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$self")" "$own/contract.sh"
 severity "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$family")"
+marked LAYER_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues)( |$)' "$input" ||
+	layer "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$family")"
 check "$(gh_writes "$cmds" 'release (create|new|edit)' "$repo/releases(/[0-9]+)?\$")" "$(dirname "$0")/release-body.sh"
 unread "$cmds"
 exit 0
