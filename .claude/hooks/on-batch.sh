@@ -21,7 +21,7 @@ transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty')
 context=$(CROSSING=1 bash "$checks/context.sh" "$transcript")
 [ -n "$context" ] || exit 0
 
-jq -cn --arg ctx "$(bash "$checks/handoff-ask.sh" "$context" "$(printf '%s' "$input" | jq -r '.session_id')" now)" \
+jq -cn --arg ctx "$(bash "$checks/handoff-ask.sh" "$context" "$(printf '%s' "$input" | jq -r '.session_id')" "$transcript" now)" \
 	'{hookSpecificOutput: {hookEventName: "PostToolBatch", additionalContext: $ctx}}'
 exit 0
 

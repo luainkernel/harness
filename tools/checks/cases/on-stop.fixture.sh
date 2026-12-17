@@ -6,7 +6,9 @@
 # Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions and of
 # the next item named ready in on-stop.cases read, each a turn that opens on a prompt and makes the
 # calls its name says; replaced, a project that replaces the decision convention; and the mark
-# on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name.
+# on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name;
+# woken, a turn a run's notification started after a reply that ended on the clear notice, and spoken,
+# one a message of the maintainer's started after it.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -106,6 +108,15 @@ jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> 
 turn compacted Write "$(write "$file" "$item")"
 jq -nc '{type: "user", isCompactSummary: true, message: {role: "user", content: "This session is being continued."}}' \
 	>> "$dir/compacted.jsonl" || exit 1
+
+# a reply that ended on the clear notice, then a notification, or a message of the maintainer's and the reply to it
+notice=$'---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `h.md`\n\n---'
+jq -nc '{type: "user", timestamp: "2026-12-17T09:30:00Z", message: {role: "user", content: "go"}}' > "$dir/woken.jsonl" || exit 1
+jq -nc --arg text "$notice" '{type: "assistant", message: {role: "assistant", content: [{type: "text", text: $text}]}}' >> "$dir/woken.jsonl" || exit 1
+cp "$dir/woken.jsonl" "$dir/spoken.jsonl" || exit 1
+jq -nc '{type: "user", timestamp: "2026-12-17T10:00:00Z", message: {role: "user", content: "<task-notification>\n<status>completed</status>\n</task-notification>"}}' >> "$dir/woken.jsonl" || exit 1
+jq -nc '{type: "user", timestamp: "2026-12-17T10:00:00Z", message: {role: "user", content: "continue"}}' >> "$dir/spoken.jsonl" || exit 1
+jq -nc '{type: "user", timestamp: "2026-12-17T10:01:00Z", message: {role: "user", content: "<task-notification>\n<status>completed</status>\n</task-notification>"}}' >> "$dir/spoken.jsonl" || exit 1
 
 git init -q "$dir/replaced" && mkdir "$dir/replaced/.agents" && printf 'replaces=decision\n' > "$dir/replaced/.agents/harness.conf" || exit 1
 mkdir -p "$dir/scratch/auto" && touch "$dir/scratch/auto/4242"

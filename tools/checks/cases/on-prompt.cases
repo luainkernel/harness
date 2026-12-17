@@ -36,4 +36,17 @@ inject	status
 inject	pq parou?
 silent	 autooff
 silent	merge 2214
+# a notification, a hand-back or a message of another session that starts a turn after a reply that ended on the clear notice, with no message of his since, asks the turn to record it in the hand-off and end on the notice again
+# transcript: ended.jsonl
+inject	<task-notification>\n<status>completed</status>
+inject	<agent-message from="review:113">done</agent-message>
+inject	<cross-session-message from="s2">done</cross-session-message>
+# transcript: notified.jsonl
+inject	<task-notification>\n<status>completed</status>
+# a message of his, whatever the transcript holds, asks nothing of the kind; nor does a notification after his message or after a reply that ended on no notice
+silent	merge 2214
+# transcript: spoken.jsonl
+silent	<task-notification>\n<status>completed</status>
+# transcript: plain.jsonl
+silent	<task-notification>\n<status>completed</status>
 

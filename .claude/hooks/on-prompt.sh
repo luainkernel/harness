@@ -10,7 +10,10 @@
 # status tools/status-render.sh renders from the items the session keeps under its name, opened on what
 # the session spent of the week, and reads the session's transcript through tools/checks/context.sh and, when
 # its last request carried 300k tokens or more of context, that the session writes a hand-off at the
-# next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints. A message of
+# next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints, and a task's
+# notification, a subagent's hand-back or another session's message that starts a turn after that notice,
+# with no message of his since, that the turn records it in the hand-off and ends on the notice again,
+# taking no other step (luainkernel/harness#430). A message of
 # only "auto" marks the maintainer away until one of only "auto off", whatever he sends between: past
 # the limit the session keeps its hand-off current and goes on, read on a notification too, and Claude
 # Code compacts it in place of his clear. The checks are plain path-taking scripts
@@ -51,7 +54,14 @@ status() {
 bare=$(tr -d '[:space:]' < "$prompt")
 # a background task's notification, a subagent's hand-back and another session's message reach the turn as a prompt, and the maintainer wrote none
 if grep -qE '^<(task-notification>|agent-message |cross-session-message )' "$prompt"; then
-	[ -e "$away" ] || exit 0
+	# one after the session ended a reply on the clear notice, with no message of his since, is told to record
+	# it in the hand-off and end on the notice again
+	if [ ! -e "$away" ]; then
+		bash "$checks/clear-notice.sh" --woken "$transcript" || exit 0
+		jq -cn --arg ctx "$(bash "$checks/handoff-ask.sh" "" "$session" "$transcript" woken)" \
+			'{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
+		exit 0
+	fi
 elif [ "$bare" = auto ]; then
 	mkdir -p "${away%/*}" && touch "$away"
 	ctx='[auto] The maintainer is away until a message of only "auto off", and a message of his before it, a question or a request for the status among them, answers what it asks and keeps the absence: the session goes on with the work his orders and the conventions give it, with no word of his awaited, as a first message of "continue" would, and brings a decision only he can take in its reply, where he reads it on his return. Past the context limit it keeps its hand-off current and goes on working, and Claude Code compacts the session in place of his clear.'
@@ -67,7 +77,7 @@ else
 	[ -n "$(bash "$checks/status.sh" "$prompt")" ] && ctx="${ctx:+$ctx }$(status)"
 fi
 context=$(bash "$checks/context.sh" "$transcript")
-[ -z "$context" ] || ctx="${ctx:+$ctx }$(bash "$checks/handoff-ask.sh" "$context" "$session")"
+[ -z "$context" ] || ctx="${ctx:+$ctx }$(bash "$checks/handoff-ask.sh" "$context" "$session" "$transcript")"
 [ -n "$ctx" ] || exit 0
 
 jq -cn --arg ctx "$ctx" \
