@@ -15,3 +15,23 @@ silent
 # a file the check reads and finds a home directory in
 # cwd: leaky
 fails
+# a project of a workspace whose tree holds no file of the harness takes replaces=blank from the
+# workspace's file for it, and a file with no trailing blank line passes
+# env: BASH_ENV=../../super.sh
+# cwd: with/workspace/plain
+silent
+# the project's own file, where it has one, is read over the workspace's
+# cwd: with/workspace/project
+silent
+# and so is the project's file for a worktree of it whose tree holds none
+# env: BASH_ENV=../super.sh
+# cwd: with/project-wt
+silent
+# a project that no file states it for keeps the convention
+# env: BASH_ENV=../../super.sh
+# cwd: without/workspace/plain
+fails
+# a project whose own file states it passes with nothing for it in the workspace
+# cwd: without/workspace/project
+silent
+

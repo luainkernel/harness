@@ -41,8 +41,9 @@
 #   projects   where the checkout is a workspace, one that mounts the harness and beside it, as submodules,
 #              projects of its own that mount none, the path of each: the scripts read a checkout of one
 #              of them, any clone of its repository, as that project, its keys from its own
-#              .agents/harness.conf, and the post guards read its repository's pull requests and issues
-#              as the workspace's (project_sub, project_family)
+#              .agents/harness.conf, else from the workspace's .agents/projects/<path>/harness.conf,
+#              for a project whose tree holds no file of the harness, and the post guards read its
+#              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
 
 # the checkout of the harness this file is in, through any link to it
@@ -140,9 +141,10 @@ project_family() {
 
 # the value of <key> in the .agents/harness.conf of the checkout <dir> belongs to, or where that checkout
 # carries none, as a tree older than the mount does, of the checkout the project's root holds of its
-# repository: its submodule where the checkout is of a project of the workspace (project_sub), else the
-# root itself where the checkout is of the root's repository; a checkout of another repository that
-# carries none reads no key
+# repository: its submodule where the checkout is of a project of the workspace (project_sub), or, where
+# the submodule carries none either, the file the root keeps for that project,
+# .agents/projects/<path>/harness.conf; else the root itself where the checkout is of the root's
+# repository; a checkout of another repository that carries none reads no key
 project_conf() {
 	local top conf sub
 	top=$(git -C "${2:-.}" rev-parse --show-toplevel 2> /dev/null) || return
@@ -151,6 +153,7 @@ project_conf() {
 		sub=$(project_sub "$top")
 		if [ -n "$sub" ]; then
 			conf=$(project_root)/$sub/.agents/harness.conf
+			[ -f "$conf" ] || conf=$(project_root)/.agents/projects/$sub/harness.conf
 		elif [ "$(project_common "$top")" = "$(project_common "$(project_root)")" ]; then
 			conf=$(project_root)/.agents/harness.conf
 		fi

@@ -40,7 +40,8 @@ part of its harness.
 
 A workspace mounts the harness and, beside it, as submodules, projects of its own that mount none, and its
 `.agents/harness.conf` names their paths under `projects`: the shared scripts read a checkout of one of
-them, any clone of its repository, as that project, with its own `.agents/harness.conf`, the post
+them, any clone of its repository, as that project, with its own `.agents/harness.conf` or, where its tree holds
+none, the workspace's `.agents/projects/<path>/harness.conf`, the post
 guards read its pull requests and issues as the workspace's, a launch of the implement-issue workflow from
 the workspace names it as `project`, and its commits take the commit gate through its own hooks, as
 `tools/checks.md` says.

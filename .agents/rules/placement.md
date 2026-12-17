@@ -21,7 +21,8 @@ one place, and the check that holds it:
   below a `.agents/`, is refused on Write and Edit by `tools/checks/placement-guard.sh`, and a copy of a
   harness file by its content by `copies.sh`, which `copy-guard.sh` and `pre-commit` run.
 * A value a shared script reads of one project goes to a key of that project's `.agents/harness.conf`,
-  which `tools/checks/project.sh` names and reads. No check reads a shared script for a path or a name
+  or, for a project of a workspace whose tree holds no file of the harness, of the workspace's
+  `.agents/projects/<path>/harness.conf`, which `tools/checks/project.sh` names and reads. No check reads a shared script for a path or a name
   of one project; the review does.
 * What speaks of one project alone goes to its own `AGENTS.md`, rules, checks or skills, under names
   the mount does not use. A file the project keeps its own at a path the mount tracks, its
