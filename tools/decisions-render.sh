@@ -13,13 +13,17 @@
 # stopped>`, an option a line, `A) <the recommended one>`, `B) <another>` and so on, in the order they are
 # shown, and `over <letter>: <why the recommended one beats it>` for each option but the first; a line
 # that opens with none of them continues the line above it, and a line opening with # is a comment.
+# `section: <milestone or theme and the issue it governs>` opens a section, in the order of priority the
+# maintainer reads them, the current milestone first; a line of text between it and its first item is
+# its note, and a section that shows no decision says so (luainkernel/harness#394, point 4).
 # `answered: <the answer>` under an item moves it, with its question and the answer, to
 # decisions-respondidas.txt, and out of the items. A decision already shown keeps its letters, so the
 # recommended option is the first of the items, always `A)`, and a decision rewritten with another
 # recommended one takes a new ID.
 # The file is plain text in the maintainer's language, the header with the date, the line he answers by,
-# the legend of the marks and the path of the answered ones, then each decision under two blank lines and
-# a rule of = above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
+# the legend of the marks and the path of the answered ones, then each section under two blank lines and
+# a rule of = above and under its title, and each decision under two blank lines and
+# a rule of - above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
 # a blank line between its parts and between its options, wrapped at 78 columns, and the line
 # `Recomendo D<n>A, porque sobre B ... e sobre C ...`, whose ID and letter are the item's. Writes
 # decisions.sum beside it, which tools/checks/session-files.sh reads to name a decisions.txt written by
@@ -41,7 +45,7 @@ trap 'rm -rf "$tmp"' EXIT
 # in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for an emoji
 LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -v out="$tmp" '
 	function columns(s,   wide) { wide = gsub(/[\360-\364]|❗|⏸|✅/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
-	function rule(   s, i) { for (i = 0; i < width; i++) s = s "="; return s }
+	function rule(c,   s, i) { for (i = 0; i < width; i++) s = s c; return s }
 	# a continuation stands under the text past the mark or the letter its line opens with, and flat under the line
 	function wrap(lead, text, file, flat,   n, w, i, line) {
 		n = split(text, w, " ")
@@ -97,9 +101,10 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 			printf "%s", raw > out "/rest"
 			check()
 			o = out "/open"
-			print "\n\n" rule() > o
+			print "\n\n" rule("-") > o
 			wrap("", id ". " f["q"], o)
-			print rule() "\n" > o
+			print rule("-") "\n" > o
+			shown++
 			part("📌", "pin", o)
 			part("❗", "why", o)
 			part("⏸", "stop", o)
@@ -119,7 +124,24 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 		split("", f)
 		split("", over)
 	}
+	# a section that shows no decision says so under its banner
+	function close_section() {
+		if (section && shown == 0)
+			print "\n   Nenhuma decisão aberta nesta seção." > out "/open"
+	}
 	{ line = $0; sub(/^[[:space:]]+/, "", line); sub(/[[:space:]]+$/, "", line) }
+	line ~ /^section:/ {
+		flush()
+		close_section()
+		sub(/^section:[[:space:]]*/, "", line)
+		print "\n\n" rule("=") > out "/open"
+		wrap("", line, out "/open", 1)
+		print rule("=") > out "/open"
+		print $0 > out "/rest"
+		section = 1
+		shown = 0
+		next
+	}
 	line ~ /^D[0-9]+\./ {
 		flush()
 		id = line
@@ -135,7 +157,11 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	}
 	id == "" {
 		if (line == "" || line ~ /^#/) print $0 > out "/rest"
-		else { first = NR; problem("a line before any item") }
+		else if (section) {
+			print "" > out "/open"
+			wrap("   ", line, out "/open", 1)
+			print $0 > out "/rest"
+		} else { first = NR; problem("a line before any item") }
 		next
 	}
 	{ raw = raw $0 "\n" }
@@ -162,6 +188,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	{ f[cur] = f[cur] " " line }
 	END {
 		flush()
+		close_section()
 		printf "" > out "/rest"
 		exit bad
 	}' "$items" || exit 1

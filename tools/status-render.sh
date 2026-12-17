@@ -287,8 +287,8 @@ part() {
 	decisions=$dir/decisions.txt
 	if [ -f "$decisions" ] && grep -qE '^D[0-9]+\.' "$decisions"; then
 		section "Decisões abertas, em $decisions"
-		# decisions-render.sh wraps a question at the same width over the lines up to the rule of = under it
-		awk '/^D[0-9]+\./ { question = 1 } /^=+$/ { question = 0 } question' "$decisions"
+		# decisions-render.sh wraps a question at the same width over the lines up to the rule of - under it
+		awk '/^D[0-9]+\./ { question = 1 } /^-+$/ { question = 0 } question' "$decisions"
 	elif [ -f "$decisions" ]; then
 		section "Decisões: nenhuma aberta em $decisions"
 	else

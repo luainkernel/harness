@@ -35,10 +35,10 @@ Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
 
-==============================================================================
+------------------------------------------------------------------------------
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
    dos itens da sessão?
-==============================================================================
+------------------------------------------------------------------------------
 
    📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
       sessão, com as letras trocadas de lugar
@@ -61,9 +61,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
    não conhece a ordem em que as opções foram mostradas.
 
 
-==============================================================================
+------------------------------------------------------------------------------
 D8. Mantém o nome do arquivo?
-==============================================================================
+------------------------------------------------------------------------------
 
    📌 o nome é o que ele abre a cada turno, o caminho que ele guarda de
       cabeça, sem procurar
@@ -110,10 +110,10 @@ Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
 
-==============================================================================
+------------------------------------------------------------------------------
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
    dos itens da sessão?
-==============================================================================
+------------------------------------------------------------------------------
 
    📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
       sessão, com as letras trocadas de lugar
@@ -171,10 +171,10 @@ Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
 
-==============================================================================
+------------------------------------------------------------------------------
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
    dos itens da sessão?
-==============================================================================
+------------------------------------------------------------------------------
 
    📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
       sessão, com as letras trocadas de lugar
@@ -243,6 +243,211 @@ D10 (<now>): Outra?
    Resposta: B
 
 --- decisions-items.txt
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
+exit 0
+--- decisions.txt
+Decisões: <now>
+
+Responda pelo ID e pela letra (ex.: D11A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+v1, o milestone atual
+==============================================================================
+
+   Nenhuma decisão aberta nesta seção.
+
+
+==============================================================================
+v2 (#7)
+==============================================================================
+
+   nada aqui segura trabalho agora
+
+
+------------------------------------------------------------------------------
+D11. Uma?
+------------------------------------------------------------------------------
+
+   📌 a
+
+   ❗ b
+
+   A) um
+
+   B) dois
+
+   Recomendo D11A, porque sobre B c.
+
+
+==============================================================================
+v3
+==============================================================================
+
+
+------------------------------------------------------------------------------
+D12. Duas?
+------------------------------------------------------------------------------
+
+   📌 a
+
+   ❗ b
+
+   A) um
+
+   B) dois
+
+   Recomendo D12A, porque sobre B c.
+
+
+------------------------------------------------------------------------------
+D13. Três?
+------------------------------------------------------------------------------
+
+   📌 a
+
+   ❗ b
+
+   A) um
+
+   B) dois
+
+   Recomendo D13A, porque sobre B c.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+D10 (<now>): Outra?
+   Resposta: B
+
+--- decisions-items.txt
+section: v1, o milestone atual
+
+section: v2 (#7)
+nada aqui segura trabalho agora
+D11. Uma?
+📌 a
+❗ b
+A) um
+B) dois
+over B: c.
+
+section: v3
+D12. Duas?
+📌 a
+❗ b
+A) um
+B) dois
+over B: c.
+D13. Três?
+📌 a
+❗ b
+A) um
+B) dois
+over B: c.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
+exit 0
+--- decisions.txt
+Decisões: <now>
+
+Responda pelo ID e pela letra (ex.: D12A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+v1, o milestone atual
+==============================================================================
+
+   Nenhuma decisão aberta nesta seção.
+
+
+==============================================================================
+v2 (#7)
+==============================================================================
+
+   nada aqui segura trabalho agora
+
+   Nenhuma decisão aberta nesta seção.
+
+
+==============================================================================
+v3
+==============================================================================
+
+
+------------------------------------------------------------------------------
+D12. Duas?
+------------------------------------------------------------------------------
+
+   📌 a
+
+   ❗ b
+
+   A) um
+
+   B) dois
+
+   Recomendo D12A, porque sobre B c.
+
+
+------------------------------------------------------------------------------
+D13. Três?
+------------------------------------------------------------------------------
+
+   📌 a
+
+   ❗ b
+
+   A) um
+
+   B) dois
+
+   Recomendo D13A, porque sobre B c.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+D10 (<now>): Outra?
+   Resposta: B
+
+D11 (<now>): Uma?
+   Resposta: A
+
+--- decisions-items.txt
+section: v1, o milestone atual
+
+section: v2 (#7)
+nada aqui segura trabalho agora
+section: v3
+D12. Duas?
+📌 a
+❗ b
+A) um
+B) dois
+over B: c.
+D13. Três?
+📌 a
+❗ b
+A) um
+B) dois
+over B: c.
 --- decisions.sum
 <sum>  decisions.txt
 <sum>  decisions-items.txt

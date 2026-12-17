@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs tools/decisions-render.sh over the items of a session this writes, a first render, the render
-# after an answer, one over items it refuses and one with nothing open, and compares what each prints and
+# after an answer, one over items it refuses, one with nothing open and two over sections, and compares what each prints and
 # the decisions.txt, decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
 # cases/decisions-render.txt: the layout is the one the maintainer took on 2026-12-10, and no verdict of
 # cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
@@ -59,6 +59,16 @@ run() {
 	run "$session"
 	# nothing open, the last item answered with no line above it
 	printf 'D10. Outra?\n📌 a\n❗ b\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
+	run "$session"
+	# sections a milestone, the first with no decision, the second with a note and one, the third with two
+	printf '%s\n' 'section: v1, o milestone atual' '' 'section: v2 (#7)' 'nada aqui segura trabalho agora' \
+		'D11. Uma?' '📌 a' '❗ b' 'A) um' 'B) dois' 'over B: c.' '' 'section: v3' \
+		'D12. Duas?' '📌 a' '❗ b' 'A) um' 'B) dois' 'over B: c.' \
+		'D13. Três?' '📌 a' '❗ b' 'A) um' 'B) dois' 'over B: c.' > "$session/decisions-items.txt"
+	run "$session"
+	# an answer leaves its section in the items, which then says it shows no decision
+	sed -i '/^D11\./,/^over B/{/^over B/a answered: A
+}' "$session/decisions-items.txt"
 	run "$session"
 	echo "--- sha256sum -c"
 	(cd "$session" && sha256sum -c decisions.sum 2>&1)
