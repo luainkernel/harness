@@ -17,9 +17,9 @@ a rule or a check inside a change of its own (`harness-mixed.sh`), the machine a
 and a generated artifact forced past `.gitignore` (`machine-leak.sh`), and the trailing blank line
 rule, the refusal of a staged conflict marker, of a source file without its copyright and license
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
-range CONVENTIONS.md has a modified file extend, and of a copy of a file of the harness
-(`pre-commit`). Each takes file paths and skips what does not apply, so any editor, assistant, or
-CI can run them. `comment-style.sh`, `comment-siblings.sh`,
+range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness and of a tracked
+link under `.claude/` that points at nothing (`pre-commit`). Each takes file paths and skips what does
+not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
 `luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
 three nothing its `vendored` key names. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`
@@ -55,6 +55,22 @@ check; a project's ceiling is the `budget` key of its `.agents/harness.conf`, an
 none. When it fails it lists each file by its bytes, largest first. A lesson that needs room moves an
 older passage to the check, the skill or the path rule that holds its subject, and a pull request that
 moves a ceiling says why.
+
+`links.sh` names each link under `.claude/` that the index of a checkout tracks, mode 120000, whose
+target resolves to no file or directory, beside the target it records, and `pre-commit` runs it, so it
+fails the commit and the `Checks` run of every tree that runs the mount's gate. A project links its
+rules, agents and skills into the mount file by file, and a move of the mount across a release that
+removes or renames one leaves the link pointing at nothing: Claude Code skips it without a word, the
+rule stops loading for every session and agent of the project, and no gate failed until a review read
+the release's notes and listed the directory (luainkernel/harness#448). It reads every tracked link and
+not the ones a commit changes, since the commit that moves the mount changes the mount and no link, and
+resolves each target against the checkout, through the mount at the commit the checkout holds, as a
+session reads it. A link no index tracks is not read, and a checkout with no tracked link under
+`.claude/`, the harness's own, passes. The hook holds each commit made with it, and the `Checks` run,
+which stages a pull request's diff over the head's tree, the head: a commit made past the hook, in the
+middle of a pull request whose head repairs it, is read by neither. Its cases run over a fixture of a
+project with a link to a rule and one to a skill the mount holds, one to a rule and one to a skill it
+does not, one the mount dropped after the commit and one by an absolute path.
 
 `title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
 `pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its
