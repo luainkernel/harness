@@ -23,7 +23,8 @@
 # request's too, unless GitHub answers that the one number it names is an issue's. A pull request body is read against the
 # files its change carries, and one the session or its agents post to the checkout's repository, the
 # harness's or another the project names (gh_family) only once a reader
-# with none of the change's history passed its text (body-read.sh), or BODY_OK=1 before the write says the session fixed
+# with none of the change's history passed its text, in a run of the session, of one a /clear ended or of
+# another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the session fixed
 # or answered each point a reader failed it on. A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, and a new issue there
 # carries its severity label. The examples a pull
@@ -287,7 +288,7 @@ severity() {
 }
 
 # a body the session or its agents post to a pull request was passed first by a reader with none of the change's
-# history in one of the session's workflow runs (body-read.sh)
+# history in a workflow run of the session or of another of the checkout (body-read.sh)
 reader() {
 	local post body file transcript opens
 	transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
@@ -314,8 +315,8 @@ reader() {
 			jq -r .body "$file" > "$tmp/read"
 			file=$tmp/read
 		fi
-		bash "$(dirname "$0")/body-read.sh" "$file" "$transcript" 2> /dev/null && continue
-		echo "pr-body-guard: no reader of this session's workflow runs passed this body. Run the reader over it as the pr-prep skill says, review.js with reviewer and build false, which reads it with none of the change's history, and post the file it leaves; a text changed after the read is read again. BODY_OK=1, as a prefix of the write, posts a text a reader failed once each point it failed on is fixed or answered." >&2
+		bash "$(dirname "$0")/body-read.sh" "$file" "$transcript" "$(input_cwd "$input")" 2> /dev/null && continue
+		echo "pr-body-guard: no reader of this checkout's recent workflow runs passed this body. Run the reader over it as the pr-prep skill says, review.js with reviewer and build false, which reads it with none of the change's history, and post the file it leaves; a text changed after the read is read again. BODY_OK=1, as a prefix of the write, posts a text a reader failed once each point it failed on is fixed or answered." >&2
 		exit 2
 	done <<< "$1"
 }

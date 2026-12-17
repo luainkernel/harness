@@ -269,6 +269,14 @@ reader had passed. A subagent's post waits for the same pass: its hook input car
 opening posts the file its last reader left, the sentences its build adds read with the rest (#2543).
 A session a /clear started reads the runs of the one it ended too, which its transcript names in a
 `derived-from` line: #2757's opening ran after a clear its reader had run before, and the guard refused it.
+It reads those of any other session of the same checkout's directory too, whose run's last entry is stamped
+within the last 24 hours: a restart of Claude Code's process starts a session that derives from none, and
+the body its reader had passed was read again (luainkernel/harness#463). The bound is no file's mtime, since a
+session that adopts another's run holds a copy written later.
+The text compares byte for byte whatever the session, a session of another checkout's directory is never
+listed, and a post that names no transcript reads none. The reader is the agent type the `reader` key of
+the project's `.agents/harness.conf` names, `lunatik-reader` where it names none, and a pass whose answer
+lists a problem is refused, so a layer whose reader has another name keeps no copy of the script.
 `BODY_OK=1` posts a body a reader failed once the session fixed or answered each point the failure
 names, with no OK of the maintainer's: on 2026-11-19 the reader failed five texts in a row of the pull
 request split out of #2630, each time on points the last one had not raised, and the maintainer
