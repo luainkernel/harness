@@ -344,6 +344,9 @@ are one: prepare the fullest once and name every index it stands for. For each o
   number as it stands, and the issue keeps one severity label, the higher of its own and the entry's;
 - an entry that reports what an open issue already reports, read in that issue and not guessed from its
   title, goes to it the same way;
+- an entry about a file under a harness mount, the project's \`harness/\` or a layer mounted inside it, is never
+  appended to an issue of ${a.github}, whatever its home: it opens an issue as the next line spells one,
+  which the session posts to the repository of the layer that holds the file;
 - any other entry opens an issue with its title, its file as the body and the label \`severity: <its severity>\`;
 - the text carries the entry's contract on a line of its own, \`Contract: <contract>\`, the promise its
   severity was read against.

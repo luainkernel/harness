@@ -225,7 +225,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   pull request, and the `complexity:` label `tools/complexity.sh` printed for it where the project keeps
   that convention; `append`, a blank line and the text or the file after the issue's body as GitHub has it
   then, and for an entry the higher of the issue's severity label and the entry's; `create`, an issue with
-  the title, the file as its body and `severity: <severity>`; `comment`, the text as a comment on the pull
+  the title, the file as its body and `severity: <severity>`, posted with `-R <repository>` of the layer that
+  holds the file where it is about a file under a harness mount, which `pr-body-guard.sh` refuses to post to
+  the project; `comment`, the text as a comment on the pull
   request, each requirement the review held it to with its verdict, the matrix and the line each case of
   the change printed with the kernel it ran on: the pull request's reader, the issue's author among them,
   reads none of it in the hand-back, and a reader of #2378 asked for the matrix #2369 had asked for.
