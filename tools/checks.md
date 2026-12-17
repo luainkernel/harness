@@ -816,7 +816,9 @@ again (luainkernel/harness#10), and one CI runs, which exits 1 where it names, r
 `wired.sh` does. A script of `tools/` keeps its cases under an `# args` line, which hands each to it
 as its arguments, its verdict read as a check's: `ci-wait.sh` keeps its exits and its waits there, over
 a gh its fixture writes that answers a run pending at the first poll and completed at the next, where
-its review had run them once by hand (luainkernel/harness#86).
+its review had run them once by hand (luainkernel/harness#86), and `resume-run.sh` its copy, read from the
+second run of a case that prints nothing, over the project directories its fixture writes, one of them
+another checkout's (luainkernel/harness#466).
 
 `lunatik-lock.sh`, wired before a shell call, refuses a command that touches the device, an install, a
 reload, a run, a `list`, `-V`, the REPL on a pipe or with `-e`, or a suite, while another operation is on
