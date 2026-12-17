@@ -93,6 +93,25 @@ GH_TOKEN=... bash tools/pr-status.sh --ready    # what a maintainer can pick up
 GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
 ```
 
+## resume-run.sh
+
+Makes a workflow run of this checkout resumable from the session that runs it. The Workflow tool resumes
+a run with `resumeFromRunId` only from the journal kept under the id of the session that resumes it,
+`<project>/<session>/subagents/workflows/<run>/` and `<project>/<session>/workflows/<run>.json` under
+`~/.claude/projects`, and a `/clear`, a compaction and a restart each give the session a new id, so a run
+stopped before one was refused with "The journal for workflow run ... is not on disk". The script copies
+the newest journal of the run and the newest record of its script the sessions of the project directory hold
+into the session's own, the session being the `CLAUDE_CODE_SESSION_ID` of the Bash tool's environment and
+the project directory the one its transcript sits in, so a run another checkout launched, whose sessions sit
+in another project directory, is refused, exit 2, as is one no session kept. Where the session holds
+both already it copies and prints nothing. The layout is the one Claude Code 2.1.346 writes on the host
+that proved it, which no source of Claude Code confirms. `tools/checks/cases/resume-run.cases` holds its
+exits and its copy over the project directories its fixture writes.
+
+```sh
+bash tools/resume-run.sh wf_fe988b09-8b6    # resume-run: wf_fe988b09-8b6 copied into the session ..., to resume it with resumeFromRunId
+```
+
 ## retry.sh
 
 Runs a command that reaches the network until it succeeds, a given number of times a given number of

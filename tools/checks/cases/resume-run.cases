@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory resume-run.fixture.sh writes, the session of the cases session-b, which a /clear
+# started with a transcript and nothing else; a case that copies is read again, and the copy is held when
+# the second read prints nothing
+# env: CLAUDE_CONFIG_DIR=config
+# env: CLAUDE_CODE_SESSION_ID=session-b
+# args
+# a run of an earlier session of the checkout is copied, its journal and its record, and the second read
+# finds both there
+named	wf_plain-1
+silent	wf_plain-1
+# the journal and the record in two sessions are each copied, the journal not alone
+named	wf_split-1
+silent	wf_split-1
+# a journal in this session older than another of the project's is replaced by the newer, and one newer
+# than the others is the one the session holds
+named	wf_newer-1
+silent	wf_newer-1
+silent	wf_older-1
+# a run another checkout's project directory holds, one no session kept, one with no record and an id
+# that is not a run's: refused, nothing copied
+status 2	wf_other-1
+status 2	wf_missing-1
+status 2	wf_nojson-1
+status 2	../wf_plain-1
+status 2
+status 2	wf_plain-1 wf_split-1
+# a session that Claude Code keeps no transcript of, and none named
+# env: CLAUDE_CODE_SESSION_ID=session-z
+status 2	wf_plain-1
+# env: CLAUDE_CODE_SESSION_ID=
+status 2	wf_plain-1
