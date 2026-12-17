@@ -28,7 +28,10 @@ fi
 
 staged=$(git diff --cached --name-only --diff-filter=ACM --ignore-submodules=all)
 
-leaked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/machine-leak.sh" $staged)
+# a commit that stages only a gitlink or a removal hands it nothing to read: the line it prints for a
+# call that named no file in scope is for a call outside a commit
+leaked=
+[ -z "$staged" ] || leaked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/machine-leak.sh" $staged)
 if [ -n "$leaked" ]; then
 	echo "ERROR: Staged files carry the machine they were written on:"
 	printf '%s\n' "$leaked" | sed 's/^/  /'

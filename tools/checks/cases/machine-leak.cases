@@ -83,3 +83,12 @@ fails	Open http://127.0.0.1:8080/?folder=/ho\x6de/someone/project in the browser
 fails	See https://viewer.example.com/#/ho\x6de/someone/notes for the notes.
 fails	[notes](https://www.example.com)/ho\x6de/someone/notes
 fails	Read https://www.example.com/x and /ho\x6de/someone/notes.
+# file:
+# a call outside a commit that names no file in scope, a path that is none and a directory, says so on
+# stderr, which stderr.sh reads beside stdout; one that names a file it reads does not
+# args
+# env: BASH_ENV=stderr.sh
+# cwd: .
+named	gone.txt
+named	deps
+silent	clean.txt

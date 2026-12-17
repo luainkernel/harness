@@ -45,7 +45,7 @@
 # process that ends with the directory.
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
 # under the project's tools/checks, or the harness's where that directory holds none, a hook of its
-# .claude/hooks or a script of its tools/.
+# .claude/hooks, a script of its tools/ or a file of tools/checks that carries no .sh, as pre-commit.
 # A case runs for ten seconds at most, and once more where it reached them, so a guard that never
 # returns is a wrong verdict, no verdict in ten seconds twice, one that exits neither 0 nor 2 is one
 # too, its status, and the run goes on.
@@ -88,6 +88,7 @@ for cases in "$@"; do
 	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/../../.claude/hooks/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/../$(basename "$cases" .cases).sh"
+	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases)"
 	fixture=${cases%.cases}.fixture.sh
 	cwd=
 	if [ -f "$fixture" ]; then

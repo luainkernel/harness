@@ -856,7 +856,8 @@ never spells itself, so that rule is silent where the variable is unset. A file 
 the project's `.agents/harness.conf` names, code another project wrote, carries that author's home and is
 not read for it, and every other rule reads it, since a credential committed in one is still committed. A
 run that read no file says so on stderr, so a gate that read nothing does not read as one that found
-nothing. It is a
+nothing, and `pre-commit` calls it only over a staged file, so a commit that moves only a mount's
+gitlink prints nothing of it. It is a
 gate and not a nudge, so it fails the commit and the run rather than annotating them: what is committed
 is read by everyone who clones, and a credential committed once is a credential rotated. It reports the
 file, the line and the rule, never the text it matched, which would otherwise reach a terminal and a CI

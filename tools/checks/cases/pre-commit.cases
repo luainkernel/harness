@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory pre-commit.fixture.sh builds, each case the checkout whose index the hook reads,
+# its stderr read beside its stdout; silent is neither, named is one of them and fails is a refusal
+# args
+# env: BASH_ENV=../stderr.sh
+# the index stages only a gitlink, and nothing: machine-leak.sh has no file to read, and says nothing
+# cwd: gitlink
+silent
+# cwd: none
+silent
+# a file the check reads and finds nothing in
+# cwd: clean
+silent
+# a file the check reads and finds a home directory in
+# cwd: leaky
+fails
