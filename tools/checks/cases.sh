@@ -23,7 +23,8 @@
 # script of the cases file's name under .claude/hooks or tools/checks, written as its hooks reference
 # shows them: at PostToolUse the tool's input as above, with the tool_response that names its file, at
 # UserPromptSubmit the prompt, at Stop the last_assistant_message, and at SessionStart the source, a
-# `\n` a newline in the three; `# event: PreToolUse` takes the guards back. The verdict of a hook is
+# `\n` a newline in the three, and at PostToolBatch no tool call, the row's text only labelling the
+# case; `# event: PreToolUse` takes the guards back. The verdict of a hook is
 # `block`, where it exits 2 or prints the decision to block, `inject`, where it prints anything else,
 # which Claude Code adds to the turn, or `silent`; it runs, and CLAUDE_PROJECT_DIR names, the
 # directory of the case, its `# cwd:` where one is given, so a hook settings.json hands
@@ -107,7 +108,7 @@ for cases in "$@"; do
 	while IFS=$'\t' read -r want value description; do
 		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
 		case "$want" in
-			"# event: "PreToolUse|"# event: "PostToolUse|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
+			"# event: "PreToolUse|"# event: "PostToolUse|"# event: "PostToolBatch|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
 				event=${want#\# event: }; continue ;;
 			"# file:"*) file=${want#\# file:}; file=${file# }; continue ;;
 			"# args") args=1; continue ;;
@@ -148,6 +149,7 @@ for cases in "$@"; do
 				+ if $event == "UserPromptSubmit" then {prompt: $value}
 				elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
 				elif $event == "SessionStart" then {source: $value}
+				elif $event == "PostToolBatch" then {tool_calls: []}
 				else ((if $field == "" then $value | fromjson else {($field): $value} end)
 					+ if $description == "" then {} else {description: $description} end) as $input
 				| {tool_name: $tool, tool_input: $input}
