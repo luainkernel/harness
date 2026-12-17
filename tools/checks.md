@@ -745,6 +745,29 @@ runs: the maintainer resumes a cleared session with that one word, "prefiro dize
 and on 2026-11-26 two sessions cleared within a minute of each other both continued the newest, one of
 them the other's.
 
+A run that returns after the session ended a reply on the clear notice wakes it, and the woken turn kept
+working: on 2026-12-13 a session renamed decisions, edited its queue file and started the next step, "vc
+pediu o clear e continuou fazendo algo" (luainkernel/harness#430). A turn that starts so, a task's
+notification, a subagent's hand-back or another session's message after a reply that ended on the notice,
+with no message of the maintainer's between, records what the run returned in the hand-off the notice
+names, ends its reply on the same notice and takes no other step, and the session that continues the
+hand-off reads the result there. `on-prompt.sh` tells it at the start of the turn, where
+`clear-notice.sh --woken` reads the transcript, the notice being the last word of the session whether or
+not the notification's own entry is written yet, through the `woken` text of `handoff-ask.sh`; and
+`on-stop.sh` sends back, through `clear-notice.sh`, a woken turn that did not write the hand-off since the
+notification or did not end on the notice, so a turn that only answers, which fires no `PostToolBatch`,
+is held too. That a notification fires `UserPromptSubmit` is read in the transcripts of this host, Claude
+Code 2.1.346, where a `hook_additional_context` attachment of that event follows each
+`task-notification` entry, in the session 25551c7a six times of six; the documentation lists scheduled
+tasks, background subagents and cross-session messages among what starts that event and is silent on a
+background command or a workflow, which `on-prompt.sh` already relied on. The notice names the runs
+in flight, which `runs.sh` reads from the transcript, since the return of one is what wakes the
+session: a workflow and a background command, launched by the call's result and ended by a notification
+that carries a status or by a stop. A monitor, whose events carry no status and whose expiry notice no
+transcript of this host holds, and a background subagent are not named, and their wake is read as any
+other. What no hook holds is the step itself: nothing refuses a call of the woken turn, the reminder and
+the check at its end are what ask it to take none.
+
 A message of only "auto" tells the session the maintainer is away until one of only "auto off", which he
 asked for on 2026-12-03, "quando preciso me ausentar e que vc continue trabalhando... sem esperar o meu
 clear" (D252 B): `on-prompt.sh` leaves a mark under the project's `scratch/auto/`, named by the process,
@@ -1057,6 +1080,9 @@ comunicacao visual do pedido de clear nao foi respeitada". It names a reply that
 never written too, since the session the clear starts has nothing to continue. Of the 3456 replies the
 sessions of the week to 2026-11-26 ended on, the phrase reads 13: eleven that announced the clear, none
 of them on the block, and two decisions that described the mechanism.
+A turn that a notification started after the notice must write the hand-off since the notification and end on
+the notice again, and a notice that names the runs in flight, the line `Em andamento, cujo retorno acorda a
+sessão:` under the hand-off's path, is the one it is compared against (luainkernel/harness#430).
 
 `idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` and `next-idle.sh`
 while the mark of the maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes

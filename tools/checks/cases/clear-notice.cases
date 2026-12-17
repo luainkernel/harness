@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file:
+# run in the directory clear-notice.fixture.sh builds
+# args
+# the notice is the last word where a reply ended on it and a notification follows, or none yet, and a message of the maintainer's between ends that
+silent	--woken woken.jsonl
+silent	--woken unwritten.jsonl
+silent	--woken chain.jsonl
+silent	--woken flight.jsonl
+status 1	--woken spoken.jsonl
+status 1	--woken plain.jsonl
+# the block, with the runs in flight a transcript names beside the hand-off
+named	--block fresh.md
+named	--block fresh.md flight.jsonl
+# a turn a notification woke after the notice writes the hand-off and ends on the notice again, with no other reply
+silent	notice.txt fresh.md woken.jsonl
+silent	notice.txt fresh.md chain.jsonl
+fails	notice.txt stale.md woken.jsonl
+fails	notice.txt stale.md chain.jsonl
+fails	plain.txt stale.md woken.jsonl
+fails	plain.txt fresh.md woken.jsonl
+# a notification that did not follow the notice, or followed a message of the maintainer's, asks for nothing
+silent	plain.txt stale.md plain.jsonl
+silent	plain.txt stale.md spoken.jsonl
+# the notice names the runs in flight, and no run the notification ended
+silent	flight.txt fresh.md flight.jsonl
+fails	notice.txt fresh.md flight.jsonl
+silent	notice.txt fresh.md returned.jsonl
+fails	flight.txt fresh.md returned.jsonl

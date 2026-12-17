@@ -15,10 +15,11 @@
 # with no ID, runs past 30 lines naming no txt of the session the turn wrote, asks for a reboot nothing
 # captured for, hands him a long command to copy, cites a rule it does not quote from the tree, runs
 # long without a TL;DR, asks him whether to file a finding, or says the session can be cleared, or ends
-# the turn that wrote its hand-off, without the clear notice, or ends on more than a wait on his
-# decision while he is away, says no decision of his is open beside a wait on him with no ID, names its
-# next item as ready in a turn that took no step of it, or leaves a status.txt or a decisions.txt of the
-# session's directory that its renderer did not write; the checks are plain path-taking scripts
+# the turn that wrote its hand-off, or one a run's return woke after the notice, without the clear
+# notice, or ends on more than a wait on his decision while he is away, says no decision of his is
+# open beside a wait on him with no ID, names its next item as ready in a turn that took no step of
+# it, or leaves a status.txt or a decisions.txt of the session's directory that its renderer did not
+# write; the checks are plain path-taking scripts
 # (tools/checks.md), this only translates.
 
 input=$(cat)

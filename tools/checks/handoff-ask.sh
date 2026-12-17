@@ -10,18 +10,30 @@
 # or ends its reply on the clear notice. At a prompt, the hand-off waits for the next boundary, a run
 # returned or a pull request merged; with `now` as the third argument, which a hook that runs inside a
 # turn passes, it is written at the next call, since the turn may reach Claude Code's window before
-# it ends. on-prompt.sh and on-batch.sh print it, so the one text is not kept twice.
+# it ends. With `woken` as the fourth argument, which on-prompt.sh passes at the notification of a run
+# that returned after the session ended a reply on the notice, with no message of the maintainer's
+# since, it prints instead that the turn records the result in the hand-off and ends on the notice again,
+# taking no other step (luainkernel/harness#430). on-prompt.sh and on-batch.sh print it, so the one text
+# is not kept twice. The notice names the runs in flight the transcript shows.
 #
-# Usage: bash tools/checks/handoff-ask.sh <context> <session> [now]
+# Usage: bash tools/checks/handoff-ask.sh <context> <session> <transcript> [now|woken]
 
 context=$1
 session=$2
+transcript=$3
 handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$session.md
 away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
 checks="$(dirname "$0")"
 
+notice=$(bash "$checks/clear-notice.sh" --block "$handoff" "$transcript")
+if [ "$4" = woken ]; then
+	printf '%s\n' "[woken] This session ended its last reply on the clear notice, and the maintainer has sent no message since: he is about to clear it, and this turn was started by the return of a run, not by him. Take no step the result opens, and rename, edit, launch and merge nothing: record what the run returned in the hand-off, $handoff, with the step it opens for the session that continues, which reads it there first, and end the reply on these lines, the clear notice, exactly, a blank line above them, naming the runs still in flight:
+$notice"
+	exit 0
+fi
+
 text="[handoff] This session's last request carried $((context / 1000))k tokens of context, and every request after it carries them again. "
-if [ "$3" = now ]; then
+if [ "$4" = now ]; then
 	text+="The turn is still running, and Claude Code compacts the session at its window, which a turn can reach before it ends: with the next call, write the hand-off to $handoff, the open decisions by their IDs, the runs in flight with their scratch directories and the pull requests that wait, and keep it current as the turn goes on; "
 else
 	text+="At the next boundary, a run returned or a pull request merged, write the hand-off to $handoff: the open decisions by their IDs, the runs in flight with their scratch directories and the pull requests that wait; "
@@ -30,7 +42,7 @@ if [ -e "$away" ]; then
 	text+="then go on working: the maintainer is away, and Claude Code compacts the session at its window, after which the session reads that hand-off before anything else."
 else
 	text+="then end the reply on these lines, the clear notice, exactly, a blank line above them, and say nowhere else that the session can be cleared:
-$(bash "$checks/clear-notice.sh" --block "$handoff")
+$notice
 The session started after the clear is shown the hand-offs there."
 fi
 printf '%s\n' "$text"
