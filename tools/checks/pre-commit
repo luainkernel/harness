@@ -5,7 +5,8 @@
 #
 # Pre-commit hook: reject any staged file that carries the machine it was written
 # on (machine-leak.sh), a copy of a file of the harness (copies.sh), a tree whose
-# sessions load past its ceiling before a first turn (context-budget.sh) and, each where the
+# sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
+# .claude/ that resolves to no file (links.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
@@ -106,4 +107,6 @@ if ! copied=$(bash "$(dirname "$(readlink -f "$0")")/copies.sh" . < /dev/null); 
 fi
 
 bash "$(dirname "$(readlink -f "$0")")/context-budget.sh" || exit 1
+
+bash "$(dirname "$(readlink -f "$0")")/links.sh" || exit 1
 

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory links.fixture.sh builds, each case the checkout the check is handed
+# args
+# a link to a rule and one to a skill, each of which the mount holds, by a relative path and by an absolute one
+silent	live
+silent	absolute
+# no .claude, and a link no index tracks
+silent	none
+silent	untracked
+# the dangling link is named beside its target, the live one beside it is not
+# env: BASH_ENV=lines.sh
+# env: EXPECT=links: .claude/rules/gone.md -> ../../mount/rules/gone.md\nClaude Code skips a link that resolves to no file without a word, and the rule, agent or skill it names stops loading: link the file the mount holds now, or remove the link where the mount dropped the file.
+status 1	mixed
+# env: EXPECT=links: .claude/skills/gone -> ../../mount/skills/gone\nClaude Code skips a link that resolves to no file without a word, and the rule, agent or skill it names stops loading: link the file the mount holds now, or remove the link where the mount dropped the file.
+status 1	skill
+# the mount moved under a link the index and the commit still hold: nothing is staged, and the check fails
+# env: EXPECT=links: .claude/rules/live.md -> ../../mount/rules/live.md\nClaude Code skips a link that resolves to no file without a word, and the rule, agent or skill it names stops loading: link the file the mount holds now, or remove the link where the mount dropped the file.
+status 1	moved
