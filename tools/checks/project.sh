@@ -181,3 +181,40 @@ project_trunk() {
 	echo master
 }
 
+# the path, under the checkout <top>, of its submodule that mounts the harness, the one whose origin is the
+# harness's, through a layer where it has one; nothing where it holds none
+project_mounted() {
+	local harness path
+	harness=$(project_repo "$(harness_root)")
+	[ -n "$harness" ] || return 0
+	git -C "$1" submodule --quiet foreach --recursive 'echo "$displaypath"' 2> /dev/null | while read -r path; do
+		[ "$(project_repo "$1/$path")" = "$harness" ] && echo "$path" && break
+	done
+}
+
+# for each of the paths <path>... that lies under what the checkout <top> mounts the harness through, the
+# outermost submodule that holds the harness, a line of the path, a tab and the repository, owner/name, of the
+# deepest submodule of that mount whose tree holds it: the layer, or the harness; nothing for a path outside
+# the mount, as the submodules say it and no list of names
+project_holders() {
+	local top=$1 mount subs outer sub path held
+	shift
+	mount=$(project_mounted "$top")
+	[ -n "$mount" ] || return 0
+	subs=$(git -C "$top" submodule --quiet foreach --recursive 'echo "$displaypath"' 2> /dev/null)
+	for sub in $subs; do
+		case $mount/ in
+		"$sub"/*) [ -n "$outer" ] && [ ${#sub} -ge ${#outer} ] || outer=$sub ;;
+		esac
+	done
+	for path; do
+		held=
+		for sub in $subs; do
+			case $sub/:$path in
+			"$outer"/*:"$sub"/?*) [ ${#sub} -gt ${#held} ] && held=$sub ;;
+			esac
+		done
+		[ -z "$held" ] || printf '%s\t%s\n' "$path" "$(project_repo "$top/$held")"
+	done
+}
+

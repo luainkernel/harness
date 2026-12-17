@@ -40,12 +40,7 @@ done
 top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || exit 0
 rel=${file#"$top"/}
 
-harness=$(project_repo "$(harness_root)")
-[ -n "$harness" ] || exit 0
-
-mount=$(git -C "$top" submodule --quiet foreach --recursive 'echo "$displaypath"' 2> /dev/null | while read -r path; do
-	[ "$(project_repo "$top/$path")" = "$harness" ] && echo "$path" && break
-done)
+mount=$(project_mounted "$top")
 [ -n "$mount" ] || exit 0
 
 own=$(project_conf own "$top")

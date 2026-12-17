@@ -49,6 +49,11 @@
 # public, and examples/spyglass and tools/shade.sh, paths the bodies and titles carry, as no repository GitHub has.
 # Under ws/, the workspace of workspace.sh, whose project-wt carries project/'s contract.sh and the finding
 # it names.
+# Under mounted/, a project whose harness/ mounts the harness, and under layered/, one whose harness/ mounts
+# the layer example/layer, which carries the harness at base/ and whose conf lists the layer among the
+# repositories that mount it; beside each, the findings the cases post: one about harness/tools/mutate.sh,
+# one about harness/tools/layered.sh, one about harness/base/tools/mutate.sh, one about the project's own
+# lib/own.lua and tools/mutate.sh, and the JSON gh api sends for the first.
 #
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
@@ -225,4 +230,42 @@ agent session.jsonl review5 lunatik-reader pass review5/body.md
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
 mkdir -p ws/project-wt/tools/checks && cp project/tools/checks/contract.sh ws/project-wt/tools/checks/ &&
 	cp project/registry.md ws/project-wt/ || exit 1
+
+# a repository <dir> whose origin is <url>, with the file <path> tracked where one is given
+repository() {
+	git init -q -b master "$1" && git -C "$1" remote add origin "$2" || return
+	[ -z "$3" ] || { mkdir -p "$1/$(dirname "$3")" && printf 'text\n' > "$1/$3" && git -C "$1" add "$3"; } || return
+	git -C "$1" commit -q --allow-empty -m files
+}
+# the repository at <path> of the checkout <top>, which origin <url> names, recorded as its submodule
+submodule() {
+	printf '[submodule "%s"]\n\tpath = %s\n\turl = %s\n' "$2" "$2" "$3" >> "$1/.gitmodules" &&
+		git -C "$1" add .gitmodules &&
+		git -C "$1" update-index --add --cacheinfo "160000,$(git -C "$1/$2" rev-parse HEAD),$2" &&
+		git -C "$1" config "submodule.$2.url" "$3"
+}
+# the harness at harness/ of the project mounted/, whose origin is the harness's; and layered/, whose
+# harness/ is a layer of example/layer, with the harness inside it at base/, and whose conf lists the layer
+# among the repositories that mount the harness
+hurl=$(git -C "$(cd "$cases/../../.." && pwd)" remote get-url origin) || exit 1
+repository mounted/harness "$hurl" tools/mutate.sh &&
+	repository mounted https://github.com/example/mounted.git lib/own.lua &&
+	submodule mounted harness "$hurl" &&
+	git -C mounted commit -q -m harness || exit 1
+repository layered/harness/base "$hurl" tools/mutate.sh &&
+	repository layered/harness https://github.com/example/layer.git tools/layered.sh &&
+	submodule layered/harness base "$hurl" &&
+	git -C layered/harness commit -q -m base &&
+	repository layered https://github.com/example/layered.git lib/own.lua &&
+	submodule layered harness https://github.com/example/layer.git &&
+	mkdir layered/.agents && printf 'repos=example/layer\n' > layered/.agents/harness.conf &&
+	git -C layered add .agents && git -C layered commit -q -m layer || exit 1
+# the findings the cases post from each project
+for dir in mounted layered; do
+	printf 'The check in `harness/tools/mutate.sh` skips a mutant it cannot build.\n' > "$dir/mount.md"
+	printf 'The check in `harness/tools/layered.sh` skips a mutant it cannot build.\n' > "$dir/layer.md"
+	printf 'The check in `harness/base/tools/mutate.sh` skips a mutant it cannot build.\n' > "$dir/base.md"
+	printf 'The loader in `lib/own.lua` and the check in tools/mutate.sh skip a mutant.\n' > "$dir/own.md"
+	jq -n --rawfile body "$dir/mount.md" '{title: "The check skips a mutant", body: $body, labels: ["severity: low"]}' > "$dir/mount.json"
+done
 

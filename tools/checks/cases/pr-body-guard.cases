@@ -102,6 +102,39 @@ block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --ba
 pass	BODY_OK=1 gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md
 # the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md # BODY_OK=1
+# a new issue about a file under the mount of the harness is filed in the repository of the layer that holds the
+# file, which the submodules say; the findings of mounted/, whose harness/ is the harness, are the harness's
+# gh repos/harness/tools: gh: Not Found (HTTP 404)
+# gh repos/harness/base: gh: Not Found (HTTP 404)
+# gh repos/lib/own.lua: gh: Not Found (HTTP 404)
+# gh repos/tools/mutate.sh: gh: Not Found (HTTP 404)
+# cwd: mounted
+block	gh issue create --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+block	gh issue create -R example/mounted --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+block	gh api repos/example/mounted/issues -F body=@mount.md -f title='The check skips a mutant' -f 'labels[]=severity: low'
+block	gh api repos/example/mounted/issues --input mount.json
+pass	gh issue create -R luainkernel/harness --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+pass	gh api repos/luainkernel/harness/issues -F body=@mount.md -f title='The check skips a mutant' -f 'labels[]=severity: low'
+pass	gh api repos/luainkernel/harness/issues --input mount.json
+# a body about a file of the project, one named tools/mutate.sh included, stays in the project
+pass	gh issue create -R example/mounted --title 'The loader skips a mutant' --body-file own.md --label 'severity: low'
+# LAYER_OK=1 lifts it as an assignment before the write, for an issue about the project that names a path of the mount only as context
+pass	LAYER_OK=1 gh issue create -R example/mounted --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+block	gh issue create -R example/mounted --title 'The check skips a mutant' --body-file mount.md --label 'severity: low' # LAYER_OK=1
+# a write to a repository of no one the project mounts is another guard's
+pass	gh issue create -R example/elsewhere --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+# layered/, whose harness/ is the layer example/layer, with the harness at harness/base/: the layer holds the files
+# of harness/ and the harness the files of harness/base/
+# cwd: layered
+block	gh issue create -R example/layered --title 'The check skips a mutant' --body-file layer.md --label 'severity: low'
+block	gh issue create -R luainkernel/harness --title 'The check skips a mutant' --body-file layer.md --label 'severity: low'
+pass	gh issue create -R example/layer --title 'The check skips a mutant' --body-file layer.md --label 'severity: low'
+block	gh issue create -R example/layered --title 'The check skips a mutant' --body-file base.md --label 'severity: low'
+block	gh issue create -R example/layer --title 'The check skips a mutant' --body-file base.md --label 'severity: low'
+pass	gh issue create -R luainkernel/harness --title 'The check skips a mutant' --body-file base.md --label 'severity: low'
+block	gh issue create -R example/layered --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+pass	gh issue create -R example/layered --title 'The loader skips a mutant' --body-file own.md --label 'severity: low'
+# cwd:
 block	echo BODY_OK=1; gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/failed.md
 block	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@long.md
 # an issue edit is read against the body its issue has in the repository the write targets, which the

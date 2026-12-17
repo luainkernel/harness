@@ -205,7 +205,14 @@ implement-issue workflow reads through curl and writes nothing. An issue a write
 the project's `contract.sh` too, where it has one, which refuses a finding whose stimulus is out of
 the project's contract, and `CONTRACT_OK=1` opens it where a script using the API as documented
 reaches the same path. A new issue carries its severity as the repository's label, which
-the guard refuses to open it without. A pull request a write opens is read by the project's
+the guard refuses to open it without. A new issue whose body names a path under the mount the project
+carries the harness through is refused unless it is posted to the repository of the layer that holds the
+path, the layer's or the harness's, the submodule of the mount the path lies in (`project_holders` in
+`project.sh`, read from the checkout's submodules and no list of names), and the refusal names that
+repository: a finding about a file of a mount is fixed there and each project reaches the fix through its
+mount (luainkernel/harness#450). The guard reads every path the body names, not only its subject, so
+`LAYER_OK=1` opens an issue about the project, its files or its use of the mount, that names a path of the
+mount only as context, a rule it cites or a check it ran. A pull request a write opens is read by the project's
 `examples-named.sh`, where it has one, over the change from its base to its head, for the examples it
 names, and `EXAMPLES_OK=1` opens one whose body says of each what it did. The examples and the contract
 are the project's tree's, so they bind a write to the repository the checkout's `origin` names or a fork
