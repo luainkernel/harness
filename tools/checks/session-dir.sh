@@ -7,7 +7,8 @@
 # last title its transcript carries, a /rename's; prints nothing where the transcript cannot be read,
 # names no title or names one with a character past letters, digits, a dot, an underscore and a hyphen,
 # which a path takes and a name does not. on-prompt.sh keeps the items of the status there and
-# tools/decisions-render.sh the items of the decisions, and session-files.sh reads both.
+# tools/decisions-render.sh the items of the decisions, session-files.sh reads both and
+# session-dir-guard.sh refuses a write under the directory of another session.
 #
 # Usage: bash tools/checks/session-dir.sh <transcript>
 

@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory session-dir-guard.fixture.sh builds, whose alpha.jsonl names the title alpha, the last of two
+# transcript: alpha.jsonl
+# another session's directory: the items, the render and each write a shell makes
+block	cat >> /tmp/session-beta/decisions-items.txt <<'EOF'\nD1. Question?\nEOF
+block	echo 'D1. Question?' >> /tmp/session-beta/decisions-items.txt
+block	bash tools/decisions-render.sh /tmp/session-beta
+block	bash tools/decisions-render.sh /tmp/session-beta/
+block	bash tools/status-render.sh --session s1 /tmp/session-beta/items.txt
+block	cd /tmp/session-beta && bash /w/tools/decisions-render.sh .
+block	cd /tmp/session-beta && cat >> decisions-items.txt <<'EOF'\nD1. Question?\nEOF
+block	D=/tmp/session-beta; bash tools/decisions-render.sh "$D"
+block	D=/tmp/session-beta; echo more >> $D/decisions-items.txt
+block	echo more | tee -a /tmp/session-beta/decisions-items.txt
+block	sed -i 's/a/b/' /tmp/session-beta/decisions-items.txt
+block	cp /w/items.txt /tmp/session-beta/items.txt
+block	mv /tmp/session-beta/decisions.txt /tmp/session-alpha/decisions.txt
+block	rm -rf /tmp/session-beta
+block	rm /tmp/session-*/decisions.txt
+block	touch /tmp/session-alpha/../session-beta/decisions.txt
+block	bash -c "bash tools/decisions-render.sh /tmp/session-beta"
+block	echo more > /tmp/session-betamax/items.txt
+# the session's own directory, in each spelling
+pass	cat >> /tmp/session-alpha/decisions-items.txt <<'EOF'\nD1. Question?\nEOF
+pass	bash tools/decisions-render.sh /tmp/session-alpha
+pass	bash tools/status-render.sh --session s1 /tmp/session-alpha/items.txt
+pass	cd /tmp/session-alpha && bash /w/tools/decisions-render.sh .
+pass	D=/tmp/session-alpha; bash tools/decisions-render.sh "$D"
+pass	echo more | tee -a /tmp/session-alpha/items.txt
+pass	cp /tmp/session-beta/items.txt /tmp/session-alpha/items.txt
+pass	mkdir -p /tmp/session-alpha
+# what only reads another session's directory, and what writes none
+pass	cat /tmp/session-beta/decisions.txt
+pass	grep -n D1 /tmp/session-beta/decisions-items.txt > /tmp/session-alpha/seen.txt
+pass	cd /tmp/session-beta && cat decisions.txt
+pass	diff /tmp/session-beta/decisions.txt /tmp/session-alpha/decisions.txt
+pass	ls -l /tmp/session-*/decisions.txt
+pass	bash tools/decisions-render.sh
+pass	echo more >> /w/decisions-items.txt
+pass	sed -n 1,5p /tmp/session-beta/items.txt
+# a Write and an Edit
+# tool: Write
+block	{"file_path": "/tmp/session-beta/decisions-items.txt", "content": "D1. Question?"}
+block	{"file_path": "/tmp/session-beta/../session-beta/items.txt", "content": "x"}
+pass	{"file_path": "/tmp/session-alpha/decisions-items.txt", "content": "D1. Question?"}
+pass	{"file_path": "/w/decisions-items.txt", "content": "D1. Question?"}
+# tool: Edit
+block	{"file_path": "/tmp/session-beta/decisions-items.txt", "old_string": "a", "new_string": "b"}
+pass	{"file_path": "/tmp/session-alpha/decisions-items.txt", "old_string": "a", "new_string": "b"}
+# tool: Bash
+# an untitled session has no directory of its own
+# transcript: untitled.jsonl
+block	cat >> /tmp/session-alpha/decisions-items.txt <<'EOF'\nD1. Question?\nEOF
+block	bash tools/decisions-render.sh /tmp/session-alpha
+block	echo more >> /tmp/session-beta/items.txt
+pass	cat /tmp/session-alpha/decisions.txt
+pass	make -C /w
+# tool: Write
+block	{"file_path": "/tmp/session-alpha/decisions-items.txt", "content": "D1. Question?"}
