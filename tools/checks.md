@@ -835,7 +835,8 @@ reads no table. The weighed figure it prints beside the tokens (luainkernel/harn
 of the fixture's `limit` project whose requests cover each priced model, a cache write split between its 5
 minutes and its hour and one carrying the sum only, and a model the price table leaves out, read in that
 project, which sets `limit`, and in the fixture's own, which sets none; a `$ usage.sh@limit` line of the tables
-runs in the project that sets it, and `@zero` in one whose `limit` is 0, which `usage.sh` refuses.
+runs in the project that sets it, `@zero` and `@word` in one whose `limit` is 0 and one whose `limit` is no number,
+which `usage.sh` refuses, and `@dateless` in one that sets no `limit_date`, whose header names no day.
 
 `status-render-cases.sh`, which the `Checks` workflow runs, holds `tools/status-render.sh` to what it
 prints and to the `status.txt` it writes, kept in `cases/status-render.txt`, over the items of a session

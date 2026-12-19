@@ -18,8 +18,8 @@
 # files of the start, a rule a path match loaded, a system prompt, a meta line, a tool result that holds an
 # image, a thinking block and a compaction after which the start files load again; the agent's tool
 # definitions arrive in a snapshot after its first request, and a rule a path match loaded after it.
-# The project limit beside it sets limit and holds the session w of the priced models, and the project zero
-# a limit of 0.
+# The project limit beside it sets limit and holds the session w of the priced models, the projects zero and
+# word a limit of 0 and one that is no number, and the project dateless a limit with no limit_date.
 #
 # Usage: bash tools/checks/cases/usage.fixture.sh <dir>
 
@@ -256,4 +256,10 @@ mkdir -p "$priced" || exit 1
 mkdir -p "$1/zero/.agents" || exit 1
 git -C "$1/zero" init -q || exit 1
 printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=0.0\n' > "$1/zero/.agents/harness.conf"
+
+# a limit that is no number, and one with no limit_date, which the header then dates nowhere
+mkdir -p "$1/word/.agents" "$1/dateless/.agents" || exit 1
+git -C "$1/word" init -q && git -C "$1/dateless" init -q || exit 1
+printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=abc\n' > "$1/word/.agents/harness.conf"
+printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=380\n' > "$1/dateless/.agents/harness.conf"
 

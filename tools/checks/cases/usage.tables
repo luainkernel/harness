@@ -241,3 +241,13 @@ runs started
 kind                   runs  completed  a pull request
 $ usage.sh@zero --session c
 usage.sh: limit, the weighed dollars of the weekly limit, is a number above 0
+$ usage.sh@word --session c
+usage.sh: limit, the weighed dollars of the weekly limit, is a number above 0
+$ usage.sh@dateless --session w --until 2026-11-12T00:00:00
+Gasto da sessão na sprint, teto do harness ~40% do limite semanal
+  limite ██████████░░░░░░░░░░  50%  20.0% (sessão 20.0%, runs 0.0%)
+  pesado US$ 76.00 (sessão US$ 76.00, runs US$ 0.00) a preços da API, 42 M tokens
+  fora do pesado, sem preço: claude-haiku-5-5 (1 requests, 2.5 M tokens)
+  cache write sem divisão de 5 min e 1 h, a preço de 5 min: 1 requests, 2.0 M tokens
+  tempo  ████████░░░░░░░░░░░░  38%  dia 3 de 7
+  ⚠ no ritmo atual: ~53.3% na semana (133% do teto)
