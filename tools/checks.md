@@ -831,7 +831,11 @@ session a `/clear` ended, the `nested_memory` attachment of a rule a path match 
 attachment of the files of the start and the snapshot of the system prompt and the tools that
 `--context` reads, and the transcripts it was proved on
 are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
-reads no table.
+reads no table. The weighed figure it prints beside the tokens (luainkernel/harness#490) is held to a session
+of the fixture's `limit` project whose requests cover each priced model, a cache write split between its 5
+minutes and its hour and one carrying the sum only, and a model the price table leaves out, read in that
+project, which sets `limit`, and in the fixture's own, which sets none; a `$ usage.sh@limit` line of the tables
+runs in the project that sets it, and `@zero` in one whose `limit` is 0, which `usage.sh` refuses.
 
 `status-render-cases.sh`, which the `Checks` workflow runs, holds `tools/status-render.sh` to what it
 prints and to the `status.txt` it writes, kept in `cases/status-render.txt`, over the items of a session

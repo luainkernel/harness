@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs tools/usage.sh over the transcripts cases/usage.fixture.sh writes and compares what it prints with
-# cases/usage.tables, which holds, under each line `$ usage.sh <arguments>`, what those arguments print:
+# cases/usage.tables, which holds, under each line `$ usage.sh <arguments>`, what those arguments print, in the
+# project of the fixture or, under `$ usage.sh@limit <arguments>`, in the one that calibrates the weekly limit:
 # what it counts rests on what Claude Code writes in a transcript, and no verdict of cases.sh reads a table.
 # Prints each case whose tables differ, with the diff, and a count, and exits 1 when one differs.
 #
@@ -21,7 +22,9 @@ total=0
 for args in "$scratch"/*.args; do
 	read -ra words < "$args"
 	case=${args%.args}
-	(cd "$scratch/project" && CLAUDE_CONFIG_DIR=$scratch/config bash "$dir/../usage.sh" "${words[@]:2}") > "$case.got" 2>&1
+	where=${words[1]#usage.sh}
+	where=${where#@}
+	(cd "$scratch/${where:-project}" && CLAUDE_CONFIG_DIR=$scratch/config bash "$dir/../usage.sh" "${words[@]:2}") > "$case.got" 2>&1
 	total=$((total + 1))
 	diff "$case.tables" "$case.got" > "$case.diff" && continue
 	echo "$(< "$args"): wrong tables"
