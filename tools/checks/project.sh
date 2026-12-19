@@ -23,7 +23,7 @@
 #   repos      the other repositories that mount the harness, owner/name, whose pull requests and issues
 #              the post guards read as the checkout's (gh_family in commands.sh)
 #   reader     the agent type whose pass of a pull request body the post guard reads (body-read.sh),
-#              lunatik-reader where it names none
+#              harness-body-reader where it names none
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header a

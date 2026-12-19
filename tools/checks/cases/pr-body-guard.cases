@@ -109,7 +109,7 @@ block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --ba
 # transcript:
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
 # the agent type of the reader is the reader key of the project's .agents/harness.conf, which names body-checker
-# in project/, and lunatik-reader where it names none, as in the checkout above
+# in project/, and harness-body-reader where it names none, as in the checkout above
 # cwd: project
 # transcript: project/typed.jsonl
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/keyed.md

@@ -138,9 +138,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - Each phase does what the project's AGENTS.md asks of its step, the build, the suite, the kernel
   readings and the contract: its prompt says so in a clause and restates none of it, since the groomer,
   the implementer, the fix, the reviewer and the verifier load that file, and the review's build, whose
-  agent loads no CLAUDE.md, reads it in its worktree. The groomer runs as `lunatik-groomer`, the
-  implementer and the fix as `lunatik-implementer`, and the reviewer and the verifier as
-  `lunatik-reviewer`, which `.agents/agents/` defines with the tools their roles use, the Skill tool not
+  agent loads no CLAUDE.md, reads it in its worktree. The groomer runs as `harness-groomer`, the
+  implementer and the fix as `harness-implementer`, and the reviewer and the verifier as
+  `harness-reviewer`, which `.agents/agents/` defines with the tools their roles use, the Skill tool not
   among them, so a prompt names a skill by its file; each project links the three under `.claude/agents/`.
 - `repo` has no default either: the review is read from it when the implementer is done, and a relative
   path then resolves against the session's directory, which may be a worktree removed since or one on
@@ -150,7 +150,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   reasons.
 - The review is `review.js` of the review-pr skill, run nested over the branch before any pull request
   exists, so a review runs one way whoever launches it. Its build phase is the change's one run of the
-  suite and of the examples it touches, in the `lunatik-host` agent or the one `agents.build.type`
+  suite and of the examples it touches, in the `harness-host` agent or the one `agents.build.type`
   names, after the reviewer's fixups; where
   `tools/checks/functional.sh` names no file of that tip against the branch's base it runs nothing, and
   the pull request opens on the checks, saying so of each example: a sentence of a guide page on #2231
@@ -180,7 +180,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   it asserts. A requirement the issue states takes a defect that breaks it, not only the mechanism a
   test covers: #2378's case for "nothing on the hook's path sleeps" read no line a sleep prints, and a
   `might_sleep()` planted on that path would have left it passing.
-- The pull request opens, in the `lunatik-github` agent, only on a head that passed with every example
+- The pull request opens, in the `harness-github` agent, only on a head that passed with every example
   the change touches run, or loaded where the host cannot drive it, or none where the build ran nothing,
   and on a review that kept no mechanism
   past the smallest shape without its source where the project keeps that convention, and takes the `workflow-reviewed` label from the session where its reviewer ran. Its title and

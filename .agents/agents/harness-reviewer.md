@@ -1,5 +1,5 @@
 ---
-name: lunatik-reviewer
+name: harness-reviewer
 description: Reviews a pull request or a branch for the review-pr workflow, or verifies the findings a run leaves, on the repository its prompt names, and posts nothing to GitHub.
 tools: Bash, Read, Edit, Write, WebFetch, WebSearch, TaskStop, Monitor
 ---

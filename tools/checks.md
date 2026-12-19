@@ -265,7 +265,7 @@ the harness, whose subject they are. Without files it asks for no example and lo
 every body. None of the 128 bodies merged from 2026-11-01 to 2026-11-14 fails over its files, and
 #2527's first body fails all three. A plain sentence is more than its length, and what the words
 mean no check of form reads: `pr-body-guard.sh` refuses the session's post of a pull request body no
-reader with none of the change's history passed, the `lunatik-reader` agent, which `review.js` runs
+reader with none of the change's history passed, the `harness-body-reader` agent, which `review.js` runs
 over the body it returns and, with neither phase, over one the session posts (the pr-prep skill).
 `body-read.sh` reads the pass from the reader's own run, in the transcript Claude Code keeps beside the
 session's, the hook input's `transcript_path`: the text its Write tool left last and the verdict its
@@ -282,7 +282,7 @@ the body its reader had passed was read again (luainkernel/harness#463). The bou
 session that adopts another's run holds a copy written later.
 The text compares byte for byte whatever the session, a session of another checkout's directory is never
 listed, and a post that names no transcript reads none. The reader is the agent type the `reader` key of
-the project's `.agents/harness.conf` names, `lunatik-reader` where it names none, and a pass whose answer
+the project's `.agents/harness.conf` names, `harness-body-reader` where it names none, and a pass whose answer
 lists a problem is refused, so a layer whose reader has another name keeps no copy of the script.
 `BODY_OK=1` posts a body a reader failed once the session fixed or answered each point the failure
 names, with no OK of the maintainer's: on 2026-11-19 the reader failed five texts in a row of the pull
@@ -292,10 +292,10 @@ ordered every post made without asking him. The reader's verdict fails on a clos
 a title or a body it cannot restate without guessing and a rule the pr-prep skill states of either,
 quoted from the skill, and what else it would rather not read comes back as remarks that fail nothing:
 in eight days it had passed 20 of 94 bodies on the first read (luainkernel/harness#6). It is proved as a
-check is, on the cases in `.agents/agents/cases/lunatik-reader/`, a file each, its verdict, the title
+check is, on the cases in `.agents/agents/cases/harness-body-reader/`, a file each, its verdict, the title
 where it has one and its source in a front matter over the body: the bodies the maintainer took pass,
 the sixth text of #2686 among them, and those he refused fail, #2527's first among them, beside the one
-he took in its place. A change to `lunatik-reader.md` or to the pr-prep skill runs them again before it
+he took in its place. A change to `harness-body-reader.md` or to the pr-prep skill runs them again before it
 merges, each through `review.js` with neither phase, as the pr-prep skill runs it, with `reads` 1, so
 that no writer rewrites a body the case fails, `branch` a
 name that says neither the case's number nor its verdict, since the reader's prompt carries it,
@@ -338,7 +338,7 @@ git runs it on a commit, an amend and a merge, and not on the picks of a rebase 
 branch written before the rule restacks. `advisory.sh` runs the check over a change's subjects, which the
 `Checks` workflow annotates and a review's packet carries; the implement-issue workflow's implementer
 runs it over its title and its subjects, `review.js`'s reviewer over the title it is handed, which it
-returns corrected, and the `lunatik-reader` agent restates the title from the title alone before it
+returns corrected, and the `harness-body-reader` agent restates the title from the title alone before it
 reads the body.
 
 `rewrite-guard.sh`, wired before a shell call, refuses a forced push of a branch other branches are

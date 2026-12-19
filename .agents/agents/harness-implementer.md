@@ -1,5 +1,5 @@
 ---
-name: lunatik-implementer
+name: harness-implementer
 description: Implements an issue for the implement-issue workflow, or fixes a branch its review or its host run failed, on the repository its prompt names, committing and pushing the branch, and opens no pull request.
 tools: Bash, Read, Edit, Write, WebFetch, WebSearch, TaskStop, Monitor
 ---

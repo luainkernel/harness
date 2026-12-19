@@ -1,5 +1,5 @@
 ---
-name: lunatik-github
+name: harness-github
 description: Writes to GitHub for a workflow from text it is handed, on the repository its prompt names, opening a pull request, labelling it or filing issues, and reports the numbers. Judges nothing about the code.
 model: sonnet
 effort: low

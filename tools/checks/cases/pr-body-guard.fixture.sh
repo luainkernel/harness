@@ -29,7 +29,7 @@
 # /clear started after the one in ended.jsonl and later resumed, which names that one first and its
 # own after, and cycle1.jsonl and cycle2.jsonl, each naming the other; under project/, whose
 # .agents/harness.conf names body-checker as the reader, one a body-checker passed, in typed.jsonl, and
-# one a lunatik-reader passed;
+# one a harness-body-reader passed;
 # under review5/, the body a reader of #5 passed and a copy edited after it; under project/, a checkout
 # of the repository whose tools/checks carries an examples-named.sh and a contract.sh of its own; under
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
@@ -217,25 +217,25 @@ agent() {
 # a reader of the session in session.jsonl passed every body but unread.md and those under read/ and review5/
 i=0
 for body in *.md sub/body.md; do
-	[ "$body" = unread.md ] || agent session.jsonl "r$((i += 1))" lunatik-reader pass "$body"
+	[ "$body" = unread.md ] || agent session.jsonl "r$((i += 1))" harness-body-reader pass "$body"
 done
 mkdir -p read review5 foreign
 for body in failed drafted draft redraft elsewhere cycled sibling old listed ended copied; do
 	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, in the %s body.\n' "$body" > "read/$body.md"
 done
-agent session.jsonl failed lunatik-reader fail read/failed.md
+agent session.jsonl failed harness-body-reader fail read/failed.md
 agent session.jsonl drafted workflow-subagent pass read/drafted.md
-agent session.jsonl redraft lunatik-reader pass read/draft.md read/redraft.md
+agent session.jsonl redraft harness-body-reader pass read/draft.md read/redraft.md
 sed 's/^A fifo of a megabyte/A fifo of a few megabytes/' read/sibling.md > read/changed.md
-agent foreign/session.jsonl elsewhere lunatik-reader pass read/elsewhere.md
-agent sibling.jsonl sibling lunatik-reader pass read/sibling.md
+agent foreign/session.jsonl elsewhere harness-body-reader pass read/elsewhere.md
+agent sibling.jsonl sibling harness-body-reader pass read/sibling.md
 old=$(date -u -d '3 days ago' +%FT%T.000Z)
-STAMP=$old agent old.jsonl old lunatik-reader pass read/old.md
-PROBLEMS='[{"quote": "a fifo", "rule": "a plain clause", "why": "it cannot be restated"}]' agent session.jsonl listed lunatik-reader pass read/listed.md
-STAMP=$old agent ended.jsonl ended lunatik-reader pass read/ended.md
-STAMP=$old agent cycle2.jsonl cycled lunatik-reader pass read/cycled.md
+STAMP=$old agent old.jsonl old harness-body-reader pass read/old.md
+PROBLEMS='[{"quote": "a fifo", "rule": "a plain clause", "why": "it cannot be restated"}]' agent session.jsonl listed harness-body-reader pass read/listed.md
+STAMP=$old agent ended.jsonl ended harness-body-reader pass read/ended.md
+STAMP=$old agent cycle2.jsonl cycled harness-body-reader pass read/cycled.md
 # a copy of a run three days old, which a session that adopts the run writes today
-STAMP=$old agent copied.jsonl copied lunatik-reader pass read/copied.md
+STAMP=$old agent copied.jsonl copied harness-body-reader pass read/copied.md
 # the runs of a session the chain reaches stay read however long ago they ran, and those of a session it does
 # not reach are read only within the last day
 touch -d '3 days ago' {old,ended,cycle2}/subagents/workflows/wf_cases/agent-*
@@ -248,9 +248,9 @@ jq -nc '{type: "derived-from", v: 1, sessionId: "cycle2", sessions: [{type: "cla
 # the body review.js hands a reader of #5, which passed it, and a copy edited after the read
 printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nNothing a script calls changes.\n' > review5/body.md
 sed 's/fragmented/busy/' review5/body.md > review5/edited.md
-agent session.jsonl review5 lunatik-reader pass review5/body.md
+agent session.jsonl review5 harness-body-reader pass review5/body.md
 agent project/typed.jsonl keyed body-checker pass project/read/keyed.md
-agent project/typed.jsonl default lunatik-reader pass project/read/default.md
+agent project/typed.jsonl default harness-body-reader pass project/read/default.md
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
 mkdir -p ws/project-wt/tools/checks && cp project/tools/checks/contract.sh ws/project-wt/tools/checks/ &&
 	cp project/registry.md ws/project-wt/ || exit 1
