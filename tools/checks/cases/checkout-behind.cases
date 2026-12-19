@@ -9,4 +9,54 @@ inject	clear
 inject	startup
 # cwd: level
 silent	startup
+# the script run as a caller that levels runs it, its checkout the argument: --level fast-forwards a checkout on its
+# trunk that holds nothing of its own, so the next run with no argument has nothing to name, and leaves one that does
+# where it is, named as it is without the argument
+# args
+# cwd: behind
+named	.
+named	--level .
+silent	.
+# cwd: ahead
+named	--level .
+named	.
+# cwd: edited
+named	--level .
+named	.
+# cwd: feature
+named	--level .
+named	.
+# cwd: level
+silent	--level .
+# the projects that mount a harness, each of them behind a trunk that moved the mount, run with the copy of the script
+# its mount holds and git allowed to fetch from the harness a file path names: with no argument it names the mount and
+# the checkout, with --level the checkout is fast-forwarded and the mount checked out at the commit its HEAD points at,
+# the layer and the harness in it both, unless the mount holds a commit of its own or a tracked file changed, which
+# stays where it is and is named as it was
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=protocol.file.allow
+# env: GIT_CONFIG_VALUE_0=always
+# env: BASH_ENV=../moved.env
+# cwd: moved
+named	.
+named	.
+named	--level .
+silent	.
+# env: BASH_ENV=../dirty.env
+# cwd: dirty
+named	--level .
+named	.
+# env: BASH_ENV=../own.env
+# cwd: own
+named	--level .
+named	.
+# env: BASH_ENV=../layer.env
+# cwd: layer
+named	.
+named	--level .
+silent	.
+# env: BASH_ENV=../layerdirty.env
+# cwd: layerdirty
+named	--level .
+named	.
 

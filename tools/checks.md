@@ -1205,5 +1205,12 @@ point at the cause. A sandbox belongs in an agent definition, or in a session st
 permission mode. The checkout sessions start in is what every session and every agent it launches
 loads, `AGENTS.md`, the skills and the guards, so it follows master: the session runs
 the fast-forward `checkout-behind.sh` prints when the checkout has no commit of its own and nothing
-tracked changed.
+tracked changed. A caller that lands a change runs `checkout-behind.sh --level <checkout>`, which runs
+it: the checkout on its trunk branch is fast-forwarded, and its mount, and the harness in the layer
+the project mounts it through, are checked out at the commit the new HEAD points at, a fast-forward
+moving that commit and not the files under it. A mount that holds a commit of its own or a tracked
+file changed stays where it is, and the line names what holds it. Without the argument the script
+prints and changes nothing, as the `SessionStart` hook runs it. Its cases run over a fixture of
+checkouts and of projects that mount a copy of the script, which the cases name as the `BASH_ENV` that
+runs it, since no case can mount the harness the cases run in.
 
