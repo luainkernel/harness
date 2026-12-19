@@ -236,7 +236,6 @@ function part(ctx,  g, s, i, rest) {
 function weigh(model, in_, cw, cr, h1, ctx) {
 	if (!(model in PIN)) { UN[model]++; UT[model] += ctx; return 0 }
 	if (h1 < 0) { if (cw) { SN5++; ST5 += cw }; h1 = 0 }
-	if (h1 > cw) h1 = cw
 	return (in_ * PIN[model] + (cw - h1) * PW5[model] + h1 * PW1[model] + cr * PCR[model]) / 1e6
 }
 
