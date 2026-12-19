@@ -55,6 +55,11 @@
 //               fix and the reviewer, review.js's own argument too: the agent closes its checkpoint and
 //               returns, and the same prompt is launched again for one that reads it first; default
 //               none, since no ceiling saved anything net (D272)
+//   inline      true to run the implementer alone: the run returns its answer, the branch, the head it pushed, the
+//               title and body it drafted, its smallest and its fit, before any review, build, pull request or
+//               filing, for a session that reads the diff, runs the gates and opens the pull request itself;
+//               every other argument keeps its meaning, and agents.groom, agents.review and agents.build,
+//               none of which runs, refuse the launch
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,
@@ -80,6 +85,9 @@ export const meta = {
 const a = args || {}
 for (const key of ['issue', 'github', 'effort', 'scratch', 'repo'])
   if (!a[key]) throw new Error(`implement-issue: args.${key} is required`)
+for (const key of ['groom', 'review', 'build'])
+  if (a.inline && (a.agents || {})[key])
+    throw new Error(`implement-issue: args.agents.${key} is refused with args.inline, which runs no ${key}`)
 
 const trunk = a.trunk || 'master'
 const base = a.base || trunk
@@ -532,6 +540,13 @@ phase('Implement')
 const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : ''), checkpoint, {
   label: `implement:${a.issue}`, phase: 'Implement', agentType: 'harness-implementer', schema: IMPLEMENTED, ...implementer,
 })
+
+// the implementer alone: no review, build, pull request or filing, so the session reads what it leaves
+if (a.inline) {
+  const why = implemented ? 'inline: the implementer alone ran' : 'no review: the implementer died'
+  log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
+  return { issue: a.issue, pr: 0, why, implemented }
+}
 
 let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
 const fixes = [], reruns = []
