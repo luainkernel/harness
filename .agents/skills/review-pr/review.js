@@ -8,7 +8,7 @@
 // machine gathers for it or, past a head the maintainer read, what git shows moved, and a build that
 // runs the host only when tools/checks/functional.sh names a file it reads past the validated head, or
 // past the base where none was, or an example the change touches was not run on the validated head.
-// Between them a reader with none of the change's history, the lunatik-reader agent, reads the title
+// Between them a reader with none of the change's history, the harness-body-reader agent, reads the title
 // and the body the run returns, and a writer rewrites the ones it fails on its problems before it reads
 // them again.
 //
@@ -59,8 +59,8 @@
 //   model       the model the reviewer runs on, default the session's
 //   agents      {model, effort} for each phase's agent, under review and build: review's over effort
 //               and model, build's over its agent's definition, sonnet at medium effort; build's type
-//               is the agent the build runs in, default lunatik-host, whose definition runs Lunatik's
-//               cycle, so a project built another way names its own
+//               is the agent the build runs in, default harness-host, which runs the cycle the
+//               project's AGENTS.md names, so a project whose build needs another agent names it
 //   push        false where a push from an agent is refused on this machine, so a fixup stays a
 //               commit on review-<name>-<pr>-fixups and the session that launched the review pushes it
 //   repo        the checkout the phases work in, default the repository they start in
@@ -472,7 +472,7 @@ let reviewer = null, waits = false
 if (a.reviewer !== false) {
   phase('Review')
   const prompt = (a.reviewed ? REREAD : REVIEW) + CEILING
-  const options = { label: `review:${a.pr || a.branch}`, phase: 'Review', agentType: 'lunatik-reviewer', effort, schema: FINDINGS, ...model }
+  const options = { label: `review:${a.pr || a.branch}`, phase: 'Review', agentType: 'harness-reviewer', effort, schema: FINDINGS, ...model }
   reviewer = await agent(prompt, options)
   // a reviewer the ceiling stopped is launched again on its prompt, which reads the checkpoint first: once, since
   // its first launch reads the packet, and again after each relaunch that pushed a fixup
@@ -499,7 +499,7 @@ if (handed) {
   let title = titled || '', text = handed
   for (let n = 1; ; n++) {
     const answer = await agent(READ(title, text), {
-      label: `read:${a.pr || a.branch}:${n}`, phase: 'Read', agentType: 'lunatik-reader', effort: 'high', schema: READ_OUT,
+      label: `read:${a.pr || a.branch}:${n}`, phase: 'Read', agentType: 'harness-body-reader', effort: 'high', schema: READ_OUT,
     })
     read = { passed: answer?.verdict === 'pass', file: bodyFile, title, body: text, answer }
     if (read.passed || !answer || n >= (a.reads || 3))
@@ -527,7 +527,7 @@ else if (waits)
   log(`build skipped: #${a.pr} is another author's and its review did not pass it, so the round after the author's answer builds it`)
 else if (!a.validated || changed || unrun.length) {
   phase('Build')
-  build = await agent(BUILD(tip, !a.pr && (read?.body || reviewer?.body || a.body)), { label: `build:${a.pr || a.branch}`, phase: 'Build', agentType: agents.build?.type || 'lunatik-host', schema: BUILD_OUT, ...builder })
+  build = await agent(BUILD(tip, !a.pr && (read?.body || reviewer?.body || a.body)), { label: `build:${a.pr || a.branch}`, phase: 'Build', agentType: agents.build?.type || 'harness-host', schema: BUILD_OUT, ...builder })
   if (build?.skipped)
     log(`build skipped: the branch moved past ${a.validated ? `${a.head}, validated,` : `its base ${a.base}`} only in what the build does not read`)
 } else {

@@ -1,5 +1,5 @@
 ---
-name: lunatik-reader
+name: harness-body-reader
 description: Reads a pull request title and body as the maintainer opening it for review, with none of the change's history; restates the title in one line and in two lines what the pull request does and why, and fails them only where it cannot restate them or they break a rule the pr-prep skill states, naming the rest as remarks. Judges the title and the body, not the code.
 model: opus
 effort: high

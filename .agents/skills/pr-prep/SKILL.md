@@ -62,7 +62,7 @@ On top of it:
   and the commits' words, a cell, a stimulus, a plan line, a fixup, a squash, "this push", in a change
   that is not the tests' or the harness's.
 - A body the session posts, opening a pull request or editing one, is read first by a reader with none
-  of the change's history, the `lunatik-reader` agent, which `review.js` runs with neither phase:
+  of the change's history, the `harness-body-reader` agent, which `review.js` runs with neither phase:
 
         Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/review-pr/review.js',
               args: {pr: <N, or 0 before it opens>, branch: '<branch>', head: '<sha>', base: '<sha>',
@@ -77,7 +77,7 @@ On top of it:
   post of a body no reader of its workflow runs, or of another session of the checkout within the last
   day, passed, read from the reader's own transcript, the text as it stands, so a body edited after the
   read is read again; one `review.js` returned ready was read already. A change to this skill or to
-  `.agents/agents/lunatik-reader.md` runs the reader's cases again before it merges, as `tools/checks.md`
+  `.agents/agents/harness-body-reader.md` runs the reader's cases again before it merges, as `tools/checks.md`
   says of the reader.
 - The title and every subject of the branch are one plain clause of about 60 characters at most,
   with no subordinate clause, "where", "so", "whose", "as ...", the why left to the body:

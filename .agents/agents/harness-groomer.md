@@ -1,5 +1,5 @@
 ---
-name: lunatik-groomer
+name: harness-groomer
 description: Judges an issue for the implement-issue workflow before anyone implements it, its merit, its smallest shape and its verdict, on the repository its prompt names, and writes nothing to GitHub.
 tools: Bash, Read, Edit, Write, WebFetch, WebSearch, TaskStop, Monitor
 ---

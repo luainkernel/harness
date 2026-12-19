@@ -520,7 +520,7 @@ const unrun = (impl, build) => build?.skipped ? [] : (impl.examples || []).filte
 let groomed = null
 if ((a.agents || {}).groom) {
   phase('Groom')
-  groomed = await agent(GROOM, { label: `groom:${a.issue}`, phase: 'Groom', agentType: 'lunatik-groomer', schema: GROOMED, ...role('groom') })
+  groomed = await agent(GROOM, { label: `groom:${a.issue}`, phase: 'Groom', agentType: 'harness-groomer', schema: GROOMED, ...role('groom') })
   if (groomed?.verdict !== 'implement') {
     const why = groomed ? `groomed: ${groomed.verdict}` : 'not groomed: the groomer died'
     log(`#${a.issue} ${why}; the session reads the result`)
@@ -530,7 +530,7 @@ if ((a.agents || {}).groom) {
 
 phase('Implement')
 const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : ''), checkpoint, {
-  label: `implement:${a.issue}`, phase: 'Implement', agentType: 'lunatik-implementer', schema: IMPLEMENTED, ...implementer,
+  label: `implement:${a.issue}`, phase: 'Implement', agentType: 'harness-implementer', schema: IMPLEMENTED, ...implementer,
 })
 
 let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
@@ -550,7 +550,7 @@ if (implemented?.branch && a.push !== false) {
     phase('Fix')
     const failed = { totals: build?.totals, clean: build?.clean, introduced: build?.introduced, base: baseline, notes: build?.notes }
     const fix = await ceiled(FIX(failed, head), checkpoint, {
-      label: `fix:${a.issue}:${fixes.length + 1}`, phase: 'Fix', agentType: 'lunatik-implementer', schema: FIXED, ...fixer,
+      label: `fix:${a.issue}:${fixes.length + 1}`, phase: 'Fix', agentType: 'harness-implementer', schema: FIXED, ...fixer,
     })
     fixes.push(fix)
     if (!fix) break
@@ -574,7 +574,7 @@ if (implemented?.branch && a.push !== false) {
     let read = review.read, text = body
     if (added) {
       const composed = await agent(COMPOSE(implemented, head, body, added), {
-        label: `compose:${a.issue}`, phase: 'Open', agentType: 'lunatik-github', schema: COMPOSED, ...githubber,
+        label: `compose:${a.issue}`, phase: 'Open', agentType: 'harness-github', schema: COMPOSED, ...githubber,
       })
       text = composed?.body
     }
@@ -583,7 +583,7 @@ if (implemented?.branch && a.push !== false) {
         reviewArgs(implemented, { head, reviewer: false, build: false, body: text, title })))?.read
     if (read?.passed) {
       const opened = await agent(OPEN({ ...implemented, title: read.title || title }, head, read.file), {
-        label: `open:${a.issue}`, phase: 'Open', agentType: 'lunatik-github', schema: OPENED, ...githubber,
+        label: `open:${a.issue}`, phase: 'Open', agentType: 'harness-github', schema: OPENED, ...githubber,
       })
       pr = opened?.pr || 0
       complexity = opened?.complexity || null
@@ -610,7 +610,7 @@ let refuted = []
 if (findings_left.length) {
   phase('Verify')
   const verified = await agent(VERIFY(findings_left, head, implemented.base), {
-    label: `verify:${a.issue}`, phase: 'Verify', agentType: 'lunatik-reviewer', schema: VERIFIED, model: 'opus', effort: 'high',
+    label: `verify:${a.issue}`, phase: 'Verify', agentType: 'harness-reviewer', schema: VERIFIED, model: 'opus', effort: 'high',
   })
   const refutation = index => (verified?.verdicts || []).find(v => v.index === index && v.verdict === 'refuted')
   refuted = findings_left.flatMap((f, index) => refutation(index) ? [{ ...f, trace: refutation(index).trace }] : [])
@@ -624,7 +624,7 @@ if (a.gh === false && findings_left.length)
 else if (findings_left.length) {
   phase('File')
   filing = await agent(FILE(findings_left, pr || a.issue, review?.reviewer?.findings || [], fixes), {
-    label: `file:${a.issue}`, phase: 'File', agentType: 'lunatik-github', schema: PREPARED, ...githubber,
+    label: `file:${a.issue}`, phase: 'File', agentType: 'harness-github', schema: PREPARED, ...githubber,
   })
 }
 // the pull request closes the issue, and an entry appended to it closes unread with it

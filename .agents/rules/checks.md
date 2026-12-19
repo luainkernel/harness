@@ -5,7 +5,7 @@ paths:
   - "**/.github/**"
   - "**/.agents/harness.conf"
   - "**/.agents/rules/**"
-  - "**/.agents/agents/lunatik-reader.md"
+  - "**/.agents/agents/harness-body-reader.md"
   - "**/.agents/agents/cases/**"
 ---
 

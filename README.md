@@ -26,8 +26,7 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   its own in place of, whose checks it skips and whose steps the workflows it launches drop, and `own`,
   the paths where it keeps a file of its own at one the mount tracks, a `tools/Readme.md` or a
   `pre-commit` that runs the mount's, which `placement-guard.sh` refuses an edit of where none matches;
-- it carries a `lunatik-cycle` skill, its host cycle, which the shared `lunatik-host` agent loads by
-  name;
+- its AGENTS.md names its host cycle, which the shared `harness-host` agent reads there and follows;
 - its own checks, their cases and its own rules and skills live at the same paths of its tree, and
   `<mount>/tools/checks/cases.sh`, run from the mount, runs the cases of both;
 - a change here reaches it as a pull request of its own that moves the mount (the merged skill).
@@ -49,5 +48,5 @@ the workspace names it as `project`, and its commits take the commit gate throug
 A change to the harness is written and reviewed from a project's mount, in a session opened on that
 project: this repository carries no `CLAUDE.md` and no `.claude/skills/`, `.claude/agents/` or
 `.claude/rules/`, so a session opened here runs the guards of its `.claude/settings.json` and loads no
-`AGENTS.md`, no skill and no agent type, the `lunatik-reader` and `lunatik-host` its review needs among
+`AGENTS.md`, no skill and no agent type, the `harness-body-reader` and `harness-host` its review needs among
 them.

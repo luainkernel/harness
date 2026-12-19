@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Whether a reader with none of a change's history passed a pull request body: an agent of the reader's
-# type, which the reader key of the project's .agents/harness.conf names (project.sh) and lunatik-reader
+# type, which the reader key of the project's .agents/harness.conf names (project.sh) and harness-body-reader
 # is where it names none, left this text, the last its Write tool wrote, as review.js hands it, and
 # answered verdict pass with no problem listed, in one of the session's workflow runs. Both are read
 # from the agent's own transcript, which Claude Code keeps beside the session's,
@@ -28,7 +28,7 @@
 # how long a pass of a session this one did not derive from is read, in hours
 hours=24
 reader=$(project_conf reader "$3")
-reader=${reader:-lunatik-reader}
+reader=${reader:-harness-body-reader}
 
 # whether the run <run>, an agent-<id>.jsonl, is the reader's and left the text of the file $1 last with a pass,
 # its last entry stamped <since> or later, any time where <since> is empty

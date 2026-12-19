@@ -4,5 +4,5 @@
 pass	Explore
 pass	claude-code-guide
 block	general-purpose
-block	lunatik-host
+block	harness-host
 block	
