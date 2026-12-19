@@ -6,6 +6,24 @@ description: After a pull request merges, the maintainer's or a harness one the 
 AGENTS.md and CONVENTIONS.md, "Patches and commits", and the review-pr skill's process.md, "Comments and the verdict", are the authority; this card orders
 the steps. A merge reported by the maintainer is taken as given.
 
+A session that holds the order to merge a pull request and the proof that section 0 asks, its fixups
+folded or the fold decided, launches `land.js`, which the implement-issue skill keeps beside `implement.js`,
+in place of running the CI wait, the merge and sections 1 to 4 in its own context:
+
+    Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/implement-issue/land.js',
+              args: {pr: <N>, github: '<owner>/<repo>', repo: '<checkout>', mount: '<mount>',
+                     scratch: '<absolute dir>', fold: <true or false>, permission: '<the rule or the words
+                     that give the merge>', machine: '<how this machine authenticates gh>'}})
+
+`permission` is the text that gives the merge, the rule of CONVENTIONS.md, "Patches and commits", or
+the maintainer's words, and a launch with none merges nothing; `fold: true` folds the fixups, and
+without it a `fixup!` subject on the branch stops the run. A pull request of a project a workspace mounts
+beside the harness launches from the workspace with `project` its path there, as implement.js takes it. A
+pull request whose base is not the default branch waits for its base, and the run refuses it. The run
+stops at the first step that does not go as asked, naming it and what it printed, and returns the head
+it merged, the trunk after it and each pull request it restacked with its verdict. The bumps of section
+5, the memory and the report stay with the session, which runs them from that result.
+
 # 0. Merge a harness pull request
 
 A harness pull request the session opened that changes a file `gh_proved` names merges without the

@@ -3,16 +3,17 @@
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
-// Runs implement.js over the answers a JSON file holds and holds its result's why to theirs; implement-test.sh says how.
+// Runs implement.js, or land.js, over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
 const fs = require('fs')
 const path = require('path')
-const script = path.join(__dirname, '..', '.agents', 'skills', 'implement-issue', 'implement.js')
 const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+const land = answers.workflow === 'land'
+const script = path.join(__dirname, '..', '.agents', 'skills', 'implement-issue', land ? 'land.js' : 'implement.js')
 // the Workflow tool runs a script as the body of an async function, so it may return and await at its top
 const body = fs.readFileSync(script, 'utf8').replace(/^export /m, '')
 const run = new (Object.getPrototypeOf(async function () {}).constructor)('args', 'agent', 'workflow', 'log', 'phase', body)
-const args = { issue: 1, github: 'owner/name', effort: 'low', scratch: '/scratch', repo: '/repo', ...answers.args }
+const args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...(land ? { pr: 1, permission: 'p' } : { issue: 1, effort: 'low' }), ...answers.args }
 // what the run hands an agent, its prompt, or a nested review, its arguments as JSON, lacks of the strings
 // prompted lists under the first word of the agent's label or under review
 const lacking = []
@@ -23,9 +24,17 @@ const prompted = (word, text) => {
 }
 const launched = []
 const agent = async (prompt, options) => {
-  launched.push(options.label.split(':')[0])
-  prompted(options.label.split(':')[0], prompt)
-  return answers[options.label.split(':')[0]] ?? null
+  const word = options.label.split(':')[0]
+  launched.push(word)
+  prompted(word, prompt)
+  // options maps such a word to the model and effort its agent must run at
+  for (const [key, want] of Object.entries((answers.options || {})[word] || {}))
+    if (options[key] !== want)
+      lacking.push(`${word} runs at ${key} ${options[key]}`)
+  // throws maps such a word to the message the agent's run throws with
+  if ((answers.throws || {})[word])
+    throw new Error(answers.throws[word])
+  return answers[word] ?? null
 }
 // a list answers one nested review a call, in order
 const reviews = [].concat(answers.review ?? null)
@@ -37,7 +46,7 @@ const workflow = async (options, reviewArgs) => {
     throw new Error(review)
   return review
 }
-// a run that throws has its message for its why
+// a run that throws, a launch the script refuses among them, has its message for its why
 run(args, agent, workflow, () => {}, () => {}).catch(e => ({ why: e.message })).then(result => {
   const why = result.why || '', want = answers.why || ''
   if (want ? !why.startsWith(want) : why) {
@@ -51,6 +60,12 @@ run(args, agent, workflow, () => {}, () => {}).catch(e => ({ why: e.message })).
   for (const [key, word] of Object.entries(answers.returned || {}))
     if (JSON.stringify(result[key]) !== JSON.stringify(answers[word]))
       lacking.push(`${key} is not the answer of ${word}`)
+  // the fields of the result the file names, as JSON
+  for (const [key, value] of Object.entries(answers.result || {}))
+    if (JSON.stringify(result[key]) !== JSON.stringify(value)) {
+      console.log(`${key} is ${JSON.stringify(result[key])}`)
+      process.exitCode = 1
+    }
   if (lacking.length) {
     console.log(lacking.join('\n'))
     process.exitCode = 1
