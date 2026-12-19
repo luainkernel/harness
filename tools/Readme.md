@@ -165,12 +165,20 @@ bash tools/decisions-render.sh /tmp/session-harness    # writes /tmp/session-har
 Measures where the tokens go, from the transcripts and the run records Claude Code keeps for the
 sessions started in the directory it runs in: by kind of run, by role, model and effort, the first
 request of each agent type, the requests that wrote the cache again with what each waited on, and the
-pull requests the runs opened. It prints sums and counts, never a transcript's text. Given runs, it
+pull requests the runs opened. It prints sums and counts, never a transcript's text. Beside the tokens it
+prints what they weigh in US dollars at the API's prices, from the table at the top of the script, each
+request's input, cache write, cache read and output at its model's price, a cache write at the price of
+its 5 minutes or its hour where the request carries the split and at the 5 minute price, counted apart,
+where it carries the sum only; a model the table leaves out weighs nothing and is named. Given runs, it
 prints a line for each first, the one an implement-issue run's hand-back carries. Given `--session`, it
 prints instead the header a status opens on: the session's tokens since the start of the project's week,
 its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
 the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
-and the week's total at the pace so far. Given `--context`, it prints instead what the context of a
+and the week's total at the pace so far, with the weighed figure beside it. `cap` is in millions of tokens
+until the project sets `limit`, the weighed dollars the weekly limit equals, read once from the percentage
+`/usage` shows against what the script weighs for the same window, and `limit_date`, the day it was read:
+`cap` is then the percent of the weekly limit the harness may spend, and the shares are of that limit; a
+project with no `limit` gets no share of one, since no local source carries it. Given `--context`, it prints instead what the context of a
 request holds, for the sessions and for the agents apart: how much of what the requests read is tool
 output, a rule loaded by a path match, the files loaded at the start, the conversation and the rest, which
 is the system prompt, the tool definitions and the other attachments. A transcript keeps the total of a

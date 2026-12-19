@@ -24,11 +24,12 @@ mkdir "$scratch/bin"
 ln -s "$dir/cases/stub/gh" "$scratch/bin/gh"
 export PATH=$scratch/bin:$PATH TZ=UTC CLAUDE_CONFIG_DIR=$scratch/config
 
-# the session s spent 12 M of a ceiling of 100 M in a week that opened an hour ago, which the renders run in
+# the session s spent 12 M tokens, US$ 60, of a ceiling of 100 M in a week that opened an hour ago, which the renders run in
 git -C "$scratch" init -q && mkdir -p "$scratch/.agents" "$scratch/config/projects/-elsewhere" || exit 1
 printf 'week=%s\ncap=100\n' "$(date -u -d '1 hour ago' +%FT%TZ)" > "$scratch/.agents/harness.conf"
 jq -nc --arg t "$(date -u -d '30 minutes ago' +%FT%T.000Z)" '{type: "assistant", timestamp: $t, requestId: "s1",
-	message: {model: "claude-opus", usage: {input_tokens: 0, cache_creation_input_tokens: 12000000,
+	message: {model: "claude-opus-5-5", usage: {input_tokens: 0, cache_creation_input_tokens: 12000000,
+	cache_creation: {ephemeral_5m_input_tokens: 12000000, ephemeral_1h_input_tokens: 0},
 	cache_read_input_tokens: 0, output_tokens: 0}}}' > "$scratch/config/projects/-elsewhere/s.jsonl"
 
 cat > "$session/items.txt" << 'EOF'

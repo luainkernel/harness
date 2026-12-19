@@ -28,7 +28,11 @@
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header a
 #              status opens on measures from (usage.sh --session)
-#   cap        the ceiling of a week, in millions of tokens, the header's share is of (usage.sh --session)
+#   cap        the ceiling of a week the header's share is of (usage.sh --session), in millions of tokens, or,
+#              where the project sets limit, in percent of the weekly limit
+#   limit      what the weekly limit weighs in US dollars at the API's prices, read once from the percentage
+#              /usage shows against what usage.sh weighs for the same window (usage.sh --session)
+#   limit_date the day limit was read, which the header names
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)

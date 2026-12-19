@@ -17,6 +17,7 @@ Sprint 3 · o status sai de um script
 
 Gasto da sessão na sprint, teto do harness ~100 M
   tokens ██░░░░░░░░░░░░░░░░░░  12%  12 M (sessão 12 M, runs 0 M)
+  pesado US$ 60.00 (sessão US$ 60.00, runs US$ 0.00) a preços da API
   tempo  ░░░░░░░░░░░░░░░░░░░░   1%  dia 1 de 7
   ⚠ no ritmo atual: ~<pace> M na semana (<pace>% do teto)
 
@@ -93,6 +94,7 @@ Sprint 3 · o status sai de um script
 
 Gasto da sessão na sprint, teto do harness ~100 M
   tokens ██░░░░░░░░░░░░░░░░░░  12%  12 M (sessão 12 M, runs 0 M)
+  pesado US$ 60.00 (sessão US$ 60.00, runs US$ 0.00) a preços da API
   tempo  ░░░░░░░░░░░░░░░░░░░░   1%  dia 1 de 7
   ⚠ no ritmo atual: ~<pace> M na semana (<pace>% do teto)
 
