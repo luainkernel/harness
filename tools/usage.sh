@@ -230,9 +230,7 @@ function part(ctx,  g, s, i, rest) {
 	CT[g, 4] += ctx - rest
 }
 
-# the USD of a request from the kinds of its tokens, h1 of the cache write being the 1-hour one, or -1 where the
-# request carries the sum only, which the 5-minute price takes, counted apart; a model the table leaves out
-# weighs nothing and is counted with its tokens
+# h1 is the 1-hour part of cw, or -1 where the request carries the sum only, which the 5-minute price takes
 function weigh(model, in_, cw, cr, h1, ctx) {
 	if (!(model in PIN)) { UN[model]++; UT[model] += ctx; return 0 }
 	if (h1 < 0) { if (cw) { SN5++; ST5 += cw }; h1 = 0 }
