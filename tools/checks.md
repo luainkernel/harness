@@ -656,6 +656,25 @@ a whole memory that names one passes whatever else it adds. Its cases give Write
 input as JSON, beside a fixture that holds the memories an edit and an append read, and two
 indexes, one 75 bytes under the ceiling and one past it.
 
+`session-dir-guard.sh`, wired before a shell call and before Write and Edit, refuses a call that writes under the
+`/tmp/session-<name>/` of another session, the directory `session-dir.sh` names from the last title of the
+transcript the hook's input carries, a subagent's call carrying its session's, and every call that writes under
+one when the transcript carries no title, saying to `/rename` first. An untitled session, after a compaction,
+took `/tmp/session-<name>/` from the summary it continued from, appended seven decisions of its own to the
+`decisions-items.txt` there and ran `tools/decisions-render.sh`, which rewrote the `decisions.txt` the other
+session hands the maintainer while he had it open: the renderers render in the directory they are given, and a
+script a shell runs does not know the transcript of the session that runs it, which only a hook's input
+carries (luainkernel/harness#489). What a call writes is read through `commands.sh`, as `memory-guard.sh`
+reads it: a Write or an Edit's file, a shell call's redirections, the files of `tee`, `touch`, `truncate`,
+`rm`, `mkdir`, `mv` and `sed -i`, the last argument of `cp`, `install` and `ln`, and each argument after
+`decisions-render.sh` or `status-render.sh` in a command, its directory or its items, which render beside them;
+a path is read as `expand` and `landings` give it, `~` and a variable the call assigns expanded, a relative
+one under each directory the call changes to and under its cwd, and resolved, so `..` and a trailing `/` name
+the same directory. A call that only reads another session's directory, a `cat`, a `grep`, a `diff`, passes, and
+so does a write to the session's own. A write by an interpreter or by a script it runs is not read, and nor
+is `cp -t`, `dd of=` or a redirection built in a variable the call does not assign. Its cases give the guard
+two transcripts, a session retitled and one never titled.
+
 `question.sh` reads a message the maintainer sends for a question, a question mark or an opening
 interrogative, and `.claude/hooks/on-prompt.sh`, run as the message arrives (`UserPromptSubmit`), tells
 the turn that the reply opens on the answer to the question as he asked it, a "why" answered by the

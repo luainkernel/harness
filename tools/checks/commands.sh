@@ -2572,3 +2572,32 @@ gh_change() {
 	echo "$ref" $(git -C "$5" diff --name-only "$ref" "$4")
 }
 
+# the path <path> as the shell reads it, ~ or a variable at its head expanded: $HOME to this shell's,
+# another to the value the command text <command> assigns it
+expand() {
+	local path=$1 command=$2
+	if [[ $path =~ ^\$\{?([A-Za-z_][A-Za-z_0-9]*)\}?(/.*)?$ ]] && [ "${BASH_REMATCH[1]}" != HOME ]; then
+		path=$(grep -oE "(^|[^A-Za-z_0-9])${BASH_REMATCH[1]}=[^[:space:];&|)]+" <<< "$command" | head -n 1 |
+			sed -E "s/^[^=]*=//; s/[\"']//g")${BASH_REMATCH[2]}
+	fi
+	case "$path" in
+		"~/"*) printf '%s/%s' "$HOME" "${path#\~/}" ;;
+		'$HOME/'*|'${HOME}/'*) printf '%s/%s' "$HOME" "${path#*/}" ;;
+		*) printf '%s' "$path" ;;
+	esac
+}
+
+# where a write to each path of stdin lands, one a line: the path as the shell reads it and, for a
+# relative one, the path under each directory of <dirs>, those the command changes to, <command> the
+# command text that assigns the variables the paths name
+landings() {
+	local target dir
+	while IFS= read -r target; do
+		target=$(expand "$target" "$2")
+		printf '%s\n' "$target"
+		[[ $target == /* ]] || while IFS= read -r dir; do
+			[ -z "$dir" ] || printf '%s/%s\n' "$(expand "${dir%/}" "$2")" "$target"
+		done <<< "$1"
+	done
+}
+

@@ -36,34 +36,6 @@ MEMORY='(^|/)\.claude/projects/[^/]+/memory/[^/]+\.md$'
 # every session and every workflow agent loads the index before its first turn
 CEILING=8192
 
-# the path <path> as the shell reads it, ~ or a variable at its head expanded: $HOME to this shell's,
-# another to the value the command assigns it
-expand() {
-	local path=$1
-	if [[ $path =~ ^\$\{?([A-Za-z_][A-Za-z_0-9]*)\}?(/.*)?$ ]] && [ "${BASH_REMATCH[1]}" != HOME ]; then
-		path=$(grep -oE "(^|[^A-Za-z_0-9])${BASH_REMATCH[1]}=[^[:space:];&|)]+" <<< "$command" | head -n 1 |
-			sed -E "s/^[^=]*=//; s/[\"']//g")${BASH_REMATCH[2]}
-	fi
-	case "$path" in
-		"~/"*) printf '%s/%s' "$HOME" "${path#\~/}" ;;
-		'$HOME/'*|'${HOME}/'*) printf '%s/%s' "$HOME" "${path#*/}" ;;
-		*) printf '%s' "$path" ;;
-	esac
-}
-
-# where a write to each path of stdin lands, one a line: the path as the shell reads it and, for a
-# relative one, the path under each directory of <dirs>, those the command changes to
-landings() {
-	local target dir
-	while IFS= read -r target; do
-		target=$(expand "$target")
-		printf '%s\n' "$target"
-		[[ $target == /* ]] || while IFS= read -r dir; do
-			[ -z "$dir" ] || printf '%s/%s\n' "$(expand "${dir%/}")" "$target"
-		done <<< "$1"
-	done
-}
-
 # whether the memory <text> is a lesson and <added>, what the call writes into it, names no path of
 # the repository: a How to apply line, which Claude Code asks of a feedback memory alone, makes one
 # of a memory whose front matter gives no type
@@ -153,7 +125,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 				for (i = 2; edit && i <= NF; i++)
 					print $i
 			}'
-		} | landings "$(commands "$input" | awk '$1 == "cd" { print $2 }')" | grep -E "$MEMORY" | sort -u)"
+		} | landings "$(commands "$input" | awk '$1 == "cd" { print $2 }')" "$command" | grep -E "$MEMORY" | sort -u)"
 		;;
 esac
 [ -n "$found$links$grown$shell" ] || exit 0
