@@ -58,9 +58,9 @@
 
 # USD per million tokens, by the model id of a transcript: input, cache write for 5 minutes and for 1 hour,
 # cache read and output. Source: the claude-api skill's shared/models.md and shared/prompt-caching.md of
-# Claude Code 2.1.346, read 2026-12-19 and cached by the issue on 2026-11-03: a cache write costs 1.25 times
-# the input price for 5 minutes and 2 times for an hour, a cache read 0.05 times on Opus and Sonnet and
-# 0.025 times on Fable. A model it leaves out is unpriced.
+# Claude Code 2.1.346, read 2026-12-19: a cache write costs 1.25 times the input price for 5 minutes and 2
+# times for an hour, a cache read 0.05 times on Opus and Sonnet and 0.025 times on Fable. A model it leaves
+# out is unpriced.
 prices='claude-opus-5-5 4 5 8 0.20 20
 claude-sonnet-5-5 2 2.50 4 0.10 10
 claude-fable-5-2 8 10 16 0.20 40'
