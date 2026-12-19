@@ -249,7 +249,7 @@ mkdir -p "$priced" || exit 1
 	answer 700002 w1 claude-opus-5-5 1000000 2000000 10000000 100000 "" 0 1000000
 	answer 700100 w2 claude-sonnet-5-5 1000000 2000000 10000000 100000 "" 0 sum
 	answer 700200 w3 claude-fable-5-2 1000000 2000000 10000000 100000 "" 0 2000000
-	answer 700300 w4 claude-haiku-5-5 1000000 1000000 0 0 "" 0 sum
+	answer 700300 w4 claude-haiku-5-5 1000000 1000000 0 500000 "" 0 sum
 } > "$priced/w.jsonl"
 
 # a limit of 0, which divides each share by nothing, in a project that reads none of the transcripts

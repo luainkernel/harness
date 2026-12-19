@@ -277,7 +277,7 @@ function output(r, more, model) {
 	if (r == "") return
 	OUT[kind] += more; ALL[kind] += more; ROUT[r] += more; RALL[r] += more
 	if (run != "-") QOUT[run] += more
-	if (model in POUT) price(r, more * POUT[model] / 1e6)
+	if (model in POUT) price(r, more * POUT[model] / 1e6); else UT[model] += more
 }
 
 function ceilings(  i, j, n, r, c, e, prev, off, CEIL, B, N, R, S, V, X, net, top, best, line) {
