@@ -97,6 +97,15 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   change with its own cases, and the parser's or `project.sh`'s with any, merge on their proof. Its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
+- A launch names `inline: true` for an issue of the harness the session implements on Sonnet, whose diff it
+  reads, whose gates and reader it runs and whose pull request it opens and merges itself, through the land
+  workflow (luainkernel/harness#494). The run is the implementer alone: it traces the issue, writes the smallest
+  shape down, commits and pushes as it does without `inline`, and returns its answer, the branch, the head it
+  pushed, the title and the body it drafted, its `smallest` and its `fit`, with no groomer, review, build,
+  pull request or filing, so that no session writes a script of its own per issue with the worktree, the
+  commit's author and the push spelled again. Every other argument keeps its meaning, `agents.implement` and
+  `ceiling` among them, and a launch that names `agents.groom`, `agents.review` or `agents.build` beside it is
+  refused, since none of them runs.
 - `ceiling` holds the implementer, a fix and the reviewer to that many tokens of context, and a launch
   names one only to bound a run it expects to outgrow its window, since none is set by default (D272):
   past it `tools/checks/ceiling-guard.sh` leaves the agent only its answer and the calls that write its

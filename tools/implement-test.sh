@@ -10,7 +10,10 @@
 # review.js returns, or to a string, the message it throws with, or to a list of those, one a call; and
 # args to what the launch passes over issue, github, effort, scratch and repo; and prompted maps such a
 # word, or review, to the strings the agent's prompt, or the arguments of a nested review as JSON, carries,
-# where it exits 1 too and prints each one they lack. The cases of tools/checks/cases/implement-test.cases
+# where it exits 1 too and prints each one they lack; launched lists, in order, the first words of the agents
+# and the reviews the run launches, review for each nested one, and returned maps a key of the result to the
+# word whose answer it carries, each exiting 1 where the run differs. A run that throws has its message
+# for its why. The cases of tools/checks/cases/implement-test.cases
 # run it.
 #
 # Usage: bash tools/implement-test.sh <answers.json>
