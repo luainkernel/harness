@@ -6,9 +6,9 @@
 // An issue implemented, reviewed, run once on the host and opened as a pull request, as one workflow:
 // an implementer that traces the issue and commits what builds, review.js over the branch as a nested
 // workflow, whose build phase is the one run of the suite, the examples the change touches and the
-// defect each new test is for, a fix of what that run fails, and the opening of the pull request on
-// the head that passed. The host runs in an agent of its own, so the implementer's context never
-// waits on a suite. A groomer, when the launch names one, judges the issue's merit and approach first:
+// defect each new test is for, a fix of what that run fails, and what opens the pull request on the head
+// that passed, which the session opens (tools/write.sh pr-open). The host runs in an agent of its own, so
+// the implementer's context never waits on a suite. A groomer, when the launch names one, judges the issue's merit and approach first:
 // it settles the API in the issue and lets the implementer start, or stops the run with the shape it
 // would take instead or the reason to take none.
 //
@@ -27,9 +27,10 @@
 //   focus       what the review is for, default notes
 //   model       the model of every agent agents does not name, the GitHub's, the host's and the
 //               verifier's aside, which runs on opus at high; default the session's
-//   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
-//               model and effort; fix defaults to implement's, and build and github to their agents'
-//               definitions, sonnet; build's type, review.js's own, is the agent the build runs in.
+//   agents      {model, effort} per agent, under groom, implement, fix, review, build, compose and github,
+//               over model and effort; fix defaults to implement's, build and github to their agents'
+//               definitions, sonnet, and compose, the agent that rewrites a body a host run added to,
+//               to haiku at low effort; build's type, review.js's own, is the agent the build runs in.
 //               groom runs a groomer before the implementer, only when named
 //   push        false where a push from an agent is refused on this machine: the implementer leaves
 //               its commits on the branch, and no review runs
@@ -71,10 +72,12 @@
 // does as the project's AGENTS.md asks, which the groomer, the implementer, the fix and the verifier load:
 // the prompts restate none of it.
 //
-// It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
-// opened none, the writes the session posts to GitHub in order, the labels, the groomer's Update and each
-// entry of findings_left the filing prepared, any entry left unfiled, and each one the tree refuted, with its
-// trace.
+// It returns the implementer's answer, the review's, the last host run's build, open, what the session opens
+// the pull request with, or why there is none (pr is 0 either way: the session opens it through
+// tools/write.sh pr-open, which refuses a head that is not GitHub's tip and a body no reader passed), the
+// writes the session posts to GitHub in order, those that name the pull request, marked pull, first, once it
+// holds the number, the groomer's Update and each entry of findings_left the filing prepared, any entry left
+// unfiled, and each one the tree refuted, with its trace.
 // findings_left holds what the implementer, the review, each fix and each build run again after one left,
 // but for what the tree refuted: the indexes of prepared count in it.
 
@@ -110,6 +113,8 @@ const implementer = role('implement')
 const fixer = role('fix', implementer)
 const reviewer = role('review')
 const githubber = role('github', { effort: 'low' })
+// it writes a file and posts nothing: a reader reads that file, and the session opens the pull request
+const composer = role('compose', { model: 'haiku', effort: 'low' })
 // the repositories that share the harness share no numbering, so the directory carries the repository's name
 const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
@@ -126,7 +131,6 @@ const github = a.gh === false
 const PUSH = a.push === false
   ? 'Push nothing: the session that launched this workflow pushes the branch.'
   : 'Push each commit as a command of its own, as you make it.'
-const DRAFT = base === trunk ? '' : ' It opens as a draft (`-F draft=true`), which GitHub will not merge before its base.'
 // the packet's script reads GitHub through gh, so a launch where gh is absent leaves the agents their own reads
 const PACKET = a.gh === false ? '' : `
 PACKET: in your worktree, write the packet the machine gathers for the issue, and read it whole before anything
@@ -318,22 +322,8 @@ ${JSON.stringify(body)}
 
 Write the result with your Write tool to exactly ${bodyFile}, run ${H}tools/checks/pr-body.sh over it and the files
 \`git diff --name-only ${impl.base}...${head}\` lists, and rewrite what it names in the sentences you added. Write
-nothing to GitHub: a reader with none of the change's history reads the text before another agent posts it.
-Your answer's body is the text the file holds.
-`
-
-const OPEN = (impl, head, file) => `
-${MACHINE}Open a pull request on ${a.github} from the branch \`${impl.branch}\` against \`${base}\`, whose head is
-\`${head}\`; push the branch first if GitHub's tip of it is not that SHA.${DRAFT} Title: ${JSON.stringify(impl.title)}
-A pull request GitHub already has for the branch is that one, read with
-\`gh api "repos/${a.github}/pulls?head=${a.github.split('/')[0]}:${impl.branch}&state=open"\`, and is not opened twice.
-
-Its body is the file ${file}, which a reader with none of the change's history passed: change nothing in it, since
-pr-body-guard.sh refuses a text no reader passed, and pass that path spelled out in the command that opens the pull
-request (\`-F body=@${file}\`): the guards before a shell call read the file the command names, and refuse a path
-a shell variable holds. Label nothing${keeps('complexity') ? `: the session labels it, with the label \`bash ${H}tools/complexity.sh <number>\`
-prints, which your answer carries as complexity` : ''}. Your answer is the pull request's number; a write refused goes in
-notes, word for word.
+nothing to GitHub: a reader with none of the change's history reads the text before the session opens the pull
+request. Your answer's body is the text the file holds.
 `
 
 const FILE = (entries, source, findings, fixes) => `
@@ -472,12 +462,6 @@ const COMPOSED = { type: 'object', properties: {
   body: { type: 'string', description: 'the text the file holds' },
 }, required: ['body'] }
 
-const OPENED = { type: 'object', properties: {
-  pr: { type: 'integer' },
-  ...(keeps('complexity') ? { complexity: { type: 'string', enum: ['complexity: small', 'complexity: medium', 'complexity: large'] } } : {}),
-  notes: { type: 'string' },
-}, required: ['pr'] }
-
 const GROOMED = { type: 'object', properties: {
   verdict: { type: 'string', enum: ['implement', 'reshape', 'decline'] },
   merit: { type: 'string', description: 'whether the need is real, this tree\'s and in contract, and what leaving it undone costs' },
@@ -558,7 +542,7 @@ if (a.inline) {
   return { issue: a.issue, pr: 0, why, implemented }
 }
 
-let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
+let review = null, build = null, open = null, head = implemented?.head || implemented?.base, why = ''
 const fixes = [], reruns = []
 if (implemented?.branch && a.push !== false) {
   try {
@@ -599,7 +583,7 @@ if (implemented?.branch && a.push !== false) {
     let read = review.read, text = body
     if (added) {
       const composed = await agent(COMPOSE(implemented, head, body, added), {
-        label: `compose:${a.issue}`, phase: 'Open', agentType: 'harness-github', schema: COMPOSED, ...githubber,
+        label: `compose:${a.issue}`, phase: 'Open', agentType: 'harness-github', schema: COMPOSED, ...composer,
       })
       text = composed?.body
     }
@@ -607,13 +591,8 @@ if (implemented?.branch && a.push !== false) {
       read = text && (await workflow({ scriptPath: REVIEW },
         reviewArgs(implemented, { head, reviewer: false, build: false, body: text, title })))?.read
     if (read?.passed) {
-      const opened = await agent(OPEN({ ...implemented, title: read.title || title }, head, read.file), {
-        label: `open:${a.issue}`, phase: 'Open', agentType: 'harness-github', schema: OPENED, ...githubber,
-      })
-      pr = opened?.pr || 0
-      complexity = opened?.complexity || null
-      if (!pr)
-        why = opened?.notes || 'the agent that opens it died'
+      open = { github: a.github, branch: implemented.branch, base, head, title: read.title || title, body: read.file, draft: base !== trunk }
+      why = 'the session opens it through tools/write.sh pr-open'
     } else
       why = 'no reader passed the body'
   } else
@@ -623,7 +602,9 @@ if (implemented?.branch && a.push !== false) {
 } else
   why = !implemented ? 'no review: the implementer died' : !implemented.branch ? 'no review: the issue closes with no change'
     : 'no review: the session pushes the branch'
-if (why)
+if (open)
+  log(`#${a.issue}: ${why}; the session reads the result`)
+else if (why)
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
 
 const differs = (review?.reviewer?.requirements || []).filter(r => r.verdict === 'differs')
@@ -648,7 +629,7 @@ if (a.gh === false && findings_left.length)
   log('gh is absent: the session files what the agents left')
 else if (findings_left.length) {
   phase('File')
-  filing = await agent(FILE(findings_left, pr || a.issue, review?.reviewer?.findings || [], fixes), {
+  filing = await agent(FILE(findings_left, a.issue, review?.reviewer?.findings || [], fixes), {
     label: `file:${a.issue}`, phase: 'File', agentType: 'harness-github', schema: PREPARED, ...githubber,
   })
 }
@@ -660,11 +641,12 @@ if (unfiled.length)
   log(`${unfiled.length} of ${findings_left.length} left unfiled: ${unfiled.map(f => f.title).join('; ')}${filing?.notes ? `; ${filing.notes}` : ''}`)
 // a workflow agent's write to GitHub is refused by the auto mode classifier, and the session's is not
 const writes = [
-  ...(pr && review?.reviewer ? [{ action: 'label', issue: pr, label: 'workflow-reviewed' }] : []),
-  ...(pr && complexity ? [{ action: 'label', issue: pr, label: complexity }] : []),
-  ...(pr && review?.reviewer ? [{ action: 'comment', issue: pr, text: held(review.reviewer, build) }] : []),
+  // the pull request's own, which the session runs once pr-open prints its number
+  ...(open && review?.reviewer ? [{ action: 'label', pull: true, label: 'workflow-reviewed' }] : []),
+  ...(open && keeps('complexity') ? [{ action: 'complexity', pull: true }] : []),
+  ...(open && review?.reviewer ? [{ action: 'comment', pull: true, text: held(review.reviewer, build) }] : []),
   ...(groomed?.update ? [{ action: 'append', issue: a.issue, text: /^Update:/.test(groomed.update) ? groomed.update : `Update: ${groomed.update}` }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-return { issue: a.issue, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
+return { issue: a.issue, groomed, pr: 0, open, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
 

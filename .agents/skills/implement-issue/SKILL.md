@@ -66,8 +66,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   harness's own checkout among them, passes none and keeps every convention.
 - `effort` has no default: an agent that names none runs at the session's default (*Launching agents*, below).
 - `agents` gives each agent its own model and effort, `{model, effort}` under `groom`, `implement`, `fix`,
-  `review`, `build` and `github`. What it leaves out takes `model` and `effort`, the fix the implementer's,
-  and the host's and GitHub's agents their definitions, sonnet, since they run and post and judge nothing.
+  `review`, `build`, `compose` and `github`. What it leaves out takes `model` and `effort`, the fix the
+  implementer's, the host's and GitHub's agents their definitions, sonnet, since they run and post and judge
+  nothing, and the compose agent, which only rewrites a body a host run added to, haiku at low effort.
   The verifier runs on opus at high, whatever the launch names.
 - A launch that names no profile takes the row of its change as `effort` and `agents`, the groomer's cell
   where the launch runs one: a change to a binding, the core or the compiler takes the second row, its
@@ -195,7 +196,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   it asserts. A requirement the issue states takes a defect that breaks it, not only the mechanism a
   test covers: #2378's case for "nothing on the hook's path sleeps" read no line a sleep prints, and a
   `might_sleep()` planted on that path would have left it passing.
-- The pull request opens, in the `harness-github` agent, only on a head that passed with every example
+- The run hands the session what opens the pull request, `open`, only on a head that passed with every example
   the change touches run, or loaded where the host cannot drive it, or none where the build ran nothing,
   and on a review that kept no mechanism
   past the smallest shape without its source where the project keeps that convention, and takes the `workflow-reviewed` label from the session where its reviewer ran. Its title and
@@ -205,10 +206,17 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   said: each build reads that body against what it ran and answers each such claim as `unmet`. The body
   is drafted before either reads the branch, and #1948 and #1958 opened claiming what the review and the
   build had found untrue, #2255 a `--percpu` run its build had not made. What the build adds goes into the
-  body before the reader reads it again, `review.js` with neither phase, and the agent that opens the pull
-  request posts the file the reader left, as it stands: `pr-body-guard.sh` holds an agent's post to a
-  reader's pass as it holds the session's (#2543). A run that did not pass returns its branch and its last
-  build for the session to read.
+  body before the reader reads it again, `review.js` with neither phase. The result's `open`, `{github,
+  branch, base, head, title, body, draft}`, with `pr` 0, carries the title the reader returned and the file it
+  passed, and no agent opens the pull request: the session does, with `bash tools/write.sh pr-open <github>
+  <branch> <base> <head> <title> <body> <token file>`, which prints its number. The route refuses a branch
+  whose tip on GitHub is not the head, hands its POST, a draft where the base is not the repository's default
+  branch, to every hook the `.claude/settings.json` of the project's root wires before a shell call, so
+  `pr-body-guard.sh` holds the open to the reader's pass of the file, and `stacked-guard.sh` and the project's
+  own guards read it as they read a typed one (#2543), and prints the number of the open pull request GitHub
+  already has for the branch instead of opening a second. Where it refuses, the session acts on the refusal, a
+  push of the head or a read of the body again, and holds back the writes marked `pull`. A run that did not
+  pass returns its branch and its last build for the session to read.
 - `machine` says how this machine gets root and authenticates gh, copied by the session from its
   CLAUDE.local.md: the host's and GitHub's agents load no CLAUDE.md, which keeps the instructions they
   start with to what their job reads, so the prompt is where they learn it.
@@ -232,13 +240,13 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   request. What it neither prepared nor skipped comes back as `unfiled`, and the hand-back carries the
   three, since a wrong skip is a finding no issue holds. An entry quotes the contract its severity was
   read against, which the issue carries as a `Contract:` line.
-- The run's agents write nothing to GitHub but the pull request: the auto mode classifier refuses a
+- The run's agents write nothing to GitHub: the auto mode classifier refuses a
   workflow agent's write ("External System Writes"), as it refused every label and every groomer's
   `Update:` of #2234's, #2238's and #2240's runs. The run returns `writes`, which the session posts in
   order as soon as it returns, without asking (AGENTS.md, *Deciding what to change*), each read back
   from GitHub: `label`, the `workflow-reviewed` label on the
-  pull request, and the `complexity:` label `tools/complexity.sh` printed for it where the project keeps
-  that convention; `append`, a blank line and the text or the file after the issue's body as GitHub has it
+  pull request; `complexity`, the `complexity:` label that `tools/complexity.sh <number>` prints for it where
+  the project keeps that convention; `append`, a blank line and the text or the file after the issue's body as GitHub has it
   then, and for an entry the higher of the issue's severity label and the entry's; `create`, an issue with
   the title, the file as its body and `severity: <severity>`, posted with `-R <repository>` of the layer that
   holds the file where it is about a file under a harness mount, which `pr-body-guard.sh` refuses to post to
@@ -246,6 +254,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   request, each requirement the review held it to with its verdict, the matrix and the line each case of
   the change printed with the kernel it ran on: the pull request's reader, the issue's author among them,
   reads none of it in the hand-back, and a reader of #2378 asked for the matrix #2369 had asked for.
+  The three that name the pull request carry `pull: true` in place of `issue`: they come back only with
+  `open`, ahead of the others, and the session runs them with the number `pr-open` printed.
 - The session watches a run with `tools/workflow-watch.sh <run id>` as a Monitor's command, which names
   the agent a quiet run waits on and the last entry of its log. A dead run is resumed as the review-pr
   card says, from `journal.jsonl` and `resumeFromRunId`, after `bash tools/resume-run.sh <run id>`; the
