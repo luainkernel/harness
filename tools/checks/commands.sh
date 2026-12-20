@@ -1716,8 +1716,10 @@ GH_CANON=$GH_VALUED'
 							T[++m] = v != "" ? v : W[++j]
 						break
 					}
-					if (v ~ /^=/) # a value given to an option that takes none, as -i=false
+					if (v ~ /^=/) { # a value given to an option that takes none, as -i=false, which stays whole where false
+						T[m] = c (v ~ /^=(0|f|F|false|False|FALSE)$/ ? v : "")
 						break
+					}
 				}
 		gh_place(i, W[i + 1] == "api" ? at : 0, T, m)
 	}
