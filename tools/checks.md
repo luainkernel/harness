@@ -1184,7 +1184,15 @@ para mim". It passes silent where the project replaces the decision convention.
 `.agents/rules/` by the words it opens with, so the hook keeps no copy: what the session corrected
 before the compaction survives only in the summary. A rule reworded past its opening is named
 instead of printed, and the hook's list follows it. It names too the hand-off the session wrote under
-its process and its id, which a compaction keeps, to read before anything else.
+its process and its id, which a compaction keeps, to read before anything else. And it asks for the
+hand-off and a restart of the process where the compaction came under the hand-off limit, which
+`context.sh` reads with `COMPACTED` set: from the last request, which is the one the compaction replaced
+when the hook runs, since Claude Code wrote the boundary 89 ms after the hook in the compaction that
+showed it, or from the boundary's `preTokens` where it comes first, and never for a `/compact` the
+session asked for. A process keeps the window it read as it started, and one that started under 183000
+compacted near 150k 73 times from 2026-12-15 to 20, its settings having lost the key on the 17th, and
+never reached the hand-off limit; the maintainer asked why the session had stopped proposing the
+hand-off, and decided on a restart and this warning (D700 A).
 
 `push-guard.sh`, wired before a shell call, refuses a `git push` in a command that also runs a
 rebase, a merge, a cherry-pick, an am, a revert or a pull, which runs a merge or a rebase, and one

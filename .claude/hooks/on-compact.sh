@@ -31,7 +31,13 @@ done <<< "$rules"
 
 # the hand-off on-prompt.sh names for this process and session, which a compaction keeps
 command -v jq > /dev/null || exit 0
-handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$(jq -r '.session_id // empty').md
+input=$(cat)
+handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$(jq -r '.session_id // empty' <<< "$input").md
 [ -f "$handoff" ] && printf '\nThe session wrote its hand-off before the compaction, %s: read it before anything else.\n' "$handoff"
+
+# a process compacts at the window it read as it started, so one that compacted under the hand-off
+# limit compacts as early after every summary until it starts again
+context=$(COMPACTED=1 bash "$root/tools/checks/context.sh" "$(jq -r '.transcript_path // empty' <<< "$input")")
+[ -n "$context" ] && printf '\nThis process compacted at %s tokens of context, under the hand-off limit: write the hand-off now, as tools/checks.md says, and ask the maintainer to close Claude Code and open it again, `claude` and then `continue`, a restart of the process and not of the machine.\n' "$context"
 exit 0
 

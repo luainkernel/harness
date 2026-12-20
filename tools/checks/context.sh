@@ -11,19 +11,29 @@
 # `<synthetic>`, made no request. Prints that context in tokens, nothing otherwise. With CROSSING set
 # it prints only when the request before the last, a line of another message, stayed under the limit:
 # the request that crossed it, which a hook that runs after every tool batch names once, not at each
-# batch past it. A request is written as one line per content block, each with the request's usage.
+# batch past it. With COMPACTED set, read as a compaction ends, it prints instead the context the
+# compaction replaced when it stayed under the limit, the last request's, or the boundary's own count
+# where Claude Code wrote it first, and nothing for one the session asked for, /compact: the process
+# compacts at the window it read as it started. A request is written as one line per content block,
+# each with the request's usage.
 #
-# Usage: [CROSSING=1] bash tools/checks/context.sh <transcript> [<limit>]
+# Usage: [CROSSING=1 | COMPACTED=1] bash tools/checks/context.sh <transcript> [<limit>]
 
 LIMIT=${2:-300000}
 
 [ -f "$1" ] || exit 0
-tail -n 200 "$1" | jq -Rn --argjson limit "$LIMIT" --arg crossing "$CROSSING" '[inputs | fromjson? |
-	if .type == "system" and .subtype == "compact_boundary" then {id: "compact_boundary", n: .compactMetadata.postTokens}
+tail -n 200 "$1" | jq -Rn --argjson limit "$LIMIT" --arg crossing "$CROSSING" --arg compacted "$COMPACTED" '[inputs | fromjson? |
+	if .type == "system" and .subtype == "compact_boundary" then
+		{id: "compact_boundary", n: .compactMetadata.postTokens, replaced: .compactMetadata.preTokens,
+			asked: (.compactMetadata.trigger == "manual")}
 	elif .type == "assistant" and .message.model != "<synthetic>" then
 		{id: .message.id, n: (.message.usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)}
 	else empty end] | (last // {n: 0}) as $last
-	| ([.[] | select(.id != $last.id)] | last // {n: 0}) as $before
-	| $last.n | select(. >= $limit and ($crossing == "" or $before.n < $limit))'
+	| if $compacted != "" then
+		$last | select(.asked | not) | (.replaced // .n) | select(. > 0 and . < $limit)
+	else
+		([.[] | select(.id != $last.id)] | last // {n: 0}) as $before
+		| $last.n | select(. >= $limit and ($crossing == "" or $before.n < $limit))
+	end'
 exit 0
 
