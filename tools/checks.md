@@ -202,6 +202,17 @@ luainkernel/lunatik#2360's `crypto.kpp` was compiled on no kernel the CI built u
 project's build runs it after the build, as `bash harness/tools/checks/empty-units.sh`; it takes the tree as its
 argument, the current one by default, and reads a source whose object was not built as nothing.
 
+`test-harness.sh` reads a test of the project's suite, a path the `tests` key of its `.agents/harness.conf` names,
+for what the test cannot detect: a script that runs `lunatik run` and reads neither the exit status nor the
+output, so a broken `require` reports as a pass, a dmesg check alone included; a skip on `srcversion` alone,
+which proves the loaded module is the installed file and not that the file carries the fix; a message its
+header says `check_dmesg` reads that the `KTAP_ERRORS` of the suite's `lib.sh`, the first one up from the test,
+does not match; and, in a test's Lua script, a case run under a condition, which reports nothing when the
+condition is false while the script's one KTAP line counts it as passed, and a case harness taken from a module
+other than `tests.lib`. It runs at edit time and over a pull request's diff and annotates, since it reads lines:
+luainkernel/lunatik's `tests/runtime/percpu_object` ran its failing case only on more than one CPU, and
+`tests/linux/errname` took `test` from a module that no longer held it, in a merge that did not conflict.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over

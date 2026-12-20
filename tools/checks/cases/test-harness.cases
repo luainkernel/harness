@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees test-harness.fixture.sh builds
+# args
+# a script that runs another and reads nothing of the run, one that skips on srcversion alone and one whose
+# header names a message KTAP_ERRORS does not match: each named, exit 1
+fails	suite/tests/net/noload.sh
+fails	suite/tests/net/srcversion.sh
+fails	suite/tests/net/dmesg.sh
+# a case run under a condition and a case harness taken from another module
+fails	suite/tests/net/cond.lua
+fails	suite/tests/net/other.lua
+# a script that reads the run, proves the fix by a symbol and names a message the pattern matches, and a
+# Lua script of a case that always runs
+silent	suite/tests/net/clean.sh
+silent	suite/tests/plain.lua
+silent	suite/tests/net/plain.lua
+# the library, and the same script beside the suite and in a project whose conf names no tests
+silent	suite/tests/lib.sh
+silent	suite/tools/noload.sh
+silent	bare/tests/net/noload.sh
+# a file that is not a script and one that is not there
+silent	suite/tests/net/README
+silent	suite/tests/net/missing.sh
+
