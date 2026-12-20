@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the directory placement-guard.fixture.sh builds: proj mounts the harness and keeps tools/Readme.md its own, lay is a layer that lists review-pr as converging
+# run in the directory placement-guard.fixture.sh builds: proj mounts the harness and keeps tools/Readme.md its own, lay is a layer that lists the skill review-pr, a check and a hook as converging
 # tool: Edit
 # a file at a path the mount tracks, under tools/, .agents/ or .claude/hooks/
 block	{"file_path": "proj/tools/checks/foo.sh", "old_string": "text", "new_string": "other"}
@@ -8,9 +8,8 @@ block	{"file_path": "proj/tools/checks/cases/foo.cases", "old_string": "text", "
 block	{"file_path": "proj/.claude/hooks/on-edit.sh", "old_string": "text", "new_string": "other"}
 block	{"file_path": "proj/.agents/rules/code.md", "old_string": "text", "new_string": "other"}
 block	{"file_path": "proj/.agents/skills/review-pr/SKILL.md", "old_string": "text", "new_string": "other"}
-# the path spelled through a dot segment, and from the layer
+# the path spelled through a dot segment
 block	{"file_path": "proj/tools/../tools/checks/foo.sh", "old_string": "text", "new_string": "other"}
-block	{"file_path": "lay/tools/checks/foo.sh", "old_string": "text", "new_string": "other"}
 # a skill directory, an agent or a rule of the mount's name at a path of its own
 block	{"file_path": "proj/.agents/skills/implement-issue/notes.md", "old_string": "text", "new_string": "other"}
 block	{"file_path": "proj/.agents/skills/implement-issue/sub/steps.md", "old_string": "text", "new_string": "other"}
@@ -19,6 +18,9 @@ block	{"file_path": "proj/.agents/agents/bar.md", "old_string": "text", "new_str
 block	{"file_path": "proj/.agents/rules/placement.md", "old_string": "text", "new_string": "other"}
 # a skill the layer does not list
 block	{"file_path": "lay/.agents/skills/implement-issue/SKILL.md", "old_string": "text", "new_string": "other"}
+# a check, its cases and a rule the layer does not list, beside the check and the hook it does
+block	{"file_path": "lay/tools/checks/cases/foo.cases", "old_string": "text", "new_string": "other"}
+block	{"file_path": "lay/.agents/rules/code.md", "old_string": "text", "new_string": "other"}
 # a name of the project's own
 pass	{"file_path": "proj/tools/checks/mine.sh", "old_string": "text", "new_string": "other"}
 pass	{"file_path": "proj/tools/checks/cases/mine.cases", "old_string": "text", "new_string": "other"}
@@ -33,6 +35,9 @@ pass	{"file_path": "proj/tools/Readme.md", "old_string": "text", "new_string": "
 # a skill the layer lists as converging
 pass	{"file_path": "lay/.agents/skills/review-pr/SKILL.md", "old_string": "text", "new_string": "other"}
 pass	{"file_path": "lay/.agents/skills/review-pr/notes.md", "old_string": "text", "new_string": "other"}
+# a check and a hook the layer lists as converging
+pass	{"file_path": "lay/tools/checks/foo.sh", "old_string": "text", "new_string": "other"}
+pass	{"file_path": "lay/.claude/hooks/on-edit.sh", "old_string": "text", "new_string": "other"}
 # the same edits in the harness's own checkout, and in the mount from the project
 pass	{"file_path": "clone/tools/checks/foo.sh", "old_string": "text", "new_string": "other"}
 pass	{"file_path": "clone/.agents/skills/review-pr/SKILL.md", "old_string": "text", "new_string": "other"}

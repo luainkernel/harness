@@ -658,10 +658,10 @@ file's bytes, so a copy edited once passed it and every later fix went to the co
 in, so a worktree and a layer are read as their own. It passes the harness's own checkout and its
 worktrees, a file edited inside the mount, a path that resolves into it through a link, a checkout that
 mounts none, a path the `own` key of the checkout's `.agents/harness.conf` matches, an extended regex
-over the project's paths for what it keeps its own at a mount's path, and a skill or an agent the
-layer lists under its `converging` key, named by one variable of the script, which luainkernel/harness#359
-settles. The root documents, `.claude/settings.json` and `.github/` are each project's own and are not
-read. A write through the shell, a redirection, `sed -i` or `cp`, is no Write or Edit and is not
+over the project's paths for what it keeps its own at a mount's path, and a path the layer lists under
+its `converging` key, a file or a directory, as a skill's, which `project_listed` of `project.sh` reads
+(luainkernel/harness#359). The root documents, `.claude/settings.json` and `.github/` are each
+project's own and are not read. A write through the shell, a redirection, `sed -i` or `cp`, is no Write or Edit and is not
 held. Its cases run over a fixture of a project, a layer, the harness's checkout and a checkout with no
 mount, and read the exit status alone, so the message it prints is read by hand.
 
