@@ -5,6 +5,10 @@ silent	{"implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], 
 silent	{"implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "review": "Workflow script file not found: /repo/.agents/skills/review-pr/review.js", "why": "the review did not run: Workflow script file not found"}
 silent	{"args": {"build": false, "reviewer": false}, "implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "review": "Workflow script file not found: /repo/.agents/skills/review-pr/review.js", "why": "the review did not run: Workflow script file not found"}
 silent	{"args": {"agents": {"groom": {}}}, "why": "not groomed: the groomer died"}
+# the groomer's prompt takes what the project is and its consumers from the project's AGENTS.md and the notes, so a project that is no kernel project's groom names no kernel and no LUNATIK_CONSUMERS
+silent	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["You hold the issue to its contract as the project's AGENTS.md asks", "consumers the project's AGENTS.md or the notes above name, where they name any"]}}
+fails	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["kernel"]}}
+fails	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["LUNATIK_CONSUMERS"]}}
 silent	{"why": "no review: the implementer died"}
 silent	{"implement": {"branch": "", "head": "h", "base": "b0", "findings_left": []}, "why": "no review: the issue closes with no change"}
 silent	{"args": {"push": false}, "implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "why": "no review: the session pushes the branch"}
