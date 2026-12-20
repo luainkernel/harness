@@ -30,6 +30,12 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   groomers that way, the cases having landed days after the issues were filed. A groomer's `decline` that
   shows an issue a workflow filed answered, or its premise false, closes it the same way, with the trace
   as its comment and no decision brought to the maintainer, who ordered it so that day.
+- The groomer and the implementer open by writing the issue's packet, `tools/issue-packet.sh <N> <base>`,
+  into the run's scratch directory and reading it whole: the issue and its comments, what `issue-since.sh`
+  says, each file and function the issue names as the base has them, and the case files that name them,
+  which an agent gathering them with its own reads pays for on every turn after (luainkernel/harness#509).
+  Where gh is absent the agents read the issue by curl, as before; `args.packet` names another script, by
+  its absolute path, as review.js's `args.packet` does.
 - A launch takes its place under the bound *Launching agents*, below, sets on what a session runs at once,
   where the host's load is the first figure `uptime` prints, which counts what every session runs
   there, and its CPUs those `nproc` counts. Past the bound the launch waits for a run to return, and

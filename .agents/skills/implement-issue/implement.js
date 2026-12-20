@@ -46,6 +46,8 @@
 //               CLAUDE.local.md, the host's and GitHub's; the launching session copies it from there
 //   gh          false where gh is absent: the agents write nothing to GitHub, and the pull request and
 //               the filing are the session's
+//   packet      the script that writes the issue's packet, which the groomer and the implementer read
+//               first, default tools/issue-packet.sh of the harness, as review.js takes its own packet
 //   build       what the host runs in place of the suite and the examples, review.js's own argument:
 //               a change whose done criteria are a run of its own tool spells that run here
 //   reviewer    false to run the review's build and its reader without its reviewer, review.js's own
@@ -105,6 +107,7 @@ const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
 const checkpoint = `${a.scratch}/${unit}/IMPLEMENT.md`
 const bodyFile = `${a.scratch}/${unit}/pull-request.md`
+const issuePacket = `${a.scratch}/${unit}/issue-packet.txt`
 const REVIEW = `${HARNESS}.agents/skills/review-pr/review.js`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const FIXES = 2
@@ -116,6 +119,13 @@ const PUSH = a.push === false
   ? 'Push nothing: the session that launched this workflow pushes the branch.'
   : 'Push each commit as a command of its own, as you make it.'
 const DRAFT = base === trunk ? '' : ' It opens as a draft (`-F draft=true`), which GitHub will not merge before its base.'
+// the packet's script reads GitHub through gh, so a launch where gh is absent leaves the agents their own reads
+const PACKET = a.gh === false ? '' : `
+PACKET: in your worktree, write the packet the machine gathers for the issue, and read it whole before anything
+else: \`bash ${a.packet || `${H}tools/issue-packet.sh`} ${a.issue} origin/${base} > ${issuePacket}\`. It carries
+the issue's body and comments, what ${H}tools/issue-since.sh says of it, each file and function it names as the
+base has them and the case files that name them, so open a file beyond it only for what it does not show.
+`
 const keeps = (name) => !(a.replaces || '').split(/\s+/).includes(name)
 // ceiling-guard.sh reads the ceiling and the checkpoint on this line of the prompt, which a launch with
 // no ceiling leaves out
@@ -148,7 +158,7 @@ ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
 CHECKPOINT: ${groomCheckpoint} is your memory across a death. If it exists, read it first and continue from
 it. Append a line per step as you take it, and your answer before you return.
 You read the kernel and hold the issue to its contract as the project's AGENTS.md asks.
-
+${PACKET}
 An issue is a request, not a decision to implement it. Judge it before you shape it:
 1. Its merit, before you build or measure anything: who has the need, read in the tree and in the clones
    LUNATIK_CONSUMERS lists, and how their code meets it today; the shape that changes nothing in this tree,
@@ -196,7 +206,7 @@ CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-p
 agent does for a workflow). If it exists, read it first and continue from it. Append a line per step as
 you take it, what you read, decided, committed and measured, and your answer before you return.
 You read the kernel, build, test and hold the change to its contract as the project's AGENTS.md asks.
-
+${PACKET}
 1. Read the issue and its comments, and the code and the sources they name; a cause is traced before it
    is written down (AGENTS.md, "Verify, do not assume"), and the comparison is read where the project's
    AGENTS.md, "Deciding what to change", asks it. An issue whose stimulus is out of the contract the
