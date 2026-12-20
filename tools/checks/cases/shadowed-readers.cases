@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repository shadowed-readers.fixture.sh builds, over the edits its files hold against HEAD
+# args
+# a field whose comment names another field that a function still reads: that reader is listed, exit 1
+fails	copy.c
+# a comment that names no field, a field nothing else reads, and a reader that sits in a comment: nothing
+silent	plain.c
+silent	alone.c
+silent	note.c
+# a file that is no C source and one that is not there: skipped
+silent	README
+silent	missing.c

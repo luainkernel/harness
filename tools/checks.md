@@ -171,6 +171,13 @@ regras contra isso no harness.. claro que tem que ir prum arquivo proprio"; awk 
 It runs at edit time and over a pull request's diff and annotates, since it reads lines and not the
 shell's grammar: a `|` inside a quoted message opens a command there that the shell never runs.
 
+`shadowed-readers.sh` reads a C file for a struct field a change adds to keep its own copy of a value another
+field carries, whose trailing comment names that field (`kp.addr`, `hook->nfops`), and lists the readers of the
+other field the file still has, since a copy has decided that the two can differ and each reader then has to say
+which of the two it wants. On luainkernel/lunatik#795 the copy was justified to the kernel line and the handler four lines above kept
+reading the original. It runs at edit time and over a pull request's diff, against `CHECK_BASE`, and annotates:
+it prints the readers and does not judge them. A file that is no C source or has no diff is skipped.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over
