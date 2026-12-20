@@ -28,7 +28,9 @@ A project mounts this repository as a git submodule, and every path this file, t
 and the scripts name under `tools/`, `.agents/` and `.claude/` is the harness's, under that mount;
 the project keeps its own checks, rules and skills at the same paths of its own tree. The mount is
 the one way in: a copy of the harness's files, in the project's tree or in another harness it
-installs, is a pin no bump moves, and `copies.sh` names one that a commit or a pull request records. What a
+installs, is a pin no bump moves, and `copies.sh` names one that a commit or a pull request records. A lesson
+given in a project's session lands in the harness unless it speaks of that project alone, as `unmarked.sh`
+and `unlinked.sh` hold (luainkernel/harness#546). What a
 shared script reads of the project it reads from the checkout, its `origin`, the branch `origin`'s
 HEAD names and where the mount sits, or from the project's `.agents/harness.conf`, whose keys
 `tools/checks/project.sh` reads and says what each is for. What the shared workflows do of the project's own, its build, its suite,
