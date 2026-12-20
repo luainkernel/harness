@@ -839,7 +839,7 @@ shell_commands() {
 		if (line != "") {
 			# past && the shell admits only a newline or a ( before the next command
 			if (joins)
-				line = (op ~ /&&/ ? "&&" : "") "\t" line
+				line = (op ~ /&&/ ? "&&" : op ~ /^[ \t]*\|&?[ \t]*$/ ? "|" : "") "\t" line
 			if (reads) {
 				line = (inner ? "$" O[q] : "") "\t" line
 				input("<" (lines + 1), first, last, hf)
@@ -1865,6 +1865,27 @@ marked() {
 # the commands the command field runs, each word a field: a space a word holds is the unit separator
 words() {
 	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v words=1 "$GH_CANON"
+}
+
+# the commands the command field runs, as words prints them with the assignments that lead into each
+# taken off, each after a flag and a tab: && where the command runs only once the command before it
+# succeeded, | where a pipe feeds it, $ where it runs inside a substitution of another command, whose line
+# comes before it, and nothing where it runs whatever the command before it returned. A command in a group, an if or a
+# subshell has the flag of its own join, so the first of a group that && follows reads as one that && joins
+joined() {
+	shell_commands "$1" 1 1 "" "" "" 1 1 | awk -F '\t' -v us="$US" '
+	{
+		flag = $1 != "" ? "$" : $2
+		n = split($3, W, us)
+		for (i = 1; i <= n && W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; i++)
+			;
+		line = ""
+		for (; i <= n; i++) {
+			gsub(/ /, us, W[i])
+			line = line (line == "" ? "" : " ") W[i]
+		}
+		print flag "\t" line
+	}'
 }
 
 # git's global options that take their value in the next word, as handle_options() in git.c reads

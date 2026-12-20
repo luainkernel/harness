@@ -69,6 +69,60 @@ pass	git push origin pull
 # leaves it no push to stop on, and the walk ends with the command's words
 pass	git -C push
 pass	git -c -C push origin b:b
+# a commit the pre-commit gate refuses leaves HEAD where it was, and a push after it publishes the
+# branch without it, unless && alone joins every command from the commit to the push
+block	git commit -m x; git push -u origin b
+block	git commit -m x\ngit push -u origin b
+block	git commit -m x || git push origin b
+block	git commit -m x & git push origin b
+block	git commit -m x | git push origin b
+block	git add a && git commit -m x; git log -1 && git push origin b
+block	git commit -m x || true && git push origin b
+block	git commit -F - <<'EOF'\nbody\nEOF\ngit push origin b
+block	bash -c 'git commit -m x; git push origin b'
+block	bash -c 'git commit -m x'; git push origin b
+block	git commit -m x && (git log -1; git push origin b)
+block	if git commit -m x; then git push origin b; fi
+block	git commit -m x && git log -1; git commit -m y && git push origin b
+block	git commit -m x && git push origin b; git push origin c
+block	X=$(git commit -m x); git push origin b
+block	git push origin b; echo $(git commit -m x)
+block	git commit -m x; echo $(git push origin b)
+# the words as the shell reads them, and git's own options before the verb
+block	git -C feature commit -m x; git -C feature push origin b
+block	git -c user.name="A B" commit -m x; git push origin b
+block	GIT_AUTHOR_NAME=x git commit -m x; git push origin b
+block	/usr/bin/git commit -m x; git push origin b
+block	git comm''it -m x; git push origin b
+block	cd feature && git commit --amend --no-edit; git push -f origin b
+# an alias that runs commit, itself or through another alias, is a commit
+block	git -C aliased ci -m x; git -C aliased push origin b
+block	git -C aliased cm; git -C aliased push origin b
+block	cd aliased && git ci -m x; git push origin b
+pass	git -C aliased ci -m x && git -C aliased push origin b
+pass	git -C aliased ci -m x; git -C aliased status
+pass	git -C feature ci -m x; git -C feature push origin b
+pass	git commit -m x && git push origin b
+pass	git commit -m x && git log -1 && git push -u origin b
+pass	git add a && git commit -m x && git push origin b
+pass	git commit -m x &&\ngit log -1 &&\ngit push origin b
+pass	git commit -F - <<'EOF' && git push origin b\nbody\nEOF
+pass	git commit -m "$(cat <<'EOF'\nmsg\nEOF\n)" && git push origin b
+pass	git commit -m x && git push origin b || echo failed
+pass	git commit -m x && git push origin b && git push origin c
+pass	git commit -m x && bash -c 'git push origin b'
+pass	git -C feature commit -m x && git -C feature push origin b
+pass	git commit -m x && git log $(git rev-parse HEAD) && git push origin b
+pass	git commit -m x && echo $(git push origin b)
+# a push to the remote the token file spells, whose $(cat file) runs inside the push's own word
+pass	git commit -m x && git push "https://x-access-token:$(cat /tmp/pat)@github.com/o/r.git" b
+pass	git commit -m x && git push "https://x-access-token:$(cat /tmp/pat)@github.com/o/r.git" b && git push --tags "https://x-access-token:$(cat /tmp/pat)@github.com/o/r.git"
+block	git commit -m x; git push "https://x-access-token:$(cat /tmp/pat)@github.com/o/r.git" b
+pass	git log -1; git push origin b
+pass	git push origin b; git commit -m x
+pass	git commit -m x; git status
+pass	git log --grep commit; git push origin b
+pass	echo 'git commit -m x; git push origin b'
 # a global option of git that takes its value in the next word, taken with that word, and the verb behind it
 # read, a -c value one word whatever spaces it holds
 block	git -C stopped push origin b
@@ -441,3 +495,8 @@ pass	bash -s -- x <<< 'git push origin pr/claude_x:pr/claude_x'
 # from its first word
 block	git log -1 > >(git push origin HEAD:master)
 pass	cat <(echo git push origin master)
+# a pipe drops the status of the command before it alone: one past the commit lets a failed commit stop the push
+pass	git commit -m x && git log -1 | cat && git push origin b
+pass	git commit -m x && git log | git push origin b
+block	git commit -m x | tee log && git push origin b
+block	git commit -m x; git log | git push origin b
