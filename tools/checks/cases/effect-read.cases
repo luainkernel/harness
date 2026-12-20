@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply
+# a reply that states an effect of code, read with no transcript, which holds no call that read code
+fails	The suite would fail in the full matrix and so hold the release's tag.
+fails	A suíte vai falhar na matriz completa e segurar a tag da release.
+fails	The two suites break once the pin moves past that commit.
+fails	O merge quebra o build.
+fails	The rebase conflicts on two files.
+fails	O CI travou no gate do título.
+fails	The test crashes on the missing file, or stops.
+fails	A suite da #123 está bloqueada pela #120.
+fails	The script holds up the merge.
+fails	Moved #12 to the release: its suite is held.
+# the effect in a sentence of its own, after one that says its source's claim
+fails	The issue says so. The suite fails.
+# an effect said as its source's claim, unchecked
+silent	The issue says the suite fails, unchecked.
+silent	Segundo a issue, a suíte falha; não verifiquei.
+silent	According to the report, the build breaks.
+silent	The body claims the merge breaks the tests.
+silent	A issue afirma que a suíte trava; não li o código.
+silent	The suite fails, as the issue states, not read yet.
+# a subject with no effect, an effect with no subject, a noun of the work that is no code, and a
+# subject that holds its own case
+silent	A suíte da #123 está rodando.
+silent	The suites passed.
+silent	The issue held nothing.
+silent	The block runs its suites at the end.
+silent	O bloco segue e a suíte de segurança passou.
+silent	The suite holds the case.
+# an effect in a fenced block or a quoted line, talked about
+silent	```\nthe suite fails\n```
+silent	> the suites fail on the missing file, and build their lists without the overlay's domains, or stop
+# an empty reply
+silent

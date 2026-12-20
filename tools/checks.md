@@ -1071,6 +1071,27 @@ is not that txt, and a full stop after it ends the path. The reply is the turn's
 text between its calls, already shown, is not counted. It is silent where the transcript cannot be read,
 and where the project replaces `decision`.
 
+`effect-read.sh` reads the same reply in the same hook, with the session's transcript, for an effect of
+code that an issue, a pull request's body or a run's report states and the turn relays as its own fact
+(AGENTS.md, *Deciding what to change*). It reads the reply a sentence a line, its fenced blocks and
+quoted lines left out, for one that names a suite, a test, a build, a CI, a gate, a merge, a rebase, a
+matrix, a pipeline, a script, a compile or an install beside what it does to the work, fails, breaks,
+crashes, stops, is blocked, is held, holds a release, a tag, a merge, a milestone, a queue or a launch,
+conflicts, in English and Portuguese, and names it where it is not said as its source's claim,
+"unchecked", "not read", "according to", "the issue says", "segundo", "não verificado", and no call of
+the turn, read back to the last prompt as `questions-file.sh` reads it, read code or probed it: a Read,
+a Grep, a NotebookRead or a WebFetch, or a shell call one of whose commands is neither `gh` nor `cd`,
+or is a `gh` that reads code at a commit or a run, `gh run`, `gh pr checks`, `gh pr diff`, or `gh api`
+of `contents/`, `compare/`, `commits/`, `check-runs` or `actions/`. A `gh` that reads an issue or writes
+one, an agent's or a workflow's return and a message read no code, since each is the writer's reading
+the rule is about. An issue said two end-to-end suites failed on a file a pin removed; a session that
+had read only the issue answered that the suite would hold a release's tag, and the issue moved to
+that release's milestone on the answer, though the suite, under `set -uo pipefail` with no `set -e`,
+read past the missing file and passed (luainkernel/harness#500). The check ties no effect to the file
+it names, so a turn that read any code passes a sentence about another, and a step taken with no
+reply that states its reason, a milestone moved alone, is the rule's: no hook reads why a call was
+made.
+
 `reboot-capture.sh` reads the same reply in the same hook, for a request for a reboot the checkout
 holds no capture for: the host is the one both projects run their suites on. `tools/prereboot.sh` saves what a reboot erases for every session on the host,
 and the others learn of the reboot when it is done, so the session that asks runs it. It

@@ -139,6 +139,10 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
   ends a question rather than opening one, and re-arguing the point it settles spends the exchange
   on what is already decided. A state you assert yourself is the other way round, and *Verify, do not
   assume* governs it: read it before writing it.
+* An effect of code an issue, a pull request's body or a run's report states, a suite failing, a
+  release held, is its writer's reading: the turn reads it in the code at the commit in question, or
+  in a probe it runs, before a reply states it or a milestone, a priority or a launch rests on it, or
+  says it as its source's claim, unchecked (`tools/checks/effect-read.sh`, luainkernel/harness#500).
 * A call the conventions here already settle is made, not escalated: decide it, note it in a line, and
   move on. A question is for a genuine fork — where the answer changes the outcome and no rule,
   precedent, or test resolves it. Asking whether to add a comment the tree's macros never carry spends

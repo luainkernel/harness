@@ -3,10 +3,11 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions and of
-# the next item named ready in on-stop.cases read, each a turn that opens on a prompt and makes the
-# calls its name says; replaced, a project that replaces the decision convention; and the mark
-# on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name;
+# Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions, of the
+# next item named ready and of an effect of code in on-stop.cases read, each a turn that opens on a
+# prompt and makes the calls its name says; replaced, a project that replaces the decision convention;
+# and the mark on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of
+# on-stop.cases name;
 # woken, a turn a run's notification started after a reply that ended on the clear notice, and spoken,
 # one a message of the maintainer's started after it.
 #
@@ -108,6 +109,16 @@ jq -nc '{type: "user", message: {role: "user", content: "e as perguntas?"}}' >> 
 turn compacted Write "$(write "$file" "$item")"
 jq -nc '{type: "user", isCompactSummary: true, message: {role: "user", content: "This session is being continued."}}' \
 	>> "$dir/compacted.jsonl" || exit 1
+# a turn that read only an issue, through gh issue view after a cd and with a pipe, or through gh api,
+# one that searched the code, one that read the code at a commit or a run's checks through gh, and one
+# that read the code in the turn before the last prompt
+turn issue Bash "$(shell "cd /w && gh issue view 500 --comments | grep -n suite")"
+turn issue-api Bash "$(shell "GH_PAGER= gh api repos/o/r/issues/500")"
+turn grep Grep "$(jq -nc '{pattern: "set -e", path: "/w/tests"}')"
+turn contents Bash "$(shell "gh api 'repos/o/r/contents/tests/e2e/suite.sh?ref=0123abc'")"
+turn checks Bash "$(shell "gh pr checks 12")"
+turn earlier-read Bash "$(shell "sed -n 1,20p /w/tests/e2e/suite.sh")"
+jq -nc '{type: "user", message: {role: "user", content: "e a release?"}}' >> "$dir/earlier-read.jsonl" || exit 1
 
 # a reply that ended on the clear notice, then a notification, or a message of the maintainer's and the reply to it
 notice=$'---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `h.md`\n\n---'

@@ -139,6 +139,35 @@ silent	Minha próxima tarefa é a atualização dos guias.
 # a step taken before the last prompt is no step of this turn
 # transcript: earlier.jsonl
 block	Minha próxima tarefa é a atualização dos guias.
+# a reply that states an effect of code in a turn that read no code, only an issue, an agent's or a
+# workflow's return, or wrote a comment, and in turns that read or searched the code, read it at a
+# commit or a run's checks through gh
+# transcript: none.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
+silent	The issue says the suite fails, unchecked.
+# transcript: issue.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: issue-api.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: agent.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: workflow.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: commented.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: read.jsonl
+silent	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: cat.jsonl
+silent	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: grep.jsonl
+silent	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: contents.jsonl
+silent	The suite would fail in the full matrix and so hold the release's tag.
+# transcript: checks.jsonl
+silent	The suite would fail in the full matrix and so hold the release's tag.
+# code read before the last prompt is no read of this turn
+# transcript: earlier-read.jsonl
+block	The suite would fail in the full matrix and so hold the release's tag.
 # a reply that says no decision is open beside a wait on him with no ID
 # transcript: none.jsonl
 block	Não há decisão nova para você.\nO design espera sua concordância.
