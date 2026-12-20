@@ -986,6 +986,21 @@ spelling that passed both (luainkernel/harness#303). A cycle a script file runs 
 text can read, so it goes through `tools/lunatik-host`, whose lock orders it against the cycles that
 take it too.
 
+`crash-guard.sh`, wired before a shell call beside `lunatik-lock.sh`, refuses an install, a reload, a run or a
+suite while a tree it reads, against its HEAD, drops a line that carries a crash guard: removing a guard and
+running the test that covers it reproduces the crash the guard prevents, and on the shared host that is a
+forced reboot (`CRASH_AB_OK=1` lifts it for an experiment the maintainer authorized). It reads the tree each `make install` of the line runs
+in, and every worktree of the project where the line installs nothing, runs before its install or moves a
+directory by a spelling it does not follow, and it refuses a line that writes a C source and installs or runs in
+one call, since the trees are read before the call runs. `guard-removed.sh` names the same lines in a C file at
+edit time, from `on-edit.sh`. A guard that only moved, into a helper, onto another index or into a checker a
+macro writes, is paired with the added line that took it in (`guards.sh`, which both source). The guards are
+the Lua API's, `luaL_argcheck`, `luaL_argexpected`, `luaL_checktype` and `luaL_checkudata`, and the names the
+project's `guards` key names, with `guardshape`, the `sed` expression that reduces a line to the guard it is
+where a checker spells it differently, and `guardwild`, the identifier a checker's body names the object by
+(`project.sh`). The marker forces the ask: it cannot check that the answer was yes, only that it was set on
+purpose.
+
 `functional.sh` takes a base and a head, reads the base from where the head forked from it, so a base that
 moved past the fork point does not lend the change its later commits, and names the files of the change
 that the host cycle reads: a C

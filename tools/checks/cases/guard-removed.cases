@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories crash-guard.fixture.sh builds, over the edits their worktrees hold against HEAD
+# args
+# a guard dropped: the Lua API's, one the project's guards key names, a class check with none to take it in
+named	d/lib/luaset.c
+named	e/lib/luaobj.c
+named	o/lib/luaobj.c
+# one that only moved, into a checker a macro writes or onto the identifier its body names, and a clean file
+silent	m/lib/luaobj.c
+silent	n/lib/luaobj.c
+silent	p/lib/luaset.c
+# the same line in a project whose conf names no guard, a file that is no C source and one that is not there
+silent	f/lib/luaobj.c
+silent	d/README
+silent	d/lib/missing.c

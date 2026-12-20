@@ -25,8 +25,8 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
   executing is replaced by a new file and a `mv`, never edited in place, since bash goes on reading the
   new file from the old offset. A script a cycle reruns lives under `scratch/`, since the reboot a crash
   forces clears `/tmp`.
-* A tree that drops a crash guard is not installed or run on the shared host (`tools/checks.md`, the
-  project's `crash-guard.sh`): the test that covers it reproduces the crash, and an experiment needs the
+* A tree that drops a crash guard is not installed or run on the shared host (`tools/checks.md`,
+  `crash-guard.sh`): the test that covers it reproduces the crash, and an experiment needs the
   maintainer's authorization first.
 
 # What was installed is what is tested
