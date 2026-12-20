@@ -88,7 +88,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   guard or the parser reading what it missed, runs its implementer and its fix on sonnet at high, and one
   that needs a design, a contract no case pins or more than one mechanism on opus: over
   luainkernel/harness#207, #210 and #212 sonnet took 20 to 40% more requests than opus over #202 and #203,
-  at about half the price a token, against the weekly limit the models share (D276).
+  at about half the price a token, against the weekly limit the models share (D276). Which of the two an
+  issue is the maintainer confirms before it launches on opus, "tem que ser confirmado antes de disparar
+  o opus" (D702, 2026-12-20): the session read luainkernel/harness#516 as a design and launched it on
+  opus at high alone.
 - An issue of the harness launches with `build` the run of its own checks, each step
   `.github/workflows/checks.yml` runs, `tools/checks/cases.sh` among them, over the branch against its
   base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
