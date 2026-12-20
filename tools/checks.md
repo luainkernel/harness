@@ -178,6 +178,11 @@ which of the two it wants. On luainkernel/lunatik#795 the copy was justified to 
 reading the original. It runs at edit time and over a pull request's diff, against `CHECK_BASE`, and annotates:
 it prints the readers and does not judge them. A file that is no C source or has no diff is skipped.
 
+`cppcheck-tests.sh` runs `cppcheck` over a userspace test C file under `tests/`, `*.bpf.c` and the code of
+the kernel left out, for the resource leaks, uninitialized variables and bounds that `-Wall` and a green test
+miss, and prints what it finds, whose paths are read before they are trusted. It runs at edit time and over a pull
+request's diff and says nothing where `cppcheck` is not installed.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over

@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory cppcheck-tests.fixture.sh writes, whose cppcheck reports every file it is handed
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# args
+# a userspace test source, at any depth under tests/: its findings printed, exit 1
+fails	tests/net/helper.c
+# a bpf object source, a header, a kernel module and a path that is not there: skipped
+silent	tests/probe.bpf.c
+silent	tests/net/helper.h
+silent	lib/module.c
+silent	tests/missing.c
+# a host without cppcheck runs nothing
+# env: PATH=bare
+silent	tests/net/helper.c
