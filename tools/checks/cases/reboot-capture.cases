@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply.md
+# a reboot of the host asked of the maintainer
+fails	Pode reiniciar o host?
+fails	Você pode rebootar agora.
+fails	# PODE REINICIAR A MÁQUINA
+fails	Can you reboot the host?
+# a restart of Claude Code, its process or the session, which clears nothing of the host
+silent	# 🧹🧹🧹 PODE REINICIAR O CLAUDE CODE 🧹🧹🧹
+silent	Você pode reiniciar o processo do Claude Code agora.
+silent	Pode reiniciar a sessão.
+silent	Can you restart the Claude Code process?
+# a reboot quoted is one talked about
+silent	O aviso leu "pode reiniciar" como reboot.
+

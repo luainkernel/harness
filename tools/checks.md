@@ -1075,7 +1075,10 @@ and the others learn of the reboot when it is done, so the session that asks run
 keys on the phrase that asks, "preciso que você reinicie", "can you reboot"; one that says what only a
 reboot clears, "só um reboot resolve", "needs a reboot", counts only while the host is stuck, a module
 `pinned.sh` names or a `lunatik` process in D state, since on a sound host it describes what a bug
-would leave. It passes when `scratch/reboot-*` holds a capture taken in the last hour.
+would leave. It passes when `scratch/reboot-*` holds a capture taken in the last hour. A restart of
+Claude Code, of its process or of the session, "pode reiniciar o Claude Code", clears nothing of the
+host and asks for no capture: on 2026-12-20 the reply that asked the maintainer to close and open
+Claude Code again, so a process would read the settings it started before, was held twice for one.
 
 `handoff.sh` reads the same reply in the same hook, for a command handed to the maintainer to copy: a
 line opening with `! `, Claude Code's prefix for a command he runs in the session, longer than 60
