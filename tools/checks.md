@@ -608,6 +608,21 @@ git cleans a message an editor gave in strip mode, which drops such a line witho
 for #1917's design note lost "#1905 settles..." that way. `-F` alone keeps it, and so does
 `--cleanup=whitespace`; `MESSAGE_OK=1` commits the message as git cleans it.
 
+`stop-guard.sh`, wired before a TaskStop and a shell call, refuses a stop of what runs that the maintainer
+did not answer a question about: a TaskStop of a task id, and a `kill`, `pkill` or `killall` of the pids
+or patterns its words name, a signal 0 or a list left out, in the session's own thread, unless the
+transcript shows a reply of the session that names the target and asks, with a question mark, followed
+by a message of his, or a message of his that names the target beside a word that orders a stop
+(AGENTS.md, *Deciding what to change*). On 2026-12-20 a session read "vamos terminar a implementacao,
+mas nao vamos fazer a revisao" as an order to stop the review of #500 and stopped it with no question,
+losing 1.36 million tokens read from the cache and a review that had written no finding
+(luainkernel/harness#518). The guard reads the transcript from its end back, through `jq`, and stops at
+the question; it reads that a question was asked and a message followed, not what the question says or
+what he answered, which is the rule's and his. It sees no kill a script runs, nor one whose target a
+variable names, which no question can name and which is refused, so a kill is by the pid or the name.
+A call of a subagent, which has no one to ask, and a transcript that cannot be read pass. Its cases run
+over the transcripts `cases/stop-guard.fixture.sh` writes.
+
 `implement-guard.sh`, wired before a shell call, refuses a commit in the session's own thread that
 carries code, a path the `code` key of the tree's `.agents/harness.conf` matches, staged before the
 call or by a `git add` in it: an implementation is written by

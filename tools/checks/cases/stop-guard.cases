@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory stop-guard.fixture.sh builds, whose transcripts hold the run b7k2
+# tool: TaskStop
+# transcript: asked.jsonl
+pass	{"task_id": "b7k2"}
+block	{"task_id": "c9d1"}
+# a question that names a longer id is not one that names this
+block	{"task_id": "b7"}
+# transcript: unanswered.jsonl
+block	{"task_id": "b7k2"}
+# transcript: unasked.jsonl
+block	{"task_id": "b7k2"}
+# transcript: vague.jsonl
+block	{"task_id": "b7k2"}
+# transcript: unnamed.jsonl
+block	{"task_id": "b7k2"}
+# transcript: ordered.jsonl
+pass	{"task_id": "b7k2"}
+block	{"task_id": "c9d1"}
+# transcript: para.jsonl
+block	{"task_id": "b7k2"}
+# transcript: other.jsonl
+block	{"task_id": "b7k2"}
+pass	{"task_id": "c9d1"}
+# transcript: sidechain.jsonl
+block	{"task_id": "b7k2"}
+# transcript: result.jsonl
+block	{"task_id": "b7k2"}
+# transcript: missing.jsonl
+pass	{"task_id": "b7k2"}
+# transcript: unanswered.jsonl
+# agent: sub
+pass	{"task_id": "b7k2"}
+# agent:
+# tool: Bash
+# transcript: killed.jsonl
+pass	kill 4242
+pass	kill -9 4242
+pass	/bin/kill -s TERM 4242
+pass	sudo pkill -f suite.sh
+block	kill 4243
+block	kill 4242 4243
+block	kill -9 4243
+block	pkill -f other.sh
+block	killall make
+# a target the shell expands is one no question names
+block	kill $pid
+# a signal 0 or a list sends none, and a command that only names kill runs none
+pass	kill -0 4243
+pass	kill -l
+pass	echo kill 4243
+pass	git log --grep kill
+# transcript: unanswered.jsonl
+block	kill 4242
+# transcript: asked.jsonl
+# agent: sub
+pass	kill 4243
