@@ -2561,28 +2561,28 @@ gh_option() {
 	}'
 }
 
-# the title the gh write <post>, as words prints it, gives a pull request, an issue or a release: the word gh
-# takes as --title or -t, or gh api as its title field, or name, a release's. It is read as that one word,
-# since among the words commands prints a word of a title, --btf or -s, reads as an option, and the endpoint
-# after as its last
+# the title the gh write <post>, as words prints it, gives a pull request, an issue or a release: the last word
+# gh takes as --title or -t, which it keeps of an option given twice, or gh api as the field its endpoint's
+# resource takes, name for a release and title for the rest. It is read as that one word, since among the words
+# commands prints a word of a title, --btf or -s, reads as an option, and the endpoint after as its last
 gh_title() {
-	printf '%s\n' "$1" | awk '
+	printf '%s\n' "$1" | awk "$GH_VALUED"'
 	{
-		for (i = 3; i <= NF; i++) {
-			if ($2 == "api" && $i ~ /^(-f|-F|--raw-field|--field)$/ && $(i + 1) ~ /^(title|name)=/)
-				title = substr($(i + 1), index($(i + 1), "=") + 1)
-			else if ($2 == "api" && match($i, /^--(raw-)?field=(title|name)=/))
-				title = substr($i, RLENGTH + 1)
+		split($0, W, " ")
+		key = $3 ~ /\/releases(\/[0-9]+)?$/ ? "name" : "title"
+		for (i = 3; i <= NF; i++)
+			if ($2 == "api" && $i ~ /^(-f|-F|--raw-field|--field)$/ && index($(i + 1), key "=") == 1)
+				title = substr($(++i), length(key) + 2)
+			else if ($2 == "api" && match($i, /^--(raw-)?field=/) && index(substr($i, RLENGTH + 1), key "=") == 1)
+				title = substr($i, RLENGTH + length(key) + 2)
 			else if ($2 != "api" && ($i == "--title" || $i == "-t"))
-				title = $(i + 1)
+				title = $(++i)
 			else if ($2 != "api" && $i ~ /^--title=/)
 				title = substr($i, 9)
-			else
-				continue
-			gsub(/\037/, " ", title)
-			print title
-			exit
-		}
+			else if (valued(1, $i))
+				i++
+		gsub(/\037/, " ", title)
+		print title
 	}'
 }
 

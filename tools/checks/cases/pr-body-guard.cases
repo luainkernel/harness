@@ -248,6 +248,23 @@ block	gh pr edit 12 --title 'tools/shade.sh: darken -s and lighten take only a s
 pass	gh pr edit 12 --title 'tools/shade.sh: darken -s takes a secret of 64 hex digits'
 pass	gh api -X PATCH -f title='luaebpf: a program file must name its default verdict' repos/luainkernel/lunatik/pulls/12
 block	gh api -X PATCH -f title='luaebpf: a program file names the verdict it returns where it stops' repos/luainkernel/lunatik/pulls/12
+# gh keeps the last title of an option given twice, and reads a word another option takes as its value as that
+# value, so a title is the last one the option names, whatever its spelling; and gh api posts the field its
+# endpoint's resource takes, title for a pull request and name for a release, the other ignored
+block	gh pr edit 12 --title 'fifo: a megabyte buffer loads' --title 'luaebpf: a program file names the verdict it returns where it stops'
+pass	gh pr edit 12 --title 'luaebpf: a program file names the verdict it returns where it stops' --title 'fifo: a megabyte buffer loads'
+block	gh pr edit 12 --title 'fifo: a megabyte buffer loads' -m x -t'luaebpf: a program file names the verdict it returns where it stops'
+block	gh pr edit 12 --title 'fifo: a megabyte buffer loads' -t='luaebpf: a program file names the verdict it returns where it stops'
+block	gh pr edit 12 -t 'fifo: a megabyte buffer loads' --title='luaebpf: a program file names the verdict it returns where it stops'
+block	gh pr create -t 'fifo: a megabyte buffer loads' -t 'luaebpf: a program file names the verdict it returns where it stops' --body-file named.md
+block	gh pr edit 12 --title 'luaebpf: a program file names the verdict it returns where it stops' --add-label --title
+block	gh pr edit 12 --title 'luaebpf: a program file names the verdict it returns where it stops' --milestone -t
+block	gh issue edit 25 --title 'fifo: a megabyte buffer loads' --title fifo
+block	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 -f name='fifo: a megabyte buffer loads' -f title='luaebpf: a program file names the verdict it returns where it stops'
+block	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 -f 'name=fifo: a megabyte buffer loads' --field=title='luaebpf: a program file names the verdict it returns where it stops'
+pass	gh api -X PATCH repos/luainkernel/lunatik/pulls/12 -f title='fifo: a megabyte buffer loads' -f name='luaebpf: a program file names the verdict it returns where it stops'
+block	gh api repos/luainkernel/lua/releases -f tag_name=v2 -f title=fifo -f name='The acme/ledger loader'
+pass	gh api repos/luainkernel/lua/releases -f tag_name=v2 -f name=fifo -f title='The acme/ledger loader'
 # a title a variable gives, read where the shell surely gives it that value, and one it may not refused unread
 pass	T='tools/shade.sh: darken -s takes a secret of 64 hex digits'; gh pr edit 12 --title "$T"
 block	T='tools/shade.sh: darken -s and lighten take only a secret of 64 hex digits'; gh pr edit 12 --title "$T"

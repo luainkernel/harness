@@ -394,7 +394,9 @@ and #2545 pass, and the seven they replaced fail, two on the length alone; of th
 from 2026-10-17 to 2026-11-14 it names 233, 231 of them past the length, and of the 355 subjects master
 took in that time, 322. `pr-body-guard.sh` refuses a write that gives a pull request of the family
 a title it names: `--title` or `-t` of `gh pr create`, `new` or `edit`, gh api's `title` field, read
-from the file `-F title=@` names, and the JSON `--input` sends. It refuses too a title it cannot read,
+from the file `-F title=@` names, and the JSON `--input` sends. Of a title an option names twice it reads
+the last, as gh keeps it, past a word another option takes as its value, and of gh api's fields the one the
+endpoint's resource takes, `name` for a release and `title` for the rest. It refuses too a title it cannot read,
 one the shell expands where `commands.sh` does not, a file the same command writes or gh's stdin holds,
 and a `gh pr create` given none, which opens under a commit's subject or the name of the branch.
 The title of every pull request
