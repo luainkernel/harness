@@ -213,6 +213,14 @@ other than `tests.lib`. It runs at edit time and over a pull request's diff and 
 luainkernel/lunatik's `tests/runtime/percpu_object` ran its failing case only on more than one CPU, and
 `tests/linux/errname` took `test` from a module that no longer held it, in a merge that did not conflict.
 
+`kthread.sh` reads the Lua of the project's own tree, the paths its `code` key names less `generated` and
+`vendored`, for a loop that polls `thread.shouldstop()` and gives the CPU up nowhere in its body: through
+`linux.schedule()`, a function of the file that calls it, or a receive, an accept, a wait or a sleep with a
+bound (`kernel.md`, *Execution contexts*). A thread that polls and spins never lets the runtime stop it: the
+reader and writer bodies of luainkernel/lunatik's `tests/rcu/object_grace` and `map_sync` looped on
+`shouldstop()` and a deadline with no pause of their own until luainkernel/lunatik#1167. It runs at edit time and over a pull
+request's diff and annotates, since it knows a pause by its name.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over
