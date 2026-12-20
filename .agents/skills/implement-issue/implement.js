@@ -182,7 +182,10 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    (${H}.agents/skills/review-pr/process.md, on a fix read against its module); then the smallest shape that
    meets the need, written first, beside the one the issue proposes and
    the alternatives, each with what it buys and what it costs, the comparison starting where the project's
-   AGENTS.md, "Deciding what to change", starts it. Read what the issue asks to be researched, in the
+   AGENTS.md, "Deciding what to change", starts it. An API that puts a decision, a walk or a refusal in a
+   C module that Lua calls is weighed against the shape that leaves it to the Lua caller over the module's
+   calls (${H}.agents/rules/code.md), and that shape, where it meets the need, is the first of your shapes.
+   Read what the issue asks to be researched, in the
    sources it names and on the web, and name what you read.${keeps('mechanism') ? ` A shape ${H}.agents/skills/pr-prep/conventions.md splits into two
    pull requests is two, the first in this run and the second in a run stacked on its branch, which the
    Update says.` : ''}

@@ -224,6 +224,10 @@ a path left to a later change, are a finding: the smallest shape that holds the 
 that replace what it subsumes, or the offer refused where no such shape exists. Your answer's fit is that reading of
 the final diff, your fixups included.
 
+A C function the diff adds to a module that Lua calls is read against ${H}.agents/rules/code.md: one that does what a
+Lua function of the tree already does, or that decides what the Lua caller could from the module's calls, is a
+finding against the rule, shipped as the fixup that leaves the calls in C and moves the rest to the Lua.
+
 Look for the smallest shape first: for every mechanism the diff adds (a registration path, a new API argument,
 a helper, a name), write the smaller change that would leave the same defect unreachable and why it was not
 taken${keeps('smallest') ? `; where correctness is equal and the shape is smaller, that is a finding, shipped as the fixup that
