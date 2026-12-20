@@ -10,7 +10,10 @@
 # that also runs one of those, and a git push from a tree with one in progress, the
 # session's cwd, any directory the command changes into or the one git -C gives the push,
 # the latter unless each push runs under the PUSH_OK=1 marker, an assignment before it (marked,
-# commands.sh), set once git status was read and the push is meant. It also blocks a
+# commands.sh), set once git status was read and the push is meant. It blocks a push that follows a
+# commit in the command unless && alone joins every command between them (joined, commands.sh), as a
+# commit the pre-commit gate refuses leaves HEAD where it was and a push after it publishes the branch
+# without it, with no marker that lets it through; an alias that runs commit is a commit. It also blocks a
 # --force-with-lease=<ref>:<hash> whose full hash does not name a commit the push's tree holds: git
 # sends it, and the remote refuses it as stale info, "failed to push some refs", with no word of the
 # lease. And it blocks a push that writes the trunk, master
@@ -101,7 +104,8 @@ if printf '%s\n' "$cmds" | grep -Eo "$git push( |\$)" | grep -Eiq " (-c|--config
 fi
 
 # an alias that runs push hides the words of the push: refused, through the aliases it names, as the
-# tree git runs it in defines them
+# tree git runs it in defines them; one that runs commit is read as the commit it is
+commit=commit
 while IFS=$'\t' read -r tree words; do
 	verb=${words%% *} seen=" "
 	while [[ $seen != *" $verb "* ]] && value=$(git -C "$tree" config "alias.$verb" 2> /dev/null); do
@@ -109,6 +113,7 @@ while IFS=$'\t' read -r tree words; do
 			echo "push-guard: 'git ${words%% *}' runs a push through an alias, whose words the guard does not read; run git push itself." >&2
 			exit 2
 		fi
+		[[ $value =~ (^|[^[:alnum:]_.-])commit([^[:alnum:]_.-]|$) ]] && commit+="|${words%% *}"
 		seen+="$verb " verb=${value%% *}
 	done
 done < <(git_runs "$cmds" "$cwd" "" repo)
@@ -117,6 +122,38 @@ printf '%s\n' "$cmds" | grep -Eq "$git push( |\$)" || exit 0
 
 if printf '%s\n' "$cmds" | grep -Eq "$git (rebase|merge|cherry-pick|am|revert|pull)( |\$)"; then
 	echo "push-guard: the command runs a rebase, merge, cherry-pick, am, revert or pull and a push; one that stops on a conflict leaves HEAD on the base, and the push publishes that as the branch. Read git status, then push as a command of its own." >&2
+	exit 2
+fi
+
+# a commit the pre-commit gate refuses leaves HEAD where it was, and a push that runs after it anyway
+# publishes the branch without it: the push follows a commit only where && alone joins every command
+# between them, so that a commit that fails stops the push. The line of a command in a substitution
+# comes after the lines of the commands around it, so it is no link of that chain and its place is not
+# known: a commit in one is a commit the command drops the status of, before any push of the command, and
+# a push in one follows any command that does not join it
+if ! joined "$input" | awk -F '\t' -v commit="$git ($commit)( |\$)" -v push="$git push( |\$)" '
+	$1 == "$" {
+		if ($2 ~ commit)
+			subcommit = 1
+		else if ($2 ~ push)
+			subpush = pushed = 1
+		next
+	}
+	{
+		# a pipe drops the status of the command before it alone, so it loosens the chain only past the commit
+		loose = loose || seen && ($1 == "|" ? last : $1 != "&&")
+		last = $2 ~ commit
+		if (last)
+			seen = 1
+		else if ($2 ~ push) {
+			pushed = 1
+			bad = bad || loose
+		}
+	}
+	END {
+		exit bad || subcommit && pushed || subpush && loose
+	}'; then
+	echo "push-guard: the command pushes after a commit that something other than && joins to it, so the push runs whatever the commit returned, and a commit the pre-commit gate refuses leaves HEAD where it was; join every command from the commit to the push with &&, or push as a command of its own after git log." >&2
 	exit 2
 fi
 

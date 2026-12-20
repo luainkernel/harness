@@ -1205,9 +1205,17 @@ from a tree with any of those in progress:
 the one that stops on a conflict leaves HEAD on the base with the branch's commits still to apply,
 and a push chained after it publishes that base as the branch. The push is a command of its own, after `git status` has
 been read; `PUSH_OK=1` overrides the guard for a push meant while a rebase stays paused in another
-tree. It also refuses a lease whose expected value is a full hash the push's tree resolves to no
-commit, `git rev-parse --verify` read in that tree: git sends a full hash it does not hold, and the
-remote refuses it as stale info, "failed to push some refs", with no word of the lease. On 2026-11-06
+tree. It refuses too a push that follows a `git commit` of the command unless `&&` alone joins every
+command between them, `commands.sh`'s `joined` reading the join of each: a commit the pre-commit gate
+refuses leaves HEAD where it was, and a push joined to it by `;`, a newline, `||`, `|` or `&`, which run
+it whatever the commit returned, publishes the branch without it and reports it pushed, as
+`git commit -m x; git push` did (luainkernel/harness#149). `git commit -m x && git log -1 && git push`
+passes, and so does `git commit -m x && git log -1 | cat && git push`, since a pipe drops the status of the
+command before it alone and only one right after the commit loosens the chain; a group, an `if` or a subshell between them is read by its own joins, so the push in it is
+refused, and an alias, looked up as the one that runs push is, that runs commit is a commit. No
+marker lifts it, `PUSH_OK=1` included. It also refuses a lease whose expected value is a full hash the
+push's tree resolves to no commit, `git rev-parse --verify` read in that tree: git sends a full hash it
+does not hold, and the remote refuses it as stale info, "failed to push some refs", with no word of the lease. On 2026-11-06
 and 2026-11-10 a session completed a branch's head from the nine characters it had seen, twice a hash
 that does not exist; the value comes from the checkout, `--force-with-lease=<branch>:$(git rev-parse
 origin/<branch>)`, which the refusal spells. A lease with no value, or one spelled as a ref or an
