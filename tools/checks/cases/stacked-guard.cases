@@ -97,6 +97,20 @@ block	gh api -X PATCH repos/luainkernel/lunatik/pulls/9 -q --input -f base=bump
 block	gh pr edit --title 8 9 --base bump
 block	gh pr edit --add-label 8 9 --base bump
 pass	gh pr edit 9 --title --base --base master
+# gh keeps the last base and the last of a switch it is given twice, and reads --draft=<bool> as that value
+block	gh pr create --base master --base pr/a --title t --head h
+block	gh pr create --base master -B pr/a --title t --head h
+block	gh pr create --base=master --base=pr/a --title t --head h
+pass	gh pr create --base pr/a --base master --title t --head h
+pass	gh pr create -B pr/a --base master --title t --head h
+block	gh pr create --base pr/a --draft --draft=false --title t --head h
+block	gh pr create --base pr/a --draft --draft=0 --title t --head h
+block	gh pr create --base pr/a --draft=false --title t --head h
+pass	gh pr create --base pr/a --draft=false --draft --title t --head h
+pass	gh pr create --base pr/a --draft=true --title t --head h
+pass	gh pr create --base pr/a --draft=1 --title t --head h
+block	gh pr edit 9 --base master --base bump
+pass	gh pr edit 9 --base bump --base master
 # and so does gh api, so a field or an --input that is the value of another option is none
 block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -q --field=draft=true
 block	gh api repos/luainkernel/lunatik/pulls -f base=pr/a -f head=h -q --input=draft.json
