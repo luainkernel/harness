@@ -183,6 +183,17 @@ the kernel left out, for the resource leaks, uninitialized variables and bounds 
 miss, and prints what it finds, whose paths are read before they are trusted. It runs at edit time and over a pull
 request's diff and says nothing where `cppcheck` is not installed.
 
+`kernel-answer.sh` reads commits rather than files, commits or a rev-range, and names one that builds a mechanism
+over a kernel primitive, RCU, a lock, a reference count, a module reference or deferred work, with a new function
+or field, in a body that cites neither a `Documentation/` page nor one of that family's own facilities: the
+kernel has usually answered the problem already, and the comparison belongs in the body where the reviewer
+reads it. `Documentation/RCU/whatisRCU.rst` says "Will readers need to block? If so, you need SRCU", and
+luainkernel/lunatik#1158 spent four review rounds and a crashed host on a snapshot and a deferred-free list
+for it. It names too a field added beside an embedded kernel object that records the same fact itself, a
+`bool` beside the `hlist_node` whose unlink already leaves `pprev` NULL, with what the object says. It
+annotates, since a body can cite the page and still not read it; `advisory.sh` runs it over each commit of a
+change.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over
