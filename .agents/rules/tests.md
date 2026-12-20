@@ -91,7 +91,19 @@ Tests are shell scripts emitting KTAP plus a kernel side Lua script.
   that passes because the race is rare is not covering the race;
 * a test for an exactly once property runs on the path where that property is structural, and the
   header says which path and why. The same assertion on a path that can migrate CPUs mid way passes
-  for the wrong reason.
+  for the wrong reason;
+* a test that wedges the host when the fix is absent, rather than failing, checks before its stimulus
+  that the loaded module carries the fix, by a symbol only the fixed build has in `/proc/kallsyms`, or,
+  where the check is inline and has no symbol, by its message read from the module file
+  (`grep -aF "$REFUSAL" "$(modinfo -n <module>)"`), and skips when it does not: a test run by hand runs
+  against whatever is loaded. A comparison of `srcversion` alone proves that the loaded module is the
+  installed file and nothing about the file, so a checkout ahead of its install runs the case against the
+  old module;
+* a failure is read before anything is run again: a rerun that passes measures the rerun and not the
+  code, and the ring buffer is no record, since a test clears it at its start. The journal keeps every
+  unit's lines (`tools/journal.sh`), and the window around the test's own prints shows a host process
+  acting on what the test created; the errno the line carries is matched to the kernel function that
+  returns it between the last print that came out and the one that did not.
 
 A test is not done until the README the project keeps of its tests, `tests/README.md` in Lunatik,
 describes it and its suite runs it, a new suite included. Same commit, or a fixup of it.
