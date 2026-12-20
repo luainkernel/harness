@@ -61,6 +61,16 @@ On top of it:
   with no fenced block and no sentence on why no script is shown, "Nothing a script calls changes",
   and the commits' words, a cell, a stimulus, a plan line, a fixup, a squash, "this push", in a change
   that is not the tests' or the harness's.
+- A change no script meets, a refactor of code a contributor extends, has that contributor for the
+  reader of its API and takes paragraphs of its own: what extending the code costs today; what the
+  contributor writes now, in a fenced block; the work that waits on it, each issue or pull request
+  named; and the sentence that no script changes, with what showed it. The opcodes, functions and
+  files it touches, a file it moves and the comments it adds are the mechanism, and a body that
+  speaks of them in place of those paragraphs breaks this rule. luainkernel/luaebpf#159 told its
+  new calls in prose, with no fenced block, listed the eleven opcodes by name, a moved file and its
+  LDoc, and never said that luainkernel/luaebpf#121 and three pull requests waited on it; its
+  reader named that as remarks and passed it, and the maintainer found it out of line with the
+  bodies before it.
 - A body the session posts, opening a pull request or editing one, is read first by a reader with none
   of the change's history, the `harness-body-reader` agent, which `review.js` runs with neither phase:
 
