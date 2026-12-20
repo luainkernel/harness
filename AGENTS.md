@@ -103,9 +103,6 @@ is written or judged.
 An issue states the need, its contract and the API the maintainer settled, the types, names and calls
 a script sees, and leaves the code's inner structure to whoever implements it: a sentence that
 prescribes a helper, a loop or a step two functions share is read as the spec, and weighed by no one.
-#1895 asked the two walks of a set to share the step from one level to the next, and #1896 wrote
-`luaset_next` and kept it because the issue asked, where the tree spells a loop that two functions
-share as a foreach macro.
 
 Each deliverable that an epic, a phase of one or a design note plans names the maintainer's words or
 the issue that asks for it, quoted, and one that names none is a decision brought to him before it
@@ -135,6 +132,11 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
   before it directs: "...; entendido?" asks whether the order was understood, and the turn says what it
   would do and waits for the go. Work already ordered, by him or by a convention, goes on: a question
   about it takes the step it finds ready.
+* A session does not stop, kill or interrupt what it started and runs, a workflow, an agent, a suite,
+  on its own reading: it asks the maintainer, naming what runs, what it has done, what stopping it
+  loses and what goes on if it is left, and waits for his answer. A message of his that it reads as an
+  order to stop is confirmed the same way, unless it names the run and says to stop it: "SEMPRE antes
+  de interromper algo confirme comigo" (luainkernel/harness#518, `tools/checks/stop-guard.sh`).
 * A fact the maintainer states is taken as given and acted on, not verified back: "#736 is merged"
   ends a question rather than opening one, and re-arguing the point it settles spends the exchange
   on what is already decided. A state you assert yourself is the other way round, and *Verify, do not
@@ -150,11 +152,7 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
 * A need a consumer states is met first in that consumer's own code, over the API it already holds:
   the tree takes it only where that code cannot meet it, traced, and the shape that changes nothing
   here is the first one weighed, before anything is built or measured. That other embeddings carry an
-  answer to the same need makes it common, not this tree's. #2442 asked the core to bound the work of
-  a runtime's callback for an embedding that bounds it with a count hook in its own Lua, where each
-  escape the core would have closed has a fix over the Lua that embedding holds; its groomer spent
-  three hours and 337k tokens measuring the VM, proposed two lines of the fork that gave it new
-  behaviour, and the maintainer had to ask twice what the core bought before the issue closed.
+  answer to the same need makes it common, not this tree's.
 
 ## Patches and commits
 
