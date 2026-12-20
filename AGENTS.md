@@ -150,11 +150,7 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
 * A need a consumer states is met first in that consumer's own code, over the API it already holds:
   the tree takes it only where that code cannot meet it, traced, and the shape that changes nothing
   here is the first one weighed, before anything is built or measured. That other embeddings carry an
-  answer to the same need makes it common, not this tree's. #2442 asked the core to bound the work of
-  a runtime's callback for an embedding that bounds it with a count hook in its own Lua, where each
-  escape the core would have closed has a fix over the Lua that embedding holds; its groomer spent
-  three hours and 337k tokens measuring the VM, proposed two lines of the fork that gave it new
-  behaviour, and the maintainer had to ask twice what the core bought before the issue closed.
+  answer to the same need makes it common, not this tree's (`.agents/rules/shape.md`).
 
 ## Patches and commits
 

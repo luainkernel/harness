@@ -25,3 +25,10 @@ no trace showed; its review kept the copy for one read per byte, and the maintai
 out. What `AGENTS.md`, `CONVENTIONS.md` or `.agents/rules/` asks of the code, quoted, the helper a grown
 function's new step is or the predicate a condition of three tests names, is part of the small shape
 and not past it, so no review is asked to make and remove the same helper.
+
+A need a consumer states is met first in that consumer's own code (`AGENTS.md`, *Deciding what to
+change*), so the shape that changes nothing in the tree is the small one. #2442 asked the core to
+bound the work of a runtime's callback for an embedding that bounds it with a count hook in its own
+Lua, where each escape the core would have closed has a fix over the Lua that embedding holds; its
+groomer spent three hours and 337k tokens measuring the VM, proposed two lines of the fork that gave
+it new behaviour, and the maintainer had to ask twice what the core bought before the issue closed.
