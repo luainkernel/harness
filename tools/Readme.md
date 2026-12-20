@@ -1,7 +1,7 @@
 # Additional tools
 
 Each GitHub tool here reads the repository the checkout's `origin` names, and `issues.sh`,
-`issue-since.sh` and `pr-status.sh` another one `LUNATIK_REPO` names.
+`issue-since.sh`, `issue-packet.sh` and `pr-status.sh` another one `LUNATIK_REPO` names.
 
 ## ci-wait.sh
 
@@ -32,6 +32,17 @@ in the words `pr-body.sh` reads that closes none.
 ```sh
 GH_TOKEN=... bash tools/issues.sh 657     # the fsnotify epic and its phases
 GH_TOKEN=... bash tools/issues.sh 1001    # one issue and the pull requests that name it
+```
+
+## issue-packet.sh
+
+Prints what a groomer and an implementer read of an issue before they judge it: its body and comments,
+what `issue-since.sh` says of it, each file it names as the base has it, each function it names whole where
+the base defines it, and the case files, under a `tests/` or a `cases/` directory, that name one of them.
+The implement-issue workflow writes it into the run's scratch directory for both agents.
+
+```sh
+GH_TOKEN=... bash tools/issue-packet.sh 1895 origin/master    # lib/luaset.c whole, and the luaebpf case that names it
 ```
 
 ## issue-since.sh
