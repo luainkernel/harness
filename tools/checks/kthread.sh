@@ -31,11 +31,7 @@ for file in "$@"; do
 	# the path in the tree, so that a checkout under a directory named lib is not all in scope
 	top=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2> /dev/null) || continue
 	path=$(git -C "$(dirname "$file")" rev-parse --show-prefix)${file##*/}
-	code=$(project_conf code "$top")
-	generated=$(project_conf generated "$top")
-	vendored=$(project_conf vendored "$top")
-	{ [ -n "$code" ] && [[ $path =~ $code ]]; } || continue
-	grep -qE "${generated:-^$}|${vendored:-^$}" <<< "$path" && continue
+	project_code "$top" "$path" || continue
 
 	awk -v file="$file" '
 	BEGIN { pause = "schedule[[:space:]]*\\(|yield[[:space:]]*\\(|receive|accept[[:space:]]*\\(|wait|sleep" }

@@ -16,12 +16,9 @@
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
 tree=${1:-.}
-code=$(project_conf code "$tree")
-generated=$(project_conf generated "$tree")
-vendored=$(project_conf vendored "$tree")
-[ -n "$code" ] || exit 0
-empty=$(git -C "$tree" ls-files '*.c' | grep -E "$code" | grep -vE "${generated:-^$}|${vendored:-^$}" |
+empty=$(git -C "$tree" ls-files '*.c' |
 	while read -r source; do
+		project_code "$tree" "$source" || continue
 		object=${source%.c}.o
 		[ -f "$tree/$object" ] && [ -z "$(nm --defined-only "$tree/$object")" ] && echo "$object"
 	done)
