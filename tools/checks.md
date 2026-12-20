@@ -221,6 +221,15 @@ reader and writer bodies of luainkernel/lunatik's `tests/rcu/object_grace` and `
 `shouldstop()` and a deadline with no pause of their own until luainkernel/lunatik#1167. It runs at edit time and over a pull
 request's diff and annotates, since it knows a pause by its name.
 
+`copied.sh` reads the functions a change adds or edits in the C of the project's own tree, the files its `code`
+key names less `tests`, for a run of 16 tokens that a function of the C its `vendored` key names spells too, in
+sequences of eight no other C file of the tree spells: code another project wrote is reused, not copied
+(`kernel.md`, *Deciding what to change*). luainkernel/lunatik#2347 copied the loop of `project()` in
+`lua/lmathlib.c` into `lib/lualinux.c`, 22 tokens in a row, under no note. A function under a
+`based on <function>() @ <path>` note follows that method on purpose and is not named. It annotates, since a
+run can be the one way to write a loop, and reads nothing where the project names no vendored code or the
+submodules are not checked out.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over
