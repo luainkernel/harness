@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories kernel-answer.fixture.sh builds, each of one commit over a base, the check over HEAD
+# args
+# a function over RCU and one over a lock, whose bodies name no kernel answer: each named, exit 1
+# cwd: rcu
+fails	HEAD
+# cwd: locking
+fails	HEAD
+# the body names the page of the family, or a facility of it: nothing
+# cwd: cited
+silent	HEAD
+# cwd: refcount
+silent	HEAD
+# a lock call added to a function the base has is no mechanism: nothing
+# cwd: call
+silent	HEAD
+# a bool beside an embedded hlist_node, whatever the body cites, is named with what the node records
+# cwd: field
+fails	HEAD

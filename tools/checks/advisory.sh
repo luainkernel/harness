@@ -44,6 +44,7 @@ done
 for check in $(project_conf commit); do
 	report "$check" "$(for commit in $commits; do bash "$own/$check.sh" "$commit" 2>&1; done)"
 done
+report kernel-answer "$(for commit in $commits; do bash "$dir/kernel-answer.sh" "$commit" 2>&1; done)"
 report title "$(git log --reverse --format=%s "$base..$head" | bash "$dir/title.sh" 2>&1)"
 true
 
