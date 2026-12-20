@@ -36,6 +36,17 @@ it in a note of one line above it, `/* based on math_random() @ lua/lmathlib.c *
 there. #2347 first copied the loop of `project()` into `lib/lualinux.c` under no note, and its fixup then
 put Lua.org's copyright on the whole file.
 
+A C module that Lua calls exposes the calls of the library or kernel API it wraps, and what decides,
+walks or refuses by policy is the Lua that calls it: the C keeps the checks that stop a wrong argument
+from crashing and trusts what its Lua layer guarantees, and a C function that does what a Lua function
+of the tree already does, or that decides what its Lua caller could from the module's calls, is policy in
+the wrong language. luainkernel/luaebpf#150 added 167 lines to `loader.c` for the place a TC program takes
+on a tcx chain: an enum of places, an `opendir`/`readdir` walk of another run's pin directory that keeps
+the `-link` pins, the pick of the first or the last of that run's links and the refusals, where
+`bin/lunatik` already walks a run's pins in Lua. The C the feature needs is three libbpf calls, the id of
+the link a pin holds, a hook's chain in the order it runs and the tcx attach with a relative link id, and
+the CLI's Lua picks the place from them.
+
 Reshaping or renaming an API means updating every consumer, grepped for — including consumers in
 stacked or sibling pull requests that will rebase onto the change. A caller left on the old shape
 compiles against a Lua module and only fails when its code path runs. The grep is taken on the

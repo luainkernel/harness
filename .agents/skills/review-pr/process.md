@@ -114,7 +114,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   source, and the shape pass, grepping the file's own siblings for the
   form the tree uses: a predicate written as a function in a header of macros, a comment on one
   member of a struct whose members carry none, a wrapper a vararg made unnecessary, a field the
-  accessor could read from `current`. A guard added to shared code for one of its callers, Lunatik's core for one
+  accessor could read from `current`, and, for a C function added to a module that Lua calls, the
+  rule of `.agents/rules/code.md` on which side holds the policy: one that does what a Lua function of
+  the tree already does, or that decides what its Lua caller could from the module's calls, is a finding.
+  A guard added to shared code for one of its callers, Lunatik's core for one
   binding, is read against every caller with the same shape before the verdict, module by module, and a consumer
   found leaves as an issue. Each comment the
   diff adds or rewrites is read as a stranger would, with the code around it and nothing else, a fixup
