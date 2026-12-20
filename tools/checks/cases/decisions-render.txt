@@ -157,18 +157,30 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
-<session>/decisions-items.txt:13: D9: no 📌 line
-<session>/decisions-items.txt:13: D9: no ❗ line
-<session>/decisions-items.txt:13: D9: option 2 is lettered C, where it takes B
-exit 1
+exit 0
 --- decisions.txt
 Decisões: <now>
 
-Responda pelo ID e pela letra (ex.: D7A).
+Responda pelo ID e pela letra (ex.: D11A).
 
 Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D11. Entra no topo?
+==============================================================================
+
+   📌 a decisão nova
+
+   ❗ é a que ele lê primeiro
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D11A, porque sobre B c.
 
 
 ==============================================================================
@@ -203,6 +215,13 @@ D8 (<now>): Mantém o nome do arquivo?
 
 --- decisions-items.txt
 # the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D11. Entra no topo?
+📌 a decisão nova
+❗ é a que ele lê primeiro
+A) Sim.
+B) Não.
+over B: c.
+
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
@@ -213,7 +232,167 @@ B) A sessão escreve o arquivo à mão, como até aqui.
 C) O arquivo é escrito por um hook a cada resposta.
 over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
 over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
+exit 0
+--- decisions.txt
+Decisões: <now>
 
+Responda pelo ID e pela letra (ex.: D11A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D11. Entra no topo?
+==============================================================================
+
+   📌 a decisão nova
+
+   ❗ é a que ele lê primeiro
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D11A, porque sobre B c.
+
+
+==============================================================================
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
+   dos itens da sessão?
+==============================================================================
+
+   📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
+      sessão, com as letras trocadas de lugar
+
+   ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
+      outra pergunta
+
+   ⏸ espera a escolha do formato, que só ele faz
+
+   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
+      que o formato é do script e não da memória de uma sessão, que o
+      reescreve a cada turno.
+
+   B) A sessão escreve o arquivo à mão, como até aqui.
+
+   C) O arquivo é escrito por um hook a cada resposta.
+
+   Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
+   outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
+   não conhece a ordem em que as opções foram mostradas.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+--- decisions-items.txt
+# the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D11. Entra no topo?
+📌 a decisão nova
+❗ é a que ele lê primeiro
+A) Sim.
+B) Não.
+over B: c.
+
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
+📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
+❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+⏸ espera a escolha do formato, que só ele faz
+A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
+   e não da memória de uma sessão, que o reescreve a cada turno.
+B) A sessão escreve o arquivo à mão, como até aqui.
+C) O arquivo é escrito por um hook a cada resposta.
+over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
+over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
+<session>/decisions-items.txt:19: D9: no 📌 line
+<session>/decisions-items.txt:19: D9: no ❗ line
+<session>/decisions-items.txt:19: D9: option 2 is lettered C, where it takes B
+exit 1
+--- decisions.txt
+Decisões: <now>
+
+Responda pelo ID e pela letra (ex.: D11A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D11. Entra no topo?
+==============================================================================
+
+   📌 a decisão nova
+
+   ❗ é a que ele lê primeiro
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D11A, porque sobre B c.
+
+
+==============================================================================
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
+   dos itens da sessão?
+==============================================================================
+
+   📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
+      sessão, com as letras trocadas de lugar
+
+   ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
+      outra pergunta
+
+   ⏸ espera a escolha do formato, que só ele faz
+
+   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
+      que o formato é do script e não da memória de uma sessão, que o
+      reescreve a cada turno.
+
+   B) A sessão escreve o arquivo à mão, como até aqui.
+
+   C) O arquivo é escrito por um hook a cada resposta.
+
+   Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
+   outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
+   não conhece a ordem em que as opções foram mostradas.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+--- decisions-items.txt
+# the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D11. Entra no topo?
+📌 a decisão nova
+❗ é a que ele lê primeiro
+A) Sim.
+B) Não.
+over B: c.
+
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
+📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
+❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+⏸ espera a escolha do formato, que só ele faz
+A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
+   e não da memória de uma sessão, que o reescreve a cada turno.
+B) A sessão escreve o arquivo à mão, como até aqui.
+C) O arquivo é escrito por um hook a cada resposta.
+over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
+over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
 D9. sem o resto
 A) um
 C) outro

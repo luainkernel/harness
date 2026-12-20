@@ -16,7 +16,10 @@
 # `answered: <the answer>` under an item moves it, with its question and the answer, to
 # decisions-respondidas.txt, and out of the items. A decision already shown keeps its letters, so the
 # recommended option is the first of the items, always `A)`, and a decision rewritten with another
-# recommended one takes a new ID.
+# recommended one takes a new ID. An item whose ID the decisions.txt the last render wrote does not show
+# moves to the top of the items, under the lines that open the file, those new in one render in their
+# order: a decision enters at the top, where the maintainer reads first, whatever line the session
+# wrote it on, and an item already shown keeps the place the session gave it.
 # The file is plain text in the maintainer's language, the header with the date, the line he answers by,
 # the legend of the marks and the path of the answered ones, then each decision under two blank lines and
 # a rule of = above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
@@ -38,8 +41,13 @@ WIDTH=78
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
+# the IDs the last render showed, each at the head of its question's line; none at a first render
+shown=$(grep -oE '^D[0-9]+\.' "$dir/decisions.txt" 2> /dev/null | tr -d . | tr '\n' ' ')
+[ -f "$dir/decisions.txt" ] && first=0 || first=1
+
 # in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for an emoji
-LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -v out="$tmp" '
+LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -v out="$tmp" \
+	-v shown="$shown" -v firstrender=$first '
 	function columns(s,   wide) { wide = gsub(/[\360-\364]|❗|⏸|✅/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
 	function rule(   s, i) { for (i = 0; i < width; i++) s = s "="; return s }
 	# a continuation stands under the text past the mark or the letter its line opens with, and flat under the line
@@ -86,7 +94,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 			if (index("BCDEFGHIJKLMNOPQRSTUVWXYZ", l) == 0 || index("ABCDEFGHIJKLMNOPQRSTUVWXYZ", l) > nopt)
 				problem("`over " l ":` names no option but the first")
 	}
-	function flush(   o, i, l, why) {
+	function flush(   o, i, l, why, fresh) {
 		if (id == "")
 			return
 		if (f["answered"] != "") {
@@ -94,9 +102,14 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 			wrap("   ", "Resposta: " f["answered"], out "/answered")
 			print "" > out "/answered"
 		} else {
-			printf "%s", raw > out "/rest"
+			fresh = !firstrender && !(id in was)
+			if (fresh) {
+				sub(/\n+$/, "\n", raw)
+				printf "%s\n", raw > out "/new"
+			} else
+				printf "%s", raw > out "/rest"
 			check()
-			o = out "/open"
+			o = out (fresh ? "/opennew" : "/open")
 			print "\n\n" rule() > o
 			wrap("", id ". " f["q"], o)
 			print rule() "\n" > o
@@ -119,6 +132,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 		split("", f)
 		split("", over)
 	}
+	BEGIN { n = split(shown, ids, " "); for (i = 1; i <= n; i++) was[ids[i]] = 1 }
 	{ line = $0; sub(/^[[:space:]]+/, "", line); sub(/[[:space:]]+$/, "", line) }
 	line ~ /^D[0-9]+\./ {
 		flush()
@@ -134,7 +148,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 		next
 	}
 	id == "" {
-		if (line == "" || line ~ /^#/) print $0 > out "/rest"
+		if (line == "" || line ~ /^#/) print $0 > out "/head"
 		else { first = NR; problem("a line before any item") }
 		next
 	}
@@ -167,6 +181,11 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	}' "$items" || exit 1
 
 answered=$dir/decisions-respondidas.txt
+# the items new in this render open the decisions, as they open the items below
+if [ -s "$tmp/new" ]; then
+	cat "$tmp/opennew" "$tmp/open" > "$tmp/all" 2> /dev/null
+	mv "$tmp/all" "$tmp/open"
+fi
 open=$(grep -m 1 -oE '^D[0-9]+' "$tmp/open" 2> /dev/null)
 {
 	echo "Decisões: $(date '+%Y-%m-%d, %Hh%M')"
@@ -187,7 +206,12 @@ open=$(grep -m 1 -oE '^D[0-9]+' "$tmp/open" 2> /dev/null)
 if [ -s "$tmp/answered" ]; then
 	[ -f "$answered" ] || printf 'Decisões respondidas, na ordem em que foram respondidas\n\n' > "$answered"
 	cat "$tmp/answered" >> "$answered"
-	cat "$tmp/rest" > "$items"
+fi
+if [ -s "$tmp/new" ]; then
+	# the item that stood above a new one at the end of the file keeps no blank line under it
+	cat "$tmp/head" "$tmp/new" "$tmp/rest" 2> /dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "$items"
+elif [ -s "$tmp/answered" ]; then
+	cat "$tmp/head" "$tmp/rest" 2> /dev/null > "$items"
 fi
 (cd "$dir" && sha256sum decisions.txt decisions-items.txt > decisions.sum)
 exit 0
