@@ -84,6 +84,9 @@ paths:
   `@function <class>:<method>` block there, with no function under it. A `--` comment placed directly
   before a `---` doc block silences that block; keep any rationale note above the doc block or inside
   the function.
+* Sections of a file are told apart by what LDoc groups, `/*** @section name */` in C and a doc block
+  in Lua, never by a decorative banner, `--== name ======`, `-----` or `####`: a banner is noise that
+  generates no documentation.
 * A new module needs an entry in `config.ld`, inserted in alphabetical order; the site lists it from
   there.
 * Do not insert code between a doc block and the function it documents.
