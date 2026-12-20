@@ -67,3 +67,12 @@ named, not one discovered at that consumer's build.
   is registered, with an error that names the reason, rather than shipping an approximation. Lifting
   the refusal afterwards is one line and a test. The reason is written where the refusal is made, so
   the change that removes it finds the refusal and lifts it.
+* Variants that differ only by a datum come from a table that holds the datum, not from copies of
+  the code, and a change that adds one more variant adds a row to the table, not another copy.
+  `lib/bpf/map.lua` of luaebpf wrote one constructor by hand for each map type,
+  `map.hash(name, spec)` returning `declare("hash", name, spec)` and the same for `array` and
+  `lru_hash`, beside a `kinds` table that listed the three; luainkernel/luaebpf#157 and
+  luainkernel/luaebpf#155 each added more of the same wrapper, and no review named it
+  (luainkernel/harness#536). A loop over `kinds` makes every constructor, as does an `__index` that
+  builds and memoizes one on first use. Variants that differ by a step and not by a datum are not
+  this rule, and stay as functions.

@@ -240,6 +240,12 @@ rest as it stands:
 ${JSON.stringify(a.body)}` : ''}${a.title && !a.pr ? `
 It opens with the title ${JSON.stringify(a.title)}, and your answer's title is that one with what the final diff
 makes untrue, or ${H}tools/checks/title.sh names, rewritten.` : ''}
+
+Variants the diff adds that differ only by a datum are read against ${H}.agents/rules/code.md: a function, a
+branch or a block copied from a sibling with another name, constant or type in it is a finding, whether the
+copy is new or one more of the copies the change extends, shipped as the fixup
+that moves the datum into a table and makes the variants from it.
+
 For every read the diff removes, name what was stored, sized or kept only for that read. For every helper the
 diff extracts from functions that existed, read each caller's steps against the checks the helper now makes, in
 the order the old bodies ran them: a step one caller keeps around the helper's call is an argument the helper
