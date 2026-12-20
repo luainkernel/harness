@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory unmarked.fixture.sh builds, each case the project the check reads the file of, a
+# change the commit of the project does not hold
+# args
+# a bullet the change adds that names nothing of the project fails, at the line it adds
+# env: BASH_ENV=../lines.sh
+# env: EXPECT=AGENTS.md:5: unmarked: this passage names nothing of proj, not its name, a path of its tree or a check of its .agents/harness.conf: it binds every project, so it goes in the harness, or names what makes it the project's
+# cwd: added
+status 1	AGENTS.md
+# env: BASH_ENV=
+# a bullet that names the project, a file of its tree, lib/, a path its api key matches, a check its keys
+# name and a file of its tools passes
+# cwd: marked
+silent	AGENTS.md
+# AGENTS.md and tools/checks/pre-commit are the harness's too, and name nothing of the project
+# cwd: shared
+fails	AGENTS.md
+# what is already there is named and fails nothing, beside the bullet the change adds that names the project
+# env: BASH_ENV=../lines.sh
+# env: EXPECT=AGENTS.md:5: unmarked: this passage, already here, names nothing of proj: it moves to the harness or names what makes it the project's
+# cwd: legacy
+silent	AGENTS.md
+# env: BASH_ENV=
+# a line the change adds to a bullet is read alone: a sentence that names nothing fails though the bullet names the project
+# cwd: partial
+fails	AGENTS.md
+# a bullet the change edits is a passage it adds, unless the line it edits names something
+# cwd: touched
+fails	AGENTS.md
+# cwd: touchedmarked
+silent	AGENTS.md
+# a rule, a skill and a script of the project that name nothing fail, and the ones that name the project do not; a
+# rule that is front matter and a title holds no passage, and a file outside the four paths, or in a directory
+# of tools/checks, is not read
+# cwd: files
+fails	.agents/rules/bare.md
+silent	.agents/rules/marked.md
+silent	.agents/rules/front.md
+fails	.agents/skills/t/SKILL.md
+fails	tools/checks/bare.sh
+silent	tools/checks/named.sh
+silent	tools/checks/cases/bare.cases
+silent	lib/b.c
+silent	README.md
+# the index is read where CHECK_STAGED is set: a passage staged fails though the working tree dropped it, one in
+# the working tree alone is not read, and the passages already there are not printed
+# env: CHECK_STAGED=1
+# cwd: staged
+fails	AGENTS.md
+# cwd: unstaged
+silent	AGENTS.md
+# cwd: stagedmark
+silent	AGENTS.md
+# env: CHECK_STAGED=
+# the harness's own checkout holds what binds every project
+# cwd: harness
+silent	AGENTS.md

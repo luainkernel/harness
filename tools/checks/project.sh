@@ -64,6 +64,8 @@
 #              .agents/harness.conf, else from the workspace's .agents/projects/<path>/harness.conf,
 #              for a project whose tree holds no file of the harness, and the post guards read its
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
+# unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
+# the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
 # A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
 
 # the checkout of the harness this file is in, through any link to it

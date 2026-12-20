@@ -9,6 +9,8 @@ silent	{"file_path": "clean.txt", "content": "the key"}
 silent	{"file_path": "ignored.txt", "content": "the key"}
 silent	{"file_path": "tracked.txt", "content": "the key"}
 silent	{"file_path": "gone.txt", "content": "the key"}
+# a passage of the project's AGENTS.md that names nothing of it is handed back
+block	{"file_path": "AGENTS.md", "content": "the lesson"}
 # tool: Edit
 block	{"file_path": "leak.txt", "old_string": "key", "new_string": "keys"}
 

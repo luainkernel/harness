@@ -9,6 +9,7 @@
 #   clean    a text file that carries nothing of its machine
 #   leaky    a text file that names a home directory
 #   none     nothing
+#   unmarked an empty commit and a staged AGENTS.md whose one bullet names nothing of the project
 #   unlinked a staged .claude/rules/own.md, a file of the project's own, and no link to a rule of the harness
 #   with/workspace, without/workspace  the workspaces of workspace.sh, each with lib/c.c staged, a file
 #            with a header and no trailing blank line, in plain, which holds no .agents/, in project,
@@ -25,12 +26,13 @@
 
 dir=$1
 cases=$(cd "$(dirname "$0")" && pwd)
-for name in gitlink clean leaky none unlinked; do
+for name in gitlink clean leaky none unmarked unlinked; do
 	git init -q "$dir/$name" && cd "$dir/$name" || exit 1
 done
 cd "$dir/gitlink" && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,mount
 cd "$dir/clean" && echo 'nothing of a machine' > notes.txt && git add notes.txt
 cd "$dir/leaky" && printf "see /%s/someone/work\n" home > notes.txt && git add notes.txt
+cd "$dir/unmarked" && git -c user.name=cases -c user.email=cases@example.invalid commit -q --allow-empty -m base && printf '* A lesson about the kernel that holds for any project.\n' > AGENTS.md && git add AGENTS.md
 cd "$dir/unlinked" && mkdir -p .claude/rules && echo 'a rule of the project' > .claude/rules/own.md && git add .claude
 cat > "$dir/stderr.sh" <<'STDERR'
 exec 2>&1
