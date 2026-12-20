@@ -18,8 +18,8 @@ and a generated artifact forced past `.gitignore` (`machine-leak.sh`), and the t
 rule, the refusal of a staged conflict marker, of a source file without its copyright and license
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
 range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
-mount holds (`converging.sh`) and of a tracked
-link under `.claude/` that points at nothing (`pre-commit`). Each takes file paths and skips what does
+mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing and of a rule or a
+skill of the harness that no link of the project's `.claude/` names (`pre-commit`). Each takes file paths and skips what does
 not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
 `luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
@@ -74,6 +74,26 @@ which stages a pull request's diff over the head's tree, the head: a commit made
 middle of a pull request whose head repairs it, is read by neither. Its cases run over a fixture of a
 project with a link to a rule and one to a skill the mount holds, one to a rule and one to a skill it
 does not, one the mount dropped after the commit and one by an absolute path.
+
+`unlinked.sh` names each rule of the harness's `.agents/rules` and each skill of its `.agents/skills` that no
+link the index of a checkout tracks under `.claude/rules` or `.claude/skills` reaches, as
+`unlinked: <path>`, and `pre-commit` runs it, so it fails the commit and the `Checks` run of every tree
+that runs the mount's gate. Claude Code loads a rule or a skill of a project through the link `.claude/`
+holds to it, and one the harness gains after the project linked its files loads in no session of it,
+without a word: `c.md`, `api.md` and `design.md` loaded in neither Lunatik nor luaebpf, and `links.sh`
+names a link that points at nothing and not the one that was never made (luainkernel/harness#546, "a
+forma como foi separado o harness prejudicou a todos os projetos"). A link counts when it resolves to
+the file the mount holds, and a name that matches does not: a file of the project's own under the name
+of a rule, as Lunatik's `c.md` and `api.md`, or a copy of one, loads in place of the harness's, and the
+`omits` key of the project's `.agents/harness.conf` declares it, a rule by its file name and a skill by
+its directory, as it does a rule the project does without. It reads the harness this script is in, the
+mount's checkout as the session reads it, so the commit that bumps the mount fails until it links what
+the bump adds or names it. A project that tracks nothing under `.claude/rules` and `.claude/skills`
+loads its rules by no link, and the harness's own checkout loads none, so each passes silent. Its cases
+run over a fixture of a project that links every rule and skill, one that names a file of its own under
+`omits`, one that names what it lacks, one that lacks a rule, one that lacks a skill, one with a file of
+its own under a rule's name, one with the skills copied, one whose link no index tracks and one that links
+rules and no skill.
 
 `title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
 `pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its

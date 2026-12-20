@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory unlinked.fixture.sh builds, each case the checkout the check is handed and the
+# directory its mount, mount/, holds the harness in
+# args
+# every rule and skill of the harness linked, a file of the project's own under the name of a rule that the
+# project names under omits, and the rules and skills it names under omits that it does not link
+# cwd: linked
+silent	. mount
+# cwd: ownomits
+silent	. mount
+# cwd: omits
+silent	. mount
+# no .claude, a harness's own checkout, and a link no index tracks
+# cwd: none
+silent	. mount
+# cwd: self
+silent	. .
+# the rule or the skill with no link is named by its path, and the line after it says what to do
+# env: BASH_ENV=../lines.sh
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: rule
+status 1	. mount
+# env: EXPECT=unlinked: .claude/skills/t\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: skill
+status 1	. mount
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: untracked
+status 1	. mount
+# a file of its own under the name of a rule, and a copy of the skills, are no link to the harness's
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: own
+status 1	. mount
+# env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: dirs
+status 1	. mount
+# env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: rulesonly
+status 1	. mount

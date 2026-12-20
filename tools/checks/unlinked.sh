@@ -1,0 +1,49 @@
+#!/bin/bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# Names each rule of the harness's .agents/rules and each skill of its .agents/skills that no link the
+# index of the checkout <dir> tracks under .claude/rules or .claude/skills reaches, as `unlinked: <path>`,
+# and exits 1 when it names one, unless the omits key of the project's .agents/harness.conf names it
+# (project.sh): Claude Code loads a rule or a skill of a project through the link .claude/ holds to it,
+# and one the harness gains after the project linked its files loads in no session of the project, without
+# a word, as c.md, api.md and design.md loaded in neither Lunatik nor luaebpf, and links.sh names a link
+# that points at nothing and not the one that was never made (luainkernel/harness#546). A file of the
+# project's own under the name of one, as Lunatik's c.md and api.md, or a copy of it, loads in place of the
+# harness's and is declared under omits, since a name that matches is no link to it. A project that tracks
+# nothing under .claude/rules and .claude/skills does not load its rules through Claude Code, and the
+# harness's own checkout loads none through links, so each passes silent. The harness it reads is the one
+# this script is in, its mount's checkout as the session reads it, or the directory <harness>.
+# pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
+# gate, as a bump of the mount that adds a rule fails until the project links it or names it.
+# Usage: bash tools/checks/unlinked.sh [<dir> [<harness>]]
+
+. "$(dirname "$(readlink -f "$0")")/project.sh"
+
+cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
+harness=${2:-$(harness_root)}
+[ "$top" -ef "$harness" ] && exit 0
+
+rules=$(git ls-files -- .claude/rules | sed 's#^\.claude/rules/##; s#/.*##')
+skills=$(git ls-files -- .claude/skills | sed 's#^\.claude/skills/##; s#/.*##')
+[ -n "$rules$skills" ] || exit 0
+
+omits=$(project_conf omits . | tr ' ' '\n')
+unlinked=
+for rule in "$harness"/.agents/rules/*.md; do
+	[ -f "$rule" ] || continue
+	name=${rule##*/}
+	{ [ ".claude/rules/$name" -ef "$rule" ] && grep -qxF "$name" <<< "$rules"; } || grep -qxF "$name" <<< "$omits" || unlinked+="unlinked: .claude/rules/$name"$'\n'
+done
+for skill in "$harness"/.agents/skills/*/; do
+	[ -d "$skill" ] || continue
+	name=$(basename "$skill")
+	{ [ ".claude/skills/$name" -ef "$skill" ] && grep -qxF "$name" <<< "$skills"; } || grep -qxF "$name" <<< "$omits" || unlinked+="unlinked: .claude/skills/$name"$'\n'
+done
+
+[ -n "$unlinked" ] || exit 0
+printf '%s' "$unlinked"
+echo "Claude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place."
+exit 1
+

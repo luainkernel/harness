@@ -15,6 +15,9 @@ silent
 # a file the check reads and finds a home directory in
 # cwd: leaky
 fails
+# a project that links no rule of the harness
+# cwd: unlinked
+fails
 # a project of a workspace whose tree holds no file of the harness takes replaces=blank from the
 # workspace's file for it, and a file with no trailing blank line passes
 # env: BASH_ENV=../../super.sh
