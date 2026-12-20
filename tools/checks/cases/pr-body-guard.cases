@@ -394,6 +394,24 @@ block	cd sub && gh api graphql -F query=@ready.graphql -f id=$X
 pass	gh api repos/luainkernel/lunatik/pulls/5 --jq .title
 block	gh api repos/luainkernel/lunatik/pulls/$N --jq .title
 pass	gh api 'repos/{owner}/{repo}/pulls/7' --jq .title
+# gh api fills {owner}, {repo}, {branch}, :owner, :repo and :branch in the value of each -F and --field before it
+# sends it, a name they complete is sent whole and the guard reads it as no name: such a value is a text no guard
+# read, a GraphQL query or a title among them, and a -f value, sent as written, and a file -F names with @ are not
+block	gh api graphql -F query='mutation { create{branch}(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -F query='mutation { update{owner}(input: {id: "I_1" body: "x"}) { clientMutationId } }'
+block	gh api graphql --field query='mutation { create{repo}(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql --field=query='mutation { create{repo}(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -Fquery='mutation { create{branch}(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -F query='mutation { create:branch (input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api graphql -F query='{branch} { viewer { login } }'
+block	gh api graphql -f query='{ viewer { login } }' -F name='{repo}'
+block	GH_TOKEN=$(cat tok) gh api graphql -F query='mutation { create{branch}(input: {repositoryId: "R_1" title: "t"}) { issue { number } } }'
+block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F title='fifo: a megabyte buffer loads :repo' -F body=@named.md
+block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master --field title='{owner}: a megabyte buffer loads' -F body=@named.md
+pass	gh api graphql -f query='{ viewer { login } } # {branch} :repo' -f name='{repo}'
+pass	gh api graphql -f query='{ viewer { login } }' -F name=:owners -F id=I_1
+pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F title='fifo: a megabyte buffer loads' -F body=@named.md
+pass	GH_TOKEN=$(cat tok) gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@named.md
 # a word the shell may expand past a literal endpoint, or past the verb of a write the guards read, or a noun or a
 # verb the shell writes, becomes a field, an option or a write they did not read, and makes a read a write: the same
 # fields spelled out pass, and so do a filter --jq or --template gives, made of jq's brackets and braces, but where
