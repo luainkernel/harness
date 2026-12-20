@@ -218,7 +218,7 @@ write, a `$`, a backtick or a brace expansion in an endpoint's query or fragment
 (luainkernel/harness#144, luainkernel/harness#224, luainkernel/harness#225), the filter `--jq` or `--template` gives held
 to the `$`, the backtick and, in a word of its own, what may expand into an option, since jq spells its own
 brackets and braces, and a release
-whose notes come from its tag, `--notes-from-tag`, as inline notes are (luainkernel/harness#172). So is a write the guards read that its command runs under
+whose notes come from its tag, `--notes-from-tag`, as inline notes are (luainkernel/harness#172), and a gh api `-F` or `--field` value that holds a placeholder gh fills before it sends it, `{owner}`, `{repo}`, `{branch}`, `:owner`, `:repo` or `:branch`, a GraphQL query or a title among them, which a name it completes, `create{branch}` for a branch named `Issue`, reads as no name (luainkernel/harness#163); a `-f` value is sent as written and `--input` is not filled. So is a write the guards read that its command runs under
 `GH_REPO`, set before it, among `env`'s words or by an `export` before it: gh takes the repository from
 it and the guards from `-R` and the endpoint, so they read a write to another repository as one to the
 checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. So is a gh api write to

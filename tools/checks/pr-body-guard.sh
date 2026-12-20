@@ -217,7 +217,8 @@ unread() {
 # glob or tilde expansion or an extended glob, which the shell turns into an endpoint, a verb, a field, an option or a
 # query no guard read; the filter --jq or --template gives is jq's, whose brackets and braces are its own, and is held
 # to the $, the backtick and, in a word of its own, what may expand into an option: a word that opens with -, * or ?,
-# or a brace expansion that spells a -
+# or a brace expansion that spells a -; and the value of a -F or --field of gh api that holds a placeholder gh fills
+# before it sends ({owner}, {repo}, {branch}, :owner, :repo, :branch), as it fills no -f value and no --input file
 expanded() {
 	printf '%s\n' "$1" | awk -v cli="^($verbs)\$" '
 	function filter(i) {
@@ -226,16 +227,20 @@ expanded() {
 	function option(i) {
 		return $i ~ /[$`]/ || $i !~ /^--(jq|template)=/ && ($i ~ /^[-*?]/ || $i ~ /\{[^}]*(,|\.\.)/ && $i ~ /[{,}]-/)
 	}
+	function filled(i) {
+		return $2 == "api" && ($i ~ /^--field=/ || $(i - 1) ~ /^(-F|--field)$/) &&
+			$i ~ /\{(owner|repo|branch)\}|:(owner|repo|branch)([^A-Za-z0-9_]|$)/
+	}
 	$1 ~ /^([^ ]*\/)?gh$/ {
 		last = NF - ($NF ~ /^--cwd=/)
 		for (i = 2; i <= last; i++)
-			if (filter(i) ? option(i) : $i ~ /[$`*?]|\{[^}]*(,|\.\.)|\[[^]]+\]|^~|[=:]~/ || i == last && $i ~ /[@+!]$/)
+			if (filled(i) || (filter(i) ? option(i) : $i ~ /[$`*?]|\{[^}]*(,|\.\.)|\[[^]]+\]|^~|[=:]~/ || i == last && $i ~ /[@+!]$/))
 				found = found || i < 4 || $2 == "api" || ($2 " " $3) ~ cli
 	}
 	END {
 		exit !found
 	}' || return 0
-	echo "pr-body-guard: a word of this gh command holds what the shell may expand, a \$, a backtick, a brace, glob or tilde expansion or an extended glob, and the guard reads the command before the shell writes it, so it cannot tell the verb, the endpoint, the field, the option or the GraphQL query that word becomes from one that carries text no guard read: spell the endpoint and the fields out, and pass a text from a file, -F <field>=@<file> to gh api." >&2
+	echo "pr-body-guard: a word of this gh command holds what the shell may expand, a \$, a backtick, a brace, glob or tilde expansion or an extended glob, or the value of a -F field holds a placeholder gh fills, {owner}, {repo}, {branch}, :owner, :repo or :branch, and the guard reads the command before the shell or gh writes it, so it cannot tell the verb, the endpoint, the field, the option or the GraphQL query that word becomes from one that carries text no guard read: spell the endpoint and the fields out, send a value with -f, which gh sends as written, and pass a text from a file, -F <field>=@<file> to gh api." >&2
 	exit 2
 }
 
