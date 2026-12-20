@@ -2542,22 +2542,20 @@ gh_field() {
 	}'
 }
 
-# the value the gh pr write <post> passes to its option <long>, or to <short>, read past each value
+# the value the gh pr write <post> passes to its option <long>, or to <short>, read past each value: the last,
+# which gh keeps of an option given twice
 gh_option() {
 	printf '%s\n' "$1" | awk -v long="$2" -v short="$3" "$GH_VALUED"'
 	{
 		split($0, W, " ")
 		for (i = 3; i <= NF; i++)
-			if ($i == long || $i == short) {
-				print $(i + 1)
-				exit
-			}
-			else if (index($i, long "=") == 1) {
-				print substr($i, length(long) + 2)
-				exit
-			}
+			if ($i == long || $i == short)
+				value = $(++i)
+			else if (index($i, long "=") == 1)
+				value = substr($i, length(long) + 2)
 			else if (valued(1, $i))
 				i++
+		print value
 	}'
 }
 

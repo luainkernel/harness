@@ -29,8 +29,9 @@ creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
 moves=$(gh_writes "$cmds" 'pr edit' '^repos/[^/]+/[^/]+/pulls/[0-9]+$')
 [ -n "$creates$moves" ] || exit 0
 
-# whether the create <write> asks for a draft: --draft or -d on gh pr, past each option's value,
-# draft=true in the JSON gh api sends, which takes the fields beside it to the query string, or a
+# whether the create <write> asks for a draft: --draft or -d on gh pr, past each option's value, the last
+# of them deciding, as gh keeps the last of a switch given twice, or --draft=<bool>, a value gh reads as
+# true; draft=true in the JSON gh api sends, which takes the fields beside it to the query string, or a
 # draft=true field
 draft() {
 	local body
@@ -40,10 +41,12 @@ draft() {
 			split($0, W, " ")
 			for (i = 3; i <= NF; i++)
 				if ($i ~ /^(--draft|-d)$/)
-					exit 0
+					draft = 1
+				else if (match($i, /^--draft=/))
+					draft = substr($i, RLENGTH + 1) ~ /^(1|t|T|true|True|TRUE)$/
 				else if (valued(1, $i))
 					i++
-			exit 1
+			exit !draft
 		}'
 		return
 	fi
