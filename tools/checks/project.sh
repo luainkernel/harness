@@ -175,6 +175,20 @@ project_conf() {
 	sed -n "s/^$1=//p" "$conf" 2> /dev/null | tail -n 1
 }
 
+# whether the path <path> of the checkout <top> matches the extended regex its project names under <key>; no
+# key names nothing
+project_has() {
+	local pattern
+	pattern=$(project_conf "$1" "$2")
+	[ -n "$pattern" ] && [[ $3 =~ $pattern ]]
+}
+
+# whether the path <path> of the checkout <top> is the project's own code: one its code key names, less what its
+# generated and vendored keys name
+project_code() {
+	project_has code "$1" "$2" && ! project_has generated "$1" "$2" && ! project_has vendored "$1" "$2"
+}
+
 # whether the project of the checkout <dir> keeps the convention <name> of CONVENTIONS.md, which it does
 # unless its replaces key names it
 project_keeps() {
