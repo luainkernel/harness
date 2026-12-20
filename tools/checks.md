@@ -194,6 +194,14 @@ for it. It names too a field added beside an embedded kernel object that records
 annotates, since a body can cite the page and still not read it; `advisory.sh` runs it over each commit of a
 change.
 
+`empty-units.sh` reads a built tree for an object of its own C that defines no symbol, `nm --defined-only` of
+the `.o` beside each tracked `.c` the `code` key of the project's `.agents/harness.conf` names, less
+`generated` and `vendored`, and fails naming it: a unit wholly under a guard the kernel it built against leaves
+unset, `IS_REACHABLE(CONFIG_CRYPTO_ECDH)`, compiles to nothing and the build passes without it, so
+luainkernel/lunatik#2360's `crypto.kpp` was compiled on no kernel the CI built until the job set the option. A
+project's build runs it after the build, as `bash harness/tools/checks/empty-units.sh`; it takes the tree as its
+argument, the current one by default, and reads a source whose object was not built as nothing.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over
