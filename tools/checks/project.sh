@@ -23,6 +23,8 @@
 #              moved into a checker a macro writes is not read as dropped; none leaves each line as it is
 #   guardwild  the identifier the body of such a checker names the object by, which stands for any name in a
 #              line the guard moved from; none pairs no guard that way
+#   stimulus   what a script that reaches into the runtime's own bookkeeping spells, an extended regex, which
+#              contract.sh finds in a finding about to be filed and pr-body-guard.sh refuses it for
 #   host       the Lua that runs once on the host, where lua-style.sh names an alias of a module's field
 #   edit       the file checks of its own on-edit.sh runs over an edited file
 #   advisory   the file checks of its own advisory.sh runs over a change
