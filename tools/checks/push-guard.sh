@@ -28,7 +28,9 @@
 # whose words the guard does not read. The tree is read where the command names it with a cd, pushd, -C,
 # --git-dir or GIT_DIR, its path literal or a variable an earlier command of the same shell surely
 # gives a literal value and no other word names; one named by another variable is read as the
-# directory the command runs from, or not at all (luainkernel/harness#150).
+# directory the command runs from, or not at all (luainkernel/harness#150). A push with a word the shell may
+# write over, which commands.sh marks, or one whose program the reader leaves unknown, is refused, and no
+# marker lifts it (luainkernel/harness#145).
 # Silent (exit 0) on everything else.
 # Reads the command field of the raw hook input, which embeds it verbatim; the description
 # beside it is not a command.
@@ -118,6 +120,12 @@ while IFS=$'\t' read -r tree words; do
 	done
 done < <(git_runs "$cmds" "$cwd" "" repo)
 
+# a push with a word the shell may write over, or whose program the reader leaves unknown, may write the trunk
+if unread=$(unread_push "$input"); then
+	echo "push-guard: '$unread' is a push with a word the shell may write over, which the guard reads as written, so it cannot tell the destination or the option it becomes; spell the words out." >&2
+	exit 2
+fi
+
 printf '%s\n' "$cmds" | grep -Eq "$git push( |\$)" || exit 0
 
 if printf '%s\n' "$cmds" | grep -Eq "$git (rebase|merge|cherry-pick|am|revert|pull)( |\$)"; then
@@ -169,7 +177,7 @@ while IFS=$'\t' read -r tree words; do
 		[[ $word =~ ^--force-with-lease=(refs/heads/)?([^:]*):([0-9a-f]{40})$ ]] || continue
 		branch=${BASH_REMATCH[2]} sha=${BASH_REMATCH[3]}
 		git -C "$tree" rev-parse --verify --quiet "$sha^{commit}" > /dev/null && continue
-		echo "push-guard: the lease expects $sha, a commit $tree does not hold, and the remote refuses it as stale info; take the value from the checkout: --force-with-lease=$branch:\$(git rev-parse origin/$branch)" >&2
+		echo "push-guard: the lease expects $sha, a commit $tree does not hold, and the remote refuses it as stale info; read the value from the checkout, git rev-parse origin/$branch, and write the hash out: --force-with-lease=$branch:<hash>" >&2
 		exit 2
 	done
 done < <(git_runs "$cmds" "$cwd" push repo)

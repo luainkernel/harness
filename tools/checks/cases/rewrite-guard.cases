@@ -4,7 +4,7 @@
 pass	git push --force-with-lease origin restacked
 pass	git push origin +restacked
 pass	git push https://example.invalid/r.git restacked.new:refs/heads/restacked --force-with-lease=refs/heads/restacked:restacked.old
-pass	git push "https://example.invalid/$(printf %s r).git" restacked.new:refs/heads/restacked --force-with-lease=refs/heads/restacked:restacked.old
+block	git push "https://example.invalid/$(printf %s r).git" restacked.new:refs/heads/restacked --force-with-lease=refs/heads/restacked:restacked.old
 block	git push --force-with-lease origin kept
 # the words as the shell reads them: a quote and an ANSI-C quote joined
 block	git pu''sh --force-with-lease origin kept
@@ -175,3 +175,30 @@ block	git -c push.default=tracking -c branch.restacked.merge=refs/heads/kept pus
 pass	git -c push.default=upstream -c branch.restacked.merge=refs/heads/restacked push -f origin restacked
 pass	git -c push.default=simple -c branch.restacked.merge=refs/heads/kept push -f origin restacked
 pass	git -c push.default=upstream -c branch.restacked.merge=refs/heads/kept push -f origin restacked:restacked
+# a word the shell may write over, which commands.sh marks, may be the force, the remote or the branch the push
+# writes, whatever the words around it read as, and no marker lifts the refusal
+block	git push -f origin HEAD:{kept,restacked}
+block	git push -f origin {kept,restacked}
+block	git push -f origin HEAD:[k]ept
+block	git push -f origin HEAD:$(git branch --show-current)
+block	git push --force-with-lease origin HEAD:"$B"
+block	git push --force-with-lease=kept:$V origin kept
+block	git push -f "$R" kept
+block	git push $F origin kept
+block	git push origin "$S"
+block	git push origin ~/kept
+block	git $O push -f origin kept:kept
+block	git -c "$K" push -f origin kept:kept
+block	{git,push} -f origin kept:kept
+block	nice "-$X" git push -f origin kept:kept
+block	bash -P -c 'git push -f origin kept:kept'
+block	REWRITE_OK=1 git push -f origin "$S"
+# a word the shell does not write over is read as written
+pass	git push -f origin 'HEAD:{kept,restacked}'
+pass	B=restacked; git push --force-with-lease origin "$B"
+pass	git commit -m "refuse a push of $x" && git push origin restacked
+pass	git -C "$D" push -f origin kept:kept
+# a remote whose user part alone reads a token file names its host and repository as written
+pass	git push --force-with-lease=kept:0a546312895b398d28f8dcd5157d2141c2ca0f67 "https://x-access-token:$(cat t)@github.com/o/r.git" HEAD:kept
+block	git push -f "https://$(evil)@github.com/o/r.git" HEAD:kept
+block	git push -f "https://x-access-token:$(cat t)@github.com/o/r.git" {kept,restacked}

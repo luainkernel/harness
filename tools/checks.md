@@ -371,6 +371,18 @@ through its `branch.<name>.merge`, maps onto a branch it does not read is refuse
 feature` passed where git wrote its upstream (luainkernel/harness#239), and so is a push whose configuration
 a variable, `GIT_CONFIG_*`, `HOME`, `XDG_CONFIG_HOME` or `GIT_COMMON_DIR`, or `--config-env` moves.
 `REWRITE_OK=1` runs it once that list is known to be stale.
+A push with a word the shell may write over is refused, forced or not, since the word may be the force, the
+remote or the branch: `commands.sh`'s `unread_push` reads the marks the reader puts on a word that holds a
+variable, a substitution, a brace, a glob or a `~` bare, and on the program of a command that names a push
+past an option of a lead word or of a shell that the reader cannot read, `nice "-$X" git push ...` or `bash -P
+-c 'git push ...'`, as `git push -f origin HEAD:{a,b}`, `git push $F origin a` and `git push -f "$R" a` passed
+(luainkernel/harness#145). A quote keeps a word, a variable the shell surely gives a value is that value, the
+tree a `-C`, `--git-dir` or `--work-tree` names is read as luainkernel/harness#150 says, and the word `push`
+stands in a field of its own: a commit message that names a push is no push. `REWRITE_OK=1` does not lift it.
+A remote whose user part alone reads a token file, `https://x-access-token:$(cat <file>)@github.com/<repo>.git`,
+names its host and repository as written, since a session that holds no git credential pushes through one.
+A program a variable names, `"$t"`, and a verb it writes, `git $V origin`, are read as no push, since nothing
+in their words names one.
 
 `stacked-guard.sh`, wired before a shell call, refuses opening a pull request on a base other than
 the trunk, unless it opens as a draft: the branch `origin`'s HEAD names, else `master` or `main` as
@@ -1232,8 +1244,8 @@ marker lifts it, `PUSH_OK=1` included. It also refuses a lease whose expected va
 push's tree resolves to no commit, `git rev-parse --verify` read in that tree: git sends a full hash it
 does not hold, and the remote refuses it as stale info, "failed to push some refs", with no word of the lease. On 2026-11-06
 and 2026-11-10 a session completed a branch's head from the nine characters it had seen, twice a hash
-that does not exist; the value comes from the checkout, `--force-with-lease=<branch>:$(git rev-parse
-origin/<branch>)`, which the refusal spells. A lease with no value, or one spelled as a ref or an
+that does not exist; the value is read from the checkout, `git rev-parse origin/<branch>`, and written out
+in the lease, which the refusal spells. A lease with no value, or one spelled as a ref or an
 abbreviated hash, git resolves before it sends, and refuses there when it cannot, and the guard leaves
 it to git; `PUSH_OK=1` does not pass a lease it refuses.
 
@@ -1259,6 +1271,9 @@ the trunk. What the guard reads in no tree is refused: a `-c` or `--config-env` 
 `remote`, `remotes` or `branch` given to a push, one under `alias` or `include` and a `GIT_CONFIG`
 variable given to any git, which an alias makes a push, and an alias, looked up in the tree git runs it
 in, that runs push, itself or through another alias (luainkernel/harness#208).
+A push with a word the shell may write over, or whose program the reader leaves unknown, is refused as
+`rewrite-guard.sh` refuses it, and no marker lifts it: the destination or the option the word becomes is
+not the one the guard read (luainkernel/harness#145).
 
 
 ## Claude Code's wiring
