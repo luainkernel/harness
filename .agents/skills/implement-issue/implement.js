@@ -165,13 +165,14 @@ ${github}, and you write nothing to it.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
 CHECKPOINT: ${groomCheckpoint} is your memory across a death. If it exists, read it first and continue from
 it. Append a line per step as you take it, and your answer before you return.
-You read the kernel and hold the issue to its contract as the project's AGENTS.md asks.
+You hold the issue to its contract as the project's AGENTS.md asks.
 ${PACKET}
 An issue is a request, not a decision to implement it. Judge it before you shape it:
-1. Its merit, before you build or measure anything: who has the need, read in the tree and in the clones
-   LUNATIK_CONSUMERS lists, and how their code meets it today; the shape that changes nothing in this tree,
-   the consumer's own code over the API it already holds, and whether it meets the need, which makes the
-   verdict decline (AGENTS.md, "Deciding what to change"); whether its contract holds against the
+1. Its merit, before you build or measure anything: who has the need, read in the tree and in the
+   consumers the project's AGENTS.md or the notes above name, where they name any, and how their code meets
+   it today; where a consumer has it, the shape that changes nothing in this tree, the consumer's own code
+   over the API it already holds, and whether it meets the need, which makes the verdict decline
+   (AGENTS.md, "Deciding what to change"); whether its contract holds against the
    documentation of what it calls and the contract the project's AGENTS.md states; and what leaving it undone costs. That nobody
    uses the route sets the issue's priority and not its merit (${H}.agents/skills/implement-issue/SKILL.md, on the groomer): a limit whose premise
    stands is no decline, and the clause that documents it is among its shapes. An experiment, a
@@ -489,7 +490,7 @@ const OPENED = { type: 'object', properties: {
 const GROOMED = { type: 'object', properties: {
   verdict: { type: 'string', enum: ['implement', 'reshape', 'decline'] },
   merit: { type: 'string', description: 'whether the need is real, this tree\'s and in contract, and what leaving it undone costs' },
-  consumer: { type: 'string', description: 'who has the need, in the tree and in the clones LUNATIK_CONSUMERS lists, how their code meets it today, and whether the shape that changes nothing in this tree meets it, with why' },
+  consumer: { type: 'string', description: 'who has the need, in the tree and in the consumers the AGENTS.md or the notes name, where they name any, how their code meets it today, and whether the shape that changes nothing in this tree meets it, with why' },
   shapes: { type: 'array', items: { type: 'object', properties: {
     shape: { type: 'string' }, buys: { type: 'string' }, costs: { type: 'string' },
   }, required: ['shape', 'buys', 'costs'] }, description: 'the smallest first, which for a need a consumer states is the one that changes nothing in this tree and for a limit nobody reaches the clause that documents it, then the issue\'s and the alternatives' },

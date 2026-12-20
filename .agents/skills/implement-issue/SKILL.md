@@ -121,16 +121,18 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   reached 200k.
 - A groomer runs only when `agents.groom` names one. An issue is a request, and the groomer asks whether it
   should be done before anyone builds it: it weighs the issue's merit and its approach against the smallest
-  shape and the kernel's own answer, and its verdict either settles the API in the issue under `Update:`
-  and lets the implementer start (`implement`), or stops the run with another shape for the maintainer to
-  decide on (`reshape`) or the reason to build nothing (`decline`). The implementer reads the settled API in
-  its prompt, and the session appends it to the issue with the run's other writes. A shape that meets a
+  shape, and its verdict either settles the API in the issue under `Update:` and lets the implementer
+  start (`implement`), or stops the run with another shape for the maintainer to decide on (`reshape`) or
+  the reason to build nothing (`decline`). The implementer reads the settled API in its prompt, and the
+  session appends it to the issue with the run's other writes. A shape that meets a
   requirement of the issue in part, or otherwise than its words, is a `reshape`: what an issue asks is
   narrowed by the maintainer, and an `Update:` that narrows it in passing reads to the issue's author as
   the requirement met.
 - The groomer judges merit before it builds or measures anything: who has the need, read in the tree and in
-  the clones `LUNATIK_CONSUMERS` lists, and whether that consumer's own code, over the API it already holds,
-  meets it, which is a `decline` (AGENTS.md, *Deciding what to change*); its answer's `consumer` says so.
+  the consumers the project's AGENTS.md or the launch's `notes` name, where they name any, and whether that
+  consumer's own code, over the API it already holds, meets it, which is a `decline` (AGENTS.md, *Deciding
+  what to change*); its answer's `consumer` says so, and a project that names none has its merit judged from
+  the tree and the issue.
   That nobody uses a route sets the priority of a limit it carries, never whether the limit is
   documented or whether its issue stays open: "nao usarmos nao eh merito para nao documentar ou nao
   manter em backlog, eh merito apenas para nao priorizarmos". A limit whose premise stands is no
