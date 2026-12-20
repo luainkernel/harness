@@ -8,7 +8,8 @@
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
-# project's .claude/ names (unlinked.sh) and, each where the
+# project's .claude/ names (unlinked.sh), a passage a commit adds to the project's own rules, skills,
+# checks or AGENTS.md that names nothing of the project (unmarked.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
@@ -118,4 +119,11 @@ bash "$(dirname "$(readlink -f "$0")")/context-budget.sh" || exit 1
 bash "$(dirname "$(readlink -f "$0")")/links.sh" || exit 1
 
 bash "$(dirname "$(readlink -f "$0")")/unlinked.sh" || exit 1
+
+if [ -n "$staged" ] && ! unmarked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/unmarked.sh" $staged); then
+	echo "ERROR: Staged passages that name nothing of the project:"
+	printf '%s\n' "$unmarked" | sed 's/^/  /'
+	echo "A lesson that binds every project lands in the harness (AGENTS.md, \"Deciding what to change\"); one that speaks of this project names what makes it so."
+	exit 1
+fi
 

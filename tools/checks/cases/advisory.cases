@@ -12,3 +12,7 @@ silent	HEAD HEAD
 # env: BASH_ENV=
 # cwd: project-wt
 silent	HEAD HEAD
+# a passage the change adds to the project's AGENTS.md that names nothing of it is annotated
+# env: BASH_ENV=
+# cwd: adv
+named	HEAD~1 HEAD

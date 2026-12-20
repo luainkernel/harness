@@ -15,7 +15,9 @@ silent
 # a file the check reads and finds a home directory in
 # cwd: leaky
 fails
-# a project that links no rule of the harness
+# a staged passage that names nothing of the project, and a project that links no rule of the harness
+# cwd: unmarked
+fails
 # cwd: unlinked
 fails
 # a project of a workspace whose tree holds no file of the harness takes replaces=blank from the

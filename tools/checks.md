@@ -18,8 +18,9 @@ and a generated artifact forced past `.gitignore` (`machine-leak.sh`), and the t
 rule, the refusal of a staged conflict marker, of a source file without its copyright and license
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
 range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
-mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing and of a rule or a
-skill of the harness that no link of the project's `.claude/` names (`pre-commit`). Each takes file paths and skips what does
+mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing, of a rule or a
+skill of the harness that no link of the project's `.claude/` names, and of a passage a commit adds to the
+project's own rules, skills, checks or AGENTS.md that names nothing of the project (`pre-commit`). Each takes file paths and skips what does
 not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
 `luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
@@ -94,6 +95,36 @@ run over a fixture of a project that links every rule and skill, one that names 
 `omits`, one that names what it lacks, one that lacks a rule, one that lacks a skill, one with a file of
 its own under a rule's name, one with the skills copied, one whose link no index tracks and one that links
 rules and no skill.
+
+`unmarked.sh` names a passage of the project's own `AGENTS.md`, `.agents/rules`, `.agents/skills` and
+`tools/checks` that names nothing of the project. The split of the harness classified each file whole, a
+rule that mixed what binds every project with what speaks of Lunatik alone stayed in Lunatik's tree, and
+nothing on the machine stopped the next lesson a session wrote into one tree from staying there
+(luainkernel/harness#546). A passage is a bullet or a paragraph of a Markdown file, and any other file,
+a check script among them, whole. It names something of the project when it carries the project's name
+as a word, a path of its tree that the harness holds none of or a directory of one with its slash,
+`lib/`, the name of a file under `tools/` or `.agents/` that the harness has none of, a path that the
+`code`, `api`, `tools`, `unread`, `generated`, `vendored`, `host` or `own` key of its `.agents/harness.conf`
+matches, or a check its `edit`, `advisory`, `commit` or `range` key names; `AGENTS.md` and the paths both
+trees hold name nothing of it. A passage that names none binds every project, so it goes in the harness
+or names what makes it the project's. A Markdown passage is read over the lines the change adds,
+against `CHECK_BASE`, since a sentence appended to a bullet that names the project is a passage that
+names nothing, and a file whole over its text.
+
+The change that adds such a passage fails: the check prints `<file>:<line>: unmarked: ...` at the line it
+adds and exits 1. `pre-commit` runs it over the index, `CHECK_STAGED=1`, which prints those passages alone,
+so a file edited after staging is not what is read and the commit and the `Checks` run of every tree
+that runs the mount's gate fail; `on-edit.sh` hands the finding back at edit time, on the lines the
+edit added. A passage already there is printed too, and fails nothing, in the annotations of
+`advisory.sh` over a pull request, for the audit of a tree to move to the harness or mark. It skips
+the harness's own checkout, a file outside those four paths and one in a directory of `tools/checks`,
+and it reads words, so a passage that names a word of the project's is not read as generic: the check
+leaves to the review what it cannot tell, and names what names nothing at all. At the pin Lunatik
+holds it names, among others, passages of its `kernel.md`, `c.md` and `api.md`. Its cases run over
+projects with a bullet that names nothing, one that names the project, a file, `lib/`, a path its `api`
+key matches, a check and a file of its tools, one that names what the harness holds too, a bullet
+already there, one the change appends to, one it rewords, new files of each of the four paths, the
+index against the working tree, and the harness's own checkout.
 
 `title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
 `pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its
