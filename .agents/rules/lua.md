@@ -73,4 +73,13 @@ paths:
 * Never `require("foo").method()`: a module is required once, into a local, and called by name
   afterwards, `local genl = require("linux.genl")` once, then `genl.id`, `genl.ctrl` and `genl.layout`,
   never a `require` per field.
+* An object's operations are methods, `function inet:send(...)` called as `sock:send(...)`, never free
+  functions that take the object as their first argument, `M.call(sock, ...)`. A module that wraps one
+  object has no helper whose only work is to create that object, `new_socket`: the constructor is it.
+* A variable is named for what it holds, in a word: `sock`, not `s`, and `route`, not `r`. The one
+  short name in place is `o` in `local o = self:new()` inside `:__call`, which `inet` and `unix` spell.
+* A string the kernel reads as a C string is packed with `string.pack("z", s)` and read with
+  `string.unpack("z", v)`, never a `"\0"` appended and trimmed by hand.
+* A function that returns a table is preferred to a custom iterator, and a builder or a helper nothing
+  calls is noise that the next reader has to rule out.
 
