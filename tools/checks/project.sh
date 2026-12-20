@@ -50,6 +50,9 @@
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests)
+#   omits      the rules and skills of the harness the project does not link under .claude/rules or
+#              .claude/skills, a rule by its file name and a skill by its directory, as c.md and
+#              review-pr, because a file of its own stands in their place (unlinked.sh)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
 #              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry
 #   converging the paths a layer still carries at a path its mount holds, a file or a directory, as a

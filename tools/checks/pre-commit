@@ -7,7 +7,8 @@
 # on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
-# .claude/ that resolves to no file (links.sh) and, each where the
+# .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
+# project's .claude/ names (unlinked.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
@@ -115,4 +116,6 @@ bash "$(dirname "$(readlink -f "$0")")/converging.sh" || exit 1
 bash "$(dirname "$(readlink -f "$0")")/context-budget.sh" || exit 1
 
 bash "$(dirname "$(readlink -f "$0")")/links.sh" || exit 1
+
+bash "$(dirname "$(readlink -f "$0")")/unlinked.sh" || exit 1
 
