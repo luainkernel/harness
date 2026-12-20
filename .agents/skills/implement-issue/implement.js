@@ -189,6 +189,9 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    sources it names and on the web, and name what you read.${keeps('mechanism') ? ` A shape ${H}.agents/skills/pr-prep/conventions.md splits into two
    pull requests is two, the first in this run and the second in a run stacked on its branch, which the
    Update says.` : ''}
+   An API of variants that differ only by a datum, a constructor for each map type, is weighed as the
+   table that holds the datum, and that shape, where it meets the need, is the first of your shapes
+   (${H}.agents/rules/code.md).
 3. Your verdict. implement settles, as text the issue takes under an Update: line, the API, the contract and
    whatever format the issue leaves open, and leaves helpers and loops to the implementer (AGENTS.md, on what
    an issue states). It meets every requirement the issue states, and the text says of each, quoted, how: a
@@ -233,6 +236,8 @@ ${PACKET}
    shape to weigh and not the spec, only where ${keeps('smallest') ? `${H}.agents/rules/shape.md` : 'the project\'s AGENTS.md'} keeps one. Your
    answer's smallest carries that shape beside the diff, and names what each mechanism past it buys${keeps('smallest') ? ` with
    its source; the review keeps none without one` : ''}.
+   Variants that differ only by a datum are written as the table that holds it, a row for each and no copy of
+   the code (${H}.agents/rules/code.md); a part of your change that adds one more copy extends the table.
 3. Commit as "Patches and commits" asks: one change per commit,${keeps('mechanism') ? ' the harness apart from the code,' : ''} tests
    wired and described, each doc where its reader looks.${keeps('mechanism') ? ` A change ${H}.agents/skills/pr-prep/conventions.md splits
    into two pull requests commits the first alone on this branch, and your notes name the second's part,

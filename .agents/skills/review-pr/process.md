@@ -123,6 +123,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   diff adds or rewrites is read as a stranger would, with the code around it and nothing else, a fixup
   included: a word that names nothing in that code, or a reason that does not say what runs and what it
   would break, is a finding (`.agents/rules/comments.md`).
+* The shape pass names a repetition of variants that differ only by a datum, a function, a branch or a
+  block copied with another name, constant or type in it, as a finding against the rule of
+  `.agents/rules/code.md`, whether the copy is new or one more of the copies the diff extends: the fixup
+  moves the datum into a table and makes the variants from it (luainkernel/harness#536).
 * A fix is read against the module it lands in before its mechanisms are read one by one: the rule of
   the module the change makes hold, one invariant in a line, and every path of the defect's family the
   module has, each with what holds it. A mechanism per path, each kept for a defect of its own, passes a
