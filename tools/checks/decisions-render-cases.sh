@@ -54,6 +54,10 @@ run() {
 	# the maintainer answers D8, which moves out of the items with its answer
 	sed -i '/^over B: ele abre/a answered: A, mantém' "$session/decisions-items.txt"
 	run "$session"
+	# a decision written under the others enters at the top, of the items and of the file, and stays there
+	printf '\nD11. Entra no topo?\n📌 a decisão nova\n❗ é a que ele lê primeiro\nA) Sim.\nB) Não.\nover B: c.\n' >> "$session/decisions-items.txt"
+	run "$session"
+	run "$session"
 	# an item that breaks the layout is named, and the files stay as they were
 	printf 'D9. sem o resto\nA) um\nC) outro\nover B: x\n' >> "$session/decisions-items.txt"
 	run "$session"
