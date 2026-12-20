@@ -28,9 +28,9 @@ one place, and the check that holds it:
   the mount does not use. A file the project keeps its own at a path the mount tracks, its
   `tools/checks/pre-commit` that runs the mount's first, is listed in the `own` key of its
   `.agents/harness.conf`, an extended regex over its paths, which `placement-guard.sh` reads.
-* What a layer adds goes under names of its own, in the layer's tree. A skill or an agent it still
-  converges into the mount's is listed under the key of its `.agents/harness.conf` that
-  `placement-guard.sh` reads, and passes while listed.
+* What a layer adds goes under names of its own, in the layer's tree. A file it still converges into
+  the mount's, a skill by its directory, is listed under the `converging` key of its
+  `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed.
 * What belongs to one machine, a path in a home directory, a credential, a private repository's name,
   goes to its untracked files, `CLAUDE.local.md` or the environment, which `machine-leak.sh` holds.
 

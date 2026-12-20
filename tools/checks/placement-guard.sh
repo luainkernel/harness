@@ -11,18 +11,14 @@
 # .agents/ of any depth that bears the name of one of the mount's, and says where the change goes
 # (.agents/rules/placement.md). Silent (exit 0) on everything else: a file of another name, one outside
 # those paths, one the checkout's .agents/harness.conf names in its own key as the project's own at a path
-# of the mount's, a skill or an agent it names in its converging key, a path through a link into the
-# mount, and a checkout that mounts no harness, the harness's own, its worktrees and the mount edited
-# from a project among them. The checkout is the one the file is in, so a layer's file is read against
-# the layer's conf and against the mount the layer carries.
+# of the mount's, a path its converging key lists, a path through a link into the mount, and a checkout
+# that mounts no harness, the harness's own, its worktrees and the mount edited from a project among
+# them. The checkout is the one the file is in, so a layer's file is read against the layer's conf and
+# against the mount the layer carries.
 
 input=$(cat)
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
-
-# the key of .agents/harness.conf that lists the skills and agents a layer still converges into the mount's:
-# luainkernel/harness#359 adds it, and the name it gives it is the one to write here
-CONVERGING=converging
 
 file=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')
 [ -n "$file" ] || exit 0
@@ -43,15 +39,13 @@ rel=${file#"$top"/}
 mount=$(project_mounted "$top")
 [ -n "$mount" ] || exit 0
 
-own=$(project_conf own "$top")
-[ -z "$own" ] || ! grep -Eq -- "$own" <<< "$rel" || exit 0
+project_listed "$(project_conf own "$top")" "$(project_conf converging "$top")" "$rel" && exit 0
 
 held=
 [[ ! $rel =~ ^(tools|\.agents|\.claude/hooks)/ ]] || held=$(git -C "$top/$mount" ls-files -- "$rel")
 if [[ $rel =~ (^|/)\.agents/(skills|agents|rules)/([^/]+) ]]; then
 	kind=${BASH_REMATCH[2]}
 	name=${BASH_REMATCH[3]%.md}
-	project_conf "$CONVERGING" "$top" | tr ' ' '\n' | grep -qxF "$name" && exit 0
 	case $kind in
 		skills) name=.agents/skills/$name/ ;;
 		*) name=.agents/$kind/$name.md ;;
@@ -60,6 +54,6 @@ if [[ $rel =~ (^|/)\.agents/(skills|agents|rules)/([^/]+) ]]; then
 fi
 [ -n "$held" ] || exit 0
 
-echo "placement-guard: $rel is the harness's: the mount holds $mount/$held, and a file of the project at that name is a copy the next fix of the harness never reaches (AGENTS.md, \"The harness in a project\"). Make the fix in the mount, $mount/$held, as a pull request of $(project_repo "$top/$mount"); a value a shared script reads of this project goes to a key of its .agents/harness.conf, and what speaks of this project alone to its own AGENTS.md, rule, check or skill, under a name the mount does not use: $mount/.agents/rules/placement.md. A skill or an agent a layer still converges is listed under the $CONVERGING key of its .agents/harness.conf, and a file the project keeps its own at a path of the mount's under the own key." >&2
+echo "placement-guard: $rel is the harness's: the mount holds $mount/$held, and a file of the project at that name is a copy the next fix of the harness never reaches (AGENTS.md, \"The harness in a project\"). Make the fix in the mount, $mount/$held, as a pull request of $(project_repo "$top/$mount"); a value a shared script reads of this project goes to a key of its .agents/harness.conf, and what speaks of this project alone to its own AGENTS.md, rule, check or skill, under a name the mount does not use: $mount/.agents/rules/placement.md. A file a layer still converges is listed under the converging key of its .agents/harness.conf, and one the project keeps its own at a path of the mount's under the own key." >&2
 exit 2
 

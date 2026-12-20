@@ -7,8 +7,9 @@
 # mounts a harness at harness/, whose origin is the harness's, which tracks a check, its cases, a hook,
 # a document of tools/, two skills, an agent and three rules, each also a file of the project's at the
 # same path but one rule, a link into the mount, with a conf that keeps one of them its own; lay, a
-# layer, which mounts one the same way and lists review-pr as converging; clone, a checkout of the
-# harness itself; and other, which mounts none and tracks a check and a skill of those names.
+# layer, which mounts one the same way and lists the skill review-pr, a check and a hook as converging;
+# clone, a checkout of the harness itself; and other, which mounts none and tracks a check and a skill
+# of those names.
 #
 # Usage: bash tools/checks/cases/placement-guard.fixture.sh <dir>
 
@@ -62,7 +63,7 @@ mounted() {
 }
 
 mounted proj 'own=^tools/Readme\.md$' || exit 1
-mounted lay $'layer=yes\nconverging=review-pr' || exit 1
+mounted lay $'layer=yes\nconverging=.agents/skills/review-pr tools/checks/foo.sh .claude/hooks/on-edit.sh' || exit 1
 tracked clone "$origin" "${files[@]}" || exit 1
 tracked other https://github.com/example/other.git tools/checks/foo.sh .agents/skills/review-pr/SKILL.md || exit 1
 

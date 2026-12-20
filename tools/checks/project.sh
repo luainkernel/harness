@@ -51,7 +51,10 @@
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
-#              mount's, which placement-guard.sh lets an edit write
+#              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry
+#   converging the paths a layer still carries at a path its mount holds, a file or a directory, as a
+#              skill's, each relative to the layer's root and the paths split at blanks: converging.sh
+#              and placement-guard.sh let it keep them, and a list only shrinks (project_listed)
 #   projects   where the checkout is a workspace, one that mounts the harness and beside it, as submodules,
 #              projects of its own that mount none, the path of each: the scripts read a checkout of one
 #              of them, any clone of its repository, as that project, its keys from its own
@@ -193,6 +196,19 @@ project_code() {
 # unless its replaces key names it
 project_keeps() {
 	! project_conf replaces "$2" | tr ' ' '\n' | grep -qxF "$1"
+}
+
+# whether the project lists the path <rel>, relative to its root, as its own or as converging: <own> is the
+# extended regex of the own key and <converging> the paths of the converging key, <rel> equal to one or
+# under it
+project_listed() {
+	local entry entries
+	[ -z "$1" ] || ! grep -Eq -- "$1" <<< "$3" || return 0
+	read -ra entries <<< "$2"
+	for entry in "${entries[@]}"; do
+		[[ $3 == "$entry" || $3 == "$entry"/* ]] && return 0
+	done
+	return 1
 }
 
 # the repository on GitHub the checkout <dir> pushes to, owner/name from its origin, as gh takes the
