@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees kthread.fixture.sh builds
+# args
+# a loop that polls thread.shouldstop() and pauses nowhere, as a while and as a repeat: named, exit 1
+fails	tree/tests/spin.lua
+fails	tree/tests/until.lua
+# a loop that gives the CPU up in its body, or through a function of the file it calls
+silent	tree/tests/pause.lua
+silent	tree/tests/helper.lua
+# the loop in a generated file, a vendored one and one the code key does not name, and in a project whose
+# conf names no code
+silent	tree/lib/linux/spin.lua
+silent	tree/tests/vendor/spin.lua
+silent	tree/examples/spin.lua
+silent	bare/tests/spin.lua
+# a file that is no Lua and one that is not there
+silent	tree/tests/README
+silent	tree/tests/missing.lua
+
