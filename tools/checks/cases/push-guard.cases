@@ -143,7 +143,7 @@ pass	git push --force-with-lease=b:origin/b origin b
 pass	git push --force-with-lease=b: origin b
 pass	git push --force-with-lease=b origin b
 pass	git push --force-with-lease origin b
-pass	git push --force-with-lease=b:$(git rev-parse origin/b) origin b
+block	git push --force-with-lease=b:$(git rev-parse origin/b) origin b
 pass	echo git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50804 origin b
 pass	cd $W && git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50804 origin b
 block	git push --force-with-lease=b:ecdae44730b99450784c7078770ac59df6f50804 origin b
@@ -500,3 +500,52 @@ pass	git commit -m x && git log -1 | cat && git push origin b
 pass	git commit -m x && git log | git push origin b
 block	git commit -m x | tee log && git push origin b
 block	git commit -m x; git log | git push origin b
+# a word the shell may write over, which commands.sh marks, may be the destination, an option or the push
+# itself, and no marker lifts the refusal
+block	git push origin HEAD:mas{t,t}er
+block	git push origin HEAD:mast[e]r
+block	git push origin +x:refs/heads/ma*
+block	git push origin HEAD:$(git branch --show-current)
+block	git push origin "$B"
+block	git push $F origin b
+block	git push -f "$R" b
+block	git push --force-with-lease origin HEAD:"$B"
+block	git $O push --all origin
+block	git -c "$K" push origin b
+block	git -C"$D" push origin "$B"
+block	{git,push} origin HEAD:master
+block	PUSH_OK=1 git push origin "$B"
+# a program the shell may write, or one a lead word leaves unknown, that names a push
+block	nice "-$X" 5 git push origin HEAD:master
+block	nice "-$X" git push origin b
+block	timeout "-$X" 5 git push origin b
+block	sudo "-$X" git push origin b
+block	time "-$X" git push origin HEAD:master
+block	git status; "$G" push origin b
+block	bash "-$o" posix 'git push origin HEAD:master'
+block	bash -o "$x" 'git push origin HEAD:master'
+# a shell given an option that moves the place a later cd reads
+block	bash -P -c 'git push origin b'
+block	bash -o physical -c 'git push origin b'
+block	bash -O cdable_vars -c 'git push origin b'
+block	bash -i -c 'git push origin b'
+block	bash -a -c 'git push origin b'
+block	bash -l -c 'git push origin b'
+block	bash --login -c 'git push origin b'
+block	bash --posix -c 'git push origin b'
+block	bash +O -c 'git push origin b'
+# a word the shell does not write over is read as written: a quote keeps a brace, a variable the shell surely
+# gives a value is that value, a message that names a push is no push, and the tree a -C names is read as
+# luainkernel/harness#150 says
+pass	git push origin 'HEAD:{b,c}'
+pass	B=b; git push origin "$B"
+pass	git commit -m "refuse a push of $x" && git push origin b
+pass	git log --grep=push "$x"
+pass	echo push "$x"
+pass	git -C "$D" push origin b
+# a remote whose user part alone reads a token file names its host and repository as written
+pass	git push "https://x-access-token:$(cat t)@github.com/o/r.git" HEAD:b
+block	git push "https://$(evil)@github.com/o/r.git" HEAD:b
+block	git push "https://x:$(cat t; echo x)@github.com/o/r.git" HEAD:b
+block	git push "https://x-access-token:$(cat t)@$H/o/r.git" HEAD:b
+block	git push "https://x-access-token:$(cat t)@github.com/o/r.git" "$B"

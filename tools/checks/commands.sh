@@ -1888,6 +1888,49 @@ joined() {
 	}'
 }
 
+# the first command that may be a git push whose words the shell writes over, printed with its quotes taken
+# off, a status of 0 where there is one: git with the field push and a word shell_commands marks, or a command
+# whose program is marked, as a lead word's or a shell's option leaves it, and whose words name push. The word
+# may be the force, the remote, the branch or the push itself, which a guard that reads it as written reads
+# wrongly. A message that names a push is no push, so push is a field of its own in git's words, and the tree a
+# -C, --git-dir or --work-tree names is read as luainkernel/harness#150 says
+unread_push() {
+	shell_commands "$1" "" "" "" "" 1 1 1 | awk -v rw="$RW" -v sp="$SPLIT" -v us="$US" '
+	BEGIN {
+		FS = us
+		strip = "[" rw sp "]"
+		push = "(^|[^A-Za-z0-9_.=-])push([^A-Za-z0-9_.=-]|$)"
+		# a remote whose user part alone reads a token file: its host and repository stand as written
+		token = "^https://[A-Za-z0-9._-]+:[$][(]cat [^ ()$`;|&<>]+[)]@[^@$`{}*?~[]+$"
+	}
+	{
+		for (i = 1; i <= NF && $i ~ /^[A-Za-z_][A-Za-z_0-9]*(\[.*\])?\+?=/; i++)
+			;
+		unknown = $i ~ ("^" strip)
+		any = unknown
+		text = ""
+		pushed = after = 0
+		for (j = i; j <= NF; j++) {
+			word = $j
+			gsub(strip, "", word)
+			if (j == i)
+				program = word
+			# the tree a -C, --git-dir or --work-tree names is read as luainkernel/harness#150 says
+			any = any || $j ~ ("^" strip) && !(!pushed && (after || word ~ /^(-C|--git-dir=|--work-tree=)./)) && word !~ token
+			after = !pushed && word ~ /^(-C|--git-dir|--work-tree)$/
+			pushed = pushed || j > i && word == "push"
+			text = text (j > i ? " " : "") word
+		}
+		if (any && (unknown ? text ~ push : program ~ /(^|\/)git$/ && pushed) && found == "")
+			found = text
+	}
+	END {
+		if (found == "")
+			exit 1
+		print found
+	}'
+}
+
 # git's global options that take their value in the next word, as handle_options() in git.c reads
 # them; --super-prefix is one up to git 2.40
 GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--shallow-file|--attr-source'

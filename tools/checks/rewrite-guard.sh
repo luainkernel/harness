@@ -27,7 +27,9 @@
 # it names, each of a group it names or every one where it names none, with the command's -c, and refuses a
 # forced push of a source alone that a push refspec or push.default=upstream maps, and one under a variable
 # or --config-env that moves the configuration git reads
-# (luainkernel/harness#192). REWRITE_OK=1, an assignment before each push (marked, commands.sh), runs it
+# (luainkernel/harness#192). A push with a word the shell may write over, which commands.sh marks, or one
+# whose program the reader leaves unknown, is refused, forced or not, since the word may be the force or the
+# branch, and no marker lifts it (luainkernel/harness#145). REWRITE_OK=1, an assignment before each push (marked, commands.sh), runs it
 # once the list below is known to be stale.
 
 input=$(cat)
@@ -40,6 +42,10 @@ case "$(command_words "$input")" in
 esac
 
 cmds=$(words "$input")
+if unread=$(unread_push "$input"); then
+	echo "rewrite-guard: '$unread' is a push with a word the shell may write over, which this guard reads as written, so it cannot tell the force, the remote or the branch it becomes; spell the words out." >&2
+	exit 2
+fi
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
 marked REWRITE_OK "$GIT_COMMAND push( |\$)" "$input" && exit 0
 
