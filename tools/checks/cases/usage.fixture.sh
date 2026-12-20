@@ -5,7 +5,7 @@
 #
 # Writes, in the empty directory <dir>, what usage.tables reads: under <dir>/config, which
 # CLAUDE_CONFIG_DIR names, the project of <dir>/project, where usage.sh runs, with a session, an agent
-# of the Agent tool and four runs. The session's requests from the second on each write the cache again
+# of the Agent tool and five runs. The session's requests from the second on each write the cache again
 # after a user entry of every kind, each for a cause wait() names, and the agent's second for the one
 # left, no send recorded. The session's first and sixth are written on two lines, the second carrying
 # more output, the sixth's past the window of usage.tables, and it carries a <synthetic> line and ends
@@ -13,7 +13,8 @@
 # and its implementer relaunched under a ceiling runs a git -c whose value a verb follows and a git log
 # whose pattern names a commit, neither one, before it commits through git --work-tree and a path a
 # space holds; wf_2222bbbb-002, a review-pr run, failed; wf_3333cccc-003, of another workflow, opened #7
-# and names no repository, and wf_4444dddd-004 has no record. No run record and no meta file ends in a
+# and names no repository, wf_6666ffff-006, an implement-issue run, handed the session its pull
+# request to open and opened none, and wf_4444dddd-004 has no record. No run record and no meta file ends in a
 # newline. Between the session's requests sit the lines --context reads, each of a size pad writes: the
 # files of the start, a rule a path match loaded, a system prompt, a meta line, a tool result that holds an
 # image, a thinking block and a compaction after which the start files load again; the agent's tool
@@ -95,15 +96,17 @@ compaction() {
 	jq -nc --arg t "$(at "$1")" '{type: "system", subtype: "compact_boundary", timestamp: $t}'
 }
 
-# meta <transcript> <agent type> <description>, and record <run> <workflow> <status> <second> [<repository> <pr>]
+# meta <transcript> <agent type> <description>, and record <run> <workflow> <status> <second> [<repository> <pr>
+# <open>], <open> any word where the run hands the session the pull request to open
 meta() {
 	jq -nc --arg type "$2" --arg d "$3" '{agentType: $type, description: $d}' | tr -d '\n' > "${1%.jsonl}.meta.json"
 }
 
 record() {
 	jq -nc --arg run "$1" --arg name "$2" --arg status "$3" --argjson ms "$((1000 * (start + $4)))" \
-		--arg github "${5-}" --argjson pr "${6-null}" '{runId: $run, workflowName: $name, status: $status,
-		startTime: $ms, args: (if $github == "" then {} else {github: $github} end), result: {pr: $pr}}' |
+		--arg github "${5-}" --argjson pr "${6-null}" --arg open "${7-}" '{runId: $run, workflowName: $name, status: $status,
+		startTime: $ms, args: (if $github == "" then {} else {github: $github} end),
+		result: ({pr: $pr} + (if $open == "" then {} else {open: {github: $github, branch: "b"}} end))}' |
 		tr -d '\n' > "$session/workflows/$1.json"
 }
 
@@ -195,6 +198,12 @@ record wf_3333cccc-003 release completed 7000 "" 7
 	send 7001
 	answer 7005 e1 claude-sonnet 5 12000 0 200
 } | workflow wf_3333cccc-003 e1 releaser releaser
+
+record wf_6666ffff-006 implement-issue completed 7500 example/widget 0 open
+{
+	send 7501
+	answer 7505 h1 claude-opus 5 10000 0 100
+} | workflow wf_6666ffff-006 h1 implementer implementer
 
 {
 	send 8001

@@ -194,7 +194,8 @@ holds its tool definitions. With `--session` it reads that session's
 transcripts, over its `/clear`s, in the window of `--since` and `--until` where given. Its baseline is
 its tables over 2026-10-28 to 2026-11-26, the window luainkernel/harness#6 measured, posted in
 https://github.com/luainkernel/harness/issues/6#issuecomment-7193630153. `tools/checks/usage-cases.sh`
-holds what it prints over a fixture of transcripts to the tables it was proved on.
+holds what it prints over a fixture of transcripts to the tables it was proved on. A run whose result
+carries `open`, the pull request it hands the session to open, counts as one that opened it.
 
 ```sh
 bash tools/usage.sh --since 2026-11-27    # every run and session since that day

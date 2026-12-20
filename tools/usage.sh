@@ -12,7 +12,8 @@
 # transcript's first that writes more than half of a context over 20k tokens is a rewrite, read by the time
 # between its send and the one before it: under five minutes, past them a notification or a prompt that
 # woke it, a send repeated after no answer, or the turn before it or the tool call after that running past
-# five minutes. Claude Code keeps a transcript 30 days by default, its cleanupPeriodDays.
+# five minutes. Claude Code keeps a transcript 30 days by default, its cleanupPeriodDays. A run whose result
+# carries open, the pull request it hands the session to open, counts as one that opened it.
 #
 # --ceiling prints in their place, by role, the session's thread and each workflow role, the context a
 # ceiling of 100k to 250k tokens saves net, and the one that saves most (D246). A request's context is its
@@ -134,7 +135,8 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 	else fromjson? |
 		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
 		elif .type == null and .runId then ["R", .runId, (.workflowName // "-"), (.status // "-"),
-			(.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0)]
+			(.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0),
+			((.result | objects | .open | objects | 1) // 0)]
 		elif .timestamp == null then empty
 		elif .type == "assistant" then
 			.message.usage as $u | select($u) |
@@ -307,7 +309,7 @@ $1 == "M" {
 	sub(/\.meta\.json$/, ".jsonl", path); type[path] = $2; label[path] = $3; role[path] = $3; sub(/:.*/, "", role[path])
 	n = split(path, p, "/"); labels[p[n - 1], $3]; next
 }
-$1 == "R" { workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7; next }
+$1 == "R" { workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7; handed[$2] = $8; next }
 $1 == "U" { lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
 $1 == "S" { if (lasts == "" || epoch($2) - epoch(lasts) > 1) tries++; lasts = $2; next }
 $1 == "B" { B[$2] += $3; next }
@@ -329,14 +331,16 @@ END {
 		if (only != "" ? !index(" " only " ", " " q " ") : started[q] < from || started[q] >= to)
 			continue
 		k = kindof(q); RUNS[k]++; DONE[k] += status[q] == "completed"
-		if (pr[q] > 0) { OPENED[k]++; PRS[repo[q]] = PRS[repo[q]] " #" pr[q] }
+		if (pr[q] > 0 || handed[q]) OPENED[k]++
+		if (pr[q] > 0) PRS[repo[q]] = PRS[repo[q]] " #" pr[q]
 	}
 	n = split(only, list, " ")
 	for (i = 1; i <= n; i++) {
 		q = list[i]
 		printf "%s %s %s: %d agents, %d requests, input %d, cache write %d, cache read %d, output %d, %s\n", q,
 			q in workflow ? workflow[q] : "-", q in status ? status[q] : "running", QAG[q], QN[q], QIN[q], QCW[q],
-			QCR[q], QOUT[q], (pr[q] > 0 ? "pull request " (repo[q] == "-" ? "" : repo[q]) "#" pr[q] : "no pull request")
+			QCR[q], QOUT[q], (pr[q] > 0 ? "pull request " (repo[q] == "-" ? "" : repo[q]) "#" pr[q] :
+			handed[q] ? "pull request handed to the session" : "no pull request")
 	}
 	for (k in ALL) total += ALL[k]
 	printf "\nfrom %s to %s UTC\n%-20s %9s %10s %12s %14s %11s %14s %6s\n", since, until, "kind", "requests",
