@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories contract.fixture.sh builds, over a finding about to be filed
+# file: finding.md
+# cwd: keyed
+# a stimulus the project's stimulus key names, as the registry read and an object's own __gc called: each line named, exit 1
+fails	The script calls debug.getregistry() and then edits the table it returns.
+fails	obj:__gc()
+fails	A finding that quotes the call in its second line.\n    local reg = debug.getregistry()
+# a script that uses the API as documented, and a word of the family spelled in prose: nothing
+silent	The script calls set:add(1) and set:remove(1) from a hook.
+silent	The registry holds the class table, and a collector calls the finalizer.
+# cwd: bare
+# a project whose conf names no stimulus reads none
+silent	The script calls debug.getregistry() and then edits the table it returns.
+# env: CONTRACT_STIMULUS=
+# cwd: keyed
+# the stimulus the guard hands in is the project's, and an empty one is none
+silent	The script calls debug.getregistry() and then edits the table it returns.
+# env: CONTRACT_STIMULUS=setmetatable
+fails	The script calls debug.setmetatable(obj, mt) on a class.
+silent	The script calls debug.getregistry() and then edits the table it returns.
+

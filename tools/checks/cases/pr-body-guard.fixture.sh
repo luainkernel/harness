@@ -31,7 +31,7 @@
 # .agents/harness.conf names body-checker as the reader, one a body-checker passed, in typed.jsonl, and
 # one a harness-body-reader passed;
 # under review5/, the body a reader of #5 passed and a copy edited after it; under project/, a checkout
-# of the repository whose tools/checks carries an examples-named.sh and a contract.sh of its own; under
+# of the repository whose tools/checks carries an examples-named.sh of its own and a stimulus key; under
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
 # carries no text. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
@@ -51,7 +51,7 @@
 # acme/intranet, acme/brochure and acme/unknown, the body of luainkernel/lua#5 with a line added that names
 # acme/ledger, and the JSON of a release whose name names it. The gh on stub/ answers luainkernel/lunatik as
 # public, and examples/spyglass and tools/shade.sh, paths the bodies and titles carry, as no repository GitHub has.
-# Under ws/, the workspace of workspace.sh, whose project-wt carries project/'s contract.sh and the finding
+# Under ws/, the workspace of workspace.sh, whose project-wt carries project/'s stimulus key and the finding
 # it names.
 # Under mounted/, a project whose harness/ mounts the harness, and under layered/, one whose harness/ mounts
 # the layer example/layer, which carries the harness at base/ and whose conf lists the layer among the
@@ -142,15 +142,14 @@ mkdir -p sub
 cp named.md sub/body.md
 git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
 # a checkout of the same repository whose tools/checks carries an examples-named.sh of its own, which
-# names spyglass where a body does not, and a contract.sh, which names a finding that reaches the registry
+# names spyglass where a body does not, and a stimulus key, which names a finding that reaches the registry
 git worktree add -q --detach project master || exit 1
 cp -r .agents silent.md named.md project/
 mkdir -p project/tools/checks
 printf 'grep -q examples/spyglass "$1" && exit 0\necho "$1: examples/spyglass is not named"\nexit 1\n' > project/tools/checks/examples-named.sh
-printf 'grep -q getregistry "$1" || exit 0\necho "$1: reaches the registry"\nexit 1\n' > project/tools/checks/contract.sh
 printf 'The finding calls debug.getregistry() from a script.\n' > project/registry.md
 # the project of this checkout names the agent type whose pass its post guard reads
-printf 'reader=body-checker\n' >> project/.agents/harness.conf
+printf 'reader=body-checker\nstimulus=getregistry\n' >> project/.agents/harness.conf
 mkdir project/read
 for body in keyed default; do
 	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, in the %s body.\n' "$body" > "project/read/$body.md"
@@ -252,7 +251,7 @@ agent session.jsonl review5 harness-body-reader pass review5/body.md
 agent project/typed.jsonl keyed body-checker pass project/read/keyed.md
 agent project/typed.jsonl default harness-body-reader pass project/read/default.md
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
-mkdir -p ws/project-wt/tools/checks && cp project/tools/checks/contract.sh ws/project-wt/tools/checks/ &&
+mkdir -p ws/project-wt/.agents && printf 'stimulus=getregistry\n' >> ws/project-wt/.agents/harness.conf &&
 	cp project/registry.md ws/project-wt/ || exit 1
 
 # a repository <dir> whose origin is <url>, with the file <path> tracked where one is given

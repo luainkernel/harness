@@ -30,9 +30,10 @@
 # carries its severity label and, where its body names a file under the mount the project carries the harness
 # through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
 # where the issue is about the project and names such a file only as context. The examples a pull
-# request of the checkout's repository names and the stimulus of a new issue there are read by the
-# project's own examples-named.sh and contract.sh, where the tools/checks of its checkout carries them, a
-# workspace's project's own where the call runs in a checkout of that project. A
+# request of the checkout's repository names are read by the project's own examples-named.sh, where the
+# tools/checks of its checkout carries one, and the stimulus of a new issue there by contract.sh over the
+# stimulus key of its .agents/harness.conf, a workspace's project's own where the call runs in a checkout of
+# that project. A
 # text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one or to
 # another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
 # public but where it is published to a private one.
@@ -55,7 +56,7 @@ project=$(project_tree "$(input_cwd "$input")")
 project=${project:-${CLAUDE_PROJECT_DIR:-$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)}}
 self=$(gh_self "$input")
 family=$(gh_family "$input")
-# the checks of the project's own, examples-named.sh and contract.sh, which a write to its repository answers to
+# the check of the project's own, examples-named.sh, which a write to its repository answers to
 own=$(cd "$project" 2> /dev/null && pwd)/tools/checks
 
 # the GraphQL mutations the skills run, none of which carries text a guard would read
@@ -492,10 +493,11 @@ marked BODY_OK '^([^ ]*/)?gh ((pr|issue) edit|pr (create|new)|api repos/[^/ ]+/[
 	reader "$(ours "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/untraced.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/decision.sh" added
-# a new issue is a finding, read for a stimulus out of contract where the project has contract.sh; an edit or
-# a comment may argue about one
-[ ! -f "$own/contract.sh" ] || marked CONTRACT_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues)( |$)' "$input" ||
-	check "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$self")" "$own/contract.sh"
+# a new issue is a finding, read for a stimulus out of contract where the project names one, its stimulus key;
+# an edit or a comment may argue about one
+stimulus=$(project_conf stimulus "$project")
+[ -z "$stimulus" ] || marked CONTRACT_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues)( |$)' "$input" ||
+	CONTRACT_STIMULUS=$stimulus check "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$self")" "$(dirname "$0")/contract.sh"
 severity "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$family")"
 marked LAYER_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues)( |$)' "$input" ||
 	layer "$(ours "$(gh_writes "$cmds" 'issue (create|new)' "$repo/issues\$")" "$family")"
