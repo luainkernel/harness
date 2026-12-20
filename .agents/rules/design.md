@@ -51,3 +51,48 @@ holds when a mechanism stays and `shape.md` what keeps it.
   criticised, and a claim in a commit body of what holds a lock or runs in which context names the
   function that establishes it.
 
+
+## Where a file goes
+
+* Code lives and installs where it runs: what runs in the kernel, what runs in the CLI on the host and
+  what both run each have a tree, and a file installs only from the tree of the side that runs it. A
+  compiler that runs only in the CLI reached review after review in the kernel's tree, installing into
+  the kernel's script path, and then required a module of the kernel side through a copy `make install`
+  put in its own root. A new top level directory gets its row in the Layout table of `AGENTS.md`, which
+  says which side it is.
+* A definition goes where the tree keeps its kind, and that place is read before the definition is
+  written: the declarations of its siblings point at it. A compiler's runtime helper lives in the core
+  that exports each one the kernel does not, never in a binding or in an auxiliary file beside nothing
+  of its kind (#2132).
+* A module or an example that needs a second file gets a directory, not a prefixed sibling:
+  `examples/systrack/probe.lua` beside `device.lua`, never `systrack_device.lua` beside `systrack.lua`.
+  The directory is named for what it holds and never as the directory that holds it: a reader takes
+  `x/x/` for a copy made by mistake.
+* All documentation lives under one directory, and a second top level one, `docs/` beside `doc/`, is
+  never created: a guide page, a design note and the reference each have a place in it, and the README,
+  which is the site's home page, links to what it does not say in a few lines. The documentation build's
+  exit status is read and not its output, since a generator quits on a module it cannot place with a line
+  that says neither "warning" nor "error".
+
+## Investigating
+
+* A report that something does not work is looked at first in the code the session wrote: is there a
+  path in it that produces the symptom, run through each path, the shared state, the race, the
+  precondition assumed, the initialisation order. Only when none is found is the environment looked at,
+  and said as doubt of the code with nothing found, never as a place to put the blame. A `local toggle`
+  shared between two opens of a device was the bug of a read that returned empty while the session
+  suggested a reload.
+* A failure reported from another build is read from that build's own configuration before any
+  mechanism is theorised: list what differs from the session's environment and obtain those artifacts
+  first, a Makefile or a package list is cheap, and a symptom reproduced locally is not the case. What an
+  earlier step proved cuts the hypotheses, a synchronous shutdown that stops every runtime leaves only
+  the dependency between modules, and the order of the list was the one variable left, which an hour of
+  theories about a reference count had not read.
+* A tool the task needs and the machine lacks is installed, and "the machine has none" is no reason to
+  skip a check. It is chosen on merit, the version the project supports and a maintained one that covers
+  the case, which means running the candidates over the tree before one is recommended: the distribution's
+  `node` lacked optional chaining and its `luacheck` had been unmaintained since 2018.
+* A record of what happened, a log of prompts, a timeline, a quotation, is extracted from its source
+  with a tool and never rebuilt from memory or from a summary: what the session wrote around the quotes
+  came out as a plausible fiction, and a prompt queued while it worked is not a `user` message of the
+  transcript, so a filter on that type reads it as never said.
