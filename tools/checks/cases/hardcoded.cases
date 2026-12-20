@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees hardcoded.fixture.sh builds, over the files it leaves uncommitted
+# args
+# a number beside a comment that names the kernel symbol, constants picked by name beside the C source that
+# defines them, and a comment that heads a run of lines: named, exit 1
+fails	tree/lib/number.lua
+fails	tree/lib/picked.lua
+fails	tree/lib/heading.lua
+# a value no comment attributes to the kernel, and one a module of the project reads from its table
+silent	tree/lib/plain.lua
+silent	tree/lib/mod.lua
+# the same line in a generated file, outside the api key and in a project whose conf names none
+silent	tree/lib/linux/number.lua
+silent	tree/src/number.lua
+silent	bare/lib/number.lua
+# a file that is no Lua and one that is not there
+silent	tree/lib/README
+silent	tree/lib/missing.lua
+

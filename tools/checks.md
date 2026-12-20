@@ -230,6 +230,14 @@ sequences of eight no other C file of the tree spells: code another project wrot
 run can be the one way to write a loop, and reads nothing where the project names no vendored code or the
 submodules are not checked out.
 
+`hardcoded.sh` reads the lines a change adds to the library Lua of the project, the files its `api` key names less
+`generated` and `vendored`, for a value spelled by hand beside a comment that names where the kernel defines it, a
+number beside a kernel symbol or a C source, or constants picked by name beside the C source that defines their set:
+a kernel constant is read from the `linux.*` table the build generates (`lua.md`). On luainkernel/lunatik#2235
+`local SKB_LOAD_BYTES <const> = 26 -- BPF_FUNC_skb_load_bytes` and on #2202 `MAXSTACK = 512 -- MAX_BPF_STACK`
+drew "why hardcoded?" from the maintainer. It runs at edit time and over a pull request's diff and annotates,
+since a comment can name the symbol a value was checked against.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over
