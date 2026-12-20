@@ -15,6 +15,20 @@ block	env -f x git rebase origin/master && git push
 block	env -if x git rebase origin/master && git push
 block	env --file x git rebase origin/master && git push
 block	env --f x git rebase origin/master && git push
+# the string of an env -S, in the next word, in the rest of the word or by any prefix of --split-string, is
+# the words of the command, and the words past it follow them, where env reads its options in them again
+block	env -S 'git rebase origin/master' && git push origin b
+block	env -S"git rebase origin/master" && git push origin b
+block	env --split-string='git rebase origin/master' && git push origin b
+block	env --s 'A=1 git rebase origin/master' && git push origin b
+block	env -S '-u X git rebase origin/master' && git push origin b
+block	env -vS 'git rebase' origin/master && git push origin b
+block	/usr/bin/env -S 'git rebase origin/master' && git push origin b
+block	env -S 'git push origin HEAD:master'
+block	env --split-string='git push origin HEAD:master'
+block	env -vS 'git push' origin HEAD:master
+# and the words of the string are arguments of its command, as those of any other word
+pass	env -S 'echo git rebase origin/master' && git push origin b
 # past time, command and nohup with their options, and command -v or -V, which describe the command and run none
 block	time -p git rebase origin/master && git push
 block	command -p git rebase origin/master && git push
