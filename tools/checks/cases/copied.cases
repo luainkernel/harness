@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees copied.fixture.sh builds, over the files it leaves uncommitted
+# args
+# a function that spells 16 tokens in a row as a function of the vendored code does: named, exit 1
+fails	tree/lib/copy.c
+# the same function under a note that says it follows that method, one of its own, and the idiom the tree
+# already spells
+silent	tree/lib/note.c
+silent	tree/lib/own.c
+silent	tree/lib/idiom.c
+# the copy in a test, in the vendored code itself and in a project whose conf names no vendored code
+silent	tree/tests/copy.c
+silent	tree/vendor/copy.c
+silent	bare/lib/copy.c
+# a file that is no C source and one that is not there
+silent	tree/lib/README
+silent	tree/lib/missing.c
+
