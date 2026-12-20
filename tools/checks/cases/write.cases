@@ -28,3 +28,16 @@ status 2	release-publish luainkernel/harness x v0.1.0 key
 status 2	release-publish luainkernel/harness 1 0.1.0 key
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key key
+# the pull request pr-open opens or finds, run in the directory write.fixture.sh writes: the one GitHub has for
+# the branch is the answer, without a POST, which the gh on stub/ fails for it; a branch GitHub has no pull
+# request for opens one, a draft where the base is not master, the default branch, which the gh on stub/ answers
+# only for -F draft=true; a head that is not GitHub's tip, and a body no reader of the session passed, which
+# pr-body-guard.sh refuses as the open's hook, are refused before any write, exit 1
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: CLAUDE_CODE_SESSION_ID=cases
+# env: CLAUDE_CONFIG_DIR=config
+named	pr-open luainkernel/harness open master 4444444444444444444444444444444444444444 write:\x20open\x20a\x20pull\x20request body.md key
+named	pr-open luainkernel/harness fresh master 4444444444444444444444444444444444444444 write:\x20open\x20a\x20pull\x20request body.md key
+named	pr-open luainkernel/harness stack stack 4444444444444444444444444444444444444444 write:\x20open\x20a\x20pull\x20request body.md key
+status 1	pr-open luainkernel/harness moved master 4444444444444444444444444444444444444444 write:\x20open\x20a\x20pull\x20request body.md key
+status 1	pr-open luainkernel/harness fresh master 4444444444444444444444444444444444444444 write:\x20open\x20a\x20pull\x20request unread.md key

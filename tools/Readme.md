@@ -236,6 +236,10 @@ is refused.
 - `release-publish` publishes a draft release of the harness under its tag, made the latest, only
   where `checks/release-guard.sh` passes the write, and prints the tag and the release's page (the
   release skill, step 5).
+- `pr-open` opens the pull request of the branch an implement-issue run's result hands the session, or
+  prints the number of the open one GitHub has for the branch, and only where GitHub's tip of the branch is
+  the head named and every hook the project wires before a shell call passes the POST it runs, the reader's
+  pass of the body among them (the implement-issue skill).
 
 ```sh
 bash tools/write.sh agent-review luainkernel/harness 1fdae56 <token file>    # agent-review: 1fdae56ae: review.js: ready, wf_1a941637-11a at high
@@ -243,6 +247,8 @@ bash tools/write.sh merge luainkernel/harness 35 d743e120753d332e8be73475bd1119f
 # {"sha":"81daee218441d11a3140c796004901311f52985e","merged":true,"message":"Pull Request successfully merged"}
 bash tools/write.sh delete-branch luainkernel/lunatik checks-held-edit-repo <token file>
 # delete-branch: luainkernel/lunatik checks-held-edit-repo deleted at <tip>, the head #2440 merged with
+bash tools/write.sh pr-open luainkernel/harness claude_pr_open_route master <head> 'write: open a pull request' <body file> <token file>
+# <the number of the pull request>
 bash tools/write.sh release-publish luainkernel/harness 468060877 v0.1.1 <token file>
 # release-guard: the release 468060877 of luainkernel/harness is no draft. ...
 ```

@@ -441,7 +441,7 @@ checks.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
-`release-publish` and `delete-branch`, each the script of that name under `tools/write/`, run with the
+`release-publish`, `delete-branch` and `pr-open`, each the script of that name under `tools/write/`, run with the
 arguments it takes through the guard it runs. It refuses a route it does not list, so the one rule that
 names it runs no script of the tree but those. A narrow `permissions.allow` rule, which auto mode keeps
 where it drops `Bash(*)`, runs it with no classifier, and a `GH_TOKEN=` before the command is past what a
@@ -511,6 +511,19 @@ that tip, so no commit pushed after the merge or the close goes, and GitHub refu
 a branch already gone passes. The classifier refused, on 2026-11-29, the session's own delete of the
 branch of a pull request another had replaced, after the maintainer had asked that a refused step take
 a route and never reach him. Its arguments are held to a repository's name and a branch's.
+
+Its `pr-open` route is how the session opens the pull request an implement-issue run hands it, in place
+of the agent that opened it, a session of its own that ran for one write (luainkernel/harness#516). It
+refuses a branch whose tip on GitHub is not the head the run's host passed, and hands the POST it runs,
+`gh api -X POST repos/<repository>/pulls`, a draft where the base is not the default branch GitHub answers
+for the repository, as a hook input to every hook whose matcher takes Bash in the `.claude/settings.json`
+of the project's root, with that root as `CLAUDE_PROJECT_DIR` and as the cwd, and the session's transcript,
+found by `CLAUDE_CODE_SESSION_ID`: a write inside a script is no call a hook reads, and the open the
+agent typed met each guard the project wires, `pr-body-guard.sh` for the reader's pass of the body and
+`consumers-guard.sh` of Lunatik among them. Any hook that exits non-zero refuses it, with its message, and
+no marker is forwarded: a write only a marker passes, `BODY_OK=1` among them, is the session's to type. It
+prints the number of the open pull request GitHub already has for the branch, or of the one it opens. Its
+arguments are held to a repository's name, a branch's and a base's, a full SHA, and a title.
 
 `tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
 and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
