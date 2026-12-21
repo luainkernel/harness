@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory settings.fixture.sh builds, each case the settings the script is handed and the
+# directory of the mount it reads beside the project's own scripts, the project's root the working directory,
+# a case that writes read through the file SHOW names, which show.sh compares to the one EXPECT names
+# args
+# the settings the scripts of the project and its mount write, and one that holds a key besides
+# cwd: project
+silent	--check expected.json mount
+silent	--check full.json mount
+# a hook of the mount the settings leave out, one no script declares and the matcher of a hook that names
+# no tool, which the script writes under none, and a run that names no mount; a file that is not there holds
+# no list, as a project of a workspace has none
+fails	--check stale.json mount
+fails	--check star.json mount
+silent	--check missing.json mount
+fails	--check full.json
+# the hooks written over a file that has none, and over one that keeps a key, in the order of the first
+# env: BASH_ENV=../show.sh
+# env: EXPECT=expected.json
+# env: SHOW=fresh.json
+silent	fresh.json mount
+# env: EXPECT=written.json
+# env: SHOW=stale.json
+silent	stale.json mount
+# env: BASH_ENV=
+silent	--check stale.json mount
+# a hook no script declares is added after those that do, at an event they have and at one they have not,
+# and the settings written for it are the ones the script reads back as its own
+# cwd: own
+silent	--check expected.json
+# env: BASH_ENV=../show.sh
+# env: EXPECT=expected.json
+# env: SHOW=own.json
+silent	own.json
+# a project that mounts the harness through a layer writes its list through it
+# env: BASH_ENV=
+# cwd: layer
+named	--check stale.json mount
+fails	stale.json mount
+# no script and no settings
+# cwd: bare
+silent	--check
+# settings that do not parse, and a file of hooks that does not, fail the check and the write, with what jq says
+# env: BASH_ENV=../err.sh
+# cwd: project
+fails	--check bad.json mount
+fails	bad.json mount
+# cwd: badown
+fails	--check
+fails	out.json
+# env: BASH_ENV=
+# the hooks of a group in the order of the C locale, whatever locale the host sets
+# env: LC_ALL=en_US.UTF-8
+# cwd: order
+silent	--check expected.json

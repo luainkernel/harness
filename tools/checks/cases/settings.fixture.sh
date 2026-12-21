@@ -1,0 +1,90 @@
+#!/bin/bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# Builds, in the empty directory <dir>, the projects settings.cases writes the settings of, and beside them
+# show.sh, which a case names as its BASH_ENV: as the script ends, it prints the difference between the
+# file the case's SHOW names and the one its EXPECT names, as jq reads them, and err.sh, the BASH_ENV of a case
+# that reads what jq prints on stderr:
+#   project  the scripts of a project, one hook of each shape in tools/checks and .claude/hooks, a check no
+#            hook runs, and of its mount, mount/, one before Write and Edit and one adapter, with the files
+#            expected.json, the hooks written for them, full.json, expected.json beside a key of the
+#            settings, written.json, the same by another key order, stale.json, full.json without the hook of
+#            the mount and with one that no script declares, and star.json, full.json with the matcher "*"
+#            for the hook that names no tool
+#   own      one hook and the file .agents/hooks.json, a hook no script declares at an event of the scripts
+#            and at another, with the settings expected.json
+#   layer    the mount of a layer, whose .agents/harness.conf says layer=yes
+#   bare     no script and no settings
+#   badown   a file of hooks that does not parse and one script, and in project/ bad.json, settings that do not parse
+#   order    two hooks whose names the C locale and en_US.UTF-8 order the other way, a-c.sh and ab.sh, with the
+#            settings expected.json that runs a-c.sh first, as the C locale does
+#
+# Usage: bash tools/checks/cases/settings.fixture.sh <dir>
+
+dir=$1
+header() {
+	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'
+	printf '# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n%s\n\nexit 0\n' "$1"
+}
+
+mkdir -p "$dir/project/tools/checks" "$dir/project/.claude/hooks" "$dir/project/mount/tools/checks" "$dir/project/mount/.claude/hooks" \
+	"$dir/own/tools/checks" "$dir/layer/mount/.agents" "$dir/bare" "$dir/order/tools/checks" "$dir/badown/tools/checks" "$dir/badown/.agents" || exit 1
+cd "$dir/project" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
+header '# PreToolUse (Write and Edit) hook: a guard of a write.' > tools/checks/b-guard.sh
+header '# PreToolUse hook: a guard of every call.' > tools/checks/c-guard.sh
+header '# SessionStart hook: a check of every start.
+# Usage: bash tools/checks/d.sh [<checkout>]' > tools/checks/d.sh
+header '# PreToolUse (Bash, Write and Edit) hook: a guard of both.' > tools/checks/f-guard.sh
+header '# PreToolUse (Agent and Task) hook: a guard of an agent.' > tools/checks/g-guard.sh
+header '# A check no hook runs.' > tools/checks/plain.sh
+header '# Stop adapter: reads the reply a turn ends on.' > .claude/hooks/on-x.sh
+header '# SessionStart (startup and clear) adapter: a start that is not a compaction.' > .claude/hooks/on-y.sh
+header '# PreToolUse (Write and Edit) hook: a guard of a write, the mount'"'"'s.' > mount/tools/checks/e-guard.sh
+header '# Stop adapter: reads the reply a turn ends on, the mount'"'"'s.' > mount/.claude/hooks/on-z.sh
+
+# the hooks of a group, a matcher and the scripts it runs
+group() {
+	local matcher=$1
+	shift
+	printf '%s\n' "$@" | jq -R --arg matcher "$matcher" -s '{hooks: (split("\n") | map(select(. != "")) |
+		map({type: "command", command: ("bash \"$CLAUDE_PROJECT_DIR/" + . + "\"")}))} + if $matcher == "" then {} else {matcher: $matcher} end' |
+		jq -c .
+}
+dirarg() { jq -c '(.. | objects | select(.command? == "bash \"$CLAUDE_PROJECT_DIR/tools/checks/d.sh\"")).command += " \"$CLAUDE_PROJECT_DIR\""'; }
+jq -nc --argjson c "$(group '' tools/checks/c-guard.sh)" --argjson g "$(group 'Agent|Task' tools/checks/g-guard.sh)" \
+	--argjson a "$(group Bash tools/checks/a-guard.sh)" --argjson f "$(group 'Bash|Write|Edit' tools/checks/f-guard.sh)" \
+	--argjson b "$(group 'Write|Edit' tools/checks/b-guard.sh mount/tools/checks/e-guard.sh)" \
+	--argjson d "$(group '' tools/checks/d.sh)" --argjson y "$(group 'startup|clear' .claude/hooks/on-y.sh)" \
+	--argjson x "$(group '' .claude/hooks/on-x.sh mount/.claude/hooks/on-z.sh)" \
+	'{hooks: {PreToolUse: [$c, $g, $a, $f, $b], SessionStart: [$d, $y], Stop: [$x]}}' | dirarg > expected.json
+jq '{attribution: {sessionUrl: false}} + .' expected.json > full.json
+jq '.hooks.PreToolUse[4].hooks |= map(select(.command | test("mount/") | not)) | .hooks.Stop[0].hooks += [{type: "command", command: "echo stale"}]' full.json > stale.json
+jq '.hooks.PreToolUse[0].matcher = "*"' full.json > star.json
+cp full.json written.json
+
+cd "$dir/own" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
+mkdir .agents
+jq -nc '{PreToolUse: [{hooks: [{type: "command", command: "echo before"}]}], Stop: [{hooks: [{type: "command", command: "echo after"}]}]}' > .agents/hooks.json
+jq -nc --argjson a "$(cd "$dir/project" && group Bash tools/checks/a-guard.sh)" --slurpfile own .agents/hooks.json \
+	'{hooks: {PreToolUse: [$a, $own[0].PreToolUse[0]], Stop: $own[0].Stop}}' > expected.json
+
+cd "$dir/order" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-c.sh
+header '# PreToolUse (Bash) hook: another guard of a shell call.' > tools/checks/ab.sh
+jq -nc --argjson g "$(cd "$dir/project" && group Bash tools/checks/a-c.sh tools/checks/ab.sh)" '{hooks: {PreToolUse: [$g]}}' > expected.json
+
+cd "$dir/badown" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
+printf '{not json\n' > .agents/hooks.json
+printf '{not json\n' > "$dir/project/bad.json"
+
+printf 'layer=yes\n' > "$dir/layer/mount/.agents/harness.conf"
+echo 'exec 2>&1' > "$dir/err.sh"
+cat > "$dir/show.sh" <<'SHOW'
+trap 'diff <(jq -S . "$EXPECT") <(jq -S . "$SHOW")' EXIT
+SHOW
+

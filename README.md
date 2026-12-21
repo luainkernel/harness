@@ -16,11 +16,13 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   the project's build, its suite, its kernel readings and its contract, which the prompts of the shared
   workflows name and do not restate, and `<mount>/CONVENTIONS.md` where it keeps those conventions in
   place of its own;
-- its `.claude/settings.json` repeats the hooks of this one's under `<mount>/`, `placement-guard.sh`
-  among them, `bash "$CLAUDE_PROJECT_DIR/<mount>/tools/checks/placement-guard.sh"` under `Write|Edit`,
-  beside its own guards, and its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into
-  `<mount>/.agents/`; `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook
-  a script of the mount declares that the settings leave out;
+- its `.claude/settings.json` holds the hooks `bash <mount>/tools/settings.sh` writes from the headers of
+  the scripts of the mount and of the project, `placement-guard.sh` among them,
+  `bash "$CLAUDE_PROJECT_DIR/<mount>/tools/checks/placement-guard.sh"` under `Write|Edit`, and then the
+  hooks of its `.agents/hooks.json`, for a command no script declares; the commit that moves the mount runs
+  it. Its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
+  `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook a script of the mount
+  declares that the settings leave out;
 - its `.agents/harness.conf` gives what the shared scripts read of it, the keys
   `tools/checks/project.sh` names, `replaces` among them, the conventions of `CONVENTIONS.md` it keeps
   its own in place of, whose checks it skips and whose steps the workflows it launches drop, and `own`,
