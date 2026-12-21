@@ -9,6 +9,8 @@ silent	{"args": {"agents": {"groom": {}}}, "why": "not groomed: the groomer died
 silent	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["You hold the issue to its contract as the project's AGENTS.md asks", "consumers the project's AGENTS.md or the notes above name, where they name any"]}}
 fails	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["kernel"]}}
 fails	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["LUNATIK_CONSUMERS"]}}
+# the groomer's prompt asks what each clause of the contract it writes buys: one that only preserves behaviour or serves a test fixture is a decision with its cost (luainkernel/harness#552)
+silent	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["Each clause of the contract you write into the Update says what it buys, beside it", "preserves behaviour that stands, or serves only a test fixture, is no clause but a decision with its"]}}
 silent	{"why": "no review: the implementer died"}
 silent	{"implement": {"branch": "", "head": "h", "base": "b0", "findings_left": []}, "why": "no review: the issue closes with no change"}
 silent	{"args": {"push": false}, "implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "why": "no review: the session pushes the branch"}
