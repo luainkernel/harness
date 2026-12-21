@@ -65,6 +65,11 @@ run() {
 	# an item that breaks the layout is named, and the files stay as they were
 	printf 'D9. sem o resto\nA) um\nC) outro\nover B: x\n' >> "$session/decisions-items.txt"
 	run "$session"
+	sed -i '/^D9\./,$d' "$session/decisions-items.txt"
+	# an item whose option plans on a third party with no access of the session named as failed is refused too
+	printf 'D13. Como reverter as máquinas?\n📌 as máquinas de teste precisam voltar ao estado limpo\n❗ o que a sessão executa lá ela faz com o acesso que tem\nA) Pedir ao administrador que reverta pelo hipervisor.\nB) Reverter da sessão.\nover B: não depende de ninguém.\n' >> "$session/decisions-items.txt"
+	run "$session"
+	sed -i '/^D13\./,$d' "$session/decisions-items.txt"
 	# nothing open, the last item answered with no line above it
 	printf 'D10. Outra?\n📌 a\n❗ b\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
 	run "$session"

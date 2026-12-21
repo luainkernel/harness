@@ -12,6 +12,11 @@ pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=fifo -F dr
 pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=local-base -F draft=true -F body=@silent.md
 pass	gh api repos/luainkernel/lunatik/pulls --input fifo.json
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
+# a new issue that asks a third party is read by own-access.sh: refused with no access named as failed, passed with it and the addressee
+block	gh issue create --title 'The test machines revert slowly' --body-file third.md --label 'severity: low'
+pass	gh issue create --title 'The test machines revert slowly' --body-file third-named.md --label 'severity: low'
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file third.md
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file third-named.md
 # every body flag of the write is read, not the first: gh posts the last of two files
 block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md --body-file nocode.md
 # and no word gh takes as an option's value is a body flag
