@@ -19,7 +19,8 @@ rule, the refusal of a staged conflict marker, of a source file without its copy
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
 range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
 mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing, of a rule or a
-skill of the harness that no link of the project's `.claude/` names, and of a passage a commit adds to the
+skill of the harness that no link of the project's `.claude/` names, of a `.claude/settings.json` whose hooks are
+not the ones `tools/settings.sh` writes, and of a passage a commit adds to the
 project's own rules, skills, checks or AGENTS.md that names nothing of the project (`pre-commit`). Each takes file paths and skips what does
 not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
@@ -629,7 +630,10 @@ one matcher, and the groups are ordered by them, since Claude Code runs the hook
 an order carries nothing. A command no script declares is a group of the project's `.agents/hooks.json`, a
 `hooks` object of the settings' own shape, appended to the groups of its event. The keys of the settings but
 `hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
-writes and exits 1. A project that mounts the harness through a layer, whose `.agents/harness.conf` says
+writes and exits 1, and `pre-commit` runs it so, which fails the commit and the `Checks` run of every project
+that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
+until the script has run. It compares nothing where the checkout holds no settings, as a project of a
+workspace does, whose list is the workspace's. A project that mounts the harness through a layer, whose `.agents/harness.conf` says
 `layer=yes`, gets a line saying the list is written through the layer, no write, and a check that compares
 nothing. Its cases run over a fixture of a project with a hook of each shape and a mount, a project with a
 file of hooks of its own, a layer and a project with no hook.

@@ -138,7 +138,7 @@ Writes the hooks of a project's `.claude/settings.json` from the headers of the 
 `tools/checks` and `.claude/hooks` and its mount's, each `# <event> (<tools>) hook:` or `adapter`, and then
 the hooks of its `.agents/hooks.json`, a `hooks` object of the settings' own shape for a command no script
 declares. Run from the project's root by the bump of the mount, which stages the settings with it; with
-`--check` it names settings whose hooks differ and exits 1. The other keys of the settings stay.
+`--check`, which `pre-commit` runs, it names settings whose hooks differ and exits 1. The other keys of the settings stay.
 `tools/checks.md` says what it writes.
 
 ```sh
