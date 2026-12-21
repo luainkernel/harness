@@ -19,7 +19,10 @@
 # the compiler, which runs once on the host;
 # an if over one value whose arms are one assignment each, which is `x or d` or one assignment of the choice,
 # named where the change adds it, as the maintainer asked on luainkernel/luaebpf#157, "pq nao usar curto
-# circuito aqui?"; and
+# circuito aqui?";
+# a parameter or a local of one letter that the change adds, past the index or the key and value of a for
+# and the o of local o = self:new(), which is a word for what it holds: the maintainer asked of the
+# compiler's f, "pq nao chamar de frame?"; and
 # a block of four lines or more that the change adds against CHECK_BASE and a script beside it
 # carries too, which is a module both require: #1198 first spelled one pause in the four kernel
 # thread bodies of tests/rcu.
@@ -183,6 +186,15 @@ for file in "$@"; do
 		else choice(n, test, target(s), "", 1, fresh)
 		return 1
 	}
+	# a parameter or a local of one letter in a list of names: a name is a word whatever idiom its file spells
+	function short(list, n,   a, i, m, v) {
+		m = split(list, a, /,/)
+		for (i = 1; i <= m; i++) {
+			v = a[i]; gsub(/<[a-z]+>|[[:space:]]/, "", v)
+			if (v ~ /^[A-Za-z]$/)
+				flag(n, "a parameter or a local named " v "; a name is the word for what it holds, `sock` and not `s` (.agents/rules/lua.md)")
+		}
+	}
 	# the line outside long brackets, whose text is a chunk the file hands elsewhere or a comment
 	function own(s,   out, ends, i) {
 		while (s != "") {
@@ -201,6 +213,7 @@ for file in "$@"; do
 	}
 	{
 		code = own($0); if (cut = comment(code)) code = substr(code, 1, cut - 1)
+		bare = code
 		while (match(code, /require[[:space:]]*\(?[[:space:]]*"[^"]+"/)) {
 			module = substr(code, RSTART, RLENGTH); sub(/^[^"]*"/, "", module); sub(/"$/, "", module)
 			if (module in required)
@@ -212,6 +225,19 @@ for file in "$@"; do
 		line = $0; if (cut = comment(line)) line = substr(line, 1, cut - 1)
 		gsub(/"([^"\\]|\\.)*"/, "\"\"", line); gsub(/\047([^\047\\]|\\.)*\047/, "\"\"", line)
 		d = indent(line)
+
+		# local f, local function f(a, b), function(a): the names a line declares, of the lines the change adds
+		if (every || (NR in mine)) {
+			gsub(/"([^"\\]|\\.)*"/, "\"\"", bare); gsub(/\047([^\047\\]|\\.)*\047/, "\"\"", bare)
+			if (match(bare, /^[[:space:]]*local[[:space:]]+[^=(]*/) && bare !~ /^[[:space:]]*local[[:space:]]+o[[:space:]]*=[[:space:]]*self:new\(/) {
+				names = substr(bare, RSTART, RLENGTH); sub(/^[[:space:]]*local[[:space:]]+(function[[:space:]]+)?/, "", names)
+				short(names, NR)
+			}
+			while (match(bare, /(^|[^A-Za-z0-9_])function[[:space:]]*([A-Za-z_][A-Za-z0-9_]*([.:][A-Za-z_][A-Za-z0-9_]*)*)?[[:space:]]*\([^)]*\)/)) {
+				names = substr(bare, RSTART, RLENGTH); sub(/^[^(]*\(/, "", names); sub(/\)$/, "", names)
+				short(names, NR); bare = substr(bare, RSTART + RLENGTH)
+			}
+		}
 
 		if (line ~ /\[[[:space:]]*#[[:space:]]*[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*\+[[:space:]]*1[[:space:]]*\][[:space:]]*=[^=]/)
 			flag(NR, "an append is table.insert, never t[#t + 1] = v (.agents/rules/lua.md)")

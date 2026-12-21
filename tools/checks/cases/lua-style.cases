@@ -1,19 +1,19 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # file: repeated/x.lua
-silent	local a = run("gh issue edit --body-file one")\nlocal b = run("gh issue edit --body-file two")\nlocal c = run("gh issue edit --body-file six")\nlocal e = run("gh issue edit --body-file ten")\n
+silent	local first = run("gh issue edit --body-file one")\nlocal second = run("gh issue edit --body-file two")\nlocal third = run("gh issue edit --body-file six")\nlocal fourth = run("gh issue edit --body-file ten")\n
 # file: repeated/y.lua
-silent	local a = run("gh issue edit --title eins")\nlocal b = run("gh issue edit --title zwei")\nlocal c = run("gh issue edit --title drei")\nlocal e = run("gh issue edit --title vier")\n
+silent	local first = run("gh issue edit --title eins")\nlocal second = run("gh issue edit --title zwei")\nlocal third = run("gh issue edit --title drei")\nlocal fourth = run("gh issue edit --title vier")\n
 # file: repeated/x.lua
-silent	local a = run("gh issue edit --body-file one")\nlocal b = run("gh issue edit --body-file two")\nlocal c = run("gh issue edit --body-file six")\nlocal e = run("gh issue edit --body-file ten")\n
+silent	local first = run("gh issue edit --body-file one")\nlocal second = run("gh issue edit --body-file two")\nlocal third = run("gh issue edit --body-file six")\nlocal fourth = run("gh issue edit --body-file ten")\n
 # file: repeated/z.lua
-fails	local a = run("gh issue edit --body-file one") -- why\nlocal b = run("gh issue edit --body-file two")\nlocal c = run("gh issue edit --body-file six")\nlocal e = run("gh issue edit --body-file ten") -- and why\n
+fails	local first = run("gh issue edit --body-file one") -- why\nlocal second = run("gh issue edit --body-file two")\nlocal third = run("gh issue edit --body-file six")\nlocal fourth = run("gh issue edit --body-file ten") -- and why\n
 # file: require.lua
-silent	local a = require("a") -- as require("a") does\n
-fails	local a = require("a")\nlocal b = require("a")\n
+silent	local first = require("a") -- as require("a") does\n
+fails	local first = require("a")\nlocal second = require("a")\n
 # file: append.lua
-fails	local s = [[a --b]]; t[#t + 1] = s\n
-silent	local s = [[a]] -- t[#t + 1] = s\n
+fails	local text = [[a --b]]; t[#t + 1] = text\n
+silent	local text = [[a]] -- t[#t + 1] = text\n
 # file: default.lua
 # a value with a default: `not x` and `x == nil` over the target the arm assigns, in three lines and in one
 fails	if not x then\n\tx = {}\nend\n
@@ -24,7 +24,7 @@ fails	if x == nil then x = d end\n
 # a comment on the arm
 fails	if not x then\n\tx = d -- as it was\nend\n
 # the same read where it follows a statement of its own line
-fails	local n = counts[k]; if n then counts[k] = n + 1 else counts[k] = 1 end\n
+fails	local count = counts[k]; if count then counts[k] = count + 1 else counts[k] = 1 end\n
 # the target set in each arm of an if over one value
 fails	if n then\n\tcounts[k] = n + 1\nelse\n\tcounts[k] = 1\nend\n
 fails	if not x then\n\tt = a\nelse\n\tt = b\nend\n
@@ -48,9 +48,47 @@ silent	if x > 1 then t = 1 else t = 2 end\n
 silent	if verdict then\n\tverdict = true\nend\n
 silent	if x ~= nil then x = d end\n
 # a return of the default over the value, which the compiler takes as `return v or d` and the case that tests each spelling does not
-silent	local v = e\nif not v then\n\treturn d\nend\nreturn v\n
-silent	local v = e\nif v then\n\treturn v\nend\nreturn d\n
+silent	local value = e\nif not value then\n\treturn d\nend\nreturn value\n
+silent	local value = e\nif value then\n\treturn value\nend\nreturn d\n
 # the form it asks for, and the if in a comment
 silent	counts[k] = (counts[k] or 0) + 1\nf.aborted = f.aborted or f.code:label()\n
 silent	-- if not x then x = d end\n
-silent	local s = "if not x then x = d end"\n
+silent	local text = "if not x then x = d end"\n
+# file: names.lua
+# a parameter of one letter, in each spelling of a function
+fails	local function register(f, pc, ins)\n\treturn pc\nend\n
+fails	function emit.register(pc, f)\n\treturn pc\nend\n
+fails	function class:send(msg, n)\n\treturn msg\nend\n
+fails	local handlers = {}\nfunction handlers.add(a) return a end\n
+fails	local run = function(f) return f end\n
+fails	table.sort(list, function(a, b) return a < b end)\n
+# a local of one letter, with a value, with an attribute, among several and without one
+fails	local n = #list\n
+fails	local PORT <const> = 1\nlocal t <const> = {}\n
+fails	local sock, s = open()\n
+fails	local f\n
+fails	local function f()\n\treturn 1\nend\n
+# a local named for what it holds, a word of two letters and the unused `_`
+silent	local frame, pc = open()\nlocal function register(frame, pc, ins) return pc end\n
+silent	local ok, _ = pcall(run)\nlocal function skip(_, count) return count end\n
+silent	local PORT <const> = 1\nlocal route <const> = {}\n
+# the index, the key and value of a for and the `o` of :__call are the names in place
+silent	for i = 1, #list do\n\tprint(list[i])\nend\n
+silent	for k, v in pairs(list) do\n\tprint(k, v)\nend\n
+silent	function inet:__call(...)\n\tlocal o = self:new()\n\treturn o\nend\n
+# an `o` that is not the object of :__call, which the rule does not allow
+fails	local o = open()\n
+# the rest of the line is not a declaration: an assignment, a call, a comparison, a string and a comment
+silent	count = count + 1\nlocal total = a == b\n
+silent	local text = "function(a) local n = 1"\n
+silent	local text = 'function(f)'\n
+silent	local count = 1 -- local n = 1, function(f)\n
+silent	local doc = [[\nfunction(f)\nlocal n = 1\n]]\n
+silent	local run = myfunction(a)\n
+# a parameter list of words and the vararg
+silent	local function send(sock, msg, ...)\n\treturn sock\nend\n
+# file:
+# run in the tree lua-style.fixture.sh builds: the one letter names the file carries are not named, a line the change adds is
+# args
+silent	tree/kept/mod.lua
+fails	tree/added/mod.lua

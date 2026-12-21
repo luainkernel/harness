@@ -213,6 +213,10 @@ that does more than assign, a test of more than the value and a return of the de
 the `if`, are not named. A line-based read cannot see where `false` reaches the value and means something, as a
 license of `false` does where `programs.lua` keeps `if program.license == nil`, so the line it names is
 answered with the reason the `if` stays (luainkernel/harness#592).
+It names a parameter or a local of one letter that a change adds, `local function register(f, pc)` and `local n = #list`
+among them, which the rule names for what it holds: the index, or the key and value, of a `for` and the `o` of
+`local o = self:new()` are not named, and a one letter name already in the file is not, since its rename is a
+change of its own (luainkernel/harness#595). A parameter list split over several lines is not read.
 
 `luals.sh` reads the Lua files given with lua-language-server and the tree's `.luarc.json`, over the
 tree from its root as the editor opens it, so that a name another directory declares resolves, and names a
