@@ -1254,9 +1254,11 @@ not the verb in passing. A reply in the session is where the maintainer
 read "é decisão sua", so `.claude/hooks/on-stop.sh`, the Stop hook, runs it over the reply a turn
 ends on and sends one that fails back once, passing the stop after it (`stop_hook_active`). A decision reported as taken, "foi decisão sua", "por decisão sua", or said to be none, "não pede decisão sua", "nenhuma decisão sua", hands nothing over and passes.
 It also reads every recommendation, from the line that opens with one, `Recommendation:`, `Recomendação:`
-or `Recomendo`, to the end of its paragraph, for a reason that rests on keeping an API, "the existing contract", "não
-muda a API": that is a cost the other options pay, not what the recommended one buys (CONVENTIONS.md,
-*Deciding what to change*), and #1965's recommendation of a positional read rested on it. One that
+or `Recomendo`, to the end of its paragraph read as one line, for a reason that rests on keeping an API, "the
+existing contract", "não muda a API", "não mexe no contrato", "preserva o contrato", "o contrato fica como
+está": that is a cost the other options pay, not what the recommended one buys (CONVENTIONS.md, *Deciding what to
+change*), and #1965's recommendation of a positional read rested on it, as the luaebpf session's D715 for
+luainkernel/luaebpf#164 did in words the check did not list, "o contrato da #78 e os casos do scripts.sh ficam como estão" (luainkernel/harness#552). One that
 spells the break as the cost of the option that makes it, "B breaks `bpf.map`'s API, which one test
 uses", passes. It also names a recommendation that names no option it beats, by its letter in a
 comparison, "over A", "sobre A": the reason is what the option buys over that one, and #2202's D19
