@@ -16,7 +16,10 @@
 # aliased in a local of its top level in a file of the Lua that runs once on the host, which the host
 # key of the project's .agents/harness.conf names, and the change adds against CHECK_BASE: the
 # maintainer asked "why caching?" of local alu, jump, reg = insn.alu, insn.jump, insn.reg on #2235, of
-# the compiler, which runs once on the host; and
+# the compiler, which runs once on the host;
+# an if over one value whose arms are one assignment each, which is `x or d` or one assignment of the choice,
+# named where the change adds it, as the maintainer asked on luainkernel/luaebpf#157, "pq nao usar curto
+# circuito aqui?"; and
 # a block of four lines or more that the change adds against CHECK_BASE and a script beside it
 # carries too, which is a module both require: #1198 first spelled one pause in the four kernel
 # thread bodies of tests/rcu.
@@ -96,6 +99,7 @@ for file in "$@"; do
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
 		m = split("string table math debug os io utf8 coroutine", a, " "); for (i = 1; i <= m; i++) stdlib[a[i]] = 1
+		PATH = "[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*|\\[[^]]*\\])*"
 	}
 	function flag(n, why) { printf "%s:%d: %s\n", file, n, why; found = 1 }
 	function indent(s) { match(s, /^\t*/); return RLENGTH }
@@ -142,6 +146,42 @@ for file in "$@"; do
 			p = a[i]; gsub(/^[[:space:]{]+|[[:space:]}]+$/, "", p); gsub(/[[:space:]]+/, " ", p)
 			if (p ~ /^[A-Za-z_][A-Za-z0-9_]* ?= ?[^=]/) { sub(/ ?= ?/, "=", p); pairs[n, p] = 1; count[n]++ }
 		}
+	}
+	# the target a statement assigns, `x`, `f.aborted` or `counts[k]`, or "" for any other statement
+	function target(s,   t) {
+		if (!match(s, "^[[:space:]]*" PATH "[[:space:]]*=([^=]|$)")) return ""
+		match(s, "^[[:space:]]*" PATH); t = substr(s, RSTART, RLENGTH)
+		gsub(/[[:space:]]/, "", t); return t
+	}
+	# the value a test reads when it reads nothing else, `x`, `not x`, `x == nil` or `x ~= nil`, and in
+	# absent whether the test holds where it is missing
+	function valuetest(s,   missing) {
+		missing = sub(/^[[:space:]]*not[[:space:]]+/, "", s)
+		if (match(s, /[[:space:]]*(==|~=)[[:space:]]*nil[[:space:]]*$/)) {
+			if (missing) return ""
+			missing = (substr(s, RSTART, RLENGTH) ~ /==/); s = substr(s, 1, RSTART - 1)
+		}
+		if (!match(s, "^[[:space:]]*" PATH "[[:space:]]*$")) return ""
+		absent = missing; gsub(/[[:space:]]/, "", s); return s
+	}
+	# an if over a value whose arms are one assignment each: its default, or one target set in both
+	function choice(n, test, first, second, arms, fresh,   x) {
+		x = valuetest(test)
+		if (x == "" || first == "" || !fresh) return
+		if (arms == 1 && absent && first == x)
+			flag(n, "an if that gives " x " its default is " x " = " x " or d, where " x " cannot be false (.agents/rules/lua.md)")
+		else if (arms == 2 && second == first)
+			flag(n, "an if that sets " first " in each arm is one assignment whose value is the choice, x or d or x and a or b (.agents/rules/lua.md)")
+	}
+	# an if of one line, as `local n = t[k]; if n then t[k] = n + 1 else t[k] = 1 end`
+	function oneline(s, n, fresh,   i, j, test) {
+		if (!match(s, /(^|;)[[:space:]]*if[[:space:]]/) || !sub(/[[:space:]]+end$/, "", s)) return 0
+		s = substr(s, RSTART + RLENGTH); i = index(s, " then ")
+		if (!i) return 0
+		test = substr(s, 1, i - 1); s = substr(s, i + 6)
+		if (j = index(s, " else ")) choice(n, test, target(substr(s, 1, j - 1)), target(substr(s, j + 6)), 2, fresh)
+		else choice(n, test, target(s), "", 1, fresh)
+		return 1
 	}
 	# the line outside long brackets, whose text is a chunk the file hands elsewhere or a comment
 	function own(s,   out, ends, i) {
@@ -195,6 +235,25 @@ for file in "$@"; do
 			if (chosen == 3 && line ~ ("^[[:space:]]*return[[:space:]]+" tested "[[:space:]]*,"))
 				flag(chose, "an if that returns nil above a return of " tested " is one return whose value is the choice, " tested " and f(v) or v (.agents/rules/lua.md)")
 			chosen = 0
+		}
+
+		# if not x then x = d end, if x then t = a else t = b end: an if over a value that assigns in its arms
+		stmt = code; gsub(/^[[:space:]]+|[[:space:]]+$/, "", stmt)
+		if (stmt != "") {
+			held = 0
+			if (ifs) {
+				held = 1
+				if (NR in mine) ifresh = 1
+				if (stmt == "end") { choice(ifstart, iftest, iffirst, ifsecond, ifs, ifresh || every); ifs = 0 }
+				else if (ifs == 1 && stmt == "else" && iffirst != "") ifs = 2
+				else if (ifs == 1 && iffirst == "" && (iffirst = target(stmt)) != "") ;
+				else if (ifs == 2 && ifsecond == "" && (ifsecond = target(stmt)) != "") ;
+				else { ifs = 0; held = 0 }
+			}
+			if (!held && !oneline(stmt, NR, every || (NR in mine)) && match(stmt, /^if[[:space:]].*[[:space:]]then$/)) {
+				ifs = 1; ifstart = NR; ifresh = every || (NR in mine); iffirst = ifsecond = ""
+				iftest = substr(stmt, 4, length(stmt) - 8)
+			}
 		}
 
 		# a function written as the value of a table field, read at its end: a body of one statement stays
