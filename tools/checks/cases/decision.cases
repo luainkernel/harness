@@ -26,3 +26,23 @@ silent	Decisão D1: qual trava a varredura toma.\n\nA) o mutex\nB) o spinlock\n\
 # the ID is not the letter: the option recommended is the one after it, which the one it beats differs from
 fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: D1 B, because over B it never sleeps.
 silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\nD) none\n\nRecommendation: D1 B, because over D it never sleeps.
+
+# a recommendation that keeps what stands says it in other words than "sem mudar o contrato", and the
+# maintainer asked what each bought (luainkernel/luaebpf#164, D715): "o contrato da #78 e os casos do
+# scripts.sh ficam como estão" went through, and the reason that names what the option buys passes
+fails	Recomendação: A, porque sobre B o contrato da #78 e os casos do scripts.sh ficam como estão.
+silent	Recomendação: A, porque sobre B o contrato da #78 passa a valer em cada diretório de scripts.
+fails	Recomendação: A, porque sobre B o contrato fica.
+silent	Recomendação: A, porque sobre B o contrato fica mais curto e a leitura sai de cada ponto de uso.
+fails	Recomendação: A, porque sobre B não mexe no contrato.
+fails	Recomendo D1A, porque sobre B não altera a API de quem chama.
+silent	Recomendação: A, porque sobre B não mexe no disco a cada ponto de uso.
+fails	Recomendação: A, porque sobre B preserva o contrato.
+fails	Recomendação: A, porque sobre B conserva a API.
+silent	Recomendação: A, porque sobre B preserva o estado do cache entre as compilações.
+# a paraphrase that the wrap of the paragraph splits over two lines is read as one
+fails	Recomendação: A, porque sobre B o contrato da #78 e os casos\ndo scripts.sh ficam como estão.
+fails	Recomendação: A, porque sobre B sem mexer\nno contrato.
+silent	Recomendação: A, porque sobre B o contrato da #78 e os casos\ndo scripts.sh passam a valer em cada diretório.
+# a phrase quoted is one talked about
+silent	Recomendação: A, porque sobre B "preserva o contrato" é o motivo que o maintainer recusou.

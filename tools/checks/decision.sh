@@ -29,25 +29,26 @@ question="o que decidir|a decidir:|decis(a|ã)o( D[0-9]+)?:|to decide:|decision(
 option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
 recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 rival='([Oo]ver|than|[Ss]obre|que|[Vv]ersus|vs\.?|rela(ç|c)(ã|a)o (a|à)|[Ff]rente (a|à)|[Aa]gainst|[Ee]m vez de|[Ii]nstead of|[Rr]ather than|[Cc]omparad[oa] (a|com)|[Cc]ompared (to|with))'
-kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|mant(é|e)m (a api|o contrato)|n(ã|a)o (muda|quebra) (a api|o contrato)|sem (mudar|quebrar) (a api|o contrato)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
+kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|(n(ã|a)o (muda|quebra|mexe|altera|toca)|sem (mudar|quebrar|mexer|alterar|tocar)) (a|o|n[oa]) (api|contrato)|(mant(é|e)m|preserva|conserva) (a api|o contrato)|(a api|o contrato)([^.;]|\.[[:alnum:]]){0,60} fica(m)? como est(á|a|ão|ao)|(a api|o contrato) fica(m)?([.,;]|$)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
 
 status=0
 for file in "$@"; do
 	[ -f "$file" ] || continue
 	said=$(sed -E 's/"[^"]*"//g; s/`[^`]*`//g' "$file") # a phrase quoted is one talked about, not one said
-	# a recommendation runs from its opening line to the blank line that ends its paragraph
-	reasons=$(printf '%s\n' "$said" | re="$recommendation" awk 'tolower($0) ~ ENVIRON["re"] { on = 1 } /^[[:space:]]*$/ { on = 0 } on { print NR ":" $0 }' | grep -iE "$kept")
+	# a recommendation runs from its opening line to the blank line that ends its paragraph, read as one line
+	paragraphs=$(printf '%s\n' "$said" | re="$recommendation" awk '
+		tolower($0) ~ ENVIRON["re"] { if (on) print text; on = 1; text = NR ":" $0; next }
+		/^[[:space:]]*$/ { if (on) print text; on = 0; next }
+		on { text = text " " $0 }
+		END { if (on) print text }')
+	reasons=$(printf '%s\n' "$paragraphs" | grep -iE "$kept")
 	if [ -n "$reasons" ]; then
 		printf '%s\n' "$reasons" | sed "s|^|$file:|"
 		echo "$file: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted"
 		status=1
 	fi
 	# a recommendation says what its option buys over the one it beats, named by its letter
-	unnamed=$(printf '%s\n' "$said" | re="$recommendation" awk '
-		tolower($0) ~ ENVIRON["re"] { if (on) print text; on = 1; text = NR ":" $0; next }
-		/^[[:space:]]*$/ { if (on) print text; on = 0; next }
-		on { text = text " " $0 }
-		END { if (on) print text }' | while IFS= read -r paragraph; do
+	unnamed=$(printf '%s\n' "$paragraphs" | while IFS= read -r paragraph; do
 			chosen=$(printf '%s\n' "$paragraph" | sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//; s/\bD[0-9]+ ?([A-E]([^A-Za-z]|$))/\1/' |
 				grep -oE '(^|[^A-Za-z])[A-E]([^A-Za-z]|$)' | head -1 | tr -cd 'A-E')
 			[ -n "$chosen" ] || continue
