@@ -617,6 +617,23 @@ take every tool, or source of a session's start, it names. It reads the scripts 
 through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh` and the workflow there instead, and
 `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
+`tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project
+that mounts the harness wrote that list by hand, and a guard the harness adds reached a project only when
+someone edited its list: `review-body-guard.sh` came in v0.2.26 and each project wired it in a commit of
+its own, where `wired.sh` named the omission and a project whose `Checks` did not run it saw none
+(luainkernel/harness#550). The script writes, for each script of the project's `tools/checks` and
+`.claude/hooks` and of its mount's, `bash "$CLAUDE_PROJECT_DIR/<script>"` under the matcher that joins the
+tools its header names with a `|`, none where it names none, handed `"$CLAUDE_PROJECT_DIR"` where the
+`Usage:` line of the header ends in `[<checkout>]`, as `checkout-behind.sh`'s does. A group is one event and
+one matcher, and the groups are ordered by them, since Claude Code runs the hooks of an event in parallel and
+an order carries nothing. A command no script declares is a group of the project's `.agents/hooks.json`, a
+`hooks` object of the settings' own shape, appended to the groups of its event. The keys of the settings but
+`hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
+writes and exits 1. A project that mounts the harness through a layer, whose `.agents/harness.conf` says
+`layer=yes`, gets a line saying the list is written through the layer, no write, and a check that compares
+nothing. Its cases run over a fixture of a project with a hook of each shape and a mount, a project with a
+file of hooks of its own, a layer and a project with no hook.
+
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
 `release-publish` and `delete-branch`, each the script of that name under `tools/write/`, run with the
@@ -1508,8 +1525,8 @@ For Claude Code, a project's `CLAUDE.md` imports `AGENTS.md`, `CONVENTIONS.md` w
 harness's conventions, and its own AGENTS.md, its
 `.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
 the mount, and its `.claude/skills/` links to the skills of both; nothing there holds logic of its
-own. Claude Code's settings include no other file, so this repository's `.claude/settings.json` is the
-list of the shared hooks each project's repeats under its mount. Those files, and an untracked
+own. Claude Code's settings include no other file, so `tools/settings.sh` writes the list of hooks of each
+project's from the headers of the scripts that declare them, the mount's under its path. Those files, and an untracked
 `settings.local.json` beside them, bind every session opened on the checkout rather than the one that
 wrote them: a `permissions.deny` added
 there to sandbox one session's agents denied another session's commands, with no hook error to

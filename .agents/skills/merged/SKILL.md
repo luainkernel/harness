@@ -173,8 +173,9 @@ review of its head or the comment that proves it, and refuses a commit that merg
 A mount pins a release of the harness and nothing between two (D259 C, 2026-12-03): once the session's
 queue of harness pull requests is empty, the batch ends with a patch release, cut as the
 release skill's harness arm says, and each project that mounts the harness then takes a pull request of
-its own that moves the mount to that release's tag, and nothing else, a harness pull request of that
-project. A merge that unblocks work in progress, as luainkernel/harness#81 did, which stopped
+its own that moves the mount to that release's tag, with the settings the script below writes from it and
+nothing else, a harness pull request of that project. A merge that unblocks work in progress, as
+luainkernel/harness#81 did, which stopped
 `implement-guard.sh` refusing the session's commits in another repository's checkout, is released and
 bumped at once. A bump of the trunk's tip at the end of each batch spent a pull request and a CI run of
 each project on every batch: the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik
@@ -186,12 +187,20 @@ copy, which no bump moves, and takes a pull request that mounts it in its place:
     bash <checkout>/<mount>/tools/mounts.sh <file that holds the token>
     git -C <project checkout>/<mount> fetch origin --tags && git -C <project checkout>/<mount> checkout <tag>
     git -C <project checkout> add <mount>
+    (cd <project checkout> && bash <mount>/tools/settings.sh) && git -C <project checkout> add .claude/settings.json
+
+The last line writes the project's hooks from the headers of the mount at the release, so the bump carries
+the guards the release adds; the script says it writes nothing for a project that mounts the harness
+through a layer, whose list is the layer's.
 
 The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's CI, which runs the shared
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
 D102 B): `merge-guard.sh` reads that commit on the harness's trunk, named by a tag, carrying the
 `agent-review` status and passing the workflow runs its push to the trunk started, and asks no status of
-the bump's own head.
+the bump's own head, where the mount is the bump's one file. A release that changes the hooks leaves the
+settings a second file of it, which `merge-guard.sh` reads as no pin: the bump then wants the `agent-review`
+status of its own head, as any pull request does, and no proof takes it, since `gh_proved` holds a
+project's settings.
 
 The bump's body says what the release changes for the project, from its notes, and the line that names
 the move of the mount to its tag; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`

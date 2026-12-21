@@ -2,29 +2,33 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Sourced by wired.sh: what a script declares in its header as a hook of Claude Code, which the settings
-# of the project must run.
+# Sourced by wired.sh and settings.sh: what a script declares in its header as a hook of Claude Code, which
+# the settings of the project must run.
 
 # the scripts of the project that may declare a hook, those of tools/checks and .claude/hooks, the
-# project's own and then the mount <mount>'s, relative to the root of the project; run from there
+# project's own and then the mount <mount>'s, relative to the root of the project; run from there, in the
+# order of the C locale, which the glob would take from the host's otherwise, and settings.sh writes the
+# hooks of a group in the order of the scripts
 hook_scripts() {
-	local script
+	local script LC_ALL=C
 	for script in tools/checks/*.sh .claude/hooks/*.sh ${1:+"$1"/tools/checks/*.sh "$1"/.claude/hooks/*.sh}; do
 		[ -f "$script" ] && echo "$script"
 	done
 }
 
-# the event the header of the script <script> declares, "# <event> (<tools>) hook:" or "adapter", a tab
-# and the tools it names, blank-separated, nothing where it names none, as a hook of every tool;
-# nothing where the header declares none
+# the event the header of the script <script> declares, "# <event> (<tools>) hook:" or "adapter", the word
+# dir where its Usage line ends in [<checkout>], which the settings hand "$CLAUDE_PROJECT_DIR", else a
+# hyphen, and the tools it names, blank-separated, nothing where it names none, as a hook of every tool, a
+# tab between the three; nothing where the header declares none
 hook_declared() {
 	awk 'NR > 1 && !/^#/ { exit }
-		match($0, /^# [A-Za-z]+( \([^)]*\))? (hook|adapter)[:,]/) {
+		/^# Usage:.*\[<checkout>\]$/ { dir = "dir" }
+		!event && match($0, /^# [A-Za-z]+( \([^)]*\))? (hook|adapter)[:,]/) {
 			split(substr($0, 3, RLENGTH - 2), w, / \(|\) | /)
 			tools = $0 ~ /^# [A-Za-z]+ \(/ ? substr($0, index($0, "(") + 1, index($0, ")") - index($0, "(") - 1) : ""
 			gsub(/, | and |\|/, " ", tools)
-			print w[1] "\t" tools
-			exit
-		}' "$1"
+			event = w[1]
+		}
+		END { if (event) print event "\t" (dir ? dir : "-") "\t" tools }' "$1"
 }
 
