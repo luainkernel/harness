@@ -279,9 +279,12 @@ its CPUs.
 
 A harness issue's severity is its cost to a project: `high`, a block
 with no way around; `medium`, a manual step each time; `low`, met by no run or only by
-a deliberate spelling. A high one, or one the maintainer names, takes the first place the bound
-frees, ahead of the queue, and no run that can still finish is stopped to make it one; of the rest,
-at most five implement-issue runs of the harness open a pull request a week. A finding a review
+a deliberate spelling. A high one, one the maintainer names, or one whose change governs the code
+the agents write, a rule of `.agents/rules/` for code or the check that holds it, takes the first
+place the bound frees, ahead of the queue, and no run that can still finish is stopped to make it
+one; of the rest, at most five implement-issue runs of the harness open a pull request a week. Of a
+rule for code the maintainer said, on 2026-12-21: "esse tipo de questao entra em fasttrack pq
+impacta a geracao de codigo". A finding a review
 leaves is filed, not launched. The maintainer, on 2026-12-05: "temos que estabelecer um ponto de corte
 para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana". On 2026-12-10 a
 session stopped a running implement to launch an issue another session had raised to high, then
