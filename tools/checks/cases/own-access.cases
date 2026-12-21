@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply.md
+# the option of luainkernel/harness#618: the administrator of the test machines reverts them, with no access of the session named as failed
+fails	Decision D1: how the test machines are reverted.\n\nA) Ask the administrator of the test machines to revert them through the hypervisor. @alice reads it.\nB) Revert them from the session.\n\nRecommendation: D1 A, because over B it needs no root.
+fails	A) Revert them through the hypervisor, which the administrator of the test machines holds.\nB) Revert them from the session. This needs the administrator, who holds the hypervisor.
+# the rejection of the other option for a third party stands only with the tool result
+fails	B) Rejected: it depends on the third party's interface and credential that we do not know today.
+fails	B) Rejeitada: depende de terceiros, da interface e da credencial que não conhecemos hoje.
+fails	A opção B depende do administrador das máquinas.
+fails	B) Rejected: it depends on that same third party's interface.
+# the same option names the access that failed, so it plans on a party for a step the session cannot take
+silent	I ran ssh root@10.0.0.2 true, which printed Permission denied.\n\nA) The test machines need the administrator to revert them through the hypervisor.\nB) Rejected: it depends on the third party's interface.
+silent	O ssh root@10.0.0.2 falhou com acesso negado.\n\nA) Depende do administrador das máquinas para reverter.
+silent	sudo -n true failed on the hypervisor host.\n\nB) Rejected: it depends on the third party's credential.
+# an ask of a party names where the party reads it: an issue of ours that names no one is no ask
+fails	sudo -n true failed: Permission denied.\n\nI asked the administrator of the test machines to revert them, in issue #12 of this repository.
+fails	sudo -n true failed: Permission denied.\n\nPedi ao administrador das máquinas que reverta, na issue #12 do repositório.
+fails	ssh root@10.0.0.2 true printed Permission denied.\n\nPlease revert the machines, administrator.
+silent	sudo -n true failed: Permission denied.\n\nAsk the administrator of the test machines, @alice, to revert them through the hypervisor.
+silent	sudo -n true failed: Permission denied.\n\nI asked the administrator of the test machines, by mail to ops@example.org, to revert them.
+silent	sudo -n true failed: Permission denied.\n\nChannel: the lab's mailing list.\nAsk the administrator to revert the machines.
+silent	sudo -n true falhou: Permission denied.\n\nPedi ao administrador das máquinas, @alice, que reverta.
+# an addressee in a code span or a quote is one talked about
+fails	sudo -n true failed: Permission denied.\n\nI asked the administrator of the machines, `@alice`, to revert them.
+# the session's own access reaches: no party is planned on
+silent	A) Revert the machines as root through ssh.\nB) Revert them with the hypervisor's CLI the session holds.\n\nRecommendation: D1 A, because over B it needs no new tool.
+# a software noun after a party, a privilege after an administrator and a phrase quoted are no person
+silent	B) Rejected: it depends on a third-party library.
+silent	A) It needs administrator privileges, which the session holds as root.
+silent	The rule says a design never "depends on a third party" before the access is read.
+silent	```\nA) Ask the administrator to revert the machines.\n```
+silent	The fix needs a vendored tree, vendor directory included.

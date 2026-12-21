@@ -114,6 +114,12 @@ if [ -n "$undecided" ]; then
 	exit 2
 fi
 
+unaccessed=$(for f in $files; do bash "$(dirname "$0")/own-access.sh" "$f"; done)
+if [ -n "$unaccessed" ]; then
+	echo "review-post-guard: $unaccessed" >&2
+	exit 2
+fi
+
 # the account is the maintainer's, so every text opens with the note, its two lines a GitHub alert
 alert='> \[!NOTE\]'
 llm='> This [a-z]+ was written by an LLM, not a human\.'

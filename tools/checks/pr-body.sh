@@ -5,7 +5,8 @@
 #
 # Checks a pull request body against the pr-prep skill: at most four
 # paragraphs outside its fenced examples, the first one the failure or the need in one plain sentence, no em dash, no "Test plan" section,
-# no failure named as a flake (untraced.sh), and a body tied to an issue in words GitHub
+# no failure named as a flake (untraced.sh), no plan on a third party before the session's own access
+# failed (own-access.sh), and a body tied to an issue in words GitHub
 # does not act on (Part of, Top of, Bottom of, Answers, reported as) closes one or names
 # the one it leaves open (closing.sh), and no footer an assistant appends, which a
 # Co-Authored-By trailer on the commit replaces. With the files the change carries, a
@@ -77,5 +78,6 @@ if printf '%s\n' "$body" | grep -Eq "$(ties)" && ! printf '%s\n' "$body" | grep 
 fi
 bash "$(dirname "$0")/untraced.sh" "$file" || status=1
 bash "$(dirname "$0")/decision.sh" "$file" || status=1
+bash "$(dirname "$0")/own-access.sh" "$file" || status=1
 exit $status
 

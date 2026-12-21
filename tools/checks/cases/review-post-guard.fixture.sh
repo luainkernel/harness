@@ -5,7 +5,7 @@
 #
 # Writes, in the empty directory <dir>, a checkout whose origin is luainkernel/lunatik and the texts
 # review-post-guard.cases posts: a comment and a review
-# that open with the note, one with the note at its end, as an issue filed elsewhere carries it, one with
+# that open with the note, one that asks a third party with no access named as failed and one that names it and the addressee, one with the note at its end, as an issue filed elsewhere carries it, one with
 # the line the note replaced, a review whose inline comment lacks the note, a dismissal as JSON with the note and
 # one without it, and under sub/, read only
 # after a cd into it, the comment that opens with the note; under vault/, a clone of
@@ -24,6 +24,8 @@ note='> [!NOTE]
 printf '%s\n\nThe callback returns the queue and the slice.\n' "$note" > note.md
 printf 'The callback returns the queue and the slice.\n\n%s\n' "$note" > late.md
 printf '(posted by an agent, not by @lneto)\n\nThe callback returns the queue and the slice.\n' > line.md
+printf '%s\n\nThe maintainer asked the administrator of the test machines to revert them.\n' "$note" > third.md
+printf '%s\n\nsudo -n true failed: Permission denied. Ask the administrator, @alice, to revert the test machines.\n' "$note" > third-named.md
 mkdir -p sub
 cp note.md sub/post.md
 git init -q vault && git -C vault remote add origin https://github.com/acme/vault.git || exit 1

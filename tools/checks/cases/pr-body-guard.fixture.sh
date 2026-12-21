@@ -117,6 +117,8 @@ done
 printf 'A fifo.\n\nThe fifo test is a flake.\n' > fifo.md
 printf 'A table.\n\nThe table test is a flake.\n' > table.md
 printf 'A fifo.\n\nThe buffer holds a page.\n' > new.md
+printf 'The test machines revert slowly.\n\nThe maintainer asked the administrator to revert them. Nothing a script calls changes.\n' > third.md
+printf 'The test machines revert slowly.\n\nsudo -n true failed: Permission denied. Ask the administrator, @alice, to revert them. Nothing a script calls changes.\n' > third-named.md
 mkdir -p stub
 cat > stub/gh <<STUB
 #!/bin/sh

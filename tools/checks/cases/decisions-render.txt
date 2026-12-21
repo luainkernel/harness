@@ -487,6 +487,95 @@ over B: x
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
+<session>/decisions-items.txt:22: A) Pedir ao administrador que reverta pelo hipervisor.
+<session>/decisions-items.txt: plans on a third party, or rejects an option for depending on one, in a text that names no access of the session that failed; do what the session's access reaches, and name a third party only for a step a tool result of the turn shows it cannot take, with the command and what it printed
+<session>/decisions-items.txt:22: A) Pedir ao administrador que reverta pelo hipervisor.
+<session>/decisions-items.txt: asks a third party and names no addressee: an issue of ours that names no one is no ask, the party never reads it; name them with @login, an address or a Channel: line where they read it, or hand the maintainer the step with the channel named
+exit 1
+--- decisions.txt
+Decisões: <now>
+
+Responda pelo ID e pela letra (ex.: D11A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D11. Entra no topo?
+==============================================================================
+
+   📌 a decisão nova
+
+   ❗ é a que ele lê primeiro
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D11A, porque sobre B c.
+
+
+==============================================================================
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
+   dos itens da sessão?
+==============================================================================
+
+   📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
+      sessão, com as letras trocadas de lugar
+
+   ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
+      outra pergunta
+
+   ⏸ espera a escolha do formato, que só ele faz
+
+   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
+      que o formato é do script e não da memória de uma sessão, que o
+      reescreve a cada turno.
+
+   B) A sessão escreve o arquivo à mão, como até aqui.
+
+   C) O arquivo é escrito por um hook a cada resposta.
+
+   Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
+   outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
+   não conhece a ordem em que as opções foram mostradas.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+--- decisions-items.txt
+# the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D11. Entra no topo?
+📌 a decisão nova
+❗ é a que ele lê primeiro
+A) Sim.
+B) Não.
+over B: c.
+
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
+📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
+❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+⏸ espera a escolha do formato, que só ele faz
+A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
+   e não da memória de uma sessão, que o reescreve a cada turno.
+B) A sessão escreve o arquivo à mão, como até aqui.
+C) O arquivo é escrito por um hook a cada resposta.
+over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
+over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
+D13. Como reverter as máquinas?
+📌 as máquinas de teste precisam voltar ao estado limpo
+❗ o que a sessão executa lá ela faz com o acesso que tem
+A) Pedir ao administrador que reverta pelo hipervisor.
+B) Reverter da sessão.
+over B: não depende de ninguém.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
 exit 0
 --- decisions.txt
 Decisões: <now>

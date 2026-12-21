@@ -1415,6 +1415,26 @@ the file of the decisions holds by its ID, and a reply that said none was open a
 design pull request as waiting for his agreement drew "vc disse que nao tinha mais decisao aberta
 para mim". It passes silent where the project replaces the decision convention.
 
+`own-access.sh` reads the texts `decision.sh` reads where a session writes one, the reply in the Stop hook, a
+pull request body, an issue's body, a review or a comment, and the `decisions-items.txt`
+`tools/decisions-render.sh` runs it over before it lays an item out, for the plan `.agents/rules/design.md`,
+*What the session's access reaches*, refuses (luainkernel/harness#618): a session recommended that the administrator of the test machines
+revert them through the hypervisor, rejected the other option for the interface and credential of that third
+party "that we do not know today", filed the ask as an issue of its own repository that names no one and reported
+it made, holding root on those machines. It names a paragraph, a list item or an option of its own, that asks a
+party, depends on one or waits for one, a rejection "because it depends on a third party" included, in a text
+that names no access that failed, the error a call printed, `Permission denied`, `EACCES`, a 401 or a 403, or an
+access, `ssh`, `sudo`, a credential, beside "failed" or "denied"; and a paragraph that asks one in a text that names
+no addressee, a bare `@login`, an address or a `Channel:` line, since an issue of ours that names no one is no ask.
+The parties are the table at the top of the script, third party, administrator, sysadmin, vendor and their words in
+Portuguese, with a software noun after a third party and a privilege after an administrator left out; a fenced block,
+a phrase in quotes and a code span are talked about and read for nothing, as `decision.sh` reads them. It cannot see
+the tool result of the turn, so a text that names a failed access passes whatever that access was, and the reader of
+the finding holds the result; it cannot see either the reading of the session's memory the rule also asks first. The
+render, and with it the cases of `decisions-render-cases.sh`, refuses an item the same way, naming it and writing no
+file. A project that replaces the decision convention keeps it, since the rule is `design.md`'s and not
+CONVENTIONS.md's.
+
 `.claude/hooks/on-compact.sh`, run as a session starts again after a compaction (`SessionStart`, matcher
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or
 `.agents/rules/` by the words it opens with, so the hook keeps no copy: what the session corrected

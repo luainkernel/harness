@@ -37,6 +37,8 @@
 dir=${1%/}
 items=$dir/decisions-items.txt
 [ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 <directory of the session, which holds decisions-items.txt>" >&2; exit 2; }
+# a plan on a third party an option carries is refused as in a reply or a body, luainkernel/harness#618
+bash "$(dirname "$(readlink -f "$0")")/checks/own-access.sh" "$items" || exit 1
 WIDTH=78
 
 tmp=$(mktemp -d) || exit 1

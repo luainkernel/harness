@@ -493,6 +493,7 @@ marked BODY_OK '^([^ ]*/)?gh ((pr|issue) edit|pr (create|new)|api repos/[^/ ]+/[
 	reader "$(ours "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/untraced.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/decision.sh" added
+check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/own-access.sh" added
 # a new issue is a finding, read for a stimulus out of contract where the project names one, its stimulus key;
 # an edit or a comment may argue about one
 stimulus=$(project_conf stimulus "$project")
