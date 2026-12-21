@@ -301,6 +301,14 @@ a kernel constant is read from the `linux.*` table the build generates (`lua.md`
 drew "why hardcoded?" from the maintainer. It runs at edit time and over a pull request's diff and annotates,
 since a comment can name the symbol a value was checked against.
 
+`deferral.sh` reads the lines a change adds to the C of the project's own tree, the files its `code` key names less
+`generated`, `vendored` and `tests`, for a deferral: a work, a delayed work, an irq_work or a tasklet, and a call of the
+project's own that defers, the names its `deferral` key holds. A hazard is refused in its context before it is
+engineered around (`kernel.md`, *Hazards and refusals*), and luainkernel/lunatik#1622 carried a thread's stop handed
+to its deferral, a back reference and a flush at its module's exit until the maintainer asked why the flush was
+needed. It runs at edit time and over a pull request's diff and annotates, since a deferral can be the kernel's
+answer to a release in atomic context; the commit body names the refusal each line it prints was weighed against.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over

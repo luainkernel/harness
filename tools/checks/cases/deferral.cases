@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees deferral.fixture.sh builds, over the files it leaves uncommitted
+# args
+# a work, a tasklet and a call the project's deferral key names: named, exit 1
+fails	tree/lib/work.c
+fails	tree/lib/tasklet.c
+fails	tree/lib/own.c
+# a tracked file takes only the lines the edit adds: the deferral it already had is not named again
+fails	tree/lib/edited.c
+silent	tree/lib/old.c
+# the lines that only name a deferral, a longer name and a file that defers nothing
+silent	tree/lib/comment.c
+silent	tree/lib/macro.c
+silent	tree/lib/longer.c
+silent	tree/lib/idle.c
+# the same work in a test, in vendored and in generated code, and outside the code key
+silent	tree/tests/work.c
+silent	tree/lib/vendor/work.c
+silent	tree/lib/linux/work.c
+silent	tree/src/work.c
+# a project whose conf names no deferral call of its own gets the kernel's
+fails	bare/lib/work.c
+silent	bare/lib/own.c
+# a file that is no C source and one that is not there
+silent	tree/lib/README
+silent	tree/lib/missing.c
