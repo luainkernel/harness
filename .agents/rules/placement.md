@@ -30,7 +30,9 @@ one place, and the check that holds it:
   `.agents/harness.conf`, an extended regex over its paths, which `placement-guard.sh` reads.
 * What a layer adds goes under names of its own, in the layer's tree. A file it still converges into
   the mount's, a skill by its directory, is listed under the `converging` key of its
-  `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed.
+  `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed;
+  `converging.sh`, run by `pre-commit`, refuses an unlisted one at commit and a line added under a
+  listed one, and the list only shrinks.
 * What belongs to one machine, a path in a home directory, a credential, a private repository's name,
   goes to its untracked files, `CLAUDE.local.md` or the environment, which `machine-leak.sh` holds.
 

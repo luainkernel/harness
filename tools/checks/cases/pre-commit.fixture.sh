@@ -15,6 +15,7 @@
 #            whose tree holds no .agents/ and whose project's file is read. In with/, the workspace's file for plain
 #            states replaces=blank, and its file for project states replaces=title, which the project's own
 #            file is read over; in without/, the workspace states nothing
+#   layer    the layers of converging.fixture.sh
 # and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
@@ -44,4 +45,6 @@ done
 mkdir -p "$dir/with/workspace/.agents/projects/plain" "$dir/with/workspace/.agents/projects/project"
 printf 'replaces=blank\n' > "$dir/with/workspace/.agents/projects/plain/harness.conf"
 printf 'replaces=title\n' > "$dir/with/workspace/.agents/projects/project/harness.conf"
+
+mkdir "$dir/layer" && bash "$cases/converging.fixture.sh" "$dir/layer" || exit 1
 

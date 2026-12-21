@@ -35,3 +35,9 @@ fails
 # cwd: without/workspace/project
 silent
 
+# a layer that carries a file at a path its mount holds under no converging key fails, and one that lists it passes
+# env: BASH_ENV=../stderr.sh
+# cwd: layer/skill
+fails
+# cwd: layer/listed
+silent

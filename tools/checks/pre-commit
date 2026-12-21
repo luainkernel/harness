@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Pre-commit hook: reject any staged file that carries the machine it was written
-# on (machine-leak.sh), a copy of a file of the harness (copies.sh), a tree whose
+# on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
+# holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
@@ -108,6 +109,8 @@ if ! copied=$(bash "$(dirname "$(readlink -f "$0")")/copies.sh" . < /dev/null); 
 	echo "The harness reaches a project through its mount alone (AGENTS.md, \"The harness in a project\"): run these from the mount."
 	exit 1
 fi
+
+bash "$(dirname "$(readlink -f "$0")")/converging.sh" || exit 1
 
 bash "$(dirname "$(readlink -f "$0")")/context-budget.sh" || exit 1
 

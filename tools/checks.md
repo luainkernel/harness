@@ -17,7 +17,8 @@ a rule or a check inside a change of its own (`harness-mixed.sh`), the machine a
 and a generated artifact forced past `.gitignore` (`machine-leak.sh`), and the trailing blank line
 rule, the refusal of a staged conflict marker, of a source file without its copyright and license
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
-range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness and of a tracked
+range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
+mount holds (`converging.sh`) and of a tracked
 link under `.claude/` that points at nothing (`pre-commit`). Each takes file paths and skips what does
 not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
@@ -648,6 +649,26 @@ its content is read whatever path it was copied to and whichever pin it was copi
 by path would take a check of the project's own that shares a name with one of the harness's; across
 the trees that mount the harness it names no file. Neither takes a marker: what a project needs of
 the harness it runs from the mount.
+
+`converging.sh` reads a layer, a checkout whose `.agents/harness.conf` says `layer=yes`, for what `copies.sh`
+misses: a layer carries a skill, an agent, a rule, a check or a hook at a path its mount holds, edits it
+once, and every session that runs there improves the copy and not the base. One layer carried four skills
+of the harness that way, whose `implement.js` differed in most of its lines, and a fix made in one never
+reached the other (luainkernel/harness#359). It names each file the index tracks at a path the mount
+tracks under `tools/`, `.agents/` or `.claude/hooks/`, and each file inside a skill directory the mount
+has, unless the `own` key matches it or the `converging` key lists it, a path a file or a directory,
+as `placement-guard.sh` reads it. A listed path passes, and a commit that adds a line under one fails,
+as one that adds an entry to the key for a path the layer does not carry at HEAD: the commit that
+introduces the key lists what the layer carries, and the list only shrinks, by deleting the copy and its
+entry together. A link into the mount and a mount are no copy, a deletion adds no line, and a checkout
+that is no layer is not read; one whose mount is not checked out says on stderr that nothing was
+compared. The index is read against HEAD, which the `Checks` run of a layer stages a pull request's diff
+over, so `pre-commit` holds each commit and each pull request. The edit time half is `placement-guard.sh`,
+which refuses an edit of an unlisted file; the added lines need the file as it stood, which an edit's
+input does not carry, so they wait for the commit. The finding says where the change belongs: the
+mount's file, a key of the layer's `.agents/harness.conf`, or a rule, check or skill of the layer's own
+under a name the mount does not use. Its cases run over a fixture of layers, each the change one case
+reads, and `pre-commit`'s over the same layers.
 
 `placement-guard.sh`, wired before Write and Edit, refuses a file of a checkout that mounts the harness
 whose path below the checkout's root is one the mount tracks under `tools/`, `.agents/` or
