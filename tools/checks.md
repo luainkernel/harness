@@ -615,7 +615,7 @@ that carries a key but `type` and `command`, as `async` and `timeout` keep it fr
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
 take every tool, or source of a session's start, it names. It reads the scripts and their headers
-through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh` and the workflow there instead, and
+through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh`, the workflow and its action there instead, and
 `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
 `tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project
@@ -1546,4 +1546,20 @@ file changed stays where it is, and the line names what holds it. Without the ar
 prints and changes nothing, as the `SessionStart` hook runs it. Its cases run over a fixture of
 checkouts and of projects that mount a copy of the script, which the cases name as the `BASH_ENV` that
 runs it, since no case can mount the harness the cases run in.
+
+## The Checks workflow
+
+The steps of `.github/workflows/checks.yml` every project that mounts the harness repeated are
+`.github/actions/checks/action.yml`, a composite action that runs from the root of the checkout: it
+installs `gawk` and `jq`, stages a pull request's diff and runs `machine-leak.sh` over it, over the tracked
+files of a push, then the project's own `tools/checks/pre-commit` where it keeps one and the mount's where
+it keeps none, `fixups.sh`, `wired.sh`, `cases.sh` and `advisory.sh`, each from the mount the action sits in,
+so a step the harness adds reaches a project with the bump of the mount, as a hook does through
+`tools/settings.sh` (luainkernel/harness#550). A project's workflow checks itself out with its submodules,
+since nothing of the mount exists before that step, installs what its own checks need and calls
+`uses: ./<mount>/.github/actions/checks`, a path of its checkout, which keeps the one pin the bump of the mount
+moves where a reusable workflow, `luainkernel/harness/...@<tag>`, would add a second; the steps that are the
+project's own, a check of its own tree, follow. The harness's own workflow calls it as `./.github/actions/checks`
+and keeps after it the steps of the scripts only it holds. `gh_proved` lists the action beside the workflow, since
+a change to it is a change to the run of `wired.sh` that a change to the settings merges on.
 

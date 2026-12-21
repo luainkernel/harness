@@ -2327,8 +2327,8 @@ gh_passed() {
 # whether the pull request <number> of the repository <repo> changes none of the files that decide whether
 # the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
 # leak or the harness, write.sh, which runs every guarded write, and every route under write/, the settings that wire
-# the guards, or in the harness's own repository, whose Checks workflow runs wired.sh over them, that check
-# and that workflow, and .claude/settings.local.json, which Claude Code reads over the settings and no
+# the guards, or in the harness's own repository, whose Checks workflow runs wired.sh over them, that check, that workflow
+# and the action it calls, and .claude/settings.local.json, which Claude Code reads over the settings and no
 # check holds, unless it changes one with its cases, as a port of a guard and a guard's fix that brings
 # the cases it reads right do: a guard with its own cases file, the parser and project.sh with any, hooks.sh
 # with those of wired.sh or settings.sh, and never write.sh, a route or merge-guard.sh, which decide the
@@ -2341,7 +2341,7 @@ gh_proved() {
 		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
 			else .filename, "-" + (.previous_filename // empty) end') ||
 		return 1
-	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml"
+	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml .github/actions/checks/action.yml"
 	printf '%s\n' "$files" | grep -q '^[-+]\?tools/write/' && return 1
 	for gate in tools/checks/{commands,project,harness-mixed,hooks,machine-leak}.sh tools/write.sh \
 		$wiring .claude/settings.local.json tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh; do
