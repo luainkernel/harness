@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory converging.fixture.sh builds, each case the layer whose index the check reads against its commit
+# args
+# a layer of files of its own, a checkout that is no layer and a layer whose mount is not checked out
+silent	plain
+silent	notlayer
+silent	unmounted
+# a skill, a file in the directory of a skill, an agent, a rule, a check, its cases and a hook, each at a path or a name the mount holds, listed under no key
+fails	skill
+fails	name
+fails	agent
+fails	rule
+fails	check
+fails	cases
+fails	hook
+# the same files listed, a pre-commit its own key keeps, and a link into the mount
+silent	listed
+silent	own
+silent	link
+# a listed skill whose SKILL.md gains a line, whose directory gains a file, which loses a line and which loses SKILL.md
+fails	grows
+fails	grows-new
+silent	shrinks
+silent	removes
+# a name added to the key that the layer carries nothing under, one added with the file it names, and the key that opens over what the layer carries at its commit
+fails	key-added
+fails	key-both
+silent	key-first
+# a name dropped from the key with the file it names
+silent	key-shrunk
