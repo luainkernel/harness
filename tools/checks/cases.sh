@@ -8,8 +8,8 @@
 # one case a line, `block` or `pass`, a tab and the tool input the guard reads, a command, where `\n`
 # is a newline, `\t` a tab and `\x5c` a backslash, as `\x5cn` spells the two characters `\n`, unless
 # a `# tool: Agent` or `# tool: Workflow` line names the subagent
-# type or the script instead, or a `# tool:` line that names any other tool, Write or Read, the whole
-# input, as JSON, until a `# tool: Bash` line, and a second
+# type or the script instead, a Workflow case that opens with `{` the whole input, as JSON, or a `# tool:`
+# line that names any other tool, Write or Read, the whole input, as JSON, until a `# tool: Bash` line, and a second
 # tab the description the call carries beside it, which a guard reads for no verdict; a
 # `# agent: <id>` line gives the cases after it the agent_id of a subagent's call, and `# agent:` takes
 # it away; a `# env: <name>=<value>` line sets that variable for the guard in the cases after it, as a
@@ -123,7 +123,8 @@ for cases in "$@"; do
 		case "$event:$tool" in
 			UserPromptSubmit:*|Stop:*|SessionStart:*) field=text ;;
 			*:Agent) field=subagent_type ;;
-			*:Workflow) field=script ;;
+			*:Workflow) field=script
+				[[ $value != "{"* ]] || field= ;;
 			*:Bash) field=command ;;
 			*) field= ;;
 		esac
