@@ -13,6 +13,19 @@ merged skill, section 0).
 bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>    # success Convention checks
 ```
 
+## claude-md.sh
+
+Writes the `CLAUDE.md` of a project that mounts the harness: the imports of the mount's `AGENTS.md`, of its
+`CONVENTIONS.md` unless the project's `replaces` key names `conventions`, and of the project's own `AGENTS.md`,
+and nothing else. Run from the project's root by the bump of the mount, which stages the file with it; with
+`--check`, which `pre-commit` runs, it names a file that is not those imports and exits 1.
+`tools/checks.md` says what it writes.
+
+```sh
+bash harness/tools/claude-md.sh            # CLAUDE.md imports harness/AGENTS.md, harness/CONVENTIONS.md and AGENTS.md
+bash harness/tools/claude-md.sh --check    # claude-md: CLAUDE.md is not the imports harness/tools/claude-md.sh writes: run bash harness/tools/claude-md.sh
+```
+
 ## complexity.sh
 
 Prints the `complexity:` label each pull request carries, by the lines it adds: up to 40 `small`, up to

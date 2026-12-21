@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory claude-md.fixture.sh builds, each case the file the script is handed and the mount
+# its imports name, the project's root the working directory, a case that writes read through the file SHOW
+# names, which show.sh compares to the one EXPECT names
+# args
+# cwd: project
+# the imports the script writes, with a blank line after them as the files of the projects had, and a file
+# without the mount's CONVENTIONS.md or with a line of the project's own, which belongs in its AGENTS.md; a
+# file that is not there holds none, as a project of a workspace has none
+silent	--check expected.md mount
+silent	--check blank.md mount
+fails	--check stale.md mount
+fails	--check extra.md mount
+silent	--check missing.md mount
+# the file written over one that holds a line of its own, and over none
+# env: BASH_ENV=../show.sh
+# env: EXPECT=expected.md
+# env: SHOW=rewrite.md
+silent	rewrite.md mount
+# env: SHOW=fresh.md
+silent	fresh.md mount
+# a project whose replaces key names conventions imports no CONVENTIONS.md of the mount
+# env: BASH_ENV=
+# cwd: own
+silent	--check expected.md mount
+fails	--check kept.md mount
+# env: BASH_ENV=../show.sh
+# env: EXPECT=expected.md
+# env: SHOW=fresh.md
+silent	fresh.md mount
+# a project that mounts the harness through a layer writes its imports through the layer
+# env: BASH_ENV=
+# cwd: layer
+named	--check stale.md mount
+fails	stale.md mount

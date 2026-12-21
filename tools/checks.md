@@ -20,7 +20,8 @@ header, of a licence at the top of the tree whose copyright line ends before the
 range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
 mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing, of a rule or a
 skill of the harness that no link of the project's `.claude/` names, of a `.claude/settings.json` whose hooks are
-not the ones `tools/settings.sh` writes, and of a passage a commit adds to the
+not the ones `tools/settings.sh` writes, of a `CLAUDE.md` that is not the imports `tools/claude-md.sh` writes,
+and of a passage a commit adds to the
 project's own rules, skills, checks or AGENTS.md that names nothing of the project (`pre-commit`). Each takes file paths and skips what does
 not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
@@ -1503,7 +1504,7 @@ not the one the guard read (luainkernel/harness#145).
 How Claude Code reaches the harness: its imports, its hooks and its settings.
 
 For Claude Code, a project's `CLAUDE.md` imports `AGENTS.md`, `CONVENTIONS.md` where it keeps the
-harness's conventions, and its own AGENTS.md, its
+harness's conventions, and its own AGENTS.md, which `tools/claude-md.sh` writes, its
 `.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
 the mount, and its `.claude/skills/` links to the skills of both; nothing there holds logic of its
 own. Claude Code's settings include no other file, so `tools/settings.sh` writes the list of hooks of each
@@ -1523,6 +1524,21 @@ file changed stays where it is, and the line names what holds it. Without the ar
 prints and changes nothing, as the `SessionStart` hook runs it. Its cases run over a fixture of
 checkouts and of projects that mount a copy of the script, which the cases name as the `BASH_ENV` that
 runs it, since no case can mount the harness the cases run in.
+
+`tools/claude-md.sh` writes the `CLAUDE.md` of a project from the mount, a line each: `@<mount>/AGENTS.md`,
+`@<mount>/CONVENTIONS.md` unless the project's `replaces` key names `conventions` (`project_keeps`), the
+one convention that is the file whole, and `@AGENTS.md`. Every project repeated those lines by hand, and a
+file the mount asked every project to load reached one only when someone edited its `CLAUDE.md`
+(luainkernel/harness#550); what is the project's own lives in its `AGENTS.md`, which the third line
+imports, so the script rewrites the file whole. `pre-commit` runs it with `--check`, which names a file
+that differs, a trailing blank line aside, and exits 1: the bump of the mount runs the script as it runs
+`settings.sh`. It compares nothing where the checkout holds no `CLAUDE.md`, as a project of a workspace
+does, or where it mounts nothing, as the harness does, and a project that mounts the harness through a layer
+gets a line saying the imports are written through the layer, no write, and a check that compares nothing.
+Its cases run over a fixture of a project with a file that is right, one with a trailing blank line, one that
+leaves out `CONVENTIONS.md`, one with a line of its own and one that is not there, a project whose
+`replaces` names `conventions` and a layer.
+
 
 ## The Checks workflow
 
