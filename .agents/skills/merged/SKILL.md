@@ -190,7 +190,7 @@ copy, which no bump moves, and takes a pull request that mounts it in its place:
     (cd <project checkout> && bash <mount>/tools/settings.sh) && git -C <project checkout> add .claude/settings.json
 
 The last line writes the project's hooks from the headers of the mount at the release, so the bump carries
-the guards the release adds; the script says it writes nothing for a project that mounts the harness
+the guards the release adds, and `pre-commit` fails the commit of a bump that leaves them out; the script says it writes nothing for a project that mounts the harness
 through a layer, whose list is the layer's.
 
 The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's CI, which runs the shared

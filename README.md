@@ -20,7 +20,7 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   the scripts of the mount and of the project, `placement-guard.sh` among them,
   `bash "$CLAUDE_PROJECT_DIR/<mount>/tools/checks/placement-guard.sh"` under `Write|Edit`, and then the
   hooks of its `.agents/hooks.json`, for a command no script declares; the commit that moves the mount runs
-  it. Its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
+  it, and `pre-commit` fails a commit whose settings differ. Its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
   `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook a script of the mount
   declares that the settings leave out;
 - its `.agents/harness.conf` gives what the shared scripts read of it, the keys
