@@ -32,7 +32,7 @@ settings=${1:-.claude/settings.json}
 mount=${2-$(project_mount)}
 script=${mount:+$mount/}tools/settings.sh
 
-if grep -qsx layer=yes "${mount:-/dev/null}/.agents/harness.conf"; then
+if project_layer "$mount"; then
 	echo "settings: $settings is written through the layer at $mount, whose list this does not read"
 	[ -n "$check" ] && exit 0
 	exit 1

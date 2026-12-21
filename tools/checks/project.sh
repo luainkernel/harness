@@ -53,7 +53,8 @@
 #              and blank (the header and the trailing blank line pre-commit reads), or by the step the
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
-#              split into two pull requests)
+#              split into two pull requests), or the file whole, conventions, which tools/claude-md.sh
+#              leaves out of the project's CLAUDE.md
 #   omits      the rules and skills of the harness the project does not link under .claude/rules or
 #              .claude/skills, a rule by its file name and a skill by its directory, as c.md and
 #              review-pr, because a file of its own stands in their place (unlinked.sh)
@@ -82,7 +83,7 @@ harness_root() {
 project_super() {
 	local super outer
 	super=$(git -C "$1" rev-parse --show-superproject-working-tree 2> /dev/null)
-	[ -n "$super" ] && grep -qsx layer=yes "$super/.agents/harness.conf" &&
+	project_layer "$super" &&
 		outer=$(git -C "$super" rev-parse --show-superproject-working-tree 2> /dev/null)
 	printf '%s\n' "${outer:-$super}"
 }
@@ -113,6 +114,12 @@ project_mount() {
 	super=$(git -C "$mount" rev-parse --show-superproject-working-tree)
 	[ "$super" = "$project" ] || mount=$super
 	printf '%s\n' "${mount#"$project"/}"
+}
+
+# whether the mount <mount>, a path under the project's root, is a layer over the harness, whose
+# .agents/harness.conf says layer=yes; false for no mount
+project_layer() {
+	grep -qsx layer=yes "${1:-/dev/null}/.agents/harness.conf"
 }
 
 # the paths the projects key of the .agents/harness.conf of the project's root names, read there and not

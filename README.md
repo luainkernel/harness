@@ -15,7 +15,8 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
 - its `CLAUDE.md` imports `<mount>/AGENTS.md` beside its own `AGENTS.md`, which points here and states
   the project's build, its suite, its kernel readings and its contract, which the prompts of the shared
   workflows name and do not restate, and `<mount>/CONVENTIONS.md` where it keeps those conventions in
-  place of its own;
+  place of its own: `bash <mount>/tools/claude-md.sh` writes those lines and nothing else, the commit that
+  moves the mount runs it, and `pre-commit` fails a commit whose `CLAUDE.md` differs;
 - its `.claude/settings.json` holds the hooks `bash <mount>/tools/settings.sh` writes from the headers of
   the scripts of the mount and of the project, `placement-guard.sh` among them,
   `bash "$CLAUDE_PROJECT_DIR/<mount>/tools/checks/placement-guard.sh"` under `Write|Edit`, and then the
