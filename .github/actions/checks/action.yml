@@ -1,0 +1,61 @@
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+
+# The steps of the Checks workflow every project that mounts the harness repeats, run from the root of the
+# checkout: a project's workflow checks itself out with its submodules, which the mount is among, installs
+# what its own checks need and calls this by its path in the mount, uses: ./<mount>/.github/actions/checks,
+# then runs the steps that are its own (luainkernel/harness#550). The harness's workflow calls it by
+# ./.github/actions/checks.
+name: Convention checks
+description: The checks of the harness over a pull request, from the mount that holds this action
+runs:
+  using: composite
+  steps:
+  - name: Install dependencies
+    shell: bash
+    run: bash "$GITHUB_ACTION_PATH/../../../tools/retry.sh" 5 90 sudo apt-get install -yq gawk jq
+  - name: Stage the pull request's diff
+    # pre-commit reads the index, so the diff against the base is staged as a commit would be
+    if: github.event_name == 'pull_request'
+    shell: bash
+    run: git reset -q --soft "origin/${{ github.base_ref }}"
+  - name: Machine paths and credentials
+    # a leak fails the run under its own name; pre-commit runs the same gate again below
+    shell: bash
+    run: |
+      if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+        CHECK_STAGED=1 bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git diff --cached --name-only --diff-filter=ACM)
+      else
+        bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git ls-files)
+      fi
+  - name: Trailing blank line
+    # the project's own gate where it keeps one, which runs the mount's, else the mount's
+    if: github.event_name == 'pull_request'
+    shell: bash
+    run: |
+      gate=tools/checks/pre-commit
+      [ -f "$gate" ] || gate=$GITHUB_ACTION_PATH/../../../tools/checks/pre-commit
+      bash "$gate"
+  - name: Fixups pending
+    # a fixup! waits for the squash, and each round of a review pushes one, so the run warns of it and stays green
+    if: github.event_name == 'pull_request'
+    shell: bash
+    run: |
+      bash "$GITHUB_ACTION_PATH/../../../tools/checks/fixups.sh" "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}" ||
+        echo "::warning title=Fixups pending::fold the fixup!, amend! and squash! commits before the merge"
+  - name: Hooks wired
+    # each hook a script of this tree or of the mount declares that .claude/settings.json does not run fails the run
+    shell: bash
+    run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/wired.sh"
+  - name: Guard cases
+    # each command guard read again against the cases it was proved on, its own change or one beneath it
+    shell: bash
+    run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/cases.sh"
+  - name: Advisory checks
+    # heuristics that nudge a review; they annotate the run and do not fail it
+    if: github.event_name == 'pull_request'
+    shell: bash
+    run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/advisory.sh" --github "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
+

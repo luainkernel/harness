@@ -23,6 +23,9 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   it, and `pre-commit` fails a commit whose settings differ. Its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
   `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook a script of the mount
   declares that the settings leave out;
+- its `.github/workflows/checks.yml` checks the repository out with its submodules, installs what its own
+  checks need and runs the steps every project repeats with `uses: ./<mount>/.github/actions/checks`, beside
+  the steps of its own;
 - its `.agents/harness.conf` gives what the shared scripts read of it, the keys
   `tools/checks/project.sh` names, `replaces` among them, the conventions of `CONVENTIONS.md` it keeps
   its own in place of, whose checks it skips and whose steps the workflows it launches drop, and `own`,
