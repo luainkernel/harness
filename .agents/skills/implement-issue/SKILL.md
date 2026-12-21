@@ -145,6 +145,12 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   changes nothing in this tree whenever the groomer weighed one. #2442's groomer measured the VM for three
   hours, the session brought two decisions on how to build the bound, and the maintainer asked twice what
   the core bought before the issue closed for the embedding's own Lua to do.
+- The groomer says, beside each clause of the contract its `Update:` carries, what the clause buys: one that
+  only preserves behaviour that stands, or serves only a test fixture, is a decision with its cost among the
+  groomer's shapes, a `reshape`, and not a clause a session takes as settled
+  (`.agents/rules/shape.md`, *A clause of a contract*). The session that inherits a groomed contract asks the
+  same before it recommends: luainkernel/luaebpf#78's groomed clause entered D715 with no word of what it
+  bought, and the recommendation kept it.
 - A change the pr-prep skill's `conventions.md` splits into two pull requests runs twice on its issue: the
   groomer's `Update:` says so, the first run's implementer commits the first part alone under `#N, which it
   does not close`, and the session launches the second with `base` the first's branch and `notes` naming

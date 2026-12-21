@@ -199,6 +199,10 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    shape that meets one in part, or otherwise than its words, is a reshape, since what an issue asks is
    narrowed by the maintainer and not by an Update. reshape is a shape other than the issue's, which the
    maintainer decides on; decline is the reason to build nothing. Either stops the run.
+   Each clause of the contract you write into the Update says what it buys, beside it: one that only
+   preserves behaviour that stands, or serves only a test fixture, is no clause but a decision with its
+   cost, weighed in your shapes, and the verdict is reshape while it stands
+   (${H}.agents/rules/shape.md, on a clause of a contract).
 `
 
 const GROOMING = (groomed) => `

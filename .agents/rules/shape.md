@@ -44,3 +44,16 @@ The passage of `AGENTS.md`, *Deciding what to change*, on what an issue states a
 `luaset_next` and kept it because the issue asked, where the tree spells a loop that two functions
 share as a foreach macro.
 
+
+## A clause of a contract
+
+What keeps a mechanism keeps a clause of a contract the same way: each clause a groomer writes into an
+`Update:`, and each one a session inherits from one, says what it buys. A clause that only preserves
+behaviour that stands, "the cases of the suite stay as they are", or that serves only a test fixture, buys
+nothing the other contract does not, and enters as a decision with its cost (`CONVENTIONS.md`, *Deciding
+what to change*), never as a contract the session then takes as settled. luainkernel/luaebpf#78's groomed
+contract said "A constant is read only where the program file uses what needs it", and the recommendation
+of D715 kept it for "o contrato da #78 e os casos do scripts.sh ficam como estão": the clause served a
+scripts directory written by hand, which no tree Lunatik's autogen writes reaches, and cost reads scattered
+over the call sites. The maintainer asked "qual eh o merito em nao mudar o contrato?" and chose the read
+once per compile.
