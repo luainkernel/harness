@@ -173,7 +173,7 @@ review of its head or the comment that proves it, and refuses a commit that merg
 A mount pins a release of the harness and nothing between two (D259 C, 2026-12-03): once the session's
 queue of harness pull requests is empty, the batch ends with a patch release, cut as the
 release skill's harness arm says, and each project that mounts the harness then takes a pull request of
-its own that moves the mount to that release's tag, with the settings the script below writes from it and
+its own that moves the mount to that release's tag, with the settings and the `CLAUDE.md` the scripts below write from it and
 nothing else, a harness pull request of that project. A merge that unblocks work in progress, as
 luainkernel/harness#81 did, which stopped
 `implement-guard.sh` refusing the session's commits in another repository's checkout, is released and
@@ -187,11 +187,12 @@ copy, which no bump moves, and takes a pull request that mounts it in its place:
     bash <checkout>/<mount>/tools/mounts.sh <file that holds the token>
     git -C <project checkout>/<mount> fetch origin --tags && git -C <project checkout>/<mount> checkout <tag>
     git -C <project checkout> add <mount>
-    (cd <project checkout> && bash <mount>/tools/settings.sh) && git -C <project checkout> add .claude/settings.json
+    (cd <project checkout> && bash <mount>/tools/settings.sh && bash <mount>/tools/claude-md.sh) && git -C <project checkout> add .claude/settings.json CLAUDE.md
 
 The last line writes the project's hooks from the headers of the mount at the release, so the bump carries
-the guards the release adds, and `pre-commit` fails the commit of a bump that leaves them out; the script says it writes nothing for a project that mounts the harness
-through a layer, whose list is the layer's.
+the guards the release adds, and the imports of its `CLAUDE.md`, and `pre-commit` fails the commit of a bump that leaves them out; the scripts say they write nothing for a project that mounts the harness
+through a layer, whose list and imports are the layer's. A project's `Checks` workflow takes the steps the release adds through the mount's
+`.github/actions/checks`, which the bump moves with it.
 
 The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's CI, which runs the shared
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
@@ -200,7 +201,7 @@ D102 B): `merge-guard.sh` reads that commit on the harness's trunk, named by a t
 the bump's own head, where the mount is the bump's one file. A release that changes the hooks leaves the
 settings a second file of it, which `merge-guard.sh` reads as no pin: the bump then wants the `agent-review`
 status of its own head, as any pull request does, and no proof takes it, since `gh_proved` holds a
-project's settings.
+project's settings. A release that changes the imports leaves `CLAUDE.md` a second file in the same way.
 
 The bump's body says what the release changes for the project, from its notes, and the line that names
 the move of the mount to its tag; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`
