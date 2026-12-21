@@ -19,6 +19,7 @@
 # declares is named there. Exits 1 when it names one, silent otherwise.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
+. "$(dirname "$(readlink -f "$0")")/hooks.sh"
 
 settings=${1:-.claude/settings.json}
 mount=${2-$(project_mount)}
@@ -28,16 +29,8 @@ named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns
 	if has("env") then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
 	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
 
-for script in tools/checks/*.sh .claude/hooks/*.sh ${mount:+"$mount"/tools/checks/*.sh "$mount"/.claude/hooks/*.sh}; do
-	[ -f "$script" ] || continue
-	declared=$(awk 'NR > 1 && !/^#/ { exit }
-		match($0, /^# [A-Za-z]+( \([^)]*\))? (hook|adapter)[:,]/) {
-			split(substr($0, 3, RLENGTH - 2), w, / \(|\) | /)
-			tools = $0 ~ /^# [A-Za-z]+ \(/ ? substr($0, index($0, "(") + 1, index($0, ")") - index($0, "(") - 1) : ""
-			gsub(/, | and |\|/, " ", tools)
-			print w[1] "\t" tools
-			exit
-		}' "$script")
+for script in $(hook_scripts "$mount"); do
+	declared=$(hook_declared "$script")
 	[ -n "$declared" ] || continue
 	IFS=$'\t' read -r event tools <<< "$declared"
 	jq -e --arg event "$event" --arg command "bash \"\$CLAUDE_PROJECT_DIR/$script\"" --arg tools "$tools" '
