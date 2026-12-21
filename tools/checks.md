@@ -309,6 +309,16 @@ to its deferral, a back reference and a flush at its module's exit until the mai
 needed. It runs at edit time and over a pull request's diff and annotates, since a deferral can be the kernel's
 answer to a release in atomic context; the commit body names the refusal each line it prints was weighed against.
 
+`core-helper.sh` reads the lines a change adds to the C of the project's own tree, the files its `code` key names less
+`generated`, `vendored` and `tests`, for three in a row inside a function whose calls another C file of the tree
+already makes in the same order, read with the arguments left out: the sequence is one helper, in the header its
+`helper` key names when its calls are the core's, as `lunatik_pushfail` spells `lua_pushnil`, `lunatik_pusherrname` and
+`return 2` in luainkernel/lunatik, where #1584 wrote them in `luasocket_pushfail` while #1595 wrote the same lines in two
+bindings. It runs at edit time and over a pull request's diff and annotates, since two encryptions that set up one
+request each are two callers of the kernel's API and not a helper missing; the review answers each line it prints with
+the helper or the reason the calls are the kernel's sequence. A file the change creates and has not staged is read
+beside the others it is handed with.
+
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
 with that checkout's identity. A review and a pull request's preparation run it over

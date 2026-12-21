@@ -29,6 +29,8 @@
 #              test-harness.sh reads for what a test cannot detect
 #   deferral   the calls of the project's own that defer work, an extended regex of function names, which
 #              deferral.sh names beside the kernel's own, queue_work and its kin; none names the kernel's alone
+#   helper     the header the helpers of the project's core go in, a path, which core-helper.sh names beside a
+#              sequence of calls two files spell; none names no header
 #   host       the Lua that runs once on the host, where lua-style.sh names an alias of a module's field
 #   edit       the file checks of its own on-edit.sh runs over an edited file
 #   advisory   the file checks of its own advisory.sh runs over a change

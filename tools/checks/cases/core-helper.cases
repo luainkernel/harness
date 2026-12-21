@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees core-helper.fixture.sh builds, over the files it leaves uncommitted
+# args
+# a sequence a file adds that another file of the tree spells, over other values, and one two new files handed together spell
+fails	tree/lib/b.c
+fails	tree/lib/p.c tree/lib/q.c
+# one call three times, and a file edited on a line of no call, whose sequence the tree already spelled
+silent	tree/lib/same.c
+silent	tree/lib/old.c
+# a sequence only vendored, test, generated code or a file outside the code key spells is the tree's own
+silent	tree/lib/o1.c
+silent	tree/lib/o2.c
+silent	tree/lib/o3.c
+silent	tree/lib/o4.c
+# the same sequences in a test, in vendored and in generated code, and outside the code key
+silent	tree/tests/b.c
+silent	tree/lib/vendor/b.c
+silent	tree/lib/linux/b.c
+silent	tree/src/b.c
+silent	tree/tests/p.c
+silent	tree/src/p.c
+# a project whose conf names no helper header is named all the same
+fails	bare/lib/b.c
+# a file that is no C source and one that is not there
+silent	tree/lib/README
+silent	tree/lib/missing.c
