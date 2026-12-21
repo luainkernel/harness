@@ -155,6 +155,18 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
   the tree takes it only where that code cannot meet it, traced, and the shape that changes nothing
   here is the first one weighed, before anything is built or measured. That other embeddings carry an
   answer to the same need makes it common, not this tree's.
+* What the work runs on, a host, a lab or a service, is done by the session with the access it holds,
+  as far as that access reaches, and it reads what the access reaches, in its memory and the files
+  that memory names, before a design or an option plans a third party, a person, a host's administrator
+  or a vendor. A text names one only for a step that a tool result of the turn shows the access cannot
+  take, and says what failed; an option rejected "because it depends on a third party" stands only with
+  that same result. An ask of a third party goes where that party reads it, or reaches the maintainer
+  as his step with the channel named: an issue of our own that names no addressee is no ask, and a
+  reply that reports it as made reports an ask nobody read. A session recommended that the
+  administrator of the test machines revert them through the hypervisor, rejected the other option for
+  an interface and a credential "that we do not know today", filed the ask as an issue of its own
+  repository and reported it made, holding root on those machines all along: "Erro grosseiro, isso
+  deve entrar na fila do harness dos seus erros" (luainkernel/harness#618, `tools/checks/own-access.sh`).
 
 ## Patches and commits
 
