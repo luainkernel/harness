@@ -14,3 +14,43 @@ fails	local a = require("a")\nlocal b = require("a")\n
 # file: append.lua
 fails	local s = [[a --b]]; t[#t + 1] = s\n
 silent	local s = [[a]] -- t[#t + 1] = s\n
+# file: default.lua
+# a value with a default: `not x` and `x == nil` over the target the arm assigns, in three lines and in one
+fails	if not x then\n\tx = {}\nend\n
+fails	if x == nil then\n\tx = 0\nend\n
+fails	if f.aborted == nil then\n\tf.aborted = f.code:label()\nend\n
+fails	if not counts[k] then counts[k] = 0 end\n
+fails	if x == nil then x = d end\n
+# a comment on the arm
+fails	if not x then\n\tx = d -- as it was\nend\n
+# the same read where it follows a statement of its own line
+fails	local n = counts[k]; if n then counts[k] = n + 1 else counts[k] = 1 end\n
+# the target set in each arm of an if over one value
+fails	if n then\n\tcounts[k] = n + 1\nelse\n\tcounts[k] = 1\nend\n
+fails	if not x then\n\tt = a\nelse\n\tt = b\nend\n
+fails	if x ~= nil then t = a else t = b end\n
+# where the target is not the value: the arm sets another one, or the arms set two
+silent	if not x then\n\ty = d\nend\n
+silent	if x then t.a = 1 else t.b = 2 end\n
+silent	if x then\n\tt[a] = 1\nelse\n\tt[b] = 2\nend\n
+# an arm that fills a cache beside the default, or that does more than assign
+silent	if x == nil then\n\tx = d\n\tcache[k] = x\nend\n
+silent	if not x then\n\tx = d\n\tlog(x)\nend\n
+silent	if x then\n\tt = a\nelse\n\tt = b\n\tn = n + 1\nend\n
+# a test of more than the value, a chain, an arm with an if in it
+silent	if a and b then x = d end\n
+silent	if x == nil then\n\tx = d\nelseif y then\n\tx = e\nend\n
+silent	if x then\n\tif y then\n\t\tx = d\n\tend\nend\n
+silent	if x == nil or y then x = d end\n
+silent	if a and b then t = 1 else t = 2 end\n
+silent	if x > 1 then t = 1 else t = 2 end\n
+# the test of a value that is positive for what it assigns is no default
+silent	if verdict then\n\tverdict = true\nend\n
+silent	if x ~= nil then x = d end\n
+# a return of the default over the value, which the compiler takes as `return v or d` and the case that tests each spelling does not
+silent	local v = e\nif not v then\n\treturn d\nend\nreturn v\n
+silent	local v = e\nif v then\n\treturn v\nend\nreturn d\n
+# the form it asks for, and the if in a comment
+silent	counts[k] = (counts[k] or 0) + 1\nf.aborted = f.aborted or f.code:label()\n
+silent	-- if not x then x = d end\n
+silent	local s = "if not x then x = d end"\n

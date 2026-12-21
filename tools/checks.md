@@ -206,6 +206,13 @@ module names, which every compiler pull request of the 2026-11-11 round carried 
 asked of, "why caching?", of the compiler, which runs once on the host; the Lua the kernel runs keeps
 its localized stdlib. A constant the module exports, a field in capitals, a module taken as
 `require("linux.xdp").action` and a value computed from a field are not aliases and pass.
+It names an `if` that a change adds over one value whose arms are one assignment each: `if not x then x = d end` and
+`if x == nil then x = d end`, which are `x = x or d`, and `if x then t = a else t = b end` over one target, in
+three lines or five and in one, as `local n = counts[k]; if n then counts[k] = n + 1 else counts[k] = 1 end` is. An arm
+that does more than assign, a test of more than the value and a return of the default, which the rule leaves to
+the `if`, are not named. A line-based read cannot see where `false` reaches the value and means something, as a
+license of `false` does where `programs.lua` keeps `if program.license == nil`, so the line it names is
+answered with the reason the `if` stays (luainkernel/harness#592).
 
 `luals.sh` reads the Lua files given with lua-language-server and the tree's `.luarc.json`, over the
 tree from its root as the editor opens it, so that a name another directory declares resolves, and names a

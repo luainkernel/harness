@@ -52,6 +52,15 @@ paths:
   result with `== nil`; a looked-up constructor is named `new`, never the same name as what it builds.
 * `cond and f() or g()` only when `f` is guaranteed to return a truthy value: if `f()` returns nil or
   false, `g()` runs too. Side effects and doubtful returns take if/else.
+* A value with a default is `x or d`, `counts[k] = (counts[k] or 0) + 1` and `f.aborted = f.aborted or
+  f.code:label()`, in place of an `if` over `x` that assigns in its arms or returns `x` past it, wherever
+  `x` cannot be `false`. luainkernel/luaebpf#157 counted with `local n = counts[k]; if n then counts[k] =
+  n + 1 else counts[k] = 1 end` and the maintainer asked "pq nao usar curto circuito aqui?", then "isso
+  deveria ser um padrao de programacao geral nosso em Lua". Where `false` reaches `x` and means something
+  other than nil, the `if` stays, as `programs.lua` keeps `if program.license == nil` for a license of
+  `false` it refuses. `lua-style.sh` names the `if` a change adds that gives a value its default or
+  assigns one target in each arm; a read of it that is not a default, as the `if` of a case that tests
+  each spelling of a test, stays too.
 * Two returns that differ in one value are one return whose value is that choice: `return msg, msg
   and net.ntoa(ip) or ip, port` in `inet.udp:receivefrom`, where an `if` returned `nil, ip` above a
   second `return`, the `and`/`or` held to the rule above (`net.ntoa` answers a string). The trailing
