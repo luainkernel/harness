@@ -20,6 +20,12 @@ fails
 fails
 # cwd: unlinked
 fails
+# a hook a script declares that the staged settings leave out, and the settings that run it
+# cwd: settings
+fails
+# cwd: settingsok
+silent
+
 # a project of a workspace whose tree holds no file of the harness takes replaces=blank from the
 # workspace's file for it, and a file with no trailing blank line passes
 # env: BASH_ENV=../../super.sh
