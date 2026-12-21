@@ -32,7 +32,7 @@ named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns
 for script in $(hook_scripts "$mount"); do
 	declared=$(hook_declared "$script")
 	[ -n "$declared" ] || continue
-	IFS=$'\t' read -r event tools <<< "$declared"
+	IFS=$'\t' read -r event _ tools <<< "$declared"
 	jq -e --arg event "$event" --arg command "bash \"\$CLAUDE_PROJECT_DIR/$script\"" --arg tools "$tools" '
 		def takes($t): (.matcher // "") as $m | $m == "" or $m == "*" or
 			($t != "*" and (try ($t | test("^(" + $m + ")$")) catch false));

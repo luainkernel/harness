@@ -14,17 +14,19 @@ hook_scripts() {
 	done
 }
 
-# the event the header of the script <script> declares, "# <event> (<tools>) hook:" or "adapter", a tab
-# and the tools it names, blank-separated, nothing where it names none, as a hook of every tool;
-# nothing where the header declares none
+# the event the header of the script <script> declares, "# <event> (<tools>) hook:" or "adapter", the word
+# dir where its Usage line ends in [<checkout>], which the settings hand "$CLAUDE_PROJECT_DIR", else a
+# hyphen, and the tools it names, blank-separated, nothing where it names none, as a hook of every tool, a
+# tab between the three; nothing where the header declares none
 hook_declared() {
 	awk 'NR > 1 && !/^#/ { exit }
-		match($0, /^# [A-Za-z]+( \([^)]*\))? (hook|adapter)[:,]/) {
+		/^# Usage:.*\[<checkout>\]$/ { dir = "dir" }
+		!event && match($0, /^# [A-Za-z]+( \([^)]*\))? (hook|adapter)[:,]/) {
 			split(substr($0, 3, RLENGTH - 2), w, / \(|\) | /)
 			tools = $0 ~ /^# [A-Za-z]+ \(/ ? substr($0, index($0, "(") + 1, index($0, ")") - index($0, "(") - 1) : ""
 			gsub(/, | and |\|/, " ", tools)
-			print w[1] "\t" tools
-			exit
-		}' "$1"
+			event = w[1]
+		}
+		END { if (event) print event "\t" (dir ? dir : "-") "\t" tools }' "$1"
 }
 
