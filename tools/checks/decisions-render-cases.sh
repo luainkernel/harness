@@ -58,6 +58,10 @@ run() {
 	printf '\nD11. Entra no topo?\n📌 a decisão nova\n❗ é a que ele lê primeiro\nA) Sim.\nB) Não.\nover B: c.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	run "$session"
+	# an item whose recommendation decision.sh names is refused, and the files stay as they were
+	printf 'D12. Lê a constante por ponto de uso?\n📌 o compilador lê as constantes do kernel\n❗ o contrato da #78 diz onde\nA) Lê uma vez por compilação.\nB) Lê onde o programa usa.\nover B: o contrato da #78 e os casos do scripts.sh ficam como estão.\n' >> "$session/decisions-items.txt"
+	run "$session"
+	sed -i '/^D12\./,$d' "$session/decisions-items.txt"
 	# an item that breaks the layout is named, and the files stay as they were
 	printf 'D9. sem o resto\nA) um\nC) outro\nover B: x\n' >> "$session/decisions-items.txt"
 	run "$session"

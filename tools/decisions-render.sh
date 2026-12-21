@@ -28,8 +28,9 @@
 # decisions.sum beside it, which tools/checks/session-files.sh reads to name a decisions.txt written by
 # hand.
 # Prints each item it cannot lay out, an ID repeated, a missing question, 📌 or ❗, fewer than two options,
-# letters that do not run from A, an option with no `over`, and exits 1 without writing a file; exits 2
-# without a readable decisions-items.txt.
+# letters that do not run from A, an option with no `over`, and a recommendation that
+# tools/checks/decision.sh, which it runs over the line it would write, names, and exits 1 without writing
+# a file; exits 2 without a readable decisions-items.txt.
 #
 # Usage: bash tools/decisions-render.sh <directory>
 
@@ -125,6 +126,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 				why = why (why == "" ? "" : " e ") "sobre " l " " reason(f["over" l])
 			}
 			wrap("   ", "Recomendo " id "A, porque " why ".", o, 1)
+			print first "\t" id "\tRecomendo " id "A, porque " why "." > out "/recommendations"
 		}
 		id = ""
 		raw = ""
@@ -177,8 +179,19 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	END {
 		flush()
 		printf "" > out "/rest"
+		printf "" > out "/recommendations"
 		exit bad
-	}' "$items" || exit 1
+	}' "$items" || bad=1
+
+# the check that reads every recommendation reads each item's, so that a reason it refuses is refused here
+# (luainkernel/harness#552)
+while IFS=$'\t' read -r line id text; do
+	printf '%s\n' "$text" > "$tmp/recommendation"
+	found=$(bash "$(dirname "$(readlink -f "$0")")/checks/decision.sh" "$tmp/recommendation") && continue
+	printf '%s\n' "$found" | grep -F "$tmp/recommendation: " | sed "s|^$tmp/recommendation: |$items:$line: $id: |"
+	bad=1
+done < "$tmp/recommendations"
+[ -z "$bad" ] || exit 1
 
 answered=$dir/decisions-respondidas.txt
 # the items new in this render open the decisions, as they open the items below

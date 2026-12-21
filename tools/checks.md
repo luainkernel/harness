@@ -1080,7 +1080,8 @@ ceiling, and the last names a session Claude Code keeps no transcript of (luaink
 `decisions-render-cases.sh`, which the `Checks` workflow runs, holds `tools/decisions-render.sh` the same way, to what
 it prints and to the `decisions.txt`, `decisions-respondidas.txt`, `decisions-items.txt` and `decisions.sum` it
 leaves, kept in `cases/decisions-render.txt`, over the items of a session it writes, at a first render, after an
-answer, after a decision written under the others, over an item that breaks the layout and with nothing open:
+answer, after a decision written under the others, over an item whose recommendation rests on keeping an API,
+over an item that breaks the layout and with nothing open:
 the maintainer's layout of 2026-12-10, the rule above and under each question, the body at three spaces, the
 recommendation that names every other option and an option never relettered once shown, is the script's and no
 session's memory (luainkernel/harness#385), and so is the place a new decision takes, at the top of the items
