@@ -613,9 +613,9 @@ unread, and a hook of the mount that the project's settings leave out is named a
 that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
-take every tool, or source of a session's start, it names. `gh_proved` lists `wired.sh` and the workflow
-there instead, and `.claude/settings.local.json`, which Claude Code reads over the settings and nothing
-checks.
+take every tool, or source of a session's start, it names. It reads the scripts and their headers
+through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh` and the workflow there instead, and
+`.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
