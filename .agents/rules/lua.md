@@ -9,7 +9,7 @@ paths:
 * Localize stdlib functions at the top of a new module of the Lua the kernel runs: `local insert =
   table.insert`. In the Lua that runs once on the host, the CLI and the compiler, which the `host` key of
   the project's `.agents/harness.conf` names, a function of a module is called through the module,
-  `table.insert(list, v)`, `frame.refuse(f, pc, ...)`, never aliased in a
+  `table.insert(list, v)`, `insn.alu(op)`, never aliased in a
   local at the top of the file: there the alias is a cache no run asked for, and the maintainer asked
   "why caching?" of `local alu, jump, reg = insn.alu, insn.jump, insn.reg` on #2235 and "why cashing all
   of these as locals? it seems a bit of premature optimization?" of a block of them on #2202, of the
@@ -52,8 +52,8 @@ paths:
   result with `== nil`; a looked-up constructor is named `new`, never the same name as what it builds.
 * `cond and f() or g()` only when `f` is guaranteed to return a truthy value: if `f()` returns nil or
   false, `g()` runs too. Side effects and doubtful returns take if/else.
-* A value with a default is `x or d`, `counts[k] = (counts[k] or 0) + 1` and `f.aborted = f.aborted or
-  f.code:label()`, in place of an `if` over `x` that assigns in its arms or returns `x` past it, wherever
+* A value with a default is `x or d`, `counts[k] = (counts[k] or 0) + 1` and `frame.aborted = frame.aborted or
+  frame.code:label()`, in place of an `if` over `x` that assigns in its arms or returns `x` past it, wherever
   `x` cannot be `false`. luainkernel/luaebpf#157 counted with `local n = counts[k]; if n then counts[k] =
   n + 1 else counts[k] = 1 end` and the maintainer asked "pq nao usar curto circuito aqui?", then "isso
   deveria ser um padrao de programacao geral nosso em Lua". Where `false` reaches `x` and means something
@@ -85,8 +85,14 @@ paths:
 * An object's operations are methods, `function inet:send(...)` called as `sock:send(...)`, never free
   functions that take the object as their first argument, `M.call(sock, ...)`. A module that wraps one
   object has no helper whose only work is to create that object, `new_socket`: the constructor is it.
-* A variable is named for what it holds, in a word: `sock`, not `s`, and `route`, not `r`. The one
-  short name in place is `o` in `local o = self:new()` inside `:__call`, which `inet` and `unix` spell.
+* A variable, a parameter and a local function are named for what they hold, in a word: `sock`, not `s`,
+  and `route`, not `r`, and `frame`, not `f`, which the maintainer asked of the compiler's lowering,
+  "pq nao chamar de frame? fica mais claro termos frame: em vez de f:, aplica-se a implementacao
+  inteira". The idiom of the file a change lands in does not stand against it: a name the rule refuses is
+  not copied because its file spells it, and the rename of the ones already there is a change of its own.
+  The short names in place are the index, or the key and value, of a `for`, and `o` in `local o =
+  self:new()` inside `:__call`, which `inet` and `unix` spell. `lua-style.sh` names a parameter or a local
+  of one letter that a change adds.
 * A string the kernel reads as a C string is packed with `string.pack("z", s)` and read with
   `string.unpack("z", v)`, never a `"\0"` appended and trimmed by hand.
 * A function that returns a table is preferred to a custom iterator, and a builder or a helper nothing
