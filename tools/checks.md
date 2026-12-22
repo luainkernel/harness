@@ -282,7 +282,9 @@ tree from its root as the editor opens it, so that a name another directory decl
 local or a function declared and never read and a global assigned where a local was meant; a `require` nobody reads loads its module into the kernel and keeps
 it there for the runtime's life. The configuration turns off what the server infers about types the
 bindings' C never declares to it, and says why beside each. It runs at edit time and over a pull
-request's diff, and says so where the server is absent.
+request's diff, and says so where the server is absent. A finding is matched to its file by the path as
+the server spells it, percent-encoded, so a path that holds a space or a byte past ASCII is read as any
+other (luainkernel/harness#306).
 
 `inline-code.sh` reads the lines a change adds to a shell script, against `CHECK_BASE`, for the code of
 another language it carries: an interpreter of Lua, Python, Perl, Ruby or Node that runs code from its

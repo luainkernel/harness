@@ -6,7 +6,7 @@
 # Builds, in the empty directory <dir>, the repositories luals-guard.cases pushes from, each one commit
 # past the trunk its origin/master names: added/, whose commit adds a local nobody reads; inherited/,
 # whose trunk holds such a local and whose commit adds a line beside it; and bare/, as added/ with no
-# .luarc.json; and slipped/ and kept/, whose commit renames a.lua to b.lua and edits it, adding such a local
+# .luarc.json; 'sp ace'/, as added/ under a path that holds a space; and slipped/ and kept/, whose commit renames a.lua to b.lua and edits it, adding such a local
 # in the first and, in the second, leaving the one its trunk holds. Then declared/ and undeclared/, two
 # directories under one .luarc.json, whose commit adds to a/ a
 # field of the class Licences, which b/ declares in declared/ and no file does in undeclared/. Beside them a
@@ -33,6 +33,7 @@ repo inherited $'local unused = 1\nreturn 1' $'local unused = 1\nreturn 2' || ex
 body=$'local a = 1\nlocal b = 2\nlocal c = 3\nlocal d = 4'
 repo slipped "$body"$'\nreturn a + b + c + d' "$body"$'\nlocal unused = 1\nreturn a + b + c + d' b.lua || exit 1
 repo kept $'local unused = 1\n'"$body"$'\nreturn a + b + c + d' $'local unused = 1\n'"$body"$'\nreturn a + b + c' b.lua || exit 1
+repo 'sp ace' 'return 1' $'local unused = 1\nreturn 1' || exit 1
 repo bare 'return 1' $'local unused = 1\nreturn 1' && git -C bare rm -q .luarc.json && git -C bare commit -q -m "a: drop" || exit 1
 
 # <repo> whose trunk holds a/x.lua and b/<other>.lua, the class <class> declared there, and whose commit
@@ -67,15 +68,28 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
+# the path as the server spells it in a key, each byte but a letter, a digit, - . _ ~ and / percent-encoded
+encoded() {
+	local LC_ALL=C i byte
+	for ((i = 0; i < ${#1}; i++)); do
+		case ${1:i:1} in
+			[A-Za-z0-9._~/-]) printf %s "${1:i:1}" ;;
+			*) printf -v byte %d "'${1:i:1}"; printf '%%%02X' $((byte & 255)) ;;
+		esac
+	done
+}
 {
-	for file in $(find "$dir" -name '*.lua'); do
-		grep -n '^local unused ' "$file" | sed -E "s|^([0-9]+):.*|$file\t\1\tunused-local\tUnused local \`unused\`.|"
+	while IFS= read -r -d '' file; do
+		key=$(encoded "$file")
+		grep -n '^local unused ' "$file" | while IFS=: read -r line _; do
+			printf '%s\t%s\tunused-local\tUnused local `unused`.\n' "$key" "$line"
+		done
 		grep -nE '^---@field [^ ]+ [A-Za-z]+' "$file" | while IFS=: read -r line text; do
 			class=$(awk '{ print $3 }' <<< "$text")
 			grep -rqE "^---@class $class( |\$)" --include='*.lua' "$dir" ||
-				printf '%s\t%s\tundefined-doc-name\tUndefined type or alias `%s`.\n' "$file" "$line" "$class"
+				printf '%s\t%s\tundefined-doc-name\tUndefined type or alias `%s`.\n' "$key" "$line" "$class"
 		done
-	done
+	done < <(find "$dir" -name '*.lua' -print0)
 } | jq -Rs 'split("\n") | map(select(. != "") | split("\t")) | group_by(.[0]) | map({key: "file://\(.[0][0])",
 	value: map({code: .[2], message: .[3], range: {start: {line: ((.[1] | tonumber) - 1)}}})}) | from_entries' > "$out"
 STUB
