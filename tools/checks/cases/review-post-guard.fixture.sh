@@ -14,7 +14,8 @@
 # acme/ledger#4 at a line's start, a URL of acme/intranet, acme/brochure beside the path tools/checks, acme/unknown and a
 # raw file's URL of acme/ledger, and a review whose
 # inline comment names acme/ledger; u-*.md and u-*.json, reviews whose body links a commit the cases' gh answers
-# for, each named for it, the JSON with the inline comments that link one too.
+# for, each named for it, the JSON with the inline comments that link one too; approve.json and changes.json,
+# the JSON of a review with that event, and pending.json, of one with none.
 #
 # Beside them post.sh, a script that patches an issue, and read.sh, one that only reads.
 #
@@ -47,6 +48,9 @@ jq -n --arg body "$review" --arg comment "$comment" \
 jq -n --arg body "$review" \
 	'{event: "COMMENT", body: $body, comments: [{path: "a.c", line: 1, side: "RIGHT", body: "The callback returns."}]}' \
 	> bare.json
+jq '.event = "APPROVE"' review.json > approve.json
+jq '.event = "REQUEST_CHANGES"' review.json > changes.json
+jq 'del(.event)' review.json > pending.json
 jq -n --arg message "$comment" '{event: "DISMISS", message: $message}' > dismiss.json
 jq -n '{event: "DISMISS", message: "It reads clean."}' > bare-dismiss.json
 printf '%s\n\nacme/ledger#4 calls the callback.\n' "$note" > ledger.md

@@ -1369,6 +1369,21 @@ what `unanchored.sh` reads of a review. A comment
 given to gh's `close` or `reopen` is refused as text no file carries, since that route has no file to
 read.
 
+A verdict on a review and a deletion are acts of the account that no check of a text reads, so
+`review-post-guard.sh` blocks them (luainkernel/harness#318): a review's event other than `COMMENT`,
+by `gh pr review` with `--approve`, `-a`, `--request-changes` or `-r`, or by `gh api` on a pull
+request's `reviews` or the `events` of a pending one, with any `event` field but `COMMENT`, the one gh
+keeps or not, a JSON sent by `--input` that names another or that the guard cannot read, or an `event`
+of the endpoint's query string; and the deletion of a comment or a review, by `gh api` with `DELETE`
+on the path of one, a commit's comment among them, or by `gh pr comment` and `gh issue comment` with
+`--delete-last`. A variable the command assigns is read as its value. `ACT_OK=1`, an assignment before
+the write (`marked` in `commands.sh`), lifts it for an act the maintainer ordered in his own words,
+and lifts no check of a text; a call that holds an act carries it before each of its writes of a
+review or a comment. A `COMMENT` review, a pending one with no event, a reply, a read of the same
+endpoints and a dismissal pass it, the dismissal read as a text, its message from a file under the
+note. A GraphQL mutation and a `curl` write are refused by `pr-body-guard.sh`, which no marker lifts.
+A JSON the same command rewrites before the post is read as it stood (luainkernel/harness#642).
+
 A review is submitted once and only dismissed after, so `review-post-guard.sh` runs `unanchored.sh`
 over each one before it goes up: `gh pr review`, and `gh api` on a pull request's `reviews` or the
 `events` of a pending one. It refuses a body that links a fixup, by the URL of the commit, that no
