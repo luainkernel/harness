@@ -20,12 +20,15 @@ says what and why, nothing the commits already say, with no "Test plan" section 
   the frame, and the maintainer could not tell what it was for until a program file handing UDP
   frames to a kernel script showed it. #2527's opened on one sentence of 86 words over a driver its
   change never reaches, showed no code, and spoke of the cell and the plan line its test kept, with
-  every check passing it. `bash tools/checks/pr-body.sh <file> <changed files>` runs before posting
-  it, and names a first sentence longer than any a merged body opened on, a change that reaches what a
-  script writes or calls, under the paths the `api` key of the project's `.agents/harness.conf` names,
-  with no fenced block and no sentence on why no script is shown, "Nothing a script calls changes",
-  and the commits' words, a cell, a stimulus, a plan line, a fixup, a squash, "this push", in a change
-  that is not the tests' or the harness's.
+  every check passing it. `review-body-guard.sh` runs `pr-body.sh` and `title.sh` over the `body` and
+  the `title` of the reader's launch and refuses the launch with what they name, and `pr-body-guard.sh`
+  runs them again at the post, so a session runs neither by hand before a launch; an agent that drafts
+  a title and a body into its answer and launches no reader, the implementer and the writer of
+  `review.js`, runs them as its prompt says. `pr-body.sh` names a first sentence longer than any a
+  merged body opened on, a change that reaches what a script writes or calls, under the paths the `api`
+  key of the project's `.agents/harness.conf` names, with no fenced block and no sentence on why no
+  script is shown, "Nothing a script calls changes", and the commits' words, a cell, a stimulus, a plan
+  line, a fixup, a squash, "this push", in a change that is not the tests' or the harness's.
 - The body names every example that uses a binding the change touches: of what was run, that sentence
   alone is the body's. The project's `bash tools/checks/examples-named.sh <body> <changed files>`
   fails a body that leaves one of them unnamed, which `pr-body-guard.sh` runs when the pull request
@@ -43,9 +46,8 @@ says what and why, nothing the commits already say, with no "Test plan" section 
   bodies before it.
 - The title and every subject of the branch are one plain clause of about 60 characters at most,
   with no subordinate clause, "where", "so", "whose", "as ...", the why left to the body:
-  `bash tools/checks/title.sh '<title>'` and
-  `git log --format=%s origin/master..HEAD | bash tools/checks/title.sh` name one with no area, past
-  the length or opening such a clause, and `pr-body-guard.sh` refuses the title the session posts.
+  `title.sh` names one with no area, past the length or opening such a clause, and `pr-body-guard.sh`
+  refuses the title the session posts.
 - A pull request that finishes a phase of an epic carries `Closes #<phase issue>` on a line of its
   own, and one that finishes none says `#<epic>, which it does not close`: a body that only says it
   is part of the epic, or answers an issue, closes nothing when it merges, and `pr-body.sh` fails it.
