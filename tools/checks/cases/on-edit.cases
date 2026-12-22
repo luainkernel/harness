@@ -18,6 +18,9 @@ block	{"file_path": "*.txt", "content": "the key"}
 silent	{"file_path": "k[e]y:s.txt", "content": "the key"}
 # a passage of the project's AGENTS.md that names nothing of it is handed back
 block	{"file_path": "AGENTS.md", "content": "the lesson"}
+# a path is read whole, a double quote or a backslash in it
+block	{"file_path": "q\"u.txt", "content": "the key"}
+block	{"file_path": "a\\tb.txt", "content": "the key"}
 # tool: Edit
 block	{"file_path": "leak.txt", "old_string": "key", "new_string": "keys"}
 
