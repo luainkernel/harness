@@ -283,6 +283,16 @@ pass	GIT_DIR=../feature/.git git push origin HEAD
 pass	git push origin x:master2
 pass	git push origin master2:x
 pass	git push origin x:refs/tags/master
+# tag <name> is refs/tags/<name>, and a destination under refs/tags/ writes no branch, a pattern of them included
+pass	git push origin tag master
+pass	git -C feature push -d origin tag main
+pass	git push origin 'refs/tags/*:refs/tags/*'
+pass	git push origin '+refs/tags/*:refs/tags/*'
+pass	git -C mapped push origin tag b
+block	git push origin tag v1 master
+block	git push origin 'refs/tags/*:refs/tags/*' b:main
+block	git push origin 'refs/tags/*:refs/heads/*'
+block	git push tag master
 pass	git push origin heads
 pass	git push origin refs/heads/b:refs/heads/b
 pass	git push origin --tags
