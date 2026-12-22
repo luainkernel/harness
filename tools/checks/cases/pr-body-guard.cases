@@ -704,6 +704,43 @@ block	gh pr revert 5 -dtx
 block	gh -R luainkernel/lua pr revert https://github.com/luainkernel/lua/pull/5 --title=x
 block	gh pr revert 5 $FLAGS
 block	GH_REPO=luainkernel/lua gh pr revert 5
+# a merge gives no subject and no body in a repository that keeps the merge convention, since a rebase merge writes
+# no merge commit: gh pr merge's options, or gh api's commit_title and commit_message, fields or the JSON an --input
+# sends, to merge or merge-async, and MERGE_OK=1 lifts none
+pass	gh pr merge 5 --rebase
+pass	gh pr merge 5 --rebase --delete-branch
+pass	gh pr merge 5 --auto --rebase
+block	gh pr merge 5 --rebase --subject s
+block	gh pr merge 5 --rebase --subject=s
+block	gh pr merge 5 --rebase -t s
+block	gh pr merge 5 -dtx
+block	gh pr merge 5 --rebase --body b
+block	gh pr merge 5 -b b
+block	gh pr merge 5 --body-file named.md
+block	gh pr merge 5 -F named.md
+block	gh -R luainkernel/lua pr merge 5 -t s
+block	gh pr merge 5 -R luainkernel/lua --body=b
+block	MERGE_OK=1 gh pr merge 5 --rebase -t s
+# the value of --match-head-commit or of --author-email is no option of the merge
+pass	gh pr merge 5 --rebase --match-head-commit -t
+pass	gh pr merge 5 --match-head-commit -t --rebase
+pass	gh pr merge 5 --author-email -b --rebase
+pass	gh pr view 5 --json title -q 'gh pr merge 5 -t s'
+pass	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge -f merge_method=rebase -f sha=abc
+pass	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge -f merge_method=rebase -t '{{.sha}}'
+pass	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge --input merge.json
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge -f commit_title=x
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge -F commit_message=@named.md
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge --input subject.json
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge --input message.json
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge --input merge.json -f commit_title=x
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge-async -f commit_message=x
+# a repository that replaces the merge convention merges with a text, read where GitHub answers and in its checkout,
+# and a write out of that checkout answers to the repository it names
+pass	gh pr merge 5 -R example/titled -t s
+pass	cd titled && gh pr merge 5 --body b
+pass	gh api -X PUT repos/example/titled/pulls/5/merge -f commit_title=x
+block	cd titled && gh pr merge 5 -R luainkernel/lunatik -t s
 # an issue opens, or is renamed, under no title an open issue of its repository has, a pull request being none; the gh
 # on stub/ answers the open issues in two pages, the second only to --paginate
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin

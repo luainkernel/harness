@@ -416,7 +416,13 @@ body, the text of a draft issue of a board, which becomes an issue with the text
 passes (luainkernel/harness#616). So is a `gh pr revert` that gives a `--title`, a `--body` or a `--body-file`,
 in any spelling: it opens a pull request, and no guard reads those texts there. A bare one passes, its title and
 body GitHub's own, and the pull request takes others by an edit, which the guard reads; `revert` is among the
-verbs a shell-expanded word and `GH_REPO` are refused on (luainkernel/harness#696). So is a gh api write that gives
+verbs a shell-expanded word and `GH_REPO` are refused on (luainkernel/harness#696). So is a merge that gives a
+subject or a body, in a repository that keeps the merge convention (its `.agents/harness.conf`, `replaces`): it merges by
+rebase, which writes no merge commit, so GitHub keeps neither, and a session that passed one would believe it recorded a
+text that lands nowhere. The options of `gh pr merge`, `--subject`, `-t`, `--body`, `-b`, `--body-file` and `-F`, and the
+`commit_title` and `commit_message` `gh api` sends to a pull request's `merge` or `merge-async`, as fields or in the JSON
+of `--input`, are refused, under `MERGE_OK=1` too; a repository that replaces the convention passes, and no guard reads
+the text there (luainkernel/harness#668). So is a gh api write that gives
 a `body` or a `title`, as a field or at the top of the JSON of `--input`, to an endpoint where no guard reads it, `forks`, a commit's comments, or a path spelled in
 another case or with a `%2F`, which GitHub may route to an issue or a pull request: the endpoints are those this guard
 reads, the pulls, issues and releases, their reviews and comments, which the review guard reads, `graphql`, a milestone,

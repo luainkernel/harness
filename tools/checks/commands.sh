@@ -1666,14 +1666,15 @@ GH_VALUED='
 	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
 	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
 	# its verb gives them a value, since another verb reads each as a switch, and so --comment of a close
-	# or a reopen, --reason and --duplicate-of of gh issue close, and the long ones of gh pr create and edit
-	# and of gh issue edit
+	# or a reopen, --reason and --duplicate-of of gh issue close, and the long ones of gh pr create, edit and
+	# merge and of gh issue edit
 	function valued(i, o,   v) {
 		if (W[i + 1] == "api")
 			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
 		v = W[i + 1] " " W[i + 2]
 		if (v ~ / (close|reopen)$/ && o == "--comment" || v == "issue close" && o ~ /^--(reason|duplicate-of)$/ ||
 			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
+			v == "pr merge" && o ~ /^--(author-email|match-head-commit)$/ ||
 			v ~ /^(pr|issue) edit$/ &&
 			o ~ /^--(milestone|parent|type|(add|remove)-(assignee|label|project|reviewer|blocked-by|blocking|sub-issue))$/)
 			return 1
@@ -2638,10 +2639,11 @@ gh_option() {
 	}'
 }
 
-# the title the gh write <post>, as words prints it, gives a pull request, an issue or a release: the last word
-# gh takes as --title or -t, which it keeps of an option given twice, or gh api as the field its endpoint's
-# resource takes, name for a release and title for the rest. It is read as that one word, since among the words
-# commands prints a word of a title, --btf or -s, reads as an option, and the endpoint after as its last
+# the title the gh write <post>, as words prints it, gives a pull request, an issue or a release, or the subject
+# it gives a merge: the last word gh takes as --title, --subject or -t, which it keeps of an option given
+# twice, or gh api as the field its endpoint's resource takes, name for a release and title for the rest. It is
+# read as that one word, since among the words commands prints a word of a title, --btf or -s, reads as an
+# option, and the endpoint after as its last
 gh_title() {
 	printf '%s\n' "$1" | awk "$GH_VALUED"'
 	{
@@ -2652,10 +2654,10 @@ gh_title() {
 				title = substr($(++i), length(key) + 2)
 			else if ($2 == "api" && match($i, /^--(raw-)?field=/) && index(substr($i, RLENGTH + 1), key "=") == 1)
 				title = substr($i, RLENGTH + length(key) + 2)
-			else if ($2 != "api" && ($i == "--title" || $i == "-t"))
+			else if ($2 != "api" && ($i == "--title" || $i == "--subject" || $i == "-t"))
 				title = $(++i)
-			else if ($2 != "api" && $i ~ /^--title=/)
-				title = substr($i, 9)
+			else if ($2 != "api" && $i ~ /^--(title|subject)=/)
+				title = substr($i, index($i, "=") + 1)
 			else if (valued(1, $i))
 				i++
 		gsub(/\037/, " ", title)

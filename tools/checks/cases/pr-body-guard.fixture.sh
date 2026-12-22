@@ -46,8 +46,9 @@
 # the same; the JSON that opens a pull request with no body, an empty file, that JSON followed by a stray brace and
 # that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
 # null and a line of text; for gh api's other endpoints, a JSON array of labels, a workflow dispatch whose inputs
-# name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
-# and title conventions, and titled/ is a clone of it carrying that file. For a title of an issue, the gh on
+# name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision,
+# title and merge conventions, and titled/ is a clone of it carrying that file. For a merge, the JSON gh api sends
+# with a merge method and a head alone, one with a commit_title and one with a commit_message. For a title of an issue, the gh on
 # stub/ answers the open issues of luainkernel/lunatik, and those of {owner}/{repo} where gh runs in a clone of
 # it, through the --jq filter of the call: two pages, the second only to --paginate, a pull request among
 # them; and the title of each of those and of the closed issues, but of #404, which it does not answer. The
@@ -149,7 +150,7 @@ case "\$*" in
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
 	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
-	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title' ;;
+	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title merge' ;;
 	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
 	*"repos/acme/brochure --jq .visibility") echo public ;;
 	*"repos/acme/intranet --jq .visibility") echo internal ;;
@@ -167,7 +168,7 @@ mkdir -p sub
 cp named.md sub/body.md
 git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
 git init -q titled && git -C titled remote add origin https://github.com/example/titled.git || exit 1
-mkdir titled/.agents && printf 'replaces=decision title\n' > titled/.agents/harness.conf
+mkdir titled/.agents && printf 'replaces=decision title merge\n' > titled/.agents/harness.conf
 # a checkout of the same repository whose tools/checks carries an examples-named.sh of its own, which
 # names spyglass where a body does not, and a stimulus key, which names a finding that reaches the registry
 git worktree add -q --detach project master || exit 1
@@ -201,6 +202,9 @@ jq -n '{body: "\n"}' > newline-body.json
 jq -n '{body: null}' > null-body.json
 jq -n '{body: "A fifo.\n"}' > text-body.json
 jq -n '["bug"]' > labels.json
+jq -n '{merge_method: "rebase", sha: "abc"}' > merge.json
+jq -n '{commit_title: "fifo"}' > subject.json
+jq -n '{commit_message: "A fifo."}' > message.json
 jq -n '{ref: "master", inputs: {title: "fifo"}}' > dispatch.json
 jq -n '{description: "fifo", files: {"fifo.txt": {content: "fifo"}}}' > gist.json
 printf 'luaebpf: a program file must name its default verdict\n' > good.title
