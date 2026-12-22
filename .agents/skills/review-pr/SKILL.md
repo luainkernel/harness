@@ -11,12 +11,11 @@ comments, after a round. Follow it whole; this card is only the GitHub mechanics
 - `git fetch origin +pull/<N>/head:review/<N>` brings the author's head; the `+` takes a head a
   squash or a rebase rewrote, which a plain fetch declines without a word, so the fetched SHA is
   checked against `gh api repos/.../pulls/<N> --jq .head.sha` before anything is diffed. Check it out
-  in a worktree of its own (`git worktree add <scratch>/w<N> review/<N>`, then
-  `git submodule update --init`), since a worktree named for a task may be another session's; build
-  and run it as the project's AGENTS.md asks, the lunatik-cycle skill in Lunatik. The
-  worktree goes when the review is posted, unless the launching session asked to keep it:
-  `rm -rf <tree> && git worktree prune`, since `git worktree remove` refuses one with submodules, and
-  each one left behind carries a build on a disk the sessions share.
+  in a worktree of its own (`bash tools/worktree.sh add <scratch>/w<N> review/<N>`), since a worktree
+  named for a task may be another session's; build and run it as the project's AGENTS.md asks, the
+  lunatik-cycle skill in Lunatik. The worktree goes when the review is posted, unless the launching
+  session asked to keep it: `bash tools/worktree.sh rm <tree>`, since each one left behind carries a
+  build on a disk the sessions share.
 - Read the pull request through the REST API, which needs no `read:org` scope. The spellings below
   assume the `gh` CLI; where the machine has none, the same call is
   `curl -sS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/<path>"`, and `review.js`
@@ -54,10 +53,10 @@ comments, after a round. Follow it whole; this card is only the GitHub mechanics
   passes of the first round, not of the second: #850's maintainer asked for the argcheck, the
   `lunatik_try` and the shared helper the first round had read past, and #618's for the dispatch
   and the route spelled once that a review calling it ready had read past.
-- A fixup is made on `review/<N>` and, on a pull request the posting account opened, pushed onto its
+- A fixup is made in that worktree and, on a pull request the posting account opened, pushed onto its
   branch, a fast-forward: `git push <url> HEAD:refs/heads/<branch>`; then
   `gh api repos/.../pulls/<N>/commits` is what says it is on the pull request, since the pull request
-  lists that branch alone. `review/<N>` left on its own is invisible there. On a pull request another
+  lists that branch alone. A fixup left unpushed is invisible there. On a pull request another
   person opened, whose `user.login` in `gh api repos/.../pulls/<N>` is not the one `gh api user`
   gives, the fixup goes to `HEAD:refs/heads/review/<N>-fixups` and never to the author's branch
   (`process.md`, "Fixups"), and its message ends with

@@ -257,6 +257,21 @@ sudo LUNATIK_WATCHDOG_GRACE=10 bash tools/watchdog.sh examples/filter/sni --cont
 sudo bash tools/watchdog.sh examples/echod/daemon spawn  # a script that returns a thread body
 ```
 
+## worktree.sh
+
+Makes a worktree with its submodules filled, or removes one, each in one call. A name with no slash is
+`scratch/wt/<name>` of the main checkout; a path is absolute. `add` prints the path alone, detached at the
+ref or on the new branch it is given; `rm` refuses a worktree that holds uncommitted work unless `--force`
+follows the name. `tools/checks.md` says what it reads and refuses.
+
+```sh
+bash tools/worktree.sh add w2440 origin/master               # <main checkout>/scratch/wt/w2440
+bash tools/worktree.sh add fix origin/master fix-leak        # on a new branch
+bash tools/worktree.sh rm w2440
+# worktree: <main checkout>/scratch/wt/w2440 holds uncommitted work, which --force removes:
+# ?? notes.txt
+```
+
 ## write.sh
 
 Runs a guarded write through its route, the script of that name under `write/`, which runs it where its

@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the checkout worktree.fixture.sh builds, each case the arguments of tools/worktree.sh
+# args
+# env: BASH_ENV=lines.sh
+# an add by name lands under scratch/wt/, detached, its submodule filled, and prints its path alone
+# env: AFTER=[ "$printed" = "$PWD/scratch/wt/one" ] && [ -f scratch/wt/one/sub/file ] && ! git -C scratch/wt/one symbolic-ref -q HEAD > /dev/null
+silent	add one HEAD
+# from a worktree a name is still under the main checkout, on the new branch
+# cwd: scratch/wt/clean
+# env: BASH_ENV=../../../lines.sh
+# env: AFTER=[ "$printed" = "$PWD/scratch/wt/two" ] && [ "$(git -C scratch/wt/two symbolic-ref --short HEAD)" = topic ]
+silent	add two HEAD topic
+# cwd:
+# env: BASH_ENV=lines.sh
+# env: AFTER=[ "$printed" = "$PWD/w/three" ] && [ -f w/three/sub/file ]
+silent	add HERE/w/three HEAD
+# refused, and nothing left behind: a path that exists, a branch a worktree holds, a relative path and a ref git does not know
+# env: AFTER=[ -z "$printed" ] && grep -qF "$PWD/scratch/wt/one exists" "$err"
+status 1	add one HEAD
+# env: AFTER=grep -qF "$PWD/empty exists" "$err" && [ ! -e empty/tracked ]
+status 1	add HERE/empty HEAD
+# env: AFTER=grep -qF "branch topic is checked out at $PWD/scratch/wt/two" "$err" && [ ! -e scratch/wt/four ]
+status 1	add four HEAD topic
+# env: AFTER=grep -q relative "$err" && [ ! -e w/x ]
+status 1	add w/x HEAD
+# env: AFTER=[ ! -e scratch/wt/five ]
+status 1	add five nowhere
+# a submodule that does not fill leaves the worktree and says so
+# env: AFTER=[ -z "$printed" ] && grep -q "did not fill" "$err" && [ -f scratch/wt/broken/tracked ]
+status 1	add broken broken
+# in a mount git lists its git directory first, so a name is refused there
+# cwd: sub
+# env: BASH_ENV=../lines.sh
+# env: AFTER=grep -q "no main checkout" "$err"
+status 1	add six HEAD
+# cwd:
+# env: BASH_ENV=lines.sh
+
+# the main checkout and a directory that is no worktree, with --force too
+# env: AFTER=grep -q "main working tree" "$err" && [ -f tracked ]
+status 1	rm HERE
+status 1	rm HERE --force
+# env: AFTER=grep -q "not a working tree" "$err" && [ -f plain/kept ]
+status 1	rm HERE/plain
+status 1	rm HERE/plain --force
+# env: AFTER=grep -q relative "$err" && [ -d w/three ]
+status 1	rm w/three
+# a clean one goes, from inside itself too, and the entry of one removed by hand is pruned
+# cwd: scratch/wt/clean
+# env: BASH_ENV=../../../lines.sh
+# env: AFTER=[ ! -e scratch/wt/clean ] && ! git worktree list | grep -qE '/(clean|stale) '
+silent	rm clean
+# cwd:
+# env: BASH_ENV=lines.sh
+# one that holds work is refused with its status and left whole, whatever the configuration hides
+# env: AFTER=grep -qF '?? new' "$err" && [ -f scratch/wt/untracked/new ]
+status 1	rm untracked
+# env: AFTER=grep -qF 'A  new' "$err" && [ -f scratch/wt/staged/new ]
+status 1	rm staged
+# env: AFTER=grep -qF ' M tracked' "$err" && [ -f scratch/wt/modified/tracked ]
+status 1	rm modified
+# env: AFTER=grep -qF ' sub' "$err" && [ -f scratch/wt/insub/sub/new ]
+status 1	rm insub
+# env: AFTER=grep -q "locked working tree" "$err" && [ -d scratch/wt/locked ]
+status 1	rm locked
+# --force removes it all the same, and no other word does
+# env: AFTER=grep -q usage "$err" && [ -f scratch/wt/untracked/new ]
+status 1	rm untracked -f
+# env: AFTER=[ ! -e scratch/wt/untracked ] && ! git worktree list | grep -q '/untracked '
+silent	rm untracked --force
