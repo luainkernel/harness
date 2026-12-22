@@ -44,6 +44,8 @@ block	git -C undeclared push origin HEAD
 # a file in place of a link is read, and a link, added or in place of a file, is not read as the file it names
 block	git -C typed push origin HEAD
 pass	git -C linked push origin HEAD
+# a tree under a path the server spells percent-encoded in its report is read
+block	git -C 'sp ace' push origin HEAD
 # a tree with no .luarc.json, and what is not a push
 pass	git -C bare push origin HEAD
 pass	git -C added log -1

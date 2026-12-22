@@ -7,7 +7,8 @@
 # tree's .luarc.json: a local or a function declared and never read, and a global assigned where a
 # local was meant. The tree is checked once, as the editor opens it, so a name another directory declares
 # resolves, and only the files given are reported, but what the generated and vendored keys of the project's
-# .agents/harness.conf name. Silent without a Lua file; says so when the server is absent.
+# .agents/harness.conf name. Silent without a Lua file; says so when the server is absent. The server does
+# not read a file whose name, or a directory's on its path, holds a colon, so nothing is reported for it.
 #
 # Usage: bash tools/checks/luals.sh <file>...
 
@@ -44,9 +45,12 @@ grep -v '^[[:space:]]*//' "$root/.luarc.json" > "$tmp/luarc.json"
 lua-language-server --check "$root" --configpath "$tmp/luarc.json" --checklevel=Warning \
 	--metapath "$meta" --logpath "$tmp/log" --check_format=json --check_out_path "$tmp/check.json" > /dev/null 2>&1
 
+# the server keys its report by URI, with each byte of the path but a letter, a digit, - . _ ~ and / percent-encoded,
+# and @uri leaves !*'() as they are
 for i in "${!files[@]}"; do
-	jq -r --arg uri "file://${files[$i]}" --arg path "${given[$i]}" '
-		[.[$uri][]?] | unique_by(.range.start.line, .code)[] |
+	jq -r --arg file "${files[$i]}" --arg path "${given[$i]}" '
+		def encoded: @uri | gsub("(?<c>[!*\u0027()])"; {"!": "%21", "*": "%2A", "\u0027": "%27", "(": "%28", ")": "%29"}[.c]);
+		[.["file://" + ($file | split("/") | map(encoded) | join("/"))][]?] | unique_by(.range.start.line, .code)[] |
 		"\($path):\(.range.start.line + 1): \(.code): \(.message | split("\n")[0])"' "$tmp/check.json" 2> /dev/null
 done
 
