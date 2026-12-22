@@ -11,9 +11,10 @@
 # that no inline comment links (unanchored.sh); silent (exit 0) on everything else.
 # The session posts the text without the maintainer's OK on it (AGENTS.md,
 # *Deciding what to change*), so no marker stands for one. An act of his account, which no check of a text
-# reads, it blocks too: a review's event other than COMMENT, by gh pr review or gh api, and the deletion of a
-# comment or a review, by gh api or gh's --delete-last, unless the write runs under ACT_OK=1, an assignment
-# before it (marked, commands.sh), set when the maintainer ordered that act in his own words. A dismissal
+# reads, it blocks too: a review's event other than COMMENT, by gh pr review or gh api, the deletion of a
+# comment or a review, by gh api or gh's --delete-last, and that of an issue, by gh issue delete, unless the
+# write runs under ACT_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered
+# that act in his own words. A dismissal
 # carries a message and is read as a text; a GraphQL mutation and a curl write are pr-body-guard.sh's.
 # Reads the command field of the raw hook input through commands.sh: the
 # description beside it and the commands chained with the post are not the post. A script
@@ -63,12 +64,13 @@ fi
 
 # words reads EP=<path>; gh api "$EP" as the path; any event field but COMMENT counts, though gh keeps the last
 parts=$(gh_commands "$input" words)
-acts=$(gh_writes "$parts" 'pr (review|comment)|issue comment' '/(reviews|comments)(/|$)' | awk "$GH_VALUED"'
+acts=$(gh_writes "$parts" 'pr (review|comment)|issue (comment|delete)' '/(reviews|comments)(/|$)' | awk "$GH_VALUED"'
 	{
 		split($0, W, " ")
 		switches = "^(" ($3 == "review" ? "-a|-r|--approve|--request-changes" : "--delete-last") ")(=|$)"
 		method = ""
-		act = verdict = 0
+		act = $3 == "delete"
+		verdict = 0
 		for (i = 3; i <= NF; i++) {
 			if ($2 != "api")
 				act = act || $i ~ switches
@@ -99,8 +101,8 @@ if [ -n "$(gh_writes "$parts" '' "$submits")" ] &&
 	command_words "$input" | grep -oE 'reviews[^ ]*' | grep -oE '[?&]event=[^&#]*' | grep -qvE '=COMMENT$'; then
 	acts=query
 fi
-if [ -n "$acts" ] && ! marked ACT_OK '^([^ ]*/)?gh (pr (review|comment)|issue comment|api [^ ]*/(reviews|comments)[^ ]* .*(-X|-f|-F|--(method|field|raw-field|input)))( |=|$)' "$input"; then
-	echo "review-post-guard: a review's event other than COMMENT and the deletion of a comment or a review are acts of the maintainer's account, which no check reads: post a review as COMMENT, its --input a file an earlier command wrote, or prefix with ACT_OK=1 the write of an act he ordered in his own words." >&2
+if [ -n "$acts" ] && ! marked ACT_OK '^([^ ]*/)?gh (pr (review|comment)|issue (comment|delete)|api [^ ]*/(reviews|comments)[^ ]* .*(-X|-f|-F|--(method|field|raw-field|input)))( |=|$)' "$input"; then
+	echo "review-post-guard: a review's event other than COMMENT and the deletion of a comment, a review or an issue are acts of the maintainer's account, which no check reads, and a deleted issue takes every comment on it, with no copy on GitHub: post a review as COMMENT, its --input a file an earlier command wrote, or prefix with ACT_OK=1 the write of an act he ordered in his own words." >&2
 	exit 2
 fi
 
