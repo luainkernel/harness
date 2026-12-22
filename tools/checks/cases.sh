@@ -76,6 +76,8 @@ if [ $# -eq 0 ]; then
 fi
 # shellcheck disable=SC2046 # git rebase -x and a hook export GIT_DIR, where a fixture would write
 unset $(git rev-parse --local-env-vars)
+# a session exports its id, and in one decisions-render.sh refuses a fixture's items, which no reader read
+unset CLAUDE_CODE_SESSION_ID
 
 limit=10
 scratch=$(mktemp -d)
