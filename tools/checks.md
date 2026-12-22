@@ -490,7 +490,14 @@ git writes them. The seven titles he took on 2026-11-15 for #2202, #2222, #2223,
 and #2545 pass, and the seven they replaced fail, two on the length alone; of the 265 titles merged
 from 2026-10-17 to 2026-11-14 it names 233, 231 of them past the length, and of the 355 subjects master
 took in that time, 322. `pr-body-guard.sh` refuses a write that gives a pull request of the family
-a title it names: `--title` or `-t` of `gh pr create`, `new` or `edit`, gh api's `title` field, read
+a title it names, where the repository the write publishes to keeps the title convention, which that
+repository's `replaces` key says (`gh_keeps`): read in the checkout the write runs in where its origin is that
+repository, else in the `.agents/harness.conf` its default branch holds as GitHub answers, kept where GitHub answers
+none, so a session of a project that keeps the convention opens a pull request on a layer that replaces it under
+that layer's titles, and a session of a project that replaces it is held to the convention where it writes to one
+that keeps it, which it tells `title.sh` by `TITLE_KEPT=1`, which `title.cases` runs in a project that replaces the
+convention (luainkernel/harness#558). It reads the title given as
+`--title` or `-t` of `gh pr create`, `new` or `edit`, gh api's `title` field, read
 from the file `-F title=@` names, and the JSON `--input` sends. Of a title an option names twice it reads
 the last, as gh keeps it, past a word another option takes as its value, and of gh api's fields the one the
 endpoint's resource takes, `name` for a release and `title` for the rest. It refuses too a title it cannot read,

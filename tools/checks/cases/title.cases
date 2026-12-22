@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the checkouts title.fixture.sh builds, a title with no area the one argument of each case: a project
+# that replaces the title convention reads none of it, unless TITLE_KEPT says the repository the title is written to
+# keeps it, as pr-body-guard.sh says where it does
+# args
+# cwd: replacing
+silent	untitled
+# env: TITLE_KEPT=1
+fails	untitled
+# env: TITLE_KEPT=
+# cwd: keeping
+fails	untitled

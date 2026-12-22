@@ -292,6 +292,18 @@ pass	gh pr edit 12 --title 'fixup! luaebpf: a program file names the verdict it 
 pass	gh pr edit 12 --title 'Revert "luaebpf: a program file names the verdict it returns where it stops"'
 pass	gh pr edit 12 --title 'Reapply "luaebpf: a program file names the verdict it returns where it stops"'
 pass	gh pr edit 12 --title "Merge branch 'luaebpf' of a fork that runs past sixty characters"
+# a title answers to the convention of the repository it is written to: example/titled replaces it, as its
+# .agents/harness.conf says, which the gh on stub/ answers for a write that names it and titled/, a clone of it,
+# carries; the others, with no file, keep it
+pass	gh pr edit 12 -R example/titled -t 'refactor(skills)!: land through the mount'
+pass	gh api -X PATCH repos/example/titled/pulls/12 -f title='refactor(skills)!: land through the mount'
+pass	gh pr edit 12 -R example/titled -t 'luaebpf: a program file names the verdict it returns where it stops'
+block	gh pr edit 12 -R luainkernel/luaebpf -t 'refactor(skills)!: land through the mount'
+block	gh api -X PATCH repos/luainkernel/luaebpf/pulls/12 -f title='refactor(skills)!: land through the mount'
+pass	cd titled && gh pr edit 12 -t 'refactor(skills)!: land through the mount'
+block	cd titled && gh pr edit 12 -R luainkernel/lunatik -t 'refactor(skills)!: land through the mount'
+block	cd titled && gh pr edit 12 -R luainkernel/luaebpf -t 'luaebpf: a program file names the verdict it returns where it stops'
+pass	cd titled && gh pr edit 12 -R luainkernel/lunatik -t 'luaebpf: a program file must name its default verdict'
 # a title, a reader and a severity label bind the family too: the harness's repository, as its checkout's origin
 # names it, and luainkernel/luaebpf, which the repos key names; the examples and the contract the checkout's alone
 block	gh pr edit 12 -R luainkernel/luaebpf -t 'luaebpf: a program file names the verdict it returns where it stops'

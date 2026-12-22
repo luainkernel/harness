@@ -49,7 +49,8 @@
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)
 #   replaces   the conventions of CONVENTIONS.md the project keeps its own in place of, by the check that
-#              holds each: title (title.sh), decision (decision.sh), merge (merge-guard.sh), and license
+#              holds each: title (title.sh, and for the title of a pull request written to another repository
+#              that repository's key, gh_keeps in commands.sh), decision (decision.sh), merge (merge-guard.sh), and license
 #              and blank (the header and the trailing blank line pre-commit reads), or by the step the
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
@@ -208,10 +209,15 @@ project_code() {
 	project_has code "$1" "$2" && ! project_has generated "$1" "$2" && ! project_has vendored "$1" "$2"
 }
 
+# whether the value of a replaces key on stdin names the convention <name> of CONVENTIONS.md
+project_replaced() {
+	tr ' ' '\n' | grep -qxF -- "$1"
+}
+
 # whether the project of the checkout <dir> keeps the convention <name> of CONVENTIONS.md, which it does
 # unless its replaces key names it
 project_keeps() {
-	! project_conf replaces "$2" | tr ' ' '\n' | grep -qxF "$1"
+	! project_conf replaces "$2" | project_replaced "$1"
 }
 
 # whether the project lists the path <rel>, relative to its root, as its own or as converging: <own> is the

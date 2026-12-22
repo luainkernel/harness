@@ -9,11 +9,12 @@
 # relative "that" is part of a plain clause. The why goes in the body. A fixup!, amend! or squash!
 # subject, a revert, the Reapply git writes for the revert of one, and a merge pass. Takes each title
 # as an argument, or one a line on stdin; prints what fails and exits 1, silent otherwise, as it is in a
-# project that replaces the title convention (project.sh).
+# project that replaces the title convention (project.sh), unless TITLE_KEPT is set, which pr-body-guard.sh
+# sets where the repository the title is written to keeps it, whatever the checkout it runs in does.
 # Usage: title.sh [<title>...]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
-project_keeps title || exit 0
+[ -n "$TITLE_KEPT" ] || project_keeps title || exit 0
 
 [ $# -gt 0 ] || { mapfile -t titles; set -- "${titles[@]}"; }
 
