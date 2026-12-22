@@ -18,7 +18,7 @@
 //               required, since a run on one project's issue writes to that project alone
 //   effort      the reasoning effort of every agent agents does not name, the GitHub's, the host's and
 //               the verifier's aside; required, since an agent that names none runs at the session's
-//               default
+//               default, but for an issue of the harness, high by default
 //   scratch     an absolute directory for worktrees and the checkpoints
 //   trunk       the branch the repository merges into, default master
 //   base        the branch the work starts from and the pull request targets, default trunk
@@ -26,7 +26,8 @@
 //   notes       what the launching session adds for the implementer, in its own words
 //   focus       what the review is for, default notes
 //   model       the model of every agent agents does not name, the GitHub's, the host's and the
-//               verifier's aside, which runs on opus at high; default the session's
+//               verifier's aside, which runs on opus at high; default the session's, and sonnet for the
+//               implementer and the fix of an issue of the harness, a github whose name is harness
 //   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
 //               model and effort; fix defaults to implement's, and build and github to their agents'
 //               definitions, sonnet; build's type, review.js's own, is the agent the build runs in.
@@ -62,7 +63,8 @@
 //               title and body it drafted, its smallest and its fit, before any review, build, pull request or
 //               filing, for a session that reads the diff, runs the gates and opens the pull request itself;
 //               every other argument keeps its meaning, and agents.groom, agents.review and agents.build,
-//               none of which runs, refuse the launch
+//               none of which runs, refuse the launch; default true for an issue of the harness, which
+//               false runs whole
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,
@@ -86,11 +88,14 @@ export const meta = {
 }
 
 const a = args || {}
-for (const key of ['issue', 'github', 'effort', 'scratch', 'repo'])
+// an issue of the harness, whose repository carries that name in every layer
+const harness = /\/harness$/.test(a.github)
+for (const key of ['issue', 'github', ...(harness ? [] : ['effort']), 'scratch', 'repo'])
   if (!a[key]) throw new Error(`implement-issue: args.${key} is required`)
+const inline = a.inline ?? harness
 for (const key of ['groom', 'review', 'build'])
-  if (a.inline && (a.agents || {})[key])
-    throw new Error(`implement-issue: args.agents.${key} is refused with args.inline, which runs no ${key}`)
+  if (inline && (a.agents || {})[key])
+    throw new Error(`implement-issue: args.agents.${key} is refused with args.inline, the default on the harness, which runs no ${key}`)
 
 const trunk = a.trunk || 'master'
 const base = a.base || trunk
@@ -102,12 +107,13 @@ const HARNESS = a.project ? H : `${a.repo}/${H}`
 const TREE = a.project ? `${a.repo}/${a.project}` : a.repo
 // whose worktree an agent works in, where that is not the checkout's own repository
 const OF = a.project ? ` of the repository of \`${TREE}\`` : ''
+const effort = a.effort || (harness ? 'high' : undefined)
 // an agent's model and effort: its own under agents, else the fallback, else its definition's
-const role = (name, fallback = { model: a.model, effort: a.effort }) => {
+const role = (name, fallback = { model: a.model, effort }) => {
   const own = { ...fallback, ...((a.agents || {})[name] || {}) }
   return { ...(own.model ? { model: own.model } : {}), ...(own.effort ? { effort: own.effort } : {}) }
 }
-const implementer = role('implement')
+const implementer = role('implement', { model: a.model || (harness ? 'sonnet' : undefined), effort })
 const fixer = role('fix', implementer)
 const reviewer = role('review')
 const githubber = role('github', { effort: 'low' })
@@ -551,7 +557,7 @@ const unrun = (impl, build) => build?.skipped ? [] : (impl.examples || []).filte
 
 // only the nested call tells whether the Workflow tool takes its scriptPath, so a run that reviews asks before any
 // agent: review.js refuses a launch with no arguments before it launches one, and any other error is the call's
-if (!a.inline && a.push !== false)
+if (!inline && a.push !== false)
   try {
     await workflow({ scriptPath: REVIEW }, {})
   } catch (e) {
@@ -576,7 +582,7 @@ const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : ''),
 })
 
 // the implementer alone: no review, build, pull request or filing, so the session reads what it leaves
-if (a.inline) {
+if (inline) {
   const why = implemented ? 'inline: the implementer alone ran' : 'no review: the implementer died'
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
   return { issue: a.issue, pr: 0, why, implemented }

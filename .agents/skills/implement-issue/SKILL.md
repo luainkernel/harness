@@ -71,13 +71,15 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   The verifier runs on opus at high, whatever the launch names.
 - A launch that names no profile takes the row of its change as `effort` and `agents`, the groomer's cell
   where the launch runs one: a change to a binding, the core or the compiler takes the second row, its
-  tests and documents included, unless its issue is labelled `severity: low`. xhigh is what a launch
+  tests and documents included, unless its issue is labelled `severity: low`, and a change to the harness
+  the third, whatever its label, which `implement.js` runs with no profile named. xhigh is what a launch
   names for one issue:
 
   | The change | groom | implement | review |
   |---|---|---|---|
-  | tests, documents, the harness, or an issue labelled `severity: low` | opus, high | opus, high | opus, high |
+  | tests, documents, or an issue labelled `severity: low` | opus, high | opus, high | opus, high |
   | a binding, the core, the compiler | fable, high | opus, high | fable, high |
+  | the harness | none | sonnet, high | none, but for what `gh_proved` holds, below |
 
   An implementer on opus at xhigh averaged 109 requests over a mean context of 232k tokens, one at high
   34 over 115k, in the four weeks luainkernel/harness#6 measured, where the launches took xhigh for the
@@ -92,7 +94,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   issue is the maintainer confirms before it launches on opus, "tem que ser confirmado antes de disparar
   o opus" (D702, 2026-12-20): the session read luainkernel/harness#516 as a design and launched it on
   opus at high alone.
-- An issue of the harness launches with `build` the run of its own checks, each step
+- An issue of the harness launched whole, `inline: false`, names in `build` the run of its own checks, each step
   `.github/workflows/checks.yml` runs, `tools/checks/cases.sh` among them, over the branch against its
   base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
   nobody settled. It launches with `reviewer: false` too, unless `gh_proved` of `tools/checks/commands.sh`
@@ -103,10 +105,11 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   lines of two (D747 A, 2026-12-22). Its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
-- A launch names `inline: true` for an issue of the harness the session implements on Sonnet, whose diff it
-  reads, whose gates and reader it runs and whose pull request it opens and merges itself, through the land
-  workflow (luainkernel/harness#494). The run is the implementer alone: it traces the issue, writes the smallest
-  shape down, commits and pushes as it does without `inline`, and returns its answer, the branch, the head it
+- An issue of the harness runs `inline: true` where the launch names no `inline`, on sonnet at high where it
+  names no model or effort: the session reads its diff, runs its gates and its reader, and opens and merges its
+  pull request itself, through the land workflow (luainkernel/harness#494). Each launch named the three until
+  2026-12-22, while the table above gave the harness opus and a reviewer. The run is the implementer alone: it
+  traces the issue, writes the smallest shape down, commits and pushes as it does without `inline`, and returns its answer, the branch, the head it
   pushed, the title and the body it drafted, its `smallest` and its `fit`, with no groomer, review, build,
   pull request or filing, so that no session writes a script of its own per issue with the worktree, the
   commit's author and the push spelled again. Every other argument keeps its meaning, `agents.implement` and
