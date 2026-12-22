@@ -1169,12 +1169,12 @@ transcript the hook's input carries, a subagent's call carrying its session's, a
 one when the transcript carries no title, saying to `/rename` first. An untitled session, after a compaction,
 took `/tmp/session-<name>/` from the summary it continued from, appended seven decisions of its own to the
 `decisions-items.txt` there and ran `tools/decisions-render.sh`, which rewrote the `decisions.txt` the other
-session hands the maintainer while he had it open: the renderers render in the directory they are given, and a
+session hands the maintainer while he had it open: the render writes in the directory it is given, and a
 script a shell runs does not know the transcript of the session that runs it, which only a hook's input
 carries (luainkernel/harness#489). What a call writes is read through `commands.sh`, as `memory-guard.sh`
 reads it: a Write or an Edit's file, a shell call's redirections, the files of `tee`, `touch`, `truncate`,
 `rm`, `mkdir`, `mv` and `sed -i`, the last argument of `cp`, `install` and `ln`, and each argument after
-`decisions-render.sh` or `status-render.sh` in a command, its directory or its items, which render beside them;
+`decisions-render.sh` in a command, its directory, which it renders in;
 a path is read as `expand` and `landings` give it, `~` and a variable the call assigns expanded, a relative
 one under each directory the call changes to and under its cwd, and resolved, so `..` and a trailing `/` name
 the same directory. A call that only reads another session's directory, a `cat`, a `grep`, a `diff`, passes, and
@@ -1208,21 +1208,6 @@ tells the turn how much a cell holds: Claude Code wraps each cell to the width i
 one runs past four lines or the table past the terminal, prints every row as `Header: value` lines. A
 reply that answered "numa tabela" with a paragraph in each cell reached the maintainer as no table at
 all, in four sessions.
-
-`status.sh` reads the same message for a request for where the work stands, "status" or "andamento",
-and `on-prompt.sh` runs `tools/status-render.sh` over the items the session keeps in
-`/tmp/session-<name>/items.txt`, its name the last title its transcript carries, and hands the turn
-what the render printed and the `status.txt` it wrote: a TL;DR that places the work in the epic it
-serves and its phase of how many, what the sprint did, then what is being done and what it plans, each
-a table with a row per issue or pull request, the epic's phases among them, where GitHub says it stands
-and its next step with who takes it, over the detail of each, and the decisions that wait on him. The session edits only the items that changed,
-renders again and points the reply to the file; where it keeps no items yet, the turn is told where to
-keep them. The maintainer asked on 2026-12-03 that the status be "uma regra nossa para mostrar o
-andamento e o que falta", and the same day, given a status of a run in flight, a grant and a queue of
-pull requests, asked "mas em alto nivel, em que ponto estamos do projeto?" and "vc deveria saber
-responder o 'status'"; on 2026-12-10, after a session rebuilt it by hand and lost the detail of each
-item, he wrote "eu tinha dado ordem expressa de termos um script para montar esse status"
-(luainkernel/harness#369).
 
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
@@ -1341,20 +1326,7 @@ attachment of the files of the start and the snapshot of the system prompt and t
 are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
 reads no table.
 
-`status-render-cases.sh`, which the `Checks` workflow runs, holds `tools/status-render.sh` to what it
-prints and to the `status.txt` it writes, kept in `cases/status-render.txt`, over the items of a session
-it writes and a gh that answers as GitHub stood at a first render and as it stands when the maintainer
-asks for the status, through `on-prompt.sh`, and at the session's render after it: the
-format is the one the maintainer took on 2026-12-10, a plain text file aligned by `column -t`, each part
-under its title between two rules of `=` and a blank line between two items, since a status that ran one
-item into the next read, on 2026-12-12, "sem quebra de linhas, visualmente dificil de identificar"; the
-render's sweep names an item that says it runs or waits after GitHub merged it, closed it or moved it
-(luainkernel/harness#369, luainkernel/harness#358), and it lists the open decisions of the `decisions.txt` that
-`decisions-render.sh` writes beside the items, a question that wraps over two lines listed whole (luainkernel/harness#388). The first two renders open on the header
-`tools/usage.sh --session` prints over a transcript it writes, what the session spent of the week's
-ceiling, and the last names a session Claude Code keeps no transcript of (luainkernel/harness#344).
-
-`decisions-render-cases.sh`, which the `Checks` workflow runs, holds `tools/decisions-render.sh` the same way, to what
+`decisions-render-cases.sh`, which the `Checks` workflow runs, holds `tools/decisions-render.sh` to what
 it prints and to the `decisions.txt`, `decisions-respondidas.txt`, `decisions-items.txt` and `decisions.sum` it
 leaves, kept in `cases/decisions-render.txt`, over the items of a session it writes, at a first render, after an
 answer, after a decision written under the others, over an item whose recommendation rests on keeping an API,
@@ -1367,13 +1339,11 @@ Its last runs are a session's, over one item: unread, read, edited after the rea
 (luainkernel/harness#730).
 
 `session-files.sh` reads the directory of a session, `/tmp/session-<name>` as `session-dir.sh` names it from the last
-title of its transcript, for the `status.txt` and the `decisions.txt` it keeps for the maintainer, and names each that
-its renderer did not write: one with no `status.sum` or `decisions.sum` beside it, which is a file written by hand, one
-that no longer matches its sums, and the items edited since the render. `.claude/hooks/on-stop.sh` runs it when a
-turn ends and sends the finding back once, and `on-prompt.sh` keeps the status's items in the same directory, so the
-scripts and the check read one. Sessions rebuilt both files by hand and lost, each time, the layout the maintainer
-had corrected: the check is the machine's, where the rule of luainkernel/harness#369 had been a line a session
-forgot (luainkernel/harness#385).
+title of its transcript, for the `decisions.txt` it keeps for the maintainer, and names one the render did not
+write: one with no `decisions.sum` beside it, which is a file written by hand, one that no longer matches its
+sums, and the items edited since the render. `.claude/hooks/on-stop.sh` runs it when a turn ends and sends the
+finding back once. Sessions rebuilt the file by hand and lost, each time, the layout the maintainer had corrected:
+the check is the machine's (luainkernel/harness#385).
 
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk

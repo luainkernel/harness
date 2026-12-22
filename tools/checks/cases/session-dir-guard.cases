@@ -7,7 +7,6 @@ block	cat >> /tmp/session-beta/decisions-items.txt <<'EOF'\nD1. Question?\nEOF
 block	echo 'D1. Question?' >> /tmp/session-beta/decisions-items.txt
 block	bash tools/decisions-render.sh /tmp/session-beta
 block	bash tools/decisions-render.sh /tmp/session-beta/
-block	bash tools/status-render.sh --session s1 /tmp/session-beta/items.txt
 block	cd /tmp/session-beta && bash /w/tools/decisions-render.sh .
 block	cd /tmp/session-beta && cat >> decisions-items.txt <<'EOF'\nD1. Question?\nEOF
 block	D=/tmp/session-beta; bash tools/decisions-render.sh "$D"
@@ -24,7 +23,6 @@ block	echo more > /tmp/session-betamax/items.txt
 # the session's own directory, in each spelling
 pass	cat >> /tmp/session-alpha/decisions-items.txt <<'EOF'\nD1. Question?\nEOF
 pass	bash tools/decisions-render.sh /tmp/session-alpha
-pass	bash tools/status-render.sh --session s1 /tmp/session-alpha/items.txt
 pass	cd /tmp/session-alpha && bash /w/tools/decisions-render.sh .
 pass	D=/tmp/session-alpha; bash tools/decisions-render.sh "$D"
 pass	echo more | tee -a /tmp/session-alpha/items.txt

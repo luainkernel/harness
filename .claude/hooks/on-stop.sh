@@ -22,7 +22,7 @@
 # the turn that wrote its hand-off, or one a run's return woke after the notice, without the clear
 # notice, or ends on more than a wait on his decision while he is away, says no decision of his is
 # open beside a wait on him with no ID, names its next item as ready in a turn that took no step of
-# it, or leaves a status.txt or a decisions.txt of the session's directory that its renderer did not
+# it, or leaves a decisions.txt of the session's directory that the render did not
 # write, or a hand-off that holds a step for his word with no ID; the checks are plain path-taking
 # scripts (tools/checks.md), this only translates.
 
