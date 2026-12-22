@@ -14,6 +14,7 @@
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+. "$(dirname "$0")/added.sh"
 
 case "$(command_words "$input")" in
 	*"git "*push*) ;;
@@ -29,7 +30,7 @@ tree=$(git_pushes "$cmds" "$cwd" | tail -n 1 | cut -f 1)
 root=$(git -C "$tree" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/.luarc.json" ] || exit 0
 base=$(git -C "$root" merge-base HEAD "origin/$(project_trunk "$root")" 2>/dev/null) || exit 0
-files=$(git -C "$root" diff --name-only --diff-filter=ACM "$base" HEAD -- '*.lua')
+files=$(git -C "$root" diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.lua')
 [ -n "$files" ] || exit 0
 
 checks=$(cd "$(dirname "$0")" && pwd)
@@ -37,7 +38,7 @@ checks=$(cd "$(dirname "$0")" && pwd)
 findings=$(cd "$root" && bash "$checks/luals.sh" $files)
 added=$(printf '%s\n' "$findings" | while IFS=: read -r file line rest; do
 	[ -n "$rest" ] || continue
-	git -C "$root" diff -U0 "$base" HEAD -- "$file" | awk -v n="$line" '
+	filediff "$root/$file" "$base" HEAD | awk -v n="$line" '
 		/^@@/ {
 			split($3, h, /[+,]/)
 			if (n >= h[2] && n < h[2] + (h[3] == "" ? 1 : h[3]))

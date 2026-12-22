@@ -26,6 +26,27 @@ fails
 # cwd: settingsok
 silent
 
+# a file the commit renames and edits is read by each gate, at the path the index alone holds, and of it the
+# edit alone is what the commit adds: a home directory, a conflict marker, no trailing blank line, no header
+# and a passage that names nothing fail, and a pure rename and a clean edit of a file that holds such a
+# passage already pass
+# cwd: renleak
+fails	renleak
+# cwd: renmarker
+fails	renmarker
+# cwd: renblank
+fails	renblank
+# cwd: renlicense
+fails	renlicense
+# cwd: renadded
+fails	renadded
+# cwd: renpure
+silent	renpure
+# cwd: renclean
+silent	renclean
+# cwd: renscript
+silent	renscript
+
 # a project of a workspace whose tree holds no file of the harness takes replaces=blank from the
 # workspace's file for it, and a file with no trailing blank line passes
 # env: BASH_ENV=../../super.sh

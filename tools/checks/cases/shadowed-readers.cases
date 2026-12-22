@@ -11,3 +11,6 @@ silent	note.c
 # a file that is no C source and one that is not there: skipped
 silent	README
 silent	missing.c
+# a file renamed since HEAD is read for what its edit adds, against the file of the old name
+fails	movedcopy.c
+silent	moved.c

@@ -19,13 +19,14 @@
 
 base=${CHECK_BASE:-HEAD}
 status=0
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 
 typedefs() { grep -oE '^} (lua[a-z0-9]+|lunatik)_[a-z0-9_]*t;' | sed 's/^} //; s/;$//'; }
 
 for file in "$@"; do
 	case "$file" in *.c|*.h) ;; *) continue ;; esac
 	[ -f "$file" ] || continue
-	before=$(git show "$base:$file" 2>/dev/null | typedefs)
+	before=$(atbase "$file" | typedefs)
 	after=$(typedefs < "$file")
 	removed=$(comm -23 <(echo "$before" | sort) <(echo "$after" | sort))
 	added=$(comm -13 <(echo "$before" | sort) <(echo "$after" | sort))

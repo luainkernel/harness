@@ -20,6 +20,12 @@
 #            states replaces=blank, and its file for project states replaces=title, which the project's own
 #            file is read over; in without/, the workspace states nothing
 #   layer    the layers of converging.fixture.sh
+#   renleak, renmarker  a text file committed, renamed, given a home directory or a conflict marker and staged
+#   renblank, renlicense  a script committed, renamed, staged without its trailing blank line or its license line
+#   renscript  a script committed, renamed and staged with another line of it edited
+#   renpure, renclean, renadded  a rule of passages that name nothing, committed and renamed: as it was, with a
+#            passage that names lib/own.c, and with one more that names nothing
+# and none of the files renamed there is in its working tree, so a gate reads the index
 # and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
@@ -47,6 +53,26 @@ cat > "$dir/stderr.sh" <<'STDERR'
 exec 2>&1
 unset BASH_ENV
 STDERR
+# <repo> <from> <to> <edit>: <from>, holding stdin and committed, renamed to <to>, edited by <edit> there, staged
+# and then gone from the working tree
+renamed() {
+	git init -q "$dir/$1" && cd "$dir/$1" && mkdir -p lib "$(dirname "$2")" && cat > "$2" &&
+		echo 'int own;' > lib/own.c && git add "$2" lib/own.c &&
+		git -c user.name=cases -c user.email=cases@example.invalid commit -q -m base &&
+		git mv "$2" "$3" && eval "$4" && git add "$3" && rm "$3" || exit 1
+}
+notes=$(printf 'the %s line of notes long enough to stay a rename once edited\n' first second third)
+script=$'#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Identifier: MIT\necho one\necho two\n'
+rule=$'* A lesson about the kernel that holds for any project.\n\n* Another lesson that holds anywhere.\n\n* And a third one, as wide.'
+renamed renleak notes.txt moved.txt 'printf "see /%s/someone/work\n" home >> moved.txt' <<< "$notes"
+renamed renmarker notes.txt moved.txt 'echo "<<<<<<< ours" >> moved.txt' <<< "$notes"
+renamed renblank run.sh moved.sh "sed -i '\$d' moved.sh" <<< "$script"
+renamed renlicense run.sh moved.sh "sed -i '/SPDX-License/d' moved.sh" <<< "$script"
+renamed renscript run.sh moved.sh "sed -i 's/echo one/echo three/' moved.sh" <<< "$script"
+renamed renpure .agents/rules/a.md .agents/rules/b.md : <<< "$rule"
+renamed renclean .agents/rules/a.md .agents/rules/b.md 'printf "\n* lib/own.c is read first.\n" >> .agents/rules/b.md' <<< "$rule"
+renamed renadded .agents/rules/a.md .agents/rules/b.md 'printf "\n* One more lesson for everyone.\n" >> .agents/rules/b.md' <<< "$rule"
+
 for name in with without; do
 	mkdir "$dir/$name" && (. "$cases/workspace.sh" "$dir/$name") || exit 1
 	printf 'replaces=blank\n' >> "$dir/$name/workspace/project/.agents/harness.conf"

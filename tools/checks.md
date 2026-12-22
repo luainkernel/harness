@@ -155,10 +155,19 @@ own in place of, so each passes silent, its callers with it, where the `replaces
 checks it had. A project whose subjects open with a type, `feat(scope):`, and whose sources carry no
 license line fails every subject and every file otherwise.
 
-`advisory.sh` runs the heuristic checks over a change, the file checks over the files it adds or
-modifies and the commit checks over its commits, the harness's and the project's own its
+`advisory.sh` runs the heuristic checks over a change, the file checks over the files it adds,
+modifies or renames and the commit checks over its commits, the harness's and the project's own its
 `.agents/harness.conf` names under `advisory` and `commit`: the list the `Checks` workflow annotates a pull request
 with, and the one `tools/review-packet.sh` hands a review.
+
+A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
+`luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
+blank line's and the header's, hold it as they hold a modified one. What the change adds to it is what it
+edits: git detects no rename under a pathspec of the new name alone and prints the whole file as added, so
+a check that reads one file's change, or what the file held at the base, names the old path too, through
+`filediff` and `atbase` of `added.sh`. Under an `ACM` filter a file renamed and edited passed every one of
+them, a home directory added to it among what did (luainkernel/harness#622). A rename that keeps less than
+half of the file is to git a deletion and an addition, read whole.
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body

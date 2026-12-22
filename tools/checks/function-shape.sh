@@ -27,6 +27,7 @@
 
 base=${CHECK_BASE:-HEAD}
 . "$(dirname "$(readlink -f "$0")")/project.sh"
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 generated=$(project_conf generated)
 vendored=$(project_conf vendored)
 # names of their own: bash sets LINES to the terminal's height after each command a terminal runs
@@ -82,13 +83,13 @@ for file in "$@"; do
 	changed=""
 	existed=""
 	if [ -z "${CHECK_ALL:-}" ] && git -C "$(dirname "$file")" ls-files --error-unmatch "$(basename "$file")" >/dev/null 2>&1; then
-		changed=$(git -C "$(dirname "$file")" diff -U0 "$base" -- "$(basename "$file")" 2>/dev/null |
+		changed=$(filediff "$file" "$base" |
 			awk '/^@@/ { split($3, p, ","); from = substr(p[1], 2); n = (p[2] == "" ? 1 : p[2]); if (n > 0) print from, n }')
 		[ -n "$changed" ] || continue
 	fi
 	if [[ $file == *.lua ]]; then
 		# the functions the file had at the base, which a change grows rather than writes
-		[ -z "$changed" ] || existed=$(git -C "$(dirname "$file")" show "$base:./$(basename "$file")" 2>/dev/null | luafunctions)
+		[ -z "$changed" ] || existed=$(atbase "$file" | luafunctions)
 		luafunctions < "$file" | awk -v f="$file" -v changed="$changed" -v existed="$existed" -v all="${CHECK_ALL:-}" \
 			-v LINES=$MAXLINES -v DEPTH=$MAXDEPTH -v BRANCHES=$MAXBRANCHES '
 		BEGIN {
@@ -110,7 +111,7 @@ for file in "$@"; do
 	fi
 	if [ -n "$changed" ]; then
 		# the functions the file had at the base and their length, which a change grows rather than writes
-		existed=$(git -C "$(dirname "$file")" show "$base:./$(basename "$file")" 2>/dev/null | awk '
+		existed=$(atbase "$file" | awk '
 			!infn && /^[A-Za-z_].*\(/ && !/;[ \t]*$/ && !/^#/ && !/^\/\*/ { hdr = NR; h = $0; sub(/\(.*/, "", h); sub(/.*[ \t*]/, "", h) }
 			!infn && /^\{[ \t]*$/ && hdr && NR - hdr <= 4 { infn = 1; len = 0; next }
 			infn && /^\}/ { print h, len; infn = 0; hdr = 0; next }

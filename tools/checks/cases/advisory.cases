@@ -16,3 +16,16 @@ silent	HEAD HEAD
 # env: BASH_ENV=
 # cwd: adv
 named	HEAD~1 HEAD
+
+# a file the change renames and edits is read
+# cwd: read
+named	read-base read-head
+# and of it the edit alone: a long function the file already held is not named after the rename
+# cwd: long
+silent	long-base long-head
+# while a function the edit grows, read against the one of the old name, is
+# cwd: grown
+named	grown-base grown-head
+# and a typedef the edit renames, against those of the old name
+# cwd: noun
+named	noun-base noun-head
