@@ -216,3 +216,12 @@ block	Não há outro item pronto agora.
 block	Commitei e empurrei o branch.
 # cwd: launching
 silent	Commitei e empurrei o branch.
+# a message of the maintainer's with no verdict, in a session with a directory and in one with no name
+# cwd:
+# transcript: unjudged.jsonl
+block	Commitei e empurrei o branch.
+# transcript: judged.jsonl
+silent	Commitei e empurrei o branch.
+# transcript:
+# cwd: ordered
+block	Commitei e empurrei o branch.

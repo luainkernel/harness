@@ -11,7 +11,9 @@
 # one a message of the maintainer's started after it; asked.md, the items whose D61 a reader of the checkout's
 # runs passed, and unread.md, D61 reworded after the read; and held and launching, directories whose hand-off,
 # of the process 4343, holds a step for his word or names it as a launch; and returned, a session handed
-# a reply back for a number named alone, and quoted, one that only read a record of that.
+# a reply back for a number named alone, and quoted, one that only read a record of that; and ordered,
+# a directory that holds a message of the maintainer's for a session with no name, of the process 4343,
+# and unjudged.jsonl and judged.jsonl, sessions whose orders.txt holds it with no verdict and with one.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -142,6 +144,17 @@ jq -c --rawfile text "$dir/returned.jsonl" '(.message.content[]? | objects | sel
 # a session its transcript titles, whose directory under /tmp, a link to one here, holds a decisions.txt no render wrote
 jq -nc '{type: "custom-title", customTitle: "on-stop-cases"}' > "$dir/titled.jsonl" || exit 1
 mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && ln -sfn "$dir/session" /tmp/session-on-stop-cases || exit 1
+
+# a message of the maintainer's, held for a session with no name, and in the orders.txt of a session, the
+# directory of each a link under /tmp to one here, with no verdict and with one
+order=$'O1 2026-12-22 23:10\n> A guarda é para vc não ter levado isso para base, quando pedi explicitamente'
+mkdir -p "$dir/ordered/scratch/orders" && printf '%s\n' "$order" > "$dir/ordered/scratch/orders/4343.txt" || exit 1
+for session in unjudged judged; do
+	jq -nc --arg title "on-stop-$session-cases" '{type: "custom-title", customTitle: $title}' > "$dir/$session.jsonl" || exit 1
+	mkdir "$dir/$session" && printf '%s\n' "$order" > "$dir/$session/orders.txt" &&
+		ln -sfn "$dir/$session" "/tmp/session-on-stop-$session-cases" || exit 1
+done
+printf 'task\n' >> "$dir/judged/orders.txt" || exit 1
 
 # a session whose hand-off holds a step for the maintainer's word, and one whose hand-off names it as a launch
 mkdir -p "$dir/held/scratch/handoff" "$dir/launching/scratch/handoff" || exit 1

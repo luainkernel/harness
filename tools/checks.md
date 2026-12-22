@@ -1424,6 +1424,36 @@ sums, and the items edited since the render. `.claude/hooks/on-stop.sh` runs it 
 finding back once. Sessions rebuilt the file by hand and lost, each time, the layout the maintainer had corrected:
 the check is the machine's (luainkernel/harness#385).
 
+`orders.sh` keeps what the maintainer says and holds the turn to a verdict on each message. A session was
+given a rule, answered with a paragraph of a card and a note, and the next one did the opposite, and the
+maintainer asked for "algum mecanismo que enforce", to guard against "vc não ter levado isso para base,
+quando pedi explicitamente" (luainkernel/harness#784). `.claude/hooks/on-prompt.sh` hands it each message
+of his, a question among them, but `auto`, `auto off` and `continue`, and no notification, hand-back,
+message of another session or prompt Claude Code words for him, on a permission he grants or a usage
+limit that resets: it appends an entry to `orders.txt` of the session's directory, mode 600,
+since a message holds what he pasted, `O1 <date> <time>` over his words, each line behind `> ` so that
+none reads as a verdict, and tells the turn the ID. A session with no name keeps its entries under the
+project's `scratch/orders/`, by its process, until it has one. The session writes one line under each
+entry: `task`, work done once; `question`, answered in the reply; `rule <owner>/<repo>#<N>`, how work is
+done from then on, with the pull request that lands it; or `rule text <owner>/<repo>#<N>: <reason>`, a
+rule no script can hold. `on-stop.sh` runs the check, which sends the turn back while an entry has no
+verdict, or one that is none of these; while a rule names a pull request of a repository that is not
+named `harness`, one GitHub shows none of, one closed unmerged or, under `rule`, one that changes
+Markdown alone; while no reply quotes a `rule text` line, so that he knows which of his rules text alone
+holds; and while a session with no name holds an entry. The reply of a turn sent back is read by no
+Stop, so a line it quotes is found in the transcript at the next one and marked `[told]`. A rule whose
+pull request is open passes, `handoff-ask.sh` names it as one the hand-off carries, and one merged and
+passed is marked `[merged]` and never asked again. GitHub is asked through `gh api` with the credential
+gh has in a hook's environment: a call that fails but for a 404,
+with no network, no login or past its 10 seconds, refuses nothing and marks nothing, and the entry is
+read again at the next turn. A rule whose pull request is open costs two calls a turn, some 0.5 s each
+on 2026-12-22. The check holds that each message has a verdict, not that the verdict is right: whether a
+message is a rule is the session's word. A file that runs is any but a `.md`, so a pull request that adds
+a case alone passes, and words of his that reach a turn as a tool's result, an answer to a question tool
+or the reason of a refused call, run no prompt hook and are not recorded. Its cases run over a session's
+directory for each verdict and refusal, the two messages above among them, and a gh that answers as
+GitHub would, answers nothing or answers 404.
+
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
 fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline

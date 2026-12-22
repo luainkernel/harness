@@ -7,7 +7,8 @@
 # request carried 300000 tokens of context, and under.jsonl, whose last carried 299000, and those of a
 # session whose last reply ended on the clear notice: ended.jsonl, with no message after it,
 # notified.jsonl, where the notification that woke it is written, spoken.jsonl, where a message of the
-# maintainer's follows, and plain.jsonl, whose last reply ended on no notice.
+# maintainer's follows, and plain.jsonl, whose last reply ended on no notice; and titled.jsonl, a session
+# whose directory under /tmp, a link to one here, holds the orders.txt its messages are recorded in.
 #
 # Usage: bash tools/checks/cases/on-prompt.fixture.sh <dir>
 
@@ -24,5 +25,7 @@ notice=$'Hand-off written.\n\n---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹�
 { cat "$1/ended.jsonl"; jq -nc '{type: "user", message: {role: "user", content: "<task-notification>\n<status>completed</status>"}}'; } > "$1/notified.jsonl" || exit 1
 { cat "$1/ended.jsonl"; human continue; reply Segue.; } > "$1/spoken.jsonl" || exit 1
 { human go; reply Segue.; } > "$1/plain.jsonl" || exit 1
+jq -nc '{type: "custom-title", customTitle: "on-prompt-cases"}' > "$1/titled.jsonl" || exit 1
+mkdir "$1/session" && ln -sfn "$1/session" /tmp/session-on-prompt-cases || exit 1
 exit 0
 
