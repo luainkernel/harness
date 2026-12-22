@@ -19,6 +19,8 @@
 #   stagedmark a bullet of the commit that names nothing and a bullet that names proj, staged
 #   unstaged   a bullet that names nothing, in the working tree alone
 #   harness    the bullet that names nothing, in a checkout of luainkernel/harness
+#   first, firstmarked  a project with no commit, whose first commit stages an AGENTS.md of a bullet that
+#              names nothing, and of one that names the project
 # and beside them lines.sh, which a case names as its BASH_ENV: what the check prints is set aside and,
 # as it ends, the difference from the lines EXPECT holds is printed, so a case reads the text of each
 # line, as its verdict `status 1` where there is none.
@@ -84,4 +86,11 @@ printed=$(mktemp)
 exec 3>&1 > "$printed"
 trap 'exec >&3; diff <(printf "%s\n" "$EXPECT") "$printed"; rm -f "$printed"' EXIT
 LINES
+
+for name in first firstmarked; do
+	git init -q -b master "$dir/$name" && cd "$dir/$name" || exit 1
+	git remote add origin https://github.com/example/proj
+done
+cd "$dir/first" && printf '%s\n' "$bare" > AGENTS.md && git add AGENTS.md
+cd "$dir/firstmarked" && printf '* The proj registry keeps one entry a module.\n' > AGENTS.md && git add AGENTS.md
 

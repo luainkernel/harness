@@ -56,3 +56,10 @@ silent	AGENTS.md
 # the harness's own checkout holds what binds every project
 # cwd: harness
 silent	AGENTS.md
+# the first commit of a project, which has no HEAD to diff the index against, is read whole
+# env: CHECK_STAGED=1
+# cwd: first
+fails	AGENTS.md
+# cwd: firstmarked
+silent	AGENTS.md
+# env: CHECK_STAGED=

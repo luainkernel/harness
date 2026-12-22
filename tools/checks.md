@@ -111,7 +111,9 @@ matches, or a check its `edit`, `advisory`, `commit` or `range` key names; `AGEN
 trees hold name nothing of it. A passage that names none binds every project, so it goes in the harness
 or names what makes it the project's. A Markdown passage is read over the lines the change adds,
 against `CHECK_BASE`, since a sentence appended to a bullet that names the project is a passage that
-names nothing, and a file whole over its text.
+names nothing, and a file whole over its text. Where the base does not resolve, as in the first commit of
+a repository, every line is one the change adds, since `added()` of `added.sh` answers `all` there, for
+each check that sources it (luainkernel/harness#557).
 
 The change that adds such a passage fails: the check prints `<file>:<line>: unmarked: ...` at the line it
 adds and exits 1. `pre-commit` runs it over the index, `CHECK_STAGED=1`, which prints those passages alone,
@@ -126,7 +128,7 @@ holds it names, among others, passages of its `kernel.md`, `c.md` and `api.md`. 
 projects with a bullet that names nothing, one that names the project, a file, `lib/`, a path its `api`
 key matches, a check and a file of its tools, one that names what the harness holds too, a bullet
 already there, one the change appends to, one it rewords, new files of each of the four paths, the
-index against the working tree, and the harness's own checkout.
+index against the working tree, the first commit of a project, and the harness's own checkout.
 
 `title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
 `pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its
