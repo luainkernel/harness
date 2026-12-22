@@ -16,7 +16,12 @@
 # review or a comment: the maintainer asked "o merito eh soh nao mudar o cli?" of a recommendation that
 # documented a limit because over B it "adds nothing to the root for two sequences nothing in the tree
 # runs", and then "deveria ter um hook para questionar o merito sempre" (luainkernel/harness#626). What an
-# option leaves undone, its size and a path nothing uses hold for every option, so they buy none.
+# option leaves undone and a path nothing uses hold for every option, so they buy none.
+# A tie and a size buy none either: a recommendation whose reason was that over B it "pega o mesmo defeito"
+# with no new file, in 26 lines, passed, and the maintainer asked whether a new file was all the merit
+# (luainkernel/harness#719). Their words are more than a list of phrases holds, so the reason over each
+# rival is read with its ties and its sizes taken out, and refused where no word that could say a gain is
+# left; a gain beside a size passes.
 # The incidence and the users are asked of every decision whatever its words, since no line of it shows
 # them: a line above its recommendation, which opens with the mark 🔎, says what
 # reaching the defect takes and whether a run reproduced it or only a reading found it, and who uses the
@@ -24,8 +29,8 @@
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, brings two without their table, recommends an option for keeping
-# an API or for what it leaves undone, its size or a path nothing uses, recommends one without naming
-# each other option it beats, or brings one without the line that answers its merit, prints the lines
+# an API, for what it leaves undone, a path nothing uses or only a tie or a size, recommends one without
+# naming each other option it beats, or brings one without the line that answers its merit, prints the lines
 # that do and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 #
@@ -41,18 +46,24 @@ option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1
 recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 rival='([Oo]ver|than|[Ss]obre|que|[Vv]ersus|vs\.?|rela(ç|c)(ã|a)o (a|à)|[Ff]rente (a|à)|[Aa]gainst|[Ee]m vez de|[Ii]nstead of|[Rr]ather than|[Cc]omparad[oa] (a|com)|[Cc]ompared (to|with))'
 kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|(n(ã|a)o (muda|quebra|mexe|altera|toca)|sem (mudar|quebrar|mexer|alterar|tocar)) (a|o|n[oa]) (api|contrato)|(mant(é|e)m|preserva|conserva) (a api|o contrato)|(a api|o contrato)([^.;]|\.[[:alnum:]]){0,60} fica(m)? como est(á|a|ão|ao)|(a api|o contrato) fica(m)?([.,;]|$)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
-# what is no merit whatever the words, a row a family: what the option leaves undone, its size, and a path
+# what is no merit whatever stands beside it, a row a family: what the option leaves undone and a path
 # nothing uses, in English and in Portuguese
 absent=(
 	'(adds?|changes?|touch(es)?|alters?) nothing|nothing (is )?(added|changed|touched)'
 	'n(ã|a)o (adiciona|acrescenta|muda|altera|toca|cria) nada|nada (muda|se (adiciona|acrescenta|altera))'
-	'(smallest|smaller|minimal|least|fewest|shortest) (change|diff|patch|fix|shape|option|code|lines?)|fewer lines|less code|(one|a single) line\b|it is (the )?(smaller|smallest|shorter|shortest)'
-	'(a )?(menor|m(í|i)nim[oa]) (mudan(ç|c)a|altera(ç|c)(ã|a)o|diff|patch|corre(ç|c)(ã|a)o|op(ç|c)(ã|a)o|c(ó|o)digo)|menos (c(ó|o)digo|linhas)|(uma|1) (só )?linha\b|(é|e) (a )?menor\b'
 	'nothing( [a-z'"'"']+){0,6} (runs|uses|reaches|calls|exercises)|(nobody|no one|no caller|no consumer|no test)( [a-z'"'"']+){0,4} (runs|uses|reaches|calls|exercises)'
 	'nada( [[:alpha:]]+){0,6} (usa|roda|chama|alcan(ç|c)a|exercita)|ningu(é|e)m( [[:alpha:]]+){0,4} (usa|roda|chama|alcan(ç|c)a)|nenhum[a]? [[:alpha:]]+( [[:alpha:]]+){0,3} (usa|roda|chama|alcan(ç|c)a|exercita)'
 	'leaves? [^.;]{0,40} as (it )?(stands|is)\b|(stays|remains) (as it is|as is|unchanged)|(fica(m)?|permanece(m)?|deixa|mant(é|e)m)( [^.;]{0,40})? como est(á|a|ão|ao)'
 )
 absence=$(IFS='|'; echo "${absent[*]}")
+# a tie and a size, and the words left around them that say no gain
+tie='(buys?|catch(es)?|covers?|finds?|fix(es)?|does|is|are) +(exactly +)?the +same( +([0-9]+|one|two|three|four|five))?( +(defect|bug|case|failure|error|problem|thing)s?)?( +(that +)?the +issue +(describes|reports|names))?|(compram?|pegam?|cobrem?|acham?|consertam?|corrigem?|resolvem?|faz(em)?|é|são) +(o|a|os|as) +mesm[oa]s?( +([0-9]+|dois|duas|três|quatro|cinco))?( +(defeito|bug|caso|falha|erro|problema|coisa)s?)?( +que +a +issue +(descreve|relata|nomeia))?'
+size='smallest|smaller|shortest|shorter|minimal|least|fewest|fewer|less|size|half|((second|segundo) +)?(lines?|loc|files?|scripts?|functions?|commits?|calls?|linhas?|arquivos?|fun(ç|c)(ã|a)o|fun(ç|c)(õ|o)es|chamadas?)|menor(es)?|m(í|i)nim[oa]s?|menos|curt[oa]s?|tamanho|metade|dobro'
+glue='recommendation|because|since|the|an|it|its|s|this|that|which|what|where|of|in|on|at|to|for|with|without|by|from|than|as|against|versus|vs|over|and|or|but|is|are|be|has|have|does|do|needs?|requires?|takes?|costs?|adds?|comes?|fits?|uses?|no|not|only|just|also|too|single|one|two|three|four|five|six|seven|eight|nine|ten|twice|more|other|another|extra|new|both|options?|change|diff|patch|fix|shape|code'
+glue+='|recomendo|recomenda(ç|c)(ã|a)o|porque|pois|um|uma|o|os|as|de|da|das|dos|em|na|nas|nos|com|sem|por|para|pelo|pela|e|ou|mas|que|onde|ao|ele|ela|isso|esse|essa|este|esta|sobre|contra|vez|é|são|tem|têm|custa|precisa|exige|pede|dispensa|usa|leva|fica|cabe|não|só|apenas|também|já|nem|nenhuma?|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|(ú|u)nic[oa]|mais|nov[oa]|outr[oa]|à|às|op(ç|c)(ã|a)o|mudan(ç|c)a|altera(ç|c)(ã|a)o|corre(ç|c)(ã|a)o|c(ó|o)digo'
+glue+='|[a-e]|d?[0-9]+[a-e]?'
+# where the reason over one more rival opens
+lead='([Oo]ver|[Ss]obre) +((the|a|o) +)?((option|op(ç|c)(ã|a)o) +)?[A-E]([^A-Za-z]|$)'
 # the mark that opens the line of the merit, and a row a question it answers, `question=what says it`
 reach='^[[:space:]>*-]*🔎'
 answers=(
@@ -61,27 +72,47 @@ answers=(
 	'who uses the path in the known consumers=consumers?|consumidor'
 )
 
+# a recommendation runs from its opening line to the blank line that ends its paragraph, read as one line
+paragraphs_of() {
+	re="$recommendation" awk '
+		tolower($0) ~ ENVIRON["re"] { if (on) print text; on = 1; text = NR ":" $0; next }
+		/^[[:space:]]*$/ { if (on) print text; on = 0; next }
+		on { text = text " " $0 }
+		END { if (on) print text }'
+}
+
 status=0
 for file in "$@"; do
 	[ -f "$file" ] || continue
 	said=$(sed -E 's/"[^"]*"//g; s/`[^`]*`//g' "$file") # a phrase quoted is one talked about, not one said
-	# a recommendation runs from its opening line to the blank line that ends its paragraph, read as one line
-	paragraphs=$(printf '%s\n' "$said" | re="$recommendation" awk '
-		tolower($0) ~ ENVIRON["re"] { if (on) print text; on = 1; text = NR ":" $0; next }
-		/^[[:space:]]*$/ { if (on) print text; on = 0; next }
-		on { text = text " " $0 }
-		END { if (on) print text }')
+	paragraphs=$(printf '%s\n' "$said" | paragraphs_of)
 	reasons=$(printf '%s\n' "$paragraphs" | grep -iE "$kept")
 	if [ -n "$reasons" ]; then
 		printf '%s\n' "$reasons" | sed "s|^|$file:|"
 		echo "$file: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted"
 		status=1
 	fi
-	# what an option leaves undone, its size and a path nothing uses are no merit: the three questions of one
+	# what an option leaves undone and a path nothing uses are no merit: the three questions of one
 	undone=$(printf '%s\n' "$paragraphs" | grep -iE "$absence" | grep -viE "$kept")
 	if [ -n "$undone" ]; then
 		printf '%s\n' "$undone" | sed "s|^|$file:|"
-		echo "$file: the recommendation rests on what its option leaves undone, its size or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs"
+		echo "$file: the recommendation rests on what its option leaves undone or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs"
+		status=1
+	fi
+	# each rival's reason apart, the first with what stands before it, its words between spaces; a span
+	# quoted is here a word, what the option adds or catches as often as not
+	gainless=$(sed -E 's/"[^"]*"/ quoted /g; s/`[^`]*`/ quoted /g' "$file" | paragraphs_of | while IFS= read -r paragraph; do
+			sed -E "s/\b$lead/\n&/2g" <<< "$paragraph" | sed -E 's/[[:space:][:punct:]]+/  /g; s/.*/ & /' |
+				while IFS= read -r words; do
+					left=$(sed -E "s/ ($tie|$size) / /gI" <<< "$words")
+					[ "$left" != "$words" ] && ! tr -s ' ' '\n' <<< "$left" | grep -qvixE "($glue)?" || continue
+					cut -c1-160 <<< "$paragraph"
+					break
+				done
+		done)
+	if [ -n "$gainless" ]; then
+		printf '%s\n' "$gainless" | sed "s|^|$file:|"
+		echo "$file: the recommendation says of its option over another only a tie or a size; say what its option buys over the other beside its size, a defect it catches or a cost the other pays"
 		status=1
 	fi
 	# a recommendation says what its option buys over each other option offered above it, named by its letter

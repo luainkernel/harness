@@ -79,8 +79,10 @@ run() {
 	printf 'D13. Como reverter as máquinas?\n📌 as máquinas de teste precisam voltar ao estado limpo\n❗ o que a sessão executa lá ela faz com o acesso que tem\n🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Pedir ao administrador que reverta pelo hipervisor.\nB) Reverter da sessão.\nover B: não depende de ninguém.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D13\./,$d' "$session/decisions-items.txt"
-	# an item whose reason is what its option leaves undone is refused with the questions of the merit, as in a reply
+	# an item whose reason is what its option leaves undone is refused with the questions of the merit, as in a
+	# reply, and so is one whose reason is a tie and a size
 	printf 'D14. Documenta o limite?\n📌 a parada lê os arquivos instalados\n❗ um arquivo removido sob a execução muda a parada\n🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Uma cláusula no guia.\nB) Um registro na raiz.\nover B: não adiciona nada à raiz para duas sequências que nada na árvore roda.\n' >> "$session/decisions-items.txt"
+	printf 'D17. Onde o teste mora?\n📌 o caso novo de uma suite\n❗ um caso fora da suite não roda\n🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Na suite que já existe.\nB) Num script próprio.\nover B: pega o mesmo defeito, sem script novo, em 12 linhas.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D14\./,$d' "$session/decisions-items.txt"
 	# nothing open, the last item answered with no line above it
