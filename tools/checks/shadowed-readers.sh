@@ -23,11 +23,12 @@
 
 base=${CHECK_BASE:-HEAD}
 status=0
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 
 for file in "$@"; do
 	case "$file" in *.mod.c) continue ;; *.c|*.h) ;; *) continue ;; esac
 	[ -f "$file" ] || continue
-	found=$(git diff -U0 "$base" -- "$file" 2>/dev/null \
+	found=$(filediff "$file" "$base" \
 	| grep -E '^\+[[:space:]]+[A-Za-z_][A-Za-z0-9_ *]*[[:space:]*]+([A-Za-z_][A-Za-z0-9_]*)(\[[^]]*\])?;[[:space:]]*/\*.*[A-Za-z_][A-Za-z0-9_]*(\.|->)[A-Za-z_][A-Za-z0-9_]*.*\*/' \
 	| while IFS= read -r added; do
 		field=$(sed -E 's/^\+[[:space:]]+.*[[:space:]*]+([A-Za-z_][A-Za-z0-9_]*)(\[[^]]*\])?;.*/\1/' <<< "$added")

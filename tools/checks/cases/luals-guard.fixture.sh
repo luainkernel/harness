@@ -6,7 +6,9 @@
 # Builds, in the empty directory <dir>, the repositories luals-guard.cases pushes from, each one commit
 # past the trunk its origin/master names: added/, whose commit adds a local nobody reads; inherited/,
 # whose trunk holds such a local and whose commit adds a line beside it; and bare/, as added/ with no
-# .luarc.json. Then declared/ and undeclared/, two directories under one .luarc.json, whose commit adds to a/ a
+# .luarc.json; and slipped/ and kept/, whose commit renames a.lua to b.lua and edits it, adding such a local
+# in the first and, in the second, leaving the one its trunk holds. Then declared/ and undeclared/, two
+# directories under one .luarc.json, whose commit adds to a/ a
 # field of the class Licences, which b/ declares in declared/ and no file does in undeclared/. Beside them a
 # lua-language-server on stub/ reports each line that declares the local `unused`, and each field of a class
 # no file under the directory it is given declares, as the server reads the workspace it is handed, so the
@@ -17,15 +19,20 @@
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
-# <repo> whose trunk holds <base> in a.lua and whose commit past it leaves <head> there
+# <repo> whose trunk holds <base> in a.lua and whose commit past it leaves <head> there, or in <name> where given,
+# which the commit renames a.lua to
 repo() {
 	git init -q -b work "$1" && echo '{}' > "$1/.luarc.json" && printf '%s\n' "$2" > "$1/a.lua" &&
 		git -C "$1" add . && git -C "$1" commit -q -m root &&
 		git -C "$1" update-ref refs/remotes/origin/master HEAD &&
-		printf '%s\n' "$3" > "$1/a.lua" && git -C "$1" commit -q -am "a: grow"
+		{ [ -z "$4" ] || git -C "$1" mv a.lua "$4"; } &&
+		printf '%s\n' "$3" > "$1/${4:-a.lua}" && git -C "$1" commit -q -am "a: grow"
 }
 repo added 'return 1' $'local unused = 1\nreturn 1' || exit 1
 repo inherited $'local unused = 1\nreturn 1' $'local unused = 1\nreturn 2' || exit 1
+body=$'local a = 1\nlocal b = 2\nlocal c = 3\nlocal d = 4'
+repo slipped "$body"$'\nreturn a + b + c + d' "$body"$'\nlocal unused = 1\nreturn a + b + c + d' b.lua || exit 1
+repo kept $'local unused = 1\n'"$body"$'\nreturn a + b + c + d' $'local unused = 1\n'"$body"$'\nreturn a + b + c' b.lua || exit 1
 repo bare 'return 1' $'local unused = 1\nreturn 1' && git -C bare rm -q .luarc.json && git -C bare commit -q -m "a: drop" || exit 1
 
 # <repo> whose trunk holds a/x.lua and b/<other>.lua, the class <class> declared there, and whose commit
