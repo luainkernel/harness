@@ -654,7 +654,8 @@ workflow runs it yet (luainkernel/harness#1). Run from a project's root, it read
 as it reads the project's own, its second argument naming the mount, the path `project_mount` gives where
 it names none, the layer's where the project mounts the harness through one, whose own mount stays
 unread, and a hook of the mount that the project's settings leave out is named as
-`<mount>/<script>` (luainkernel/harness#406). It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
+`<mount>/<script>` (luainkernel/harness#406), one a layer's copy stands for aside, as `settings.sh`
+leaves it out below. It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
 that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
@@ -672,7 +673,13 @@ tools its header names with a `|`, none where it names none, handed `"$CLAUDE_PR
 `Usage:` line of the header ends in `[<checkout>]`, as `checkout-behind.sh`'s does. A group is one event and
 one matcher, and the groups are ordered by them, since Claude Code runs the hooks of an event in parallel and
 an order carries nothing. A command no script declares is a group of the project's `.agents/hooks.json`, a
-`hooks` object of the settings' own shape, appended to the groups of its event. The keys of the settings but
+`hooks` object of the settings' own shape, appended to the groups of its event. A script of the mount whose
+path under the mount the `converging` key of a layer lists, a file or the directory that holds it, is left
+out where the layer's copy at that path stands and declares a hook, which `hooks.sh` decides for
+`wired.sh` too: with both wired each call was held to the copy and to the mount's, and settings that wired
+the copy's alone failed `--check` (luainkernel/harness#662). A listed path with no copy, or with one older
+than its header, gets the mount's, so that no guard is left wired nowhere, and a project that is no layer
+keeps every hook of the mount whatever its key says. The keys of the settings but
 `hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
 writes and exits 1, and `pre-commit` runs it so, which fails the commit and the `Checks` run of every project
 that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
@@ -680,7 +687,8 @@ until the script has run. It compares nothing where the checkout holds no settin
 workspace does, whose list is the workspace's. A project that mounts the harness through a layer, whose `.agents/harness.conf` says
 `layer=yes`, gets a line saying the list is written through the layer, no write, and a check that compares
 nothing. Its cases run over a fixture of a project with a hook of each shape and a mount, a project with a
-file of hooks of its own, a layer and a project with no hook.
+file of hooks of its own, a layer and a project with no hook, and, as `wired.sh`'s do, over the layers of
+`cases/converging-hooks.sh`, one for each state of the key and the copy.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,

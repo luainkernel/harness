@@ -32,7 +32,8 @@ one place, and the check that holds it:
   `converging.sh` holds, so it is no way to keep a copy of a skill.
 * What a layer adds goes under names of its own, in the layer's tree. A file it still converges into
   the mount's, a skill by its directory, is listed under the `converging` key of its
-  `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed;
+  `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed, its
+  copy's hook wired by `settings.sh` in place of the mount's;
   `converging.sh`, run by `pre-commit`, refuses an unlisted one at commit and a line added under a
   listed one, and the list only shrinks.
 * What belongs to one machine, a path in a home directory, a credential, a private repository's name,

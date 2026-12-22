@@ -14,7 +14,8 @@
 # matchers that take each tool, or each source of a session's start, it names, or every one where it
 # names none. Run from the root of a project that mounts the harness, it reads the scripts of the mount
 # too, the second argument, default the path project_mount gives, the layer's where the project mounts
-# the harness through one, whose own mount stays unread, and each is run as
+# the harness through one, whose own mount stays unread, a script a layer's copy stands for aside
+# (hook_scripts), and each is run as
 # bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
 # declares is named there. Exits 1 when it names one, silent otherwise.
 

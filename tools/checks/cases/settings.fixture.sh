@@ -20,10 +20,12 @@
 #   badown   a file of hooks that does not parse and one script, and in project/ bad.json, settings that do not parse
 #   order    two hooks whose names the C locale and en_US.UTF-8 order the other way, a-c.sh and ab.sh, with the
 #            settings expected.json that runs a-c.sh first, as the C locale does
+#   converging  the layers of converging-hooks.sh
 #
 # Usage: bash tools/checks/cases/settings.fixture.sh <dir>
 
 dir=$1
+bash "$(dirname "$0")/converging-hooks.sh" "$dir/converging" || exit 1
 header() {
 	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'
 	printf '# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n%s\n\nexit 0\n' "$1"
