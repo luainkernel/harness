@@ -9,8 +9,9 @@
 # back through the hook protocol, so the model is nudged at edit time. The checks
 # are plain path-taking scripts (tools/checks.md); this wrapper only translates.
 
+command -v jq > /dev/null || exit 0
 input=$(cat)
-file=$(printf '%s' "$input" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+file=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2> /dev/null)
 [ -n "$file" ] && [ -f "$file" ] || exit 0
 
 . "$(dirname "$(readlink -f "$0")")/../../tools/checks/project.sh"
@@ -65,7 +66,6 @@ git -C "$dir" ls-files --error-unmatch ":(literal)$file" > /dev/null 2>&1 && {
 }
 [ -z "$findings" ] && exit 0
 
-escaped=$(printf '%s' "$findings" | tr '"\t' "' " | sed ':a;N;$!ba;s/\n/\\n/g')
-printf '{"decision":"block","reason":"%s"}\n' "$escaped"
+jq -nc --arg reason "$findings" '{decision: "block", reason: $reason}'
 exit 0
 

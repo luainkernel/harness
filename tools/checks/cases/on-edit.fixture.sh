@@ -26,6 +26,8 @@ git init -q . && mkdir tools && ln -s "$checks" tools/checks || exit 1
 home=$'/\x68ome/someone/keys'
 echo "the key sits in $home" > leak.txt
 echo "the key sits in $home" > ignored.txt
+# and so do q"u.txt and a\tb.txt, each a name a double quote or a backslash is part of
+echo "the key sits in $home" > 'q"u.txt' && echo "the key sits in $home" > 'a\tb.txt' || exit 1
 echo ignored.txt > .gitignore
 echo "the key sits where the argument names" > clean.txt
 echo "the key sits in $home" > tracked.txt
