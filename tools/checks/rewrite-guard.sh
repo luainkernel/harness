@@ -23,8 +23,9 @@
 # writes (luainkernel/harness#484). A forced push
 # that names no refspec is blocked: what it writes, the current branch under push.default, every branch
 # under --all or every ref under --mirror, which force-updates them, git resolves and its words do not
-# name, as a refspec of ':' or a pattern does, and so is one that carries an option it does not know,
-# which may take the next word. Reads the push as git does, its options as commands.sh push_read
+# name, as a refspec of ':' or a pattern does, so is one that carries --tags, which adds every tag of the
+# repository to the refspecs named (luainkernel/harness#665), and so is one that carries an option it does
+# not know, which may take the next word. Reads the push as git does, its options as commands.sh push_read
 # takes them and its tree as push-guard.sh does, where the command names it with a literal cd, pushd, -C,
 # --git-dir or GIT_DIR; a tree a variable or ~ names, or a cd under && or || that may not run, is read as
 # the directory the command runs from or not at all (luainkernel/harness#150). Reads the command field of
@@ -174,6 +175,10 @@ while IFS= read -r run; do
 	[ $forced -eq 1 ] || continue
 	if [ -n "$PUSH_UNKNOWN" ]; then
 		echo "rewrite-guard: a forced push that carries $PUSH_UNKNOWN, an option this guard does not know and which may take the next word, is not read; drop it or run the push as a command of its own prefixed with REWRITE_OK=1." >&2
+		exit 2
+	fi
+	if [[ " ${PUSH_OPTS[*]} " == *' --tags '* ]]; then
+		echo "rewrite-guard: a forced push with --tags writes every tag of the repository, which this guard does not read; push the tags as a command of their own without a force, or run this one prefixed with REWRITE_OK=1." >&2
 		exit 2
 	fi
 	# the first word that is not an option is the remote

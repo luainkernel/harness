@@ -234,3 +234,11 @@ block	git push -f ./none.git own
 pass	git push --force-with-lease=own:own.old ./none.git own
 block	git push -f two own
 pass	git push --force-with-lease=own:own.old two own
+# --tags adds every tag to what a forced push writes (luainkernel/harness#665)
+block	git push -f --tags origin ahead
+block	git push --force --tag origin ahead
+block	git push --force-with-lease --tags origin ahead
+block	git push --tags origin +ahead
+pass	git push --tags origin ahead
+pass	git push -f --follow-tags origin ahead
+pass	REWRITE_OK=1 git push -f --tags origin ahead
