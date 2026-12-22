@@ -61,12 +61,14 @@ cat > "$session/decisions-items.txt" << 'ITEMS'
 D3. Qual forma o status toma, se ele lista cada decisão aberta com a pergunta inteira e não só a primeira linha dela?
 📌 o status copiava só a linha que abre a pergunta
 ❗ ele lê a decisão pelo status e responde pelo ID
+🔎 uma leitura do status achou, nenhuma execução o reproduziu; a árvore o roda a cada turno e nenhum consumidor conhecido o lê
 A) A pergunta inteira.
 B) A primeira linha.
 over B: a pergunta cortada no meio não se responde.
 D4. O status marca 🔄 um push, 👀 uma revisão e ✅ um merge, cada marca com duas colunas no terminal?
 📌 uma marca toma duas colunas
 ❗ a linha que as conta como uma passa da largura
+🔎 uma execução do status o reproduziu; a árvore o roda a cada turno e nenhum consumidor conhecido o lê
 A) Sim.
 B) Não.
 over B: o terminal as mostra assim.

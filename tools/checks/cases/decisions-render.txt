@@ -9,6 +9,7 @@ exit 2
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -20,6 +21,7 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 D8. Mantém o nome do arquivo?
 📌 o nome é o que ele abre a cada turno, o caminho que ele guarda de cabeça, sem procurar
 ❗ trocá-lo leva a perder o que ele já sabe onde achar
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: ele abre o mesmo caminho há semanas e um nome novo é um passo a mais.
@@ -30,7 +32,7 @@ Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D7A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -45,6 +47,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -70,6 +75,9 @@ D8. Mantém o nome do arquivo?
 
    ❗ trocá-lo leva a perder o que ele já sabe onde achar
 
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
+
    A) Sim.
 
    B) Não.
@@ -81,6 +89,7 @@ D8. Mantém o nome do arquivo?
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -92,6 +101,7 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 D8. Mantém o nome do arquivo?
 📌 o nome é o que ele abre a cada turno, o caminho que ele guarda de cabeça, sem procurar
 ❗ trocá-lo leva a perder o que ele já sabe onde achar
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: ele abre o mesmo caminho há semanas e um nome novo é um passo a mais.
@@ -105,7 +115,7 @@ Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D7A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -120,6 +130,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -145,6 +158,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -163,7 +177,7 @@ Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D11A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -175,6 +189,9 @@ D11. Entra no topo?
    📌 a decisão nova
 
    ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    A) Sim.
 
@@ -193,6 +210,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -218,6 +238,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D11. Entra no topo?
 📌 a decisão nova
 ❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: c.
@@ -225,6 +246,7 @@ over B: c.
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -242,7 +264,7 @@ Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D11A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -254,6 +276,9 @@ D11. Entra no topo?
    📌 a decisão nova
 
    ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    A) Sim.
 
@@ -272,6 +297,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -297,6 +325,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D11. Entra no topo?
 📌 a decisão nova
 ❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: c.
@@ -304,6 +333,7 @@ over B: c.
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -315,14 +345,14 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
-<session>/decisions-items.txt:19: D12: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted
+<session>/decisions-items.txt:21: D12: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted
 exit 1
 --- decisions.txt
 Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D11A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -334,6 +364,9 @@ D11. Entra no topo?
    📌 a decisão nova
 
    ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    A) Sim.
 
@@ -352,6 +385,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -377,6 +413,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D11. Entra no topo?
 📌 a decisão nova
 ❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: c.
@@ -384,6 +421,7 @@ over B: c.
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -394,6 +432,7 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 D12. Lê a constante por ponto de uso?
 📌 o compilador lê as constantes do kernel
 ❗ o contrato da #78 diz onde
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Lê uma vez por compilação.
 B) Lê onde o programa usa.
 over B: o contrato da #78 e os casos do scripts.sh ficam como estão.
@@ -401,16 +440,14 @@ over B: o contrato da #78 e os casos do scripts.sh ficam como estão.
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
-<session>/decisions-items.txt:19: D9: no 📌 line
-<session>/decisions-items.txt:19: D9: no ❗ line
-<session>/decisions-items.txt:19: D9: option 2 is lettered C, where it takes B
+<session>/decisions-items.txt:21: D15: the recommendation on line 6 has no line above it that answers its merit; add "🔎 <what reaching the defect takes, whether a run reproduced it or only a reading found it>; <who uses the path, in the tree and in the known consumers>"
 exit 1
 --- decisions.txt
 Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D11A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -422,6 +459,9 @@ D11. Entra no topo?
    📌 a decisão nova
 
    ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    A) Sim.
 
@@ -440,6 +480,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -465,6 +508,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D11. Entra no topo?
 📌 a decisão nova
 ❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: c.
@@ -472,6 +516,199 @@ over B: c.
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+⏸ espera a escolha do formato, que só ele faz
+A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
+   e não da memória de uma sessão, que o reescreve a cada turno.
+B) A sessão escreve o arquivo à mão, como até aqui.
+C) O arquivo é escrito por um hook a cada resposta.
+over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
+over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
+D15. Documenta o limite?
+📌 a parada lê os arquivos instalados
+❗ um arquivo removido sob a execução muda a parada
+A) Uma cláusula no guia.
+B) Um registro na raiz.
+over B: o registro leva a parada a derrubar o runtime que a execução iniciou.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
+<session>/decisions-items.txt:21: D16: the line above the recommendation on line 8, which answers its merit, does not say who uses the path in the tree, who uses the path in the known consumers
+exit 1
+--- decisions.txt
+Decisões: <now>
+
+Responda pelo ID e pela letra (ex.: D11A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D11. Entra no topo?
+==============================================================================
+
+   📌 a decisão nova
+
+   ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D11A, porque sobre B c.
+
+
+==============================================================================
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
+   dos itens da sessão?
+==============================================================================
+
+   📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
+      sessão, com as letras trocadas de lugar
+
+   ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
+      outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
+
+   ⏸ espera a escolha do formato, que só ele faz
+
+   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
+      que o formato é do script e não da memória de uma sessão, que o
+      reescreve a cada turno.
+
+   B) A sessão escreve o arquivo à mão, como até aqui.
+
+   C) O arquivo é escrito por um hook a cada resposta.
+
+   Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
+   outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
+   não conhece a ordem em que as opções foram mostradas.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+--- decisions-items.txt
+# the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D11. Entra no topo?
+📌 a decisão nova
+❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+A) Sim.
+B) Não.
+over B: c.
+
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
+📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
+❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+⏸ espera a escolha do formato, que só ele faz
+A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
+   e não da memória de uma sessão, que o reescreve a cada turno.
+B) A sessão escreve o arquivo à mão, como até aqui.
+C) O arquivo é escrito por um hook a cada resposta.
+over B: a formatação que ele corrigiu uma sessão após outra volta a cada arquivo novo.
+over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
+D16. Documenta o limite?
+📌 a parada lê os arquivos instalados
+❗ um arquivo removido sob a execução muda a parada
+🔎 uma leitura da parada achou
+A) Uma cláusula no guia.
+B) Um registro na raiz.
+over B: o registro leva a parada a derrubar o runtime que a execução iniciou.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ decisions-render.sh <session>
+<session>/decisions-items.txt:21: D9: no 📌 line
+<session>/decisions-items.txt:21: D9: no ❗ line
+<session>/decisions-items.txt:21: D9: option 2 is lettered C, where it takes B
+<session>/decisions-items.txt:21: D9: the recommendation on line 6 has no line above it that answers its merit; add "🔎 <what reaching the defect takes, whether a run reproduced it or only a reading found it>; <who uses the path, in the tree and in the known consumers>"
+exit 1
+--- decisions.txt
+Decisões: <now>
+
+Responda pelo ID e pela letra (ex.: D11A).
+
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
+
+As respondidas ficam em <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D11. Entra no topo?
+==============================================================================
+
+   📌 a decisão nova
+
+   ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D11A, porque sobre B c.
+
+
+==============================================================================
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
+   dos itens da sessão?
+==============================================================================
+
+   📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada
+      sessão, com as letras trocadas de lugar
+
+   ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
+      outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
+
+   ⏸ espera a escolha do formato, que só ele faz
+
+   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
+      que o formato é do script e não da memória de uma sessão, que o
+      reescreve a cada turno.
+
+   B) A sessão escreve o arquivo à mão, como até aqui.
+
+   C) O arquivo é escrito por um hook a cada resposta.
+
+   Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
+   outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
+   não conhece a ordem em que as opções foram mostradas.
+--- decisions-respondidas.txt
+Decisões respondidas, na ordem em que foram respondidas
+
+D8 (<now>): Mantém o nome do arquivo?
+   Resposta: A, mantém
+
+--- decisions-items.txt
+# the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
+D11. Entra no topo?
+📌 a decisão nova
+❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+A) Sim.
+B) Não.
+over B: c.
+
+D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
+📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
+❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -487,9 +724,9 @@ over B: x
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
-<session>/decisions-items.txt:22: A) Pedir ao administrador que reverta pelo hipervisor.
+<session>/decisions-items.txt:25: A) Pedir ao administrador que reverta pelo hipervisor.
 <session>/decisions-items.txt: plans on a third party, or rejects an option for depending on one, in a text that names no access of the session that failed; do what the session's access reaches, and name a third party only for a step a tool result of the turn shows it cannot take, with the command and what it printed
-<session>/decisions-items.txt:22: A) Pedir ao administrador que reverta pelo hipervisor.
+<session>/decisions-items.txt:25: A) Pedir ao administrador que reverta pelo hipervisor.
 <session>/decisions-items.txt: asks a third party and names no addressee: an issue of ours that names no one is no ask, the party never reads it; name them with @login, an address or a Channel: line where they read it, or hand the maintainer the step with the channel named
 exit 1
 --- decisions.txt
@@ -497,7 +734,7 @@ Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D11A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -509,6 +746,9 @@ D11. Entra no topo?
    📌 a decisão nova
 
    ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    A) Sim.
 
@@ -527,6 +767,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -552,6 +795,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D11. Entra no topo?
 📌 a decisão nova
 ❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: c.
@@ -559,6 +803,7 @@ over B: c.
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -569,6 +814,7 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 D13. Como reverter as máquinas?
 📌 as máquinas de teste precisam voltar ao estado limpo
 ❗ o que a sessão executa lá ela faz com o acesso que tem
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Pedir ao administrador que reverta pelo hipervisor.
 B) Reverter da sessão.
 over B: não depende de ninguém.
@@ -576,14 +822,14 @@ over B: não depende de ninguém.
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
-<session>/decisions-items.txt:19: D14: the recommendation rests on what its option leaves undone, its size or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs
+<session>/decisions-items.txt:21: D14: the recommendation rests on what its option leaves undone, its size or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs
 exit 1
 --- decisions.txt
 Decisões: <now>
 
 Responda pelo ID e pela letra (ex.: D11A).
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 
@@ -595,6 +841,9 @@ D11. Entra no topo?
    📌 a decisão nova
 
    ❗ é a que ele lê primeiro
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    A) Sim.
 
@@ -613,6 +862,9 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde
       outra pergunta
+
+   🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem
+      um chamador e nenhum consumidor conhecido a usa
 
    ⏸ espera a escolha do formato, que só ele faz
 
@@ -638,6 +890,7 @@ D8 (<now>): Mantém o nome do arquivo?
 D11. Entra no topo?
 📌 a decisão nova
 ❗ é a que ele lê primeiro
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: c.
@@ -645,6 +898,7 @@ over B: c.
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -655,6 +909,7 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 D14. Documenta o limite?
 📌 a parada lê os arquivos instalados
 ❗ um arquivo removido sob a execução muda a parada
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Uma cláusula no guia.
 B) Um registro na raiz.
 over B: não adiciona nada à raiz para duas sequências que nada na árvore roda.
@@ -668,7 +923,7 @@ Decisões: <now>
 
 Responda pelo ID e pela letra.
 
-Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou
+Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou
 
 As respondidas ficam em <session>/decisions-respondidas.txt.
 

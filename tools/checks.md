@@ -1165,7 +1165,7 @@ ceiling, and the last names a session Claude Code keeps no transcript of (luaink
 it prints and to the `decisions.txt`, `decisions-respondidas.txt`, `decisions-items.txt` and `decisions.sum` it
 leaves, kept in `cases/decisions-render.txt`, over the items of a session it writes, at a first render, after an
 answer, after a decision written under the others, over an item whose recommendation rests on keeping an API,
-over an item that breaks the layout and with nothing open:
+over an item that breaks the layout, one with no `🔎` line or whose line leaves a question unanswered, and with nothing open:
 the maintainer's layout of 2026-12-10, the rule above and under each question, the body at three spaces, the
 recommendation that names every other option and an option never relettered once shown, is the script's and no
 session's memory (luainkernel/harness#385), and so is the place a new decision takes, at the top of the items
@@ -1377,7 +1377,7 @@ two sequences nothing in the tree runs", and one of those sequences was a packag
 kernel script while it runs, which the option left to a stop that exits 0 with the runtime registered.
 The maintainer asked "o merito eh soh nao mudar o cli?", then "deveria ter um hook para questionar o
 merito sempre". The check is that hook where each path already runs it, the reply `on-stop.sh` reads, the
-recommendation `decisions-render.sh` hands it from each item, and a body, a review or a
+options and the recommendation `decisions-render.sh` hands it from each item, and a body, a review or a
 comment, a run's returns posted among them, and its message carries the three questions of the merit: what
 reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path,
 in the tree and in the known consumers; and what the option buys over each other, beside what each costs.
@@ -1390,7 +1390,8 @@ the tree and in the known consumers, by the words that say it, "ran", "a reading
 A decision without the line, or whose line leaves a question unanswered, is named with the question, and
 each decision of a text carries its own, so a second decision does not borrow the first's. The check reads
 that the answers are given, not that they are true: the line says what the session found, and the maintainer
-reads it.
+reads it. A decision of `decisions-items.txt` carries it as a line beside `📌` and `❗`, which
+`decisions-render.sh` lays out in `decisions.txt` under the legend "🔎 alcance e uso".
 A decision, two lettered options and a recommendation, that carries no ID `D1` is named,
 and so are two or more brought without a table whose rows open with their IDs: the maintainer answers
 by the ID, `D3 B`, and asked for both after a reply that made him spell out which decision he meant.
