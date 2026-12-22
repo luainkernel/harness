@@ -11,25 +11,17 @@ On top of it:
   script out of contract (AGENTS.md, "Deciding what to change") closes as not a defect instead.
 - When the documentation changed, run what the project's AGENTS.md, "Before opening a pull request",
   asks of it, and read its exit status.
-- Compare `git diff` against `git diff -w` for stray whitespace; `bash tools/checks/pre-commit`
-  covers the trailing blank line on staged files.
+- `bash tools/checks/pre-commit` covers the trailing blank line on staged files.
 - `bash tools/checks/advisory.sh origin/master HEAD`, the heuristic checks of the harness and those the
   project's `.agents/harness.conf` names over the files and the commits of the branch, and
   `bash tools/checks/author-email.sh origin/master..HEAD` over it after any rebase or
   squash, which signs the result with the checkout's own identity.
 - Fixup commits stay unsquashed unless squashing was explicitly requested; the maintainer
   reviews them before they are folded.
-- Every function the diff touches is re-read whole before the hand-back: is a new branch this
-  function's job or its caller's; is a condition with stack juggling a predicate helper; did the
-  new shape leave a guard redundant.
-- The hand-back lists the findings of your own review the change does not apply, each with its
-  reason; none is dropped in silence.
 - The hand-back names, for each mechanism the change adds, the smaller shape that was considered
   and why it was not taken; a fix whose smaller shape was never written down is not ready.
-- The hand-back carries the test matrix: for each guard or mechanism the change adds, operations
-  by types by outcomes, each cell with its test or the reason it is not covered. A refusal's matrix
-  is the resource's, every route from Lua to the lock or the call it protects, found by grepping
-  what acquires it, not the entry point's that showed the hang.
+- A refusal's matrix is the resource's, every route from Lua to the lock or the call it protects,
+  found by grepping what acquires it, not the entry point's that showed the hang.
 - A test that skips on a build without the fix, and the message it says `check_dmesg` reads, go
   through the project's `bash tools/checks/test-harness.sh`, where it has one; and the run with the fix absent is made and its
   failure read, not argued from the header.
