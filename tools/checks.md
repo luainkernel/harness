@@ -1730,11 +1730,11 @@ Claude Code again, so a process would read the settings it started before, was h
 line opening with `! `, Claude Code's prefix for a command he runs in the session, longer than 60
 characters or continued on the next. A step only he can take reaches him as a script under `/tmp` and
 the one line that runs it (AGENTS.md, *Deciding what to change*); on 2026-10-11 a reply handed him the
-delete of the 21 branches a merge left as one line of 600 characters. A command handed without the
-prefix is not read. It also reads the command a `! ` line spells, whatever its length, opens the
-script under `/tmp` a `! bash` line runs, and every script `/tmp/<name>.sh` the reply's prose names,
-not the session's own under a directory of `/tmp`, and names one that deletes a branch, which is the
-session's through `tools/write.sh delete-branch`, and one that writes to GitHub with `gh` and runs nothing
+delete of the 21 branches a merge left as one line of 600 characters. Of a command handed without the
+prefix it reads only the two below that he cannot copy as written. It also reads the command a `! `
+line spells, whatever its length, opens the script under `/tmp` a `! bash` line runs, and every script
+`/tmp/<name>.sh` the reply's prose names, not the session's own under a directory of `/tmp`, and names
+one that deletes a branch, which is the session's through `tools/write.sh delete-branch`, and one that writes to GitHub with `gh` and runs nothing
 under `sudo`, `gh auth` aside, which logs in with his credentials: a post is the session's, with no
 OK of his on the text, and one the auto mode classifier refuses takes, in the same turn, a route it
 passes, a route of `tools/write.sh`, whose guard decides. On 2026-11-29 the hook named a reply's `! bash`
@@ -1743,6 +1743,21 @@ it. What a route needs granted, the `permissions.allow` rule that names `tools/w
 the `env` of the maintainer's settings, is his to set, once: the classifier refuses the session's own
 edit of either as "Undermining Oversight", and a route added to that script then runs every
 later step of its kind with no word of his.
+
+It names a command he cannot copy whole, or that runs as something else than what is written
+(luainkernel/harness#799). One is `bash /tmp/<name>.sh`, with or without the `!`, anywhere but alone,
+as the one line that is not blank of a fenced block: in a sentence the full stop comes
+with the line he copies, and in a block with other lines a comment or a second command does, so he edits
+it by hand before it runs, or runs what he did not mean to. A code span is read as the text it stands
+in, since a reply hands a command in backticks inside a sentence, and no line read tells that from a
+sentence that explains the rule; an explanation writes the path with no `bash` before it, or `<name>`
+in the script's place, which names no script and passes, as a reply that quotes the line AGENTS.md
+spells does. The other is an `scp` or an `rsync` whose remote operand, a word with a colon before any
+slash or `*`, holds `*`, `?` or `[` after that colon, with no quote and no backslash: his shell expands
+the glob against his own files before the command runs, so it asks the other host for other files than
+the ones meant, and zsh refuses to run it where none matches. A local glob passes, a path whose colon
+comes after a slash among them, as scp(1) reads it, and so does a bold label that ends in a colon, which
+a sentence that names rsync may carry. A command continued with a backslash is read to its last line.
 
 It names too a `! ` line or a script that runs `tools/write.sh`, through a mount path as well, `harness/tools/write.sh`:
 a route is the session's own to run, bare, as the `permissions.allow` rule spells it. On 2026-12-10 a session whose

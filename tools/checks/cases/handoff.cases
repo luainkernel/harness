@@ -5,14 +5,43 @@
 # command of a "! " line, the script a "! bash" line runs and the script its prose names
 fails	! bash tools/write.sh merge o/r 1 abc\n
 fails	! bash harness/tools/write.sh delete-branch o/r b\n
-fails	Run this and it merges:\n\n! bash /tmp/handoff-cases-route.sh
+fails	Run this and it merges:\n\n```\n! bash /tmp/handoff-cases-route.sh\n```
 fails	The merge is in /tmp/handoff-cases-route.sh, which you run.
-fails	! bash /tmp/handoff-cases-sudo-route.sh
+fails	Both steps, in one script:\n\n```\n! bash /tmp/handoff-cases-sudo-route.sh\n```
 # what only the maintainer can run is no route, with the line short or the script named
-silent	! bash /tmp/handoff-cases-reboot.sh
+silent	Only you can reboot:\n\n```\n! bash /tmp/handoff-cases-reboot.sh\n```
 silent	The reboot is in /tmp/handoff-cases-reboot.sh, which you run.
 silent	! sudo systemctl reboot\n
 silent	The route is bash tools/write.sh merge, which I run myself.
+# a script he runs is copied whole only as the one line that is not blank of a fenced block
+fails	One step is yours: run `! bash /tmp/handoff-cases-reboot.sh`.
+fails	Run bash /tmp/handoff-cases-reboot.sh in your terminal.
+fails	The reboot is next:\n\n! bash /tmp/handoff-cases-reboot.sh\n\nThen I check.
+fails	Reboot, after the comment:\n\n```\n# boots the new kernel\n! bash /tmp/handoff-cases-reboot.sh\n```
+fails	Reboot, the stop included:\n\n```\n! bash /tmp/handoff-cases-reboot.sh.\n```
+fails	Reboot, then an echo:\n\n```\n! bash /tmp/handoff-cases-reboot.sh && echo ok\n```
+fails	```! bash /tmp/handoff-cases-reboot.sh```
+fails	As root:\n\n```\nsudo bash /tmp/handoff-cases-reboot.sh\n```
+silent	Build first:\n\n```\nmake\nmake install\n```\n\nThen reboot:\n\n```\n\nbash /tmp/handoff-cases-reboot.sh\n\n```
+silent	1. Reboot:\n\n   ```sh\n   ! bash /tmp/handoff-cases-reboot.sh\n   ```
+silent	Between tildes:\n\n~~~\n!bash /tmp/handoff-cases-reboot.sh\n~~~
+silent	A step of yours reaches you as `! bash /tmp/<name>.sh`, alone in its block.
+# a glob after the colon of a remote operand is expanded by his own shell, against his own files
+fails	Fetch the release:\n\n```\nscp vm:/srv/out/v1/* .\n```
+fails	Run `scp vm:/srv/out/guide/*.pdf .` on your machine.
+fails	Fetch the packages:\n\n```\nrsync -av vm:/srv/out/v1/*.deb .\n```
+fails	Fetch either archive:\n\n```\n! scp vm:/srv/out/v?.tar.gz .\n```
+fails	Fetch two of the builds:\n\n```\nscp vm:/srv/out/v0.[23].deb .\n```
+fails	Fetch both on two lines:\n\n```\nscp vm:/srv/a.deb \x5c\n    vm:/srv/out/*.deb .\n```
+silent	Fetch the directory:\n\n```\nscp -r vm:/srv/out/v1 .\n```
+silent	Quoted for your shell:\n\n```\nscp 'vm:/srv/out/v1/*' .\n```
+silent	Escaped for your shell:\n\n```\nscp vm:/srv/out/v1/\x5c* .\n```
+silent	Double quoted for your shell:\n\n```\nscp "vm:/srv/out/v1/*" .\n```
+silent	Send them:\n\n```\nscp ./dist/*.deb vm:/srv/in/\n```
+silent	Send the logs of the run:\n\n```\nscp ./logs/run-10:*.log vm:/srv/in/\n```
+silent	The rsync stopped. **Cause:** the disk of the vm is full.
+silent	The glob vm:/srv/out/* failed under zsh; now run scp -r vm:/srv/out .
+silent	Run scp -r vm:/srv/out . again.\nThe glob vm:/srv/out/* was what zsh refused.
 # file:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 # args
