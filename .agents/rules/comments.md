@@ -35,7 +35,8 @@ paths:
   look up: `/* before the walks: its GC step may run a finalizer that changes the table */`, above
   `set.new`'s allocation, made the maintainer ask what the walks, the finalizer and the table were;
   `/* before count and load read the table: allocating may run a __gc that changes it between them */`
-  names the two functions, the metamethod and what moves.
+  names the two functions, the metamethod and what moves. A line that moves takes its comment rewritten
+  against what it now sits beside.
 * A comment about a specific call goes on that call's line, not above the function signature, and
   the call is the one the fact is about: `%pe keeps the sign` is about the `snprintf` that formats
   the errno, and the `buf + 1` on the line below reads on from it; put on the `lua_pushstring`
@@ -54,6 +55,11 @@ paths:
   errname keeps the sign */` reads as a case special to that errno; `/* %pe keeps the sign, e.g.
   "-ENOENT" */` says the rule and
   shows one value of it. A bare example reads as the whole.
+* A value the code owns, a constant's, a default or a limit, is not copied into a comment, which names the
+  constant.
+* An invariant is worded in the direction it binds, naming the side that is bounded: "one runtime per
+  CPU".
+* A comment that points at a document names the file and never a section number, which renumbers.
 * When the surprise is the call itself, a `put` where the tree would `stop`, the comment on the
   call's line gives the one reason it is not the expected call, `/* last reference: a stop would
   lock, and this can run in softirq */`; when the alternative is the other arm of the same `if`,
@@ -78,8 +84,9 @@ paths:
   keeps none on any of its own. A comment describing what such a helper does restates the code; the
   fix is removing it, not trimming it. A block survives only for a reason the code cannot state, as
   `checkkey`'s zero-size note does.
-* Public functions and object types get LDoc comments. Use `@type <class>` names that do not collide
-  with a function name, or LDoc will attach the wrong things.
+* Public functions and object types get LDoc comments, what each takes and returns in tags and not in
+  prose. Use `@type <class>` names that do not collide with a function name, or LDoc will attach the wrong
+  things.
 * LDoc does not surface a method a class inherits. To show it on the subclass's page, add a doc-only
   `@function <class>:<method>` block there, with no function under it. A `--` comment placed directly
   before a `---` doc block silences that block; keep any rationale note above the doc block or inside
@@ -98,8 +105,8 @@ paths:
 * Enumerate in one place only, and prefer none: a list of modules that adopt a rule rots on the next
   adoption, and the list of who calls a guard is the code. Restrictions on using a function are
   documented on that function, in its own `@raise`, where the caller reads.
-* A doc block and the code it describes share vocabulary: an `@raise` states its condition in the
-  same words as the error message it documents, and a rename in the code is a rename in the prose
+* A doc block, a document and the code they describe share vocabulary: an `@raise` states its condition in
+  the same words as the error message it documents, and a rename in the code is a rename in the prose
   above it. An error message that names an API element quotes its canonical name, `rcu.table` and
   not a paraphrase of it; the name is looked up, never composed.
 

@@ -68,6 +68,8 @@ named, not one discovered at that consumer's build.
   paths is not a guarantee: make it structural or do not offer it. Merging a half measure and opening
   a follow up that deletes it pollutes the history across pull requests the same way a commit that
   undoes another one pollutes a branch.
+* A sweep greps the widest form of what it replaces, the word and not the phrase, judges each hit, and
+  ends on a grep that finds none left.
 * Removing a check as redundant is verified, not asserted: trace the invariant to whoever establishes
   it and confirm every path that sets the value does.
 * A function's contract — that it only reads, that it never sleeps, what it returns — is read from its

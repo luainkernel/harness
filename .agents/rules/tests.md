@@ -37,6 +37,8 @@ Tests are shell scripts emitting KTAP plus a kernel side Lua script.
   started is undone before the first check, so a failing check leaves nothing for the next case to
   trip on. A case that returns from a check with its program still attached turns one failure into
   one per case after it;
+* a test that mounts or unmounts, or runs a tool that does, runs in a mount namespace of its own,
+  `unshare --mount`: in the host's, a wrong path unmounts the host's filesystems;
 * a test does not depend on what else runs on the host: when a host process — a network manager, say
   — can race it by acting on a resource the test created, make the test robust to any such process,
   not wired to silence one by name, which does not carry to another distro or to CI;
