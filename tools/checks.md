@@ -1012,7 +1012,8 @@ item, he wrote "eu tinha dado ordem expressa de termos um script para montar ess
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
 turn at 300k tokens or more to write a hand-off at the next boundary, a run returned or a pull request merged,
 to the project's `scratch/handoff/` under its process and the session's id: the open decisions by their IDs, the runs in
-flight with their scratch directories and the pull requests that wait, and then to end the reply on the
+flight with their scratch directories, the pull requests that wait, what the next session launches first and the
+holds still in force, and then to end the reply on the
 clear notice `clear-notice.sh` prints. Each request carries the whole thread again: from 2026-10-28 to 2026-11-25 the sessions' own
 thread weighed 33.8% of all the project's requests, 77% of its requests past 300k tokens, and the
 maintainer chose the hand-off over a compaction at the boundary, whose summary is all that survives of
@@ -1412,6 +1413,15 @@ any reply that asks whether to launch, "posso lançar", "disparo agora?", "may I
 on 2026-12-21 a session asked it of the next item of a queue he had ordered, and the next day, asked "pq nao
 tem nada disparado aqui?", ended its answer on the same question, "ja devia ter lancado". Of a month's replies on
 that host six asked it, one of them under a decision's ID.
+
+`handoff-wait.sh` reads, in the same hook, the hand-off the session wrote, for a line that holds a step for the
+maintainer's word, "com o OK dele", "espera o OK dele", "awaiting his go", with no `D<number>` on it: the question
+above went into the hand-off as "Próximo passo, com o OK dele", beside a limit on the week's pull requests he had
+lifted that evening, and the session the clear started obeyed both and launched nothing. What waits on him is a
+decision the file of the decisions holds by its ID, and the rest is written as what the next session launches
+first, which `handoff-ask.sh` asks a hand-off to carry, with each hold still in force in his words and what ends it.
+Of the 110 hand-offs that host kept, it names four. It reads no limit written with no word of his, "teto semanal",
+which only that text asks for. It passes silent where the project replaces the decision convention.
 
 `clear-notice.sh` reads the same reply in the same hook, with the session's hand-off, the path
 `on-prompt.sh` names for its process and its session, and its transcript: a reply that says the

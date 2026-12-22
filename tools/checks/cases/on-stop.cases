@@ -192,4 +192,9 @@ block	Lancei a #124.\n\nA suite da #123 está rodando.
 block	A suite da #123 está rodando.\n\nMergeei a #122 e lancei a #124.
 block	Lancei a #124.
 block	Não há outro item pronto agora.
-
+# a hand-off that holds a step for the maintainer's word with no decision's ID, and one that names it as a launch
+# env: CLAUDE_PID=4343
+# cwd: held
+block	Commitei e empurrei o branch.
+# cwd: launching
+silent	Commitei e empurrei o branch.

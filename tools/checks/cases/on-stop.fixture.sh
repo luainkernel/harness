@@ -8,7 +8,8 @@
 # calls its name says; replaced, a project that replaces the decision convention; and the mark
 # on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name;
 # woken, a turn a run's notification started after a reply that ended on the clear notice, and spoken,
-# one a message of the maintainer's started after it.
+# one a message of the maintainer's started after it; and held and launching, directories whose hand-off,
+# of the process 4343, holds a step for his word or names it as a launch.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -124,4 +125,9 @@ mkdir -p "$dir/scratch/auto" && touch "$dir/scratch/auto/4242"
 # a session its transcript titles, whose directory under /tmp, a link to one here, holds a decisions.txt no render wrote
 jq -nc '{type: "custom-title", customTitle: "on-stop-cases"}' > "$dir/titled.jsonl" || exit 1
 mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && ln -sfn "$dir/session" /tmp/session-on-stop-cases || exit 1
+
+# a session whose hand-off holds a step for the maintainer's word, and one whose hand-off names it as a launch
+mkdir -p "$dir/held/scratch/handoff" "$dir/launching/scratch/handoff" || exit 1
+printf '## Próximo passo, com o OK dele\n' > "$dir/held/scratch/handoff/4343-cases.md" || exit 1
+printf '## Próximo passo, a lançar primeiro\n' > "$dir/launching/scratch/handoff/4343-cases.md" || exit 1
 
