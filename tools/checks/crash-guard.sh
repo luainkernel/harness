@@ -73,19 +73,19 @@ fi
 cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
 trees=
 if [ -n "$cwd" ] && ! runs_first "$cmds" && ! moves "$(command_text "$input")"; then
-	trees=$(install_dirs "$cmds" "$cwd" | while read -r dir; do
+	trees=$(install_dirs "$cmds" "$cwd" | while IFS= read -r dir; do
 		git -C "$dir" rev-parse --show-toplevel 2>/dev/null || exit 1
 	done) || trees=
 fi
 if [ -z "$trees" ]; then
 	project=${CLAUDE_PROJECT_DIR:-$cwd}
 	[ -d "$project" ] || exit 0
-	trees=$(git -C "$project" worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2}')
+	trees=$(git -C "$project" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p')
 fi
 
-removed=$(printf '%s\n' "$trees" | while read -r tree; do
+removed=$(printf '%s\n' "$trees" | while IFS= read -r tree; do
 	[ -d "$tree" ] || continue
-	dropped_guards "$tree" '*.c' '*.h' | sed "s|^|$tree: |"
+	dropped_guards "$tree" '*.c' '*.h' | while IFS= read -r line; do printf '%s: %s\n' "$tree" "$line"; done
 done)
 [ -z "$removed" ] && exit 0
 
