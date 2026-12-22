@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Writes, in the empty directory <dir>, what release-guard.cases reads: a gh on stub/ that answers, only
+# Writes, in the empty directory <dir>, what release-guard.cases reads: the JSON files an --input names,
+# own/, a checkout whose origin is the harness, and a gh on stub/ that answers, only
 # with the token in key, that the default branch of every repository is master, and for its releases:
 # 1 a draft tagged v0.1.2 cut on 1111..., on the trunk, carrying the agent-review status and passing its
 # workflow runs; 2 the same draft tagged v0.1.3; 3 the same published; 4 the same cut on master, a
@@ -17,6 +18,11 @@
 
 cd "$1" || exit 1
 printf cases > key
+# the JSON gh api --input sends, and a checkout of the harness for a write that names no repository
+echo '{"tag_name": "v0.1.2", "draft": true}' > draft.json
+echo '{"tag_name": "v0.1.2"}' > nodraft.json
+echo '{"draft": false}' > publishing.json
+git init -q own && git -C own remote add origin https://github.com/luainkernel/harness.git
 mkdir -p stub
 cat > stub/gh <<'STUB'
 #!/bin/sh
