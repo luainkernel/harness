@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # event: Stop
+# the items of the session, whose D61 a reader passed (decision-read.sh)
+# env: DECISION_ITEMS=asked.md
 # a decision handed over without its options, a long command to copy, a clear with no notice and an issue named by its number alone
 block	A ordem dos commits é decisão sua.
 block	Rode isto:\n\n! git -C /w push --force-with-lease=b:0123456789abcdef0123456789abcdef01234567 origin HEAD:refs/heads/b
@@ -70,6 +72,10 @@ block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.
 # each way a turn writes the file
 # transcript: write.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# an item no reader read as it stands is named before the maintainer reads the reply
+# env: DECISION_ITEMS=unread.md
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+# env: DECISION_ITEMS=asked.md
 # transcript: edit.jsonl
 silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: multiedit.jsonl

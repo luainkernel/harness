@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# decision-packet.sh over the items and the gh decision-packet.fixture.sh writes
+# args
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# the diff is cut where the packet is written, and one GitHub does not give is said so
+named	. D1
+named	. D3
+# a thread GitHub does not answer for leaves no packet, and an ID with no item none either
+status 1	. D2
+status 1	. D4

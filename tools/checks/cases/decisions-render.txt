@@ -1058,3 +1058,21 @@ D10 (<now>): Outra?
 --- sha256sum -c
 decisions.txt: OK
 decisions-items.txt: OK
+$ decisions-render.sh <session>, in a session
+<session>/decisions-items.txt:1: D20: no reader has read this item as it stands: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
+exit 1
+$ decisions-render.sh <session>, in a session
+exit 0
+1
+$ decisions-render.sh <session>, in a session
+<session>/decisions-items.txt:1: D20: no reader has read this item as it stands: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
+exit 1
+$ decisions-render.sh <session>, in a session
+<session>/decisions-items.txt:1: D20: the reader refutes it, so it goes back to you and not to the maintainer:
+<session>/decisions-items.txt:1: D20:   no gain holds over B
+<session>/decisions-items.txt:1: D20:     given: num turno (tools/decisions-render.sh:42)
+<session>/decisions-items.txt:1: D20: check what it says, fix the item, or, where the reader is wrong, add under it `checked <letter or ❗>: <what you checked, with its path and line>`, and read it again
+exit 1
+$ decisions-render.sh <session>, in a session
+exit 0
+1

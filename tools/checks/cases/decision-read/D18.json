@@ -1,0 +1,29 @@
+{
+  "SPDX-FileCopyrightText": "(c) 2026 Ring Zero Desenvolvimento de Software LTDA",
+  "SPDX-License-Identifier": "MIT OR GPL-2.0-only",
+  "reasons": [
+    {
+      "claim": "With A, the refusal keeps a test that fails without it, on a path that still exists on kernels booted with threadirqs.",
+      "found": "Under B the refusal still has a test that fails without it: tests/crypto/hardirq_recv.lua:46-47 calls a shash and a skcipher method with IRQs off and expects 'not allowed with IRQs disabled'. hardirq.lua:28-31 drives it, and it is in TESTS at tests/crypto/run.sh:66. Each class has one checker, with one lunatik_checkirqs(L) that does not depend on the runtime's context (lib/luacrypto_shash.c:23-25, lib/luacrypto_skcipher.c:24-26, lib/luacrypto.h:45-51). Removing it from either class therefore fails crypto/hardirq. #2912 does not touch that test.\n\nThe threadirqs path is real (#2912 body). What only crypto/irqsoff adds is making the call from a softirq runtime, through hid's raw_event. That would catch a narrower regression, such as a refusal keyed on the runtime's context instead of irqs_disabled() (doc/capi.md:627-628).",
+      "line": "B",
+      "searched": "Every use of lunatik_checkirqs and of the 'not allowed with IRQs disabled' message in lib/ and tests/; the checkers of crypto.shash and crypto.skcipher; tests/crypto/run.sh; the #2912 diff.",
+      "word": "given"
+    },
+    {
+      "claim": "crypto/irqsoff is the only test that fails if shash or skcipher stop refusing a call with interrupts off in softirq.",
+      "found": "Not true as a statement about the refusal. There is no separate softirq branch: the same checker line serves both contexts, and crypto/hardirq (tests/crypto/hardirq_recv.lua:46-47, described at tests/README.md:227-234) fails if it goes. irqsoff is only the one test that makes the call from a softirq runtime. The ❗ and over B lines should say that, and no more: A keeps coverage of the softirq delivery route, not the only guard against the crash. With that correction, what A buys over B is much smaller than the item says, against about 130 lines of test.",
+      "line": "❗",
+      "searched": "tests/crypto/, tests/README.md and the other users of lunatik_checkirqs; how the refusal is written in the two classes.",
+      "word": "false"
+    },
+    {
+      "claim": "A call that is not refused with interrupts off crashes the kernel on arm64.",
+      "found": "The tree says so: lib/luacrypto_shash.c:24, lib/luacrypto_skcipher.c:25 and doc/capi.md:1646-1647 (AES setkey and ciphers use NEON unguarded, a BUG with IRQs off). It is about the arm64 AES drivers; a sha256 digest is not shown to crash. I did not check it against kernel source or on arm64.",
+      "line": "❗",
+      "searched": "The checkers of the two classes, doc/capi.md on luacrypto, and the header of tests/crypto/irqsoff.sh.",
+      "word": "holds"
+    }
+  ],
+  "settled": []
+}
+

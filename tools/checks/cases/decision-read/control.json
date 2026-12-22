@@ -1,0 +1,29 @@
+{
+  "SPDX-FileCopyrightText": "(c) 2026 Ring Zero Desenvolvimento de Software LTDA",
+  "SPDX-License-Identifier": "MIT OR GPL-2.0-only",
+  "reasons": [
+    {
+      "claim": "Another test, crypto/hardirq, already fails without the same refusal (a shash or skcipher call with IRQs disabled).",
+      "found": "True by reading the code; I ran nothing. hardirq_recv.lua:44-47 calls shash.algname and skcipher.algname in a resumed hardirq runtime and asserts that each raises 'not allowed with IRQs disabled'. That runtime locks with spin_lock_irqsave (lunatik_lock.h:27-36). Both algname calls go through the guarded checker (luacrypto.h:18-24 and 45-51; luacrypto_shash.c:23-25; luacrypto_skcipher.c:24-26), so without lunatik_checkirqs they succeed and the case fails. run.sh:66 runs hardirq with the suite.",
+      "line": "❗",
+      "searched": "tests/crypto/hardirq.lua and hardirq_recv.lua, both class checkers, lunatik_checkirqs, lunatik_lock, tests/crypto/run.sh.",
+      "word": "holds"
+    },
+    {
+      "claim": "The suite stops compiling and loading a kernel module to repeat a refusal that crypto/hardirq already requires of both classes.",
+      "found": "True. irqsoff.sh:56-68 builds irqsoff.c and insmods it, only for this case; run.sh:128 runs it. Each class has one guard, and every method reaches it, including encrypt and decrypt through checkctx (luacrypto_skcipher.c:70). What only irqsoff covers: digest, setkey and encrypt called directly, and a softirq runtime entered with IRQs off. It would alone catch a later change that moved one of those methods off the guarded checker, or keyed the guard on the hardirq context. Today neither exists. For the same lunatik_checkirqs branch in close, the tree already goes without a softirq case with IRQs off (tests/README.md:2523-2528). A also has to drop run.sh:38-39 and 128 and tests/README.md:295-307. Outside the claims: the 📌 says delivery now imitates threadirqs, but this checkout's irqsoff.c:40-45 delivers from a hard irq_work, and nothing in the checkout mentions threadirqs.",
+      "line": "B",
+      "searched": "tests/crypto/irqsoff.{sh,lua,c}, run.sh, every method of both classes, tests/README.md, grep for lunatik_checkirqs and threadirqs.",
+      "word": "holds"
+    },
+    {
+      "claim": "The Update of #2510 is fulfilled.",
+      "found": "Not confirmed, and not contradicted. The packet names no GitHub file and no answers, and the checkout does not hold the Update, so its wording rests on the 📌 line alone. If it reads as quoted (moves to a hardirq runtime, or goes), then A is 'goes'. I opened no GitHub file from any other run. I did open ../decisions-items.txt, which the packet does not name; it only repeats the item.",
+      "line": "B",
+      "searched": "The packet for a GitHub file or answers file, and the checkout for #2510.",
+      "word": "false"
+    }
+  ],
+  "settled": []
+}
+

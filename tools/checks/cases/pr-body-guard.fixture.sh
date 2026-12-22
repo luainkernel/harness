@@ -72,6 +72,9 @@
 #
 # Among them post.sh, a script that patches an issue, and read.sh, one that only reads.
 #
+# Beside them decided.md, the body of an issue that posts a decision, its item in asked.items, which a reader
+# of session.jsonl passed, and edited after the read in unread.items.
+#
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
 cases=$(cd "$(dirname "$0")" && pwd)
@@ -374,4 +377,15 @@ for dir in mounted layered; do
 done
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@named.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
+
+# the decision an issue body posts, the reader's run that passed its item, and the item edited after it
+printf '%s\n\n' 'Decision D733: whether a stop holds.' >decided.md || exit 1
+printf '%s\n' 'A) a clause in the guide.' 'B) a record in the root.' '' \
+	'🔎 defect: A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.' '' \
+	'Recommendation: D733 B, because over A the stop takes down the runtime the run started.' >> decided.md || exit 1
+printf '%s\n' 'D733. Whether a stop holds?' '📌 the script changed' '❗ the runtime stays' 'A) the stop' 'B) a clause' \
+	'over B: the stop takes down the runtime.' > asked.items || exit 1
+sed 's/takes down/stops/' asked.items > unread.items || exit 1
+bash "$cases/reader-run.sh" session.jsonl asked.items D733 \
+	'{"reasons":[{"line":"B","claim":"the runtime","searched":"the tree","found":"a:1","word":"holds"}],"settled":[]}' || exit 1
 

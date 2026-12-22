@@ -830,3 +830,11 @@ inject	gh issue edit 404 --title 'ring: a wake is dropped'
 silent	gh issue create --title 'ring: a wake is dropped late' --body-file new.md --label 'severity: low'
 # event: PreToolUse
 # env: PATH=/usr/local/bin:/usr/bin:/bin
+# a decision an issue edit posts passes once a reader passed the item of its ID, and not once the item is
+# edited after the read (decision-read.sh)
+# transcript: session.jsonl
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: DECISION_ITEMS=asked.items
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@decided.md
+# env: DECISION_ITEMS=unread.items
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@decided.md

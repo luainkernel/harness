@@ -1,0 +1,31 @@
+{
+  "SPDX-FileCopyrightText": "(c) 2026 Ring Zero Desenvolvimento de Software LTDA",
+  "SPDX-License-Identifier": "MIT OR GPL-2.0-only",
+  "reasons": [
+    {
+      "claim": "o POST de merges passa a ser recusado hoje, e não quando as quatro grafias estiverem fechadas",
+      "found": "False: there is no wait of the kind claimed, and A does not by itself get the refusal today. (1) The #743 diff already refuses the spellings of all four issues. Its tools/checks.md hunk and the merge-guard.cases hunk block GraphQL (#503); merge-async, repositories/<id> and gh stack merge (#504); redirection, variable and quoted -X GET (#682); and a query string (#747). The stacked-guard.cases hunk covers #682's stacked-guard half. So B's growth is already written. The item's 'outras grafias continuam passando' is wrong for this diff; the issues are only still open, because the body closes just #703 and #727. #747 was measured at ede46ca, an earlier head than this diff. (2) If the review answers that fit is not whole, no agent-review status is set (tools/write/agent-review.sh:60; .agents/skills/review-pr/SKILL.md:145-147), and a change to merge-guard.sh merges on no proof (tools/checks/commands.sh:2412). Under A the session therefore cannot merge it without the maintainer's MERGE_OK=1. The fit answer the item cites may be about an older head; no review of the current one appears in the file.",
+      "line": "B",
+      "searched": "The diff of luainkernel/harness#743 in the GitHub file; #747; tools/write/agent-review.sh, tools/checks/commands.sh and .agents/skills/review-pr in the checkout. Nothing was run, and the diff is cut off before its merge-guard.sh hunk.",
+      "word": "false"
+    },
+    {
+      "claim": "Enquanto a PR não entra, o POST de repos/<owner>/<repo>/merges escreve o tronco sem pull request e nenhum guard o recusa",
+      "found": "True on the base tree. merge-guard.sh:42,45 reads only `pr merge` and `pulls/N/merge`. push-guard.sh reads no gh api call. pr-body-guard.sh:253-263 and :606 refuse only a body, a title or an unreadable --input sent to an unguarded endpoint, so `-f base=master -f head=b` passes. #727 and #743 report the same. No call was sent, and GitHub's branch protection was not checked.",
+      "line": "❗",
+      "searched": "tools/checks/merge-guard.sh, push-guard.sh and pr-body-guard.sh in the checkout (base tree); #727 and #743 in the GitHub file.",
+      "word": "holds"
+    }
+  ],
+  "settled": [
+    {
+      "by": "\"D1 answered A by the maintainer on 2026-12-04. `review.js` keeps turning a review not ready while a path of the fit is held only by an open issue. #237, #238, #256, #259 and #266 merge once each one's whole shape is built over the issues that hold its paths [...], and are reviewed again at high then.\" It answers this question with B.",
+      "found": "Comment on luainkernel/harness#193, 2026-12-04T21:34:13Z (GitHub file, 'Answers given on luainkernel/harness')"
+    },
+    {
+      "by": "\"the run turns not ready while it says no one shape holds the rule, nor does `tools/write.sh agent-review` set the status on it\"; a path left to a later change is a finding. A change to merge-guard.sh needs that review at high.",
+      "found": ".agents/skills/review-pr/SKILL.md:145-147; .agents/skills/review-pr/review.js:224-225 and :563-566; tools/write/agent-review.sh:60; CONVENTIONS.md:58-63; tools/checks/commands.sh:2412"
+    }
+  ]
+}
+

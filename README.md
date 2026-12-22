@@ -54,5 +54,5 @@ the workspace names it as `project`, and its commits take the commit gate throug
 A change to the harness is written and reviewed from a project's mount, in a session opened on that
 project: this repository carries no `CLAUDE.md` and no `.claude/skills/`, `.claude/agents/` or
 `.claude/rules/`, so a session opened here runs the guards of its `.claude/settings.json` and loads no
-`AGENTS.md`, no skill and no agent type, the `harness-body-reader` and `harness-host` its review needs among
-them.
+`AGENTS.md`, no skill and no agent type, the `harness-body-reader` and `harness-host` its review needs and the
+`harness-decision-reader` a decision needs among them.

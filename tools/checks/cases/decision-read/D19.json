@@ -1,0 +1,64 @@
+{
+  "SPDX-FileCopyrightText": "(c) 2026 Ring Zero Desenvolvimento de Software LTDA",
+  "SPDX-License-Identifier": "MIT OR GPL-2.0-only",
+  "reasons": [
+    {
+      "claim": "It already happens on master without #2912: examples/spyglass does this with the keyboard notifier.",
+      "found": "examples/spyglass/device.lua:15 creates the fifo in a process runtime and :24-25 hands it to a hardirq one. notifier.lua:30 pushes from the keyboard notifier, a HARDIRQ class (lib/luanotifier.c:288). fifo is SOFTIRQ|MONITOR (lib/luafifo.c:143), so the process side takes spin_lock_bh with IRQs on (lunatik_lock.h:27-38). Traced in the source, not run.",
+      "line": "❗",
+      "searched": "examples/spyglass, lib/luafifo.c, lib/luanotifier.c, lunatik_lock.h, lunatik_obj.c",
+      "word": "holds"
+    },
+    {
+      "claim": "Today a script has no way to share a queue with an interrupt handler without that risk.",
+      "found": "It is true of fifo: it is created with LUNATIK_OPT_NONE (lib/luafifo.c:150), so even one born in a hardirq runtime is locked with bh by a process holder. It is not true of every queue: bpf.map.queue exists (lib/bpf/map.lua:255), its handle is a HARDIRQ class (lib/luabpf.c:390-394), and push has no IRQ guard (lib/luabpf.c:295-306). It needs a pinned BPF map. Open PR #2902, 'queue calls raise with IRQs off', would close that path. I did not read its diff or run either path.",
+      "line": "❗",
+      "searched": "lib/bpf/map.lua, lib/luabpf.c, lib/luafifo.c, lib/mailbox.lua, open pull requests",
+      "word": "false"
+    },
+    {
+      "claim": "resume(obj) keeps working where there is no risk.",
+      "found": "Kept use, and almost all of it is tests. The issue counts six that hand a process-born object to a hardirq runtime: tests/monitor/gfp.lua:38, runtime/vfree.lua:15, runtime/deferred.lua:22, runtime/resume_percpu.lua:51, thread/atomic.lua:26 and crypto/hardirq.lua:30. The item says B changes three tests, which does not match that count. The one example, spyglass/device.lua:25, is at risk and changes under A too. 'Where there is no risk' is also wrong for handlers that run outside an interrupt (see the D line). The issue body's 'What a script sees' section currently describes B (raise at resume and at table read), not A.",
+      "line": "B",
+      "searched": "Every resume( and 'hardirq' use in examples/, lib/ and tests/; issue #1740 body",
+      "word": "kept"
+    },
+    {
+      "claim": "The refusal also catches a softirq runtime called from inside an interrupt.",
+      "found": "Open PR #2912 makes hid's softirq raw_event drop a report delivered in hardirq (luahid_cannotlock in lib/luahid.c). The issue calls hid's 'the one softirq runtime that ran inside an interrupt handler' and stacks both PRs after #2912. I found no other. Without #2912, that case already hangs on the runtime's own lock (#2510), before any object refusal is reached.",
+      "line": "B",
+      "searched": "#2912 diff, classes and contexts in lib/*.c, lib/luanetlink.c, issue #1740 body",
+      "word": "given"
+    },
+    {
+      "claim": "Whoever never uses an interrupt handler pays nothing, whereas C makes every holder pay.",
+      "found": "C would change the lock of every fifo, data and rcu.table (lib/luafifo.c:143, lib/luadata.c:372, lib/luarcu.c:452). A leaves lunatik_lock.h:27 as it is for objects not created in a hardirq runtime and adds only a context test.",
+      "line": "C",
+      "searched": "lunatik_lock.h, the class opts of fifo, data and rcu",
+      "word": "holds"
+    },
+    {
+      "claim": "In C, copying a large data would hold the CPU's interrupts off for the whole copy.",
+      "found": "data is a monitored class (lib/luadata.c:372), and the whole method runs under its lock (lunatik_obj.c:230-245). Under A only a data created in a hardirq runtime pays this.",
+      "line": "C",
+      "searched": "lunatik_obj.c (lunatik_pcallobject), lib/luadata.c",
+      "word": "holds"
+    },
+    {
+      "claim": "The hang stops existing.",
+      "found": "Not under A as written, which refuses only use from inside an interrupt. A hardirq runtime R also runs outside interrupts, for example a kprobe hit from process context, or notifier.vt beside notifier.keyboard. There R holds its lock with IRQs off and may take a process-born object O, which A allows. CPU0: R holds R's lock and spins on O (lunatik_lock.h:35-36). CPU1: a process holds O with spin_lock_bh, IRQs on; an interrupt runs R's callback, and lunatik_run (lunatik.h:72-91) spins on R's lock. Both CPUs hang. The owner check (lunatik_obj.c:260) does not help across CPUs, and rcu has none. B closes this because O never reaches R. Fixing A means refusing whenever a hardirq runtime uses O with IRQs off, not only in_hardirq, which narrows the B-line gain to roughly the script body. Traced from the source, not run.",
+      "line": "D",
+      "searched": "lunatik_lock.h, lunatik.h (lunatik_run), lunatik_obj.c (lunatik_monitor), lib/luaprobe.c, lib/luarcu.c",
+      "word": "false"
+    },
+    {
+      "claim": "A script gets a correct way to share a queue with an interrupt.",
+      "found": "For fifo, A adds this: today even a fifo born in a hardirq runtime is locked with bh by a process holder (lib/luafifo.c:143-150). Another path already exists on this tree under D too: a pinned bpf.map.queue pushed from a hardirq runtime (lib/bpf/map.lua:255, lib/luabpf.c:295-306). Open PR #2902 would refuse it with IRQs off, and if it merges the gain is A's alone.",
+      "line": "D",
+      "searched": "lib/luafifo.c, lib/bpf/map.lua, lib/luabpf.c, open pull requests",
+      "word": "given"
+    }
+  ],
+  "settled": []
+}
+
