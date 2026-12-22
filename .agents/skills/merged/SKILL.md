@@ -198,10 +198,13 @@ The bump merges as section 0 merges a harness pull request, through `tools/write
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
 D102 B): `merge-guard.sh` reads that commit on the harness's trunk, named by a tag, carrying the
 `agent-review` status and passing the workflow runs its push to the trunk started, and asks no status of
-the bump's own head, where the mount is the bump's one file. A release that changes the hooks leaves the
-settings a second file of it, which `merge-guard.sh` reads as no pin: the bump then wants the `agent-review`
-status of its own head, as any pull request does, and no proof takes it, since `gh_proved` holds a
-project's settings. A release that changes the imports leaves `CLAUDE.md` a second file in the same way.
+the bump's own head, where the mount is the bump's one file, or the mount with the settings and `CLAUDE.md`
+the scripts above write for it: `merge-guard.sh` reads those two files as part of the pin when each is what
+`settings.sh` and `claude-md.sh` of the pinned commit write over the project's tree at the head, and every
+key of the settings but `hooks` is the base's (luainkernel/harness#619). A bump whose settings or
+`CLAUDE.md` is anything else, a hook written by hand or another key changed, is no pin: it wants the
+`agent-review` status of its own head, as any pull request does, and no proof takes it, since `gh_proved`
+holds a project's settings.
 
 The bump's body says what the release changes for the project, from its notes, and the line that names
 the move of the mount to its tag; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`

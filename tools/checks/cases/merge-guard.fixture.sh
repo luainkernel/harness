@@ -37,18 +37,56 @@
 # a comment of the posting account names its head, #23 is the same unlabelled, #24 is labelled and the
 # comment names another head, #25 is #22 with a fixup! on top of its commit, and #26 is #23 asked of a
 # repository named harness. #52 is #7 with one of its two workflow runs pending, as a run its concurrency
-# group holds waits. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
+# group holds waits. #58 to #65 bump the mount, harness, to the commit #10 pins, with the files the mount's scripts
+# write: #58 carries its settings and its CLAUDE.md as those scripts write them over the project, #59 settings
+# whose hooks are not the ones written, #60 settings that change a key but hooks, #61 a CLAUDE.md that is not the
+# imports written, #62 the CLAUDE.md alone, #63 is #58 with a check beside them, #64 changes both and not the mount,
+# #65 is #58 of a project whose .agents/harness.conf replaces the conventions, #66 removes the settings, #67 is #58 pinning
+# a commit that is not on the harness's trunk, which a bump is refused for, #68 changes the submodule lua, which is not the harness, beside the
+# written files, and #69 is #58 whose tarball GitHub does not answer for, #68's and #69's heads carrying no agent-review
+# status. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
+# them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
+# scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
 # replaces the merge convention.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
 
+harness=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$1" || exit 1
 printf cases > key
 git init -q replaced && mkdir replaced/.agents && printf 'replaces=merge\n' > replaced/.agents/harness.conf || exit 1
-mkdir -p stub
+mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
+# the mount at the commit #58 to #66 pin: the scripts that write the settings and the CLAUDE.md, and one hook
+cp "$harness"/tools/{settings,claude-md}.sh pin/tools/ && cp "$harness"/tools/checks/{project,hooks}.sh pin/tools/checks/ || exit 1
+printf '#!/bin/bash\n#\n# PreToolUse (Bash) hook: a guard of a shell call.\n' > pin/tools/checks/mount-guard.sh
+printf '#!/bin/bash\n#\n# PreToolUse (Write and Edit) hook: a guard of a write.\n' > work/tools/checks/own-guard.sh
+printf '{"attribution": {"sessionUrl": false}, "hooks": {}}\n' > base.json
+cp base.json work/settings.json
+mkdir -p work/.claude work/harness && cp -r pin/. work/harness/ && mv work/settings.json work/.claude/settings.json || exit 1
+(cd work && bash harness/tools/settings.sh .claude/settings.json harness && bash harness/tools/claude-md.sh CLAUDE.md harness) > /dev/null || exit 1
+rm -rf work/harness
+# the project at the head <sha>, a tarball under the directory GitHub names it by; the edit the function reads is run in its tree
+variant() {
+	local sha=$1
+	rm -rf "tree/$sha" && mkdir -p "tree/$sha" && cp -r work "tree/$sha/project" || return 1
+	shift
+	(cd "tree/$sha/project" && "$@") && tar -czf "tars/$sha.tgz" -C "tree/$sha" project
+}
+variant 5858585858585858585858585858585858585858 true
+variant 5959595959595959595959595959595959595959 sh -c "jq '.hooks.PreToolUse = []' .claude/settings.json > s.new && mv s.new .claude/settings.json"
+variant 6060606060606060606060606060606060606060 sh -c "jq '.attribution.sessionUrl = true' .claude/settings.json > s.new && mv s.new .claude/settings.json"
+variant 6161616161616161616161616161616161616161 sh -c "echo @NOTES.md >> CLAUDE.md"
+variant 6262626262626262626262626262626262626262 true
+variant 6363636363636363636363636363636363636363 true
+variant 6565656565656565656565656565656565656565 sh -c "mkdir .agents && echo replaces=conventions > .agents/harness.conf && grep -v CONVENTIONS CLAUDE.md > c.new && mv c.new CLAUDE.md"
+variant 6666666666666666666666666666666666666666 rm .claude/settings.json
+variant 6767676767676767676767676767676767676767 true
+variant 6868686868686868686868686868686868686868 true
+tar -czf tars/2020202020202020202020202020202020202020.tgz --transform 's,^pin,mount,' pin
 cat > stub/gh <<'STUB'
 #!/bin/sh
 [ "$GH_TOKEN" = cases ] || exit 1
+[ ! -e "@DIR@/../fetched" ] || exit 1
 # the comments on stdin through the filter the command hands --jq, as gh prints them
 comments() {
 	filter="" prev=""
@@ -131,6 +169,17 @@ case "$*" in
 	*/issues/15/comments*) echo 'The defect before and the case after' ;;
 	*/issues/16/comments*) echo 'The defect before and the case after, on 161616161' ;;
 	*/commits/1[456]1[456]*/status\ *) ;;
+	*/pulls/6[0-9]/commits*|*/pulls/5[89]/commits*) echo 'harness: bump the mount' ;;
+	*/pulls/68/files*) printf 'lua\n.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/5[89]/files*|*/pulls/6[12579]/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/63/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\ntools/checks/cases.sh\n' ;;
+	*/pulls/60/files*) printf 'harness\n.claude/settings.json\n' ;;
+	*/pulls/62/files*) printf 'harness\nCLAUDE.md\n' ;;
+	*/pulls/64/files*) printf '.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/66/files*) printf 'harness\n.claude/settings.json\n' ;;
+	*/pulls/5[89]\ *|*/pulls/6[0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
+		sha=$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)
+		printf 'open\tmaster\tcases\t%s\n' "$sha" ;;
 	*/pulls/[78]\ *|*/pulls/53\ *) printf 'open\tmaster\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
 	*/pulls/52\ *) printf 'open\tmaster\tcases\t5252525252525252525252525252525252525252\n' ;;
 	*/actions/runs\?head_sha=5252*) printf 'success\npending\n' ;;
@@ -151,13 +200,20 @@ case "$*" in
 	*/contents/harness\?ref=1111111111111111111111111111111111111111\ *) printf 'submodule\t2121212121212121212121212121212121212121\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=1212121212121212121212121212121212121212\ *) printf 'submodule\t2222222222222222222222222222222222222222\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/harness\?ref=4242424242424242424242424242424242424242\ *) printf 'submodule\t2323232323232323232323232323232323232323\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/harness\?ref=6767*) printf 'submodule\t2222222222222222222222222222222222222222\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/lua\?ref=6868*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/lua.git\n' ;;
+	*/contents/harness\?ref=[56][0-9]*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/.claude/settings.json\?ref=master*) cat @DIR@/../base.json ;;
+	*repos/luainkernel/lua/tarball/*|*/tarball/2222*) touch "@DIR@/../fetched"; exit 1 ;;
+	*/tarball/*) cat "@DIR@/${*##*/}.tgz" ;;
+	*/commits/5[89]5[89]*/status\ *|*/commits/6[0-6]6[0-6]*/status\ *|*/commits/6868*/status\ *|*/commits/6969*/status\ *) ;;
 	*/luainkernel/harness/tags*) printf '2020202020202020202020202020202020202020\n2121212121212121212121212121212121212121\n2222222222222222222222222222222222222222\n' ;;
 	*/luainkernel/harness/compare/master...2222222222222222222222222222222222222222\ *) echo ahead ;;
-	*/luainkernel/harness/compare/master...*) echo behind ;;
+	*/compare/master...*) echo behind ;;
 	*/commits/1010101010101010101010101010101010101010/status\ *|*/commits/1111111111111111111111111111111111111111/status\ *|*/commits/1212121212121212121212121212121212121212/status\ *|*/commits/2121212121212121212121212121212121212121/status\ *) ;;
 	*/status\ *|*/actions/runs*) echo success ;;
 	*) exit 1 ;;
 esac
 STUB
-chmod +x stub/gh
+sed -i "s#@DIR@#$PWD/tars#" stub/gh && chmod +x stub/gh
 
