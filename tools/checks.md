@@ -980,7 +980,10 @@ change nobody committed, a checkout or a restore of a path, `git reset --hard`, 
 switch that forces, naming the files: a session that meant to put back its head's version of two
 guards typed `origin/master`, and the edit it had made over them went with no copy left. A defect
 planted to prove a test is a patch reverted with `git apply -R`; `DISCARD_OK=1` writes over files
-known to hold nothing to keep.
+known to hold nothing to keep. It refuses too every `git stash` but `git stash list` and `git stash
+show`, a bare one and one that opens on an option included, and `DISCARD_OK=1` does not lift that one:
+the stack belongs to the repository and not to the worktree, and what a command takes from it may be
+another session's (luainkernel/harness#797).
 
 `unanswered.sh <pr>` reads a pull request on GitHub and names each comment a person left there that no
 reply of the session answers: an inline one whose thread holds no later reply of the session's, and one
