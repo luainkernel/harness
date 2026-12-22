@@ -746,11 +746,21 @@ a route and never reach him. Its arguments are held to a repository's name and a
 
 `tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
 and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
-where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer.
+where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer. A
+workflow run that ends with no job, a startup failure or a run that waits on approval, creates no check
+run: where the commit has none, the runs that did not pass are printed in their place, exit 1. A commit with
+neither a workflow run nor a check run at six polls, 20 seconds apart, is one no workflow runs on, as where
+each starts only by hand or is filtered by paths: it exits 3 and leaves the merge to `merge-guard.sh`. Until
+luainkernel/harness#555 it waited for either commit with no end, and the lander of `land.js` with it: the
+three runs of luainkernel/lunatik at c11c0f9d4 ended `action_required` with no check run. GitHub created the
+first run of a head 4 to 14 seconds after its push, over the 131 pushes to an open pull request of
+luainkernel/harness that got one, read on 2026-12-22, so the 100 seconds from the first poll to the sixth
+outlast that start; a run GitHub creates later is `merge-guard.sh`'s to read at the merge, but in a
+repository `HARNESS_JUDGED` names, where it reads no CI.
 On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
 `[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
 had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,
-and its exit 0 makes the merge the next call.
+and its exit 0, or 3, makes the merge the next call.
 
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
 with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first

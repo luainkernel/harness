@@ -11,6 +11,14 @@ fails	luainkernel/harness 2222222222222222222222222222222222222222 key
 fails	luainkernel/harness 3333333333333333333333333333333333333333 key
 named	luainkernel/harness 4444444444444444444444444444444444444444 key
 named	luainkernel/harness 5555555555555555555555555555555555555555 key
+# a workflow run with no check run yet, or a check run with no workflow run, is waited for past six polls
+named	luainkernel/harness 8888888888888888888888888888888888888888 key
+named	luainkernel/harness aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa key
+# a workflow run that ended with no job creates no check run: its own line is the verdict, exit 1
+fails	luainkernel/harness cccccccccccccccccccccccccccccccccccccccc key
+# runs GitHub starts after five polls are waited for; a head with none at all exits 3
+named	luainkernel/harness bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb key
+status 3	luainkernel/harness 9999999999999999999999999999999999999999 key
 # a request GitHub does not answer, its runs, its check runs, or any with the token in wrong: exit 1
 status 1	luainkernel/harness 6666666666666666666666666666666666666666 key
 status 1	luainkernel/harness 7777777777777777777777777777777777777777 key

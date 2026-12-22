@@ -10,7 +10,11 @@
 # run is queued at the first poll, and its check run, failing, shows up once a poll found the run
 # completed; 4444...'s check run is in progress at the first poll and passed at the next; 5555... has no
 # check run at the first poll and a passing one at the next; GitHub does not answer the workflow runs of
-# 6666... and the check runs of 7777...
+# 6666... and the check runs of 7777... 8888...'s one workflow run is queued at its first seven polls, then
+# passed, and its check run, passing, shows up after seven polls of the check runs; 9999... has neither a
+# workflow run nor a check run; aaaa... has no workflow run and a check run in progress at its first seven
+# polls, then passed; bbbb... has neither at its first five polls, then a passed run and check run; cccc...'s
+# one workflow run waits on approval, completed with no check run
 #
 # Usage: bash tools/checks/cases/ci-wait.fixture.sh <dir>
 
@@ -32,10 +36,18 @@ kind=checks
 [[ $url == */actions/runs* ]] && kind=runs
 polls=$(dirname "$0")/$sha
 echo >> "$polls.$kind"
-first=$(($(wc -l < "$polls.$kind") == 1))
+n=$(wc -l < "$polls.$kind")
+first=$((n == 1))
+ok='{"name": "Checks", "conclusion": "success"}'
+queued='{"name": "Checks", "conclusion": null}'
+workflows="$ok, $ok"
 pass='{"name": "Convention checks", "conclusion": "success"}'
 case $kind$sha in
-	runs3333*) [ $first = 1 ] && status=queued ;;
+	runs3333*) [ $first = 1 ] && workflows="$ok, $queued" ;;
+	runs8888*) [ "$n" -gt 7 ] || workflows=$queued ;;
+	runscccc*) workflows='{"name": "Checks", "conclusion": "action_required"}' ;;
+	runs9999*|runsaaaa*) workflows= ;;
+	runsbbbb*) [ "$n" -gt 5 ] || workflows= ;;
 	runs6666*|checks7777*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
 	checks1111*) runs="$pass, {\"name\": \"lint\", \"conclusion\": \"skipped\"}, {\"name\": \"docs\", \"conclusion\": \"neutral\"}" ;;
 	checks2222*) runs="$pass, {\"name\": \"lint\", \"conclusion\": \"failure\"}" ;;
@@ -44,10 +56,15 @@ case $kind$sha in
 	checks4444*) runs='{"name": "Convention checks", "conclusion": null}'
 		[ $first = 1 ] || runs=$pass ;;
 	checks5555*) [ $first = 1 ] || runs=$pass ;;
+	checks8888*) [ "$n" -le 7 ] || runs=$pass ;;
+	checks9999*|checkscccc*) ;;
+	checksaaaa*) runs='{"name": "Convention checks", "conclusion": null}'
+		[ "$n" -le 7 ] || runs=$pass ;;
+	checksbbbb*) [ "$n" -le 5 ] || runs=$pass ;;
 	checks*) runs=$pass ;;
 esac
 case $kind in
-	runs) jq -r "$filter" <<< "{\"workflow_runs\": [{\"id\": 1, \"status\": \"completed\"}, {\"id\": 2, \"status\": \"${status:-completed}\"}]}" ;;
+	runs) jq -r "$filter" <<< "{\"workflow_runs\": [$workflows]}" ;;
 	checks) jq -r "$filter" <<< "{\"check_runs\": [$runs]}" ;;
 esac
 STUB

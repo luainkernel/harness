@@ -38,7 +38,8 @@ refused, by `merge-guard.sh` and by GitHub:
 
 The CI is waited for by `bash <checkout>/<mount>/tools/ci-wait.sh <owner>/<repo> <head> <file that holds
 the token>`, run in the background, and its exit 0 makes the merge the next call; a wait spelled by hand
-is a filter nobody ran.
+is a filter nobody ran. Its exit 3, a head with no workflow run and no check run, makes the merge the next
+call too, and `merge-guard.sh` reads that head, which it passes on the local gate or the evaluation named below.
 
 The `agent-review` route of `tools/write.sh` sets the status only on the review's own record, the newest reviewer at `high`
 effort or above of a tip whose tree is the head's, when it returned ready, so a fold, which moves the

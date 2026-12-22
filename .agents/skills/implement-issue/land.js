@@ -105,7 +105,8 @@ wait among them, runs in the background, its output and then its exit status wri
 expires while the log has no exit line. The step's verdict is that exit status.
 
 The steps, in this order, are sections 0 to 4 of the card, each run as it spells it, by the absolute paths of
-\`${H}tools/\`: the CI on the head through \`${H}tools/ci-wait.sh\` (ci), the \`agent-review\` status on the head before the
+\`${H}tools/\`: the CI on the head through \`${H}tools/ci-wait.sh\` (ci), whose exit 3, a head with no run, is ok as
+its exit 0 is, the merge route's guard reading that head, the \`agent-review\` status on the head before the
 merge, where section 0 sets it (status), the merge through the \`merge\` route of \`${H}tools/write.sh\` (merge), the status on
 the commit the merge put on the trunk, where the pull request is the harness's own and section 5's first
 paragraph says so (merge-status), the retarget and ready of each pull request based on the branch (retarget),
