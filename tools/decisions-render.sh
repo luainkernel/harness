@@ -9,9 +9,9 @@
 # script's and not the session's memory (luainkernel/harness#385). <directory> is the session's, the
 # one tools/status-render.sh renders its status.txt in, which reads the decisions.txt this writes.
 # <directory>/decisions-items.txt holds, for each decision and in the order the maintainer reads them,
-# the lines `D<n>. <question>`, `📌 <what it is about>`, `❗ <why it matters>`, `🔎 <what reaching the defect
-# takes and whether a run reproduced it or only a reading found it, who uses the path in the tree and in the
-# known consumers>`, optionally `⏸ <why it stopped>`, an option a line, `A) <the recommended one>`,
+# the lines `D<n>. <question>`, `📌 <what it is about>`, `❗ <why it matters>`, `🔎 <kind>: <what reaching the
+# defect takes and whether a run reproduced it or only a reading found it, who uses the path in the tree and
+# in the known consumers>`, optionally `⏸ <why it stopped>`, an option a line, `A) <the recommended one>`,
 # `B) <another>` and so on, in the order they are shown, and `over <letter>: <why the recommended one
 # beats it>` for each option but the first; a line that opens with none of them continues the line above
 # it, and a line opening with # is a comment.

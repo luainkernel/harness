@@ -12,7 +12,7 @@ silent	Lancei a #124 (o hook de parada).\n\nA suite da #123 (o guard de push) es
 # a decision with no line that answers its merit, whatever the words of its reason
 block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a recommendation that rests on what its option adds
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B não adiciona nada à raiz.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B não adiciona nada à raiz.
 # a number alone in a session that was handed one back before, and in one that only read the hook's words
 # transcript: returned.jsonl
 silent	A #12 mergeou.
@@ -27,7 +27,7 @@ silent	O sudo -n true falhou com Permission denied.\n\nA) Depende do administrad
 silent	
 # a decision laid out in a turn that wrote no file of the decisions, and one in a turn that wrote it
 # transcript: none.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 block	D61: where do the questions live?\n- (a) a txt under /tmp.\n- (b) PENDING.md.\n**Recommendation:** (a), because over (b) he reads one file.
 silent	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
 silent	Recomendação: seguir com a issue.
@@ -38,62 +38,62 @@ silent	Recomendou-se a issue antes.\nA) rebase.\nB) merge.
 silent	Recomendação: seguir com a issue.\nVeja o item (a) da issue.\nO item (b) também.
 # a read of the file, a cat of it and a redirection before it to another file write nothing
 # transcript: read.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: cat.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: stamp.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a file of another name, under another directory, or past the name
 # transcript: named.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: workdir.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: srv.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: bak.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # the file of the decisions of before the session's directory, the render's text and the items only
 # read, and the items written with no render, which reaches no file
 # transcript: old.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: render-read.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: items-read.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: items.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: items-heredoc.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # the file written in the turn before the last prompt
 # transcript: earlier.jsonl
-block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # each way a turn writes the file
 # transcript: write.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: edit.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: multiedit.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: heredoc.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: sed.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: tee.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: mv.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: cp.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # the render run, by bash, sh or as the command
 # transcript: render.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: render-sh.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # transcript: render-run.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a compaction's summary after the write is no prompt
 # transcript: compacted.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a write of the file whose options follow a question with no ID, and writes whose do not
 # transcript: unnumbered.jsonl
 block	As decisões D61 e D62 estão em /tmp/session-harness/decisions.txt, D61 primeiro.
@@ -180,7 +180,7 @@ block	TL;DR: as respostas estão em /tmp/session-harness/respostas.txt.\n\nRespo
 # a project that replaces the decision convention keeps its own
 # cwd: replaced
 # transcript: ../none.jsonl
-silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
+silent	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\n🔎 defeito: Uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 silent	Não há decisão nova para você.\nO design espera sua concordância.
 silent	TL;DR: as respostas estão abaixo.\n\nResposta 1: o ponto 1 da pergunta.\nResposta 2: o ponto 2 da pergunta.\nResposta 3: o ponto 3 da pergunta.\nResposta 4: o ponto 4 da pergunta.\nResposta 5: o ponto 5 da pergunta.\nResposta 6: o ponto 6 da pergunta.\nResposta 7: o ponto 7 da pergunta.\nResposta 8: o ponto 8 da pergunta.\nResposta 9: o ponto 9 da pergunta.\nResposta 10: o ponto 10 da pergunta.\nResposta 11: o ponto 11 da pergunta.\nResposta 12: o ponto 12 da pergunta.\nResposta 13: o ponto 13 da pergunta.\nResposta 14: o ponto 14 da pergunta.\nResposta 15: o ponto 15 da pergunta.\nResposta 16: o ponto 16 da pergunta.\nResposta 17: o ponto 17 da pergunta.\nResposta 18: o ponto 18 da pergunta.\nResposta 19: o ponto 19 da pergunta.\nResposta 20: o ponto 20 da pergunta.\nResposta 21: o ponto 21 da pergunta.\nResposta 22: o ponto 22 da pergunta.\nResposta 23: o ponto 23 da pergunta.\nResposta 24: o ponto 24 da pergunta.\nResposta 25: o ponto 25 da pergunta.\nResposta 26: o ponto 26 da pergunta.\nResposta 27: o ponto 27 da pergunta.\nResposta 28: o ponto 28 da pergunta.\nResposta 29: o ponto 29 da pergunta.\nResposta 30: o ponto 30 da pergunta.
 # cwd:

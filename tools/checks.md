@@ -1526,6 +1526,18 @@ No phrase shows the incidence and the users, so the first two are asked of every
 words: a line above its recommendation that opens with `🔎` answers each question
 of a row of a second table, whether a run reproduced it or only a reading found it, and who uses the path in
 the tree and in the known consumers, by the words that say it, "ran", "a reading", "the tree", "consumers".
+The line opens with the decision's kind, `defect:`, `limit:`, `need:`, `process:` or `text:`, or their
+Portuguese words, which is one more row of that table, the word and its colon right after the mark: a
+word further along, "the limit is", mentions a kind and declares none. A recommendation that documented a
+defect a script run twice reaches passed, its line saying who reached it and no word saying it was no
+limit (luainkernel/harness#748), so one of the kind defect is refused where the option its letter names
+only documents it: the option opens with the act of documenting, "document it", "a clause", "a note", "a
+sentence", "documentar", "uma cláusula", "uma nota", "registrar no", and joins no other act to it, "and
+refuse the call", "e corrigir". An act said not to be done, "nothing changes in the code", and one whose
+object is a piece of writing, "and add a note", join nothing. A limit nobody reaches passes with the
+clause, and a defect of a page or of a doc block, which writing it fixes, is of the kind `text:`. The
+reading errs to passing: an option worded as keeping what stands and saying so, or with the page as its
+subject, is not read as documenting, and the kind is the session's word, which the check does not verify.
 A decision without the line, or whose line leaves a question unanswered, is named with the question, and
 each decision of a text carries its own, so a second decision does not borrow the first's. The check reads
 that the answers are given, not that they are true: the line says what the session found, and the maintainer
