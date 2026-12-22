@@ -4,9 +4,10 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the repository review-body-guard.cases reads: master, and the
-# branches harness, which changes a file of tools, and code, which changes one of src, and in the
-# repository sub, the project the cases name, a harness branch that changes a file of src, and formed, a
-# checkout whose .agents/harness.conf replaces body.
+# branches harness, which changes a file of tools, and code, which changes one of src, moved, which
+# moves one of src into tools, and accented, which changes one of tools whose name git quotes, and in
+# the repository sub, the project the cases name, a harness branch that changes a file of src, and
+# formed, a checkout whose .agents/harness.conf replaces body.
 #
 # Usage: bash tools/checks/cases/review-body-guard.fixture.sh <dir>
 
@@ -20,9 +21,12 @@ build() {
 	mkdir -p src tools
 	printf 'int a;\n' > src/a.c
 	printf 'exit 0\n' > tools/x.sh
+	printf 'exit 0\n' > tools/é.sh
 	git add src tools && git commit -q -m base || return 1
 	git checkout -q -b harness && printf '# edit\n' >> "$1" && git commit -qam harness || return 1
 	git checkout -q master -b code && printf '/* edit */\n' >> src/a.c && git commit -qam code || return 1
+	git checkout -q master -b moved && git mv src/a.c tools/a.c && git commit -qm moved || return 1
+	git checkout -q master -b accented && printf '# edit\n' >> tools/é.sh && git commit -qam accented || return 1
 	git checkout -q master
 }
 

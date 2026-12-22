@@ -113,14 +113,16 @@ added() {
 }
 
 # the files of the change of the pull request the write <post> to the checkout's repository opens or edits,
-# which pr-body.sh reads the body against; none where the checkout cannot read the change
+# which pr-body.sh reads the body against, left in files; none where the checkout cannot read the change
 changed() {
-	local target head from files
+	local target head change
+	files=()
 	gh_ours "$1" "$self" "$input" || return 0
 	read -r target head <<< "$(gh_refs "$input" "$1")"
 	[ -n "$head" ] || return 0
-	read -r from files <<< "$(gh_change "$input" "$1" "$target" "$head" "$project")"
-	printf '%s\n' "$files"
+	change=$(gh_change "$input" "$1" "$target" "$head" "$project") || return 0
+	eval "files=($change)"
+	files=("${files[@]:1}")
 }
 
 # the text <file> of the write <post>, named <what>, is refused where it names a repository GitHub does not answer
@@ -138,7 +140,7 @@ hidden() {
 # each body among the writes <writes> goes through machine-leak.sh, then through the check at the path
 # <check>; with <added>, only what an edit adds to the body GitHub has
 check() {
-	local post body file shown scan leaked findings private
+	local post body file shown scan leaked findings private files
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
 		body=$(gh_body "$post")
@@ -192,7 +194,9 @@ check() {
 		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$scan")
 		# pr-body.sh reads the replaces key of the repository the body is written to
 		[ "${2##*/}" != pr-body.sh ] || gh_replaces "$input" "$post"
-		findings=$(TARGET_REPLACES=$REPLACED bash "$2" "$scan" $([ "${2##*/}" != pr-body.sh ] || changed "$post"))
+		files=()
+		[ "${2##*/}" != pr-body.sh ] || changed "$post"
+		findings=$(TARGET_REPLACES=$REPLACED bash "$2" "$scan" "${files[@]}")
 		leaked=${leaked//$scan/$shown}
 		findings=${findings//$scan/$shown}
 		if [ -n "$leaked" ]; then
@@ -318,7 +322,7 @@ environment() {
 # a pull request opened on a branch names every example its change touches (the project's
 # examples-named.sh, where it has one), the change from the base to the head the write names
 examples() {
-	local post body file head target change from files findings
+	local post body file head target change files findings
 	[ -f "$own/examples-named.sh" ] || return 0
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
@@ -336,8 +340,8 @@ examples() {
 			echo "pr-body-guard: the head $head or the base $target is not a ref this checkout can read, so the examples its change touches cannot be listed; fetch it, or prefix the write with EXAMPLES_OK=1 once the body says of each what it did." >&2
 			exit 2
 		fi
-		read -r from files <<< "$change"
-		findings=$(cd "$project" && CHECK_BASE=$from CHECK_HEAD=$head bash "$own/examples-named.sh" "$file" $files) && continue
+		eval "files=($change)"
+		findings=$(cd "$project" && CHECK_BASE=${files[0]} CHECK_HEAD=$head bash "$own/examples-named.sh" "$file" "${files[@]:1}") && continue
 		echo "pr-body-guard: ${findings//$tmp\/examples-body/the body}" >&2
 		echo "pr-body-guard: say of each what it did, ran, only loaded or not run and why, or prefix the write with EXAMPLES_OK=1 once the body does." >&2
 		exit 2

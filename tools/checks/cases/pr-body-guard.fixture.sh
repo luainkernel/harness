@@ -108,6 +108,13 @@ for verb in run spawn; do
 	sed -i "s|runner.$verb() end|runner.$verb(script) end|" lib/lunatik/runner.lua
 	git commit -q -am $verb || exit 1
 done
+# moved, which moves the binding out of lib/, accented, which adds a file of lib/ whose name git quotes,
+# and spaced, one whose name holds a space
+git checkout -q -b moved origin/master && git mv lib/luafifo.c tests/luafifo.c && git commit -q -m moved || exit 1
+for branch in accented:lib/é.lua 'spaced:lib/a b.lua'; do
+	git checkout -q -b "${branch%%:*}" origin/master && printf 'return true\n' > "${branch#*:}" &&
+		git add "${branch#*:}" && git commit -q -m "${branch%%:*}" || exit 1
+done
 git checkout -q master
 printf 'local fifo = {}\n' > examples/spyglass/device.lua
 printf 'A device.\n' > examples/spyglass/README.md
@@ -204,7 +211,7 @@ chmod +x once/gh
 git worktree add -q --detach project master || exit 1
 cp -r .agents silent.md named.md project/
 mkdir -p project/tools/checks
-printf 'grep -q examples/spyglass "$1" && exit 0\necho "$1: examples/spyglass is not named"\nexit 1\n' > project/tools/checks/examples-named.sh
+printf 'body=$1\nshift\n! printf "%%s\\n" "$@" | grep -qxF "lib/a b.lua" || { echo "$body: lib/a b.lua"; exit 1; }\ngrep -q examples/spyglass "$body" && exit 0\necho "$body: examples/spyglass is not named"\nexit 1\n' > project/tools/checks/examples-named.sh
 printf 'The finding calls debug.getregistry() from a script.\n' > project/registry.md
 # the project of this checkout names the agent type whose pass its post guard reads
 printf 'reader=body-checker\nstimulus=getregistry\n' >> project/.agents/harness.conf
