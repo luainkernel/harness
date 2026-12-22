@@ -354,12 +354,18 @@ Remove your worktree when you are done (\`rm -rf <tree> && git -C ${repo} worktr
 under ${a.scratch}/, which holds every phase's checkpoints and defect patches.
 `
 
+// what the reader is told where the project replaces the convention of the word
+const OWN = {
+  body: 'The project keeps a form of its own for a body: no rule on the form of a body is a problem.',
+  footer: 'The tool of the project writes a footer in a body: the footer is no problem and no paragraph.',
+}
+
 const READ = (title, text) => `
 The body of ${a.pr ? `pull request #${a.pr}` : `the pull request the branch \`${a.branch}\` opens`} on ${github} is
 the file ${bodyFile}, which you write first with your Write tool, exactly as this text: ${JSON.stringify(text)}.${title ? `
 Its title is ${JSON.stringify(title)}.` : ''}
 The checkout is at \`${repo}\`; the rules a title and a body are held to are
-\`${HARNESS}.agents/skills/pr-prep/SKILL.md\`.
+\`${HARNESS}.agents/skills/pr-prep/SKILL.md\`.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}
 `
 
 const READ_OUT = { type: 'object', properties: {

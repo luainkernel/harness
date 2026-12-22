@@ -42,6 +42,10 @@ On top of it:
   files>` fails a body that leaves one of them unnamed, which `pr-body-guard.sh` runs when the pull request
   opens. An example is named as `examples/<name>` or as `<name>` in backticks, "`dnsblock`,
   `dnsdoctor` ran", never as a bare word, which the check does not read.
+- A project whose `replaces` key names `body` keeps a form of its own for a body: what this card says
+  of a body's paragraphs, first sentence and fenced block, of the commits' words in it, of em dashes and
+  of a "Test plan" section does not bind it, and the rest does. One that names `footer` keeps the footer
+  its tool writes in a body, which is no paragraph.
 - The body explains the change to a reviewer who has not read its issue, in four short paragraphs
   at most: the failure or the need in one plain sentence, what a script can do today and what
   breaks; what the change lets a script or a user do, shown, where it reaches one, by the code they
@@ -78,7 +82,7 @@ On top of it:
               args: {pr: <N, or 0 before it opens>, branch: '<branch>', head: '<sha>', base: '<sha>',
                      scratch: '<absolute dir>', repo: '<checkout>', mount: '<mount>',
                      github: '<owner>/<name>', body: '<the text>', title: '<the title>',
-                     reviewer: false, build: false}})
+                     replaces: '<the replaces key>', reviewer: false, build: false}})
 
   It restates in one line what the title says changes, from the title alone, and in two lines what
   the pull request does and why, from the title and the body, and names each place it cannot follow,
