@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repository harness-mixed.fixture.sh builds, a commit of it handed by its tag
+# args
+# a file moved across the harness's edge is named by both its paths, whichever way it went
+fails	out
+fails	in
+silent	within
+# a name git quotes is read whole
+fails	quoted

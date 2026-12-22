@@ -48,14 +48,14 @@ status=0
 
 for commit in $(git rev-list --no-walk "${@:-HEAD}"); do
 	harness="" other=""
-	while IFS= read -r f; do
+	while IFS= read -r -d '' f; do
 		[ -n "$f" ] || continue
 		case "$(kind "$f")" in
 			harness) harness="$harness  $f
 " ;;
 			other) other=$f ;;
 		esac
-	done < <(git show --name-only --format= "$commit")
+	done < <(git show --name-only --no-renames -z --format= "$commit")
 	[ -n "$harness" ] && [ -n "$other" ] || continue
 
 	printf '%s "%s" mixes the harness into a change of its own:\n%s' "${commit:0:9}" \
