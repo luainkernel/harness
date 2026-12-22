@@ -199,6 +199,38 @@ pass	B=restacked; git push --force-with-lease origin "$B"
 pass	git commit -m "refuse a push of $x" && git push origin restacked
 pass	git -C "$D" push -f origin kept:kept
 # a remote whose user part alone reads a token file names its host and repository as written
-pass	git push --force-with-lease=kept:0a546312895b398d28f8dcd5157d2141c2ca0f67 "https://x-access-token:$(cat t)@github.com/o/r.git" HEAD:kept
+pass	git push --force-with-lease=kept:kept.new "https://x-access-token:$(cat t)@github.com/o/r.git" HEAD:kept
 block	git push -f "https://$(evil)@github.com/o/r.git" HEAD:kept
 block	git push -f "https://x-access-token:$(cat t)@github.com/o/r.git" {kept,restacked}
+# a forced push that drops a commit mate wrote or committed (luainkernel/harness#484)
+pass	git push --force-with-lease origin own
+block	git push --force-with-lease=amended:amended.old origin amended
+block	git push --force-with-lease=reworded:reworded.old origin reworded
+block	git push --force-with-lease=spaced:spaced.old origin spaced
+block	git push --force-with-lease=taken:taken.old origin taken
+pass	git push --force-with-lease=theirs:theirs.old origin theirs
+pass	REWRITE_OK=1 git push --force-with-lease=amended:amended.old origin amended
+# a delete drops every commit of the head it deletes
+block	git push -f origin :amended
+pass	git push -f origin :own
+# a merge of the trunk drops nothing where git's own merge writes its tree
+pass	git push --force-with-lease=merged:merged.old origin merged
+block	git push --force-with-lease=evil:evil.old origin evil
+block	git push --force-with-lease=side:side.old origin side
+# the head a lease names, which the checkout lacks
+block	git push --force-with-lease=own:0123456789012345678901234567890123456789 origin own
+# -f and a + read no lease, and replace what the remote holds, whatever the tracking ref shows
+block	git push -f origin late
+pass	git push --force-with-lease origin late
+block	git push -f origin fetched
+block	git push origin +fetched
+block	git push --force-with-lease=fetched:fetched.old origin +fetched
+pass	git push --force-with-lease origin fetched
+# -f reads the head at the URL the push writes, and a lease names the branch as heads/<b> too
+block	git push -f fork fetched
+block	git push --force-with-lease=heads/fetched:fetched.mate origin fetched
+pass	git push -f origin own:fresh
+block	git push -f ./none.git own
+pass	git push --force-with-lease=own:own.old ./none.git own
+block	git push -f two own
+pass	git push --force-with-lease=own:own.old two own
