@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply
+# a decision line that asks whether to file a finding, and one that asks whether to post
+fails	Decisão: o ponto cego do crash-guard.sh vira issue?
+fails	Decision: file an issue for the blind spot?
+fails	Decisão: gravo o `Update:` do groomer na #2118?
+fails	Decisão: posto a revisão?
+silent	O ponto cego do crash-guard.sh virou a issue #12.
+silent	Decisão: o `-X POST` passa pelo review-post-guard?
+# a line that asks whether to launch, in Portuguese or English
+fails	Posso lançar a luainkernel/lunatik#2187 agora, ou você ainda vai reiniciar o Claude antes?
+fails	Posso lançar agora a #507 e a #331 em paralelo, enquanto os gates terminam?
+fails	Quer que eu lance agora a #489?
+fails	A #2190 está livre. Disparo agora, ou deixo para depois?
+fails	**Lanço a #507?**
+fails	May I launch #882 now?
+fails	Want me to dispatch #882?
+# the question carries its decision's ID, or the line asks nothing, or talks about the question
+silent	D24. Disparo agora a #2187?
+silent	Lancei a #507 e a #331.
+silent	Lanço a #1042 quando a #1185 mergear. Alguma dúvida?
+silent	A resposta terminou em "Posso lançar a #882 agora?".
+silent	I launch #882 now.
+# an empty reply
+silent	
