@@ -728,7 +728,11 @@ guard reads the project's tree at the head and the mount at the pin from their t
 over them, once the pin passed what a bump asks of it, and compares, and the settings keep every key but `hooks` as the base's; a release that adds a
 guard otherwise cost each project a review at high effort of its bump, which the pin's review already
 covers (D723 A, luainkernel/harness#619). Any other change to those two files wants the review of the bump's head
-too, since `gh_proved` never merges them on a proof, and another file of the harness wants that review or a proof.
+too, since `gh_proved` never merges them on a proof, and another file of the harness wants that review, or a proof
+where neither file is beside it.
+Outside a bump no proof merges a project's `CLAUDE.md` or `.claude/CLAUDE.md` either, which decide what its sessions
+load (luainkernel/harness#703); the harness's own repository tracks neither, and its sessions load its `AGENTS.md`,
+which merges on a proof.
 What a bump asks of its pin it asks whatever file is beside the mount: read as any pull request, a bump off the
 harness's trunk merged on the review of its head in a project, while the harness's own checkout, which knows no
 mount, refused the path `harness` and hid it from the cases (luainkernel/harness#683).

@@ -2388,16 +2388,17 @@ gh_passed() {
 # whether the pull request <number> of the repository <repo> changes none of the files that decide whether
 # the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
 # leak or the harness, write.sh, which runs every guarded write, and every route under write/, the settings that wire
-# the guards, or in the harness's own repository, whose Checks workflow runs wired.sh over them, that check, that workflow
+# the guards and the CLAUDE.md files a session of a project loads, or, in the harness's own repository, which
+# tracks no CLAUDE.md and whose Checks workflow runs wired.sh over the settings, that check, that workflow
 # and the action it calls, and .claude/settings.local.json, which Claude Code reads over the settings and no
 # check holds, unless it changes one with its cases, as a port of a guard and a guard's fix that brings
 # the cases it reads right do: a guard with its own cases file, the parser and project.sh with any, hooks.sh
 # with those of wired.sh or settings.sh, and never write.sh, a route or merge-guard.sh, which decide the
-# merge itself, the settings or the workflow, which no cases file runs, nor one it removes or renames, which
-# leaves the names read here; and a comment of the account <login> on it names its head <sha>, the proof it merges on in place of review.js (CONVENTIONS.md,
-# "Patches and commits"), asked with GH_TOKEN
+# merge itself, the settings, a CLAUDE.md or the workflow, which no cases file runs, nor one it removes or
+# renames, which leaves the names read here; and a comment of the account <login> on it names its head <sha>,
+# the proof it merges on in place of review.js (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN
 gh_proved() {
-	local files gate cases wiring=.claude/settings.json
+	local files gate cases wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
 	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
 		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
 			else .filename, "-" + (.previous_filename // empty) end') ||
@@ -2409,7 +2410,7 @@ gh_proved() {
 		printf '%s\n' "$files" | grep -qxF -- "-$gate" && return 1
 		printf '%s\n' "$files" | grep -qxE "\+?${gate//./\\.}" || continue
 		case $gate in
-		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*) return 1 ;;
+		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*|CLAUDE.md) return 1 ;;
 		tools/checks/commands.sh|tools/checks/project.sh) cases='[^/]+' ;;
 		tools/checks/hooks.sh) cases='(settings|wired)' ;;
 		*) cases=$(basename "$gate" .sh) ;;
