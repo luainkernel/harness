@@ -5,10 +5,11 @@
 #
 # A tracked file carries the tree, not the machine it was written on: an absolute
 # path in a home directory, a password handed to sudo, a credential read out of a
-# file or carried inside a URL, a literal shaped like a token, the name of a
-# private repository this tree cannot see, or a generated artifact forced past
-# .gitignore. Whatever is committed is read by everyone who clones, and a
-# credential committed once is a credential rotated.
+# file or carried inside a URL, a literal shaped like a token of GitHub, AWS,
+# Anthropic or Slack, or like a PEM private key, the name of a private repository
+# this tree cannot see, or a generated artifact forced past .gitignore. Whatever
+# is committed is read by everyone who clones, and a credential committed once is
+# a credential rotated.
 #
 # A gate, not a heuristic: any finding exits 1 and the commit fails. It prints the
 # file, the line and the rule, never the text that matched, which would otherwise
@@ -107,7 +108,7 @@ for file in "$@"; do
 		'a credential read out of a file; take it from the environment, as GH_TOKEN is taken'
 	scan url-credential '://[^/[:space:]]+:[^/[:space:]@]+@' \
 		'a credential carried inside a URL'
-	scan secret-literal 'gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+	scan secret-literal 'gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{12,}|sk-ant-[A-Za-z0-9_-]{16,}|(xox[abepr]|xapp|xwfp)-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' \
 		'a literal shaped like a credential'
 	[ -n "$consumers" ] && scan consumer-clone "$consumers" \
 		'names a repository from $LUNATIK_CONSUMERS; a clone this tree cannot see is named nowhere in it'

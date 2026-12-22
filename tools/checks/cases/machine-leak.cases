@@ -65,6 +65,19 @@ silent	\tprobe, err := pgconn.ParseConfig("pa\x73sword=" + pa\x73swordProbe + " 
 fails	\tconninfo := "host=db " + "pa\x73sword=" + "hunter2"
 fails	\t\t{"a pa\x73sword", cluster.Database(t) + " pa\x73sword=secret", "", pa\x73swordRule},
 
+# a literal shaped like an Anthropic API key or a Slack token, at its bound and one character short of it
+# file: deploy.env
+fails	KEY=s\x6b-ant-api03-ABcd_efghi
+silent	KEY=s\x6b-ant-api03-ABcd_efgh
+fails	T=xo\x78a-123-456-Ab
+fails	T=xo\x78b-123-456-Ab
+fails	T=xo\x78e-123-456-Ab
+fails	T=xo\x78p-123-456-Ab
+fails	T=xo\x78r-123-456-Ab
+fails	T=x\x61pp-123-456-Ab
+fails	T=x\x77fp-123-456-Ab
+silent	T=xo\x78b-123-456-A
+
 # a path the project's vendored key names (machine-leak.fixture.sh) is not read for the home of its author,
 # code another project wrote, and a credential committed in it is still committed
 # file: deps/upstream.lua
