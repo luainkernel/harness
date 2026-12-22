@@ -14,3 +14,8 @@ silent	Can you restart the Claude Code process?
 # a reboot quoted is one talked about
 silent	O aviso leu "pode reiniciar" como reboot.
 
+# a file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=named.sh
+# env: FOUND=:1:
+# file: a|&\tb.md
+fails	I need a reboot.

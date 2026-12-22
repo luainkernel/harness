@@ -4,8 +4,9 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs tools/decisions-render.sh over the items of a session this writes, a first render, the render
-# after an answer, one over items it refuses and one with nothing open, and compares what each prints and
-# the decisions.txt, decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
+# after an answer, one over items it refuses, one of them in a directory whose name holds a | and a &,
+# and one with nothing open, and compares what each prints and the decisions.txt,
+# decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
 # cases/decisions-render.txt: the layout is the one the maintainer took on 2026-12-10, and no verdict of
 # cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
 #
@@ -91,6 +92,12 @@ run() {
 	printf 'D19. Documenta a segunda execução?\n📌 o script roda duas vezes\n❗ a segunda execução sobe outro runtime\n🔎 defeito: uma execução o reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Uma cláusula no guia.\nB) Recusar a segunda execução.\nover B: quem lê sabe disso antes de escrever a chamada.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D18\./,$d' "$session/decisions-items.txt"
+	# a directory whose name holds a | and a & is named whole ahead of what a refused item is refused for
+	mkdir "$session/a|&" &&
+		printf 'D20. Lê a constante por ponto de uso?\n📌 o compilador lê as constantes\n❗ o contrato diz onde\n🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Lê uma vez.\nB) Lê onde o programa usa.\nover B: o contrato existente fica como está.\n' > "$session/a|&/decisions-items.txt"
+	echo '$ decisions-render.sh <session>/a|&'
+	bash "$render" "$session/a|&" 2>&1
+	echo "exit $?"
 	# nothing open, the last item answered with no line above it
 	printf 'D10. Outra?\n📌 a\n❗ b\n🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
 	run "$session"

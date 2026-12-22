@@ -21,3 +21,8 @@ silent	The script calls debug.getregistry() and then edits the table it returns.
 fails	The script calls debug.setmetatable(obj, mt) on a class.
 silent	The script calls debug.getregistry() and then edits the table it returns.
 
+# a file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=../named.sh
+# env: FOUND=:1:
+# file: a|&\tb.md
+fails	The script calls debug.setmetatable(obj, mt) on a class.

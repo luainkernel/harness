@@ -46,6 +46,6 @@ while IFS= read -r script; do
 done < <(hook_scripts "$mount")
 
 [ -n "$named" ] || exit 0
-printf '%s\n' "$named" | sed "s|^|wired: $settings |"
+printf '%s\n' "$named" | at="wired: $settings " awk '{ print ENVIRON["at"] $0 }'
 exit 1
 

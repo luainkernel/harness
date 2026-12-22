@@ -41,7 +41,7 @@ for file in "$@"; do
 			printf "%d: %s...\n", NR, substr(cmd, 1, 40)
 	}' < "$file")
 	if [ -n "$long" ]; then
-		printf '%s\n' "$long" | sed "s|^|$file:|"
+		printf '%s\n' "$long" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: hands the maintainer a command to copy; write it to a script under /tmp and give him the line that runs it, ! bash /tmp/<name>.sh"
 		status=1
 	fi

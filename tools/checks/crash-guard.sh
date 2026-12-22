@@ -85,7 +85,7 @@ fi
 
 removed=$(printf '%s\n' "$trees" | while IFS= read -r tree; do
 	[ -d "$tree" ] || continue
-	dropped_guards "$tree" '*.c' '*.h' | while IFS= read -r line; do printf '%s: %s\n' "$tree" "$line"; done
+	dropped_guards "$tree" '*.c' '*.h' | at="$tree: " awk '{ print ENVIRON["at"] $0 }'
 done)
 [ -z "$removed" ] && exit 0
 

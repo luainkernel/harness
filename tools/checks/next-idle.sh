@@ -35,7 +35,7 @@ step=$(bash "$(dirname "$(readlink -f "$0")")/turn-calls.sh" "$transcript" | jq 
 			or test("\\bgh api graphql\\b[^;&|]*\\bmutation\\b")))))
 	| .name' 2> /dev/null | head -n 1)
 [ -z "$step" ] || exit 0
-printf '%s\n' "$lines" | sed "s|^|$reply: |"
+printf '%s\n' "$lines" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
 echo "$reply: names the session's own next item as ready, and the turn took no step of it; an item that waits on nobody is taken in the same turn, so start it before the stop, or say on its line what it waits for"
 exit 1
 

@@ -36,7 +36,7 @@ written=$(jq -r --arg txt "$txt" '.input |
 named=$(grep -oP "$txt" "$reply" | sort -u)
 [ -n "$written" ] && [ -n "$(comm -12 <(printf '%s\n' "$written") <(printf '%s\n' "$named"))" ] && exit 0
 
-grep -m 3 '[^[:space:]]' "$reply" | sed "s|^|$reply: |"
+grep -m 3 '[^[:space:]]' "$reply" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
 echo "$reply: runs past $long lines and names no txt of the session the turn wrote; write the answer to /tmp/session-<name>/<subject>.txt, in the maintainer's language, lines of 78 columns at most, a section for each question under a banner of = lines and each command he copies alone on its line, and give the verdict in a few lines and the file's name"
 exit 1
 

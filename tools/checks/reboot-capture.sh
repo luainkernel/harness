@@ -33,7 +33,7 @@ for file in "$@"; do
 	# a restart of Claude Code, of its process or of the session clears nothing of the host
 	said=$(sed -E 's/(reinici[a-z]*|rein[ií]cio|restart[a-z]*|reboot[a-z]*) (d?[oa] |the )?(claude|processo|process|sess[aã]o|session)//Ig' <<< "$said")
 	printf '%s\n' "$said" | grep -qiE "$ask" || continue
-	printf '%s\n' "$said" | grep -niE "$ask" | sed "s|^|$file:|"
+	printf '%s\n' "$said" | grep -niE "$ask" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 	echo "$file: asks for a reboot with no capture taken in the last hour; run bash tools/prereboot.sh first, which saves every session's /tmp, the oops and the pinned modules under scratch/reboot-<time>/"
 	status=1
 done

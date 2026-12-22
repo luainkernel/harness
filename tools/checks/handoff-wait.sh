@@ -23,7 +23,7 @@ his="(his|the maintainer.s) (ok|go|go-ahead)\\b"
 wait="\\b(com|s(o|ó) com|(esper|aguard|depend)[a-z]*( d| pel)?) ?(o )?$dele|\\b((a?wait(s|ing)?|pending|hold(s|ing)?)( for| on)?|(only )?with|needs) $his"
 
 lines=$(sed -E 's/`[^`]*`//g; s/"[^"]*"//g; s/[*_]//g; s/.*\bD[0-9]+\b.*//' "$handoff" | grep -niE "$wait") || exit 0
-printf '%s\n' "$lines" | sed "s|^|$handoff:|"
+printf '%s\n' "$lines" | at="$handoff:" awk '{ print ENVIRON["at"] $0 }'
 echo "$handoff: says a step waits for the maintainer's word with no decision's ID, and the session that continues would hold it; work he ordered is written as the step to launch first, and a real question takes its ID in the file of the decisions"
 exit 1
 

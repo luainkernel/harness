@@ -8,10 +8,12 @@
 # start of a session, plain.sh, a check no hook runs, .claude/hooks/on-x.sh, an adapter at Stop, and
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
 # converging-hooks.sh, and spaced/, a hook script whose name holds a space.
+# Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
 
 bash "$(dirname "$0")/converging-hooks.sh" "$1/converging" || exit 1
+cp "$(dirname "$0")/named.sh" "$1" || exit 1
 cd "$1" && mkdir -p tools/checks .claude/hooks mount/tools/checks mount/.claude/hooks || exit 1
 header() {
 	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'
@@ -54,4 +56,6 @@ settings mount/.claude/hooks/on-z.sh > no-adapter.json
 jq -c '(.hooks.PreToolUse[] | select(.hooks[0].command | test("mount/"))).matcher = "Write"' full.json > narrow.json
 # m=n/, a mount whose name awk reads as an assignment, which holds a hook full.json wires nowhere
 mkdir -p 'm=n/tools/checks' && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'm=n/tools/checks/f-guard.sh' || exit 1
+
+printf '{"env":{}}\n' > 'a|&.json'
 

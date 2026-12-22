@@ -24,3 +24,8 @@ silent	A resposta terminou em "Posso lançar a #882 agora?".
 silent	I launch #882 now.
 # an empty reply
 silent	
+# a file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=named.sh
+# env: FOUND=:1:
+# file: a|&\tb.md
+fails	Decision: open an issue for this?

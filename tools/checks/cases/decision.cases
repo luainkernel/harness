@@ -203,3 +203,14 @@ fails	Decision D1: what the stop of a script that turned into a compiled program
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 # args
 fails	a=b.md
+# a file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=named.sh
+# env: FOUND=:1:
+# file: a|&\tb.md
+fails	Recommendation: D1 A, because over B it keeps the existing API.
+fails	Recommendation: D1 A, because over B it changes nothing.
+fails	Recommendation: D1 A, because over B it is smaller.
+fails	Recommendation: D1 A, because it catches the leak.
+fails	This is your call.
+# env: FOUND=:7:
+fails	Decision: which lock, D1.\n\nA) the mutex\nB) the spinlock\n\n🔎 defect: a run reproduced it; the tree and the consumers use it\nRecommendation: A, because over B it takes no sleep.

@@ -22,3 +22,8 @@ silent	luainkernel/lunatik#2214 espera a revisão dele.
 silent	O hand-off dizia "com o OK dele".
 # an empty hand-off
 silent	
+# a file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=named.sh
+# env: FOUND=:1:
+# file: a|&\tb.md
+fails	The merge waits for the maintainer's ok.

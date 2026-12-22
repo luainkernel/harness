@@ -27,7 +27,7 @@ status=0
 name() {
 	local file=$1 drop=$2 pattern=$3 why=$4 asks
 	asks=$(sed -E "$drop" "$file" | grep -niE "$pattern") || return
-	printf '%s\n' "$asks" | sed "s|^|$file:|"
+	printf '%s\n' "$asks" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 	echo "$file: $why"
 	status=1
 }
