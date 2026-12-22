@@ -11,7 +11,9 @@
 # the maintainer's OK on it (AGENTS.md, *Deciding what to change*), so no marker
 # stands for one.
 # Reads the command field of the raw hook input through commands.sh: the
-# description beside it and the commands chained with the post are not the post.
+# description beside it and the commands chained with the post are not the post. A script
+# file the command runs that holds a write to GitHub, which no guard would read there, is
+# refused too (script_guard of commands.sh).
 #
 # The text of a post is read from the files the command names (body=@<file>, message=@<file> of a dismissal,
 # --body-file, --input) and run through machine-leak.sh, since a review comment
@@ -28,6 +30,8 @@
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+
+script_guard "$input" review-post-guard
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in

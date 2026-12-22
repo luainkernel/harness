@@ -37,11 +37,14 @@
 # that project. A
 # text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one or to
 # another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
-# public but where it is published to a private one.
+# public but where it is published to a private one. A script file the command runs that holds a write to
+# GitHub, which no guard would read there, is refused too (script_guard of commands.sh).
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+
+script_guard "$input" pr-body-guard
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
