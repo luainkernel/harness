@@ -26,12 +26,19 @@
 # them: a line above its recommendation, which opens with the mark 🔎, says what
 # reaching the defect takes and whether a run reproduced it or only a reading found it, and who uses the
 # path, in the tree and in the known consumers (luainkernel/harness#626).
+# The same line opens with the decision's kind and a colon, since a word further along mentions it and
+# declares none: a clause documents a limit nobody reaches, and is no fix of a defect somebody reaches,
+# which the check could not tell apart, so a recommendation to document a defect a script run twice
+# reaches passed (luainkernel/harness#748). One whose kind is defect is refused where its recommended
+# option only documents it: it opens with the act of documenting and joins no other act to it. A defect
+# of a page or of a doc block, which writing it fixes, is of the kind text.
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, brings two without their table, recommends an option for keeping
 # an API, for what it leaves undone, a path nothing uses or only a tie or a size, recommends one without
 # naming each other option it beats, or brings one without the line that answers its merit, prints the lines
-# that do and exits 1; silent in a project that replaces the decision
+# that do, names a decision whose 🔎 line opens with no kind or whose recommendation only documents a
+# defect, and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 #
 # Usage: bash tools/checks/decision.sh <file>...
@@ -66,11 +73,30 @@ glue+='|[a-e]|d?[0-9]+[a-e]?'
 lead='([Oo]ver|[Ss]obre) +((the|a|o) +)?((option|op(ç|c)(ã|a)o) +)?[A-E]([^A-Za-z]|$)'
 # the mark that opens the line of the merit, and a row a question it answers, `question=what says it`
 reach='^[[:space:]>*-]*🔎'
+# the decision's kind, the word right after the mark with its colon, in English and in Portuguese
+declared="$reach[[:space:]]*(\*\*)?"
+kind="$declared(defect|defeito|limit|limite|need|necessidade|process|processo|text|texto)(\*\*)?:"
+defect="$declared(defect|defeito)(\*\*)?:"
 answers=(
+	"the kind of the decision, a word and a colon right after the mark, defect:, limit:, need:, process: or text: (defeito:, limite:, necessidade:, processo:, texto:)=$kind"
 	'whether a run reproduced it or only a reading found it=(^|[^[:alpha:]])(ran|runs?|reproduc[a-z]*|measured|traced|read|reading|rodou|rodei|executou|executei|reproduz[a-z]*|mediu|medimos|leitura|lemos|lid[oa]|rastre[a-z]*)([^[:alpha:]]|$)'
 	'who uses the path in the tree=tree|(á|a)rvore'
 	'who uses the path in the known consumers=consumers?|consumidor'
 )
+
+# a piece of writing, with its article, and the act of documenting a recommended option opens with, a
+# row a language
+written='((a|an|one|the|uma|um|o) +)(clause|note|sentence|cl(á|a)usula|nota|frase)s?'
+documenting=(
+	"(only +|just +)?(documents?|((add|write)s? +)?$written)"
+	"(apenas +|s(ó|o) +)?(document(a|ar|e)|registrar +(isso|isto|que|o limite|a limita(ç|c)(ã|a)o|n[oa])|((acrescentar?|adicionar?|escrever?) +)?$written)"
+)
+opening="^($(IFS='|'; echo "${documenting[*]}"))([^[:alpha:]]|$)"
+# an act beside it, one that changes what the code does, and the words that say one is not done
+act='((refus|rejeit|recus)[[:alpha:]]*|raises?|fix(es)?|guards?|checks?|clamps?|fails?|returns?|enforces?|adds?|changes?|removes?|drops?|makes?|moves?|levantar?|consertar?|corrig(e|ir)|checar?|verificar?|falhar?|devolver?|retornar?|adicionar?|acrescentar?|mudar?|remover?|faz(er)?|mover?|tirar?)'
+negated='(nothing|not|never|without|cannot|no code|no other|n(ã|a)o|nada|sem|nem|nunca)'
+# where another act is joined: after a stop, or after a coordinator and the few words of its subject
+joined="([.;,+] *((and|then|also|e|tamb(é|e)m) +)?|(^|[^[:alpha:]])(and|then|plus|e) +([^ .;:,]+ +){0,3})$act([^[:alpha:]]|$)"
 
 # a recommendation runs from its opening line to the blank line that ends its paragraph, read as one line
 paragraphs_of() {
@@ -79,6 +105,41 @@ paragraphs_of() {
 		/^[[:space:]]*$/ { if (on) print text; on = 0; next }
 		on { text = text " " $0 }
 		END { if (on) print text }'
+}
+
+# the letter a recommendation, its paragraph, recommends
+chosen_of() {
+	sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//; s/\bD[0-9]+ ?([A-E]([^A-Za-z]|$))/\1/' <<< "$1" |
+		grep -oE '(^|[^A-Za-z])[A-E]([^A-Za-z]|$)' | head -1 | tr -cd 'A-E'
+}
+
+# the text of the option of a letter among the lines read, to the next option, the line of a merit or the
+# end of its paragraph, an indented one after a blank line its own
+option_of() {
+	re="$option" at="$reach" want="$1" awk '
+		tolower($0) ~ ENVIRON["re"] || $0 ~ ENVIRON["at"] {
+			on = blank = 0
+			s = $0
+			sub(/^[[:space:]>*-]*\(?/, "", s)
+			if (tolower($0) ~ ENVIRON["re"] && toupper(substr(s, 1, 1)) == ENVIRON["want"]) {
+				on = 1
+				text = substr(s, 3)
+			}
+			next
+		}
+		/^[[:space:]]*$/ { blank = 1; next }
+		blank && /^[^[:space:]]/ { on = 0 }
+		{ blank = 0 }
+		on { text = text " " $0 }
+		END { print text }'
+}
+
+only_documents() {
+	local text
+	text=$(sed -E 's/^[[:space:]*]+//' <<< "$1")
+	grep -qiE "$opening" <<< "$text" || return 1
+	# an act said not to be done, and one whose object is a piece of writing, join nothing
+	! sed -E "s/$opening/ /I; s/\b($negated +([^ .;:,]+ +)?$act|$act +$written)\b/ _ /gI" <<< "$text" | grep -qiE "$joined"
 }
 
 status=0
@@ -118,8 +179,7 @@ for file in "$@"; do
 	# a recommendation says what its option buys over each other option offered above it, named by its letter
 	unnamed=$(printf '%s\n' "$paragraphs" | { previous=0; while IFS= read -r paragraph; do
 			from=$previous previous=${paragraph%%:*}
-			chosen=$(printf '%s\n' "$paragraph" | sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//; s/\bD[0-9]+ ?([A-E]([^A-Za-z]|$))/\1/' |
-				grep -oE '(^|[^A-Za-z])[A-E]([^A-Za-z]|$)' | head -1 | tr -cd 'A-E')
+			chosen=$(chosen_of "$paragraph")
 			[ -n "$chosen" ] || continue
 			# the options lettered since the recommendation before, each one it beats; where none, any other
 			offered=$(printf '%s\n' "$said" | sed -n "$((from + 1)),$((previous - 1))p" | grep -iE "$option" |
@@ -159,9 +219,11 @@ for file in "$@"; do
 			fi
 		fi
 		# the line that answers the merit, above each recommendation, its paragraph read as one line
+		previous=0
 		while IFS=$'\t' read -r place text; do
+			from=$previous previous=$place
 			if [ -z "$text" ]; then
-				echo "$file: the recommendation on line $place has no line above it that answers its merit; add \"🔎 <what reaching the defect takes, whether a run reproduced it or only a reading found it>; <who uses the path, in the tree and in the known consumers>\""
+				echo "$file: the recommendation on line $place has no line above it that answers its merit; add \"🔎 <defect, limit, need, process or text>: <what reaching the defect takes, whether a run reproduced it or only a reading found it>; <who uses the path, in the tree and in the known consumers>\""
 				status=1
 				continue
 			fi
@@ -169,8 +231,16 @@ for file in "$@"; do
 			for answer in "${answers[@]}"; do
 				grep -qiE "${answer#*=}" <<< "$text" || missing="$missing, ${answer%%=*}"
 			done
-			[ -z "$missing" ] && continue
-			echo "$file: the line above the recommendation on line $place, which answers its merit, does not say${missing#,}"
+			if [ -n "$missing" ]; then
+				echo "$file: the line above the recommendation on line $place, which answers its merit, does not say${missing#,}"
+				status=1
+			fi
+			grep -qiE "$defect" <<< "$text" || continue
+			chosen=$(chosen_of "$(grep -m 1 "^$place:" <<< "$paragraphs")")
+			[ -n "$chosen" ] || continue
+			recommended=$(sed -n "$((from + 1)),$((place - 1))p" <<< "$said" | option_of "$chosen")
+			only_documents "$recommended" || continue
+			echo "$file: the recommendation on line $place only documents a defect somebody reaches; recommend the option that makes it unreachable, or, where nobody reaches it, open its 🔎 line with limit:, and where the page or the doc block is the defect, with text:"
 			status=1
 		done < <(re="$recommendation" at="$reach" opt="$option" awk '
 			function said(s) { gsub(/"[^"]*"/, "", s); gsub(/`[^`]*`/, "", s); return s }
