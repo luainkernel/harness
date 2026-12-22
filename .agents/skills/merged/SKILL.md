@@ -77,10 +77,15 @@ with what it evaluated, the pull request labelled `harness` unless the repositor
 own. The steps below follow either merge,
 and the report reaches him as it does for his own.
 
-A pull request the maintainer approved in his own words merges the same way, `MERGE_OK=1` on the
+A pull request the maintainer approved in his own words, once he reviewed it himself (`CONVENTIONS.md`,
+*Patches and commits*), merges the same way, by rebase, the head named, `MERGE_OK=1` on the
 merge in place of the review's status: its fixups folded, with `git rebase -i --autosquash`, into a
-head whose tree is the one he read, waiting for no CI and running no suite. The steps below then
-run as after any merge.
+head whose tree is the one he read, the messages re-read against it, waiting for no CI and running no
+suite, "o que aprovar, pode seguir sem CI e sem suite" (2026-11-15). One of his own account carries no
+GitHub approval, so his word is the approval. An approval posted on GitHub at his order, as the answer
+`D40A` had one posted on luainkernel/lunatik#2846, is no word of his on the merge
+(luainkernel/harness#761). A project whose `replaces` key names `merge` keeps a rule of its own in place
+of this one. The steps below then run as after any merge.
 
 # 1. Read the merge
 
