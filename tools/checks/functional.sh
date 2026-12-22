@@ -63,6 +63,7 @@ while read -r path; do
 	[ "$(code "$base" "$path")" = "$(code "$head" "$path")" ] && continue
 	echo "$path"
 	status=1
-done < <(git diff --name-only "$base" "$head")
+# a rename by both its names: the one the host read is the old one
+done < <(git diff --name-only --no-renames "$base" "$head")
 exit $status
 

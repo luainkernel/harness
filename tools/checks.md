@@ -1353,7 +1353,7 @@ purpose.
 
 `functional.sh` takes a base and a head, reads the base from where the head forked from it, so a base that
 moved past the fork point does not lend the change its later commits, and names the files of the change
-that the host cycle reads: a C
+that the host cycle reads, a moved one by its old path and its new one: a C
 file whose tokens differ once the comments are gone, a Lua file whose stripped bytecode's listing does, read
 without the lines its functions span, a shell script with a line other than a comment changed, a submodule
 whose commit moved, and any other file whose bytes or mode moved, past the documents, the harness, its
