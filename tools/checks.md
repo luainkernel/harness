@@ -89,16 +89,29 @@ forma como foi separado o harness prejudicou a todos os projetos"). A link count
 the file the mount holds, and a name that matches does not: a file of the project's own under the name
 of a rule, as Lunatik's `c.md` and `api.md`, or a copy of one, loads in place of the harness's, and the
 `omits` key of the project's `.agents/harness.conf` declares it, a rule by its file name and a skill by
-its directory, as it does a rule the project does without. It reads the harness this script is in, the
-mount's checkout as the session reads it, so the commit that bumps the mount fails until it links what
-the bump adds or names it. A project that tracks nothing under `.claude/rules` and `.claude/skills`
+its directory, as it does a rule the project does without. Of a checkout of the project's repository it
+reads the mount that checkout holds, at the path the project mounts the harness at, a layer's mount of it
+included, so the commit that bumps the mount fails until it links what the bump adds or names it. A
+commit in a worktree runs the hooks of the repository, the main checkout's scripts, while the worktree's
+links resolve into its own mount, so read against the script's own mount every rule and skill of a
+worktree was unlinked and every commit in one failed (luainkernel/harness#598). Of another repository's
+checkout, as a project of a workspace's, it reads the harness this script is in. It asks which
+repository a checkout is with the git environment unset, since a worktree's hook exports `GIT_DIR`, which
+`git -C` obeys over the directory it names. Where the checkout holds no mount there, a worktree whose
+mount is not checked out or one of a branch from before the project mounted it, it compares nothing,
+says so on stderr and passes: a mount left out under links that point into it is `links.sh`'s to fail. A
+project that tracks nothing under `.claude/rules` and `.claude/skills`
 loads its rules by no link, and the harness's own checkout loads none, so each passes silent. Its cases
 run over a fixture of a project that links every rule and skill, one that names a file of its own under
 `omits`, one that names what it lacks, one that lacks a rule, one that lacks a skill, one with a file of
 its own under a rule's name, one with the skills copied, one whose link no index tracks and one that links
 rules and no skill, a layer that links a rule of its own beside the mount's with and without `omits`, and a
 project of a workspace whose `omits` comes from its own `.agents/harness.conf`, from the file of the
-checkout of it the workspace holds and from the workspace's `.agents/projects/<path>/harness.conf`.
+checkout of it the workspace holds and from the workspace's `.agents/projects/<path>/harness.conf`; and over
+a project that mounts a harness holding a copy of the check, run with the `GIT_DIR` a hook exports and
+without it, its worktrees with every link and with one removed, with a mount bumped past a rule, with a
+mount not checked out and from before the mount, a worktree of a project over a layer, of a project that is
+itself a submodule and of the harness's own checkout, and another repository's checkout.
 
 `unmarked.sh` names a passage of the project's own `AGENTS.md`, `.agents/rules`, `.agents/skills` and
 `tools/checks` that names nothing of the project. The split of the harness classified each file whole, a

@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Builds, in the empty directory <dir>, the checkouts unlinked.cases hands the check, each a project
-# whose mount is a directory of its own, mount/, with the rules a.md and b.md and the skills s and t,
+# Builds, in the empty directory <dir>, the checkouts unlinked.cases hands the check. Each of the first is a
+# project whose mount is a directory of its own, mount/, with the rules a.md and b.md and the skills s and t,
 # which the cases hand the check as its harness:
 #   linked     .claude/rules/a.md and b.md and .claude/skills/s and t, links to them
 #   rule       the two skills and a.md of the rules, b.md missing
@@ -22,14 +22,27 @@
 #   ws/        the workspace of workspace.sh and its mount/, which project and project-wt link a.md of alone,
 #              project's .agents/harness.conf naming b.md and s under omits, and plain the three of them from
 #              the workspace's .agents/projects/plain, a.md and both skills linked each in its own index
-# and beside them lines.sh, which a case names as its BASH_ENV: what the check prints is set aside and, as it
+# The others mount a harness, src/harness, which holds a copy of the check under test, and are handed to
+# that copy with no harness argument: proj/ mounts it at harness/ and links every rule and skill, and
+# its worktrees are
+#   wt         every link into its own mount
+#   wtrule     the link to b.md removed
+#   wtbumped   its mount at a commit that adds the rule c.md, which it does not link
+#   wtbare     its mount not checked out
+#   wtold      a branch from before proj/ mounted the harness, with a rule of its own
+# layered/ mounts at layer/ a layer that mounts the harness and has a rule of its own, super/proj/ is proj's repository as a
+# submodule of another, and harness-wt is a worktree of src/harness, which links a rule of its own; wtlayer and
+# wtsub are worktrees of the first two. other/ is a repository of its own that links nothing of proj's mount.
+# Beside them copy.sh, which a case names as its BASH_ENV to run the copy in the mount that COPY names,
+# and lines.sh, which a case names as its BASH_ENV: what the check prints is set aside and, as it
 # ends, the difference from the lines EXPECT holds is printed, so a case reads the text of each line, as its
-# verdict `status 1` where there is none.
+# verdict `status 1` where there is none. copy.sh does the same with what the copy prints on either stream.
 #
 # Usage: bash tools/checks/cases/unlinked.fixture.sh <dir>
 
 dir=$1
-cases=$(cd "$(dirname "$0")" && pwd)
+checks=$(cd "$(dirname "$0")/.." && pwd)
+cases=$checks/cases
 rule() { ln -s "../../mount/.agents/rules/$1.md" ".claude/rules/$1.md"; }
 skill() { ln -s "../../mount/.agents/skills/$1" ".claude/skills/$1"; }
 for name in linked rule skill own ownomits omits dirs untracked rulesonly none self; do
@@ -54,6 +67,52 @@ for name in linked rule skill own ownomits omits dirs untracked rulesonly none s
 	git add -A .
 	[ $name != untracked ] || { rule b; }
 done
+export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
+export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
+g() { git -c protocol.file.allow=always "$@"; }
+# the links of a project to the rules and skills of the harness it mounts at <mount>
+links() {
+	mkdir -p .claude/rules .claude/skills &&
+		ln -s "../../$1/.agents/rules/a.md" .claude/rules/a.md && ln -s "../../$1/.agents/rules/b.md" .claude/rules/b.md &&
+		ln -s "../../$1/.agents/skills/s" .claude/skills/s && ln -s "../../$1/.agents/skills/t" .claude/skills/t
+}
+# the worktree <name> of the checkout <project> at <rev>, its mounts checked out
+worktree() { git -C "$1" worktree add -q "$dir/$2" -b "$2" "${3:-HEAD}" && g -C "$dir/$2" submodule update -q --init --recursive; }
+
+cd "$dir" && git init -q src/harness && mkdir -p src/harness/tools/checks src/harness/.agents/rules src/harness/.agents/skills/s src/harness/.agents/skills/t &&
+	cp "$checks/unlinked.sh" "$checks/project.sh" src/harness/tools/checks/ &&
+	touch src/harness/.agents/rules/a.md src/harness/.agents/rules/b.md src/harness/.agents/skills/s/SKILL.md src/harness/.agents/skills/t/SKILL.md &&
+	mkdir src/harness/.claude src/harness/.claude/rules && ln -s ../../.agents/rules/a.md src/harness/.claude/rules/own.md &&
+	git -C src/harness add . && git -C src/harness commit -q -m harness || exit 1
+git init -q src/layer && mkdir -p src/layer/.agents/rules && echo layer=yes > src/layer/.agents/harness.conf && touch src/layer/.agents/rules/own.md &&
+	git -C src/layer add . &&
+	g -C src/layer submodule add -q "$dir/src/harness" harness && git -C src/layer commit -q -m layer || exit 1
+
+git init -q proj && cd proj && mkdir -p .claude/rules && echo 'a rule of the project' > .claude/rules/own.md &&
+	git add . && git commit -q -m own && rm -r .claude &&
+	g submodule add -q "$dir/src/harness" harness && links harness && git add -A . && git commit -q -m mount && cd "$dir" || exit 1
+worktree proj wt && worktree proj wtrule && git -C wtrule rm -q .claude/rules/b.md && worktree proj wtbumped &&
+	touch wtbumped/harness/.agents/rules/c.md && git -C wtbumped/harness add . && git -C wtbumped/harness commit -q -m c &&
+	git -C proj worktree add -q "$dir/wtbare" -b wtbare && worktree proj wtold HEAD~1 || exit 1
+
+git init -q layered && g -C layered submodule add -q "$dir/src/layer" layer &&
+	g -C layered submodule update -q --init --recursive && (cd layered && links layer/harness && git add -A . && git commit -q -m mount) &&
+	worktree layered wtlayer || exit 1
+git init -q super && g -C super submodule add -q "$dir/proj" proj && g -C super submodule update -q --init --recursive &&
+	worktree super/proj wtsub || exit 1
+git -C src/harness worktree add -q "$dir/harness-wt" -b harness-wt || exit 1
+git init -q other && (cd other && mkdir -p .claude/rules && echo 'a rule of its own' > .claude/rules/own.md && git add .) || exit 1
+
+cat > "$dir/copy.sh" <<'COPY'
+unset BASH_ENV
+# a hook's GIT_DIR is absolute, and a case can only spell it relative
+[ -z "$GIT_DIR" ] || export GIT_DIR=$(cd "$GIT_DIR" && pwd)
+printed=$(bash "$COPY" "$@" 2>&1)
+status=$?
+diff <(printf '%s\n' "$EXPECT") <(printf '%s\n' "$printed")
+exit $status
+COPY
+
 cat > "$dir/lines.sh" <<'LINES'
 printed=$(mktemp)
 exec 3>&1 > "$printed"

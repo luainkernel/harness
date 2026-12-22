@@ -13,21 +13,40 @@
 # project's own under the name of one, as Lunatik's c.md and api.md, or a copy of it, loads in place of the
 # harness's and is declared under omits, since a name that matches is no link to it. A project that tracks
 # nothing under .claude/rules and .claude/skills does not load its rules through Claude Code, and the
-# harness's own checkout loads none through links, so each passes silent. The harness it reads is the one
-# this script is in, its mount's checkout as the session reads it, or the directory <harness>.
+# harness's own checkout loads none through links, so each passes silent. The harness it reads is the
+# directory <harness> where one is given, else, of a checkout of the project's repository, a worktree of
+# it among them, the one that checkout mounts at the path the project does, since a worktree's commit runs
+# the hooks of the main checkout and links into its own mount (luainkernel/harness#598), and of any other
+# checkout the one this script is in. Where a checkout that tracks links holds no mount there, it compares
+# nothing, says so on stderr and passes.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
 # gate, as a bump of the mount that adds a rule fails until the project links it or names it.
 # Usage: bash tools/checks/unlinked.sh [<dir> [<harness>]]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
+# the mount the checkout <top> holds where it is of the project's repository, else the harness this script is in
+tree_harness() (
+	# shellcheck disable=SC2046 # a worktree's hook exports GIT_DIR, which git -C obeys over the directory it names
+	unset $(git rev-parse --local-env-vars)
+	harness=$(harness_root) root=$(project_root)
+	# not project_common, which answers the superproject's where the project is itself a submodule
+	common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir; }
+	[ "$(common "$1")" != "$(common "$root")" ] || harness=$1${harness#"$root"}
+	printf '%s\n' "$harness"
+)
+
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
-harness=${2:-$(harness_root)}
+harness=${2:-$(tree_harness "$top")}
 [ "$top" -ef "$harness" ] && exit 0
 
 rules=$(git ls-files -- .claude/rules | sed 's#^\.claude/rules/##; s#/.*##')
 skills=$(git ls-files -- .claude/skills | sed 's#^\.claude/skills/##; s#/.*##')
 [ -n "$rules$skills" ] || exit 0
+if [ ! -d "$harness/.agents" ]; then
+	echo "unlinked: ${harness#"$top"/} holds no checkout of the harness, so nothing was compared" >&2
+	exit 0
+fi
 
 omits=$(project_conf omits . | tr ' ' '\n')
 unlinked=
