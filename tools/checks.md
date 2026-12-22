@@ -596,7 +596,13 @@ submodule, carries no status of its own: the commit it pins does, on the harness
 merged skill sets it after the merge, with the workflow runs the push to that trunk started, all passed,
 and a tag of the harness names that commit, since a mount pins a release and nothing between two:
 the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik and luaebpf through
-some forty pull requests each (D259 C).
+some forty pull requests each (D259 C). The settings and the `CLAUDE.md` that the bump writes beside the
+mount are part of it where each is what `settings.sh` and `claude-md.sh` of the pinned commit write: the
+guard reads the project's tree at the head and the mount at the pin from their tarballs, runs those scripts
+over them, and only where the pin is a commit of the harness's trunk, and compares, and the settings keep every key but `hooks` as the base's; a release that adds a
+guard otherwise cost each project a review at high effort of its bump, which the pin's review already
+covers (D723 A, luainkernel/harness#619). Any other change to those two files is read as a pull request
+of its own, which `gh_proved` never merges on a proof.
 It refuses a merge other than by rebase too, the way the maintainer's merges land and the merged skill
 reads them. A commit status is GitHub's answer to a merge gated on a reviewed
 head, the check branch protection requires; the guard reads it itself, since branch protection is the
