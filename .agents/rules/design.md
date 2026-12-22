@@ -33,6 +33,8 @@ holds when a mechanism stays and `shape.md` what keeps it.
 * A function that validates, measures, allocates and packs in one block is four functions: each step
   is a helper with its name, and the function that builds only orders them, `measure`, then `alloc`,
   then `pack`. A change that makes a function longer asks first which step is new.
+* A module is one mechanism: a header that has to number the mechanisms its module holds lists modules
+  not written yet.
 * A limit or a bug of what a new module builds on is fixed at its source, and the module uses the
   design that source then allows. A module that keeps its own `kvmalloc` and `kvfree` to avoid the
   core's free of a pointer that may be vmalloc'd has copied the defect into itself: the fix is the

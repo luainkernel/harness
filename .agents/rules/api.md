@@ -15,6 +15,8 @@ multiplies names or threads a mechanism through the core is read again for what 
 the smallest shape that keeps that purpose is the one taken: Lunatik's `linux.tracing` is one function
 and not three, since its boolean is the value the call writes.
 
+* An API is designed from its caller's line, and the module owns the whole step: a quoting or a check
+  the caller has to remember to apply ships the mistake it exists to prevent.
 * A module whose object is its own type constructs it with `.new`; a module of several types names a
   factory for each (`crypto.shash`, `bpf.hash`, `rcu.table`); a kernel registration takes the verb it
   mirrors (`netfilter.register`, `hid.register`, `fsnotify.watch`, `thread.run`).

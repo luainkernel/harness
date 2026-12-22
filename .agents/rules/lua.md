@@ -6,6 +6,9 @@ paths:
 # Lua style
 
 * Line length 120.
+* Tabs indent. A table constructor hugs its braces, `{x = y}`, and one written over several lines takes
+  an entry a line, a comma after the last. The `require`s are one unbroken block of `local`s with the `=`
+  aligned, a blank line before what follows it, and an `if` with an `else` is written over lines.
 * Localize stdlib functions at the top of a new module of the Lua the kernel runs: `local insert =
   table.insert`. In the Lua that runs once on the host, the CLI and the compiler, which the `host` key of
   the project's `.agents/harness.conf` names, a function of a module is called through the module,
@@ -31,9 +34,11 @@ paths:
 * Hooks and callbacks are named `local function`s referenced by name, never anonymous functions inline
   in a table field. A closure of one statement stays where it is used, as a sentinel's `__gc` that
   stops its child does: named, it only moves that statement away from the one place it is read.
+  A function is declared `local function name` or `function module.name`, never `local name = function`.
 * Named constants at the top: `local PORT <const> = 5562`. No magic numbers, and no literal a file
   spells twice: the script path `runner.run` and `runner.stop` both name is one local, or a rename
-  of the script leaves a dangling runtime behind.
+  of the script leaves a dangling runtime behind. What runs as the file loads, a hook's registration,
+  sits below the definitions.
 * A kernel constant is read from the `linux.*` table `autogen/` generates, as `bin/luaebpf/lib/bpf/xdp.lua`
   reads `require("linux.xdp").action`, and where no table carries it, Lunatik's `autogen/specs.lua` takes
   the header that defines it: never a literal beside a comment naming the kernel's symbol, nor a set the C defines
@@ -75,6 +80,8 @@ paths:
   constructed through `.new` or a `:__call` method on the class, as `hkdf` and `inet` do, not a
   metatable wrapped around the module to make it callable, which nothing in the tree does. The
   instance metatable is named for what it is, not `mt`.
+* A packet path builds no closure, concatenation or table per packet, and returns early on what it does
+  not handle.
 * A proxy's metamethods do not allocate per access. `bpf.map`'s `view` resolves a key in one lookup;
   an `__index` that builds a closure on every method fetch, or composes `"get" .. key`, pays that on
   every packet in a softirq path, and the composed name collides with a real method spelled the same.
@@ -92,7 +99,23 @@ paths:
   not copied because its file spells it, and the rename of the ones already there is a change of its own.
   The short names in place are the index, or the key and value, of a `for`, and `o` in `local o =
   self:new()` inside `:__call`, which `inet` and `unix` spell. `lua-style.sh` names a parameter or a local
-  of one letter that a change adds.
+  of one letter that a change adds. None takes the name of a built-in, `error`, `type`, `select`.
+* A function is named by its operation, an imperative verb taken from Lua's library, the platform or the
+  tree, `execute`, `read`; a predicate by the question it answers, `isdirectory`, `allowed`, never by a noun
+  that reads as a getter, `file:directory()`.
+* A prefix several names share, or a compound function name, is asked whose it is, since it often names a
+  module or an object not made yet: `scan_start` and `scan_poll` beside a `pending` field are a `Scan`,
+  `PORT_MIN` and `PORT_MAX` are `port.min` and `port.max`, `net.encode_hex` is `hex.encode`. So are four
+  values passed together between functions, one table, and a string that packs two facts, `"ipv4-udp"`,
+  two fields.
+* An instance field and a method share one namespace, so no field takes a method's name: after
+  `self.close = true`, `object:close()` raises.
+* A failure raises, by `error` or `assert`, and is caught once, by a `pcall` at the entry point that has
+  to survive it, an event loop or a parser of untrusted input, not handed up as `nil, err` at every step.
+  A call that answers `nil, err` has its `nil` handled or asserted.
+* A resource that one block opens and drops is `local socket <close>`, which a raise closes too; one held
+  past its block is closed by its owner's `close()`. `<close>` takes `nil`, `false` or a value with
+  `__close` and raises on any other, as on Lunatik's `data`, which has none.
 * A string the kernel reads as a C string is packed with `string.pack("z", s)` and read with
   `string.unpack("z", v)`, never a `"\0"` appended and trimmed by hand.
 * A function that returns a table is preferred to a custom iterator, and a builder or a helper nothing
