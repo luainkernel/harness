@@ -23,7 +23,7 @@
 # earlier agent's label and ":<n>", of the requests up to their first commit and the context there, and
 # the values the call gives while none in the window committed.
 #
-# --session prints in their place the header a status opens on: the tokens of the session <id> from the
+# --session prints in their place the header of a session's spend: the tokens of the session <id> from the
 # start of the project's week to <date> or now, its own thread apart from the agents it launched, over its
 # chain of /clears, the parent each transcript's derived-from record names by "clear", back to the first
 # transcript started before the week. Beside the sum it draws the share of the project's ceiling spent and
@@ -284,7 +284,7 @@ function contexts(  j, k, i, name, order) {
 	}
 }
 
-# the header a status opens on
+# the header of what the session spent
 function spend(  k, all, gone, pace) {
 	for (k in ALL) all += ALL[k]
 	all /= 1e6; gone = (epoch(until) - epoch(since)) / 604800

@@ -178,27 +178,6 @@ bash harness/tools/settings.sh            # .claude/settings.json holds the hook
 bash harness/tools/settings.sh --check    # settings: the hooks of .claude/settings.json are not the ones harness/tools/settings.sh writes: run bash harness/tools/settings.sh
 ```
 
-## status-render.sh
-
-Renders the status a session keeps for the maintainer, `status.txt` beside its items, from the items
-the session writes, a theme, a reference or a name, a next step and who takes it, with the lines that
-say what each is about, why it matters, why it stopped and who does it, and from GitHub, read at each
-render for each reference's state, merge, head, labels, CI and last review. The status sets apart
-what the sprint did, the session's `done:` lines and each reference GitHub says merged or closed, what
-is being done, the items under `now:`, and what the sprint plans, those under `next:`. A `done:` line
-says what the sprint delivered as an owner of the product reads it, a guard that now refuses a copy, and
-not the step the session took, an answer recorded, a launch or a pull request opened. It names the item
-whose text says it runs or waits while GitHub says it merged, closed, or took a push or a review since
-the last render: `.claude/hooks/on-prompt.sh` runs it over the items the session keeps in
-`/tmp/session-<name>/items.txt` as the maintainer asks for the status. Given `--session`, the status opens on the header
-`tools/usage.sh --session` prints for that session, what it spent of the week's ceiling. It writes
-`status.sum` beside `status.txt`, the sums of that file and of its items.
-`tools/checks/status-render-cases.sh` holds what it prints and writes to the file it was proved on.
-
-```sh
-bash tools/status-render.sh --session "$id" /tmp/session-harness/items.txt    # writes /tmp/session-harness/status.txt
-```
-
 ## decisions-render.sh
 
 Renders the decisions that wait on the maintainer, `decisions.txt` in the directory of the session, from
@@ -237,7 +216,7 @@ sessions started in the directory it runs in: by kind of run, by role, model and
 request of each agent type, the requests that wrote the cache again with what each waited on, and the
 pull requests the runs opened. It prints sums and counts, never a transcript's text. Given runs, it
 prints a line for each first, the one an implement-issue run's hand-back carries. Given `--session`, it
-prints instead the header a status opens on: the session's tokens since the start of the project's week,
+prints instead the header of a session's spend: its tokens since the start of the project's week,
 its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
 the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
 and the week's total at the pace so far. Given `--context`, it prints instead what the context of a
