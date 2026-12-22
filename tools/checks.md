@@ -758,6 +758,17 @@ reads them. A commit status is GitHub's answer to a merge gated on a reviewed
 head, the check branch protection requires; the guard reads it itself, since branch protection is the
 maintainer's setting and would gate his own merges. `MERGE_OK=1` merges one he ordered merged in his
 own words.
+It refuses too a branch merge, a `gh api` write of `repos/<owner>/<name>/merges`, which puts a merge commit on its
+`base` with no pull request and under whatever message it is given: where that base is the default branch GitHub
+answers for the repository, or one it cannot read: a call that holds a `$` or a backtick, whose word the shell may
+write as the base, a base gh fills or reads from a file, as `-F base={branch}`, no base at all, and an `--input`
+that is no JSON with one it can open. It reads every `base` field beside the JSON's, since gh sends the fields of a
+call with `--input` in the query string. One whose repository gh fills, `repos/{owner}/{repo}/merges`, is refused
+whatever its base, since gh takes it from `GH_REPO`, `GIT_DIR` or the directory. A merge into another branch
+passes, as does a read of the endpoint, and `MERGE_OK=1` lifts the refusal, that of a branch merge alone where a
+pull request's merge stands beside it unmarked. It is this guard's and not `push-guard.sh`'s: a merge, which this
+one already reads from gh, asks GitHub for the trunk, takes the maintainer's order as `MERGE_OK=1` and is off where
+the merge convention is replaced (luainkernel/harness#727).
 
 `wired.sh`, which the harness's `Checks` workflow runs, holds its `.claude/settings.json` in place of
 `gh_proved`, which listed it, so that a port's wiring of the guard it brings merges on its proof: no

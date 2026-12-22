@@ -171,7 +171,54 @@ block	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase 
 # env: HARNESS_JUDGED=example/harness
 pass	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
 # env: HARNESS_JUDGED=
+# a branch merge through the merges endpoint writes its base with no pull request, so one on the trunk GitHub answers is
+# refused as a merge is, under every spelling of the endpoint and of the field
+block	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
+block	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b -f commit_message="drop -X GET"
+block	gh api -X POST /repos/luainkernel/lunatik/merges -fbase=master -fhead=b
+block	gh --hostname github.com api repos/luainkernel/lunatik/merges -F base=master -F head=b
+block	gh api repos/luainkernel/lunatik/merges --raw-field=base=master --field=head=b
+block	gh api repos/luainkernel/lunatik/merges -f base=other -f base=master -f head=b
+block	gh api repos/luainkernel/lunatik/merges -f base=refs/heads/master -f head=b
+block	B=master; gh api repos/luainkernel/lunatik/merges -f base=$B -f head=b
+block	E=repos/luainkernel/lunatik/merges; gh api "$E" -f base=master -f head=b
+block	gh 2>/dev/null api repos/luainkernel/lunatik/merges -f base=master -f head=b
+# and so is one whose base the guard cannot read, or that names none, and one whose repository gh fills, from a GH_REPO,
+# a GIT_DIR or the directory it runs in, whatever its base
+block	gh api repos/luainkernel/lunatik/merges -f base=$B -f head=b
+block	gh api repos/luainkernel/lunatik/merges -f base=other $F -f head=b
+block	gh api repos/luainkernel/lunatik/merges -F base={branch} -f head=b
+block	gh api repos/luainkernel/lunatik/merges -f base=ma{s,x}ter -f head=b
+block	gh api repos/luainkernel/lunatik/merges -X POST
+block	gh api repos/luainkernel/lunatik/merges -f head=b
+block	gh api repos/luainkernel/lunatik/merges --input master.json
+block	gh api repos/luainkernel/lunatik/merges --input missing.json
+block	gh api repos/luainkernel/lunatik/merges --input nobase.json
+block	gh api repos/luainkernel/lunatik/merges --input - < master.json
+block	cd "$D" && gh api repos/luainkernel/lunatik/merges --input other.json
+block	gh api repos/luainkernel/lunatik/merges --input other.json -f base=master
+block	gh api repos/luainkernel/lunatik/merges --input nobase.json -f base=other
+block	gh api repos/example/gone/merges -f base=other -f head=b
+block	gh api repos/{owner}/{repo}/merges -f base=other -f head=b
+block	gh api repos/:owner/:repo/merges -f base=other -f head=b
+block	GH_REPO=example/tools gh api repos/{owner}/{repo}/merges -f base=other -f head=b
+block	GIT_DIR=replaced/.git gh api repos/{owner}/{repo}/merges -f base=other -f head=b
+block	echo MERGE_OK=1; gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
+# the marker lifts the kind of merge it stands before, a pull request's or a branch's, and not the other beside it
+block	MERGE_OK=1 gh pr merge 9 --rebase && gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
+block	MERGE_OK=1 gh api repos/luainkernel/lunatik/merges -f base=master -f head=b && gh pr merge 9 --rebase
+pass	MERGE_OK=1 gh pr merge 9 --rebase && gh api repos/luainkernel/lunatik/merges -f base=other -f head=b
+# one on another branch passes, as does a read of the endpoint and a text that names it
+pass	gh api repos/luainkernel/lunatik/merges -f base=other -f head=master
+pass	gh api repos/luainkernel/lunatik/merges --input other.json
+pass	B=other; gh api repos/luainkernel/lunatik/merges -f base=$B -f head=b
+pass	cd "$D" && gh api repos/luainkernel/lunatik/merges -f base=other -f head=b
+pass	gh api repos/luainkernel/lunatik/merges
+pass	gh api -X GET repos/luainkernel/lunatik/merges -f base=master
+pass	echo "gh api repos/luainkernel/lunatik/merges -f base=master -f head=b"
+pass	MERGE_OK=1 gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
 # a project that replaces the merge convention answers to a guard of its own
 # cwd: replaced
 pass	gh pr merge 7 --squash
+pass	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
 # cwd:

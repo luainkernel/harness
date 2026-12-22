@@ -2637,24 +2637,26 @@ gh_body() {
 	}'
 }
 
-# the gh api field <name> the write <post> passes, -f <name>=<value> in any spelling gh takes, each read as
-# a word of its own: text inside a quoted word is no field, and neither is the value of another option
-gh_field() {
+# every value of the gh api field <name> the write <post> passes, one a line, -f <name>=<value> in any spelling gh
+# takes, each read as a word of its own: text inside a quoted word is no field, and neither is the value of another
+# option
+gh_fields() {
 	printf '%s\n' "$1" | awk -v name="$2" "$GH_VALUED"'
 	{
 		split($0, W, " ")
 		for (i = 3; i <= NF; i++)
-			if ($i ~ /^(-f|-F|--raw-field|--field)$/ && index($(i + 1), name "=") == 1) {
-				print substr($(i + 1), length(name) + 2)
-				exit
-			}
-			else if (match($i, /^(--raw-field|--field)=/) && index(substr($i, RLENGTH + 1), name "=") == 1) {
+			if ($i ~ /^(-f|-F|--raw-field|--field)$/ && index($(i + 1), name "=") == 1)
+				print substr($(++i), length(name) + 2)
+			else if (match($i, /^(--raw-field|--field)=/) && index(substr($i, RLENGTH + 1), name "=") == 1)
 				print substr($i, RLENGTH + length(name) + 2)
-				exit
-			}
 			else if (valued(1, $i))
 				i++
 	}'
+}
+
+# the first of them
+gh_field() {
+	gh_fields "$@" | sed -n 1p
 }
 
 # the value the gh pr write <post> passes to its option <long>, or to <short>, read past each value: the last,

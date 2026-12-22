@@ -54,13 +54,17 @@
 # lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
-# replaces the merge convention.
+# replaces the merge convention. The gh fails for the repository example/gone. master.json, other.json and nobase.json are the bodies
+# a branch merge sends with --input.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
 
 harness=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$1" || exit 1
 printf cases > key
+printf '{"base": "master", "head": "b"}\n' > master.json
+printf '{"base": "other", "head": "b"}\n' > other.json
+printf '{"head": "b"}\n' > nobase.json
 git init -q replaced && mkdir replaced/.agents && printf 'replaces=merge\n' > replaced/.agents/harness.conf || exit 1
 mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
 # the mount at the commit #58 to #66 pin: the scripts that write the settings and the CLAUDE.md, and one hook
@@ -208,6 +212,7 @@ case "$*" in
 	*/pulls/13\ *) printf 'open\tmaster\tcases\t1313131313131313131313131313131313131313\n' ;;
 	*/pulls/40\ *) printf 'open\tmaster\tcases\t4242424242424242424242424242424242424242\n' ;;
 	api\ user\ *) echo cases ;;
+	api\ repos/example/gone\ *) echo '{"message": "Not Found"}'; exit 1 ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
 	*/pulls/[78]/files*|*/pulls/5[23]/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;
 	*/pulls/1[012]/files*|*/pulls/40/files*) echo harness ;;

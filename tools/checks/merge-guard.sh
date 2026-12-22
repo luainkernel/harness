@@ -23,8 +23,10 @@
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
-# the credential the command carries, does not answer is such a pull request, unless the merge
-# runs under MERGE_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered that merge in his own words; silent (exit 0) on
+# the credential the command carries, does not answer is such a pull request. It blocks too a branch merge, a gh
+# api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is the
+# default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Either runs under MERGE_OK=1, an assignment before
+# it (marked, commands.sh), set when the maintainer ordered that merge in his own words; silent (exit 0) on
 # everything else, and in a project that replaces the merge convention (project.sh). Reads the command
 # field of the raw hook input through commands.sh, as stacked-guard.sh does.
 
@@ -34,16 +36,18 @@ input=$(cat)
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*merge*|*"gh pr "*|*"gh -"*) ;;
+	*gh*merge*|*merge*gh*|*"gh pr "*|*"gh -"*) ;;
 	*) exit 0 ;;
 esac
 project_keeps merge "$(input_cwd "$input")" || exit 0
 
-marked MERGE_OK '^([^ ]*/)?gh (pr merge|api repos/[^/ ]+/[^/ ]+/pulls/[0-9]+/merge)( |$)' "$input" && exit 0
-
 cmds=$(commands "$input")
 merges=$(gh_writes "$cmds" 'pr merge' '^repos/[^/]+/[^/]+/pulls/[0-9]+/merge$')
-[ -n "$merges" ] || exit 0
+marked MERGE_OK '^([^ ]*/)?gh (pr merge|api repos/[^/ ]+/[^/ ]+/pulls/[0-9]+/merge)( |$)' "$input" && merges=
+# the branch merges, read as words, so a quoted value, as a message that holds -X GET, is one word
+branches=$(gh_writes "$(gh_commands "$input" words)" '' '^repos/[^/]+/[^/]+/merges$')
+marked MERGE_OK '^([^ ]*/)?gh api repos/[^/ ]+/[^/ ]+/merges( |$)' "$input" && branches=
+[ -n "$merges$branches" ] || exit 0
 
 refuse() {
 	echo "merge-guard: $1. The session merges only a harness pull request review.js passed (CONVENTIONS.md, \"Patches and commits\"); one the maintainer ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
@@ -126,6 +130,47 @@ pinned() {
 	case $url in ../*) url=${1%%/*}/${url#../} ;; esac
 	printf '%s %s %s\n' "$url" "$pin" "$mount"
 }
+
+# the base of each branch the merge <write> names, one a line: that of the JSON of its --input, which gh sends
+# as the body, and of every base field, which gh then sends in the query string; nothing where it names none, or
+# an --input holds none it can read
+bases() {
+	local body
+	body=$(gh_body "$1" | sed -n 's/^input //p' | tail -n 1 | tr '\037' ' ')
+	if [ -n "$body" ]; then
+		body=$(jq -r '.base | strings' "$body" 2> /dev/null < /dev/null)
+		[ -n "$body" ] || return
+		printf '%s\n' "$body"
+	fi
+	gh_fields "$1" base
+}
+
+# a branch merge writes its base with no pull request, so one on the trunk is refused as a merge is, and one whose
+# base the guard cannot read with it: a $ or a backtick anywhere in the call, whose word the shell may write as
+# the base, a base gh fills or reads from a file, or none at all; so is one whose repository gh fills
+while IFS= read -r merge; do
+	[ -n "$merge" ] || continue
+	# --cwd= is the directory a cd named, as gh_commands ends the call, and no word of it
+	case ${merge% --cwd=*} in
+	*'$'*|*'`'*) refuse "a branch merge with a \$ or a backtick, whose word the shell may write as its base" ;;
+	esac
+	repo=$(gh_repo "$merge")
+	case $repo in
+	*[{:]*) refuse "a branch merge whose repository gh fills, from a GH_REPO, a GIT_DIR or a directory the guard does not read" ;;
+	esac
+	trunk=$(github "repos/$repo" --jq .default_branch)
+	[ -n "$trunk" ] || refuse "the lookup of the default branch of $repo failed"
+	named=$(bases "$merge")
+	[ -n "$named" ] || refuse "a branch merge that names no base the guard reads"
+	while IFS= read -r base; do
+		case $base in
+		@*|*[{:*?[~]*|*"$US"*) refuse "the base $base of a branch merge is not one the guard reads" ;;
+		esac
+		name=${base#refs/}
+		[ "${name#heads/}" != "$trunk" ] || refuse "a branch merge into $trunk writes the trunk with no pull request"
+	done <<< "$named"
+done <<< "$branches"
+[ -n "$merges" ] || exit 0
 
 checks=$(cd "$(dirname "$0")" && pwd)
 
