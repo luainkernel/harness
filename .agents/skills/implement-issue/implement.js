@@ -34,7 +34,8 @@
 //   push        false where a push from an agent is refused on this machine: the implementer leaves
 //               its commits on the branch, and no review runs
 //   repo        the checkout's absolute path, where review.js is read and its phases work; required, since
-//               a relative path resolves against the session's directory when the review starts
+//               a relative path resolves against the session's directory when the review starts. A run that
+//               reviews is refused before any agent launches where it cannot nest review.js from there
 //   mount       where the checkout mounts the harness, relative to its top, default its top, as a tree
 //               that carries the harness there does; the harness's scripts below are read under it
 //   project     the path, relative to repo's top, of a project repo mounts beside the harness as a workspace
@@ -547,6 +548,16 @@ const unproved = (build) => (build?.cases || []).filter(c => /#\s*SKIP/i.test(c.
 // an example the host only loaded, or a skipped build ran none of, is accounted for, and the body says so
 const unrun = (impl, build) => build?.skipped ? [] : (impl.examples || []).filter(e =>
   ![...(build?.examples || []), ...(build?.loaded || []).map(l => l.example)].includes(e))
+
+// only the nested call tells whether the Workflow tool takes its scriptPath, so a run that reviews asks before any
+// agent: review.js refuses a launch with no arguments before it launches one, and any other error is the call's
+if (!a.inline && a.push !== false)
+  try {
+    await workflow({ scriptPath: REVIEW }, {})
+  } catch (e) {
+    if (!e.message.includes('review-pr: args.github is required'))
+      throw new Error(`implement-issue: the review cannot run from ${REVIEW}: ${e.message}`)
+  }
 
 let groomed = null
 if ((a.agents || {}).groom) {

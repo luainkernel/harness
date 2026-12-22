@@ -9,10 +9,11 @@ const fs = require('fs')
 const path = require('path')
 const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const land = answers.workflow === 'land'
-const script = path.join(__dirname, '..', '.agents', 'skills', 'implement-issue', land ? 'land.js' : 'implement.js')
+const skills = path.join(__dirname, '..', '.agents', 'skills')
 // the Workflow tool runs a script as the body of an async function, so it may return and await at its top
-const body = fs.readFileSync(script, 'utf8').replace(/^export /m, '')
-const run = new (Object.getPrototypeOf(async function () {}).constructor)('args', 'agent', 'workflow', 'log', 'phase', body)
+const compile = file => new (Object.getPrototypeOf(async function () {}).constructor)(
+  'args', 'agent', 'workflow', 'log', 'phase', fs.readFileSync(file, 'utf8').replace(/^export /m, ''))
+const run = compile(path.join(skills, 'implement-issue', land ? 'land.js' : 'implement.js'))
 const args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...(land ? { pr: 1, permission: 'p' } : { issue: 1, effort: 'low' }), ...answers.args }
 // what the run hands an agent, its prompt, or a nested review, its arguments as JSON, lacks of the strings
 // prompted lists under the first word of the agent's label or under review
@@ -39,6 +40,13 @@ const agent = async (prompt, options) => {
 // a list answers one nested review a call, in order
 const reviews = [].concat(answers.review ?? null)
 const workflow = async (options, reviewArgs) => {
+  // unreadable is the message the tool refuses the scriptPath with, whatever the arguments
+  if (answers.unreadable)
+    throw new Error(answers.unreadable)
+  // a call that names no github asks whether review.js can be nested: review.js itself answers it, and an agent
+  // it reached would be listed in launched
+  if (!reviewArgs.github)
+    return compile(path.join(skills, 'review-pr', 'review.js'))(reviewArgs, agent, workflow, () => {}, () => {})
   launched.push('review')
   prompted('review', JSON.stringify(reviewArgs))
   const review = reviews.length > 1 ? reviews.shift() : reviews[0]
