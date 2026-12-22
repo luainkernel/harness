@@ -28,7 +28,12 @@
 # whose words the guard does not read. The tree is read where the command names it with a cd, pushd, -C,
 # --git-dir or GIT_DIR, its path literal or a variable an earlier command of the same shell surely
 # gives a literal value and no other word names; one named by another variable is read as the
-# directory the command runs from, or not at all (luainkernel/harness#150). A push with a word the shell may
+# directory the command runs from, or not at all (luainkernel/harness#150). The branch and the
+# configuration are read as the hook finds them and as the git and gh commands before the push may leave
+# them (luainkernel/harness#663): a push of HEAD, @ or no refspec is refused where one of them may leave
+# HEAD on the trunk or on a branch the guard cannot read, a tree the call itself makes included, and one of
+# no refspec or a source alone where one changes a push, remote, branch or include key, adds a mirror
+# remote or, under push.default=upstream, may set an upstream. A push with a word the shell may
 # write over, which commands.sh marks, or one whose program the reader leaves unknown, is refused, and no
 # marker lifts it (luainkernel/harness#145).
 # Silent (exit 0) on everything else.
@@ -45,10 +50,80 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-# the destination the push of <words> from <tree> writes on the trunk, printed, if any
+# the branch the git command <words> may leave HEAD on, printed, a ? and the command where the guard cannot
+# read it, nothing where it moves no HEAD
+head_after() {
+	local i word name letters= long= track= detach=
+	local -a words args=()
+	read -ra words <<< "$1"
+	case "$1 " in
+		"checkout "*) letters=bB long=orphan ;;
+		"switch "*) letters=cC long='create|force-create|orphan' ;;
+		"worktree add "*) letters=bB ;;
+		"clone "*) letters=b long=branch ;;
+		"init "*) letters=b long=initial-branch ;;
+	esac
+	for ((i = 1; i < ${#words[@]}; i++)); do
+		word=${words[i]}
+		if [[ -n $letters && $word =~ ^-[flmnqstv]*[$letters](.*)$ ]]; then
+			name=${BASH_REMATCH[1]:-${words[++i]}}
+		elif [[ -n $long && $word =~ ^--($long)(=(.*))?$ ]]; then
+			name=${BASH_REMATCH[3]:-${words[++i]}}
+		elif [[ $word == -t || $word == --track* ]]; then
+			track='?' # the new branch is named after the remote's
+		elif [[ $word == -d || $word == --detach ]]; then
+			detach=1
+		elif [[ $word != -?* ]]; then
+			args+=("$word")
+		fi
+	done
+	if [ -z "$name$detach" ]; then
+		case "$1 " in
+			# git checkout <tree-ish> <path> moves no HEAD
+			"checkout "*) name=$track; [ -n "$name" ] || [ ${#args[@]} -ne 1 ] || name=${args[0]} ;;
+			"switch "*) name=${track:-${args[0]}} ;;
+			"worktree add "*) name=${args[2]:-$(basename -- "${args[1]}")} ;;
+			"stash branch "*|"bisect reset "*) name=${args[1]} ;;
+			"symbolic-ref "*) [ ${#args[@]} -lt 2 ] || name=${args[*]: -1} ;;
+			"branch "*) [[ " $1 " =~ \ (-[a-zA-Z]*[mM]|--move)\  ]] && name=${args[*]: -1} ;;
+			"clone "*|"init "*|"worktree move "*|"gh-pr checkout "*|"gh-repo "*) name='?' ;;
+		esac
+	fi
+	case $name in
+		*'*'*) ;; # a pathspec, as no branch holds a *
+		'?'|-|'@{'*|*[\$\`]*) echo "?$1" ;; # the last branch, or a word the shell writes
+		*) echo "$name" ;;
+	esac
+}
+
+# what the git command <words> run in <tree> may change before a push of the call: the branch HEAD is on,
+# moved, or that of a tree it makes, created, the configuration that maps a push, reconfigured, and a
+# branch's upstream, upstreamed, in the repository of the tree upstream_tree
+follow() {
+	local name
+	case "$1 " in
+		"config "*)
+			# a key with a value after it, or one removed
+			[[ ${1,,} =~ \ (push|remotes?|branch|include|includeif)\. ]] &&
+				[[ ${1,,} =~ \ (push|remotes?|branch|include|includeif)\.[^\ ]+\ |\ (--)?(unset|unset-all|remove-section|rename-section)\  ]] &&
+				reconfigured="?$1"
+			return ;;
+		"remote add "*--mirror*) reconfigured="?$1"; return ;;
+		"checkout "*|"switch "*|"branch "*|"worktree add "*) upstreamed="?$1" upstream_tree=$2 ;;
+	esac
+	name=$(head_after "$1")
+	[ -n "$name" ] || return
+	case "$1 " in
+		"clone "*|"init "*|"worktree "*|"gh-repo "*) created+=("$name") ;;
+		*) moved+=("$name") ;;
+	esac
+}
+
+# the destination the push of <words> from <tree> writes on the trunk, or a ? and the command of the call
+# that hides it, printed, if any
 trunk_write() {
 	local word name opts branch default
-	local -a refspecs dsts=()
+	local -a refspecs dsts=() heads=("${moved[@]}")
 	push_read "$2"
 	opts=" ${PUSH_OPTS[*]} "
 	for word in --all --mirror --branches; do
@@ -56,6 +131,8 @@ trunk_write() {
 	done
 	branch=$(git -C "$1" symbolic-ref -q --short HEAD 2> /dev/null)
 	default=$(git -C "$1" config push.default 2> /dev/null)
+	# a tree the call makes is no repository yet
+	git -C "$1" rev-parse --git-dir > /dev/null 2>&1 || heads+=("${created[@]}")
 	refspecs=("${PUSH_ARGS[@]:1}")
 	# with no refspec git pushes as a remote's mirror flag or push.default says: builtin/push.c's do_push
 	# and setup_default_push_refspecs
@@ -66,12 +143,17 @@ trunk_write() {
 		# the branch, an empty word on a detached HEAD, which still pushes a remote's push refspecs, read
 		# below for it
 		refspecs=("$branch")
+		dsts=("${heads[@]}")
 	fi
 	# a source with no destination, HEAD aside, goes where any remote's push refspecs map it, or with
 	# push.default=upstream its branch's upstream: refspec_append_mapped
 	for word in "${refspecs[@]}"; do
 		word=${word#+} name=${word#refs/}
 		[[ $word == *:* || $word == HEAD || $word == @ ]] && continue
+		[ -z "$reconfigured" ] || { echo "$reconfigured"; return; }
+		# a tree the call makes has no configuration yet, so that of the tree that makes it stands for it
+		[[ -n $upstreamed && ${default:-$(git -C "$upstream_tree" config push.default 2> /dev/null)} =~ ^(upstream|tracking)$ ]] &&
+			{ echo "$upstreamed"; return; }
 		mapfile -t -O ${#refspecs[@]} refspecs < <({
 			git -C "$1" config --get-regexp '^remote\..*\.push$' | cut -d ' ' -f 2-
 			[[ $default =~ ^(upstream|tracking)$ ]] && git -C "$1" config --get-all "branch.${name#heads/}.merge"
@@ -80,13 +162,17 @@ trunk_write() {
 	for word in "${refspecs[@]}"; do
 		word=${word#+}
 		[ "$word" = : ] && { echo :; return; }
-		dsts+=("${word##*:}")
+		word=${word##*:}
+		if [[ $word = HEAD || $word = @ ]]; then
+			dsts+=("$branch" "${heads[@]}")
+		else
+			dsts+=("$word")
+		fi
 	done
 	for word in "${dsts[@]}"; do
-		[[ $word = HEAD || $word = @ ]] && word=$branch
 		name=${word#refs/}
 		case ${name#heads/} in
-			*'*'*|master|main) echo "$word"; return ;;
+			'?'*|*'*'*|master|main) echo "$word"; return ;;
 		esac
 	done
 	return 1
@@ -165,9 +251,31 @@ if ! joined "$input" | awk -F '\t' -v commit="$git ($commit)( |\$)" -v push="$gi
 	exit 2
 fi
 
+# what runs before a push though written after it: a substitution's command, and in a loop or a function any
+if printf '%s\n' "$cmds" | grep -Eqx 'done|\}'; then
+	ahead=$cmds
+else
+	ahead=$(joined "$input" | sed -n 's/^\$\t//p')
+fi
+
+# each git command of the call in its order, a gh one that makes or moves a tree read as one of git's
+moved=() created=() reconfigured= upstreamed=
 while IFS=$'\t' read -r tree words; do
+	tree=${tree//$US/ }
+	if [[ "$words " != "push "* ]]; then
+		follow "$words" "$tree"
+		continue
+	fi
+	words=${words//$US/ }
+	words=${words#push}
+	words=${words# }
 	if dst=$(trunk_write "$tree" "$words"); then
-		echo "push-guard: '$dst' writes the trunk, master or main, as the push's words or its tree's configuration map it, which the merge of a pull request does; push a branch to a destination it names and open one." >&2
+		ran="git ${dst#?}"
+		ran=${ran/#git gh-/gh }
+		case $dst in
+			'?'*) echo "push-guard: '${ran//$US/ }' changes what decides where a later push of the command goes, the branch or the configuration, and the guard cannot read what it leaves; name the destination, <src>:<dst>, or push as a command of its own after git status." >&2 ;;
+			*) echo "push-guard: '$dst' writes the trunk, master or main, as the push's words, its tree's configuration or an earlier command of the call map it, which the merge of a pull request does; push a branch to a destination it names and open one." >&2 ;;
+		esac
 		exit 2
 	fi
 	git -C "$tree" rev-parse --git-dir > /dev/null 2>&1 || continue
@@ -180,7 +288,8 @@ while IFS=$'\t' read -r tree words; do
 		echo "push-guard: the lease expects $sha, a commit $tree does not hold, and the remote refuses it as stale info; read the value from the checkout, git rev-parse origin/$branch, and write the hash out: --force-with-lease=$branch:<hash>" >&2
 		exit 2
 	done
-done < <(git_runs "$cmds" "$cwd" push repo)
+done < <(git_words "$({ printf '%s\n' "$ahead" | grep -Ev "$git push( |\$)"; printf '%s\n' "$cmds"; } |
+	sed -E 's#^([^ ]*/)?gh (pr checkout|repo (clone|create|fork))( |$)#git gh-\2\4#')" "$cwd" "" repo)
 
 marked PUSH_OK "$git push( |\$)" "$input" && exit 0
 

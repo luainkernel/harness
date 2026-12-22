@@ -1683,6 +1683,28 @@ A push with a word the shell may write over, or whose program the reader leaves 
 `rewrite-guard.sh` refuses it, and no marker lifts it: the destination or the option the word becomes is
 not the one the guard read (luainkernel/harness#145).
 
+The hook runs before the command, so the branch and the configuration it reads are not those a push finds
+after a command of the same call changed them: `git checkout master && git push origin HEAD` on a feature
+branch, `git worktree add <dir> master` or `git clone` before a push from the new directory, which is no
+repository yet, and `git config push.default upstream && git push origin a` passed, each writing the trunk
+(luainkernel/harness#663). The guard reads each git command before the push, and `gh pr checkout` and
+`gh repo clone`, `create` or `fork`, one in a substitution, a loop or a function among them wherever it
+is written. A push of `HEAD`, `@` or no refspec is judged by the branch of its tree and by every branch
+those commands name,
+`checkout`, `switch`, `branch -m`, `symbolic-ref`, `stash branch` and `bisect reset`, and, where its tree
+is no repository yet, `worktree add`, `clone` and `init`, so it is refused where one of them is the trunk or
+where the guard cannot read it, as after `checkout -`, `--track`, `gh pr checkout`, a `clone` or an `init`
+with no `-b`, or a name the shell writes. A push of no refspec or of a source alone is refused after a
+`git config` that sets or removes a key under `push`, `remote`, `remotes`, `branch` or `include`, after
+`git remote add --mirror`, and, under `push.default=upstream` or `tracking`, after a `checkout`, `switch`,
+`branch` or `worktree add`, which may set an upstream. A push that names its destination,
+`<src>:<dst>`, passes each of them, as do a source alone after a branch change under another
+`push.default` and a push after a command that names a branch that is not the trunk,
+`git checkout -b claude_x && git push -u origin claude_x`. The guard does not tell one tree from another,
+so `git -C <other> checkout master` refuses a push of `HEAD` beside it, and it reads no `&&`: a branch a
+command names stands beside the one its tree has when the hook runs, so a push of `HEAD` from a tree on
+the trunk is refused however the call leaves it.
+
 
 ## Claude Code's wiring
 
