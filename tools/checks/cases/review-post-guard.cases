@@ -325,3 +325,66 @@ block	gh api -X POST repos/luainkernel/lunatik/pulls/901/reviews -F body=@u-amen
 # gh repos/luainkernel/lunatik/compare/2ead000...2ead000: {"status":"identical","files":[]}
 # gh repos/luainkernel/lunatik/commits/2ead000: {"commit":{"message":"fixup! add b"},"parents":[{"sha":"0900000"}],"files":[{"filename":"own.lua","patch":"@@ -1,3 +1,4 @@\n a\n b\n+c\n d"}]}
 block	gh api -X POST repos/luainkernel/lunatik/pulls/901/reviews -F body=@u-head.md
+
+# an act of the account, which no text carries, runs under ACT_OK=1: a verdict, by gh pr review in each spelling
+# gh takes, and by gh api on a review or a pending one's events, any event but COMMENT, in a field wherever it
+# stands, in the JSON --input sends or in the query string
+block	gh pr review 5 --approve
+block	gh pr review 5 -a
+block	gh pr review 5 -r
+block	gh pr review 5 -ca
+block	gh pr review 5 --request-changes --body-file note.md
+block	gh pr review 5 --approve=true
+block	gh -R o/r pr review 5 -a
+block	gh api -X POST repos/o/r/pulls/5/reviews -f event=APPROVE
+block	gh api -X POST repos/o/r/pulls/5/reviews/7/events -f event=APPROVE
+block	gh api -X POST repos/o/r/pulls/5/reviews -f event=REQUEST_CHANGES
+block	gh api repos/o/r/pulls/5/reviews -f event=COMMENT -f event=APPROVE
+block	gh api repos/o/r/pulls/5/reviews --field=event=APPROVE
+block	gh api repos/o/r/pulls/5/reviews -F event=@note.md
+block	gh api repos/o/r/pulls/5/reviews --input approve.json
+block	gh api repos/o/r/pulls/5/reviews --input changes.json
+block	gh api repos/o/r/pulls/5/reviews/7/events --input=approve.json
+block	EP=repos/o/r/pulls/5/reviews; gh api "$EP" --input approve.json
+block	gh api -X POST 'repos/o/r/pulls/5/reviews?event=APPROVE'
+# nor a JSON the guard cannot read, where no later check asks for its file
+block	EP=repos/o/r/pulls/5/reviews; gh api "$EP" --input /no/such/review.json
+# a COMMENT review, a pending one, a reply and a read pass, and so does a dismissal, read as its message above
+pass	gh pr review 5 --comment
+pass	gh api repos/o/r/pulls/5/reviews -f event=COMMENT -F body=@note.md
+pass	gh api -X POST repos/o/r/pulls/5/reviews -f commit_id=abc1234
+pass	gh api repos/o/r/pulls/5/reviews --input pending.json
+pass	gh api -X POST 'repos/o/r/pulls/5/reviews?event=COMMENT'
+pass	gh api repos/o/r/pulls/7/comments/9/replies -F body=@note.md
+pass	gh api repos/o/r/pulls/5/reviews
+pass	gh api repos/o/r/pulls/comments/9
+pass	gh api repos/o/r/issues/comments/9
+pass	gh api -X GET repos/o/r/pulls/5/reviews -f event=APPROVE
+# the deletion of a comment or a review, by gh api on any path of one or by gh's --delete-last, but not of what
+# hangs from one
+block	gh api -X DELETE repos/o/r/pulls/comments/9
+block	gh api -X DELETE repos/o/r/issues/comments/9
+block	gh api -X DELETE repos/o/r/pulls/5/reviews/7
+block	gh api -X DELETE repos/o/r/comments/9
+block	gh api -XDELETE https://api.github.com/repos/o/r/issues/comments/9
+block	gh api --method=delete repos/o/r/pulls/comments/9
+block	gh api -X DELETE repos/o/r/pulls/%63omments/9
+block	gh api -X DELETE repos/o/r/pulls/3/../comments/9
+block	EP=repos/o/r/pulls/comments/9; gh api -X DELETE "$EP"
+block	gh api -X DELETE repos/o/r/issues/comments/9 -t --method=GET
+block	gh pr comment 5 --delete-last
+block	gh issue comment 5 --delete-last
+pass	gh api -X DELETE repos/o/r/pulls/comments/9/reactions/1
+pass	gh api -X DELETE repos/o/r/issues/5/labels/x
+# the marker lifts the refusal of the act, an assignment before each write of a review or a comment, and no text's
+pass	ACT_OK=1 gh pr review 5 --approve
+pass	ACT_OK=1 gh api -X POST repos/o/r/pulls/5/reviews -f event=REQUEST_CHANGES
+pass	ACT_OK=1 gh api repos/o/r/pulls/5/reviews --input approve.json
+pass	ACT_OK=1 gh api --method=delete repos/o/r/pulls/comments/9
+pass	ACT_OK=1 gh api -X POST 'repos/o/r/pulls/5/reviews?event=APPROVE'
+pass	ACT_OK=1 gh pr comment 5 --delete-last
+pass	ACT_OK=1 gh api -X DELETE repos/o/r/issues/comments/9 && gh api repos/o/r/issues/5/comments
+block	ACT_OK=1 gh pr review 5 -a && gh api -X DELETE repos/o/r/issues/comments/9
+block	export ACT_OK=1; gh pr review 5 -a
+block	gh pr review 5 -a # ACT_OK=1
+block	ACT_OK=1 gh pr review 5 -a --body-file late.md

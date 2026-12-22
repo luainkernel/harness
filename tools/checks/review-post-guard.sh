@@ -10,7 +10,11 @@
 # below, and a review whose body links a fixup that changes a line of the diff and
 # that no inline comment links (unanchored.sh); silent (exit 0) on everything else.
 # The session posts the text without the maintainer's OK on it (AGENTS.md,
-# *Deciding what to change*), so no marker stands for one.
+# *Deciding what to change*), so no marker stands for one. An act of his account, which no check of a text
+# reads, it blocks too: a review's event other than COMMENT, by gh pr review or gh api, and the deletion of a
+# comment or a review, by gh api or gh's --delete-last, unless the write runs under ACT_OK=1, an assignment
+# before it (marked, commands.sh), set when the maintainer ordered that act in his own words. A dismissal
+# carries a message and is read as a text; a GraphQL mutation and a curl write are pr-body-guard.sh's.
 # Reads the command field of the raw hook input through commands.sh: the
 # description beside it and the commands chained with the post are not the post. A script
 # file the command runs that holds a write to GitHub, which no guard would read there, is
@@ -36,7 +40,7 @@ script_guard "$input" review-post-guard
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*reviews*|*"gh api"*comments*|*"gh pr "*|*"gh issue "*|*"gh -"*) ;;
+	*"gh api"*reviews*|*reviews*"gh api"*|*"gh api"*comments*|*comments*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh -"*) ;;
 	*) exit 0 ;;
 esac
 
@@ -54,6 +58,49 @@ if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | awk '
 		exit !found
 	}'; then
 	echo "review-post-guard: a comment given to a close or a reopen is text no file carries: post it through the comments endpoint, where this guard reads it, then close." >&2
+	exit 2
+fi
+
+# words reads EP=<path>; gh api "$EP" as the path; any event field but COMMENT counts, though gh keeps the last
+parts=$(gh_commands "$input" words)
+acts=$(gh_writes "$parts" 'pr (review|comment)|issue comment' '/(reviews|comments)(/|$)' | awk "$GH_VALUED"'
+	{
+		split($0, W, " ")
+		switches = "^(" ($3 == "review" ? "-a|-r|--approve|--request-changes" : "--delete-last") ")(=|$)"
+		method = ""
+		act = verdict = 0
+		for (i = 3; i <= NF; i++) {
+			if ($2 != "api")
+				act = act || $i ~ switches
+			else if ($i == "-X" || $i == "--method")
+				method = toupper($(i + 1))
+			else if ($i ~ /^--method=/)
+				method = toupper(substr($i, 10))
+			else if ($i ~ /^(-f|-F|--field|--raw-field)$/ && $(i + 1) ~ /^event=/ && $(i + 1) != "event=COMMENT" ||
+				$i ~ /^--(raw-)?field=event=/ && $i !~ /=event=COMMENT$/)
+				verdict = 1
+			if (valued(1, $i))
+				i++
+		}
+		if ($2 == "api")
+			act = method == "DELETE" ? $3 ~ /\/(reviews|comments)\/[^\/]+$/ : verdict && $3 ~ /\/reviews(\/[0-9]+\/events)?$/
+		if (act)
+			print
+	}')
+# and the event of the JSON gh api sends with --input
+submits='^repos/[^/]+/[^/]+/pulls/[0-9]+/reviews(/[0-9]+/events)?/?$'
+while IFS= read -r post; do
+	while IFS= read -r file; do
+		[ -z "$file" ] || jq -se 'all(.[]; .event == null or .event == "COMMENT")' "$file" > /dev/null 2>&1 || acts=$post
+	done <<< "$(gh_body "$post" | sed -n 's/^input //p')"
+done <<< "$(gh_writes "$parts" 'pr review' "$submits")"
+# and in a query string, which words drops from the endpoint and where gh sends the fields beside --input
+if [ -n "$(gh_writes "$parts" '' "$submits")" ] &&
+	command_words "$input" | grep -oE 'reviews[^ ]*' | grep -oE '[?&]event=[^&#]*' | grep -qvE '=COMMENT$'; then
+	acts=query
+fi
+if [ -n "$acts" ] && ! marked ACT_OK '^([^ ]*/)?gh (pr (review|comment)|issue comment|api [^ ]*/(reviews|comments)[^ ]* .*(-X|-f|-F|--(method|field|raw-field|input)))( |=|$)' "$input"; then
+	echo "review-post-guard: a review's event other than COMMENT and the deletion of a comment or a review are acts of the maintainer's account, which no check reads: post a review as COMMENT, its --input a file an earlier command wrote, or prefix with ACT_OK=1 the write of an act he ordered in his own words." >&2
 	exit 2
 fi
 
@@ -147,7 +194,7 @@ if printf '%s' "$posts" | grep -Eq '`[0-9a-f]{7,40}'; then
 fi
 
 # a submitted review cannot be deleted, so a finding its body holds and a line could take is refused here
-reviews=$(gh_writes "$cmds" 'pr review' '^repos/[^/]+/[^/]+/pulls/[0-9]+/reviews(/[0-9]+/events)?/?$')
+reviews=$(gh_writes "$cmds" 'pr review' "$submits")
 while IFS= read -r post; do
 	[ -n "$post" ] || continue
 	away=$(GH_TOKEN=$(gh_token "$input") bash "$(dirname "$0")/unanchored.sh" "$(gh_target "$post" "$input")" \
