@@ -319,6 +319,32 @@ pass	cd titled && gh pr edit 12 -t 'refactor(skills)!: land through the mount'
 block	cd titled && gh pr edit 12 -R luainkernel/lunatik -t 'refactor(skills)!: land through the mount'
 block	cd titled && gh pr edit 12 -R luainkernel/luaebpf -t 'luaebpf: a program file names the verdict it returns where it stops'
 pass	cd titled && gh pr edit 12 -R luainkernel/lunatik -t 'luaebpf: a program file must name its default verdict'
+# the footer and the form of a body answer to the repository it is written to as a title does: example/footed
+# replaces footer and example/formed body, as the gh on stub/ answers and footed/ and formed/, their clones,
+# carry (luainkernel/harness#63)
+pass	gh pr edit 12 -R example/footed --body-file footer.md
+pass	gh api -X PATCH repos/example/footed/pulls/12 -F body=@footed.md
+pass	cd footed && gh pr edit 12 --body-file ../footed.md
+block	gh pr edit 12 -R luainkernel/luaebpf --body-file footer.md
+block	cd footed && gh pr edit 12 -R luainkernel/lunatik --body-file ../footer.md
+block	gh pr edit 12 -R example/footed --body-file five.md
+block	gh pr edit 12 -R example/footed --body-file dashed.md
+block	gh pr edit 12 -R example/footed --body-file footlink.md
+pass	gh pr edit 12 -R example/formed --body-file five.md
+pass	gh pr edit 12 -R example/formed --body-file dashed.md
+pass	gh pr edit 12 -R example/formed --body-file plan.md
+pass	cd formed && gh pr edit 12 --body-file ../five.md
+block	gh pr edit 12 -R luainkernel/luaebpf --body-file five.md
+block	cd formed && gh pr edit 12 -R luainkernel/lunatik --body-file ../plan.md
+block	gh pr edit 12 -R example/formed --body-file footer.md
+block	gh pr edit 12 -R example/formed --body-file fifo.md
+block	gh pr create -R example/formed -t 'ring: a wake is kept' -H fifo-test --body-file link.md
+# a session link is refused in a repository that replaces neither word
+block	gh pr create -t 'ring: a wake is kept' -H fifo-test -B master --body-file link.md
+# the key of another repository is asked of GitHub once a write, for its body and its title: once/ answers once
+# env: PATH=once:/usr/local/bin:/usr/bin:/bin
+pass	gh pr edit 12 -R example/once -t 'refactor(skills)!: land through the mount' --body-file five.md
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 # a title, a reader and a severity label bind the family too: the harness's repository, as its checkout's origin
 # names it, and luainkernel/luaebpf, which the repos key names; the examples and the contract the checkout's alone
 block	gh pr edit 12 -R luainkernel/luaebpf -t 'luaebpf: a program file names the verdict it returns where it stops'

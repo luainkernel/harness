@@ -47,7 +47,10 @@
 # that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
 # null and a line of text; for gh api's other endpoints, a JSON array of labels, a workflow dispatch whose inputs
 # name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision,
-# title and merge conventions, and titled/ is a clone of it carrying that file. For a merge, the JSON gh api sends
+# title and merge conventions, and titled/ is a clone of it carrying that file, and those of example/footed, which
+# replaces footer, and example/formed, body, footed/ and formed/ their clones; the gh on once/ answers that of
+# example/once, a repository the conf lists too, at its first call alone. Beside them bodies with a footer, with
+# five paragraphs, an em dash, a Test plan section and a session link. For a merge, the JSON gh api sends
 # with a merge method and a head alone, one with a commit_title and one with a commit_message. For a title of an issue, the gh on
 # stub/ answers the open issues of luainkernel/lunatik, and those of {owner}/{repo} where gh runs in a clone of
 # it, through the --jq filter of the call: two pages, the second only to --paginate, a pull request among
@@ -78,7 +81,7 @@ export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 git init -q -b master . || exit 1
 git remote add origin https://github.com/luainkernel/lunatik.git
 mkdir -p .agents lib/lunatik examples/spyglass tests/fifo autogen
-printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf example/titled\n' > .agents/harness.conf
+printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf example/titled example/once\n' > .agents/harness.conf
 printf 'LUNATIK_NEWLIB(fifo, luafifo, &luafifo_class, NULL);\n' > lib/luafifo.c
 printf 'local fifo = require("fifo")\n' > examples/spyglass/device.lua
 printf 'sudo lunatik spawn examples/spyglass/device\n' > examples/spyglass/README.md
@@ -119,6 +122,16 @@ printf 'A fifo of a megabyte fails to load on a fragmented host.\n\n```lua\nloca
 printf 'A fifo of %sfails to load.\n\nexamples/spyglass ran. Nothing a script calls changes.\n' "$(printf 'a page %.0s' $(seq 40))" > long.md
 printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, and the fallback keeps its cell.\n' > backstage.md
 printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, and no reader passed this text.\n' > unread.md
+# bodies the footer and the form refuse, and one of a session link
+footer=$(printf '\360\237\244\226 Generated with [Claude Code](https://claude.com/claude-code)')
+link=https://claude.ai/code/session_01AbCdEfGh
+printf 'A fifo fails to load.\n\n%s\n' "$footer" > footer.md
+printf 'One.\n\nTwo.\n\nThree.\n\nFour.\n\n%s\n' "$footer" > footed.md
+printf 'One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.\n' > five.md
+printf 'A fifo fails to load \342\200\224 on a fragmented host.\n' > dashed.md
+printf 'A fifo fails to load.\n\n## Test plan\n\nRun it.\n' > plan.md
+printf 'A fifo fails to load.\n\n%s\n' "$link" > link.md
+printf 'A fifo fails to load.\n\n\360\237\244\226 Generated with [Claude Code](%s)\n' "$link" > footlink.md
 mkdir -p repos/drafts
 cp silent.md repos/drafts/silent.md
 for base in master fifo; do
@@ -151,6 +164,8 @@ case "\$*" in
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
 	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
 	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title merge' ;;
+	*"repos/example/footed/contents/.agents/harness.conf"*) echo 'replaces=footer' ;;
+	*"repos/example/formed/contents/.agents/harness.conf"*) echo 'replaces=body' ;;
 	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
 	*"repos/acme/brochure --jq .visibility") echo public ;;
 	*"repos/acme/intranet --jq .visibility") echo internal ;;
@@ -169,6 +184,21 @@ cp named.md sub/body.md
 git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
 git init -q titled && git -C titled remote add origin https://github.com/example/titled.git || exit 1
 mkdir titled/.agents && printf 'replaces=decision title merge\n' > titled/.agents/harness.conf
+for words in footed:footer formed:body; do
+	dir=${words%:*}
+	git init -q $dir && git -C $dir remote add origin https://github.com/example/$dir.git || exit 1
+	mkdir $dir/.agents && printf 'replaces=%s\n' ${words#*:} > $dir/.agents/harness.conf
+done
+# a gh that answers the .agents/harness.conf of example/once, which replaces body and title, at the first call alone
+mkdir once
+cat > once/gh <<STUB
+#!/bin/sh
+case "\$*" in
+	*"repos/example/once/contents/.agents/harness.conf"*) mkdir "$PWD/asked" 2> /dev/null || exit 1; echo 'replaces=body title' ;;
+	*) exec "$PWD/stub/gh" "\$@" ;;
+esac
+STUB
+chmod +x once/gh
 # a checkout of the same repository whose tools/checks carries an examples-named.sh of its own, which
 # names spyglass where a body does not, and a stimulus key, which names a finding that reaches the registry
 git worktree add -q --detach project master || exit 1

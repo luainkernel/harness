@@ -28,7 +28,8 @@
 # build log and its paths, is not the edit's to rewrite. The whole body is read when the
 # current one cannot be. An issue edit that gives a title or a body is read as a pull
 # request's too, unless GitHub answers that the one number it names is an issue's. A pull request body is read against the
-# files its change carries, and one the session or its agents post to the checkout's repository, the
+# files its change carries, under the replaces key of the repository it is written to (gh_replaces), and one
+# the session or its agents post to the checkout's repository, the
 # harness's or another the project names (gh_family) only once a reader
 # with none of the change's history passed its text, in a run of the session, of one a /clear ended or of
 # another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the session fixed
@@ -189,7 +190,9 @@ check() {
 		scan=$file
 		[ -z "$3" ] || { scan=$tmp/added; added "$post" "$file" > "$scan"; }
 		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$scan")
-		findings=$(bash "$2" "$scan" $([ "${2##*/}" != pr-body.sh ] || changed "$post"))
+		# pr-body.sh reads the replaces key of the repository the body is written to
+		[ "${2##*/}" != pr-body.sh ] || gh_replaces "$input" "$post"
+		findings=$(TARGET_REPLACES=$REPLACED bash "$2" "$scan" $([ "${2##*/}" != pr-body.sh ] || changed "$post"))
 		leaked=${leaked//$scan/$shown}
 		findings=${findings//$scan/$shown}
 		if [ -n "$leaked" ]; then

@@ -6,10 +6,10 @@ titled, what a pull request carries, which pull requests the session merges, the
 with and the blank line it ends with. A project that mounts the harness imports this file beside
 `AGENTS.md` or keeps conventions of its own in their place, and the `replaces` key of its
 `.agents/harness.conf` names those of this file it keeps its own in place of, whose checks the shared
-scripts skip there, `title`, `decision`, `merge`, `license` and `blank`, and whose steps the shared
-workflows drop, `smallest`, `complexity` and `mechanism`, which each launch passes as the key spells
-them (`tools/checks/project.sh`); one that names none, the harness's own checkout among them, keeps
-every one. Each passage sits under the section of `AGENTS.md` it belongs to, and an issue or a pull
+scripts skip there, `title`, `decision`, `merge`, `license`, `blank`, `footer`, `body`, and whose
+steps the shared workflows drop, `smallest`, `complexity` and `mechanism`, which each launch passes as
+the key spells them (`tools/checks/project.sh`); one that names none, the harness's own checkout among
+them, keeps every one. Each passage sits under the section of `AGENTS.md` it belongs to, and an issue or a pull
 request named by its number alone, #N, is luainkernel/lunatik's, as there.
 
 ## Deciding what to change
