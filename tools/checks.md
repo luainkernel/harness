@@ -753,8 +753,9 @@ no other beside it. It is this guard's and not `push-guard.sh`'s: a merge, which
 asks GitHub for the trunk, takes the maintainer's order as `MERGE_OK=1` and is off where the merge convention is
 replaced (luainkernel/harness#727).
 It judges those spellings alone, `gh pr merge` and a write of `repos/<owner>/<name>/pulls/<N>/merge` or `/merges`,
-with no query string, whose base or method GitHub may read in place of the fields (luainkernel/harness#747), and no
-`--auto`, which merges whatever head the branch holds once its checks pass. It refuses every other spelling it knows,
+with no query string, whose base or method GitHub may read in place of the fields (luainkernel/harness#747), no
+`--input` on a pull request's merge, whose file names the method in place of the fields (luainkernel/harness#780), and
+no `--auto`, which merges whatever head the branch holds once its checks pass. It refuses every other spelling it knows,
 to be written as one of those or run under `MERGE_OK=1`: a write to `merge-async`, to either endpoint by
 `repositories/<id>`, to `merge-upstream` or to `agent-merge` (luainkernel/harness#504); `gh stack merge`, an extension's
 `merge` run by `exec`, and an alias whose expansion names a merge or comes from stdin; and a `gh api graphql` call of
