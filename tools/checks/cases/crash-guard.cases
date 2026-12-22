@@ -57,3 +57,13 @@ block	make -C o install
 # env: CLAUDE_PROJECT_DIR=r
 block	sudo lunatik test set
 # env: CLAUDE_PROJECT_DIR=
+# a cwd that holds a double quote and a backslash is read whole
+# env: CLAUDE_PROJECT_DIR=.
+# cwd: a"b\tc
+block	make install && sudo lunatik test set
+# env: CLAUDE_PROJECT_DIR=
+# cwd:
+# a call that names no cwd has none, whatever directory the guard runs in: nocwd.sh takes it off the input and
+# moves the guard to d
+# env: BASH_ENV=nocwd.sh
+pass	make install && sudo lunatik test set

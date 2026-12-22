@@ -104,7 +104,7 @@ fi
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
 marked REWRITE_OK "$GIT_COMMAND push( |\$)" "$input" && exit 0
 
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+cwd=$(input_cwd "$input" "")
 moved=$({ printf '%s\n' "$cmds"; assignments "$input"; } |
 	grep -oE '(^| )(GIT_CONFIG[A-Z0-9_]*|HOME|XDG_CONFIG_HOME|GIT_COMMON_DIR)=|(^| )--config-env' | head -1 | tr -d ' =')
 while IFS= read -r run; do

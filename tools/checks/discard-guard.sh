@@ -21,7 +21,7 @@ case "$(command_words "$input")" in
 esac
 
 cmds=$(words "$input")
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+cwd=$(input_cwd "$input" "")
 found=
 
 # what the repository at <tree> holds uncommitted under the paths after it, or anywhere with none

@@ -215,6 +215,9 @@ printf 'body=$1\nshift\n! printf "%%s\\n" "$@" | grep -qxF "lib/a b.lua" || { ec
 printf 'The finding calls debug.getregistry() from a script.\n' > project/registry.md
 # the project of this checkout names the agent type whose pass its post guard reads
 printf 'reader=body-checker\nstimulus=getregistry\n' >> project/.agents/harness.conf
+# project/ and titled/ under names that hold a double quote and a backslash
+git worktree add -q --detach 'a"b\tc' master && cp -r project/.agents project/tools project/silent.md project/named.md 'a"b\tc/' &&
+	cp -r titled 't"u\tv' || exit 1
 mkdir project/read
 for body in keyed default; do
 	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nexamples/spyglass ran. Nothing a script calls changes, in the %s body.\n' "$body" > "project/read/$body.md"

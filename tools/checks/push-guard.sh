@@ -192,7 +192,7 @@ trunk_write() {
 
 cmds=$(words "$input")
 git=$GIT_COMMAND
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+cwd=$(input_cwd "$input" "")
 
 # configuration the command hands git, which the guard reads in the tree alone: what maps a push, given to a
 # push, and an alias, an include or a GIT_CONFIG variable, given to any git, which an alias makes a push
@@ -332,7 +332,7 @@ done < <(git_words "$({ printf '%s\n' "$ahead" | grep -Ev "$git push( |\$)"; pri
 marked PUSH_OK "$git push( |\$)" "$input" && exit 0
 
 # each directory resolved against the one the command is in when it gets there, and each push's own
-trees=$(printf '%s\n' "$cmds" | awk -v dir="$cwd" "$FOLLOW_CD"'
+trees=$(printf '%s\n' "$cmds" | dir="$cwd" awk "$FOLLOW_CD"'
 	BEGIN {
 		print dir
 	}

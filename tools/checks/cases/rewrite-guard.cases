@@ -269,3 +269,7 @@ pass	git push --force-with-lease origin HEAD:into
 block	git push --force-with-lease origin topic
 # cwd: trunked
 block	git push --force-with-lease origin master
+# a cwd that holds a double quote and a backslash is read whole
+# cwd: a"b\tc
+block	git push
+# cwd:

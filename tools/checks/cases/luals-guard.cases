@@ -54,3 +54,6 @@ block	git -C bracketed push origin HEAD
 pass	git -C bare push origin HEAD
 pass	git -C added log -1
 
+# a cwd that holds a double quote and a backslash is read whole
+# cwd: a"b\tc
+block	git push origin HEAD

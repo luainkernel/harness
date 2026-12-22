@@ -52,6 +52,19 @@ block	gh api repos/luainkernel/lunatik/issues -F body=@registry.md -f 'labels[]=
 pass	CONTRACT_OK=1 gh api repos/luainkernel/lunatik/issues -F body=@registry.md -f 'labels[]=severity: low'
 block	gh api repos/luainkernel/lunatik/issues -F body=@registry.md -f 'labels[]=severity: low' # CONTRACT_OK=1
 # cwd:
+# a cwd that holds a double quote and a backslash is read whole: the body file under it, the check of the
+# project there and the repository a write names none of
+# env: CLAUDE_PROJECT_DIR=
+# cwd: a"b\tc
+block	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@silent.md
+pass	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@named.md
+# cwd: t"u\tv
+pass	gh pr edit 12 -t 'refactor(skills)!: land through the mount'
+# cwd:
+# and the session's project is read ahead of the cwd
+# env: CLAUDE_PROJECT_DIR=project
+block	BODY_OK=1 gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@silent.md
+# env: CLAUDE_PROJECT_DIR=
 # a body is read against the files its change carries, and the session's only once a reader passed its text
 block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@nocode.md
 # a file moved out of lib/ is one a script called by the name it had, and a name git quotes is read whole

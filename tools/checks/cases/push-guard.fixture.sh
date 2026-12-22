@@ -35,3 +35,7 @@ git init -q -b b aliased && git -C aliased config alias.p push && git -C aliased
 	git -C aliased config alias.loop1 loop2 && git -C aliased config alias.loop2 loop1 &&
 	git -C aliased config alias.ci commit && git -C aliased config alias.cm 'ci -a'
 
+# <dir>/a"b\tc, on a branch that is not the trunk with a rebase in progress, under a name that holds a double
+# quote and a backslash
+git init -q -b feature 'a"b\tc' && mkdir 'a"b\tc/.git/rebase-merge' || exit 1
+

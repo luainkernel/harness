@@ -12,7 +12,8 @@
 # m and n a guard that only moved, a class check into a checker a macro writes and an argcheck onto the
 # identifier that checker's body names. Beside both, q, a project whose conf names no guard, with a worktree f
 # that drops the same line e does, and r, a project as clean whose worktree "s t", a name that holds a space,
-# drops the luaL_argcheck d does.
+# drops the luaL_argcheck d does; and a"b\tc, a project of its own whose directory's name holds a double quote and a
+# backslash, which drops it too, with nocwd.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/crash-guard.fixture.sh <dir>
 
@@ -51,4 +52,11 @@ sed -i '/lunatik_checkobject(/d' f/lib/luaobj.c
 git init -q -b master r && mkdir r/lib && cp lib/luaset.c r/lib/ && git -C r add lib && git -C r commit -q -m guard &&
 	git -C r worktree add -q -b s '../s t' || exit 1
 sed -i '/luaL_argcheck/d' 's t/lib/luaset.c'
+
+git init -q -b master 'a"b\tc' && mkdir 'a"b\tc/lib' && cp lib/luaset.c 'a"b\tc/lib/' && git -C 'a"b\tc' add lib &&
+	git -C 'a"b\tc' commit -q -m guard && sed -i '/luaL_argcheck/d' 'a"b\tc/lib/luaset.c' || exit 1
+cat > nocwd.sh <<'NOCWD'
+unset BASH_ENV
+cd d && exec <<< "$(jq -c 'del(.cwd)')"
+NOCWD
 

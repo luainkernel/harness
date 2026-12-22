@@ -41,3 +41,6 @@ pass	git log --oneline -- tools/checks/crash-guard.sh
 pass	echo git checkout -- tools/checks/crash-guard.sh
 pass	git apply -R defect1.patch
 
+# a cwd that holds a double quote and a backslash is read whole
+# cwd: a"b\tc
+block	git checkout -- tool.sh
