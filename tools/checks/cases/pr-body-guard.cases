@@ -313,6 +313,16 @@ pass	gh api -X PATCH repos/luainkernel/luaebpf/pulls/6 -F body=@named.md
 block	gh api repos/luainkernel/luaebpf/issues -F body=@new.md
 pass	gh api repos/luainkernel/luaebpf/issues -F body=@new.md -f 'labels[]=severity: low'
 pass	gh api repos/luainkernel/lua/issues -F body=@new.md
+# the URL argument of a pull request or an issue names the repository of the write, over any -R, as gh reads it
+block	gh pr edit https://github.com/luainkernel/luaebpf/pull/12 -R example/elsewhere -t fifo
+block	gh pr edit -R example/elsewhere -t fifo -- https://www.GitHub.com/luainkernel/luaebpf/pull/12/files
+block	gh pr edit https://github.com/luainkernel/luaeb%70f/pull/12 -R example/elsewhere -t fifo
+block	gh issue edit 4 https://github.com/luainkernel/luaebpf/issues/3 -R example/elsewhere -t fifo
+pass	gh pr edit https://github.com/example/elsewhere/pull/12 -R luainkernel/luaebpf -t fifo
+# a URL an option takes as its value is no argument, nor is an issue's URL a pull request's to gh pr
+block	gh pr edit 12 -R luainkernel/luaebpf -t https://github.com/acme/brochure/pull/1
+block	gh issue edit 5 -R luainkernel/luaebpf --parent https://github.com/example/elsewhere/issues/1 -t fifo
+block	gh pr edit https://github.com/example/elsewhere/issues/1 -R luainkernel/luaebpf -t fifo
 # a -R given as a URL or as git@<host>:<path> is read as gh reads it
 block	gh pr edit 12 -R https://github.com/luainkernel/luaebpf/ -t fifo
 block	gh pr edit 12 -R https://github.com/luainkernel/luaebpf.git -t fifo

@@ -402,7 +402,8 @@ whose notes come from its tag, `--notes-from-tag`, as inline notes are (luainker
 `GH_REPO`, set before it, among `env`'s words or by an `export` before it: gh takes the repository from
 it and the guards from `-R` and the endpoint, so they read a write to another repository as one to the
 checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. They read that repository as gh does: a `-R` given as a URL or as
-`git@<host>:<path>` by its owner and name (luainkernel/harness#185).
+`git@<host>:<path>` by its owner and name (luainkernel/harness#185), and the URL of a pull request or an issue
+given to `gh pr` or `gh issue`, which gh obeys over `-R` (luainkernel/harness#167).
 So is a gh api write to
 `repositories/<id>`, which names the repository by an id no guard reads as an owner and a name, and one to the issue
 import API, `repos/<owner>/<name>/import/issues`, whose `issue[title]` and `issue[body]` no guard reads, so an issue
