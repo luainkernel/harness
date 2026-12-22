@@ -30,4 +30,5 @@ printf -- '-- BPF_FUNC_skb_load_bytes and its kin\nlocal LOAD <const> = 26\nloca
 printf 'local TIMEOUT <const> = 26\nlocal first = math.max(TIMEOUT, 1)\n' > tree/lib/plain.lua
 for file in lib/linux/number.lua src/number.lua; do cp tree/lib/number.lua "tree/$file"; done
 cp tree/lib/number.lua bare/lib/number.lua
+cp tree/lib/number.lua tree/lib/a=b.lua
 

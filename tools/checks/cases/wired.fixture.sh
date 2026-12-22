@@ -52,4 +52,6 @@ settings '' > full.json
 settings mount/tools/checks/e-guard.sh > no-guard.json
 settings mount/.claude/hooks/on-z.sh > no-adapter.json
 jq -c '(.hooks.PreToolUse[] | select(.hooks[0].command | test("mount/"))).matcher = "Write"' full.json > narrow.json
+# m=n/, a mount whose name awk reads as an assignment, which holds a hook full.json wires nowhere
+mkdir -p 'm=n/tools/checks' && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'm=n/tools/checks/f-guard.sh' || exit 1
 

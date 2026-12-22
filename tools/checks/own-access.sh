@@ -39,7 +39,7 @@ for file in "$@"; do
 	[ -f "$file" ] || continue
 	# one paragraph a line, its first line's number ahead, a list item or an option opening its own, and what is
 	# said without what is quoted: a fenced block, a phrase in quotes and a code span are talked about, not said
-	said=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced' "$file" | sed -E 's/"[^"]*"//g; s/`[^`]*`//g' |
+	said=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced' < "$file" | sed -E 's/"[^"]*"//g; s/`[^`]*`//g' |
 		awk '
 		function flush() { if (text != "") print first ":" text; text = "" }
 		/^[[:space:]]*$/ { flush(); next }

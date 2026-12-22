@@ -66,4 +66,7 @@ repository clone || exit 1
 git -C clone remote add origin "$(git -C "$harness" remote get-url origin)" || exit 1
 held HEAD tools/checks/stage-guard.sh clone/tools/checks/stage-guard.sh || exit 1
 git -C clone add tools
+# lo\tse/, as loose, under a directory whose name holds a backslash
+repository 'lo\tse' || exit 1
+held HEAD tools/checks/agent-guard.sh 'lo\tse/vendor/agent-guard.sh' || exit 1
 

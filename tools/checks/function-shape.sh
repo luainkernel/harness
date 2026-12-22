@@ -90,9 +90,10 @@ for file in "$@"; do
 	if [[ $file == *.lua ]]; then
 		# the functions the file had at the base, which a change grows rather than writes
 		[ -z "$changed" ] || existed=$(atbase "$file" | luafunctions)
-		luafunctions < "$file" | awk -v f="$file" -v changed="$changed" -v existed="$existed" -v all="${CHECK_ALL:-}" \
+		luafunctions < "$file" | f="$file" awk -v changed="$changed" -v existed="$existed" -v all="${CHECK_ALL:-}" \
 			-v LINES=$MAXLINES -v DEPTH=$MAXDEPTH -v BRANCHES=$MAXBRANCHES '
 		BEGIN {
+			f = ENVIRON["f"]
 			m = split(existed, rows, "\n")
 			for (i = 1; i <= m; i++) { split(rows[i], p, " "); had[p[1]] = 1; oldlines[p[1]] = p[3]; oldbranches[p[1]] = p[5] }
 		}
@@ -117,8 +118,9 @@ for file in "$@"; do
 			infn && /^\}/ { print h, len; infn = 0; hdr = 0; next }
 			infn { len++ }')
 	fi
-	awk -v f="$file" -v changed="$changed" -v existed="$existed" -v LINES=$MAXLINES -v DEPTH=$MAXDEPTH '
+	f="$file" awk -v changed="$changed" -v existed="$existed" -v LINES=$MAXLINES -v DEPTH=$MAXDEPTH '
 	BEGIN {
+		f = ENVIRON["f"]
 		n = split(changed, ranges, "\n")
 		for (i = 1; i <= n; i++) { split(ranges[i], p, " "); from[i] = p[1]; to[i] = p[1] + p[2] - 1 }
 		m = split(existed, names, "\n"); for (i = 1; i <= m; i++) { split(names[i], p, " "); old[p[1]] = p[2] }
@@ -164,7 +166,7 @@ for file in "$@"; do
 		if (match(line, /(kfree|kvfree|kfree_sensitive|kvfree_sensitive|lunatik_free|kfree_rcu|kvfree_rcu)\([^,)]+/)) { buf = substr(line, RSTART, RLENGTH); sub(/.*\(/, "", buf); frees[buf]++ }
 		if (match(line, /\*[ \t]*[A-Za-z_]*(MAX|BUFFERSIZE)[A-Za-z_]*/) && slot == "") { slot = substr(line, RSTART + 1, RLENGTH - 1); sub(/^[ \t]+/, "", slot) }
 	}
-	' "$file"
+	' < "$file"
 done
 exit 0
 

@@ -117,3 +117,7 @@ fails	.agents/rules/a[b].md
 # and a directory is the tree's though git quotes the path of its one file
 # cwd: accented
 silent	AGENTS.md
+# a project is read whole, whatever the name of its directory holds
+# cwd:
+fails	a=b/AGENTS.md
+silent	p\x5ctq/AGENTS.md

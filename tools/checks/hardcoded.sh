@@ -33,8 +33,9 @@ for file in "$@"; do
 	case "$path" in *.lua) ;; *) continue ;; esac
 	project_has api "$top" "$path" && ! project_has generated "$top" "$path" && ! project_has vendored "$top" "$path" || continue
 
-	awk -v file="$file" -v added="$(added "$file")" '
+	file="$file" awk -v added="$(added "$file")" '
 	BEGIN {
+		file = ENVIRON["file"]
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
 	}
@@ -87,7 +88,7 @@ for file in "$@"; do
 		else if (top && !told && picked && (what = source(heading)) != "") { flag(NR, what); told = 1 }
 	}
 	END { exit !found }
-	' "$file" && status=1
+	' < "$file" && status=1
 done
 
 exit $status

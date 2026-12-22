@@ -38,7 +38,7 @@ staged=$(git_runs "$cmds" "$cwd" commit | while IFS=$'\t' read -r dir rest; do
 	[ -n "$code" ] || continue
 	{
 		git -C "$dir" diff --cached --name-only --no-renames -z 2> /dev/null | tr '\0' '\n'
-		printf '%s\n' "$added" | awk -F'\t' -v dir="$dir" '$1 == dir { print $2 }' | tr ' ' '\n'
+		printf '%s\n' "$added" | dir="$dir" awk -F'\t' '$1 == ENVIRON["dir"] { print $2 }' | tr ' ' '\n'
 	} | grep -E "$code"
 done | sort -u)
 [ -n "$staged" ] || exit 0

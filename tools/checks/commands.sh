@@ -174,7 +174,7 @@ function canon(p,   part, out, i, k, m) {
 # before it reach, empty where one is unreadable. The program runs in the C locale, so it reads and
 # writes bytes, as bash reads a command, and a numeric escape writes the bytes bash writes for it
 shell_commands() {
-	command_text "$1" | LC_ALL=C awk -v joins="$2" -v reads="$3" -v start="$4" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v home="$HOME" -v us="$US" "$CANON"'
+	command_text "$1" | LC_ALL=C awk -v joins="$2" -v reads="$3" -v start="$4" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v us="$US" "$CANON"'
 	function word(   t) {
 		if (w == "" && !quoted)
 			return
@@ -1651,6 +1651,7 @@ shell_commands() {
 	}
 	{ text = (NR > 1 ? text "\n" : "") $0 }
 	END {
+		home = ENVIRON["HOME"]
 		dir = canon(start)
 		surely = 1
 		parse(text)

@@ -96,7 +96,7 @@ BLOCK=$(block "$handoff" "$transcript") awk 'BEGIN { n = split(ENVIRON["BLOCK"],
 		if (last < n) exit 1
 		for (i = 1; i <= n; i++) if (line[last - n + i] != want[i]) exit 1
 		exit !(last == n || line[last - n] == "")
-	}' "$reply" && exit 0
+	}' < "$reply" && exit 0
 echo "$reply: ends without the clear notice, where it says the session can be cleared or ends the turn that wrote its hand-off; end it on these lines, a blank line above them:"
 block "$handoff" "$transcript"
 echo

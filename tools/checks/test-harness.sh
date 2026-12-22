@@ -29,7 +29,8 @@
 rc=0
 
 checkcases() {
-	awk -v file="$1" '
+	file="$1" awk '
+	BEGIN { file = ENVIRON["file"] }
 	function indent(s) { match(s, /^\t*/); return RLENGTH }
 	{
 		line = $0; sub(/--.*$/, "", line); d = indent(line)
@@ -41,7 +42,7 @@ checkcases() {
 		if (n > 0 && line ~ /^[[:space:]]*test[[:space:]]*\(/) {
 			printf "%s:%d: a case run under a condition, which the script'\''s KTAP line counts as passed when it does not run; skip it in the .sh\n", file, NR
 		}
-	}' "$1"
+	}' < "$1"
 }
 
 check() {

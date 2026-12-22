@@ -33,8 +33,11 @@ for file in "$@"; do
 	path=$(git -C "$(dirname "$file")" rev-parse --show-prefix)${file##*/}
 	project_code "$top" "$path" || continue
 
-	awk -v file="$file" '
-	BEGIN { pause = "schedule[[:space:]]*\\(|yield[[:space:]]*\\(|receive|accept[[:space:]]*\\(|wait|sleep" }
+	# read twice, so named as an operand: ./ keeps a relative one from being read as name=value
+	operand=$file
+	[[ $operand == /* ]] || operand=./$operand
+	file="$file" awk '
+	BEGIN { file = ENVIRON["file"]; pause = "schedule[[:space:]]*\\(|yield[[:space:]]*\\(|receive|accept[[:space:]]*\\(|wait|sleep" }
 	function indent(s) { match(s, /^\t*/); return RLENGTH }
 	function report(n) {
 		printf "%s:%d: a loop on thread.shouldstop() with no pause in its body; linux.schedule(), or a call bounded by a timeout (.agents/rules/kernel.md, Execution contexts)\n", file, n
@@ -82,7 +85,7 @@ for file in "$@"; do
 			paused = 1
 	}
 	END { exit !found }
-	' "$file" "$file" && status=1
+	' "$operand" "$operand" && status=1
 done
 
 exit $status

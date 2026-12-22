@@ -39,7 +39,7 @@ for file in "$@"; do
 		cmd = $0; sub(/^[[:space:]]+/, "", cmd); sub(/[[:space:]]+$/, "", cmd)
 		if (length(cmd) > 60 || cmd ~ /\\$/)
 			printf "%d: %s...\n", NR, substr(cmd, 1, 40)
-	}' "$file")
+	}' < "$file")
 	if [ -n "$long" ]; then
 		printf '%s\n' "$long" | sed "s|^|$file:|"
 		echo "$file: hands the maintainer a command to copy; write it to a script under /tmp and give him the line that runs it, ! bash /tmp/<name>.sh"

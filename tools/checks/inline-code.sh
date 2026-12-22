@@ -31,8 +31,9 @@ for file in "$@"; do
 	lines=$(added "$file")
 	[ -n "$lines" ] || continue
 
-	awk -v file="$file" -v lines="$lines" '
+	file="$file" awk -v lines="$lines" '
 	BEGIN {
+		file = ENVIRON["file"]
 		all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1
 		python = "python[0-9.]*"
 		others = "(lua(jit|[0-9.]+)?|perl|ruby|node(js)?)"
@@ -103,7 +104,7 @@ for file in "$@"; do
 		nk = 0
 	}
 	END { exit found }
-	' "$file" || status=1
+	' < "$file" || status=1
 done
 exit $status
 

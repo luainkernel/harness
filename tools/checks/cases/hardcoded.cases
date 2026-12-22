@@ -17,4 +17,7 @@ silent	bare/lib/number.lua
 # a file that is no Lua and one that is not there
 silent	tree/lib/README
 silent	tree/lib/missing.lua
-
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# cwd: tree/lib
+fails	a=b.lua
+# cwd:

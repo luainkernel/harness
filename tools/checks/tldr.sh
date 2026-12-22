@@ -23,7 +23,7 @@ for file in "$@"; do
 		!found && tolower($0) ~ /tl;dr/ { found = 1; if ($0 !~ /^#+[[:space:]]*\**tl;dr\**[[:space:]]*$/) n++; next }
 		found && (/^[[:space:]]*$/ && n > 0 || /^#/) { exit }
 		found && /[^[:space:]]/ { n++ }
-		END { print n + 0 }' "$file")
+		END { print n + 0 }' < "$file")
 	if [ -z "$tldr" ]; then
 		echo "$file: runs $lines lines and opens with no TL;DR; open with one, five lines at most, that says what he needs from it"
 		status=1

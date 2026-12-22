@@ -51,4 +51,7 @@ for tree in ws/workspace/plain ws/workspace-wt/plain ws/workspace/project ws/pro
 	printf '/* a change */\n' >> "$tree/src/b.c" 2> /dev/null
 	git -C "$tree" add -u || exit 1
 done
+# b\tc/, a project whose directory's name holds a backslash, with a file of code to add
+git init -q -b master 'b\tc' && mkdir 'b\tc/.agents' 'b\tc/lib' && printf 'code=^lib/\n' > 'b\tc/.agents/harness.conf' &&
+	git -C 'b\tc' commit -q --allow-empty -m base && echo 'int a;' > 'b\tc/lib/x.c' || exit 1
 

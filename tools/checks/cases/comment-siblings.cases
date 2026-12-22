@@ -10,4 +10,7 @@ silent	local EDIT <const> = [[a --b]]\nlocal M <const> = 4\n
 silent	local EDIT <const> = [==[a ]] --b]==]\nlocal M <const> = 4\n
 fails	local EDIT <const> = [[ " ]] -- a reason "\nlocal M <const> = 4\n
 fails	local EDIT <const> = "x" -- it's a reason\nlocal M <const> = 4\n
-
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b.lua

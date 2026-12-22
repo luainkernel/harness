@@ -22,7 +22,7 @@ next='pr(ó|o)xim(a|o) (tarefa|trabalho|item|passo)|\bnext (task|item|work|step)
 blocked='\bD[0-9]+\b|\b(esper|aguard|a?wait|blocked\b|bloquead|depend)|\b(quando|assim que|when|once)\b'
 
 # a line quoted, or in a fenced block, is one talked about
-lines=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:space:]]*>/' "$reply" |
+lines=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:space:]]*>/' < "$reply" |
 	grep -iE "$next" | grep -viE "$blocked")
 [ -n "$lines" ] || exit 0
 # gh api sends a field, -f, -F or --input, as POST unless the method says GET, and a GraphQL query reads

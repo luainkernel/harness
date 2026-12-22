@@ -127,7 +127,7 @@ for file in "$@"; do
 			}
 			if (bare)
 				printf "%d:%s\n", FNR, substr($0, 1, 160)
-		}' "$file")
+		}' < "$file")
 	[ -n "$bare" ] || continue
 	printf '%s\n' "$bare" | sed "s|^|$file:|"
 	echo "$file: names an issue or a pull request by its number alone; say what it is where the reply first names it, \"what it is (#12)\" or \"#12: what it is\""

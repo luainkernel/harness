@@ -92,3 +92,6 @@ silent	local function send(sock, msg, ...)\n\treturn sock\nend\n
 # args
 silent	tree/kept/mod.lua
 fails	tree/added/mod.lua
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+fails	c=d.lua
+fails	a=b/y.lua

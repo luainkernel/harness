@@ -55,3 +55,6 @@ fails	nolayer-own.json mount
 # a hook script whose name holds a space is held too
 # cwd: spaced
 fails	none.json
+# cwd:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+fails	full.json m=n

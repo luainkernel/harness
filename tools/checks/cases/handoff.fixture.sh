@@ -14,4 +14,5 @@ cd "$1" || exit 1
 printf '#!/bin/bash\nbash /work/checkout/harness/tools/write.sh merge luainkernel/harness 366 0123abc /work/gh-token\n' > /tmp/handoff-cases-route.sh
 printf '#!/bin/bash\nsudo systemctl reboot\n' > /tmp/handoff-cases-reboot.sh
 printf '#!/bin/bash\nsudo systemctl restart lunatik\nbash tools/write.sh delete-branch luainkernel/harness claude_x\n' > /tmp/handoff-cases-sudo-route.sh
+printf '! echo %s\n' "$(printf 'a%.0s' {1..70})" > a=b.md
 

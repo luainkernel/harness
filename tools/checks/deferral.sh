@@ -41,8 +41,9 @@ for file in "$@"; do
 
 	# the names a regex of the project's alternates with the kernel's, which awk takes from the environment so
 	# that no escape of it is read twice
-	OWN=$(project_conf deferral "$top") awk -v file="$file" -v lines="$lines" '
+	OWN=$(project_conf deferral "$top") file="$file" awk -v lines="$lines" '
 	BEGIN {
+		file = ENVIRON["file"]
 		all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1
 		names = "queue_work|queue_delayed_work|schedule_work|schedule_delayed_work|irq_work_queue|init_irq_work|INIT_WORK|INIT_DELAYED_WORK|tasklet_schedule|tasklet_init|tasklet_setup"
 		if (ENVIRON["OWN"] != "") names = ENVIRON["OWN"] "|" names
@@ -54,7 +55,7 @@ for file in "$@"; do
 		found = 1
 	}
 	END { exit !found }
-	' "$file" && status=1
+	' < "$file" && status=1
 done
 
 exit $status

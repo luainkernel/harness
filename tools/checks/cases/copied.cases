@@ -19,4 +19,10 @@ silent	bare/lib/copy.c
 # a file that is no C source and one that is not there
 silent	tree/lib/README
 silent	tree/lib/missing.c
-
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+fails	assigned/lib/copy.c
+# cwd: tree/lib
+fails	a=b.c
+# cwd:
+# and a note is read in the file it is in, whatever its name holds
+silent	tree/lib/a\x5ctb.c
