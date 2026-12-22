@@ -207,8 +207,8 @@ the bump's own head, where the mount is the bump's one file, or the mount with t
 the scripts above write for it: `merge-guard.sh` reads those two files as part of the pin when each is what
 `settings.sh` and `claude-md.sh` of the pinned commit write over the project's tree at the head, and every
 key of the settings but `hooks` is the base's (luainkernel/harness#619). A bump whose settings or
-`CLAUDE.md` is anything else, a hook written by hand or another key changed, is no pin: it wants the
-`agent-review` status of its own head, as any pull request does, and no proof takes it, since `gh_proved`
+`CLAUDE.md` is anything else, a hook written by hand or another key changed, wants the
+`agent-review` status of its own head beside its pin's, and no proof takes it, since `gh_proved`
 holds a project's settings.
 
 The bump's body says what the release changes for the project, from its notes, and the line that names

@@ -14,12 +14,12 @@
 # the head and holds a line the ERE matches, the one its local gate prints on a pass. A repository a line
 # of $HARNESS_JUDGED names, where the maintainer ordered the session's harness pull requests merged on its
 # own evaluation, passes on a comment of the posting account that names the head, on a pull request
-# labelled harness or of the harness's own repository, in place of the paths, the review and the CI. A bump of the mount, whose
-# one file is the submodule, carries the agent-review status of the harness commit it pins instead, a
-# commit on the harness's trunk that a release tag names and that passed every workflow run of its own
-# (the merged skill, section 5). The settings and the CLAUDE.md that the bump writes beside the mount are
-# part of it where they are what the scripts of the pinned commit, on the harness's trunk, write over the project,
-# the keys of the settings but hooks those of the base; a bump that changes them otherwise is read as any pull request.
+# labelled harness or of the harness's own repository, in place of the paths, the review and the CI. A bump of the mount,
+# whatever it changes beside it, pins a commit on the harness's trunk that a release tag names, that carries the
+# agent-review status and that passed every workflow run of its own (the merged skill, section 5). That review stands
+# for the one of its head where its one file is the submodule, or where the settings and the CLAUDE.md beside it
+# are what the scripts of the pinned commit write over the project, the keys of the settings but hooks those of the
+# base; a bump that changes them otherwise, or another file, wants its head's too, as any pull request.
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
@@ -85,13 +85,15 @@ labelled() {
 	github "repos/$1/issues/$2/labels" --jq '.[].name' | grep -qx harness
 }
 
-# whether the files <paths> of the pull request <repo> opens at <head> that the scripts of a mount write over a
-# project, its .claude/settings.json and its CLAUDE.md, are what settings.sh and claude-md.sh of the commit <pin> of
-# <upstream>, which sits at <mount>, write over the project's tree at <head>, and the keys of that settings file
-# but hooks are those the branch <base> holds; read from the tarballs of both commits, which GitHub answers with
-# no checkout of the session's
+# whether the files <paths> of the pull request <repo> opens at <head> are the submodule <mount> alone, or beside it
+# those the scripts of a mount write over a project, its .claude/settings.json and its CLAUDE.md, each what settings.sh
+# and claude-md.sh of the commit <pin> of <upstream>, which sits at <mount>, write over the project's tree at <head>,
+# and the keys of that settings file but hooks those the branch <base> holds; read from the tarballs of both commits,
+# which GitHub answers with no checkout of the session's. It runs those scripts, so the pin is held first
 written() {
 	local tree base status
+	[ "$3" != "$5" ] || return 0
+	! grep -qvxF -e "$5" -e .claude/settings.json -e CLAUDE.md <<< "$3" || return 1
 	tree=$(mktemp -d) || return 1
 	base=$(github "repos/$1/contents/.claude/settings.json?ref=$4" -H 'Accept: application/vnd.github.raw+json' | jq -S 'del(.hooks)')
 	GH_TOKEN=$token gh api "repos/$1/tarball/$2" | tar -xz -C "$tree" --strip-components=1 &&
@@ -111,22 +113,18 @@ written() {
 	return $status
 }
 
-# the repository and the commit, "<owner>/<name> <sha>", the pull request of the repository <repo> whose head
-# is <head> pins when its files, <paths>, are one submodule, beside the settings and the CLAUDE.md that the
-# mount's scripts write where they are what those of the commit it pins write (written), the keys of the
-# settings but hooks those of the branch <base>, and only where the commit is on the trunk of the harness, since
-# written runs its scripts; nothing for any other
+# the submodule the pull request of the repository <repo> whose head is <head> moves, the one of its files, <paths>,
+# that is one there, as "<owner>/<name> <sha> <mount>", its repository, the commit it pins and its path; nothing
+# where it moves none, and status 1 where GitHub does not answer for it, as for two at once
 pinned() {
-	local type pin url mount
-	mount=$(printf '%s\n' "$3" | grep -vxF -e .claude/settings.json -e CLAUDE.md)
-	[ -n "$mount" ] && [ "$(printf '%s\n' "$mount" | wc -l)" -eq 1 ] || return 0
+	local submodules type pin url mount
+	submodules=$(github "repos/$1/git/trees/$2?recursive=1" --jq '.tree[] | select(.type == "commit") | .path') || return 1
+	mount=$(grep -xF -- "$3" <<< "$submodules") || return 0
 	IFS=$'\t' read -r type pin url <<< "$(github "repos/$1/contents/$mount?ref=$2" --jq '[.type, .sha, .submodule_git_url // ""] | @tsv')"
-	[ "$type" = submodule ] || return 0
+	[ "$type" = submodule ] || return 1
 	url=$(printf '%s' "$url" | sed -E 's#\.git$##; s#/+$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')
 	case $url in ../*) url=${1%%/*}/${url#../} ;; esac
-	[ "$mount" = "$3" ] || { gh_harness "$url" && GH_TOKEN=$token gh_ontrunk "$url" "$pin" &&
-		written "$1" "$2" "$3" "$4" "$mount" "$url" "$pin"; } || return 0
-	printf '%s %s\n' "$url" "$pin"
+	printf '%s %s %s\n' "$url" "$pin" "$mount"
 }
 
 checks=$(cd "$(dirname "$0")" && pwd)
@@ -161,11 +159,13 @@ while IFS= read -r merge; do
 
 	paths=$(github "repos/$repo/pulls/$number/files?per_page=100" --paginate --jq '.[] | .filename, .previous_filename // empty')
 	[ -n "$paths" ] || refuse "the lookup of the files of #$number failed"
-	read -r upstream pin <<< "$(pinned "$repo" "$head" "$paths" "$base")"
-	# a pull request of the harness's own repository, or one that moves a mount of it, is the harness whole;
-	# another's paths are read from no checkout, since they are its repository's and not the session's
-	if ! gh_harness "$repo" && ! gh_harness "$upstream"; then
+	moved=$(pinned "$repo" "$head" "$paths") || refuse "the lookup of the submodule #$number moves failed, or it moves two"
+	read -r upstream pin mount <<< "$moved"
+	# a pull request of the harness's own repository is the harness whole, and so is a mount of it that another moves,
+	# whose other paths are read from no checkout, since they are its repository's and not the session's
+	if ! gh_harness "$repo"; then
 		outside=$(printf '%s\n' "$paths" | (cd / && bash "$checks/harness-mixed.sh" --outside))
+		! gh_harness "$upstream" || outside=$(grep -vxF -- "$mount" <<< "$outside")
 		[ -z "$outside" ] || refuse "#$number changes what is not the harness: $(echo $outside)"
 	fi
 
@@ -174,10 +174,11 @@ while IFS= read -r merge; do
 		tagged "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is no release tag of $upstream"
 		GH_TOKEN=$token gh_reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
 		GH_TOKEN=$token gh_passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
-	else
-		GH_TOKEN=$token gh_reviewed "$repo" "$head" || GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" ||
-			refuse "the head of #$number, ${head:0:9}, carries no agent-review status, nor a proof that names it"
 	fi
+	# the review of the pin covers the mount and what its scripts write, and no other file
+	{ [ -n "$pin" ] && written "$repo" "$head" "$paths" "$base" "$mount" "$upstream" "$pin"; } ||
+		GH_TOKEN=$token gh_reviewed "$repo" "$head" || GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" ||
+		refuse "the head of #$number, ${head:0:9}, carries no agent-review status, nor a proof that names it"
 	GH_TOKEN=$token gh_passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate HARNESS_LOCAL_GATES names for $repo in a comment that names that head"
 done <<< "$merges"
