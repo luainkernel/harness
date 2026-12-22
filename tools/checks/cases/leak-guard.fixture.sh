@@ -11,7 +11,8 @@
 # path; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
 # harness/, with a write under its tools/ tracked, one untracked and one untracked whose name is a pattern the
 # tracked one matches, which pattern.sh links to, and a write under the project's own
-# tools/, which no harness holds.
+# tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
+# double quote and a backslash.
 #
 # Usage: bash tools/checks/cases/leak-guard.fixture.sh <dir>
 
@@ -42,6 +43,7 @@ printf 'curl -s https://api.github.com/repos/o/r\n' > fetch.sh
 printf 'curl -sX PATCH https://api.github.com/repos/o/r\n' > curl.sh
 printf 'git -C clean push origin HEAD\n' > push.sh
 printf '#!/usr/bin/env bash\ngh pr merge 1 --rebase\n' > exec.sh
+cp -r leak 'a"b\tc' && cp post.sh read.sh 'a"b\tc/' || exit 1
 ln -s "$harness" own || exit 1
 # <repo> with the files <file> tracked
 track() {

@@ -15,6 +15,12 @@ pass	echo git -C leak push origin HEAD
 # env: LUNATIK_CONSUMERS=vault
 block	git -C clean push origin HEAD:claude_vault_fix
 pass	git -C clean push origin HEAD:claude_key_fix
+# a cwd that holds a double quote and a backslash is read whole, by the push and by the script it runs
+# cwd: a"b\tc
+block	git push origin HEAD
+block	bash post.sh
+pass	bash read.sh
+# cwd:
 
 # a script that bash, sh or a . runs, or a shell reads from a <, is read, and one a path runs where it opens
 # with a shell's shebang: a write in it, which no guard reads there, is refused

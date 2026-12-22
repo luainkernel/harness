@@ -52,3 +52,12 @@ block	git commit -m "b: x"
 block	git commit -m "b: x"
 # cwd:
 # env: BASH_ENV=
+# a cwd that holds a double quote is read whole
+# cwd: a"b\tc
+block	git commit -m "a: x"
+# where jq is absent, the cwd is cut from the input, its backslashes read back
+# env: PATH=nojq:/usr/local/bin:/usr/bin:/bin
+# cwd: b\tc
+block	git add lib/x.c && git commit -m "a: x"
+# cwd: other
+pass	git commit -m "test: x"

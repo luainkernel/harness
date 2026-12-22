@@ -25,7 +25,7 @@ cmds=$(words "$input")
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
 marked LUALS_OK "$GIT_COMMAND push( |\$)" "$input" && exit 0
 
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+cwd=$(input_cwd "$input" "")
 tree=$(git_pushes "$cmds" "$cwd" | tail -n 1 | cut -f 1)
 root=$(git -C "$tree" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/.luarc.json" ] || exit 0

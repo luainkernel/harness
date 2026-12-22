@@ -27,7 +27,7 @@ esac
 marked IMPLEMENT_OK "$GIT_COMMAND commit( |\$)" "$input" && exit 0
 
 cmds=$(words "$input")
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+cwd=$(input_cwd "$input" "")
 added=$(git_runs "$cmds" "$cwd" add)
 
 staged=$(git_runs "$cmds" "$cwd" commit | while IFS=$'\t' read -r dir rest; do

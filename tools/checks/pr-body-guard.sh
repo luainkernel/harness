@@ -66,7 +66,7 @@ trap 'rm -rf "$tmp"' EXIT
 # the checkout of the project the call writes as, a project of the workspace where the call runs in a checkout
 # of one (project_tree), else the session's
 project=$(project_tree "$(input_cwd "$input")")
-project=${project:-${CLAUDE_PROJECT_DIR:-$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)}}
+project=${project:-${CLAUDE_PROJECT_DIR:-$(input_cwd "$input" "")}}
 self=$(gh_self "$input")
 family=$(gh_family "$input")
 # the check of the project's own, examples-named.sh, which a write to its repository answers to

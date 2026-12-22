@@ -174,7 +174,7 @@ function canon(p,   part, out, i, k, m) {
 # before it reach, empty where one is unreadable. The program runs in the C locale, so it reads and
 # writes bytes, as bash reads a command, and a numeric escape writes the bytes bash writes for it
 shell_commands() {
-	command_text "$1" | LC_ALL=C awk -v joins="$2" -v reads="$3" -v start="$4" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v us="$US" "$CANON"'
+	command_text "$1" | start="$4" LC_ALL=C awk -v joins="$2" -v reads="$3" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v us="$US" "$CANON"'
 	function word(   t) {
 		if (w == "" && !quoted)
 			return
@@ -1652,6 +1652,7 @@ shell_commands() {
 	{ text = (NR > 1 ? text "\n" : "") $0 }
 	END {
 		home = ENVIRON["HOME"]
+		start = ENVIRON["start"]
 		dir = canon(start)
 		surely = 1
 		parse(text)
@@ -1989,6 +1990,9 @@ GIT_COMMAND="^([^ ]*/)?git( ($GIT_VALUE_OPTIONS) [^ ]+| -c [^ =]+=([^ -][^ ]*( [
 # the directory dir a walk over commands, one a line, has reached: each cd or pushd moves it, under it or
 # to an absolute path, a space a word of words holds read back
 FOLLOW_CD='
+	BEGIN {
+		dir = ENVIRON["dir"]
+	}
 	function under(base, path) {
 		gsub(/\037/, " ", path)
 		return path ~ /^\// ? path : base "/" path
@@ -2005,7 +2009,7 @@ FOLLOW_CD='
 # a space between them. An empty <verb> takes every git, its words from its verb on. A space one of its
 # words or of a key=value holds stays the unit separator
 git_words() {
-	printf '%s\n' "$1" | awk -v dir="${2:-.}" -v verb="$3" -v run="$GIT_COMMAND${3:+ $3}( |\$)" \
+	printf '%s\n' "$1" | dir="${2:-.}" awk -v verb="$3" -v run="$GIT_COMMAND${3:+ $3}( |\$)" \
 		-v repo="$4" -v config="$5" -v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
 	$1 == "export" && $2 ~ /^GIT_DIR=/ {
 		gitdir = substr($2, 9)
@@ -2113,7 +2117,7 @@ runs_install() {
 # the directory each make install among <cmds> runs in, from the directory <cwd>: resolved against every
 # cd before it and its own -C, as git_runs resolves git's
 install_dirs() {
-	printf '%s\n' "$1" | awk -v dir="$2" -v run="$MAKE_INSTALL" "$FOLLOW_CD"'
+	printf '%s\n' "$1" | dir="$2" awk -v run="$MAKE_INSTALL" "$FOLLOW_CD"'
 	$0 ~ run {
 		d = dir
 		for (i = 2; i <= NF; i++)
@@ -2197,9 +2201,10 @@ gh_writes() {
 # cd before it as git_runs moves it, and a gh command that runs past a cd ends with --cwd=<directory>, a space
 # it holds the unit separator, which gh_cwd reads
 gh_commands() {
-	local cwd
-	cwd=$(printf '%s' "$1" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
-	"${2:-commands}" "$1" | awk -v dir="${cwd:-$PWD}" -v start="${cwd:-$PWD}" "$FOLLOW_CD""$GH_VALUED"'
+	"${2:-commands}" "$1" | dir=$(input_cwd "$1") awk "$FOLLOW_CD""$GH_VALUED"'
+	BEGIN {
+		start = ENVIRON["dir"]
+	}
 	# the file <path> names, with the quotes gh_body takes off taken off; - is stdin, and a path that opens
 	# with ~ stays as written, since the shell expands it unquoted and gh reads it under the directory
 	# quoted, which the parser has taken the quotes off of by now
@@ -2304,11 +2309,15 @@ gh_repo() {
 	}'
 }
 
-# the directory the hook input <input> runs in, its cwd, or this shell's where it names none
+# the directory the hook input <input> runs in, its cwd whole, or <else> where it names none, this shell's
+# where no <else> is given. Without jq the cwd is cut at its first double quote, its backslashes read back
 input_cwd() {
 	local cwd
-	cwd=$(printf '%s' "$1" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
-	printf '%s\n' "${cwd:-$PWD}"
+	if ! cwd=$(printf '%s' "$1" | jq -r '.cwd // empty' 2> /dev/null); then
+		cwd=$(printf '%s' "$1" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
+		cwd=${cwd//\\\\/\\}
+	fi
+	printf '%s\n' "${cwd:-${2-$PWD}}"
 }
 
 # the repository the hook input <input> runs in, owner/name from the origin of its checkout, as gh takes
@@ -2320,7 +2329,10 @@ gh_self() {
 # the directory the gh write <post> runs in: the one a cd before it moved it to, as gh_commands ends it, else
 # the cwd of the hook input <input>
 gh_cwd() {
-	printf '%s\n' "$2" | awk -v dir="$(input_cwd "$1")" "$GH_VALUED"'
+	printf '%s\n' "$2" | dir=$(input_cwd "$1") awk "$GH_VALUED"'
+	BEGIN {
+		dir = ENVIRON["dir"]
+	}
 	{
 		split($0, W, " ")
 		for (i = 3; i <= NF; i++)

@@ -693,3 +693,8 @@ block	git -C feature checkout -q -- a; git -C feature switch -fc master && git -
 block	gh repo create o/r --clone && git -C r push origin HEAD
 block	gh repo fork o/r --clone && git -C r push origin HEAD
 pass	gh repo fork o/r && git -C feature push origin HEAD
+# a cwd that holds a double quote and a backslash is read whole, and so is the directory a cd moves from
+# cwd: a"b\tc
+block	git push origin HEAD
+block	cd ../feature && git push origin HEAD
+# cwd:

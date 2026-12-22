@@ -70,7 +70,7 @@ fi
 
 . "$(dirname "$(readlink -f "$0")")/guards.sh"
 
-cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+cwd=$(input_cwd "$input" "")
 trees=
 if [ -n "$cwd" ] && ! runs_first "$cmds" && ! moves "$(command_text "$input")"; then
 	trees=$(install_dirs "$cmds" "$cwd" | while IFS= read -r dir; do

@@ -202,7 +202,10 @@ expanded as a glob or quoted by git, a path passed them unread (luainkernel/harn
 hook hands back to git is spelt `:(literal)`, so one that holds `*`, `?` or `[` names its own file and not one
 it matches, and `former` reads the renames `-z`, where git quotes no name. A check that lists files itself
 reads them `-z` too, and `copies.sh` and `converging.sh`, which print the path, with `core.quotePath=false`:
-read a line each, a name git quotes matched no key and was left unread.
+read a line each, a name git quotes matched no key and was left unread. A guard takes the directory of a call,
+the hook input's `cwd`, from `input_cwd` (`commands.sh`), which reads it with jq, and hands it to awk through
+the environment, since `-v` decodes a backslash: cut at its first double quote, it named no directory, and the
+guard judged nothing. Where jq is absent it is still cut there.
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body
