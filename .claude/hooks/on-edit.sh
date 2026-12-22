@@ -14,6 +14,7 @@ file=$(printf '%s' "$input" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\
 [ -n "$file" ] && [ -f "$file" ] || exit 0
 
 . "$(dirname "$(readlink -f "$0")")/../../tools/checks/project.sh"
+. "$(dirname "$(readlink -f "$0")")/../../tools/checks/added.sh"
 
 # the checks of the tree the file belongs to, which in a worktree is not the session's: the harness's
 # where the tree holds it, at its path in the first superproject up from the harness, the layer or the
@@ -54,8 +55,8 @@ for check in $(project_conf edit "$dir"); do
 done)
 
 # a tracked file carries what earlier edits left; nudge only on the lines this one added
-rel=$(git -C "$dir" ls-files --error-unmatch --full-name "$file" 2>/dev/null) && {
-	added=$(git -C "$dir" diff -U0 HEAD -- "$rel" | awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }')
+git -C "$dir" ls-files --error-unmatch "$file" > /dev/null 2>&1 && {
+	added=$(filediff "$file" HEAD | awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }')
 	findings=$(printf '%s\n' "$findings" | awk -v added="$added" -v f="$file" '
 		BEGIN { split(added, a, "\n"); for (i in a) if (a[i] != "") ok[a[i]] = 1 }
 		{ if (match($0, "^" f ":[0-9]+:")) { split($0, p, ":"); if (!(p[2] in ok)) next } print }')

@@ -167,7 +167,9 @@ edits: git detects no rename under a pathspec of the new name alone and prints t
 a check that reads one file's change, or what the file held at the base, names the old path too, through
 `filediff` and `atbase` of `added.sh`. Under an `ACM` filter a file renamed and edited passed every one of
 them, a home directory added to it among what did (luainkernel/harness#622). A rename that keeps less than
-half of the file is to git a deletion and an addition, read whole.
+half of the file is to git a deletion and an addition, read whole. At edit time `on-edit.sh` and
+`guard-removed.sh` read one so too: read under its new name alone, a renamed file handed every finding it
+already held back to the edit, and showed no guard it dropped.
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body

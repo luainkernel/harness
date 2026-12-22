@@ -14,3 +14,6 @@ silent	p/lib/luaset.c
 silent	f/lib/luaobj.c
 silent	d/README
 silent	d/lib/missing.c
+# a file renamed since HEAD: a guard the edit drops, against the file of the old name, and one it keeps
+named	g/lib/moved.c
+silent	g/lib/kept.c
