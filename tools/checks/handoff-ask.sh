@@ -32,11 +32,12 @@ $notice"
 	exit 0
 fi
 
+carries="the open decisions by their IDs, the runs in flight with their scratch directories, the pull requests that wait, the items of the queue the session that continues launches first, and each hold or limit of his still in force, in his words with what ends it, one he lifted left out"
 text="[handoff] This session's last request carried $((context / 1000))k tokens of context, and every request after it carries them again. "
 if [ "$4" = now ]; then
-	text+="The turn is still running, and Claude Code compacts the session at its window, which a turn can reach before it ends: with the next call, write the hand-off to $handoff, the open decisions by their IDs, the runs in flight with their scratch directories and the pull requests that wait, and keep it current as the turn goes on; "
+	text+="The turn is still running, and Claude Code compacts the session at its window, which a turn can reach before it ends: with the next call, write the hand-off to $handoff, $carries, and keep it current as the turn goes on; "
 else
-	text+="At the next boundary, a run returned or a pull request merged, write the hand-off to $handoff: the open decisions by their IDs, the runs in flight with their scratch directories and the pull requests that wait; "
+	text+="At the next boundary, a run returned or a pull request merged, write the hand-off to $handoff: $carries; "
 fi
 if [ -e "$away" ]; then
 	text+="then go on working: the maintainer is away, and Claude Code compacts the session at its window, after which the session reads that hand-off before anything else."

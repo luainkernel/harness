@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: handoff.md
+# a step that waits for his word with no decision's ID, in Portuguese or English
+fails	# Hand-off\n\n## Próximo passo, com o OK dele\nluainkernel/lunatik#2187
+fails	Espera o OK dele para lançar a #882.
+fails	A #882 aguarda o aval do maintainer.
+fails	A #882 depende do OK dele.
+fails	Offered to start the PR: WAITING FOR HIS GO.
+fails	- PROPOSED, awaiting his go: a comment on the draft
+fails	It waits for the maintainer's OK on that text.
+fails	Launch #882 only with his OK.
+# the wait carries its ID, or the line says that no word of his is waited for, or gives the one he gave
+silent	A #882 espera o OK dele, D725.
+silent	Standing orders: every post goes out without his OK.
+silent	Posts saem sem o OK dele.
+silent	(his go for this round: "pode")
+silent	Próximo passo, a lançar primeiro: luainkernel/lunatik#2187.
+# a pull request that waits for his review is his to read, not a step the session holds
+silent	luainkernel/lunatik#2214 espera a revisão dele.
+# a phrase quoted, or code, is one talked about
+silent	O hand-off dizia "com o OK dele".
+# an empty hand-off
+silent	
