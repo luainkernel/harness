@@ -4,7 +4,8 @@
 */
 
 // The close of a pull request the session holds the order to merge, as one workflow: the merged skill's
-// sections 0 to 4 run in one agent, harness-lander, from the decisions the launch hands it, the fold of
+// sections 0 to 4 run in one agent, harness-lander, from the decisions the launch hands it, the worktree of
+// the branch at its head, its mounts filled, which the agent removes as its run ends, the fold of
 // the branch's fixups, the CI on the head, the merge through tools/write.sh, the agent-review status on
 // the commit the merge put on the trunk, the retarget and the restack of each pull request based on the
 // branch, the delete of the branch and the fast-forward of the checkout. The bump, the memory and the
@@ -32,7 +33,8 @@
 //   agents      {model, effort} under land, over the lander's sonnet at medium
 //   steps       the text of the steps the repository runs that the card does not, each naming the card's step it
 //               runs before, after or in place of, as a project spells its own gate where HARNESS_LOCAL_GATES
-//               names it; the agent runs them as it runs the card's, under the step name own
+//               names it; the agent runs them as it runs the card's, under the step name own, in its worktree of the
+//               branch where one asks for a worktree
 //
 // The agent keeps its checkpoint, each line with the pull request's head and the trunk's tip, which holds only
 // while neither moved, and reads STEER.md beside it before each step, which only the launching session
@@ -63,6 +65,7 @@ const TREE = a.project ? `${a.repo}/${a.project}` : a.repo
 const dir = `${a.scratch}/land-${a.github.split('/')[1]}-${a.pr}`
 const checkpoint = `${dir}/LAND.md`
 const steer = `${dir}/STEER.md`
+const worktree = `${dir}/tree`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const LANDER = { model: 'sonnet', effort: 'medium', ...((a.agents || {}).land || {}) }
 const PROJECT = a.project ? `
@@ -88,9 +91,15 @@ takes it back; only one that withdraws this merge in express words ends the run.
 THE BASE: first read the pull request, \`cd ${TREE} && gh api "repos/${a.github}/pulls/${a.pr}"\`, its branch, its head
 and its base, and the repository's default branch, \`gh api "repos/${a.github}" --jq .default_branch\`: a base other
 than that branch ends the run, since a pull request stacked on another lands after it. Step: base.
+THE WORKTREE: next, read \`git -C ${TREE} worktree list\`, fetch the head, \`git -C ${TREE} fetch -q origin pull/${a.pr}/head\`,
+and make one worktree of the branch at it, \`git -C ${TREE} worktree add --detach ${worktree} <head>\`, with every mount
+it records, nested ones included, \`git -C ${worktree} submodule update --init --recursive\`. The fold and each step of
+the repository's own that runs in a worktree of the branch run in this one, which a resumed run makes anew.
+\`rm -rf ${worktree} && git -C ${TREE} worktree prune\` removes it: one a dead run of yours left there before you make
+yours, and yours as your run ends, stopped or not. Step: worktree.
 THE FIXUPS: ${a.fold
-  ? 'the branch\'s fixup!, amend! and squash! commits are folded with `git rebase -i --autosquash` in a worktree of the branch under ' + a.scratch + '/, the tree checked equal before and after, and pushed with the lease the card spells; every later step names the head after the fold. Step: fold.'
-  : 'none are folded: before any other step read the subjects of the branch\'s commits over its base, and one that starts with fixup!, amend! or squash! ends the run. Step: fixups.'}
+  ? 'the branch\'s fixup!, amend! and squash! commits are folded with `git rebase -i --autosquash` in that worktree, the tree checked equal before and after, and pushed with the lease the card spells; every later step names the head after the fold. Step: fold.'
+  : 'none are folded: before the ci step read the subjects of the branch\'s commits over its base, and one that starts with fixup!, amend! or squash! ends the run. Step: fixups.'}
 CHECKPOINT: ${checkpoint} is your memory across a death. Append a line per step as you end it, with the SHAs it read
 or made and the pull request's head and the default branch's tip as GitHub gives them then, and your answer before you
 return. If it exists, read it first, then, until the merge, read the head and the tip again: where either differs from
@@ -121,7 +130,7 @@ command a guard refuses is not tried another way, and the merge runs only throug
 MERGE_OK=1.
 `
 
-const STEPS = ['base', 'fixups', 'fold', 'ci', 'status', 'merge', 'merge-status', 'retarget', 'restack', 'delete-branch', 'checkout', 'own']
+const STEPS = ['base', 'worktree', 'fixups', 'fold', 'ci', 'status', 'merge', 'merge-status', 'retarget', 'restack', 'delete-branch', 'checkout', 'own']
 
 const LANDED = { type: 'object', properties: {
   steps: { type: 'array', items: { type: 'object', properties: {
