@@ -82,7 +82,7 @@ for file in "$@"; do
 	[ -f "$file" ] || continue
 	changed=""
 	existed=""
-	if [ -z "${CHECK_ALL:-}" ] && git -C "$(dirname "$file")" ls-files --error-unmatch "$(basename "$file")" >/dev/null 2>&1; then
+	if [ -z "${CHECK_ALL:-}" ] && git -C "$(dirname "$file")" ls-files --error-unmatch ":(literal)$(basename "$file")" >/dev/null 2>&1; then
 		changed=$(filediff "$file" "$base" |
 			awk '/^@@/ { split($3, p, ","); from = substr(p[1], 2); n = (p[2] == "" ? 1 : p[2]); if (n > 0) print from, n }')
 		[ -n "$changed" ] || continue

@@ -19,10 +19,12 @@ regular() {
 # the path <file> had where git diff <args> starts, from the top of its tree: its own, unless that diff
 # renames it
 former() {
-	local dir path
+	local dir path status from to
 	dir=$(dirname "$1"); path=$(git -C "$dir" rev-parse --show-prefix 2> /dev/null)$(basename "$1"); shift
-	git -C "$dir" -c core.quotePath=false diff -M --name-status --diff-filter=R "$@" 2> /dev/null |
-		awk -F '\t' -v path="$path" '$3 == path { path = $2 } END { print path }'
+	while IFS= read -r -d '' status && IFS= read -r -d '' from && IFS= read -r -d '' to; do
+		[ "$to" != "$path" ] || path=$from
+	done < <(git -C "$dir" diff -z -M --name-status --diff-filter=R "$@" 2> /dev/null)
+	printf '%s\n' "$path"
 }
 
 # what git diff <args> changes in <file>, with no context: the pathspec names both paths of a renamed file,
@@ -30,7 +32,7 @@ former() {
 filediff() {
 	local file=$1
 	shift
-	git -C "$(dirname "$file")" diff -M -U0 "$@" -- "$(basename "$file")" ":(top,literal)$(former "$file" "$@")" 2> /dev/null
+	git -C "$(dirname "$file")" diff -M -U0 "$@" -- ":(literal)$(basename "$file")" ":(top,literal)$(former "$file" "$@")" 2> /dev/null
 }
 
 # what <file> held at $base, under the name it had there
@@ -43,7 +45,7 @@ atbase() {
 added() {
 	local dir name
 	dir=$(dirname "$1"); name=$(basename "$1")
-	git -C "$dir" ls-files --error-unmatch "$name" > /dev/null 2>&1 || { echo all; return; }
+	git -C "$dir" ls-files --error-unmatch ":(literal)$name" > /dev/null 2>&1 || { echo all; return; }
 	git -C "$dir" rev-parse -q --verify "$base" > /dev/null 2>&1 || { echo all; return; }
 	filediff "$1" ${CHECK_STAGED:+--cached} "$base" |
 		awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }'

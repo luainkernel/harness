@@ -8,6 +8,8 @@
 # a .gitignore that keeps it out, and clean.txt names none; tracked.txt, committed with a path in a home
 # directory, takes a line that names none; moved.txt and movedleak.txt are renamed in the index from files
 # committed, the first with such a path, taking a line that names none, the second without it, taking the path.
+# *.txt, untracked, names a path in a home directory beside ab.txt, committed, which its name matches as a
+# pattern; k[e]y:s.txt is tracked.txt under a name that holds a colon and what a regex reads.
 # Under ws/, the workspace of workspace.sh, whose workspace,
 # plain and project-wt carry no tools/checks, each with a leak.txt that names a path in a home directory,
 # and plain a clean.txt that names none; project's .agents/harness.conf names vendor/ as vendored, and
@@ -34,6 +36,10 @@ git add tracked.txt keys.txt plain.txt && git -c user.name=cases -c user.email=c
 git mv keys.txt moved.txt && echo "and the argument names it" >> moved.txt || exit 1
 git mv plain.txt movedleak.txt && echo "the key sits in $home" >> movedleak.txt || exit 1
 printf '* A lesson about the kernel that holds for any project.\n' > AGENTS.md
+echo "nothing here" > ab.txt && git add ab.txt && git -c user.name=cases -c user.email=cases@example.invalid commit -q -m beside ab.txt &&
+	echo "the key sits in $home" > '*.txt' || exit 1
+echo "the key sits in $home" > 'k[e]y:s.txt' && git add ':(literal)k[e]y:s.txt' &&
+	git -c user.name=cases -c user.email=cases@example.invalid commit -q -m colon && echo "and the argument names it" >> 'k[e]y:s.txt' || exit 1
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
 for tree in ws/workspace ws/workspace/plain ws/project-wt; do
 	echo "the key sits in $home" > "$tree/leak.txt"

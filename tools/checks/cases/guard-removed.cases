@@ -17,3 +17,5 @@ silent	d/lib/missing.c
 # a file renamed since HEAD: a guard the edit drops, against the file of the old name, and one it keeps
 named	g/lib/moved.c
 silent	g/lib/kept.c
+# a file whose name is a pattern another one matches is read alone
+silent	g/lib/a[b].c

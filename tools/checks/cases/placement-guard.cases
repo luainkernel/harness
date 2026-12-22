@@ -23,6 +23,8 @@ block	{"file_path": "lay/tools/checks/cases/foo.cases", "old_string": "text", "n
 block	{"file_path": "lay/.agents/rules/code.md", "old_string": "text", "new_string": "other"}
 # a name of the project's own
 pass	{"file_path": "proj/tools/checks/mine.sh", "old_string": "text", "new_string": "other"}
+pass	{"file_path": "proj/tools/checks/fo[o].sh", "old_string": "text", "new_string": "other"}
+pass	{"file_path": "proj/sub/.agents/rules/cod[e].md", "old_string": "text", "new_string": "other"}
 pass	{"file_path": "proj/tools/checks/cases/mine.cases", "old_string": "text", "new_string": "other"}
 pass	{"file_path": "proj/.claude/hooks/mine.sh", "old_string": "text", "new_string": "other"}
 pass	{"file_path": "proj/.agents/rules/mine.md", "old_string": "text", "new_string": "other"}

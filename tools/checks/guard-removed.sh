@@ -15,7 +15,7 @@
 
 for file in "$@"; do
 	case "$file" in *.c|*.h) ;; *) continue ;; esac
-	removed=$(dropped_guards "$(dirname "$file")" "$(basename "$file")" ":(top,literal)$(former "$file" HEAD)")
+	removed=$(dropped_guards "$(dirname "$file")" ":(literal)$(basename "$file")" ":(top,literal)$(former "$file" HEAD)")
 	[ -z "$removed" ] && continue
 	echo "$file drops a crash guard against HEAD:"
 	echo "$removed"

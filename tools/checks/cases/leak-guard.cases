@@ -66,6 +66,8 @@ pass	bash mount/harness/tools/write/post.sh
 pass	cd mount && bash harness/tools/write/post.sh
 # but no other script: one the harness does not track, and a project's own under its tools/
 block	bash mount/harness/tools/new.sh
+# nor one a link reaches whose name is a pattern that a script of the harness matches
+block	bash pattern.sh
 block	bash mount/tools/post.sh
 # a ~ that opens the name is the home the shell reads it under
 # env: HOME=.

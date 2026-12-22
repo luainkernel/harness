@@ -198,7 +198,9 @@ whose entry is a commit (`regular`, `added.sh`). `machine-leak.sh` reads a stage
 name a home directory. A list without the type change passed a file that named one in place of a link
 (luainkernel/harness#671). These lists, `pre-commit`'s licences and the two the `Checks` action hands
 `machine-leak.sh` are read `-z` into an array, so each gate takes the path git holds, whole: split at
-blanks, expanded as a glob or quoted by git, a path passed them unread (luainkernel/harness#735).
+blanks, expanded as a glob or quoted by git, a path passed them unread (luainkernel/harness#735). A path a
+check or a hook hands back to git is spelt `:(literal)`, so one that holds `*`, `?` or `[` names its own file
+and not one it matches, and `former` reads the renames `-z`, where git quotes no name.
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body

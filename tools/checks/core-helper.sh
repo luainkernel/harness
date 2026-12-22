@@ -46,7 +46,7 @@ repeated() {
 	done < <(sources "$top")
 	# a file the change creates and has not staged is read beside the others it passes
 	for other in "${targets[@]}"; do
-		! [ "$other" -ef "$file" ] && ! git -C "$(dirname "$other")" ls-files --error-unmatch "$(basename "$other")" > /dev/null 2>&1 &&
+		! [ "$other" -ef "$file" ] && ! git -C "$(dirname "$other")" ls-files --error-unmatch ":(literal)$(basename "$other")" > /dev/null 2>&1 &&
 			others+=("$other")
 	done
 

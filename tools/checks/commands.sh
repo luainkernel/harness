@@ -2837,7 +2837,7 @@ END {
 script_harness() {
 	local top
 	top=$(git -C "${1%/*}" rev-parse --show-toplevel 2> /dev/null) && [[ $1 == "$top"/tools/* ]] &&
-		git -C "$top" ls-files --error-unmatch -- "$1" tools/checks/commands.sh > /dev/null 2>&1
+		git -C "$top" ls-files --error-unmatch -- ":(literal)$1" tools/checks/commands.sh > /dev/null 2>&1
 }
 
 # refuses, as the guard <guard>, a command of the hook input <input> that runs a shell script file which

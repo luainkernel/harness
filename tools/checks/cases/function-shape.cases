@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repository function-shape.fixture.sh builds, each case the file the check is handed
+# args
+# a file git does not track is read whole, though its name is a pattern that a tracked one matches
+named	a[b].c
+

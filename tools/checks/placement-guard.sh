@@ -42,7 +42,7 @@ mount=$(project_mounted "$top")
 project_listed "$(project_conf own "$top")" "$(project_conf converging "$top")" "$rel" && exit 0
 
 held=
-[[ ! $rel =~ ^(tools|\.agents|\.claude/hooks)/ ]] || held=$(git -C "$top/$mount" ls-files -- "$rel")
+[[ ! $rel =~ ^(tools|\.agents|\.claude/hooks)/ ]] || held=$(git -C "$top/$mount" ls-files -- ":(literal)$rel")
 if [[ $rel =~ (^|/)\.agents/(skills|agents|rules)/([^/]+) ]]; then
 	kind=${BASH_REMATCH[2]}
 	name=${BASH_REMATCH[3]%.md}
@@ -50,7 +50,7 @@ if [[ $rel =~ (^|/)\.agents/(skills|agents|rules)/([^/]+) ]]; then
 		skills) name=.agents/skills/$name/ ;;
 		*) name=.agents/$kind/$name.md ;;
 	esac
-	[ -n "$held" ] || held=$(git -C "$top/$mount" ls-files -- "$name" | head -n 1)
+	[ -n "$held" ] || held=$(git -C "$top/$mount" ls-files -- ":(literal)$name" | head -n 1)
 fi
 [ -n "$held" ] || exit 0
 
