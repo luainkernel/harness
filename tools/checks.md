@@ -1688,7 +1688,10 @@ directly to `master`" and a change reaches it through the merge of a pull reques
 one through, `PUSH_OK=1` included. It reads each refspec as git push maps it: the destination is what
 follows the last colon, a `+` and the `heads/` or `refs/heads/` of a branch's full name taken off, and
 `--all`, `--mirror`, `--branches` and the prefixes git takes of them, `:` and a pattern, which write every
-branch the remote shares, are refused whatever they name. A push with no refspec, or with `HEAD`,
+branch the remote shares, are refused whatever they name. A destination under `refs/tags/` is no
+branch, so `git push origin 'refs/tags/*:refs/tags/*'` passes, and so does `git push origin tag master`,
+which git reads as `refs/tags/master`; `master` alone stays a branch, a word git resolves
+(luainkernel/harness#664). A push with no refspec, or with `HEAD`,
 writes the branch of its tree, read where the command names the tree with a `cd`, `pushd`, `-C`,
 `--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included, its path
 literal or a variable an earlier command of the same shell surely gives a literal value, by an

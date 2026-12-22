@@ -20,8 +20,9 @@
 # or main, which only the merge of a pull request does, with no marker that lets it through: a refspec whose
 # destination, as git push maps it, is the trunk, a pattern, or ':', which pushes every branch the remote
 # shares, --all, --mirror or --branches, and a push naming no refspec or HEAD where the branch of its tree
-# is the trunk. A push naming no refspec, or a source with no destination, is read where its tree's
-# configuration maps it: the push refspecs and the mirror flag of any remote, push.default=matching, and
+# is the trunk; a destination under refs/tags/, tag <name> among them, is no branch. A push naming no
+# refspec, or a source with no destination, is read where its tree's configuration maps it: the push
+# refspecs and the mirror flag of any remote, push.default=matching, and
 # under push.default=upstream the branch's upstream. Configuration the command hands git, a -c or
 # --config-env of push, remote, remotes or branch given to a push, or of alias or include or a GIT_CONFIG
 # variable given to any git, which an alias makes a push, is refused, and so is an alias that runs push,
@@ -125,8 +126,8 @@ follow() {
 # the destination the push of <words> from <tree> writes on the trunk, or a ? and the command of the call
 # that hides it, printed, if any
 trunk_write() {
-	local word name opts branch default
-	local -a refspecs dsts=() heads=("${moved[@]}")
+	local i word name opts branch default
+	local -a refspecs=() dsts=() heads=("${moved[@]}")
 	push_read "$2"
 	opts=" ${PUSH_OPTS[*]} "
 	for word in --all --mirror --branches; do
@@ -136,7 +137,12 @@ trunk_write() {
 	default=$(git -C "$1" config push.default 2> /dev/null)
 	# a tree the call makes is no repository yet
 	git -C "$1" rev-parse --git-dir > /dev/null 2>&1 || heads+=("${created[@]}")
-	refspecs=("${PUSH_ARGS[@]:1}")
+	for ((i = 1; i < ${#PUSH_ARGS[@]}; i++)); do
+		word=${PUSH_ARGS[i]}
+		# tag <name> is refs/tags/<name>, mapped by no configuration: builtin/push.c's set_refspecs
+		[ "$word" != tag ] || word=:refs/tags/${PUSH_ARGS[++i]}
+		refspecs+=("$word")
+	done
 	# with no refspec git pushes as a remote's mirror flag or push.default says: builtin/push.c's do_push
 	# and setup_default_push_refspecs
 	if [ ${#refspecs[@]} -eq 0 ] && [[ $opts != *" --tags "* ]]; then
@@ -173,6 +179,8 @@ trunk_write() {
 		fi
 	done
 	for word in "${dsts[@]}"; do
+		# a ref under refs/tags/ is no branch, a pattern of them included
+		[[ $word == refs/tags/* ]] && continue
 		name=${word#refs/}
 		case ${name#heads/} in
 			'?'*|*'*'*|master|main) echo "$word"; return ;;
