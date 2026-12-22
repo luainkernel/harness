@@ -7,12 +7,20 @@
 # from the one being rewritten keeps the commits it drops. They surface later as a
 # duplicate of a commit that no longer exists, in a pull request nobody edited.
 # AGENTS.md covers a branch checked out elsewhere and the body a rewrite invalidates;
-# this covers the branches based on it, which is what `git push --force` cannot see.
+# this covers the branches based on it, which is what `git push --force` cannot see, and the commits of
+# another account, which a lease taken from the head that holds them lets go.
 # Blocks (exit 2) a forced push, --force, --force-with-lease, -f or a refspec opening with +, of a
-# branch other branches descend from. What they descend from is the head the push replaces, which a
-# restack has already moved the local branch away from: the head the lease names for the refspec's
-# destination, else the remote-tracking ref, else the local branch of that name. A push that keeps that
-# head, a fixup on it, drops nothing, and so does one whose lease expects no branch there. A forced push
+# branch other branches descend from, or one that drops a commit of another account. Both read the head
+# the push replaces, which a restack has already moved the local branch away from: the head the lease
+# names for the refspec's destination, else the remote-tracking ref, else the local branch of that name,
+# and under -f or +, which read no lease, the head git ls-remote reads at the URL the push writes, run with
+# the configuration of the checkout alone. A head the lease or the remote names that is no commit of the
+# checkout, and a remote that does not answer, are refused. A push that keeps that head, a fixup on it,
+# drops nothing, and so does one whose lease expects no branch there. A commit the push drops is of
+# another account where its author or its committer is not git config's user.name and user.email, but one
+# the trunk of origin holds, one whose author, message and patch, white space and all, the pushed head
+# holds again, as a rebase leaves it, and a merge whose tree git's own merge of its first two parents
+# writes (luainkernel/harness#484). A forced push
 # that names no refspec is blocked: what it writes, the current branch under push.default, every branch
 # under --all or every ref under --mirror, which force-updates them, git resolves and its words do not
 # name, as a refspec of ':' or a pattern does, and so is one that carries an option it does not know,
@@ -30,11 +38,56 @@
 # (luainkernel/harness#192). A push with a word the shell may write over, which commands.sh marks, or one
 # whose program the reader leaves unknown, is refused, forced or not, since the word may be the force or the
 # branch, and no marker lifts it (luainkernel/harness#145). REWRITE_OK=1, an assignment before each push (marked, commands.sh), runs it
-# once the list below is known to be stale.
+# once what the refusal lists is checked.
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+
+# each commit git log reads in the tree from the words "$@", a line each: its hash, a tab and its author,
+# message and patch, the patch with no line number and no blob name, which a rebase moves
+patches() {
+	git -C "$tree" log --no-show-signature --no-color --no-renames --no-textconv --binary --format='%x01%H%n%an <%ae>%n%B' -p "$@" |
+		awk '/^\001/ { if (id) print id "\t" text; id = substr($0, 2); text = ""; next }
+			/^index [0-9a-f]+\.\./ { next }
+			/^@@ / { $0 = "@@" }
+			{ text = text "\002" $0 }
+			END { if (id) print id "\t" text }'
+}
+
+# whether git's merge of the first two parents of the merge <commit>, redone in an index and a work tree of
+# its own, writes the tree <commit> holds: no conflict it resolved and no change of its own
+clean_merge() {
+	local work status
+	work=$(mktemp -d) || return
+	# shellcheck disable=SC2046 # each merge base is a word
+	GIT_INDEX_FILE=$work/index git -C "$tree" --work-tree="$work" read-tree "$1^1" &&
+		GIT_INDEX_FILE=$work/index git -C "$tree" --work-tree="$work" merge-recursive \
+			$(git -C "$tree" merge-base --all "$1^1" "$1^2") -- "$1^1" "$1^2" &&
+		[ "$(GIT_INDEX_FILE=$work/index git -C "$tree" write-tree)" = "$(git -C "$tree" rev-parse "$1^{tree}")" ]
+	status=$?
+	rm -rf "$work"
+	return $status
+}
+
+# the commits of another account that the head <old> holds and the pushed <src>, empty on a delete, drops
+foreign() {
+	local old=$1 src=$2 commit parents plain dropped
+	while IFS=$'\t' read -r commit parents; do
+		if [[ $parents != *' '* ]]; then
+			plain+=" $commit"
+		elif ! clean_merge "$commit" > /dev/null 2>&1; then
+			dropped+=" $commit"
+		fi
+	done < <(git -C "$tree" log --no-show-signature --ignore-missing --format='%H%x09%P%x09%an <%ae>%x09%cn <%ce>' "$old" \
+		--not ${src:+"$src"} "refs/remotes/origin/$(project_trunk "$tree")" -- |
+		me="$(git -C "$tree" config user.name) <$(git -C "$tree" config user.email)>" \
+		awk -F '\t' '$3 != ENVIRON["me"] || $4 != ENVIRON["me"] { print $1 "\t" $2 }')
+	[ -z "$plain" ] || dropped+=" $(awk '{ text = substr($0, index($0, "\t")) }
+		FILENAME == ARGV[1] { kept[text] = 1; next }
+		!(text in kept) { print $1 }' <(patches ${src:+"$src"} --not "$old") <(patches --no-walk $plain))"
+	[ -z "${dropped// /}" ] || git -C "$tree" log --no-show-signature --no-walk --format='  %h %an, committed by %cn: %s' $dropped
+}
 
 case "$(command_words "$input")" in
 	*push*) ;;
@@ -142,21 +195,46 @@ while IFS= read -r run; do
 		fi
 		[ "$dst" = HEAD ] && dst=$(git -C "$tree" symbolic-ref -q --short HEAD)
 		old=refs/remotes/${refspecs[0]}/$dst
+		named= # set where <old> is the head the remote holds, which the checkout then has to hold
 		for word in "${PUSH_OPTS[@]}"; do
 			case "$word" in
-				--force-with-lease="$dst":*|--force-with-lease=refs/heads/"$dst":*) old=${word#*:} ;;
+				--force-with-lease="$dst":*|--force-with-lease=refs/heads/"$dst":*|--force-with-lease=heads/"$dst":*) old=${word#*:} named=1 ;;
 			esac
 		done
+		if [[ " ${PUSH_OPTS[*]} " == *' --force '* || " ${PUSH_ARGS[*]} " == *" +$spec "* ]]; then
+			# the URL the push writes, which pushurl and pushInsteadOf may part from the one ls-remote reads;
+			# several of them are no URL, so ls-remote fails
+			url=$(git -C "$tree" remote get-url --push --all --end-of-options "${refspecs[0]}" 2> /dev/null) || url=${refspecs[0]}
+			old=$(GIT_TERMINAL_PROMPT=0 timeout 20 git -C "$tree" ls-remote --end-of-options "$url" "refs/heads/$dst" 2> /dev/null) || {
+				echo "rewrite-guard: -f and + replace what '${refspecs[0]}' holds, which git ls-remote does not read here, so what the push drops is not read; name the head in a lease, with no -f and no +: git push --force-with-lease=$dst:<tip> <remote> <branch>" >&2
+				exit 2
+			}
+			old=${old%%$'\t'*} named=1
+		fi
 		[ -n "$old" ] || continue
-		git -C "$tree" rev-parse --verify --quiet "$old^{commit}" > /dev/null || old=refs/heads/$dst
-		git -C "$tree" rev-parse --verify --quiet "$old^{commit}" > /dev/null || continue
+		if ! git -C "$tree" rev-parse --verify --quiet "$old^{commit}" > /dev/null; then
+			if [ -n "$named" ]; then
+				echo "rewrite-guard: '$old', the head of '$dst' this push replaces, is no commit of this checkout, so what it drops is not read; fetch it, or re-run with REWRITE_OK=1 as a prefix of the push once it is checked." >&2
+				exit 2
+			fi
+			old=refs/heads/$dst
+			git -C "$tree" rev-parse --verify --quiet "$old^{commit}" > /dev/null || continue
+		fi
 		git -C "$tree" merge-base --is-ancestor "$old" "$src" 2> /dev/null && continue
+		dropped=$(foreign "$old" "$src")
 		based=$(git -C "$tree" for-each-ref --format='%(refname:short)' --contains "$old" refs/heads | grep -vx "$dst")
-		[ -n "$based" ] || continue
+		[ -n "$dropped$based" ] || continue
 		{
-			echo "rewrite-guard: these branches are based on '$dst' and keep what this push drops:"
-			printf '  %s\n' $based
-			echo "rewrite-guard: rebase them onto the rewritten branch, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale."
+			if [ -n "$dropped" ]; then
+				echo "rewrite-guard: this push drops commits of '$dst' that another account wrote or committed:"
+				printf '%s\n' "$dropped"
+				echo "rewrite-guard: keep them in the head pushed, or re-run with REWRITE_OK=1 as a prefix of the push once their owner agreed."
+			fi
+			if [ -n "$based" ]; then
+				echo "rewrite-guard: these branches are based on '$dst' and keep what this push drops:"
+				printf '  %s\n' $based
+				echo "rewrite-guard: rebase them onto the rewritten branch, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale."
+			fi
 		} >&2
 		exit 2
 	done

@@ -571,7 +571,7 @@ based on, naming them: they keep the commits the push drops, and those surface l
 of a commit that no longer exists, in a pull request nobody edited. It reads the push through
 `commands.sh`, since the raw text read an `rm -f` beside a quoted push as one, and reads those branches
 against the head the push replaces, the one its lease names, else the remote-tracking ref, else the
-local branch: a restack moves the local branch to the new head before the push, and the branches based
+local branch, and under `-f` or `+` the one the remote holds: a restack moves the local branch to the new head before the push, and the branches based
 on that are the ones already rebased. A forced push that names no refspec, the remote alone or nothing
 past its options, is refused and asked to name the branch: git pushes what `push.default`, `--all` or
 `--mirror` resolves, which its words do not carry, and the guard passed every such push
@@ -591,7 +591,20 @@ names, each of a group it names or every one where it names none, and the `Push:
 through its `branch.<name>.merge`, maps onto a branch it does not read is refused, as `git push -f origin
 feature` passed where git wrote its upstream (luainkernel/harness#239), and so is a push whose configuration
 a variable, `GIT_CONFIG_*`, `HOME`, `XDG_CONFIG_HOME` or `GIT_COMMON_DIR`, or `--config-env` moves.
-`REWRITE_OK=1` runs it once that list is known to be stale.
+It refuses too a forced push that drops a commit whose author or committer is not the user of the push, as
+`git config user.name` and `user.email` give them: a lease taken from a head another account had pushed to,
+its amend of the session's commit or its merge of the trunk with a file added, let the push drop it
+(luainkernel/harness#484). A commit on the trunk of `origin` is not dropped, nor one whose author, message and
+patch the pushed head holds again, white space and all, which `git patch-id` and `git log --cherry-pick` leave
+out, and a merge counts only where git's own merge of its first two parents, redone in an index and a work tree
+of its own, writes another tree, a conflict it resolved by taking one side among them. The head it reads is the
+one the push replaces: what a lease names or the remote-tracking ref holds, which git checks on the remote, and
+under `-f` or `+`, which read no lease, what `git ls-remote` reads at the URL the push writes, its `pushurl`
+where it has one, with the configuration of the checkout alone. A head the lease or the remote names that the checkout lacks is refused, to be fetched, and so is a push
+under `-f` or `+` to a remote that does not answer there, as one with several push URLs or a URL that reads its
+token with `$(cat <file>)`,
+to be run with a lease.
+`REWRITE_OK=1` runs a push once what its refusal lists is checked.
 A push with a word the shell may write over is refused, forced or not, since the word may be the force, the
 remote or the branch: `commands.sh`'s `unread_push` reads the marks the reader puts on a word that holds a
 variable, a substitution, a brace, a glob or a `~` bare, and on the program of a command that names a push
