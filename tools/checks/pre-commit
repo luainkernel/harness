@@ -51,7 +51,7 @@ bad=""
 project_keeps blank && for f in $texts; do
 	case "$f" in
 		*.c|*.h|*.lua|Makefile|*.sh|bin/*)
-			if file --mime-encoding "$(git rev-parse --show-toplevel)/$f" 2>/dev/null | grep -q binary; then
+			if git show ":$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary; then
 				continue
 			fi
 			if [ "$(git show ":$f" | tail -c 2 | tr '\n' 'N')" != "NN" ]; then

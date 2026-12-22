@@ -32,6 +32,8 @@
 #   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
 #            of it, and in place of a file of a setext heading
 #   submodule  a script committed and staged as a gitlink, beside a clean file
+#   binname, bintree, binstaged  a script with its header and no trailing blank line, staged: named binary.sh,
+#            written over as binary in the working tree, and holding a byte no text does
 # and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
@@ -95,6 +97,15 @@ changed linked "$header && cp run.sh copy.sh" 'rm copy.sh && ln -s run.sh copy.s
 changed linkedmarker 'printf "Title\n=======\n" > notes.md' 'rm notes.md && ln -s title notes.md'
 changed submodule "$header" 'rm run.sh && mkdir run.sh && echo clean > notes.txt &&
 	git update-index --add --replace --cacheinfo 160000,1111111111111111111111111111111111111111,run.sh'
+
+# <repo> <path> <content>: <path> of the format <content> staged and not committed
+staged() {
+	git init -q "$dir/$1" && cd "$dir/$1" && printf "$3" > "$2" && git add "$2" || exit 1
+}
+bare='#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Identifier: MIT\necho one\n'
+staged binname binary.sh "$bare"
+staged bintree run.sh "$bare" && printf '\0\n' > run.sh
+staged binstaged run.sh "$bare"'\1'
 
 for name in with without; do
 	mkdir "$dir/$name" && (. "$cases/workspace.sh" "$dir/$name") || exit 1
