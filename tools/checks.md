@@ -565,7 +565,9 @@ on that are the ones already rebased. A forced push that names no refspec, the r
 past its options, is refused and asked to name the branch: git pushes what `push.default`, `--all` or
 `--mirror` resolves, which its words do not carry, and the guard passed every such push
 (luainkernel/harness#148), as it passed `:` and a pattern, which write every branch they match, and a
-push that carries a long option it does not know, which may take the next word. It reads the push as
+push that carries a long option it does not know, which may take the next word. A forced push with `--tags`
+is refused too, whatever its refspecs: `git push -f --tags origin a` moved every tag beside the one branch the
+guard read (luainkernel/harness#665). It reads the push as
 `git push` does, as `push-guard.sh` does: `commands.sh` `push_read` takes the options as parse-options
 does, a cluster of short flags up to the one that takes a value and a long option by the prefix that
 names one, and skips the value of `-o`, `--push-option`, `--repo`, `--recurse-submodules`,
