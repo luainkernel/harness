@@ -44,7 +44,8 @@
 # keyed/ answers as stub/'s only with the token in key. For a title, one title.sh passes and one it names, each in
 # a file and in the JSON gh api sends, and one that carries a path of a home directory beside one that does not,
 # the same; the JSON that opens a pull request with no body, an empty file, that JSON followed by a stray brace and
-# that JSON twice. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
+# that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
+# null and a line of text. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
 # and title conventions, and titled/ is a clone of it carrying that file.
 # Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
@@ -174,6 +175,11 @@ jq -n '{head: "fifo-test", base: "master"}' > nobody.json
 : > empty.json
 { cat nobody.json; echo "}"; } > trailing.json
 cat nobody.json nobody.json > twice.json
+printf '\n' > newline.txt
+printf '  \n\t\n\r\n' > blank.txt
+jq -n '{body: "\n"}' > newline-body.json
+jq -n '{body: null}' > null-body.json
+jq -n '{body: "A fifo.\n"}' > text-body.json
 printf 'luaebpf: a program file must name its default verdict\n' > good.title
 printf 'luaebpf: a program file names the verdict it returns where it stops\n' > bad.title
 for title in good bad; do

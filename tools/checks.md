@@ -368,7 +368,9 @@ a fixup or a reason.
 than four paragraphs outside its fenced examples, an em dash,
 a "Test plan" section or an assistant's footer; `pr-body-guard.sh`, wired before a shell call,
 blocks a `gh` write to pulls that carries a body file the check fails on, or that `machine-leak.sh`
-finds the machine in; a body it cannot read is refused rather than skipped, as in the review guard below.
+finds the machine in; a body it cannot read is refused rather than skipped, as in the review guard below,
+and so is one of white space alone, from a body file or the JSON `gh api --input` sends, which GitHub
+takes in place of the body an edit finds there, whoever wrote it.
 A write to a pull request's reviews or comments is that guard's and not this one's, since a review body
 runs past four paragraphs by design. A write to issues takes this guard too, since the implement-issue workflow
 opens and edits issues from what its agents leave and its prompt asking for the checks enforced none;
