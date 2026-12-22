@@ -15,13 +15,13 @@ input=$(cat)
 . "$(dirname "$0")/commands.sh"
 
 case "$(command_words "$input")" in
-	*"gh api"*pulls*|*"gh pr "*|*"gh -"*) ;;
+	*"gh api"*pulls*|*pulls*"gh api"*|*"gh pr "*|*"gh -"*) ;;
 	*) exit 0 ;;
 esac
 
 marked FIXUPS_OK '^([^ ]*/)?gh (pr (create|new)|api repos/[^/ ]+/[^/ ]+/pulls)( |$)' "$input" && exit 0
 
-cmds=$(gh_commands "$input")
+cmds=$(gh_commands "$input" words)
 creates=$(gh_writes "$cmds" 'pr (create|new)' '^repos/[^/]+/[^/]+/pulls$')
 [ -n "$creates" ] || exit 0
 

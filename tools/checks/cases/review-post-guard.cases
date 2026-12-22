@@ -14,6 +14,11 @@ pass	gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input review.j
 block	gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input bare.json
 pass	gh issue comment 871 --body-file note.md
 block	gh issue comment 871 --body-file line.md
+# a redirection may stand before the noun, a variable may name the endpoint before gh, and a quoted value that
+# holds -X GET is one word
+block	gh 2>/dev/null issue comment 871 --body-file line.md
+block	p=repos/luainkernel/lunatik/issues/871/comments; gh api -X POST $p -F body=@line.md
+block	gh api repos/luainkernel/lunatik/issues/871/comments -F body=@line.md -f note="drop -X GET"
 # the words as the shell reads them: g''h and g$'h' joined, two spaces, a tab and a line continuation split
 block	gh  issue comment 871 --body-file line.md
 block	gh\tissue comment 871 --body-file line.md

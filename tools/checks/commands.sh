@@ -63,11 +63,18 @@ command_text() {
 
 # the command field with its line continuations, quotes and backslashes dropped and each run of blanks
 # and newlines read as one space: the words joined as the shell joins g''h and g\<newline>h, and split
-# as it splits a tab or two spaces, for a guard's cheap match on a gh noun or a git verb; where a $ opens
+# as it splits a tab or two spaces, for a guard's cheap match on a gh noun or a git verb; where it holds a
+# redirection, which may stand between a program and its noun, as gh 2>/dev/null pr, the words follow
+# once more with each redirection and the word it names taken off; where a $ opens
 # a quote, as g$'\x68' and g$"h" spell gh, or a % escapes a character of an endpoint, as in %63omments,
 # the commands the parser reads and the files they write follow
 command_words() {
-	command_text "$1" | sed -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr -d '\\"'\' | tr -s '[:space:]' ' '
+	local words
+	words=$(command_text "$1" | sed -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr -d '\\"'\' | tr -s '[:space:]' ' ')
+	printf '%s' "$words"
+	case $words in
+		*[\<\>]*) echo; printf '%s' "$words" | sed -E 's/[0-9]*&?[<>]+[&|]? ?[^ ;&|()<>]*//g' | tr -s ' ' ;;
+	esac
 	case $1 in
 		*"\$'"*|*'$\"'*|*%*) { echo; commands "$1"; redirections "$1"; } | tr -s '[:space:]' ' ' ;;
 	esac

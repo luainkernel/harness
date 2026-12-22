@@ -45,7 +45,8 @@ case "$(command_words "$input")" in
 	*) exit 0 ;;
 esac
 
-cmds=$(gh_commands "$input")
+# words reads EP=<path>; gh api "$EP" as the path
+cmds=$(gh_commands "$input" words)
 # a comment flag as gh reads it: not the word another option of the close takes as its value, nor one past --
 if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | awk '
 	{
@@ -62,9 +63,8 @@ if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | awk '
 	exit 2
 fi
 
-# words reads EP=<path>; gh api "$EP" as the path; any event field but COMMENT counts, though gh keeps the last
-parts=$(gh_commands "$input" words)
-acts=$(gh_writes "$parts" 'pr (review|comment)|issue (comment|delete)' '/(reviews|comments)(/|$)' | awk "$GH_VALUED"'
+# any event field but COMMENT counts, though gh keeps the last
+acts=$(gh_writes "$cmds" 'pr (review|comment)|issue (comment|delete)' '/(reviews|comments)(/|$)' | awk "$GH_VALUED"'
 	{
 		split($0, W, " ")
 		switches = "^(" ($3 == "review" ? "-a|-r|--approve|--request-changes" : "--delete-last") ")(=|$)"
@@ -95,9 +95,9 @@ while IFS= read -r post; do
 	while IFS= read -r file; do
 		[ -z "$file" ] || jq -se 'all(.[]; .event == null or .event == "COMMENT")' "$file" > /dev/null 2>&1 || acts=$post
 	done <<< "$(gh_body "$post" | sed -n 's/^input //p')"
-done <<< "$(gh_writes "$parts" 'pr review' "$submits")"
+done <<< "$(gh_writes "$cmds" 'pr review' "$submits")"
 # and in a query string, which words drops from the endpoint and where gh sends the fields beside --input
-if [ -n "$(gh_writes "$parts" '' "$submits")" ] &&
+if [ -n "$(gh_writes "$cmds" '' "$submits")" ] &&
 	command_words "$input" | grep -oE 'reviews[^ ]*' | grep -oE '[?&]event=[^&#]*' | grep -qvE '=COMMENT$'; then
 	acts=query
 fi

@@ -20,7 +20,7 @@ input=$(cat)
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*pulls*|*"gh pr "*|*"gh -"*) ;;
+	*"gh api"*pulls*|*pulls*"gh api"*|*"gh pr "*|*"gh -"*) ;;
 	*) exit 0 ;;
 esac
 
