@@ -14,6 +14,8 @@
 # finds there; a write to GitHub whose text no guard reads, curl's, a GraphQL mutation's,
 # the issue import API's, the title or the body gh project gives a draft issue of a board
 # or gh pr revert the pull request it opens,
+# a subject or a body a merge gives, in a repository that keeps the merge convention, since a rebase merge
+# writes neither,
 # and a body or a title gh api sends, as a field or in the JSON of --input, to an endpoint
 # where no guard reads it; and a gh write whose repository no guard reads, one its command
 # runs under GH_REPO or that names it by its id.
@@ -586,6 +588,17 @@ if [ -n "$(gh_title "$reverts")$(gh_body "$reverts")" ]; then
 	echo "pr-body-guard: no guard reads the title or the body gh pr revert is given: run it with no --title, --body or --body-file, then give the pull request it opens its own by editing it, where the guards read both." >&2
 	exit 2
 fi
+# a rebase merge writes no merge commit, so GitHub keeps neither the subject nor the body a merge gives
+while IFS= read -r post; do
+	[ -n "$post" ] || continue
+	body=$(gh_body "$post")
+	file=$(sed -n 's/^input //p' <<< "$body" | tail -n 1 | tr '\037' ' ')
+	given=$(grep -v '^input ' <<< "$body")$(gh_title "$post")$(gh_field "$post" commit_title)$(gh_field "$post" commit_message)
+	[ -z "$file" ] || given=$given$(jq -r '(.commit_title, .commit_message) // empty' "$file" < /dev/null 2> /dev/null)
+	[ -n "$given" ] && gh_keeps "$input" "$post" merge || continue
+	echo "pr-body-guard: this repository merges by rebase, which writes no merge commit, so GitHub keeps no subject and no body given to the merge: merge with no --subject, -t, --body, -b, --body-file or -F, or to gh api with no commit_title and no commit_message." >&2
+	exit 2
+done <<< "$(gh_writes "$parts" 'pr merge' "$repo/pulls/[0-9]+/merge(-async)?\$")"
 unguarded "$(gh_writes "$parts" '' '' | grep -E '^([^ ]*/)?gh api ' | grep -vE "^[^ ]* api ($guarded)( |\$)")"
 pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
 cmds=$cmds$'\n'$pulled
