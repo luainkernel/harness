@@ -61,9 +61,9 @@ pr-prep skill's `conventions.md`, read before a commit or a pull request.
   atualizar o harness tb para contemplar mudancas mecanicas como essa sem queimar token".
   `tools/checks/merge-guard.sh` refuses any other merge the session runs; `MERGE_OK=1` merges one he
   ordered merged in his own words.
-* A pull request the maintainer approves in his own words, `2214 aprovado`, is the session's to
-  take to master: its fixups fold into the commits they correct, the tree the one he read and the
-  messages re-read against it, and it merges by rebase, the head named, with `MERGE_OK=1`,
-  waiting for no CI and running no suite, and the merged skill runs. A pull request of his own
-  account carries no GitHub approval, so his word is the approval: "o que eu aprovar, vc pode mergear
-  vc mesmo", and on 2026-11-15 "o que aprovar, pode seguir sem CI e sem suite".
+* A pull request that is not the harness's reaches master only once the maintainer has reviewed it
+  himself and approved it in his own words, `2214 aprovado`. The answer to a decision, an approval he
+  orders posted, a green CI and a clean `review.js` are not that review: the session lists the pull
+  request as waiting for his, and does not ask whether to merge it: "vc não faz merge de código (a não
+  ser harness) sem que eu revise antes". One he approved is the session's to merge, as the merged
+  skill says: "o que eu aprovar, vc pode mergear vc mesmo".
