@@ -930,7 +930,9 @@ repository `HARNESS_JUDGED` names, where it reads no CI.
 On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
 `[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
 had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,
-and its exit 0, or 3, makes the merge the next call.
+and its exit 0, or 3, makes the merge the next call. With `--once` it reads the CI once and waits for nothing: a run
+not ended prints as pending and exits 1, and so does a passed workflow run with no check run yet, while a commit with
+neither run exits 3 at once.
 
 `tools/worktree.sh` makes and removes a worktree of the repository it runs in, one call each, where by
 hand they were `git worktree add`, `git submodule update --init`, `rm -rf` and `git worktree prune`, each
