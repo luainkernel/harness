@@ -50,8 +50,10 @@
 #              project, and the layer part of its harness (project_root)
 #   replaces   the conventions of CONVENTIONS.md the project keeps its own in place of, by the check that
 #              holds each: title (title.sh, and for the title of a pull request written to another repository
-#              that repository's key, gh_keeps in commands.sh), decision (decision.sh), merge (merge-guard.sh), and license
-#              and blank (the header and the trailing blank line pre-commit reads), or by the step the
+#              that repository's key, gh_keeps in commands.sh), decision (decision.sh), merge (merge-guard.sh), license
+#              and blank (the header and the trailing blank line pre-commit reads), footer and body (the footer and
+#              the form of a pull request body, pr-body.sh, for a body written to another repository that
+#              repository's key, gh_replaces in commands.sh), or by the step the
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests), or the file whole, conventions, which tools/claude-md.sh

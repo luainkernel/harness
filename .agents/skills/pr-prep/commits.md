@@ -39,8 +39,8 @@ Read before a commit, a push, a hand-back or a pull request.
   exercised under the auto mode the sessions run in before it merges: the classifier can refuse such
   a command, as it refused the reader's `body-read.sh --pass` on #2541's corrected body, and the guard
   then refused the session's post of a body its reader had passed.
-* No session links or assistant footers in a commit or a pull request beyond the `Co-Authored-By`
-  trailer. The project settings turn the link off; one that slipped in is removed with a reword.
+* No session links in a commit or a pull request. The project settings turn the link off; one that
+  slipped in is removed with a reword.
 * A root cause named in a commit body or a pull request rests on a captured stack or a source-traced
   chain, not a correlated log line or a plausible mechanism. Until it is traced it is a hypothesis,
   labelled as one; a fix may land on the observed behaviour without naming a cause it has not proven.

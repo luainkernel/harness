@@ -5,7 +5,8 @@
 #
 # Builds, in the empty directory <dir>, the repository review-body-guard.cases reads: master, and the
 # branches harness, which changes a file of tools, and code, which changes one of src, and in the
-# repository sub, the project the cases name, a harness branch that changes a file of src.
+# repository sub, the project the cases name, a harness branch that changes a file of src, and formed, a
+# checkout whose .agents/harness.conf replaces body.
 #
 # Usage: bash tools/checks/cases/review-body-guard.fixture.sh <dir>
 
@@ -26,5 +27,6 @@ build() {
 }
 
 build tools/x.sh || exit 1
+git init -q -b master formed && mkdir formed/.agents && printf 'replaces=body\n' > formed/.agents/harness.conf || exit 1
 mkdir sub && cd sub && build src/a.c || exit 1
 

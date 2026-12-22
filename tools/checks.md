@@ -147,12 +147,12 @@ index against the working tree, the first commit of a project, a project of a wo
 `.agents/harness.conf`, through its worktree's and through the workspace's file for it, a layer whose `own`
 key marks a path the harness holds too, and the harness's own checkout.
 
-`title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
-`pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its
-own in place of, so each passes silent, its callers with it, where the `replaces` key of the project's
-`.agents/harness.conf` names it, `title`, `decision`, `merge`, `license` or `blank` (`project_keeps`,
-`project.sh`), and runs everywhere else: a project whose mount moved here without the key keeps the
-checks it had. A project whose subjects open with a type, `feat(scope):`, and whose sources carry no
+`title.sh`, `decision.sh`, `merge-guard.sh`, the header and trailing blank line checks of `pre-commit`
+and what `pr-body.sh` reads under the words `footer` and `body` hold conventions of CONVENTIONS.md, which a
+project imports beside AGENTS.md or keeps its own in place of, so each passes silent, its callers with it,
+where the `replaces` key of the project's `.agents/harness.conf` names it, `title`, `decision`, `merge`,
+`license`, `blank`, `footer` or `body` (`project_replaced`, `project.sh`), and runs everywhere else: a
+project whose mount moved here without the key keeps the checks it had. A project whose subjects open with a type, `feat(scope):`, and whose sources carry no
 license line fails every subject and every file otherwise.
 
 `advisory.sh` runs the heuristic checks over a change, the file checks over the files it adds,
@@ -379,6 +379,14 @@ blocks a `gh` write to pulls that carries a body file the check fails on, or tha
 finds the machine in; a body it cannot read is refused rather than skipped, as in the review guard below,
 and so is one of white space alone, from a body file or the JSON `gh api --input` sends, which GitHub
 takes in place of the body an edit finds there, whoever wrote it.
+The footer and the form of a body are conventions a project replaces: under `footer` in its `replaces` key
+the footer passes and counts as no paragraph, and under `body` the paragraphs, the first sentence, the
+fenced example, the commits' words, the em dash and the Test plan are not read, while the session link, the
+issue it closes, `untraced.sh`, `decision.sh` and `own-access.sh` are. The key is that of the repository
+the body is written to, which `pr-body-guard.sh` reads as it reads a title's (`gh_replaces`, asked of GitHub
+once a repository) and hands `pr-body.sh` in `TARGET_REPLACES`; `review-body-guard.sh`, and a run of
+`pr-body.sh` by hand, read the checkout's. `pr-body.cases` and `pr-body-guard.cases` hold each word in both
+directions (luainkernel/harness#63).
 A write to a pull request's reviews or comments is that guard's and not this one's, since a review body
 runs past four paragraphs by design. A write to issues takes this guard too, since the implement-issue workflow
 opens and edits issues from what its agents leave and its prompt asking for the checks enforced none;

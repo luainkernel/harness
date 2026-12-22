@@ -8,3 +8,50 @@ fails	A script meets a refusal.\n\nhttps://claude.ai/code/session_01AbCdEfGh
 fails	A script meets a refusal, traced in https://claude.ai/code/session_01AbCdEfGh.
 fails	A script meets a refusal.\n\n```\nClaude-Session: https://claude.ai/code/session_01AbCdEfGh\n```
 silent	A script meets a refusal.\n\nA link of the form claude.ai/code/session_<id> is refused.
+# a checkout that replaces neither word holds the footer and the form
+fails	A script meets a refusal.\n\n\xF0\x9F\xA4\x96 Generated with [Claude Code](https://claude.com/claude-code)
+fails	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.
+# footer: the footer passes and counts as no paragraph, the form is held, and a session link on the footer's line is refused
+# cwd: footed
+silent	A script meets a refusal.\n\n\xF0\x9F\xA4\x96 Generated with [Claude Code](https://claude.com/claude-code)
+silent	One.\n\nTwo.\n\nThree.\n\nFour.\n\nGenerated with [Claude Code](https://claude.com/claude-code)
+fails	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.
+fails	A script meets a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal on a tc hook.
+fails	A script meets a refusal \xE2\x80\x94 on a tc hook.
+fails	A script meets a refusal.\n\n## Test plan\n\nRun it.
+fails	A script meets a refusal.\n\nThe fixups fold in.
+fails	A script meets a refusal.\n\n\xF0\x9F\xA4\x96 Generated with [Claude Code](https://claude.ai/code/session_01AbCdEfGh)
+# body: the form is not read; the footer, the session link, the issue it ties itself to and what
+# untraced.sh, decision.sh and own-access.sh name still are
+# cwd: formed
+silent	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.
+silent	A script meets a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal a refusal on a tc hook.
+silent	A script meets a refusal \xE2\x80\x94 on a tc hook.
+silent	A script meets a refusal.\n\n## Test plan\n\nRun it.
+silent	A script meets a refusal.\n\nThe fixups fold in.
+fails	A script meets a refusal.\n\n\xF0\x9F\xA4\x96 Generated with [Claude Code](https://claude.com/claude-code)
+fails	A script meets a refusal.\n\nhttps://claude.ai/code/session_01AbCdEfGh
+fails	A script meets a refusal.\n\nPart of #63.
+fails	A script meets a refusal.\n\nThe tc test is a flake.
+fails	A script meets a refusal.\n\nRecommendation: B, because it is smaller.
+fails	The test machines revert slowly.\n\nThe maintainer asked the administrator to revert them.
+# both words
+# cwd: both
+silent	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.\n\n\xF0\x9F\xA4\x96 Generated with [Claude Code](https://claude.com/claude-code)
+fails	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.\n\nhttps://claude.ai/code/session_01AbCdEfGh
+# TARGET_REPLACES, the key of the repository pr-body-guard.sh says the body is written to, stands in the
+# checkout's place, an empty one among them
+# env: TARGET_REPLACES=
+fails	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.
+# cwd:
+# env: TARGET_REPLACES=footer body
+silent	One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.\n\n\xF0\x9F\xA4\x96 Generated with [Claude Code](https://claude.com/claude-code)
+# the fenced example the api key asks of a change is a part of the form; the arguments are the body and a changed file
+# env: TARGET_REPLACES=footer
+# file:
+# args
+# cwd: footed
+fails	nocode.md lib/a.c
+# env: TARGET_REPLACES=body
+# cwd: formed
+silent	nocode.md lib/a.c

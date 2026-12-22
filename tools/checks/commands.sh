@@ -2471,20 +2471,29 @@ gh_target() {
 	printf '%s\n' "$target"
 }
 
-# whether the repository the gh write <post> publishes to keeps the convention <name> of CONVENTIONS.md, which
-# the replaces key of its .agents/harness.conf says: read in the checkout the write runs in (gh_cwd) where its
-# origin is that repository (gh_target), else in the file its default branch holds as GitHub answers, asked
-# with the credential the hook input <input> carries; kept where GitHub answers none
-gh_keeps() {
+# sets REPLACED to the replaces key of the repository the gh write <post> publishes to, as its
+# .agents/harness.conf says: read in the checkout the write runs in (gh_cwd) where its origin is that
+# repository (gh_target), else in the file its default branch holds as GitHub answers, asked with the
+# credential the hook input <input> carries, once a repository; empty where GitHub answers none
+declare -A gh_asked
+gh_replaces() {
 	local target dir
 	target=$(gh_target "$2" "$1")
 	dir=$(gh_cwd "$1" "$2")
 	if [ "$(project_repo "$dir" | tr '[:upper:]' '[:lower:]')" = "$target" ]; then
-		project_keeps "$3" "$dir"
+		REPLACED=$(project_conf replaces "$dir")
 		return
 	fi
-	! GH_TOKEN=$(gh_token "$1") gh api "repos/$target/contents/.agents/harness.conf" -H 'Accept: application/vnd.github.raw+json' 2> /dev/null |
-		sed -n 's/^replaces=//p' | tail -n 1 | project_replaced "$3"
+	[ -n "${gh_asked[$target]+answered}" ] ||
+		gh_asked[$target]=$(GH_TOKEN=$(gh_token "$1") gh api "repos/$target/contents/.agents/harness.conf" -H 'Accept: application/vnd.github.raw+json' 2> /dev/null |
+			sed -n 's/^replaces=//p' | tail -n 1)
+	REPLACED=${gh_asked[$target]}
+}
+
+# whether that repository keeps the convention <name> of CONVENTIONS.md, kept where GitHub answers none
+gh_keeps() {
+	gh_replaces "$1" "$2"
+	! project_replaced "$3" <<< "$REPLACED"
 }
 
 # the clones LUNATIK_CONSUMERS lists, in its form, whose repositories' names the text of the gh write

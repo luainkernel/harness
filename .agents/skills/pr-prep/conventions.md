@@ -8,6 +8,9 @@ stay in `CONVENTIONS.md`.
   body. `tools/checks/title.sh` holds a subject or a title to the length and the clauses. A body only
   when there is something the diff does not say: a new API, a behaviour change, a non obvious
   rationale. No bullet list of every detail.
+* No assistant footer in a commit or a pull request beyond the `Co-Authored-By` trailer; one that
+  slipped in is removed with a reword. A project whose `replaces` key names `footer` keeps the footer its
+  tool writes in a body.
 * A pull request carries the `complexity:` label `tools/complexity.sh` prints for it, `small`,
   `medium` or `large` by the lines it adds: the maintainer picks what he reviews by that label, the
   small first, and asked on 2026-11-05 that every pull request take it. An implement-issue run returns
