@@ -162,6 +162,7 @@ if [ -n "$untraced" ]; then
 	exit 2
 fi
 
+export DECISION_TRANSCRIPT=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
 undecided=$(for f in $files; do bash "$(dirname "$0")/decision.sh" "$f"; done)
 if [ -n "$undecided" ]; then
 	echo "review-post-guard: $undecided" >&2

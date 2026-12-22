@@ -193,13 +193,24 @@ line `Recomendo D<n>A, porque sobre B ...`, whose ID and letter are the item's, 
 that carries `answered: <the answer>` moves, with its answer, to `decisions-respondidas.txt` in the same
 directory and out of the items. An item that breaks the layout is named and nothing is written, and so is one
 `tools/checks/decision.sh` names, which the script runs over the 🔎 line, the options and the recommendation it would write
-(luainkernel/harness#552, luainkernel/harness#626).
+(luainkernel/harness#552, luainkernel/harness#626), an item no reader passed as it stands among them.
 It writes `decisions.sum` beside `decisions.txt`, the sums of that file and of its items, which
 `tools/checks/session-files.sh` reads to name a `decisions.txt` written by hand.
 `tools/checks/decisions-render-cases.sh` holds what it prints and writes to the file it was proved on.
 
 ```sh
 bash tools/decisions-render.sh /tmp/session-harness    # writes /tmp/session-harness/decisions.txt
+```
+
+## decision-packet.sh
+
+Gathers what the reader of a decision reads before the decision reaches the maintainer: the item of
+`decisions-items.txt` as it stands and what GitHub says of it, in `read/` under the session's directory, and
+prints the launch of `decision-read.js`, which runs one `harness-decision-reader` agent a decision. The script
+runs `gh`, so it wants the session's token; `tools/checks.md` says what `decision-read.sh` reads of the answer.
+
+```sh
+GH_TOKEN=... bash tools/decision-packet.sh /tmp/session-harness D19 ~/lunatik    # prints the Workflow launch
 ```
 
 ## usage.sh

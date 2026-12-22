@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# decision-read.sh over the runs decision-read.fixture.sh writes, the reader's recorded answers among them, with
+# no agent run
+# args
+# the two decisions of luainkernel/harness#730, each refuted: over B one gain only keeps a use of tests and
+# the other is given already, and the claim of the ❗ line is false
+fails	items.md session.jsonl D19
+fails	items.md session.jsonl D18
+# the first of the two inverted, which holds
+silent	control.md session.jsonl D20
+# an answer already given: D1 of luainkernel/harness#193 settles what D9 recommends an exception to
+fails	items.md session.jsonl D9
+# an item edited after its read, and one with the session's answer to a reader added, is one nobody read
+fails	reworded.md session.jsonl D20
+fails	checked.md session.jsonl D20
+# a decision with no item
+fails	items.md session.jsonl D7
+# every other option keeps a gain that holds, whatever else is said of it
+silent	rules.md session.jsonl D1
+# a false claim on the ❗ line, an answer that settles it, and one rival left with no gain
+fails	rules.md session.jsonl D2
+fails	rules.md session.jsonl D3
+fails	rules.md session.jsonl D4
+# one refuted run refutes the item, whatever another one said
+fails	rules.md session.jsonl D5
+# a run that answered nothing, and an agent of another type, read nothing
+fails	rules.md session.jsonl D6
+fails	rules.md session.jsonl D7
+# a run of another session of the checkout
+silent	rules.md session.jsonl D8
+fails	rules.md session.jsonl D1 D2
+silent	rules.md session.jsonl D1 D8

@@ -8,7 +8,8 @@
 # calls its name says; replaced, a project that replaces the decision convention; and the mark
 # on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name;
 # woken, a turn a run's notification started after a reply that ended on the clear notice, and spoken,
-# one a message of the maintainer's started after it; and held and launching, directories whose hand-off,
+# one a message of the maintainer's started after it; asked.md, the items whose D61 a reader of the checkout's
+# runs passed, and unread.md, D61 reworded after the read; and held and launching, directories whose hand-off,
 # of the process 4343, holds a step for his word or names it as a launch; and returned, a session handed
 # a reply back for a number named alone, and quoted, one that only read a record of that.
 #
@@ -119,6 +120,13 @@ cp "$dir/woken.jsonl" "$dir/spoken.jsonl" || exit 1
 jq -nc '{type: "user", timestamp: "2026-12-17T10:00:00Z", message: {role: "user", content: "<task-notification>\n<status>completed</status>\n</task-notification>"}}' >> "$dir/woken.jsonl" || exit 1
 jq -nc '{type: "user", timestamp: "2026-12-17T10:00:00Z", message: {role: "user", content: "continue"}}' >> "$dir/spoken.jsonl" || exit 1
 jq -nc '{type: "user", timestamp: "2026-12-17T10:01:00Z", message: {role: "user", content: "<task-notification>\n<status>completed</status>\n</task-notification>"}}' >> "$dir/spoken.jsonl" || exit 1
+
+# the item of the decision the replies lay out, the reader's run that passed it, and the item edited after it
+printf '%s\n' 'D61. Onde ficam as perguntas?' '📌 a sessão pergunta' '❗ ele lê cada uma' 'A) um txt no /tmp.' 'B) no PENDING.md.' \
+	'over B: ele lê um arquivo só.' > "$dir/asked.md" || exit 1
+sed 's/um arquivo só/um arquivo/' "$dir/asked.md" > "$dir/unread.md" || exit 1
+bash "$(dirname "$0")/reader-run.sh" "$dir/reader.jsonl" "$dir/asked.md" D61 \
+	'{"reasons":[{"line":"B","claim":"um arquivo","searched":"a árvore","found":"a:1","word":"holds"}],"settled":[]}' || exit 1
 
 git init -q "$dir/replaced" && mkdir "$dir/replaced/.agents" && printf 'replaces=decision\n' > "$dir/replaced/.agents/harness.conf" || exit 1
 mkdir -p "$dir/scratch/auto" && touch "$dir/scratch/auto/4242"

@@ -549,8 +549,8 @@ the command that recorded one, as "Undermining Oversight", and the guard then re
 reader had passed. A subagent's post waits for the same pass: its hook input carries the session's
 `transcript_path` beside its own `agent_id`, so the guard reads the same runs, and implement-issue's
 opening posts the file its last reader left, the sentences its build adds read with the rest (#2543).
-A session a /clear started reads the runs of the one it ended too, which its transcript names in a
-`derived-from` line: #2757's opening ran after a clear its reader had run before, and the guard refused it.
+`reader-runs.sh` walks those transcripts for both readers. A session a /clear started reads the runs of the
+one it ended too, which its transcript names in a `derived-from` line: #2757's opening ran after a clear its reader had run before, and the guard refused it.
 It reads those of any other session of the same checkout's directory too, whose run's last entry is stamped
 within the last 24 hours: a restart of Claude Code's process starts a session that derives from none, and
 the body its reader had passed was read again (luainkernel/harness#463). The bound is no file's mtime, since a
@@ -1328,6 +1328,8 @@ the maintainer's layout of 2026-12-10, the rule above and under each question, t
 recommendation that names every other option and an option never relettered once shown, is the script's and no
 session's memory (luainkernel/harness#385), and so is the place a new decision takes, at the top of the items
 and of the file, where a session that appended three under six older ones left them for him to find at the end.
+Its last runs are a session's, over one item: unread, read, edited after the read, refuted and answered
+(luainkernel/harness#730).
 
 `session-files.sh` reads the directory of a session, `/tmp/session-<name>` as `session-dir.sh` names it from the last
 title of its transcript, for the `status.txt` and the `decisions.txt` it keeps for the maintainer, and names each that
@@ -1615,6 +1617,37 @@ by the ID, `D3 B`, and asked for both after a reply that made him spell out whic
 In a text that carries an ID, a recommendation that does not open with its decision's ID and the
 letter, `Recommendation: D3 B, because over A it ...`, is named too, since the answer he copies is the
 ID with the letter (luainkernel/harness#348).
+
+The form is read there, and whether a reason is true is not: two decisions of one day passed it with a `🔎` line
+and a reason over each rival, and the maintainer found each reason false by asking who used what the option kept
+and what already gave what it bought (luainkernel/harness#730). So where `DECISION_TRANSCRIPT` names the
+session's transcript, as `on-stop.sh`, `review-post-guard.sh`, `pr-body-guard.sh` and `decisions-render.sh` export
+it, `decision.sh` asks `decision-read.sh` for a pass of the item of each ID a text decides. The pass is of the
+`harness-decision-reader` agent, a reader with none of the session's history that looks in the tree, in the open
+pull requests and in the answers already given for what refutes each reason (the maintainer's D727 A).
+`tools/decision-packet.sh` writes what it reads, the item of `decisions-items.txt` as it stands and, gathered with
+`gh` at no token, what GitHub says: the threads the item names, the issues and pull requests that name the files
+it names, the open pull requests with their files and the comments that answer a decision; it prints the launch
+of `tools/decision-read.js`, one agent a decision. `decision-packet.cases` holds it to a diff larger than a pipe
+holds, to one past the size GitHub gives a diff at, said so in the packet, and to a thread GitHub does not answer
+for, which leaves no packet. `decision-read.sh` reads the pass from the reader's own run, as
+`body-read.sh` reads the body reader's, through `reader-runs.sh`: the run read the packet named for the sum of the
+item's lines, so an item edited after it is one nobody read, one unchanged is not read again, and a render or a
+reply that names a decision of the file waits on no agent. The answer is read reason by reason, never for a last
+word, since a reader measured on the issue answered that a decision held whose lines left it no gain over one
+option. A decision is refuted where an earlier answer or a rule settles it, a claim of the `❗` line is false, or
+an option other than A keeps no gain that holds. The session then changes the item, or answers under it, in a
+`checked <letter or ❗>:` line, what it checked, which stays in the items file and, the item being another, is read
+with the rest: no line of the session's passes an item. A refuted read of an item stands whatever another says of
+the same lines. A render of an item with no pass writes nothing, as for any item it refuses; the Stop hook sends a
+reply back once, so a decision an outage cannot wait for reaches the maintainer in the reply, said unread. A
+project that keeps its own `decision` convention runs none of this, and a text no session posts, a `pr-body.sh`
+run by hand, is read for its form alone. On the cases of `cases/decision-read/` a packet took 15 to 26 s and a
+read 58 to 165 s and 0.3 to 1.0 M input tokens, cache reads included (2026-12-22); the agent's `maxTurns` bounds
+it, and a run that spends them answers nothing, so the item stays unread. A change to
+`harness-decision-reader.md` runs the reader again over those items before it merges, from a session that holds
+the definition at the change, as the body reader's cases run: `D19`, `D18` and `D9` of `items.md` are refuted and
+`control.md` holds, its packet without the line that names what GitHub says, where its question is answered now.
 
 `questions-file.sh` reads the same reply in the same hook, with the session's transcript, for the file of
 the decisions CONVENTIONS.md, *Deciding what to change*, places under `/tmp`: several sessions run at

@@ -60,6 +60,7 @@ case "$(command_words "$input")" in
 	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*|*api.github.com*curl*) ;;
 	*) exit 0 ;;
 esac
+export DECISION_TRANSCRIPT=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

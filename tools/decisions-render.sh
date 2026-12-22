@@ -18,10 +18,12 @@
 # `answered: <the answer>` under an item moves it, with its question and the answer, to
 # decisions-respondidas.txt, and out of the items. A decision already shown keeps its letters, so the
 # recommended option is the first of the items, always `A)`, and a decision rewritten with another
-# recommended one takes a new ID. An item whose ID the decisions.txt the last render wrote does not show
-# moves to the top of the items, under the lines that open the file, those new in one render in their
-# order: a decision enters at the top, where the maintainer reads first, whatever line the session
-# wrote it on, and an item already shown keeps the place the session gave it.
+# recommended one takes a new ID. A `checked <letter or ❗>: <what>` line, the session's answer to a reader
+# that refuted the item (tools/checks/decision-read.sh), stays in the items and is laid out nowhere. An item
+# whose ID the decisions.txt the last render wrote does not show moves to the top of the items, under the
+# lines that open the file, those new in one render in their order: a decision enters at the top, where the
+# maintainer reads first, whatever line the session wrote it on, and an item already shown keeps the place
+# the session gave it.
 # The file is plain text in the maintainer's language, the header with the date, the line he answers by,
 # the legend of the marks and the path of the answered ones, then each decision under two blank lines and
 # a rule of = above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
@@ -31,7 +33,8 @@
 # hand.
 # Prints each item it cannot lay out, an ID repeated, a missing question, 📌 or ❗, fewer than two options,
 # letters that do not run from A, an option with no `over`, and what tools/checks/decision.sh, which it
-# runs over the 🔎 line, the options and the recommendation it would write, names, and exits 1 without
+# runs over the 🔎 line, the options and the recommendation it would write, names, an item no reader passed
+# as it stands among them (CLAUDE_CODE_SESSION_ID, tools/decision-packet.sh), and exits 1 without
 # writing a file; exits 2 without a readable decisions-items.txt.
 #
 # Usage: bash tools/decisions-render.sh <directory>
@@ -42,6 +45,12 @@ items=$dir/decisions-items.txt
 # a plan on a third party an option carries is refused as in a reply or a body, luainkernel/harness#618
 bash "$(dirname "$(readlink -f "$0")")/checks/own-access.sh" "$items" || exit 1
 WIDTH=78
+# the reader of each decision ran in the session, which Claude Code names to each command; outside it there is
+# no reader, and decision.sh reads the form alone
+if [ -n "$CLAUDE_CODE_SESSION_ID" ]; then
+	for DECISION_TRANSCRIPT in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl; do break; done
+	export DECISION_TRANSCRIPT DECISION_ITEMS=$items
+fi
 
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
@@ -189,6 +198,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 		field("over" substr(line, 6, 1), text)
 		next
 	}
+	line ~ /^checked [^:]*:/ { field("checked", line); next }
 	line ~ /^answered:/ { sub(/^answered:[[:space:]]*/, "", line); field("answered", line); next }
 	{ f[cur] = f[cur] " " line }
 	END {
@@ -202,8 +212,8 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 # asked, is refused here (luainkernel/harness#552, #626)
 while IFS=$'\t' read -r line id; do
 	found=$(bash "$(dirname "$(readlink -f "$0")")/checks/decision.sh" "$tmp/decision-$line") && continue
-	printf '%s\n' "$found" | from="$tmp/decision-$line: " to="$items:$line: $id: " awk 'index($0, ENVIRON["from"]) == 1 {
-		print ENVIRON["to"] substr($0, length(ENVIRON["from"]) + 1) }'
+	printf '%s\n' "$found" | from="$tmp/decision-$line: " to="$items:$line: " id="$id: " awk 'index($0, ENVIRON["from"]) == 1 {
+		rest = substr($0, length(ENVIRON["from"]) + 1); sub("^" ENVIRON["id"], "", rest); print ENVIRON["to"] ENVIRON["id"] rest }'
 	bad=1
 done < "$tmp/decisions"
 [ -z "$bad" ] || exit 1

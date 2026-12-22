@@ -5,7 +5,8 @@
 #
 # Runs tools/decisions-render.sh over the items of a session this writes, a first render, the render
 # after an answer, one over items it refuses, one of them in a directory whose name holds a | and a &,
-# and one with nothing open, and compares what each prints and the decisions.txt,
+# and one with nothing open, then, as a session does, one over an item no reader read, one read, one edited
+# after the read and one the reader refutes, and compares what each prints and the decisions.txt,
 # decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
 # cases/decisions-render.txt: the layout is the one the maintainer took on 2026-12-10, and no verdict of
 # cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
@@ -18,6 +19,8 @@ session=$(mktemp -d /tmp/session-decisions-render-cases.XXXXXX) || exit 1
 scratch=$(mktemp -d) || exit 1
 trap 'rm -rf "$session" "$scratch"' EXIT
 export TZ=UTC
+# outside a session no decision has a reader; the runs of one are below
+unset CLAUDE_CODE_SESSION_ID
 
 cat > "$session/decisions-items.txt" << 'ITEMS'
 # the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
@@ -41,6 +44,22 @@ A) Sim.
 B) Não.
 over B: ele abre o mesmo caminho há semanas e um nome novo é um passo a mais.
 ITEMS
+
+# a render in a session: what it prints, its exit and whether the file it writes lays out the item
+gate() {
+	echo "\$ decisions-render.sh <session>, in a session"
+	rm -f "$session/decisions.txt"
+	bash "$render" "$session" 2>&1
+	echo "exit $?"
+	grep -c -e '^D20\.' -e '^checked' "$session/decisions.txt" 2> /dev/null
+}
+
+# a run of the reader over the item <id> as it stands, that gives the gain over B the word <word>
+read_item() {
+	bash "$dir/cases/reader-run.sh" "$CLAUDE_CONFIG_DIR/projects/p/cases.jsonl" "$session/decisions-items.txt" "$1" \
+		"$(jq -nc --arg word "$2" '{reasons: [{line: "B", claim: "num turno", searched: "a árvore",
+			found: "tools/decisions-render.sh:42", word: $word}], settled: []}')"
+}
 
 # what a render prints, its exit and the files it leaves
 run() {
@@ -103,7 +122,23 @@ run() {
 	run "$session"
 	echo "--- sha256sum -c"
 	(cd "$session" && sha256sum -c decisions.sum 2>&1)
-} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" \
+
+	# as a session runs it, under its id, its transcript and the reader's runs where Claude Code keeps them
+	export CLAUDE_CODE_SESSION_ID=cases CLAUDE_CONFIG_DIR=$scratch/claude
+	mkdir -p "$CLAUDE_CONFIG_DIR/projects/p"
+	: > "$CLAUDE_CONFIG_DIR/projects/p/cases.jsonl"
+	printf 'D20. Lê o arquivo uma vez?\n📌 o script lê os itens\n❗ cada leitura custa um turno\n🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Sim.\nB) Não.\nover B: a sessão lê o arquivo num turno só.\n' > "$session/decisions-items.txt"
+	gate
+	read_item D20 holds
+	gate
+	sed -i 's/num turno só/em um turno/' "$session/decisions-items.txt"
+	gate
+	read_item D20 given
+	gate
+	echo 'checked B: o turno é o único que lê o arquivo, tools/decisions-render.sh:42' >> "$session/decisions-items.txt"
+	read_item D20 holds
+	gate
+} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|${render%/*}/decision-packet.sh|<packet>|g" \
 	-e 's/^[0-9a-f]\{64\}  /<sum>  /' -e 's/^Decisões: .*/Decisões: <now>/' -e 's/^\(D[0-9]* \)([0-9/ :]*)/\1(<now>)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/decisions-render.txt") "$scratch/got" && echo "decisions-render-cases: same"
 

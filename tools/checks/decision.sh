@@ -40,6 +40,10 @@
 # that do, names a decision whose 🔎 line opens with no kind or whose recommendation only documents a
 # defect, and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
+# Where DECISION_TRANSCRIPT names the transcript of the session, as the hooks that run this and
+# tools/decisions-render.sh set it, a decision passes only once a reader with none of the session's history
+# failed to refute its item as it stands, the item of its ID in DECISION_ITEMS, default the
+# decisions-items.txt of the session's directory (decision-read.sh, luainkernel/harness#730).
 #
 # Usage: bash tools/checks/decision.sh <file>...
 
@@ -217,6 +221,13 @@ for file in "$@"; do
 				echo "$file: brings $decisions decisions without a table; open with one, ID | Decision | Options | Recommendation, and give below each ID what its options change"
 				status=1
 			fi
+		fi
+		# the item of each ID, read and not refuted; a text no session posts is read for its form alone
+		if [ -n "$DECISION_TRANSCRIPT" ]; then
+			ids=$(printf '%s\n' "$paragraphs" | while IFS= read -r paragraph; do
+				grep -oE '\bD[0-9]+' <<< "$paragraph" | head -n 1; done | sort -u)
+			[ -z "$ids" ] || unread=$(bash "$(dirname "$(readlink -f "$0")")/decision-read.sh" \
+				"$DECISION_ITEMS" "$DECISION_TRANSCRIPT" $ids) || { printf '%s\n' "$unread" | at="$file: " awk '{ print ENVIRON["at"] $0 }'; status=1; }
 		fi
 		# the line that answers the merit, above each recommendation, its paragraph read as one line
 		previous=0

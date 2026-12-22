@@ -418,3 +418,10 @@ block	ACT_OK=1 gh pr review 5 -a && gh api -X DELETE repos/o/r/issues/comments/9
 block	export ACT_OK=1; gh pr review 5 -a
 block	gh pr review 5 -a # ACT_OK=1
 block	ACT_OK=1 gh pr review 5 -a --body-file late.md
+# a decision posted in a session: merit-line.md passes once a reader passed the item of its ID, and not once
+# the item is edited after the read (decision-read.sh)
+# transcript: session.jsonl
+# env: DECISION_ITEMS=asked.md
+pass	gh issue comment 871 --body-file merit-line.md
+# env: DECISION_ITEMS=unread.md
+block	gh issue comment 871 --body-file merit-line.md

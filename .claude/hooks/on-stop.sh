@@ -46,6 +46,7 @@ session=$(printf '%s' "$input" | jq -r '.session_id')
 # the hand-off and the mark of an absence on-prompt.sh names for this process and session
 handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$session.md
 away=${CLAUDE_PROJECT_DIR:-.}/scratch/auto/${CLAUDE_PID:-$session}
+export DECISION_TRANSCRIPT=$transcript
 findings=$(for check in decision own-access reboot-capture handoff citation tldr settled no-decision-claim; do bash "$checks/$check.sh" "$reply"; done
 	# a session is handed one reply back for a number named alone, whose feedback its transcript then holds
 	bare=$(bash "$checks/bare-codes.sh" "$reply") ||
