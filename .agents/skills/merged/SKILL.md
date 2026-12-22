@@ -21,7 +21,9 @@ without it a `fixup!` subject on the branch stops the run. A pull request of a p
 beside the harness launches from the workspace with `project` its path there, as implement.js takes it. A
 pull request whose base is not the default branch waits for its base, and the run refuses it. The run
 stops at the first step that does not go as asked, naming it and what it printed, and returns the head
-it merged, the trunk after it and each pull request it restacked with its verdict. The bumps of section
+it merged, the trunk after it and each pull request it restacked with its verdict. The fold and the
+repository's own steps run in one worktree of the branch at its head, its mounts filled, which the run
+removes as it ends. The bumps of section
 5, the memory and the report stay with the session, which runs them from that result.
 
 # 0. Merge a harness pull request
