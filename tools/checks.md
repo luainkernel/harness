@@ -1740,7 +1740,16 @@ of them. A pattern among a remote's push refspecs refuses a branch named alone, 
 the trunk. What the guard reads in no tree is refused: a `-c` or `--config-env` of a key under `push`,
 `remote`, `remotes` or `branch` given to a push, one under `alias` or `include` and a `GIT_CONFIG`
 variable given to any git, which an alias makes a push, and an alias, looked up in the tree git runs it
-in, that runs push, itself or through another alias (luainkernel/harness#208).
+in, that runs push, itself or through another alias (luainkernel/harness#208). An alias the same call
+writes is in no tree when the hook runs, so `git config alias.p push && git p origin HEAD:master` passed
+(luainkernel/harness#687): what a `git config` or a `git clone -c` of the call gives a key `alias.<name>`
+is read beside the tree's values, handed to the lookup as `-c`, and every value is read and followed through
+the aliases it names, so a later write in the call hides none. A call that writes an alias and runs no push through it passes. An alias the
+lookup cannot be handed is read nowhere: that of the file an `include` or `includeIf` key names, of a
+section `git config --rename-section` turns into `alias` or `include`, under a key of another form, as
+`alias.<name>.command`, or with a value the shell writes. A call that makes one is refused where it also
+runs a word git has no command of, `git --list-cmds=main`, which that alias may define. A tree that does
+not exist yet is looked up from `/`.
 A push with a word the shell may write over, or whose program the reader leaves unknown, is refused as
 `rewrite-guard.sh` refuses it, and no marker lifts it: the destination or the option the word becomes is
 not the one the guard read (luainkernel/harness#145).
