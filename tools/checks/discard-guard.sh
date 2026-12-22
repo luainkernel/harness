@@ -7,22 +7,30 @@
 # switch write over the work tree, and a change nobody committed goes with no copy left. Blocks
 # (exit 2) such a command while a file it writes over holds one, naming the files: the work is
 # committed first, and a defect planted to prove a test is reverted with `git apply -R` of its patch.
+# Blocks too every git stash but list and show, marker or not: the stack is the repository's and not the
+# worktree's, so what it holds may be another session's (luainkernel/harness#797).
 # Reads the command field of the raw hook input through commands.sh, so a command that only mentions
-# a checkout passes. DISCARD_OK=1, an assignment before each such command (marked, commands.sh), runs it
-# once the files it names hold nothing to keep.
+# a checkout passes. DISCARD_OK=1, an assignment before each command that writes over (marked,
+# commands.sh), runs it once the files it names hold nothing to keep.
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
 
 case "$(command_words "$input")" in
-	*checkout*|*restore*|*reset*|*switch*) ;;
+	*checkout*|*restore*|*reset*|*switch*|*stash*) ;;
 	*) exit 0 ;;
 esac
 
 cmds=$(words "$input")
 cwd=$(input_cwd "$input" "")
 found=
+
+# ahead of the marker, which says nothing of what another session left on the stack
+if git_words "$cmds" "$cwd" stash | cut -f 2- | grep -Evq '^(list|show)( |$)'; then
+	echo "discard-guard: git stash has no place here: the stack belongs to the repository and not to the worktree, so what it holds may be another session's. Set work aside with a commit, and compare two revisions with a worktree or git show <ref>:<path>; git stash list and git stash show only read the stack." >&2
+	exit 2
+fi
 
 # what the repository at <tree> holds uncommitted under the paths after it, or anywhere with none
 check() {

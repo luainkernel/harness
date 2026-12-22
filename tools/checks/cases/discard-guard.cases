@@ -52,3 +52,28 @@ pass	git restore --staged "tools/a b.sh"
 # a cwd that holds a double quote and a backslash is read whole
 # cwd: a"b\tc
 block	git checkout -- tool.sh
+# every git stash but the two that read the stack, which is the repository's and not the worktree's
+block	git stash
+block	git stash -q
+block	git stash push -m aside
+block	git stash pop
+block	git stash apply
+block	git stash drop
+block	git stash clear
+block	git stash branch topic
+block	git stash create
+block	git stash store 0123456
+block	cd tools && git stash
+block	git -C '' stash
+block	git -C $'' stash
+pass	git stash list
+pass	git stash show -p
+# no marker lifts the refusal of a stash, alone or beside a checkout it marks
+block	DISCARD_OK=1 git stash pop
+block	DISCARD_OK=1 git checkout HEAD -- tools/checks/crash-guard.sh && git stash
+# a command that only names a stash
+pass	git log --grep stash
+pass	echo git stash
+pass	git -C stash
+pass	cat <<'EOF'\ngit stash\nEOF
+
