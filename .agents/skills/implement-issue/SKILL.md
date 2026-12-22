@@ -97,7 +97,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
   nobody settled. It launches with `reviewer: false` too, unless `gh_proved` of `tools/checks/commands.sh`
   holds its change to a review, as CONVENTIONS.md, *Patches and commits*, routes its merge: a guard's
-  change with its own cases, and the parser's or `project.sh`'s with any, merge on their proof. Its
+  change with its own cases, and the parser's or `project.sh`'s with any, merge on their proof. A change
+  held in some of its files alone is split: those go in a pull request of their own, the only one a reviewer
+  reads, and the rest merges on its proof, since luainkernel/harness#736 sent a reviewer 170 files for 12
+  lines of two (D747 A, 2026-12-22). Its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
 - A launch names `inline: true` for an issue of the harness the session implements on Sonnet, whose diff it
@@ -288,6 +291,13 @@ its report asks for is done outside it, on the host or in an issue, or by stoppi
 relaunching it with notes, but a run that can still finish is waited on. A session runs at most two
 workflows and one gate or suite on the host at once, launching none while the host's load is past
 its CPUs.
+
+That bound is the host's, and changes no order the maintainer gave: an item he put first is launched
+first, and waits at its gate, not in the queue. A limit the session sets itself is written as its own in
+the queue, the commitments and the hand-off, and an order of his by his words, quoted: on 2026-12-22 a
+session read "one gate at a time" as one item of a repository at a time, noted it as his order, and gave
+the places it freed to the queue he had put behind, and he asked "nao entendi pq vc contrariou minha
+orientacao de prioridade".
 
 A harness issue's severity is its cost to a project: `high`, a block
 with no way around; `medium`, a manual step each time; `low`, met by no run or only by
