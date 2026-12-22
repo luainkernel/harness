@@ -21,6 +21,8 @@
 # the harness or marks. CHECK_STAGED=1 reads the index and prints the passages the change adds alone,
 # which the commit gate fails on, so a file edited after staging is not what is read. A file outside
 # those paths and one of the harness's own checkout are skipped silently, so callers can pass any path.
+# The harness a file is read against is the one its checkout holds, a worktree's own (project_harness), and
+# where that holds no checkout the file is not read, which it says on stderr.
 #
 # Heuristic: it fails a commit on a reading of words. A passage that speaks of the project alone has
 # to name what makes it so.
@@ -32,16 +34,16 @@ base=${CHECK_BASE:-HEAD}
 
 . "$(dirname "$(readlink -f "$0")")/added.sh"
 . "$(dirname "$(readlink -f "$0")")/project.sh"
-harness=$(harness_root)
-harness_repo=$(project_repo "$harness")
+harness_repo=$(project_repo "$(harness_root)")
+declare -A mounts
 scratch=$(mktemp -d)
 
-# the marks of the tree of the project <top>, a line each: the paths it tracks that the harness holds
+# the marks of the tree of the project <top>, a line each: the paths it tracks that the harness <mount> holds
 # none of, the directories of those with their slash and the names of the files of them under tools/ or
 # .agents/
 tree() {
 	{
-		git -C "$harness" ls-files | sed 's/^/H /'
+		git -C "$2" ls-files | sed 's/^/H /'
 		git -C "$1" ls-files -s | awk '$1 != 160000 { sub(/^[^\t]*\t/, ""); print "P " $0 }'
 	} | awk '
 		function add(set, path,   n, parts, dir, i) {
@@ -61,7 +63,7 @@ marksfile() {
 	local key name
 	[ -f "$scratch/${1//\//_}" ] && return
 	{
-		tree "$1"
+		tree "$1" "${mounts[$1]}"
 		for key in code api tools unread generated vendored host own; do
 			name=$(project_conf $key "$1")
 			[ -z "$name" ] || printf 'R\t%s\n' "$name"
@@ -76,7 +78,6 @@ for file in "$@"; do
 	[[ $file =~ (^|/)(AGENTS\.md|\.agents/(rules|skills)/|tools/checks/) ]] || continue
 	dir=$(dirname "$file")
 	top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || continue
-	[ "$top" -ef "$harness" ] && continue
 	[ -z "$harness_repo" ] || [ "$(project_repo "$top")" != "$harness_repo" ] || continue
 	rel=$(realpath --relative-to="$top" "$file" 2> /dev/null) || continue
 	[[ $rel =~ ^(AGENTS\.md|\.agents/(rules|skills)/.+|tools/checks/[^/]+)$ ]] || continue
@@ -88,6 +89,13 @@ for file in "$@"; do
 	[ -f "$source" ] && grep -Iq . "$source" || continue
 	lines=$(added "$file")
 	[ -z "$CHECK_STAGED" ] || [ -n "$lines" ] || continue
+	mounts[$top]=${mounts[$top]:-$(project_harness "$top")}
+	[ "$top" -ef "${mounts[$top]}" ] && continue
+	if [ ! -e "${mounts[$top]}/.git" ]; then
+		[ "$unfilled" = "$top" ] || echo "unmarked: ${mounts[$top]#"$top"/} holds no checkout of the harness, so nothing was compared" >&2
+		unfilled=$top
+		continue
+	fi
 
 	marksfile "$top"
 	repo=$(project_repo "$top")

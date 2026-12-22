@@ -54,3 +54,6 @@ status 1	layer-wt path listed
 # the mount is the harness's submodule of the layer and not the first one, which a worktree's GIT_DIR had git answer
 # env: EXPECT=converging: tools/checks/added.sh is a path the mount (harness) holds
 status 1	layer-wt plain shadow
+# a worktree of a layer whose mount is not checked out compares nothing, and each gate that would read it says so
+# env: EXPECT=copies: harness holds no checkout of the harness, so nothing was compared\nconverging: no checkout of the harness is mounted, so nothing was compared\ncontext-budget: harness holds no checkout of the harness, so nothing of it was counted\nunmarked: harness holds no checkout of the harness, so nothing was compared
+silent	layer-bare plain clean

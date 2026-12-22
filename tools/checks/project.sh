@@ -130,6 +130,19 @@ project_common() {
 	git -C "${super:-${1:-.}}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null
 }
 
+# the checkout of the harness the checkout <dir> is held to: where <dir> is of the project's repository, a
+# worktree of it among them, what <dir>'s own checkout holds where the project mounts it, since a worktree's
+# commit runs the hooks of the main checkout and reads its own mount (luainkernel/harness#598), and
+# elsewhere the one this file is in
+project_harness() (
+	harness=$(harness_root) root=$(project_root)
+	top=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null)
+	# not project_common, which answers the superproject's where the project is itself a submodule
+	common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir; }
+	[ -z "$top" ] || [ "$(common "$top")" != "$(common "$root")" ] || harness=$top${harness#"$root"}
+	printf '%s\n' "$harness"
+)
+
 # the path of the mount under the project's root, the layer's where the project mounts the harness through
 # one; nothing where nothing mounts the harness
 project_mount() {
