@@ -10,8 +10,9 @@
 # releases whose body, a file named by -F body=@, --body-file, --notes-file, -F or
 # --input, the check fails on,
 # printing the findings; silent (exit 0) on everything else. It also blocks a write to
-# GitHub whose text no guard reads, curl's and a GraphQL mutation's, and a gh write whose
-# repository no guard reads, one its command runs under GH_REPO or that names it by its id.
+# GitHub whose text no guard reads, curl's, a GraphQL mutation's and the issue import API's,
+# and a gh write whose repository no guard reads, one its command runs under GH_REPO or that
+# names it by its id.
 # Reads the command field of the raw hook input through commands.sh: the description
 # beside it and the commands chained with the write are not the write. The body file goes
 # through machine-leak.sh first: a body is text posted to GitHub like any other, so a
@@ -432,6 +433,14 @@ titles() {
 	done <<< "$1"
 }
 
+# a gh api write to an endpoint that matches the extended regex <path>, where no guard reads it, is refused with
+# <why>: read as commands prints it and as words does, which gives a variable the command assigns its value
+refuse() {
+	[ -z "$(gh_writes "$cmds"$'\n'"$parts" '' "$1")" ] && return
+	echo "pr-body-guard: $2" >&2
+	exit 2
+}
+
 # the writes of <writes> to one of the repositories <repos> or a fork of it: the checkout's, whose tree the
 # examples and the contract are read in, or the family a title, a reader and a severity label bind
 # (gh_family); a write to another repository answers to its own guards
@@ -474,15 +483,13 @@ pulls() {
 }
 
 cmds=$(gh_commands "$input")
+parts=$(gh_commands "$input" words)
 repo='^repos/[^/]+/[^/]+'
 # the writes of gh's own commands the guards read
 verbs='pr (create|new|edit|merge|review|comment|close|reopen)|issue (create|new|edit|comment|close|reopen)|release (create|new|edit)'
 environment "$(assignments "$input")" "$repo"
-if [ -n "$(gh_writes "$cmds" '' '^repositories/')" ]; then
-	echo "pr-body-guard: gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it." >&2
-	exit 2
-fi
-parts=$(gh_commands "$input" words)
+refuse '^repositories/' "gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it."
+refuse "$repo/import/issues" "no guard reads the text of a write to the issue import API: open the issue with gh api repos/<owner>/<name>/issues or gh issue create, where the guards read its title and body."
 expanded "$parts"
 pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
 cmds=$cmds$'\n'$pulled
