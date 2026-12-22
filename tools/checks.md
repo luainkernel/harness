@@ -1763,6 +1763,9 @@ since nothing of the mount exists before that step, installs what its own checks
 `uses: ./<mount>/.github/actions/checks`, a path of its checkout, which keeps the one pin the bump of the mount
 moves where a reusable workflow, `luainkernel/harness/...@<tag>`, would add a second; the steps that are the
 project's own, a check of its own tree, follow. The harness's own workflow calls it as `./.github/actions/checks`
-and keeps after it the steps of the scripts only it holds. `gh_proved` lists the action beside the workflow, since
+and keeps after it the steps of the scripts only it holds. Its second job runs `cases.sh` from a project that
+mounts the commit, since a guard and a fixture that read the checkout they run from answer otherwise there: a
+case of `merge-guard.cases` passed in the harness's checkout and failed in every project at the bump
+(luainkernel/harness#683). `gh_proved` lists the action beside the workflow, since
 a change to it is a change to the run of `wired.sh` that a change to the settings merges on.
 
