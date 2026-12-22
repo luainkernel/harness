@@ -177,6 +177,7 @@ block	gh api -X PUT repos/o/r/pulls/5/reviews/7/dismissals -F message=@<(cat /et
 # gh repos/acme/brochure: public
 pass	gh api -X POST repos/acme/ledger/issues/3/comments -F body=@vault.md
 pass	gh -R acme/ledger issue comment 3 --body-file vault.md
+block	gh pr comment https://github.com/luainkernel/lunatik/pull/871 -R acme/ledger --body-file vault.md
 block	gh api -X POST repos/acme/brochure/issues/3/comments -F body=@vault.md
 block	gh api -X POST repos/acme/unknown/issues/3/comments -F body=@vault.md
 block	gh api -X POST repos/other/ledger/issues/3/comments -F body=@vault.md

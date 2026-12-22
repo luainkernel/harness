@@ -1661,13 +1661,15 @@ GH_VALUED='
 	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
 	# its verb gives them a value, since another verb reads each as a switch, and so --comment of a close
 	# or a reopen, --reason and --duplicate-of of gh issue close, and the long ones of gh pr create and edit
+	# and of gh issue edit
 	function valued(i, o,   v) {
 		if (W[i + 1] == "api")
 			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
 		v = W[i + 1] " " W[i + 2]
 		if (v ~ / (close|reopen)$/ && o == "--comment" || v == "issue close" && o ~ /^--(reason|duplicate-of)$/ ||
 			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
-			v == "pr edit" && o ~ /^--(milestone|(add|remove)-(assignee|label|project|reviewer))$/)
+			v ~ /^(pr|issue) edit$/ &&
+			o ~ /^--(milestone|parent|type|(add|remove)-(assignee|label|project|reviewer|blocked-by|blocking|sub-issue))$/)
 			return 1
 		v = v ~ /^pr (create|new)$/ ? "ampr" : v ~ /^issue (create|new)$/ ? "amp" : v ~ / edit$/ ? "m" : \
 			v == "issue close" ? "cr" : v ~ / (close|reopen)$/ ? "c" : ""
@@ -1746,6 +1748,25 @@ GH_CANON=$GH_VALUED'
 				W[++k] = T[j]
 		n = k
 	}
+	# the repository gh pr and gh issue take from the URL argument of a pull request or an issue, over any -R:
+	# the URL of the gh command at i, up to its name, goes after its words as -R, which gh_writes keeps the
+	# last of; gh pr reads only a /pull/ one
+	function gh_url(i,   j, url) {
+		if ((W[i + 1] " " W[i + 2]) !~ /^(pr|issue) (edit|merge|review|comment|close|reopen)$/)
+			return
+		for (j = i + 3; j <= n; j++)
+			if (valued(i, W[j]))
+				j++
+			else if (match(W[j], /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\/(pull|issues)\/[0-9]/)) {
+				url = substr(W[j], 1, RLENGTH)
+				if (W[i + 1] == "pr" && url !~ /\/pull\/[0-9]$/)
+					continue
+				sub(/\/[^\/]+\/[0-9]$/, "", url)
+				W[++n] = "-R"
+				W[++n] = url
+				return
+			}
+	}
 	# the path the endpoint s names, relative to the API as gh spells it, read wider than GitHub
 	# reads it, so no spelling GitHub routes to a path reads as another: the scheme and the host of a
 	# URL read in lower case, the query, the fragment, a .json suffix, an empty or a dot segment and
@@ -1813,6 +1834,7 @@ GH_CANON=$GH_VALUED'
 		if (W[i] ~ /(^|\/)gh$/ && i < n) {
 			gh_order(i)
 			gh_flags(i)
+			gh_url(i)
 		}
 		for (i = 1; i <= n; i++) {
 			if (words)
