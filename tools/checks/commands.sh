@@ -2225,7 +2225,10 @@ gh_token() {
 }
 
 # the repository the gh write <post> targets, owner/name, from gh api's endpoint or from the -R gh_writes
-# puts at the end of any other; nothing when it names none
+# puts at the end of any other; nothing when it names none. A -R given as a URL or as git@<host>:<path> is
+# read as gh reads it (go-gh, pkg/repository): the query and the fragment dropped, the %-escapes decoded,
+# the slashes around the path and the .git of the name trimmed. The host stays ahead of owner/name but for
+# github.com, which gh api asks
 gh_repo() {
 	printf '%s\n' "$1" | awk '
 	$2 == "api" {
@@ -2238,7 +2241,28 @@ gh_repo() {
 			if ($i == "-R")
 				repo = $(i + 1)
 	}
+	function hex(c) {
+		return index("0123456789abcdef", tolower(c)) - 1
+	}
 	END {
+		if (repo ~ /^git@/)
+			sub(/:/, "/", repo)
+		if (sub(/^(git@|[A-Za-z+]+:\/\/([^\/?#]*@)?)/, "", repo)) {
+			sub(/[?#].*/, "", repo)
+			while (match(repo, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+				byte = 16 * hex(substr(repo, RSTART + 1, 1)) + hex(substr(repo, RSTART + 2, 1))
+				repo = substr(repo, 1, RSTART - 1) sprintf("%c", byte) substr(repo, RSTART + 3)
+			}
+			host = repo
+			sub(/\/.*/, "", host)
+			path = substr(repo, length(host) + 1)
+			sub(/:[0-9]*$/, "", host)
+			gsub(/^\/+|\/+$/, "", path)
+			sub(/\.git$/, "", path)
+			repo = host "/" path
+		}
+		if (tolower(repo) ~ /^(www\.)?github\.com\/[^\/]+\/[^\/]+$/)
+			sub(/^[^\/]*\//, "", repo)
 		print repo
 	}'
 }

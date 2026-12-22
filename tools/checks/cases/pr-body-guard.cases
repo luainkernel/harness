@@ -313,6 +313,12 @@ pass	gh api -X PATCH repos/luainkernel/luaebpf/pulls/6 -F body=@named.md
 block	gh api repos/luainkernel/luaebpf/issues -F body=@new.md
 pass	gh api repos/luainkernel/luaebpf/issues -F body=@new.md -f 'labels[]=severity: low'
 pass	gh api repos/luainkernel/lua/issues -F body=@new.md
+# a -R given as a URL or as git@<host>:<path> is read as gh reads it
+block	gh pr edit 12 -R https://github.com/luainkernel/luaebpf/ -t fifo
+block	gh pr edit 12 -R https://github.com/luainkernel/luaebpf.git -t fifo
+block	gh pr edit 12 -R https://github.com/luainkernel/luaeb%70f -t fifo
+block	gh pr edit 12 -R git@github.com:luainkernel/luaebpf.git -t fifo
+block	gh pr edit 12 --repo=ssh://git@github.com:22/luainkernel/luaebpf.git/ -t fifo
 # with no clone listed, a text names no repository GitHub does not answer as public, as the gh on stub/ answers
 # acme/ledger and acme/intranet are, in an issue's or a URL's spelling, nor one it answers nothing for, acme/unknown, in
 # a body, the lines an edit adds, a title, a release's among them, or another field of the JSON gh api sends, but
@@ -342,6 +348,7 @@ block	gh api repos/luainkernel/luaebpf/issues -F body=@vault.md -f 'labels[]=sev
 block	gh api repos/luainkernel/lua/issues -F body=@vault.md
 pass	gh api repos/acme/vault/issues -F body=@vault.md
 pass	gh issue create -R Acme/Vault --title 'fifo: a buffer' --body-file vault.md
+pass	gh issue create -R https://github.com/Acme/Vault.git --title 'fifo: a buffer' --body-file vault.md
 
 block	GH_REPO=luainkernel/lua gh pr merge 7 --rebase
 block	env GH_REPO=luainkernel/lua gh pr merge 7 --rebase
