@@ -26,7 +26,8 @@
 # with none of the change's history passed its text, in a run of the session, of one a /clear ended or of
 # another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the session fixed
 # or answered each point a reader failed it on. A title a pull request of those
-# repositories is given, opened or edited, is posted only when title.sh passes on it, and a new issue there
+# repositories is given, opened or edited, is posted only when title.sh passes on it, unless that repository
+# replaces the title convention, and a new issue there
 # carries its severity label and, where its body names a file under the mount the project carries the harness
 # through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
 # where the issue is about the project and names such a file only as context. The examples a pull
@@ -373,7 +374,8 @@ reader() {
 }
 
 # the title each write of <writes>, as words prints them, gives a pull request, an issue or a release goes through machine-leak.sh,
-# and one a pull request of <bound>, the writes of the family, is given passes title.sh too: given to gh pr or gh
+# and one a pull request of <bound>, the writes of the family, is given passes title.sh too where the repository it
+# is written to keeps the title convention (gh_keeps): given to gh pr or gh
 # issue or as gh api's field, read from the file -F title=@ names, or in the JSON gh api sends; gh pr create is given
 # one, and one the guard cannot read, which the shell expands, the same command writes or gh reads from its stdin, is
 # refused
@@ -420,8 +422,8 @@ titles() {
 			exit 2
 		fi
 		hidden "$post" "$tmp/title" "the title"
-		[ -n "$bound" ] || continue
-		findings=$(bash "$(dirname "$0")/title.sh" "$title") && continue
+		[ -n "$bound" ] && gh_keeps "$input" "$post" title || continue
+		findings=$(TITLE_KEPT=1 bash "$(dirname "$0")/title.sh" "$title") && continue
 		echo "pr-body-guard: the title $findings" >&2
 		exit 2
 	done <<< "$1"

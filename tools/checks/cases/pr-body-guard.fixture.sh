@@ -5,7 +5,7 @@
 #
 # Builds, in the empty directory <dir>, the repository pr-body-guard.cases reads, whose origin is
 # luainkernel/lunatik and whose .agents/harness.conf names lib/ and common/ as what a script calls and
-# luainkernel/luaebpf as another repository that mounts the harness: a binding and the
+# luainkernel/luaebpf and example/titled as other repositories that mount the harness: a binding and the
 # example that requires it on master, with the example's README starting it with spawn, a runner, and a
 # spec of autogen and an example that requires its table; a commit that changes the binding, which
 # origin/fifo and the local branch local-base hold while the local branch fifo stays on master,
@@ -44,7 +44,8 @@
 # keyed/ answers as stub/'s only with the token in key. For a title, one title.sh passes and one it names, each in
 # a file and in the JSON gh api sends, and one that carries a path of a home directory beside one that does not,
 # the same; the JSON that opens a pull request with no body, an empty file, that JSON followed by a stray brace and
-# that JSON twice.
+# that JSON twice. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
+# and title conventions, and titled/ is a clone of it carrying that file.
 # Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
 # beside it a body that names it. Bodies that name acme/ledger#4 at a line's start, a URL of
@@ -68,7 +69,7 @@ export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 git init -q -b master . || exit 1
 git remote add origin https://github.com/luainkernel/lunatik.git
 mkdir -p .agents lib/lunatik examples/spyglass tests/fifo autogen
-printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf\n' > .agents/harness.conf
+printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf example/titled\n' > .agents/harness.conf
 printf 'LUNATIK_NEWLIB(fifo, luafifo, &luafifo_class, NULL);\n' > lib/luafifo.c
 printf 'local fifo = require("fifo")\n' > examples/spyglass/device.lua
 printf 'sudo lunatik spawn examples/spyglass/device\n' > examples/spyglass/README.md
@@ -127,6 +128,7 @@ case "\$*" in
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
 	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
+	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title' ;;
 	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
 	*"repos/acme/brochure --jq .visibility") echo public ;;
 	*"repos/acme/intranet --jq .visibility") echo internal ;;
@@ -143,6 +145,8 @@ chmod +x stub/gh
 mkdir -p sub
 cp named.md sub/body.md
 git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
+git init -q titled && git -C titled remote add origin https://github.com/example/titled.git || exit 1
+mkdir titled/.agents && printf 'replaces=decision title\n' > titled/.agents/harness.conf
 # a checkout of the same repository whose tools/checks carries an examples-named.sh of its own, which
 # names spyglass where a body does not, and a stimulus key, which names a finding that reaches the registry
 git worktree add -q --detach project master || exit 1

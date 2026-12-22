@@ -2410,6 +2410,22 @@ gh_target() {
 	printf '%s\n' "$target"
 }
 
+# whether the repository the gh write <post> publishes to keeps the convention <name> of CONVENTIONS.md, which
+# the replaces key of its .agents/harness.conf says: read in the checkout the write runs in (gh_cwd) where its
+# origin is that repository (gh_target), else in the file its default branch holds as GitHub answers, asked
+# with the credential the hook input <input> carries; kept where GitHub answers none
+gh_keeps() {
+	local target dir
+	target=$(gh_target "$2" "$1")
+	dir=$(gh_cwd "$1" "$2")
+	if [ "$(project_repo "$dir" | tr '[:upper:]' '[:lower:]')" = "$target" ]; then
+		project_keeps "$3" "$dir"
+		return
+	fi
+	! GH_TOKEN=$(gh_token "$1") gh api "repos/$target/contents/.agents/harness.conf" -H 'Accept: application/vnd.github.raw+json' 2> /dev/null |
+		sed -n 's/^replaces=//p' | tail -n 1 | project_replaced "$3"
+}
+
 # the clones LUNATIK_CONSUMERS lists, in its form, whose repositories' names the text of the gh write
 # <post> does not carry: none where the write publishes to the origin of one of them, as the checkout it
 # runs in names its own where the write names none (gh_target), which an issue filed there names by
