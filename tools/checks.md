@@ -410,7 +410,10 @@ So is a gh api write to
 `repositories/<id>`, which names the repository by an id no guard reads as an owner and a name, and one to the issue
 import API, `repos/<owner>/<name>/import/issues`, whose `issue[title]` and `issue[body]` no guard reads, so an issue
 is opened on `repos/<owner>/<name>/issues` or with `gh issue create` (luainkernel/harness#169); both refusals read an
-endpoint a variable the command assigns holds. GitHub is written through gh, and where gh is absent the
+endpoint a variable the command assigns holds. So is a `gh project item-create` or `item-edit` that gives a title or a
+body, the text of a draft issue of a board, which becomes an issue with the text it has: the issue is opened with
+`gh issue create`, where the guards read it, and added with `gh project item-add`; an `item-edit` that sets a field
+passes (luainkernel/harness#616). GitHub is written through gh, and where gh is absent the
 implement-issue workflow reads through curl and writes nothing. An issue a write opens is read by
 `contract.sh` too, over the `stimulus` key of the project's `.agents/harness.conf` where it names one, which
 refuses a finding whose stimulus reaches into the runtime's own bookkeeping, the registry, a class metatable

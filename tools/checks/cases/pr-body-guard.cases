@@ -578,6 +578,18 @@ block	gh api -X PATCH repositories/1/pulls/3 -F body=@/nonexistent/b.md
 block	gh api repositories/1/issues/5/comments -f body=x
 pass	gh api repositories/1/pulls/3
 block	EP=repositories/1/issues; gh api $EP -X POST
+# a draft issue of a project board, whose title and body no guard reads, is refused; an item-edit that sets a
+# field, and an issue added to the board, pass
+block	gh project item-create 1 --owner luainkernel --title T --body B
+block	gh project item-create 1 --owner luainkernel --title=T
+block	gh -R luainkernel/lunatik project item-create 1 --title T
+pass	gh project item-add 1 --owner luainkernel --url https://github.com/luainkernel/lunatik/issues/1
+block	gh project item-edit --id PVTI_1 --title T
+block	gh project item-edit --id PVTI_1 --body=B
+pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text done
+pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text 'see --body below'
+pass	gh project item-edit --id "$ID" --project-id P_1 --field-id F_1 --single-select-option-id O_1
+pass	gh project item-list 1 --owner luainkernel
 # the issue import API, whose issue[title] and issue[body] no guard reads: a write there is refused, whatever
 # carries the body and where a variable holds the endpoint, and a read passes
 block	gh api repos/luainkernel/lunatik/import/issues -f 'issue[title]=t' -f 'issue[body]=b'
