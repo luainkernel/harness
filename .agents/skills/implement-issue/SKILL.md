@@ -172,6 +172,12 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   path then resolves against the session's directory, which may be a worktree removed since or one on
   another branch. #1538's review did not run, its script not found under a worktree the session had removed.
   The implementer and the fix are told it is not theirs to remove.
+  The Workflow tool refuses a nested `scriptPath` the session cannot read, and only the nested call says so,
+  so a run that reviews calls `review.js` with no arguments before its first agent: `review.js` refuses that
+  call before it launches one, and any other error refuses the run, naming the path. A run that passes logs
+  `review-pr failed: ... args.github is required`, which is that call answered and no failure. The run on
+  luainkernel/luaebpf#121, whose `repo` lay outside the session's directories, spent its implementer's 339k
+  tokens before the review was refused (luainkernel/harness#610).
   A run that opens no pull request says why in its result's `why`, a review that did not run among the
   reasons.
 - The review is `review.js` of the review-pr skill, run nested over the branch before any pull request
