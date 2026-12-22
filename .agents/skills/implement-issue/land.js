@@ -16,9 +16,11 @@
 // Usage: Workflow({scriptPath: '.agents/skills/implement-issue/land.js', args: {...}})
 //   pr          the pull request
 //   github      the repository on GitHub, owner/name
-//   repo        the checkout sessions start in, absolute: where tools/write.sh is read, so the permissions.allow
-//               rule that allows it matches, and the checkout the run fast-forwards
+//   repo        the checkout the run works in and fast-forwards, absolute, whose mount holds the scripts it runs
 //   scratch     an absolute directory for the checkpoint, LAND.md, and the STEER.md beside it
+//   write       the tools/write.sh every route runs through, by the absolute path the session's permissions.allow rule
+//               names, in the checkout the session starts in; default the one of repo's mount, which no rule
+//               matches where the session starts in another repository's checkout (luainkernel/harness#594)
 //   permission  what gives the session the merge, the rule of CONVENTIONS.md, "Patches and commits", or the
 //               maintainer's words; required, and a launch with none merges nothing
 //   mount       where the checkout mounts the harness, relative to its top, default its top
@@ -57,9 +59,12 @@ if (typeof a.permission !== 'string' || !a.permission.trim())
   throw new Error('land: args.permission is the text of what gives the merge')
 if (a.steps !== undefined && (typeof a.steps !== 'string' || !a.steps.trim()))
   throw new Error('land: args.steps is the text of the repository\'s own steps')
+if (a.write !== undefined && !/^\/.*\/tools\/write\.sh$/.test(a.write))
+  throw new Error('land: args.write is the absolute path of tools/write.sh')
 if (a.project && !a.mount) throw new Error('land: args.project needs args.mount, the workspace\'s mount of the harness')
 
 const H = `${a.repo}/${a.mount ? `${a.mount}/` : ''}`
+const WRITE = a.write || `${H}tools/write.sh`
 // the checkout of the repository under change, the project's submodule where a project is named
 const TREE = a.project ? `${a.repo}/${a.project}` : a.repo
 const dir = `${a.scratch}/land-${a.github.split('/')[1]}-${a.pr}`
@@ -114,9 +119,11 @@ wait among them, runs in the background, its output and then its exit status wri
 expires while the log has no exit line. The step's verdict is that exit status.
 
 The steps, in this order, are sections 0 to 4 of the card, each run as it spells it, by the absolute paths of
-\`${H}tools/\`: the CI on the head through \`${H}tools/ci-wait.sh\` (ci), whose exit 3, a head with no run, is ok as
+\`${H}tools/\`, but each route of write.sh, which runs through \`${WRITE}\`, the card's \`<write.sh>\`, and through
+no other copy of it, which the session's permission rule does not match: the CI on the head through
+\`${H}tools/ci-wait.sh\` (ci), whose exit 3, a head with no run, is ok as
 its exit 0 is, the merge route's guard reading that head, the \`agent-review\` status on the head before the
-merge, where section 0 sets it (status), the merge through the \`merge\` route of \`${H}tools/write.sh\` (merge), the status on
+merge, where section 0 sets it (status), the merge through its \`merge\` route (merge), the status on
 the commit the merge put on the trunk, where the pull request is the harness's own and section 5's first
 paragraph says so (merge-status), the retarget and ready of each pull request based on the branch (retarget),
 their restack (restack), the \`delete-branch\` route (delete-branch) and, after \`git -C ${TREE} fetch -q origin\`, the

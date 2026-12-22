@@ -12,8 +12,9 @@ in place of running the CI wait, the merge and sections 1 to 4 in its own contex
 
     Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/implement-issue/land.js',
               args: {pr: <N>, github: '<owner>/<repo>', repo: '<checkout>', mount: '<mount>',
-                     scratch: '<absolute dir>', fold: <true or false>, permission: '<the rule or the words
-                     that give the merge>', machine: '<how this machine authenticates gh>'}})
+                     scratch: '<absolute dir>', write: '<write.sh>', fold: <true or false>,
+                     permission: '<the rule or the words that give the merge>',
+                     machine: '<how this machine authenticates gh>'}})
 
 `permission` is the text that gives the merge, the rule of CONVENTIONS.md, "Patches and commits", or
 the maintainer's words, and a launch with none merges nothing; `fold: true` folds the fixups, and
@@ -35,8 +36,8 @@ that carries them. The review's
 pass goes on that head as a commit status, and the merge names the head, so a push after either is
 refused, by `merge-guard.sh` and by GitHub:
 
-    bash <checkout>/<mount>/tools/write.sh agent-review <owner>/<repo> <head> <file that holds the token>
-    bash <checkout>/<mount>/tools/write.sh merge <owner>/<repo> <N> <head> <file that holds the token>
+    bash <write.sh> agent-review <owner>/<repo> <head> <file that holds the token>
+    bash <write.sh> merge <owner>/<repo> <N> <head> <file that holds the token>
 
 The CI is waited for by `bash <checkout>/<mount>/tools/ci-wait.sh <owner>/<repo> <head> <file that holds
 the token>`, run in the background, and its exit 0 makes the merge the next call; a wait spelled by hand
@@ -53,8 +54,9 @@ found needs no second review, and the status names the review, the lines and the
 Its `merge` route hands `merge-guard.sh` the merge it runs,
 `gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f merge_method=rebase -f sha=<head>`, and runs it
 only where the guard passes it, never with `MERGE_OK=1`, and prints GitHub's answer, whose `sha` is the
-commit the merge put on the trunk. Each runs as a command of its own, spelled as the one `permissions.allow` rule
-that allows `tools/write.sh` spells it, by its absolute path in the checkout sessions start in, with
+commit the merge put on the trunk. `<write.sh>`, here and in the sections below, is the one the session's
+`permissions.allow` rule names, by the absolute path the rule spells: `tools/write.sh` of the harness in the
+checkout the session starts in, whichever repository the write is on. Each runs as a command of its own, with
 no `GH_TOKEN=` before it, which no rule matches past: the auto mode classifier refuses the session's own write of the status,
 and its merge of a pull request on a proof, where the conversation holds no order of the
 maintainer's, as after a `/clear`. That checkout follows master, and each route runs the
@@ -145,7 +147,7 @@ report says the body was edited. #2119 and #2129 kept their "stacks on #N" after
 Once no open pull request is based on it, the merged branch goes, from this repository and from the
 checkout, unless a worktree holds it checked out:
 
-    bash <checkout>/<mount>/tools/write.sh delete-branch <owner>/<repo> <head.ref> <file that holds the token>
+    bash <write.sh> delete-branch <owner>/<repo> <head.ref> <file that holds the token>
     git branch -D <head.ref>
 
 The `delete-branch` route deletes the branch on GitHub only where its tip is the head the pull request
@@ -171,7 +173,7 @@ that one. One merged on its proof takes the status too, its description naming t
 The `agent-review` route reads which of the two the merged pull request was, through the record of the
 review of its head or the comment that proves it, and refuses a commit that merged on neither:
 
-    bash <checkout>/<mount>/tools/write.sh agent-review <owner>/<harness> <merged commit> <file that holds the token>
+    bash <write.sh> agent-review <owner>/<harness> <merged commit> <file that holds the token>
 
 A mount pins a release of the harness and nothing between two (D259 C, 2026-12-03): once the session's
 queue of harness pull requests is empty, the batch ends with a patch release, cut as the
