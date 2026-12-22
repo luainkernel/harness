@@ -50,10 +50,10 @@ bad=()
 project_keeps blank && for f in "${texts[@]}"; do
 	case "$f" in
 		*.c|*.h|*.lua|Makefile|*.sh|bin/*)
-			if git show ":$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary; then
+			if git show ":0:$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary; then
 				continue
 			fi
-			if [ "$(git show ":$f" | tail -c 2 | tr '\n' 'N')" != "NN" ]; then
+			if [ "$(git show ":0:$f" | tail -c 2 | tr '\n' 'N')" != "NN" ]; then
 				bad+=("$f")
 			fi
 			;;
@@ -72,7 +72,7 @@ unlicensed=()
 project_keeps license && for f in "${texts[@]}"; do
 	case "$f" in
 		*.c|*.h|*.lua|*.ld|*.sh|*.js|*.toml|Makefile|Kbuild|bin/*|tools/checks/*|.github/workflows/*)
-			header=$(git show ":$f" | head -15)
+			header=$(git show ":0:$f" | head -15)
 			if ! grep -q 'SPDX-License-Identifier' <<< "$header" ||
 			   ! grep -qE 'SPDX-FileCopyrightText|Copyright' <<< "$header"; then
 				unlicensed+=("$f")
@@ -93,7 +93,7 @@ year=$(date +%Y)
 stale=()
 mapfile -d '' -t licences < <(git ls-files -z ':(top)LICENSE*')
 project_keeps license && for f in "${licences[@]}"; do
-	last=$(git show ":$f" | grep -m 1 '^Copyright' | grep -oE '[0-9]{4}' | tail -n 1)
+	last=$(git show ":0:$f" | grep -m 1 '^Copyright' | grep -oE '[0-9]{4}' | tail -n 1)
 	[ -n "$last" ] && [ "$last" -lt "$year" ] && stale+=("$f")
 done
 

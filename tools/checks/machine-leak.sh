@@ -80,15 +80,17 @@ scan() {	# rule, pattern, what the rule says, the lines it reads where they are 
 
 for file in "$@"; do
 	if [ -n "$CHECK_STAGED" ]; then
-		git show ":$file" > "$staged" 2>/dev/null || continue
+		git show ":0:$file" > "$staged" 2>/dev/null || continue
 		src=$staged
-		if git check-ignore -q --no-index "$file" 2>/dev/null; then
+		if git check-ignore -q --no-index -- "$file" 2>/dev/null; then
 			echo "$file: ignored-artifact: .gitignore keeps this path out of the tree; a generated artifact is rebuilt, never committed"
 			status=1
 		fi
 	else
 		[ -f "$file" ] || continue
 		src=$file
+		# ./ keeps a name that opens with a hyphen from being read as an option
+		[[ $src != -* ]] || src=./$src
 	fi
 	scanned=$((scanned + 1))
 

@@ -34,13 +34,17 @@ named	noun-base noun-head
 named	typed-base typed-head
 # cwd: linkadd
 silent	linkadd-base linkadd-head
-# and one whose path holds a space, a byte past ASCII or a glob that matches another file is read
+# and one whose path holds a space, a byte past ASCII or a glob that matches another file, or opens with a hyphen, is read
 # cwd: blank
 named	blank-base blank-head
 # cwd: accented
 named	accented-base accented-head
 # cwd: bracketed
 named	bracketed-base bracketed-head
+# cwd: dashed
+named	dashed-base dashed-head
+# cwd: dashedshort
+silent	dashedshort-base dashedshort-head
 # and git is given a path as it is: a long function a renamed file already held is not named where git quotes its
 # new name, nor a line that stands in a file whose name is a pattern that another edited file matches
 # cwd: escaped

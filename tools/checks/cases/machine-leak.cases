@@ -110,3 +110,10 @@ silent	clean.txt
 # file: notes.txt
 silent	the clonex module
 # env: LUNATIK_CONSUMERS=
+# file:
+# a name that opens with a hyphen is read as a name and no option, in the work tree and, ignored, in the index
+# env: BASH_ENV=
+# args
+fails	-leak.txt
+# env: CHECK_STAGED=1
+fails	-built.o

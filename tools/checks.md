@@ -200,13 +200,16 @@ name a home directory. A list without the type change passed a file that named o
 `machine-leak.sh` are read `-z` into an array, so each gate takes the path git holds, whole: split at blanks,
 expanded as a glob or quoted by git, a path passed them unread (luainkernel/harness#735). A path a check or a
 hook hands back to git is spelt `:(literal)`, so one that holds `*`, `?` or `[` names its own file and not one
-it matches, and `former` reads the renames `-z`, where git quotes no name. A check that lists files itself
-reads them `-z` too, and `copies.sh` and `converging.sh`, which print the path, with `core.quotePath=false`:
-read a line each, a name git quotes matched no key and was left unread. A guard takes the directory of a call,
-the hook input's `cwd`, from `input_cwd` (`commands.sh`), which reads it with jq, and hands it to awk through
-the environment, since `-v` decodes a backslash: cut at its first double quote, it named no directory, and the
-guard judged nothing. Where jq is absent it is still cut there. A check puts a file's name ahead of a finding
-through the environment too: in a `sed` replacement a `|` dropped the line and a `&` garbled it.
+it matches, and `former` reads the renames `-z`, where git quotes no name. The blob of a staged path is
+`:0:<path>`, since `:<path>` reads a file named `0:x` as the stage 0 of `x`, and `regular` hands a name that
+opens with a hyphen under `./`, as `machine-leak.sh` reads one, so that no tool takes it for an option. A
+check that lists files itself reads them `-z` too, and `copies.sh` and `converging.sh`, which print the path,
+with `core.quotePath=false`: read a line each, a name git quotes matched no key and was left unread. A guard
+takes the directory of a call, the hook input's `cwd`, from `input_cwd` (`commands.sh`), which reads it with
+jq, and hands it to awk through the environment, since `-v` decodes a backslash: cut at its first double
+quote, it named no directory, and the guard judged nothing. Where jq is absent it is still cut there. A check
+puts a file's name ahead of a finding through the environment too: in a `sed` replacement a `|` dropped the
+line and a `&` garbled it.
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body
