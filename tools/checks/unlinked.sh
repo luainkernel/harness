@@ -27,8 +27,6 @@
 
 # the mount the checkout <top> holds where it is of the project's repository, else the harness this script is in
 tree_harness() (
-	# shellcheck disable=SC2046 # a worktree's hook exports GIT_DIR, which git -C obeys over the directory it names
-	unset $(git rev-parse --local-env-vars)
 	harness=$(harness_root) root=$(project_root)
 	# not project_common, which answers the superproject's where the project is itself a submodule
 	common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir; }

@@ -11,6 +11,7 @@
 #             1023 bytes, at's budget key, and past's is 1022
 #   none, over  a CLAUDE.md of 24576 bytes, and of 24577, and no .agents/harness.conf
 #   agents    no CLAUDE.md and an AGENTS.md of 24577 bytes
+#   hooked/   the checkouts of hook.sh, which commit through their hook
 # and beside them lines.sh, which a case names as its BASH_ENV, so that bash reads it before the check:
 # what the check prints is set aside and, as it ends, the difference from the lines EXPECT holds is
 # printed, so the case reads the text of each line, as its verdict `status 1` where there is none.
@@ -18,6 +19,7 @@
 # Usage: bash tools/checks/cases/context-budget.fixture.sh <dir>
 
 dir=$1
+bash "$(dirname "$0")/hook.sh" "$dir" || exit 1
 # <size> bytes that open with <text>
 padded() {
 	printf '%s' "$2"

@@ -24,9 +24,13 @@
 #              pre-commit it names, introduces it over the pre-commit the layer carries at HEAD, and
 #              narrows it with the copy it dropped
 #
-# Usage: bash tools/checks/cases/converging.fixture.sh <dir>
+# Beside them, unless a second argument is layers, the checkouts of hook.sh, whose layer commits through
+# its hook.
+#
+# Usage: bash tools/checks/cases/converging.fixture.sh <dir> [layers]
 
 harness=$(cd "$(dirname "$0")/../../.." && pwd)
+cases=$harness/tools/checks/cases
 origin=$(git -C "$harness" remote get-url origin) || exit 1
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
@@ -135,4 +139,7 @@ git -C own-shrunk rm -q tools/checks/foo.sh
 for name in own-wide own-skill own-both own-first own-shrunk; do
 	git -C "$name" add -A -- . ':(exclude)harness' || exit 1
 done
+
+
+[ "${2:-}" = layers ] || bash "$cases/hook.sh" "$PWD" || exit 1
 

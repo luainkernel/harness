@@ -27,6 +27,7 @@
 #   ws/        the workspace of workspace.sh, whose project and project-wt keep a generated key in the
 #              project's .agents/harness.conf and plain in the workspace's .agents/projects/plain, each with the
 #              rules bare.md and keyed.md, the bullet of the second naming gen/out
+#   hooked/    the checkouts of hook.sh, which commit through their hook
 # and beside them lines.sh, which a case names as its BASH_ENV: what the check prints is set aside and,
 # as it ends, the difference from the lines EXPECT holds is printed, so a case reads the text of each
 # line, as its verdict `status 1` where there is none.
@@ -35,6 +36,7 @@
 
 dir=$1
 cases=$(cd "$(dirname "$0")" && pwd)
+bash "$cases/hook.sh" "$dir" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 project() {	# the committed project of <dir>/<name>, its origin <owner>/<repo> of GitHub

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory copies.fixture.sh builds
+# args
+# a staged copy of a file of the mount, notes.md written over with its rule, refuses a commit through the linked hook of a checkout of hook.sh, in each form of a commit, in the main checkout and a worktree
+# of a project, and in one that mounts a layer over the harness
+# cwd:
+# env: BASH_ENV=hooked/commit.sh
+# env: EXPECT=  notes.md = .agents/rules/a.md
+status 1	project plain copy
+status 1	project all copy
+status 1	project path copy
+status 1	project amend copy
+status 1	wt plain copy
+status 1	layered plain copy
+status 1	layered all copy
+status 1	layered path copy
+status 1	layered amend copy
+status 1	layered-wt plain copy

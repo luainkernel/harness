@@ -34,6 +34,7 @@
 #   submodule  a script committed and staged as a gitlink, beside a clean file
 #   binname, bintree, binstaged  a script with its header and no trailing blank line, staged: named binary.sh,
 #            written over as binary in the working tree, and holding a byte no text does
+#   hooked/  the checkouts of hook.sh, which commit through their hook
 # and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
@@ -119,5 +120,6 @@ mkdir -p "$dir/with/workspace/.agents/projects/plain" "$dir/with/workspace/.agen
 printf 'replaces=blank\n' > "$dir/with/workspace/.agents/projects/plain/harness.conf"
 printf 'replaces=title\n' > "$dir/with/workspace/.agents/projects/project/harness.conf"
 
-mkdir "$dir/layer" && bash "$cases/converging.fixture.sh" "$dir/layer" || exit 1
+mkdir "$dir/layer" && bash "$cases/converging.fixture.sh" "$dir/layer" layers || exit 1
+bash "$cases/hook.sh" "$dir" || exit 1
 
