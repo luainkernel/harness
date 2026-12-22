@@ -97,9 +97,10 @@ refuses a command of the session's that publishes a release, so a project's rele
 
 A release of the harness, the public one or a private one `HARNESS_JUDGED` names, takes no such mark and
 is published through the `release-publish` route of `tools/write.sh`, which runs that write where
-`release-guard.sh` passes it, from the checkout sessions start in, whose path the rule names:
+`release-guard.sh` passes it, `<write.sh>` the path of it the `permissions.allow` rule names, in the checkout the
+session starts in, whichever repository the release is of:
 
-    bash <checkout>/<mount>/tools/write.sh release-publish <owner>/<repo> <id> <tag> <file that holds the token>
+    bash <write.sh> release-publish <owner>/<repo> <id> <tag> <file that holds the token>
 
 The notes go to the maintainer whole, in the message that reports the release. On 2026-11-22 a session
 handed him the draft to publish, and he answered "correcao, vc que publica, nao eu".
