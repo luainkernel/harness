@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# a pull request body, as pr-body.sh reads it in a checkout with no .agents/harness.conf (luainkernel/harness#63)
+# file: body.md
+silent	A script meets a refusal.\n\nThe guard now names it.
+# a session link, on its own line, inside a paragraph or in a fenced block; an id tells it from a mention of its shape
+fails	A script meets a refusal.\n\nhttps://claude.ai/code/session_01AbCdEfGh
+fails	A script meets a refusal, traced in https://claude.ai/code/session_01AbCdEfGh.
+fails	A script meets a refusal.\n\n```\nClaude-Session: https://claude.ai/code/session_01AbCdEfGh\n```
+silent	A script meets a refusal.\n\nA link of the form claude.ai/code/session_<id> is refused.

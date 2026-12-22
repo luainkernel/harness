@@ -374,7 +374,7 @@ a fixup or a reason.
 
 `pr-body.sh` takes a pull request body file and the files its change carries, and fails it on more
 than four paragraphs outside its fenced examples, an em dash,
-a "Test plan" section or an assistant's footer; `pr-body-guard.sh`, wired before a shell call,
+a "Test plan" section, a session link, a `claude.ai/code/session_` address with its id, or an assistant's footer; `pr-body-guard.sh`, wired before a shell call,
 blocks a `gh` write to pulls that carries a body file the check fails on, or that `machine-leak.sh`
 finds the machine in; a body it cannot read is refused rather than skipped, as in the review guard below,
 and so is one of white space alone, from a body file or the JSON `gh api --input` sends, which GitHub

@@ -8,7 +8,7 @@
 # no failure named as a flake (untraced.sh), no plan on a third party before the session's own access
 # failed (own-access.sh), and a body tied to an issue in words GitHub
 # does not act on (Part of, Top of, Bottom of, Answers, reported as) closes one or names
-# the one it leaves open (closing.sh), and no footer an assistant appends, which a
+# the one it leaves open (closing.sh), no session link, and no footer an assistant appends, which a
 # Co-Authored-By trailer on the commit replaces. With the files the change carries, a
 # change that reaches what a script writes or calls shows it
 # in a fenced block or says why no script is shown, and the commits' own words, the cases'
@@ -66,6 +66,11 @@ if printf '%s' "$body" | grep -q '—'; then
 fi
 if printf '%s' "$body" | grep -qi 'test plan'; then
 	echo "$file: carries a Test plan section"
+	status=1
+fi
+# a session link opens a session to whoever reads the body; an id tells one from a mention of its shape
+if grep -q 'claude\.ai/code/session_[[:alnum:]]' "$file"; then
+	echo "$file: carries a session link; no pull request body carries one"
 	status=1
 fi
 if printf '%s\n' "$body" | grep -Eq '^🤖|Generated with \[Claude Code\]'; then
