@@ -21,6 +21,12 @@
 #   harness    the bullet that names nothing, in a checkout of luainkernel/harness
 #   first, firstmarked  a project with no commit, whose first commit stages an AGENTS.md of a bullet that
 #              names nothing, and of one that names the project
+#   layer      a layer, whose layer key says so and whose own key names the pre-commit of tools/checks, a name
+#              the harness holds: its rules, bare.md of a bullet that names nothing and owned.md of one that
+#              names that file
+#   ws/        the workspace of workspace.sh, whose project and project-wt keep a generated key in the
+#              project's .agents/harness.conf and plain in the workspace's .agents/projects/plain, each with the
+#              rules bare.md and keyed.md, the bullet of the second naming gen/out
 # and beside them lines.sh, which a case names as its BASH_ENV: what the check prints is set aside and,
 # as it ends, the difference from the lines EXPECT holds is printed, so a case reads the text of each
 # line, as its verdict `status 1` where there is none.
@@ -28,6 +34,7 @@
 # Usage: bash tools/checks/cases/unmarked.fixture.sh <dir>
 
 dir=$1
+cases=$(cd "$(dirname "$0")" && pwd)
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 project() {	# the committed project of <dir>/<name>, its origin <owner>/<repo> of GitHub
@@ -93,4 +100,20 @@ for name in first firstmarked; do
 done
 cd "$dir/first" && printf '%s\n' "$bare" > AGENTS.md && git add AGENTS.md
 cd "$dir/firstmarked" && printf '* The proj registry keeps one entry a module.\n' > AGENTS.md && git add AGENTS.md
+
+project layer example/layer
+cd "$dir/layer" && printf 'layer=yes\nown=^tools/checks/pre-commit$\n' > .agents/harness.conf && printf 'exit 0\n' > tools/checks/pre-commit &&
+	git add . && git commit -q -m layer && mkdir -p .agents/rules || exit 1
+printf '%s\n' "$bare" > .agents/rules/bare.md
+printf '* Read tools/checks/pre-commit before the commit.\n' > .agents/rules/owned.md
+
+mkdir "$dir/ws" && (. "$cases/workspace.sh" "$dir/ws") || exit 1
+cd "$dir/ws" || exit 1
+printf 'generated=^gen/\n' >> workspace/project/.agents/harness.conf
+mkdir -p workspace/.agents/projects/plain && printf 'generated=^gen/\n' > workspace/.agents/projects/plain/harness.conf
+for tree in workspace/project workspace/plain project-wt; do
+	mkdir -p "$tree/.agents/rules" || exit 1
+	printf '* A lesson about the kernel that holds everywhere.\n' > "$tree/.agents/rules/bare.md"
+	printf '* Output lands in gen/out.\n' > "$tree/.agents/rules/keyed.md"
+done
 

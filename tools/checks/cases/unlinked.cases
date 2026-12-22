@@ -37,3 +37,24 @@ status 1	. mount
 # env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
 # cwd: rulesonly
 status 1	. mount
+# a layer's own rule linked from its own tree is no link to the mount's, and the mount's rule it omits is not named
+# env: BASH_ENV=
+# cwd: layer
+silent	. mount
+# env: BASH_ENV=../lines.sh
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: layerbare
+status 1	. mount
+# a project of a workspace reads the omits key of its own .agents/harness.conf, a worktree of it that holds none
+# the key of the workspace's checkout of it, and one whose tree holds no file of the harness the workspace's
+# .agents/projects/<path>/harness.conf: project names b.md and s and not t
+# env: BASH_ENV=../../lines.sh
+# env: EXPECT=unlinked: .claude/skills/t\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+# cwd: ws/workspace/project
+status 1	. ../../mount
+# env: BASH_ENV=../lines.sh
+# cwd: ws/project-wt
+status 1	. ../mount
+# env: BASH_ENV=../../super.sh
+# cwd: ws/workspace/plain
+silent	. ../../mount
