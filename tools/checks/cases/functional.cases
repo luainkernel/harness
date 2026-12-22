@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repository functional.fixture.sh builds, each case the base and the head of a change
+# env: GIT_CONFIG_GLOBAL=/dev/null
+# env: GIT_CONFIG_NOSYSTEM=1
+# args
+# a built file moved under a directory the host does not read is named, by the name it had
+fails	base moved
+# a change of a built file is named, and one of a document is not, nor a move between paths the host does not read
+fails	base changed
+silent	base doc
+silent	base docmoved
+# and the user's diff.renames decides nothing
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.renames
+# env: GIT_CONFIG_VALUE_0=copies
+fails	base moved
