@@ -102,7 +102,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 		;;
 	Bash)
 		command=$(command_text "$input")
-		dirs=$(commands "$input" | awk '$1 == "cd" { print $2 }')
+		dirs=$(fields "$input" | awk '$1 == "cd" { print $2 }' | tr '\037' ' ')
 		while IFS= read -r target; do
 			[ -n "$target" ] || continue
 			file=$target
@@ -117,7 +117,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 			[ "${target##*/}" != MEMORY.md ] || shell=1
 		done <<< "$({
 			redirections "$input"
-			commands "$input" | awk '
+			fields "$input" | awk '
 			{
 				k = $1
 				sub(/.*\//, "", k)
@@ -126,10 +126,10 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 					edit = edit || $i ~ /^(-[^-]*i|--in-place)/
 				for (i = 2; edit && i <= NF; i++)
 					print $i
-			}'
+			}' | tr '\037' ' '
 		} | landings "$dirs" "$command" | grep -E "$MEMORY" | sort -u)"
 		# a copy into a memory is refused whatever its source holds: the call can write the source first
-		copied=$(commands "$input" | awk '
+		copied=$(fields "$input" | awk '
 			{ k = $1; sub(/.*\//, "", k); n = 0; dir = "" }
 			k == "dd" { for (i = 2; i <= NF; i++) if (sub(/^of=/, "", $i)) print $i }
 			k ~ /^(cp|mv|install|ln)$/ {
@@ -145,7 +145,7 @@ case "$(printf '%s' "$input" | jq -r '.tool_name')" in
 					sub(/.*\//, "", word[i])
 					print dir "/" word[i]
 				}
-			}' | landings "$dirs" "$command" | grep -E '(^|/)\.claude/projects/[^/]+/memory(/|$)')
+			}' | tr '\037' ' ' | landings "$dirs" "$command" | grep -E '(^|/)\.claude/projects/[^/]+/memory(/|$)')
 		;;
 esac
 [ -n "$found$links$grown$shell$copied" ] || exit 0

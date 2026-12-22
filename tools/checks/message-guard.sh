@@ -30,13 +30,13 @@ commits=$(git_words "$(words "$input")" . commit | cut -f 2- | sed 's/^/ /')
 [ -n "$commits" ] || exit 0
 
 # the files the commit's editor holds: the one GIT_EDITOR copies in, and the one -F reads under -e
-files=$(printf '%s' "$command" | sed -nE "s/.*GIT_EDITOR=[\"']?cp ([^ \"']+).*/\1/p")
-files="$files $(printf '%s\n' "$commits" | grep -E ' (-e|--edit)( |$)' | sed -nE 's/.* (-F ?|--file[= ])([^ ]+).*/\2/p')"
+files=$(printf '%s' "$command" | sed -nE "s/.*GIT_EDITOR=[\"']?cp ([^ \"']+).*/\1/p; s/.*GIT_EDITOR=[\"']cp [\"']([^\"']+).*/\1/p")
+files+=$'\n'$(printf '%s\n' "$commits" | grep -E ' (-e|--edit)( |$)' | sed -nE 's/.* (-F ?|--file[= ])([^ ]+).*/\2/p' | tr '\037' ' ')
 
-for file in $files; do
+while IFS= read -r file; do
 	[ -r "$file" ] && grep -q '^#' "$file" || continue
 	echo "message-guard: $file holds a line that opens with '#', which the editor's strip cleanup drops from the message: open it otherwise, or pass --cleanup=whitespace to keep it. MESSAGE_OK=1, as a prefix of the commit, commits it as git cleans it." >&2
 	exit 2
-done
+done <<< "$files"
 exit 0
 

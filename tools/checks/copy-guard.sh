@@ -20,7 +20,7 @@ esac
 
 cmds=$(words "$input")
 cwd=$(input_cwd "$input")
-added=$(git_runs "$cmds" "$cwd" add)
+added=$(git_words "$cmds" "$cwd" add)
 
 # the blob of each file this call stages from the tree of <dir>, a tab and its path: what each git add of it
 # would add, and what its git commit <words> takes past the index, a -a or its paths, as git add -u would
@@ -31,15 +31,14 @@ staging() {
 		printf '%s\n' "$added" | dir="$1" awk -F'\t' '$1 == ENVIRON["dir"] { print $2 }'
 		printf '%s\n' "$2" | awk '/(^| )(-a|--all|-[a-zA-Z]*a[a-zA-Z]*)( |$)/ { print "-u"; next }
 			{ for (i = 1; i <= NF; i++) if ($i !~ /^-/) paths = paths " " $i } paths != "" { print "-u --" paths }'
-	} | while read -r words; do
-		# shellcheck disable=SC2086 # the words of the add, as commands.sh split them
-		(set -f; git -C "$1" add -n --ignore-missing $words 2> /dev/null)
-	done | sed -n "s/^add '\(.*\)'\$/\1/p" | sort -u | while read -r path; do
+	} | while read -ra words; do
+		git -C "$1" add -n --ignore-missing "${words[@]//$US/ }" 2> /dev/null
+	done | sed -n "s/^add '\(.*\)'\$/\1/p" | sort -u | while IFS= read -r path; do
 		[ -f "$top/$path" ] && [ ! -L "$top/$path" ] && printf '%s\t%s\n' "$(git -C "$top" hash-object -- "$path")" "$path"
 	done
 }
 
-copies=$(git_runs "$cmds" "$cwd" commit | while IFS=$'\t' read -r dir words; do
+copies=$(git_words "$cmds" "$cwd" commit | while IFS=$'\t' read -r dir words; do
 	staging "$dir" "$words" | bash "$(dirname "$0")/copies.sh" "$dir"
 done | sort -u)
 [ -n "$copies" ] || exit 0

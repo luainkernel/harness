@@ -44,6 +44,11 @@ block	cat <<< "---\nname: feedback-new\ntype: feedback\n---\nRead the journal fi
 block	printf -- '---\x5cnname: feedback-new\x5cntype: feedback\x5cn---\x5cnRead the journal first.\x5cn' > ~/.claude/projects/p/memory/feedback_new.md
 block	printf '---\x5cnname: x\x5cntype: feedback\x5cn---\x5cnbody\x5cn' > ~/.claude/projects/p/memory/x.md
 block	echo -e "---\x5cnname: feedback-new\x5cnmetadata:\x5cn  type: feedback\x5cn---\x5cnRead the journal first." > ~/.claude/projects/p/memory/feedback_new.md
+# a memory whose name holds a space, and one a cd to such a directory leads to
+block	echo more | tee -a "$HOME/.claude/projects/p/memory/feedback spaced.md"
+block	sed -i 's/twice/three times/' "$HOME/.claude/projects/p/memory/feedback spaced.md"
+block	cp /srv/note.md "$HOME/.claude/projects/p/memory/a note.md"
+block	cd "$HOME/.claude/projects/a b/memory" && echo more | tee -a feedback_bare.md
 # a copy into a memory leaves a text the command can write before it copies, whatever the source holds
 block	cp big.md ~/.claude/projects/p/memory/MEMORY.md
 block	mv /srv/MEMORY.md "$HOME/.claude/projects/p/memory/MEMORY.md"

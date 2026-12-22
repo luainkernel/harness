@@ -37,6 +37,7 @@ check() {
 while IFS=$'\t' read -r tree words; do
 	# shellcheck disable=SC2086 # the words of the checkout, as commands.sh split them
 	set -- $words
+	set -- "${@//$US/ }"
 	args=()
 	forced=0
 	while [ $# -gt 0 ]; do
@@ -59,11 +60,12 @@ while IFS=$'\t' read -r tree words; do
 	elif [ $forced -eq 1 ]; then
 		check "$tree"
 	fi
-done < <(git_runs "$cmds" "$cwd" checkout)
+done < <(git_words "$cmds" "$cwd" checkout)
 
 while IFS=$'\t' read -r tree words; do
 	# shellcheck disable=SC2086 # the words of the restore, as commands.sh split them
 	set -- $words
+	set -- "${@//$US/ }"
 	paths=()
 	staged=0
 	worktree=0
@@ -80,7 +82,7 @@ while IFS=$'\t' read -r tree words; do
 	done
 	[ $staged -eq 1 ] && [ $worktree -eq 0 ] && continue # the index alone
 	[ ${#paths[@]} -gt 0 ] && check "$tree" "${paths[@]}"
-done < <(git_runs "$cmds" "$cwd" restore)
+done < <(git_words "$cmds" "$cwd" restore)
 
 while IFS=$'\t' read -r tree words; do
 	case " $words " in

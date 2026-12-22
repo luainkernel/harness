@@ -55,6 +55,10 @@ done
 git init -q -b master 'b\tc' && mkdir 'b\tc/.agents' 'b\tc/lib' && printf 'code=^lib/\n' > 'b\tc/.agents/harness.conf' &&
 	git -C 'b\tc' commit -q --allow-empty -m base && echo 'int a;' > 'b\tc/lib/x.c' || exit 1
 
+# spaced/, a project whose code key takes a .c of lib/ alone, with one to add whose name holds a space
+git init -q -b master spaced && mkdir spaced/.agents spaced/lib && printf 'code=^lib/.*\\.c$\n' > spaced/.agents/harness.conf &&
+	git -C spaced commit -q --allow-empty -m base && echo 'int a;' > 'spaced/lib/a b.c' || exit 1
+
 # a"b\tc/, a project whose directory's name holds a double quote and a backslash, with a file of code staged; and
 # under nojq/, a jq that is not there, as its status says
 git init -q -b master 'a"b\tc' && mkdir 'a"b\tc/.agents' 'a"b\tc/lib' && printf 'code=^lib/\n' > 'a"b\tc/.agents/harness.conf' &&

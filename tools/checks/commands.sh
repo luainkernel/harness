@@ -1858,6 +1858,11 @@ commands() {
 	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" "$GH_CANON"
 }
 
+# commands, each word a field: a space a word holds is the unit separator, and a variable stays as written
+fields() {
+	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" -v words=1 "$GH_CANON"
+}
+
 # the files the command field's redirections write, one a line, with the quotes taken off
 redirections() {
 	shell_commands "$1" "" "" "" 1 | awk -F '\t' '$1 == ">" { print $2 }'
