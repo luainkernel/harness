@@ -77,15 +77,24 @@ with what it evaluated, the pull request labelled `harness` unless the repositor
 own. The steps below follow either merge,
 and the report reaches him as it does for his own.
 
+A pull request of tests and documentation alone merges without the maintainer (`CONVENTIONS.md`,
+*Patches and commits*): every file it changes or moves lies under `tests/` or `doc/`, or is a Markdown
+file at the root. The session that reviewed it merges it, its own or a contributor's, once nothing that
+review asked is open, its fixups are folded and the CI passed on its head, by rebase, the head named,
+`MERGE_OK=1` on the merge, since `merge-guard.sh` reads only the harness by its paths. One file of
+anything else, a `Makefile` at the root or a comment in a source among them, and it waits for his review,
+and so does a test of a change that is still open: "vc não faz merge de código (a não ser harness) sem
+que eu revise antes". He gave both on 2026-12-22.
+
 A pull request the maintainer approved in his own words, once he reviewed it himself (`CONVENTIONS.md`,
 *Patches and commits*), merges the same way, by rebase, the head named, `MERGE_OK=1` on the
 merge in place of the review's status: its fixups folded, with `git rebase -i --autosquash`, into a
 head whose tree is the one he read, the messages re-read against it, waiting for no CI and running no
 suite, "o que aprovar, pode seguir sem CI e sem suite" (2026-11-15). One of his own account carries no
-GitHub approval, so his word is the approval. An approval posted on GitHub at his order, as the answer
-`D40A` had one posted on luainkernel/lunatik#2846, is no word of his on the merge
-(luainkernel/harness#761). A project whose `replaces` key names `merge` keeps a rule of its own in place
-of this one. The steps below then run as after any merge.
+GitHub approval, so his word is the approval: "o que eu aprovar, vc pode mergear vc mesmo". An approval
+posted on GitHub at his order, as the answer `D40A` had one posted on luainkernel/lunatik#2846, is no
+word of his on the merge (luainkernel/harness#761). A project whose `replaces` key names `merge` keeps a
+rule of its own in place of these two. The steps below then run as after any merge.
 
 # 1. Read the merge
 
