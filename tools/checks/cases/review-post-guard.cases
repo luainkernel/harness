@@ -376,6 +376,24 @@ block	gh pr comment 5 --delete-last
 block	gh issue comment 5 --delete-last
 pass	gh api -X DELETE repos/o/r/pulls/comments/9/reactions/1
 pass	gh api -X DELETE repos/o/r/issues/5/labels/x
+# the deletion of an issue, which takes every comment on it: by its number or its URL, with --yes or without, gh
+# asking nothing where it has no terminal, with -R wherever gh reads it, and wherever the command stands
+block	gh issue delete 5 --yes
+block	gh issue delete --yes 5
+block	gh issue delete 5
+block	gh issue delete https://github.com/o/r/issues/5 --yes
+block	gh issue delete 5 -R o/r --yes
+block	gh -R o/r issue delete 5 --yes
+block	gh issue --repo=o/r delete 5 --yes
+block	cd sub && gh issue delete 5 --yes
+block	(gh issue delete 5 --yes)
+block	echo "$(gh issue delete 5 --yes)"
+block	N=5; gh issue delete "$N" --yes
+block	V=delete; gh issue "$V" 5
+pass	gh issue close 5
+pass	gh issue list
+pass	echo 'gh issue delete 5 --yes'
+pass	gh issue close 5 -r 'gh issue delete 5'
 # the marker lifts the refusal of the act, an assignment before each write of a review or a comment, and no text's
 pass	ACT_OK=1 gh pr review 5 --approve
 pass	ACT_OK=1 gh api -X POST repos/o/r/pulls/5/reviews -f event=REQUEST_CHANGES
@@ -383,6 +401,8 @@ pass	ACT_OK=1 gh api repos/o/r/pulls/5/reviews --input approve.json
 pass	ACT_OK=1 gh api --method=delete repos/o/r/pulls/comments/9
 pass	ACT_OK=1 gh api -X POST 'repos/o/r/pulls/5/reviews?event=APPROVE'
 pass	ACT_OK=1 gh pr comment 5 --delete-last
+pass	ACT_OK=1 gh issue delete 5 --yes
+block	ACT_OK=1 gh issue delete 5 && gh issue delete 6
 pass	ACT_OK=1 gh api -X DELETE repos/o/r/issues/comments/9 && gh api repos/o/r/issues/5/comments
 block	ACT_OK=1 gh pr review 5 -a && gh api -X DELETE repos/o/r/issues/comments/9
 block	export ACT_OK=1; gh pr review 5 -a
