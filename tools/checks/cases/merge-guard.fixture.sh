@@ -47,7 +47,10 @@
 # status. #70, #73 and #74 bump the mount with a check in place of the written files, #70 to the commit #67 pins, #73 to
 # the one #40 does and #74 to the one #10 does, and #75 is #74 with a source of the project in place of the check, the
 # heads of the four carrying no status and named by a comment. #71 and #72 are #67 whose submodule and whose tree
-# GitHub does not answer for, the heads of the three carrying the status. Every tree holds the submodules harness and
+# GitHub does not answer for, the heads of the three carrying the status. #76 to #82 change what a session loads, their
+# heads carrying no status and named by a comment: #76 is #61 without the settings, #77 changes a project's CLAUDE.md
+# alone, #78 its .claude/CLAUDE.md, #79 its AGENTS.md, #80 is #77 asked of luainkernel/harness, #81 removes the
+# CLAUDE.md and #82 is #77 with a cases file of its name. Every tree holds the submodules harness and
 # lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
@@ -86,6 +89,7 @@ variant 6565656565656565656565656565656565656565 sh -c "mkdir .agents && echo re
 variant 6666666666666666666666666666666666666666 rm .claude/settings.json
 variant 6767676767676767676767676767676767676767 true
 variant 6868686868686868686868686868686868686868 true
+variant 7676767676767676767676767676767676767676 sh -c "echo @NOTES.md >> CLAUDE.md"
 tar -czf tars/2020202020202020202020202020202020202020.tgz --transform 's,^pin,mount,' pin
 cat > stub/gh <<'STUB'
 #!/bin/sh
@@ -173,7 +177,14 @@ case "$*" in
 	*/issues/15/comments*) echo 'The defect before and the case after' ;;
 	*/issues/16/comments*) echo 'The defect before and the case after, on 161616161' ;;
 	*/commits/1[456]1[456]*/status\ *) ;;
-	*/pulls/6[0-9]/commits*|*/pulls/5[89]/commits*|*/pulls/7[0-5]/commits*) echo 'harness: bump the mount' ;;
+	*/pulls/6[0-9]/commits*|*/pulls/5[89]/commits*|*/pulls/7[0-9]/commits*|*/pulls/8[0-2]/commits*) echo 'harness: bump the mount' ;;
+	*/pulls/76/files*) printf 'harness\nCLAUDE.md\n' ;;
+	*/pulls/77/files*|*/pulls/80/files*) echo CLAUDE.md ;;
+	*/pulls/78/files*) echo .claude/CLAUDE.md ;;
+	*/pulls/82/files*) printf 'CLAUDE.md\ntools/checks/cases/CLAUDE.md.cases\n' ;;
+	*/pulls/79/files*) echo AGENTS.md ;;
+	*/pulls/81/files*) printf '%s\n' '[{"status": "removed", "filename": "CLAUDE.md"}]' | comments "$@" ;;
+	*/issues/7[6-9]/comments*|*/issues/8[0-2]/comments*) echo 'The defect before and the case after, on 767676767, 777777777, 787878787, 797979797, 808080808, 818181818 and 828282828' ;;
 	*/pulls/68/files*) printf 'lua\n.claude/settings.json\nCLAUDE.md\n' ;;
 	*/pulls/5[89]/files*|*/pulls/6[12579]/files*|*/pulls/7[12]/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\n' ;;
 	*/pulls/63/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\ntools/checks/cases.sh\n' ;;
@@ -184,7 +195,7 @@ case "$*" in
 	*/issues/7[0345]/comments*) echo 'The defect before and the case after, on 707070707, 737373737, 747474747 and 757575757' ;;
 	*/pulls/64/files*) printf '.claude/settings.json\nCLAUDE.md\n' ;;
 	*/pulls/66/files*) printf 'harness\n.claude/settings.json\n' ;;
-	*/pulls/5[89]\ *|*/pulls/6[0-9]\ *|*/pulls/7[0-5]\ *) n=${*#*/pulls/}; n=${n%% *}
+	*/pulls/5[89]\ *|*/pulls/6[0-9]\ *|*/pulls/7[0-9]\ *|*/pulls/8[0-2]\ *) n=${*#*/pulls/}; n=${n%% *}
 		sha=$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)
 		printf 'open\tmaster\tcases\t%s\n' "$sha" ;;
 	*/pulls/[78]\ *|*/pulls/53\ *) printf 'open\tmaster\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
@@ -211,11 +222,11 @@ case "$*" in
 	*/git/trees/*) printf '%s\n' '{"tree": [{"path": "tools", "type": "tree"}, {"path": "harness", "type": "commit"}, {"path": "lua", "type": "commit"}]}' | comments "$@" ;;
 	*/contents/harness\?ref=6767*|*/contents/harness\?ref=7[02]7[02]*) printf 'submodule\t2222222222222222222222222222222222222222\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/lua\?ref=6868*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/lua.git\n' ;;
-	*/contents/harness\?ref=[56][0-9]*|*/contents/harness\?ref=7[45]7[45]*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/harness\?ref=[56][0-9]*|*/contents/harness\?ref=7[456]7[456]*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/.claude/settings.json\?ref=master*) cat @DIR@/../base.json ;;
 	*repos/luainkernel/lua/tarball/*|*/tarball/2222*) touch "@DIR@/../fetched"; exit 1 ;;
 	*/tarball/*) cat "@DIR@/${*##*/}.tgz" ;;
-	*/commits/7[0345]7[0345]*/status\ *|*/commits/5[89]5[89]*/status\ *|*/commits/6[0-6]6[0-6]*/status\ *|*/commits/6868*/status\ *|*/commits/6969*/status\ *) ;;
+	*/commits/7[0345]7[0345]*/status\ *|*/commits/5[89]5[89]*/status\ *|*/commits/6[0-6]6[0-6]*/status\ *|*/commits/6868*/status\ *|*/commits/6969*/status\ *|*/commits/7[6-9]7[6-9]*/status\ *|*/commits/8[0-2]8[0-2]*/status\ *) ;;
 	*/luainkernel/harness/tags*) printf '2020202020202020202020202020202020202020\n2121212121212121212121212121212121212121\n2222222222222222222222222222222222222222\n' ;;
 	*/luainkernel/harness/compare/master...2222222222222222222222222222222222222222\ *) echo ahead ;;
 	*/compare/master...*) echo behind ;;

@@ -74,6 +74,18 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/73/merge -f merge_method=rebase
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/74/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/75/merge -f merge_method=rebase
+# what a session of a project loads from its root, CLAUDE.md and .claude/CLAUDE.md, merges on no proof, but the
+# CLAUDE.md the mount's scripts write beside a bump: not one they do not write, with the mount or alone, nor its removal,
+# and a cases file of its name, which none runs, brings no proof
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/76/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/77/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/78/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/81/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/82/merge -f merge_method=rebase
+# the AGENTS.md it imports is text, which merges on its proof (CONVENTIONS.md), and the harness's own repository
+# tracks no CLAUDE.md, so none there is held apart from its AGENTS.md
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/79/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/80/merge -f merge_method=rebase
 # a pull request of the harness's own repository is the harness whole, its README and its licenses too
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/13/merge -f merge_method=rebase
 # a pull request merges on a proof that names its head, posted by the account that opened it, unless it

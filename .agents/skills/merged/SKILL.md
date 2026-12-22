@@ -223,7 +223,7 @@ the scripts above write for it: `merge-guard.sh` reads those two files as part o
 key of the settings but `hooks` is the base's (luainkernel/harness#619). A bump whose settings or
 `CLAUDE.md` is anything else, a hook written by hand or another key changed, wants the
 `agent-review` status of its own head beside its pin's, and no proof takes it, since `gh_proved`
-holds a project's settings.
+holds a project's settings and `CLAUDE.md`.
 
 The bump's body says what the release changes for the project, from its notes, and the line that names
 the move of the mount to its tag; its reader, as the pr-prep skill runs it, reads it once, `reads: 1`
