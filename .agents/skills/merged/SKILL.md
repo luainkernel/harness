@@ -81,7 +81,9 @@ A pull request of tests and documentation alone merges without the maintainer (`
 *Patches and commits*): every file it changes or moves lies under `tests/` or `doc/`, or is a Markdown
 file at the root. The session that reviewed it merges it, its own or a contributor's, once nothing that
 review asked is open, its fixups are folded and the CI passed on its head, by rebase, the head named,
-`MERGE_OK=1` on the merge, since `merge-guard.sh` reads only the harness by its paths. One file of
+through the `merge` route above and with no mark: `merge-guard.sh` passes it on that CI and the
+`agent-review` status of the head, which the `agent-review` route sets. One of its own may change files of
+the harness beside them; a contributor's that changes one, or the harness alone, waits for him. One file of
 anything else, a `Makefile` at the root or a comment in a source among them, and it waits for his review,
 and so does a test of a change that is still open: "vc não faz merge de código (a não ser harness) sem
 que eu revise antes". He gave both on 2026-12-22.
