@@ -7,10 +7,11 @@
 # from the one being rewritten keeps the commits it drops. They surface later as a
 # duplicate of a commit that no longer exists, in a pull request nobody edited.
 # AGENTS.md covers a branch checked out elsewhere and the body a rewrite invalidates;
-# this covers the branches based on it, which is what `git push --force` cannot see, and the commits of
+# this covers the branches that keep what it drops, which `git push --force` cannot see, and the commits of
 # another account, which a lease taken from the head that holds them lets go.
-# Blocks (exit 2) a forced push, --force, --force-with-lease, -f or a refspec opening with +, of a
-# branch other branches descend from, or one that drops a commit of another account. Both read the head
+# Blocks (exit 2) a forced push, --force, --force-with-lease, -f or a refspec opening with +, that drops
+# a commit of another account, or one another local branch holds and the trunk of origin does not, the trunk
+# not read where the push writes it. Both read the head
 # the push replaces, which a restack has already moved the local branch away from: the head the lease
 # names for the refspec's destination, else the remote-tracking ref, else the local branch of that name,
 # and under -f or +, which read no lease, the head git ls-remote reads at the URL the push writes, run with
@@ -227,18 +228,24 @@ while IFS= read -r run; do
 		fi
 		git -C "$tree" merge-base --is-ancestor "$old" "$src" 2> /dev/null && continue
 		dropped=$(foreign "$old" "$src")
-		based=$(git -C "$tree" for-each-ref --format='%(refname:short)' --contains "$old" refs/heads | grep -vx "$dst")
-		[ -n "$dropped$based" ] || continue
+		# a branch may start below <old>, so each commit dropped is asked for; a trunk ref the checkout lacks is
+		# ignored; xargs splits a long range and runs nothing on an empty one, where for-each-ref lists every branch
+		trunk=$(project_trunk "$tree")
+		[ "$dst" != "$trunk" ] || trunk=
+		holders=$(git -C "$tree" rev-list --ignore-missing "$old" --not ${src:+"$src"} ${trunk:+"refs/remotes/origin/$trunk"} -- |
+			sed 's/^/--contains=/' |
+			xargs -r git -C "$tree" for-each-ref --format='%(refname:short)' refs/heads | sort -u | grep -vxF "$dst")
+		[ -n "$dropped$holders" ] || continue
 		{
 			if [ -n "$dropped" ]; then
 				echo "rewrite-guard: this push drops commits of '$dst' that another account wrote or committed:"
 				printf '%s\n' "$dropped"
 				echo "rewrite-guard: keep them in the head pushed, or re-run with REWRITE_OK=1 as a prefix of the push once their owner agreed."
 			fi
-			if [ -n "$based" ]; then
-				echo "rewrite-guard: these branches are based on '$dst' and keep what this push drops:"
-				printf '  %s\n' $based
-				echo "rewrite-guard: rebase them onto the rewritten branch, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale."
+			if [ -n "$holders" ]; then
+				echo "rewrite-guard: these branches keep commits this push drops from '$dst':"
+				printf '  %s\n' $holders
+				echo "rewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale."
 			fi
 		} >&2
 		exit 2

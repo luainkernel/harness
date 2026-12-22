@@ -603,13 +603,14 @@ runs it over its title and its subjects, `review.js`'s reviewer over the title i
 returns corrected, and the `harness-body-reader` agent restates the title from the title alone before it
 reads the body.
 
-`rewrite-guard.sh`, wired before a shell call, refuses a forced push of a branch other branches are
-based on, naming them: they keep the commits the push drops, and those surface later as a duplicate
+`rewrite-guard.sh`, wired before a shell call, refuses a forced push that drops a commit another local
+branch holds, naming each: it keeps what the push drops, which surfaces later as a duplicate
 of a commit that no longer exists, in a pull request nobody edited. It reads the push through
-`commands.sh`, since the raw text read an `rm -f` beside a quoted push as one, and reads those branches
-against the head the push replaces, the one its lease names, else the remote-tracking ref, else the
-local branch, and under `-f` or `+` the one the remote holds: a restack moves the local branch to the new head before the push, and the branches based
-on that are the ones already rebased. A forced push that names no refspec, the remote alone or nothing
+`commands.sh`, since the raw text read an `rm -f` beside a quoted push as one, and the head it replaces,
+the one its lease names, else the remote-tracking ref, else the local branch, and under `-f` or `+` the one
+the remote holds: a branch holding any commit of it that neither the pushed head nor, where the push writes
+another branch, the trunk of origin holds is named, one started below that head too, and one rebased
+already is not. A forced push that names no refspec, the remote alone or nothing
 past its options, is refused and asked to name the branch: git pushes what `push.default`, `--all` or
 `--mirror` resolves, which its words do not carry, and the guard passed every such push
 (luainkernel/harness#148), as it passed `:` and a pattern, which write every branch they match, and a

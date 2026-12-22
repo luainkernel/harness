@@ -242,3 +242,30 @@ block	git push --tags origin +ahead
 pass	git push --tags origin ahead
 pass	git push -f --follow-tags origin ahead
 pass	REWRITE_OK=1 git push -f --tags origin ahead
+# a branch that holds any commit the push drops, one below the head replaced among them (luainkernel/harness#704),
+# whether that head is read from the tracking ref, the lease, the remote or the local branch
+block	git push --force-with-lease origin low
+block	git push --force-with-lease=moved:moved.old origin moved
+block	git push -f origin moved
+block	git push -f origin :moved
+block	git push --force-with-lease https://example.invalid/r.git bare.new:bare
+block	git push --force-with-lease origin point
+block	git push --force-with-lease origin v1.0
+# the side a merge brought in is dropped too, and so is what sibling keeps of the old base-a
+block	git push --force-with-lease origin forked
+block	git push --force-with-lease origin upper
+# a branch rebased already, one that starts below what the rewrite keeps, and one on the trunk, a delete
+# of a branch the trunk holds included (luainkernel/harness#59)
+pass	git push --force-with-lease origin rebased
+pass	git push --force-with-lease origin amend
+pass	git push --force-with-lease origin over
+pass	git push -f origin :onto
+# neither the destination nor the branch the push reads holds what another keeps
+pass	git push --force-with-lease origin fix:into
+# cwd: on-fix
+pass	git push --force-with-lease origin HEAD:into
+# a trunk the checkout lacks is passed over, and a push of the trunk leaves nothing of it out
+# cwd: untrunked
+block	git push --force-with-lease origin topic
+# cwd: trunked
+block	git push --force-with-lease origin master
