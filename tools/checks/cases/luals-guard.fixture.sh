@@ -6,13 +6,15 @@
 # Builds, in the empty directory <dir>, the repositories luals-guard.cases pushes from, each one commit
 # past the trunk its origin/master names: added/, whose commit adds a local nobody reads; inherited/,
 # whose trunk holds such a local and whose commit adds a line beside it; and bare/, as added/ with no
-# .luarc.json; 'sp ace'/, as added/ under a path that holds a space; and slipped/ and kept/, whose commit renames a.lua to b.lua and edits it, adding such a local
-# in the first and, in the second, leaving the one its trunk holds. Then declared/ and undeclared/, two
-# directories under one .luarc.json, whose commit adds to a/ a
-# field of the class Licences, which b/ declares in declared/ and no file does in undeclared/. Beside them a
-# lua-language-server on stub/ reports each line that declares the local `unused`, and each field of a class
-# no file under the directory it is given declares, as the server reads the workspace it is handed, so the
-# verdicts read the guard and not the server a machine has.
+# .luarc.json; 'sp ace'/, as added/ under a path that holds a space; and slipped/ and kept/, whose commit renames
+# a.lua to b.lua and edits it, adding such a local in the first and, in the second, leaving the one its trunk
+# holds. Then blank/, accented/ and bracketed/, whose commit adds such a local in a file named with a space,
+# with a byte past ASCII and with a glob that matches ab.lua of the trunk. Then declared/ and undeclared/, two
+# directories under one .luarc.json, whose commit adds to a/ a field of the class Licences, which b/ declares
+# in declared/ and no file does in undeclared/. Beside them a lua-language-server on stub/ reports each line
+# that declares the local `unused`, and each field of a class no file under the directory it is given
+# declares, as the server reads the workspace it is handed, so the verdicts read the guard and not the server
+# a machine has.
 #
 # Usage: bash tools/checks/cases/luals-guard.fixture.sh <dir>
 
@@ -35,6 +37,17 @@ repo slipped "$body"$'\nreturn a + b + c + d' "$body"$'\nlocal unused = 1\nretur
 repo kept $'local unused = 1\n'"$body"$'\nreturn a + b + c + d' $'local unused = 1\n'"$body"$'\nreturn a + b + c' b.lua || exit 1
 repo 'sp ace' 'return 1' $'local unused = 1\nreturn 1' || exit 1
 repo bare 'return 1' $'local unused = 1\nreturn 1' && git -C bare rm -q .luarc.json && git -C bare commit -q -m "a: drop" || exit 1
+
+# <repo> whose trunk holds ab.lua and whose commit adds such a local in <path>
+odd() {
+	git init -q -b work "$1" && echo '{}' > "$1/.luarc.json" && echo 'return 1' > "$1/ab.lua" &&
+		git -C "$1" add . && git -C "$1" commit -q -m root &&
+		git -C "$1" update-ref refs/remotes/origin/master HEAD &&
+		printf 'local unused = 1\nreturn 1\n' > "$1/$2" && git -C "$1" add . && git -C "$1" commit -q -m "a: grow"
+}
+odd blank 'a b.lua' || exit 1
+odd accented 'é.lua' || exit 1
+odd bracketed 'a[b].lua' || exit 1
 
 # <repo> whose trunk holds a/x.lua and b/<other>.lua, the class <class> declared there, and whose commit
 # gives a/x.lua a field of the class Licences
