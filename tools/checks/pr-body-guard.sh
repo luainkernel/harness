@@ -9,7 +9,9 @@
 # they run as long as the release. This blocks (exit 2) a gh write to pulls, issues or
 # releases whose body, a file named by -F body=@, --body-file, --notes-file, -F or
 # --input, the check fails on,
-# printing the findings; silent (exit 0) on everything else. It also blocks a write to
+# printing the findings; silent (exit 0) on everything else. It also blocks a body of white
+# space alone, from the file or the JSON, which GitHub takes in place of the body an edit
+# finds there, and a write to
 # GitHub whose text no guard reads, curl's, a GraphQL mutation's and the issue import API's,
 # and a gh write whose repository no guard reads, one its command runs under GH_REPO or that
 # names it by its id.
@@ -49,7 +51,7 @@ script_guard "$input" pr-body-guard
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*) ;;
+	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*) ;;
 	*) exit 0 ;;
 esac
 
@@ -153,9 +155,13 @@ check() {
 			fi
 			hidden "$post" "$tmp/fields" "$file, the JSON the write sends,"
 			jq -e 'has("body")' "$file" > /dev/null || continue
-			jq -r .body "$file" > "$tmp/body"
+			jq -r '.body // empty' "$file" > "$tmp/body"
 			shown="$file .body"
 			file=$tmp/body
+		fi
+		if ! grep -q '[^[:space:]]' "$file"; then
+			echo "pr-body-guard: $shown holds no text, and GitHub takes it as the body, in place of the one an edit finds there: write the text, or leave the body out of a write that changes something else." >&2
+			exit 2
 		fi
 
 		scan=$file

@@ -173,6 +173,21 @@ pass	gh api -X PATCH repos/luainkernel/lua/issues/5 -F body=@table.md
 block	gh api -X PATCH repos/luainkernel/lua/issues/5 -F body=@fifo.md
 pass	gh issue edit 5 --body-file new.md
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/5 -F body=@new.md
+# a body of white space alone, from a body file or the JSON an --input sends, replaces the text the issue or the
+# pull request has, whoever wrote it, and so is refused; one with text passes, and JSON with no body leaves it
+block	gh issue edit 5 -R luainkernel/lunatik --body-file newline.txt
+pass	gh issue edit 5 -R luainkernel/lunatik --body-file new.md
+block	gh issue edit 26 --body-file blank.txt
+block	gh issue edit 26 --body-file empty.json
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@newline.txt
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 --input newline-body.json
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 --input null-body.json
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 --input text-body.json
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 --input good-title.json
+block	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@newline.txt
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@silent.md
+block	gh release edit v1 --notes-file newline.txt
+pass	gh release edit v1 --notes-file new.md
 # GitHub's REST API reads a pull request as an issue, and gh issue edit takes its number: an issue edit that gives a
 # title or a body is a pull request's where GitHub answers that the number it names is one, asked where gh runs it
 block	gh api -X PATCH repos/luainkernel/lunatik/issues/25 -F body=@unread.md
