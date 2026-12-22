@@ -58,3 +58,40 @@ status 1	. ../mount
 # env: BASH_ENV=../../super.sh
 # cwd: ws/workspace/plain
 silent	. ../../mount
+# from here each case hands a checkout, and no harness, to a copy of the check in a mount, as the hook a
+# worktree takes from its repository runs the main checkout's
+# cwd:
+# env: BASH_ENV=copy.sh
+# env: COPY=proj/harness/tools/checks/unlinked.sh
+# env: EXPECT=
+silent	proj
+# env: EXPECT=unlinked: .claude/rules/c.md\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+status 1	wtbumped
+# a worktree whose mount is not checked out, and one of a branch from before the mount, compare nothing
+# env: EXPECT=unlinked: harness holds no checkout of the harness, so nothing was compared
+silent	wtbare
+silent	wtold
+# a worktree of a project over a layer, and of one that is itself a submodule
+# env: EXPECT=
+# env: COPY=layered/layer/harness/tools/checks/unlinked.sh
+silent	wtlayer
+# env: COPY=super/proj/harness/tools/checks/unlinked.sh
+silent	wtsub
+# a worktree of the harness's own checkout, judged by that checkout's copy
+# env: COPY=src/harness/tools/checks/unlinked.sh
+silent	harness-wt
+# the hook of a worktree exports its GIT_DIR: the worktree passes, one link removed fails on that link alone, and
+# another repository's checkout is still judged against the mount the copy is in
+# env: BASH_ENV=../copy.sh
+# env: COPY=../proj/harness/tools/checks/unlinked.sh
+# cwd: wt
+# env: GIT_DIR=../proj/.git/worktrees/wt
+silent	../wt
+# cwd: wtrule
+# env: GIT_DIR=../proj/.git/worktrees/wtrule
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+status 1	../wtrule
+# cwd: other
+# env: GIT_DIR=../other/.git
+# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/b.md\nunlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill of the harness only through a link under .claude/: link the file the mount holds, or name it under the omits key of .agents/harness.conf where a file of the project's own stands in its place.
+status 1	../other
