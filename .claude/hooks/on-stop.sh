@@ -12,7 +12,8 @@
 # tools/checks/session-dir.sh names for the session, and tools/checks/handoff-wait.sh over its
 # hand-off, and sends it back once when it hands the maintainer a decision without the question, the
 # options and a recommendation, plans on a third party before the session's own access failed,
-# recommends an option for keeping an API, lays out a decision in a turn that wrote no file of the
+# recommends an option for keeping an API, for what it leaves undone, its size or a path nothing uses,
+# lays out a decision in a turn that wrote no file of the
 # decisions, or ends a turn that wrote one with options under a question with no ID, runs past 30
 # lines naming no txt of the session the turn wrote, asks for a reboot nothing captured for, hands him
 # a long command to copy, cites a rule it does not quote from the tree, runs long without a TL;DR,
