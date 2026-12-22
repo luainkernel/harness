@@ -12,8 +12,8 @@
 # printing the findings; silent (exit 0) on everything else. It also blocks a body of white
 # space alone, from the file or the JSON, which GitHub takes in place of the body an edit
 # finds there, and a write to
-# GitHub whose text no guard reads, curl's, a GraphQL mutation's and the issue import API's,
-# and a gh write whose repository no guard reads, one its command runs under GH_REPO or that
+# GitHub whose text no guard reads, curl's, a GraphQL mutation's, the issue import API's and the
+# title or the body gh project gives a draft issue of a board, and a gh write whose repository no guard reads, one its command runs under GH_REPO or that
 # names it by its id.
 # Reads the command field of the raw hook input through commands.sh: the description
 # beside it and the commands chained with the write are not the write. The body file goes
@@ -497,6 +497,10 @@ environment "$(assignments "$input")" "$repo"
 refuse '^repositories/' "gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it."
 refuse "$repo/import/issues" "no guard reads the text of a write to the issue import API: open the issue with gh api repos/<owner>/<name>/issues or gh issue create, where the guards read its title and body."
 expanded "$parts"
+if gh_writes "$parts" 'project item-(create|edit)' '^$' | grep -qE ' --(title|body)[ =]'; then
+	echo "pr-body-guard: no guard reads the title or the body of a project's draft issue: open the issue with gh issue create, where the guards read both, and add it to the board with gh project item-add." >&2
+	exit 2
+fi
 pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
 cmds=$cmds$'\n'$pulled
 parts=$parts$'\n'$pulled
