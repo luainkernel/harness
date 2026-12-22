@@ -17,11 +17,16 @@
 # documented a limit because over B it "adds nothing to the root for two sequences nothing in the tree
 # runs", and then "deveria ter um hook para questionar o merito sempre" (luainkernel/harness#626). What an
 # option leaves undone, its size and a path nothing uses hold for every option, so they buy none.
+# The incidence and the users are asked of every decision whatever its words, since no line of it shows
+# them: a line above its recommendation, which opens with the mark 🔎, says what
+# reaching the defect takes and whether a run reproduced it or only a reading found it, and who uses the
+# path, in the tree and in the known consumers (luainkernel/harness#626).
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, brings two without their table, recommends an option for keeping
-# an API or for what it leaves undone, its size or a path nothing uses, or recommends one without naming
-# each other option it beats, prints the lines that do and exits 1; silent in a project that replaces the decision
+# an API or for what it leaves undone, its size or a path nothing uses, recommends one without naming
+# each other option it beats, or brings one without the line that answers its merit, prints the lines
+# that do and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 #
 # Usage: bash tools/checks/decision.sh <file>...
@@ -48,6 +53,13 @@ absent=(
 	'leaves? [^.;]{0,40} as (it )?(stands|is)\b|(stays|remains) (as it is|as is|unchanged)|(fica(m)?|permanece(m)?|deixa|mant(é|e)m)( [^.;]{0,40})? como est(á|a|ão|ao)'
 )
 absence=$(IFS='|'; echo "${absent[*]}")
+# the mark that opens the line of the merit, and a row a question it answers, `question=what says it`
+reach='^[[:space:]>*-]*🔎'
+answers=(
+	'whether a run reproduced it or only a reading found it=(^|[^[:alpha:]])(ran|runs?|reproduc[a-z]*|measured|traced|read|reading|rodou|rodei|executou|executei|reproduz[a-z]*|mediu|medimos|leitura|lemos|lid[oa]|rastre[a-z]*)([^[:alpha:]]|$)'
+	'who uses the path in the tree=tree|(á|a)rvore'
+	'who uses the path in the known consumers=consumers?|consumidor'
+)
 
 status=0
 for file in "$@"; do
@@ -115,6 +127,27 @@ for file in "$@"; do
 				status=1
 			fi
 		fi
+		# the line that answers the merit, above each recommendation, its paragraph read as one line
+		while IFS=$'\t' read -r place text; do
+			if [ -z "$text" ]; then
+				echo "$file: the recommendation on line $place has no line above it that answers its merit; add \"🔎 <what reaching the defect takes, whether a run reproduced it or only a reading found it>; <who uses the path, in the tree and in the known consumers>\""
+				status=1
+				continue
+			fi
+			missing=""
+			for answer in "${answers[@]}"; do
+				grep -qiE "${answer#*=}" <<< "$text" || missing="$missing, ${answer%%=*}"
+			done
+			[ -z "$missing" ] && continue
+			echo "$file: the line above the recommendation on line $place, which answers its merit, does not say${missing#,}"
+			status=1
+		done < <(re="$recommendation" at="$reach" opt="$option" awk '
+			function said(s) { gsub(/"[^"]*"/, "", s); gsub(/`[^`]*`/, "", s); return s }
+			{ line = said($0); low = tolower(line) }
+			low ~ ENVIRON["re"] { print NR "\t" text; text = ""; mode = "rec"; next }
+			low ~ ENVIRON["at"] { text = text " " line; mode = "reach"; next }
+			line ~ /^[[:space:]]*$/ { mode = ""; next }
+			mode == "reach" && low !~ ENVIRON["opt"] { text = text " " line }' "$file")
 	fi
 	# a decision reported as taken, or said to be none, hands nothing over
 	said=$(printf '%s\n' "$said" | sed -E "s/\b(foi|por|was|n(ã|a)o (pede|precisa de|exige)|nenhuma|needs no|is not)( a| the)? ($handoff)//gI")

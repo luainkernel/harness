@@ -7,6 +7,8 @@ block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@thir
 pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@third-named.md
 block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@line.md
 block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@merit.md
+block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@merit-bare.md
+pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@merit-line.md
 pass	cd sub && gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@post.md
 pass	gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input review.json
 block	gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input bare.json

@@ -23,18 +23,18 @@ written or judged.
   names who decides and not what. The options include the smallest change that makes the defect
   unreachable, or, for a need a consumer states, the one that changes nothing in this tree, or, for a
   limit nobody reaches, the clause that documents it, its issue kept open, and each larger one says
-  what it buys over it. Each decision carries an ID, `D1`, `D2`,
+  what it buys over it. A decision answers on a `🔎` line what reaching the defect takes, run or
+  reading, and who uses the path, and carries an ID, `D1`, `D2`,
   kept until it is answered, so the answer is `D3 B`; a text that brings two or more opens with a table
   of them, the ID, the question, the options and the recommendation in a few words each, and gives below
-  each ID what its options change. `tools/checks/decision.sh` names a decision without its ID, and two
-  without the table.
+  each ID what its options change. `tools/checks/decision.sh` names a decision without its ID or its
+  `🔎`, and two without the table, on every path.
 * A recommendation's reason is what the option buys. That an option leaves an API as it stands is
   not one: the break is a cost of the option that makes it, weighed with the API's users counted, in
-  the tree and in the known consumers, against what that option buys. Nor is its being the smallest,
-  changing or adding nothing, or meeting what nothing in the tree runs: each holds for every option.
-  The reason is what the option buys over each other, named by its letter, `B, because over A it ...
-  and over C it ...`; `tools/checks/decision.sh` names one that rests on any of these, whatever its
-  words, or leaves an option unnamed, asking its merit on every path.
+  the tree and in the known consumers, against what that option buys. Nor is its size, nor that it
+  changes nothing or meets what nothing runs: each holds for every option. It says what it buys
+  over each other, by its letter, `B, because over A ... and over C ...`; `decision.sh` names one that
+  does not, or rests on any of these, whatever its words.
 * The decisions and the questions that wait on the maintainer live in one file a session,
   `/tmp/session-<name>/decisions.txt`, `<name>` the session's title, for every repository the session
   works on, in his language. The session keeps each decision as an item of `decisions-items.txt` in that
