@@ -12,7 +12,8 @@
 # printing the findings; silent (exit 0) on everything else. It also blocks a body of white
 # space alone, from the file or the JSON, which GitHub takes in place of the body an edit
 # finds there; a write to GitHub whose text no guard reads, curl's, a GraphQL mutation's,
-# the issue import API's, the title or the body gh project gives a draft issue of a board,
+# the issue import API's, the title or the body gh project gives a draft issue of a board
+# or gh pr revert the pull request it opens,
 # and a body or a title gh api sends, as a field or in the JSON of --input, to an endpoint
 # where no guard reads it; and a gh write whose repository no guard reads, one its command
 # runs under GH_REPO or that names it by its id.
@@ -515,13 +516,19 @@ cmds=$(gh_commands "$input")
 parts=$(gh_commands "$input" words)
 repo='^repos/[^/]+/[^/]+'
 # the writes of gh's own commands the guards read
-verbs='pr (create|new|edit|merge|review|comment|close|reopen)|issue (create|new|edit|comment|close|reopen)|release (create|new|edit)'
+verbs='pr (create|new|edit|merge|review|comment|close|reopen|revert)|issue (create|new|edit|comment|close|reopen)|release (create|new|edit)'
 environment "$(assignments "$input")" "$repo"
 refuse '^repositories/' "gh api names the repository of this write by its id, which no guard reads: name it as repos/<owner>/<name>, where the guards read it."
 refuse "$repo/import/issues" "no guard reads the text of a write to the issue import API: open the issue with gh api repos/<owner>/<name>/issues or gh issue create, where the guards read its title and body."
 expanded "$parts"
 if gh_writes "$parts" 'project item-(create|edit)' '^$' | grep -qE ' --(title|body)[ =]'; then
 	echo "pr-body-guard: no guard reads the title or the body of a project's draft issue: open the issue with gh issue create, where the guards read both, and add it to the board with gh project item-add." >&2
+	exit 2
+fi
+# GitHub writes a bare revert's title and body itself
+reverts=$(gh_writes "$parts" 'pr revert' '^$')
+if [ -n "$(gh_title "$reverts")$(gh_body "$reverts")" ]; then
+	echo "pr-body-guard: no guard reads the title or the body gh pr revert is given: run it with no --title, --body or --body-file, then give the pull request it opens its own by editing it, where the guards read both." >&2
 	exit 2
 fi
 unguarded "$(gh_writes "$parts" '' '' | grep -E '^([^ ]*/)?gh api ' | grep -vE "^[^ ]* api ($guarded)( |\$)")"

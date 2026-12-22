@@ -689,3 +689,17 @@ block	GH_TOKEN=x . ./post.sh
 pass	bash read.sh
 pass	sh missing.sh
 block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\nEOF\nsh new.sh
+# gh pr revert opens a pull request under the title and the body it is given, which no guard reads there: bare,
+# GitHub writes both
+pass	gh pr revert 5
+pass	gh pr revert 5 --draft -R luainkernel/lua
+block	gh pr revert 5 --title 'fifo: a megabyte buffer loads'
+block	gh pr revert 5 -t x
+block	gh pr revert 5 --body 'A fifo.'
+block	gh pr revert 5 -b x
+block	gh pr revert 5 --body-file named.md
+block	gh pr revert 5 -F named.md
+block	gh pr revert 5 -dtx
+block	gh -R luainkernel/lua pr revert https://github.com/luainkernel/lua/pull/5 --title=x
+block	gh pr revert 5 $FLAGS
+block	GH_REPO=luainkernel/lua gh pr revert 5
