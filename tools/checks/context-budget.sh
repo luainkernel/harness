@@ -12,16 +12,19 @@
 # the harness's own checkout the sum is of what a project loads of it, its AGENTS.md, its CONVENTIONS.md
 # and its rules that name no paths, and its ceiling the line below; a project's is the budget key of its
 # .agents/harness.conf (project.sh), and 24576 where it names none. A pull request that moves a ceiling
-# says why.
+# says why. Where the mount the checkout holds, a worktree's own (project_harness), is no checkout of the
+# harness, it says on stderr that nothing of it was counted and reads the rest.
 # Prints the sum and each file, largest first, and exits 1 past the ceiling, silent otherwise.
 # Usage: bash tools/checks/context-budget.sh [<dir>]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
-if [ "$top" -ef "$(harness_root)" ]; then
+harness=$(project_harness "$top")
+if [ "$top" -ef "$harness" ]; then
 	roots="AGENTS.md CONVENTIONS.md" rules=.agents/rules ceiling=18181
 else
+	[ -e "$harness/.git" ] || echo "context-budget: ${harness#"$top"/} holds no checkout of the harness, so nothing of it was counted" >&2
 	roots="CLAUDE.md .claude/CLAUDE.md" rules=.claude/rules ceiling=$(project_conf budget)
 	ceiling=${ceiling:-24576}
 	[ -n "$(git ls-files -- $roots)" ] || roots="AGENTS.md .claude/AGENTS.md"

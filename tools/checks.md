@@ -43,8 +43,15 @@ a copy in a worktree and `converging.sh` named every file of a layer under `git 
 handed it at the top it started in, elsewhere in the committing repository with the index and no `GIT_DIR`,
 which takes `-C`'s directory for the top of the work tree, and in any other repository with none of the
 variables `git rev-parse --local-env-vars` names; a gate that reads another repository sources it. Outside
-a hook nothing is set and git runs as it is. The gates' cases of it commit through a linked hook, over the
-checkouts `cases/hook.sh` builds.
+a hook nothing is set and git runs as it is.
+
+A worktree's commit runs the gates the main checkout links, so a gate that compares with the harness compares
+with the one the committing checkout holds: `copies.sh`, `unmarked.sh`, `context-budget.sh` and `unlinked.sh`
+read the mount at the path the project mounts it, of a checkout of the project's repository (`project_harness`),
+and `converging.sh` the one among its submodules. Where that mount is not checked out, each says on stderr
+what it did not compare and passes, `links.sh` fails on a link into it and `settings.sh --check` on the hooks
+of it that it cannot write. The gates' cases of both commit through a linked hook, over the checkouts
+`cases/hook.sh` builds.
 
 A workspace, a checkout that mounts the harness and beside it, as submodules, projects of its own that
 mount none, names their paths under the `projects` key of its `.agents/harness.conf`, and the scripts
@@ -68,8 +75,8 @@ the two weigh (luainkernel/harness#6, D172 D), and a ceiling on each file moved 
 luainkernel/lunatik@ca96f6ffe took Lunatik's AGENTS.md from 24121 bytes to 3915 and left the 40906 of
 the harness's files every project carried, and a layer's rules that name no paths, 60058 bytes, were
 read by nothing (luainkernel/harness#361). In the harness's own checkout the sum is of what a project
-loads of it, its AGENTS.md, its CONVENTIONS.md and its rules that name no paths, held to a line of the
-check; a project's ceiling is the `budget` key of its `.agents/harness.conf`, and 24576 where it names
+loads of it, its AGENTS.md, its CONVENTIONS.md and its rules that name no paths, a worktree of it too, held
+to a line of the check; a project's ceiling is the `budget` key of its `.agents/harness.conf`, and 24576 where it names
 none. When it fails it lists each file by its bytes, largest first. A lesson that needs room moves an
 older passage to the check, the skill or the path rule that holds its subject, and a pull request that
 moves a ceiling says why.
@@ -148,7 +155,9 @@ edit added. A passage already there is printed too, and fails nothing, in the an
 `advisory.sh` over a pull request, for the audit of a tree to move to the harness or mark. It skips
 the harness's own checkout, a file outside those four paths and one in a directory of `tools/checks`,
 and it reads words, so a passage that names a word of the project's is not read as generic: the check
-leaves to the review what it cannot tell, and names what names nothing at all. At the pin Lunatik
+leaves to the review what it cannot tell, and names what names nothing at all. What the harness holds is
+read in the mount the file's checkout holds, so a worktree with its mount at another commit is judged against
+that one. At the pin Lunatik
 holds it names, among others, passages of its `kernel.md`, `c.md` and `api.md`. Its cases run over
 projects with a bullet that names nothing, one that names the project, a file, `lib/`, a path its `api`
 key matches, a check and a file of its tools, one that names what the harness holds too, a bullet
@@ -916,7 +925,8 @@ before a shell call, refuses a `git commit` whose index, its `-a` or its paths, 
 the same call, records one, in any repository the session commits in, and `pre-commit` refuses one
 staged, so the `Checks` run of a project that mounts the harness names one that a merge, a
 cherry-pick or a subtree brought into a pull request's diff; a checkout of the harness's own
-repository is named by neither. A licence text and an ignore list that a project shares with the
+repository is named by neither. The history read is that of the mount the checkout holds, a worktree's own, so
+a copy of a file its pin alone holds is named there. A licence text and an ignore list that a project shares with the
 harness are no copy of it, and neither are a mount, a link and the removal of a copy. A file read by
 its content is read whatever path it was copied to and whichever pin it was copied at, where a read
 by path would take a check of the project's own that shares a name with one of the harness's; across

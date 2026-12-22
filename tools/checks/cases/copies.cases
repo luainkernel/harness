@@ -17,3 +17,9 @@ status 1	layered all copy
 status 1	layered path copy
 status 1	layered amend copy
 status 1	layered-wt plain copy
+# a worktree reads the harness its own mount holds: a copy of a file that a mount ahead of the main checkout's alone
+# holds is refused, and where the mount is not checked out the gates compare nothing and each says so
+# env: EXPECT=  notes.md = tools/new.sh
+status 1	bumped plain copynew
+# env: EXPECT=copies: harness holds no checkout of the harness, so nothing was compared\ncontext-budget: harness holds no checkout of the harness, so nothing of it was counted
+silent	bare plain copy

@@ -7,7 +7,9 @@
 # its stdin gives, whose content is that of a file the harness held under tools/, .agents/ or
 # .claude/hooks/, or as its AGENTS.md or CONVENTIONS.md, at a commit of its history up to the mount's
 # HEAD or its trunk, as `<path> = <the harness's path>`, and exits 1 when it names one: the harness
-# reaches a project through its mount alone (AGENTS.md, "The harness in a project"). A licence text or
+# reaches a project through its mount alone (AGENTS.md, "The harness in a project"). The mount it reads
+# is the one the checkout <dir> holds, a worktree's own (project_harness), and where that holds no checkout
+# of the harness it compares nothing, says so on stderr and passes. A licence text or
 # an ignore list that a project shares with the harness is no copy of it, and a mount and a link are no
 # file. A checkout of the harness's own repository names nothing. copy-guard.sh hands it what a commit
 # takes past the index, and pre-commit runs it over the index, which the Checks run stages a pull
@@ -20,6 +22,11 @@
 harness=$(harness_root)
 repo=$(project_repo "$harness" | tr '[:upper:]' '[:lower:]')
 [ -n "$repo" ] && [ "$(project_repo "$1" | tr '[:upper:]' '[:lower:]')" = "$repo" ] && exit 0
+harness=$(project_harness "$1")
+if [ ! -e "$harness/.git" ]; then
+	echo "copies: ${harness#"$(git -C "$1" rev-parse --show-toplevel)"/} holds no checkout of the harness, so nothing was compared" >&2
+	exit 0
+fi
 
 # the blob of each file the harness held where a project runs or reads it as the harness, a space and
 # its path, over the history of the mount's HEAD and of its trunk

@@ -25,17 +25,8 @@
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
-# the mount the checkout <top> holds where it is of the project's repository, else the harness this script is in
-tree_harness() (
-	harness=$(harness_root) root=$(project_root)
-	# not project_common, which answers the superproject's where the project is itself a submodule
-	common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir; }
-	[ "$(common "$1")" != "$(common "$root")" ] || harness=$1${harness#"$root"}
-	printf '%s\n' "$harness"
-)
-
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
-harness=${2:-$(tree_harness "$top")}
+harness=${2:-$(project_harness "$top")}
 [ "$top" -ef "$harness" ] && exit 0
 
 rules=$(git ls-files -- .claude/rules | sed 's#^\.claude/rules/##; s#/.*##')

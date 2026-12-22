@@ -11,8 +11,9 @@
 #   project   mounts it at harness/, links its rule and skill and a rule of its own, and wt, a worktree of it
 #   bumped    a worktree of project whose mount is a commit ahead, which holds tools/new.sh and tools/own.sh
 #   bare      a worktree of project, with nothing under .claude/, whose mount is not checked out
-#   layer     a layer over it, which mounts dep/, another repository, before it and lists .agents/rules/a.md
-#             as converging, and layer-wt, a worktree of it
+#   layer     a layer over it, which mounts dep/, another repository, before it, lists .agents/rules/a.md as
+#             converging, layer-wt, a worktree of it, and
+#             layer-bare, one whose mount is not checked out
 #   layered   a project that mounts the layer at layer/, and layered-wt, a worktree of it
 #   ws        a workspace of the projects first, which replaces the blank convention, and second, its hook
 #             linked, and second-wt, a worktree of second
@@ -95,6 +96,7 @@ file layer/.agents/rules/layer.md '* A rule of the layer, read with notes.md.\n'
 script layer/tools/checks/layer-own.sh 'exit 0'
 base layer ../../harness/tools/checks/pre-commit || exit 1
 worktree layer layer-wt || exit 1
+git -C layer worktree add -q "$hook/layer-bare" -b layer-bare && git -C layer-bare tag base/layer-bare || exit 1
 
 mounting layered https://github.com/example/layered "$hook/layer" layer && links layered layer/harness || exit 1
 file layered/AGENTS.md '# Layered\n\nThe notes of the tree.\n'
@@ -121,8 +123,11 @@ cd "$(dirname "${BASH_SOURCE[0]}")/$1" && git reset -q --hard "base/$1" || exit 
 harness=harness
 [ ! -d layer ] || harness=layer/harness
 bare='\n* Read AGENTS.md before the commit.\n'
+filled=$harness
+# a mount left empty holds no rule to copy, so the copy is of the main checkout's
+[ -e "$harness/.git" ] || filled=../project/harness
 case $3 in
-copy) file=notes.md; cp "$harness/.agents/rules/a.md" $file ;;
+copy) file=notes.md; cp "$filled/.agents/rules/a.md" $file ;;
 copynew) file=notes.md; cp "$harness/tools/new.sh" $file ;;
 passage) file=AGENTS.md; printf "$bare" >> $file ;;
 rule) file=.agents/rules/own.md; printf "$bare" >> $file ;;
