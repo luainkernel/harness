@@ -822,7 +822,8 @@ over B: não depende de ninguém.
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>
-<session>/decisions-items.txt:21: D14: the recommendation rests on what its option leaves undone, its size or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs
+<session>/decisions-items.txt:21: D14: the recommendation rests on what its option leaves undone or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs
+<session>/decisions-items.txt:28: D17: the recommendation says of its option over another only a tie or a size; say what its option buys over the other beside its size, a defect it catches or a cost the other pays
 exit 1
 --- decisions.txt
 Decisões: <now>
@@ -913,6 +914,13 @@ D14. Documenta o limite?
 A) Uma cláusula no guia.
 B) Um registro na raiz.
 over B: não adiciona nada à raiz para duas sequências que nada na árvore roda.
+D17. Onde o teste mora?
+📌 o caso novo de uma suite
+❗ um caso fora da suite não roda
+🔎 uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+A) Na suite que já existe.
+B) Num script próprio.
+over B: pega o mesmo defeito, sem script novo, em 12 linhas.
 --- decisions.sum
 <sum>  decisions.txt
 <sum>  decisions-items.txt

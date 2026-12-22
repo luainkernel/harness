@@ -82,6 +82,32 @@ silent	Recommendation: A, because over B it adds the check of the pinned map on 
 silent	Recommendation: A, because over B it frees the root when the run stops.
 silent	Recomendo D1A, porque sobre B o stop derruba o runtime que a execução iniciou.
 silent	Recommendation: A, because over B "adds nothing" is the reason the maintainer refused.
+# a tie buys nothing, and neither does a size in any words (luainkernel/harness#719): the reason over each
+# rival is read with both taken out, and refused where no word that could say a gain is left
+fails	Recommendation: A, because over B it is shorter by 40 lines.
+fails	Recommendation: A, because over B it catches the same defect with no new file, in 26 lines.
+fails	Recommendation: A, because over B it catches the same defect the issue describes.
+fails	Recommendation: A, because over B it catches the same defect in half the size.
+fails	Recommendation: A, because over B it catches the same two defects in 26 lines.
+fails	Recommendation: A, because over B it needs no second script.
+fails	Recommendation: A, because over B it adds one file fewer.
+fails	Recommendation: A, because over B it costs 26 lines against 60.
+fails	Recomendo D1A, porque sobre B pega o mesmo defeito sem nenhum arquivo novo, com 26 linhas.
+fails	Recomendo D1A, porque sobre B pega o mesmo defeito.
+fails	Recomendo D1A, porque sobre B pega os mesmos dois defeitos em 26 linhas.
+fails	Recomendo D1A, porque sobre B dispensa um script a mais.
+fails	Recomendo D1A, porque sobre B tem 26 linhas contra 60.
+fails	Recomendo D1A, porque sobre B faz o mesmo em menos linhas.
+# a gain beside a size passes, whatever the size
+silent	Recommendation: A, because over B it catches the deadlock on one CPU too, which B misses, in 26 lines.
+silent	Recommendation: A, because over B it fails in one second, where B hangs the suite, with no new file.
+silent	Recommendation: A, because over B it is the smallest change and catches the deadlock B misses.
+silent	Recomendo D1A, porque sobre B é a menor mudança e pega o deadlock que B deixa passar.
+silent	Recommendation: A, because over B it adds `RCU_LOCKDEP_WARN` in one line.
+# each rival's reason is read apart, and rivals that share one reason are read with it
+fails	Recommendation: A, because over B it never sleeps and over C it is 40 lines shorter.
+fails	Recommendation: A, because over B and over C it is 40 lines shorter.
+silent	Recommendation: A, because over B and over C it never sleeps, in 40 lines.
 
 # the merit is asked of every decision, whatever the words of its reason (luainkernel/harness#626): a line
 # above its recommendation, which opens with the mark 🔎, says whether a run

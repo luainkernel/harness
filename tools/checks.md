@@ -1480,10 +1480,9 @@ uses", passes. It also names a recommendation that leaves unnamed an option offe
 comparison, "over A", "sobre A": the reason is what the option buys over each other, and #2202's D19
 recommended one function under two names, the maintainer then asking what it bought over one name.
 Where no option is lettered above it, one other named is enough.
-It names too a recommendation that rests on what its option leaves undone, its size or a path nothing
-uses, whatever its words: "adds nothing", "changes nothing", "não muda nada", "the smallest change",
-"menos código", "nothing in the tree runs it", "ninguém usa", "leaves the root as it stands", "fica como
-está". Each holds for every option, so it buys none (luainkernel/harness#626, #393): the first body of
+It names too a recommendation that rests on what its option leaves undone or a path nothing uses,
+whatever stands beside it: "adds nothing", "changes nothing", "não muda nada", "nothing in the tree runs
+it", "ninguém usa", "leaves the root as it stands", "fica como está". Each holds for every option, so it buys none (luainkernel/harness#626, #393): the first body of
 luainkernel/lunatik#2879 recommended documenting a limit because over B it "adds nothing to the root for
 two sequences nothing in the tree runs", and one of those sequences was a package upgrade that removes a
 kernel script while it runs, which the option left to a stop that exits 0 with the runtime registered.
@@ -1495,6 +1494,17 @@ reaching the defect takes, and whether a run reproduced it or only a reading fou
 in the tree and in the known consumers; and what the option buys over each other, beside what each costs.
 The rows of the phrases are a table in the script, a family a row, and a reason that says what the option
 does, "the stop takes down the runtime the run started", passes.
+A tie and a size buy none either, and no list of phrases holds their words: "catches the same defect with
+no new file, in 26 lines" passed the check, and the maintainer asked whether a new file was all the merit
+(luainkernel/harness#719). So the reason is read for what is left once both are taken out: a tie, "buys
+the same", "pega o mesmo defeito", and a size, a count of lines, files, scripts, functions, commits or
+calls, or a comparison of one, "one file fewer", "tem 26 linhas contra 60", "the smallest change". Where
+one was taken out and only words that say no gain are left, articles, prepositions, "it needs", "custa",
+the recommendation is named; where any other word is left, "catches the deadlock B misses, in 26 lines",
+it passes, whatever size it states. The reason over each rival, from its "over A" or "sobre A", is read
+apart, the first with what stands before it, so a merit over one rival does not carry a size over another.
+A span quoted counts there as a word, "adds `RCU_LOCKDEP_WARN` in one line" naming what it adds. The
+reading errs to passing: a wording of the tie or a word of no gain it does not know is read as a gain.
 No phrase shows the incidence and the users, so the first two are asked of every decision, whatever its
 words: a line above its recommendation that opens with `🔎` answers each question
 of a row of a second table, whether a run reproduced it or only a reading found it, and who uses the path in
