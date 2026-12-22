@@ -13,7 +13,8 @@
 # beside it, and under ledger/, a checkout of acme/ledger; comments that open with the note and name
 # acme/ledger#4 at a line's start, a URL of acme/intranet, acme/brochure beside the path tools/checks, acme/unknown and a
 # raw file's URL of acme/ledger, and a review whose
-# inline comment names acme/ledger.
+# inline comment names acme/ledger; u-*.md and u-*.json, reviews whose body links a commit the cases' gh answers
+# for, each named for it, the JSON with the inline comments that link one too.
 #
 # Beside them post.sh, a script that patches an issue, and read.sh, one that only reads.
 #
@@ -55,6 +56,42 @@ printf '%s\n\nThe loader of acme/unknown calls the callback.\n' "$note" > unknow
 printf '%s\n\nhttps://raw.githubusercontent.com/acme/ledger/HEAD/loader.c calls the callback.\n' "$note" > raw.md
 jq -n --arg body "$review" --arg comment "$(cat ledger.md)" \
 	'{event: "COMMENT", body: $body, comments: [{path: "a.c", line: 1, side: "RIGHT", body: $comment}]}' > ledger.json
+# a review's body in u-<name>.md, and the JSON of a review with that body in u-<name>.json, linking
+# the commit <sha> of the pull request's repository in its body and each <inline> sha in a comment of its own
+linking() {
+	local name=$1 sha=$2 url=https://github.com/luainkernel/lunatik/commit
+	shift 2
+	printf '%s\n\nThe callback returns, %s/%s\n' "${note/comment/review}" "$url" "$sha" > "u-$name.md"
+	for inline; do
+		printf '%s\n\n%s/%s\n' "$note" "$url" "$inline"
+	done | jq -Rs --arg body "$(cat "u-$name.md")" --arg note "$note" \
+		'{event: "COMMENT", body: $body,
+			comments: (split($note) | map(select(length > 0) | {path: "lib.lua", line: 11, side: "RIGHT", body: ($note + .)}))}' \
+		> "u-$name.json"
+}
+linking line f100000 f100000000000000000000000000000000000000
+linking body f100000
+linking outside f200000
+linking nofiles f300000
+linking half 'f500000 https://github.com/luainkernel/lunatik/commit/f100000' f100000
+linking stacked f400000 f900000
+linking added f450000
+linking shifted f800000
+linking insert f500000
+linking edge f600000
+linking diverged c0de000
+linking own 0f10000
+linking squash 0f30000
+linking amend 0f40000
+linking head 2ead000
+linking later 0f20000
+linking author 0a10000
+linking unread 0e40000
+linking named f700000
+jq '.commit_id = "3ead000"' u-named.json > u-commit.json
+sed 's,/commit/f100000,/pull/900/commits/F100000,' u-body.md > u-pulls.md
+sed 's,luainkernel/lunatik/commit,acme/brochure/commit,' u-body.md > u-elsewhere.md
+
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
 
