@@ -11,10 +11,11 @@
 # --input, the check fails on,
 # printing the findings; silent (exit 0) on everything else. It also blocks a body of white
 # space alone, from the file or the JSON, which GitHub takes in place of the body an edit
-# finds there, and a write to
-# GitHub whose text no guard reads, curl's, a GraphQL mutation's, the issue import API's and the
-# title or the body gh project gives a draft issue of a board, and a gh write whose repository no guard reads, one its command runs under GH_REPO or that
-# names it by its id.
+# finds there; a write to GitHub whose text no guard reads, curl's, a GraphQL mutation's,
+# the issue import API's, the title or the body gh project gives a draft issue of a board,
+# and a body or a title gh api sends, as a field or in the JSON of --input, to an endpoint
+# where no guard reads it; and a gh write whose repository no guard reads, one its command
+# runs under GH_REPO or that names it by its id.
 # Reads the command field of the raw hook input through commands.sh: the description
 # beside it and the commands chained with the write are not the write. The body file goes
 # through machine-leak.sh first: a body is text posted to GitHub like any other, so a
@@ -68,6 +69,13 @@ own=$(cd "$project" 2> /dev/null && pwd)/tools/checks
 
 # the GraphQL mutations the skills run, none of which carries text a guard would read
 textless='markPullRequestReadyForReview|createProjectV2|addProjectV2ItemById|linkProjectV2ToRepository'
+
+# the endpoints a gh api write may give a body, a title or an --input of any content to, spelled as route reads
+# them: where this guard reads the text, where review-post-guard does, unread's graphql, a milestone, whose title
+# is a name, and the upload of a release's asset, whose --input is the file
+at='repos/[^/ ]+/[^/ ]+'
+guarded="graphql|$at/(pulls|issues|releases)(/[0-9]+)?|$at/(pulls|issues)(/[0-9]+)?/(reviews|comments)(/[^ ]*)?"
+guarded="$guarded|$at/milestones(/[0-9]+)?|https://uploads[.]github[.]com/$at/releases/[0-9]+/assets"
 
 # the body file <file> of the issue write <post> with the lines the issue already carries blank, so a
 # finding keeps its line number; the whole file for a new issue or a body GitHub does not answer with
@@ -222,6 +230,21 @@ unread() {
 	$1 ~ /^([^ ]*\/)?gh$/ && $2 == "api" && $3 == "graphql" {
 		print
 	}')"
+}
+
+# each gh api write of <writes>, to an endpoint where no guard reads a text, gives no body and no title, as a field
+# or at the top of the JSON of --input, which is refused too where it does not read as one JSON value
+unguarded() {
+	local post file
+	while IFS= read -r post; do
+		[ -n "$post" ] || continue
+		file=$(gh_body "$post" | sed -n 's/^input //p' | tail -n 1 | tr '\037' ' ')
+		printf '%s\n' "$post" | grep -qE ' (-[fF]|--field|--raw-field)[ =](body|title)=' ||
+			{ [ -n "$file" ] && ! jq -se 'length == 1 and ([.[0] | objects | has("body", "title")] | any | not)' \
+				"$file" < /dev/null > /dev/null 2>&1; } || continue
+		echo "pr-body-guard: this gh api write gives a body or a title, or an --input that does not read as JSON without them, to an endpoint where no guard reads them, which GitHub may route to an issue or a pull request: write the text to repos/<owner>/<name>/pulls, issues or releases, or to their reviews and comments, in lower case and with no % escape." >&2
+		exit 2
+	done <<< "$1"
 }
 
 # a gh command among <words>, the commands words prints, whose noun or verb the shell may expand, or a word past the
@@ -501,6 +524,7 @@ if gh_writes "$parts" 'project item-(create|edit)' '^$' | grep -qE ' --(title|bo
 	echo "pr-body-guard: no guard reads the title or the body of a project's draft issue: open the issue with gh issue create, where the guards read both, and add it to the board with gh project item-add." >&2
 	exit 2
 fi
+unguarded "$(gh_writes "$parts" '' '' | grep -E '^([^ ]*/)?gh api ' | grep -vE "^[^ ]* api ($guarded)( |\$)")"
 pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
 cmds=$cmds$'\n'$pulled
 parts=$parts$'\n'$pulled
