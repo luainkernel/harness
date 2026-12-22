@@ -53,3 +53,7 @@ pass	make -C f install	drops the same line, in a project whose conf names no gua
 pass	make -C m install
 pass	make -C n install
 block	make -C o install
+# a worktree whose name holds a space is read
+# env: CLAUDE_PROJECT_DIR=r
+block	sudo lunatik test set
+# env: CLAUDE_PROJECT_DIR=

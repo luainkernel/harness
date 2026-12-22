@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the checkout disk.fixture.sh builds, asked for more free space than a disk holds, so it lists the worktrees
+# env: BASH_ENV=../du.sh
+# cwd: main \t repo
+# args
+# each worktree is sized by its whole path, and the main checkout is none of them
+fails	999999999

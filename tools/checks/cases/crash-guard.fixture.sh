@@ -11,7 +11,8 @@
 # edits: d the Lua API's luaL_argcheck of lib/luaset.c, e a guard its guards key names, o a class check, and
 # m and n a guard that only moved, a class check into a checker a macro writes and an argcheck onto the
 # identifier that checker's body names. Beside both, q, a project whose conf names no guard, with a worktree f
-# that drops the same line e does.
+# that drops the same line e does, and r, a project as clean whose worktree "s t", a name that holds a space,
+# drops the luaL_argcheck d does.
 #
 # Usage: bash tools/checks/cases/crash-guard.fixture.sh <dir>
 
@@ -46,4 +47,8 @@ sed -i 's/set->n/private->n/' n/lib/luaobj.c
 git init -q -b master q && mkdir q/lib && object > q/lib/luaobj.c || exit 1
 git -C q add lib && git -C q commit -q -m guard && git -C q worktree add -q -b f ../f || exit 1
 sed -i '/lunatik_checkobject(/d' f/lib/luaobj.c
+
+git init -q -b master r && mkdir r/lib && cp lib/luaset.c r/lib/ && git -C r add lib && git -C r commit -q -m guard &&
+	git -C r worktree add -q -b s '../s t' || exit 1
+sed -i '/luaL_argcheck/d' 's t/lib/luaset.c'
 

@@ -19,8 +19,8 @@ free=$(df -Pm "$project" | awk 'NR == 2 { print $4 }')
 [ "$free" -ge "$min" ] && exit 0
 
 # every worktree git knows: they sit under scratch/wt, under scratch/review and beside the checkout
-sizes=$(git -C "$project" worktree list --porcelain 2>/dev/null | awk -v main="$project" '/^worktree / && $2 != main { print $2 }' |
-	while read -r tree; do du -sm "$tree" 2>/dev/null; done | sort -rn)
+sizes=$(git -C "$project" worktree list --porcelain 2>/dev/null | main="$project" awk 'sub(/^worktree /, "") && $0 != ENVIRON["main"]' |
+	while IFS= read -r tree; do du -sm "$tree" 2>/dev/null; done | sort -rn)
 
 echo "disk: ${free} MB free under $project, below ${min} MB; a build or an install stops halfway there"
 [ -n "$sizes" ] && printf '%s\n' "$sizes" | awk 'NR <= 5 { print "  " $0 } { n++; t += $1 } END { printf "  %d worktrees, %d MB\n", n, t }'
