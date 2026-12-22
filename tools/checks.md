@@ -1283,9 +1283,10 @@ está": that is a cost the other options pay, not what the recommended one buys 
 change*), and #1965's recommendation of a positional read rested on it, as the luaebpf session's D715 for
 luainkernel/luaebpf#164 did in words the check did not list, "o contrato da #78 e os casos do scripts.sh ficam como estão" (luainkernel/harness#552). One that
 spells the break as the cost of the option that makes it, "B breaks `bpf.map`'s API, which one test
-uses", passes. It also names a recommendation that names no option it beats, by its letter in a
-comparison, "over A", "sobre A": the reason is what the option buys over that one, and #2202's D19
+uses", passes. It also names a recommendation that leaves unnamed an option offered above it, by its letter in a
+comparison, "over A", "sobre A": the reason is what the option buys over each other, and #2202's D19
 recommended one function under two names, the maintainer then asking what it bought over one name.
+Where no option is lettered above it, one other named is enough.
 It names too a recommendation that rests on what its option leaves undone, its size or a path nothing
 uses, whatever its words: "adds nothing", "changes nothing", "não muda nada", "the smallest change",
 "menos código", "nothing in the tree runs it", "ninguém usa", "leaves the root as it stands", "fica como
