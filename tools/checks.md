@@ -96,7 +96,9 @@ loads its rules by no link, and the harness's own checkout loads none, so each p
 run over a fixture of a project that links every rule and skill, one that names a file of its own under
 `omits`, one that names what it lacks, one that lacks a rule, one that lacks a skill, one with a file of
 its own under a rule's name, one with the skills copied, one whose link no index tracks and one that links
-rules and no skill.
+rules and no skill, a layer that links a rule of its own beside the mount's with and without `omits`, and a
+project of a workspace whose `omits` comes from its own `.agents/harness.conf`, from the file of the
+checkout of it the workspace holds and from the workspace's `.agents/projects/<path>/harness.conf`.
 
 `unmarked.sh` names a passage of the project's own `AGENTS.md`, `.agents/rules`, `.agents/skills` and
 `tools/checks` that names nothing of the project. The split of the harness classified each file whole, a
@@ -128,7 +130,9 @@ holds it names, among others, passages of its `kernel.md`, `c.md` and `api.md`. 
 projects with a bullet that names nothing, one that names the project, a file, `lib/`, a path its `api`
 key matches, a check and a file of its tools, one that names what the harness holds too, a bullet
 already there, one the change appends to, one it rewords, new files of each of the four paths, the
-index against the working tree, the first commit of a project, and the harness's own checkout.
+index against the working tree, the first commit of a project, a project of a workspace read through its own
+`.agents/harness.conf`, through its worktree's and through the workspace's file for it, a layer whose `own`
+key marks a path the harness holds too, and the harness's own checkout.
 
 `title.sh`, `decision.sh`, `merge-guard.sh` and the header and trailing blank line checks of
 `pre-commit` hold conventions of CONVENTIONS.md, which a project imports beside AGENTS.md or keeps its

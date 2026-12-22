@@ -63,3 +63,21 @@ fails	AGENTS.md
 # cwd: firstmarked
 silent	AGENTS.md
 # env: CHECK_STAGED=
+# a layer's own key marks a path the harness holds too, and a rule that names nothing fails
+# cwd: layer
+fails	.agents/rules/bare.md
+silent	.agents/rules/owned.md
+# a project of a workspace reads the generated key of its own .agents/harness.conf, a worktree of it that
+# holds none the key of the workspace's checkout of it, and one whose tree holds no file of the harness the
+# workspace's .agents/projects/<path>/harness.conf
+# env: BASH_ENV=../../super.sh
+# cwd: ws/workspace/project
+fails	.agents/rules/bare.md
+silent	.agents/rules/keyed.md
+# cwd: ws/workspace/plain
+fails	.agents/rules/bare.md
+silent	.agents/rules/keyed.md
+# env: BASH_ENV=../super.sh
+# cwd: ws/project-wt
+fails	.agents/rules/bare.md
+silent	.agents/rules/keyed.md
