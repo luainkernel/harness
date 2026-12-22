@@ -107,6 +107,7 @@ refuse() {
 [ -z "$others" ] || refuse "a merge, or one queued or scheduled, in a spelling the guard does not judge, or a GraphQL query it cannot read from stdin, $(grep -m 1 . <<< "${others//$US/ }" | cut -c 1-120): merge a pull request with gh pr merge --rebase or gh api -X PUT repos/<owner>/<name>/pulls/<N>/merge -f merge_method=rebase, and hand a query to gh api graphql in a field or a file"
 ! grep -qE '^[^ ]+ api [^ ]+ \?' <<< "$merges"$'\n'"$branches" || refuse "a merge endpoint with a query string, whose base or method GitHub may read in place of the fields: pass them as fields"
 ! grep -qE ' --auto(=(1|t|T|true|True|TRUE))?( |$)' <<< "$merges" || refuse "--auto merges later, at whatever head the branch holds then, which no guard judges"
+! grep -qE ' --input[= ]' <<< "$merges" || refuse "a merge whose --input names the method, while gh sends the fields beside it in the query string: pass them as fields, with no --input"
 
 token=$(gh_token "$input")
 # gh prints the body of an error where the answer would be, so an answer is printed only where gh

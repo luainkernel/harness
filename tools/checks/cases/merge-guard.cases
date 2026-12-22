@@ -236,6 +236,10 @@ block	tok=$(cat key); GH_TOKEN=$tok gh pr merge 7 --rebase --auto
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT 'repos/luainkernel/lunatik/pulls/7/merge?merge_method=squash' -f merge_method=rebase
 block	gh api 'repos/luainkernel/lunatik/merges?base=master' -f base=other -f head=b
 block	gh api 'repos/luainkernel/lunatik/merges?base=master' --input other.json
+# nor is a pull request's merge with --input, which sends the method of its file and puts the fields in the query string
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge --input other.json -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge --input=other.json -f merge_method=rebase
+pass	MERGE_OK=1 gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge --input other.json -f merge_method=rebase
 pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge 7 --rebase --auto=false
 pass	MERGE_OK=1 gh pr merge 7 --rebase --auto
 pass	MERGE_OK=1 gh api -X PUT 'repos/luainkernel/lunatik/pulls/7/merge?merge_method=squash' -f merge_method=rebase
