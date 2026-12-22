@@ -65,6 +65,9 @@
 //               every other argument keeps its meaning, and agents.groom, agents.review and agents.build,
 //               none of which runs, refuse the launch; default true for an issue of the harness, which
 //               false runs whole
+//   confirmed   the maintainer's words that ask, for an issue of the harness, for another model or effort of its
+//               implementer or its fix, for a groomer or for a reviewer; a launch of any of them without his words
+//               is refused before an agent runs
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,
@@ -117,6 +120,18 @@ const implementer = role('implement', { model: a.model || (harness ? 'sonnet' : 
 const fixer = role('fix', implementer)
 const reviewer = role('review')
 const githubber = role('github', { effort: 'low' })
+// the maintainer's profile for the harness, which a rule in the card alone did not hold (D702): any other run of
+// one of its issues is refused before an agent launches, unless the launch gives his words for it
+const beyond = !harness ? [] : [
+  ...Object.entries({ implementer, ...(inline ? {} : { fix: fixer }) })
+    .filter(([, own]) => !/sonnet/.test(own.model) || own.effort !== 'high')
+    .map(([name, own]) => `its ${name} on ${own.model} at ${own.effort}`),
+  ...((a.agents || {}).groom ? ['a groomer'] : []),
+  ...(inline || a.reviewer === false ? [] : ['a reviewer']),
+]
+if (beyond.length && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
+  throw new Error(`implement-issue: an issue of the harness runs its implementer alone, on sonnet at high; ${beyond.join(' and ')} waits for the maintainer, whose words go in args.confirmed`)
+if (beyond.length) log(`the maintainer confirmed ${beyond.join(' and ')}: ${a.confirmed}`)
 // the repositories that share the harness share no numbering, so the directory carries the repository's name
 const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
