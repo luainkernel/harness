@@ -2714,7 +2714,8 @@ gh_refs() {
 	printf '%s %s\n' "${base:-$(gh_trunk "$1" "$2")}" "$head"
 }
 
-# the commit the change from <base> to <head> is read from, then the files it carries, on one line,
+# the commit the change from <base> to <head> is read from, then the files it carries, a renamed one by both
+# its paths, on one line, each a word the shell reads back whole, which a caller takes with eval,
 # read in the checkout <project>; it fails when the checkout cannot read one of them. A stacked pull
 # request's change is what its head adds to the branch below it, and read against master it carries
 # that branch's too, so the base is the tip GitHub has, in the repository the gh write <post> targets,
@@ -2723,13 +2724,15 @@ gh_refs() {
 # change of master as the pull request's own; the remote-tracking ref stands in when GitHub does not
 # answer or names a commit this checkout lacks, and the local branch when neither is there
 gh_change() {
-	local repo ref
+	local repo ref files
 	repo=$(gh_repo "$2")
 	ref=$(GH_TOKEN=$(gh_token "$1") gh api "repos/${repo:-{owner\}/{repo\}}/branches/$3" --jq .commit.sha 2> /dev/null)
 	git -C "$5" cat-file -e "$ref^{commit}" 2> /dev/null || ref=origin/$3
 	git -C "$5" rev-parse -q --verify "$ref^{commit}" > /dev/null || ref=$3
 	ref=$(git -C "$5" merge-base "$ref" "$4" 2> /dev/null) || return 1
-	echo "$ref" $(git -C "$5" diff --name-only "$ref" "$4")
+	mapfile -d '' -t files < <(git -C "$5" diff -z --name-only --no-renames "$ref" "$4")
+	printf '%q ' "$ref" "${files[@]}"
+	echo
 }
 
 # the path <path> as the shell reads it, ~ or a variable at its head expanded: $HOME to this shell's,

@@ -7,12 +7,13 @@
 # title.sh then fail at the post, so the session rewrote the text and spent another run of the reader
 # on it (luainkernel/harness#560). Blocks (exit 2) a launch of the review-pr skill's review.js whose
 # body or title argument they fail, printing what they name; silent (exit 0) on every other script and
-# on a launch that carries neither. The body is read against the files `git diff --name-only
-# <base>...<head>` names in the checkout the repo argument gives, the harness's own checkout of the
-# project argument's where it names one and the hook's cwd's where repo is absent, as review.js takes
-# them, with none where that checkout cannot read the change, as pr-body-guard.sh reads a post. A text
-# one of the reader's cases holds is let through, since those cases are texts the maintainer refused
-# and the reader is proved on failing them (tools/checks.md). Reads the tool call on stdin.
+# on a launch that carries neither. The body is read against the files `git diff --name-only --no-renames
+# <base>...<head>` names, a renamed one by both its paths, in the checkout the repo argument gives, the
+# harness's own checkout of the project argument's where it names one and the hook's cwd's where repo is
+# absent, as review.js takes them, with none where that checkout cannot read the change, as
+# pr-body-guard.sh reads a post. A text one of the reader's cases holds is let through, since those cases
+# are texts the maintainer refused and the reader is proved on failing them (tools/checks.md). Reads the
+# tool call on stdin.
 
 input=$(cat)
 dir=$(cd "$(dirname "$0")" && pwd)
@@ -28,8 +29,9 @@ printf '%s' "$input" | jq -j '.tool_input.args.title // ""' > "$tmp/title" 2> /d
 mapfile -t launch < <(printf '%s' "$input" | jq -r '.cwd // "", (.tool_input.args | .repo // "", .project // "", .base // "", .head // "")')
 tree=${launch[1]:-$(git -C "${launch[0]:-.}" rev-parse --show-toplevel 2> /dev/null)}
 [ -z "${launch[2]}" ] || tree=$tree/${launch[2]}
-files=
-[ -z "${launch[3]}" ] || [ -z "${launch[4]}" ] || files=$(git -C "$tree" diff --name-only "${launch[3]}...${launch[4]}" 2> /dev/null)
+files=()
+[ -z "${launch[3]}" ] || [ -z "${launch[4]}" ] ||
+	mapfile -d '' -t files < <(git -C "$tree" diff -z --name-only --no-renames "${launch[3]}...${launch[4]}" 2> /dev/null)
 
 # a text of one of the reader's cases: the body under a case's front matter, the title its front matter gives
 cases=$dir/../../.agents/agents/cases/harness-body-reader
@@ -46,7 +48,7 @@ held() {
 
 findings=
 if [ -s "$tmp/body" ] && ! held body; then
-	findings+=$(cd "$tree" 2> /dev/null; bash "$dir/pr-body.sh" "$tmp/body" $files)
+	findings+=$(cd "$tree" 2> /dev/null; bash "$dir/pr-body.sh" "$tmp/body" "${files[@]}")
 fi
 if [ -s "$tmp/title" ] && ! held title; then
 	findings+=$(cd "$tree" 2> /dev/null; bash "$dir/title.sh" "$(< "$tmp/title")")

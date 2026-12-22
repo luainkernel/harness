@@ -18,6 +18,9 @@ block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"base":"mast
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"body":"A script meets a refusal.\n\nThe fixups fold in."}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"base":"master","head":"harness","project":"sub","body":"A script meets a refusal.\n\nThe fixups fold in."}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"sub","base":"master","head":"harness","body":"A script meets a refusal.\n\nThe fixups fold in."}}
+# a file moved into the harness is one of the project's by the name it had, and a name git quotes is read whole
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"base":"master","head":"moved","body":"A script meets a refusal.\n\nThe fixups fold in."}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"base":"master","head":"accented","body":"A script meets a refusal.\n\nThe fixups fold in."}}
 # a change the checkout cannot read leaves the body no files, as the post guard reads one
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"base":"nobase","head":"harness","body":"A script meets a refusal.\n\nThe fixups fold in."}}
 # a body is read under the replaces key of the checkout it is in (luainkernel/harness#63)

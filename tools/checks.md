@@ -576,11 +576,11 @@ session opened on it a reader no review passed.
 `title` argument `pr-body.sh` or `title.sh` fails, with what they name: the reader passes a text those
 checks fail, as it did the body of luainkernel/luaebpf#179 with six paragraphs and an assistant footer, and
 `pr-body-guard.sh` then refuses the post, so the session rewrites the body and the reader runs again
-(luainkernel/harness#560). The body is read against the files `git diff --name-only <base>...<head>` names
-in the checkout `repo` gives, `repo/project` where `project` is given and the hook's cwd's top where `repo`
-is not, as `review.js` takes its checkout, and against none where that checkout cannot read the change, as
-`pr-body-guard.sh` reads a post. A launch of another script, one with neither argument and an empty one
-pass. The text of a case of the reader, a body or a title under `.agents/agents/cases/harness-body-reader/`,
+(luainkernel/harness#560). The body is read against the files `git diff --name-only --no-renames <base>...<head>`
+names, a renamed one by both its paths, in the checkout `repo` gives, `repo/project` where `project` is given
+and the hook's cwd's top where `repo` is not, as `review.js` takes its checkout, and against none where that
+checkout cannot read the change, as `pr-body-guard.sh` reads a post. A launch of another script, one with
+neither argument and an empty one pass. The text of a case of the reader, a body or a title under `.agents/agents/cases/harness-body-reader/`,
 passes as it stands: those cases are texts the maintainer refused, and each runs through `review.js` as the
 paragraph above says. A body or a title the reviewer or the writer of the run returns is not read, since their
 prompts hold them to the checks. A launch carries its input as `{scriptPath, args}`, which `cases.sh` reads
