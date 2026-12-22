@@ -14,9 +14,10 @@
 # code, api, tools, unread, generated, vendored, host or own key of its .agents/harness.conf matches,
 # or a check that its edit, advisory, commit or range key names (project.sh).
 #
-# A Markdown passage is read over the lines the change adds, against CHECK_BASE (default HEAD), and a
-# whole file over its text. Prints `<file>:<line>: unmarked: ...` for each passage that names nothing,
-# and exits 1 when the change adds one: the others are what is already there, which the audit moves to
+# A Markdown passage is read over the lines the change adds, against CHECK_BASE (default HEAD), every
+# line where that revision does not resolve, as in the first commit of a repository, and a whole file
+# over its text. Prints `<file>:<line>: unmarked: ...` for each passage that names nothing, and exits 1
+# when the change adds one: the others are what is already there, which the audit moves to
 # the harness or marks. CHECK_STAGED=1 reads the index and prints the passages the change adds alone,
 # which the commit gate fails on, so a file edited after staging is not what is read. A file outside
 # those paths and one of the harness's own checkout are skipped silently, so callers can pass any path.
