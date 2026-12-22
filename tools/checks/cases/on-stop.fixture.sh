@@ -9,7 +9,8 @@
 # on-prompt.sh leaves for a maintainer away, of the process 4242 the last cases of on-stop.cases name;
 # woken, a turn a run's notification started after a reply that ended on the clear notice, and spoken,
 # one a message of the maintainer's started after it; and held and launching, directories whose hand-off,
-# of the process 4343, holds a step for his word or names it as a launch.
+# of the process 4343, holds a step for his word or names it as a launch; and returned, a session handed
+# a reply back for a number named alone, and quoted, one that only read a record of that.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -121,6 +122,14 @@ jq -nc '{type: "user", timestamp: "2026-12-17T10:01:00Z", message: {role: "user"
 
 git init -q "$dir/replaced" && mkdir "$dir/replaced/.agents" && printf 'replaces=decision\n' > "$dir/replaced/.agents/harness.conf" || exit 1
 mkdir -p "$dir/scratch/auto" && touch "$dir/scratch/auto/4242"
+
+# a session handed a reply back for a number named alone, and one that only read a record of that
+jq -nc '{type: "user", isMeta: true, message: {role: "user",
+	content: "Stop hook feedback:\nthe reply:1:A #11 mergeou.\nthe reply: names an issue or a pull request by its number alone; say what it is"}}' \
+	> "$dir/returned.jsonl" || exit 1
+turn quoted Bash "$(shell 'cat old.jsonl')"
+jq -c --rawfile text "$dir/returned.jsonl" '(.message.content[]? | objects | select(.type == "tool_result") | .content) = $text' \
+	"$dir/quoted.jsonl" > "$dir/quoted.tmp" && mv "$dir/quoted.tmp" "$dir/quoted.jsonl" || exit 1
 
 # a session its transcript titles, whose directory under /tmp, a link to one here, holds a decisions.txt no render wrote
 jq -nc '{type: "custom-title", customTitle: "on-stop-cases"}' > "$dir/titled.jsonl" || exit 1

@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply
+# a number alone, in Portuguese or English, of the repository or of another
+fails	A #103 mergeou.
+fails	The run of harness#541 is still going.
+fails	Waiting on luainkernel/lunatik#2857.
+# one word before it, in parentheses and after a colon, and a SHA or a severity in place of what it is
+fails	Feito (#12).
+fails	TL;DR: #12 entrou.
+fails	A #12 (c06b087) mergeou.
+fails	A #12 (low) mergeou.
+# what it is, before the number: in parentheses, or after a colon or a dash
+silent	Abri o hook de parada (#12) hoje.
+silent	The stop hook: #12.
+silent	A próxima é a do guard de push — #12.
+silent	Entraram os bumps do mount: a lunatik#12 e a luaebpf#13.
+# what it is, after the number: in parentheses, after a colon or a dash, or as its title
+silent	A #12 (o hook de parada) mergeou.
+silent	A #12 (links.sh) mergeou.
+silent	**#12:** o leitor passou o corpo.
+silent	**#12** — the reader passed it.
+silent	#12 (low): o escritor ainda roda embutido.
+silent	- **links (#12):** acusa o alvo que falta.
+silent	Abri a #12, "o hook de parada", agora.
+silent	A #12, `checks: name a bare number`, está aberta.
+# a list item or a heading that opens on the number and goes on
+silent	- #12 recusa a resposta sem descrição
+silent	1. #12 refuses a bare number
+silent	## #12 hooks refuse
+fails	- #12
+fails	- #12 aberta
+# a table row whose cell of the number, or another, says what it is
+silent	| #12 | refuse a bare number | open |
+silent	| #12 refuse a number | open |
+silent	| issue | what it is |\n|---|---|\n| #12 | refuse a bare number |
+fails	| #12 | open |
+fails	| wf_3eecc3e0-703 | #12 |
+# a run of numbers is described as one
+silent	Faltam os três guards: #12, #13 e #14.
+silent	The two bumps (#12 and #13) are open.
+silent	- #12, #13 e #14 mergearam hoje
+fails	Faltam #12, #13 e #14.
+# a number the reply described before, on an earlier line or on its own
+silent	O hook de parada (#12) entrou.\nA #12 fecha a issue.
+silent	O hook de parada (#12) entrou e a #12 fecha a issue.
+silent	O hook de parada (luainkernel/harness#12) entrou.\nA #12 fecha.
+silent	O hook de parada (#12) entrou.\nA harness#12 fecha.
+fails	A #12 fecha a issue.\nO hook de parada (#12) entrou.
+fails	O hook de parada (lunatik#12) entrou.\nA harness#12 fecha.
+fails	O hook de parada (#12) entrou.\nA #13 fecha.
+# a number mentioned, not named: a code span, double quotes, a quoted line, a fence, a URL
+silent	O guard lê `#12` no comando.
+silent	A mensagem diz "a #12 mergeou" e nada mais.
+silent	A mensagem diz “a #12 mergeou” e nada mais.
+silent	> A #12 mergeou.
+silent	```\nA #12 mergeou.\n```
+silent	Veja https://example.com/notes#12 hoje.
+fails	A [#12](https://example.com/issues/12) está aberta.
+# a number that runs on into letters is a color
+silent	A cor é #1f2328.
+# a turn that ends on no number
+silent	Commitei e empurrei o branch.
+silent	
