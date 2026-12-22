@@ -37,3 +37,20 @@ fails	own-skill
 silent	own-both
 silent	own-first
 silent	own-shrunk
+
+# real commits through the linked hook of a layer of hook.sh and of a worktree of it: a change of a file of its own
+# passes, and one that adds a line under a listed path is refused on that line alone
+# cwd:
+# env: BASH_ENV=hooked/commit.sh
+# env: EXPECT=
+silent	layer plain clean
+silent	layer all clean
+silent	layer path clean
+silent	layer amend clean
+silent	layer-wt plain clean
+# env: EXPECT=converging: .agents/rules/a.md is listed, and the change adds lines to it
+status 1	layer all listed
+status 1	layer-wt path listed
+# the mount is the harness's submodule of the layer and not the first one, which a worktree's GIT_DIR had git answer
+# env: EXPECT=converging: tools/checks/added.sh is a path the mount (harness) holds
+status 1	layer-wt plain shadow

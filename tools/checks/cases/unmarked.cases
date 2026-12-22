@@ -81,3 +81,25 @@ silent	.agents/rules/keyed.md
 # cwd: ws/project-wt
 fails	.agents/rules/bare.md
 silent	.agents/rules/keyed.md
+
+# a passage of AGENTS.md that names nothing of the project refuses a commit through the linked hook of a checkout of hook.sh, in each form of a commit, in the main checkout and a worktree
+# of a project, and in one that mounts a layer over the harness
+# cwd:
+# env: BASH_ENV=hooked/commit.sh
+# env: EXPECT=  AGENTS.md:5: unmarked
+status 1	project plain passage
+status 1	project all passage
+status 1	project path passage
+status 1	project amend passage
+status 1	wt plain passage
+status 1	layered plain passage
+status 1	layered all passage
+status 1	layered path passage
+status 1	layered amend passage
+status 1	layered-wt all passage
+# and so does one of a rule of the project in a directory of it, which a worktree's GIT_DIR had git take for the top
+# env: EXPECT=  .agents/rules/own.md:3: unmarked
+status 1	project plain rule
+status 1	wt plain rule
+# read in the index the commit stages, which git commit <path> makes a temporary one of
+status 1	project path rule

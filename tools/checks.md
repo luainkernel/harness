@@ -34,6 +34,18 @@ gate with:
 
     ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
+git hands the hook the repository that commits in its environment, `GIT_INDEX_FILE`, which names what the
+commit stages, a temporary index under `git commit -a` and `git commit <path>`, and in a worktree
+`GIT_DIR`, and `git -C <other>` obeys them over the directory it names, so a gate read the committing
+repository in place of the mount's: `context-budget.sh` counted none of the mount's files, `copies.sh` passed
+a copy in a worktree and `converging.sh` named every file of a layer under `git commit -a`
+(luainkernel/harness#623). A script that sources `project.sh` with either variable set runs git as the hook
+handed it at the top it started in, elsewhere in the committing repository with the index and no `GIT_DIR`,
+which takes `-C`'s directory for the top of the work tree, and in any other repository with none of the
+variables `git rev-parse --local-env-vars` names; a gate that reads another repository sources it. Outside
+a hook nothing is set and git runs as it is. The gates' cases of it commit through a linked hook, over the
+checkouts `cases/hook.sh` builds.
+
 A workspace, a checkout that mounts the harness and beside it, as submodules, projects of its own that
 mount none, names their paths under the `projects` key of its `.agents/harness.conf`, and the scripts
 read a checkout of one of them, any clone of its repository, as that project (`project.sh`): its
@@ -95,9 +107,7 @@ included, so the commit that bumps the mount fails until it links what the bump 
 commit in a worktree runs the hooks of the repository, the main checkout's scripts, while the worktree's
 links resolve into its own mount, so read against the script's own mount every rule and skill of a
 worktree was unlinked and every commit in one failed (luainkernel/harness#598). Of another repository's
-checkout, as a project of a workspace's, it reads the harness this script is in. It asks which
-repository a checkout is with the git environment unset, since a worktree's hook exports `GIT_DIR`, which
-`git -C` obeys over the directory it names. Where the checkout holds no mount there, a worktree whose
+checkout, as a project of a workspace's, it reads the harness this script is in. Where the checkout holds no mount there, a worktree whose
 mount is not checked out or one of a branch from before the project mounted it, it compares nothing,
 says so on stderr and passes: a mount left out under links that point into it is `links.sh`'s to fail. A
 project that tracks nothing under `.claude/rules` and `.claude/skills`

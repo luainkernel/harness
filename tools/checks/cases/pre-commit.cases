@@ -107,3 +107,24 @@ fails	binname
 fails	bintree
 # cwd: binstaged
 silent	binstaged
+
+# a clean change passes a commit through the linked hook of a checkout of hook.sh, in each form of a commit, in the main checkout and a worktree
+# of a project, and in one that mounts a layer over the harness
+# cwd:
+# env: BASH_ENV=hooked/commit.sh
+# env: EXPECT=
+silent	project plain clean
+silent	project all clean
+silent	project path clean
+silent	project amend clean
+silent	project dir clean
+silent	wt plain clean
+silent	layered plain clean
+silent	layered all clean
+silent	layered path clean
+silent	layered amend clean
+silent	layered-wt amend clean
+# a project of a workspace reads its own keys and not those of the first project, which a worktree's GIT_DIR had
+# git answer: second keeps the blank convention that first replaces
+# env: EXPECT=ERROR: Files missing a trailing blank line:
+status 1	second-wt plain noblank

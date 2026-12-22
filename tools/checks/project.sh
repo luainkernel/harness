@@ -78,6 +78,27 @@
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
 # A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
 
+# git hands a hook the repository that commits in its environment, and git -C <other> obeys it over the
+# directory it names: a script that starts with it runs git as handed at the top it started in, elsewhere in
+# that repository without GIT_DIR, which takes the directory for the top, and in another without any of it
+if [ -n "${GIT_INDEX_FILE-}${GIT_DIR-}" ]; then
+	project_hook_top=$(git rev-parse --show-toplevel 2> /dev/null)
+	project_hook_env=$(git rev-parse --local-env-vars)
+	git() (
+		dir=.
+		[ "${1-}" != -C ] || dir=$2
+		if [ ! "$dir" -ef "$project_hook_top" ]; then
+			top=$(unset $project_hook_env; command git -C "$dir" rev-parse --show-toplevel 2> /dev/null)
+			if [ "$top" -ef "$project_hook_top" ]; then
+				unset GIT_DIR GIT_WORK_TREE
+			else
+				unset $project_hook_env
+			fi
+		fi
+		command git "$@"
+	)
+fi
+
 # the checkout of the harness this file is in, through any link to it
 harness_root() {
 	(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)
