@@ -15,6 +15,8 @@ block	git commit -m "chore: carry an older commands.sh"
 pass	git commit -m "docs: notes"
 pass	git add NOTES && git commit -m "docs: notes"
 block	git add vendor && git commit -m "chore: vendor the guard"
+# the add under an empty -C stages for the commit of the same directory
+block	git -C '' add vendor && git commit -m "chore: vendor the guard"
 block	git add vendor/agent-guard.sh && git commit -m "chore: vendor the guard"
 block	git add -f vendor/agent-guard.sh NOTES && git commit -m "chore: vendor the guard"
 block	STAGE_OK=1 git add -A && git commit -m "chore: vendor the guard"

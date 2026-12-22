@@ -210,8 +210,10 @@ jq, and hands it to awk through the environment, since `-v` decodes a backslash:
 quote, it named no directory, and the guard judged nothing. Where jq is absent it is still cut there. A path a
 command names is read from `git_words` or `fields`, which keep a word that holds a space one field, and the
 space is turned back once the words are apart: split at it, the path named no file, and the guard passed the
-call. A check puts a file's name ahead of a finding through the environment too: in a `sed` replacement a `|`
-dropped the line and a `&` garbled it.
+call. `git_words` reads an empty word as a field too, as the `''` of `git -C ''`, which git reads as the
+current directory: with the empty word dropped, `-C` takes the verb for its value and the guard passes the
+call. A check puts a file's name ahead of a finding through the environment too: in a `sed` replacement a
+`|` dropped the line and a `&` garbled it.
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body

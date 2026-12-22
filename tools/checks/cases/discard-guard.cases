@@ -17,6 +17,9 @@ block	git -C tools checkout -- checks/crash-guard.sh
 # a global option of git that takes its value in the next word, taken with that word, and the verb behind it read
 block	git --namespace n -C tools checkout -- checks/crash-guard.sh
 block	git -c 'a.b=x checkout' -C tools checkout -- checks/crash-guard.sh
+# an empty value of a global option is a word of its own, and an empty -C leaves the directory
+block	git -C '' checkout -- tools/checks/crash-guard.sh
+block	git -C tools -C $'' reset --hard
 block	git restore tools/checks/crash-guard.sh
 block	git restore --source=origin/master -- tools
 block	git restore -s HEAD --staged --worktree lib/luaset.c

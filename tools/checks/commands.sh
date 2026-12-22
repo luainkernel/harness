@@ -1995,9 +1995,9 @@ unread_push() {
 # them; --super-prefix is one up to git 2.40
 GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--shallow-file|--attr-source'
 
-# git past its global options, each of those with its word, and -c with its key=value too as commands
-# prints it, with the quotes taken off and so with any space it held, which words keeps in one word
-GIT_COMMAND="^([^ ]*/)?git( ($GIT_VALUE_OPTIONS) [^ ]+| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*"
+# git past its global options, each of those with its word, empty as -C '' or not, and -c with its key=value
+# too as commands prints it, with the quotes taken off and so with any space it held, which words keeps in one word
+GIT_COMMAND="^([^ ]*/)?git( ($GIT_VALUE_OPTIONS) [^ ]*| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*"
 
 # the directory dir a walk over commands, one a line, has reached: each cd or pushd moves it, under it or
 # to an absolute path, a space a word of words holds read back
@@ -2007,7 +2007,7 @@ FOLLOW_CD='
 	}
 	function under(base, path) {
 		gsub(/\037/, " ", path)
-		return path ~ /^\// ? path : base "/" path
+		return path == "" ? base : path ~ /^\// ? path : base "/" path
 	}
 	$1 ~ /^(cd|pushd)$/ && NF > 1 {
 		dir = under(dir, $2)
@@ -2021,7 +2021,8 @@ FOLLOW_CD='
 # a space between them. An empty <verb> takes every git, its words from its verb on. A space one of its
 # words or of a key=value holds stays the unit separator
 git_words() {
-	printf '%s\n' "$1" | dir="${2:-.}" awk -v verb="$3" -v run="$GIT_COMMAND${3:+ $3}( |\$)" \
+	# words prints an empty word between two blanks, so each blank ends a field
+	printf '%s\n' "$1" | dir="${2:-.}" awk -F '[ \t]' -v verb="$3" -v run="$GIT_COMMAND${3:+ $3}( |\$)" \
 		-v repo="$4" -v config="$5" -v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
 	$1 == "export" && $2 ~ /^GIT_DIR=/ {
 		gitdir = substr($2, 9)
