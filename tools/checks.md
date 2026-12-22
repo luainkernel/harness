@@ -765,10 +765,23 @@ write as the base, a base gh fills or reads from a file, as `-F base={branch}`, 
 that is no JSON with one it can open. It reads every `base` field beside the JSON's, since gh sends the fields of a
 call with `--input` in the query string. One whose repository gh fills, `repos/{owner}/{repo}/merges`, is refused
 whatever its base, since gh takes it from `GH_REPO`, `GIT_DIR` or the directory. A merge into another branch
-passes, as does a read of the endpoint, and `MERGE_OK=1` lifts the refusal, that of a branch merge alone where a
-pull request's merge stands beside it unmarked. It is this guard's and not `push-guard.sh`'s: a merge, which this
-one already reads from gh, asks GitHub for the trunk, takes the maintainer's order as `MERGE_OK=1` and is off where
-the merge convention is replaced (luainkernel/harness#727).
+passes, as does a read of the endpoint, and `MERGE_OK=1` lifts the refusal of the command it stands before, and of
+no other beside it. It is this guard's and not `push-guard.sh`'s: a merge, which this one already reads from gh,
+asks GitHub for the trunk, takes the maintainer's order as `MERGE_OK=1` and is off where the merge convention is
+replaced (luainkernel/harness#727).
+It judges those spellings alone, `gh pr merge` and a write of `repos/<owner>/<name>/pulls/<N>/merge` or `/merges`,
+with no query string, whose base or method GitHub may read in place of the fields (luainkernel/harness#747), and no
+`--auto`, which merges whatever head the branch holds once its checks pass. It refuses every other spelling it knows,
+to be written as one of those or run under `MERGE_OK=1`: a write to `merge-async`, to either endpoint by
+`repositories/<id>`, to `merge-upstream` or to `agent-merge` (luainkernel/harness#504); `gh stack merge`, an extension's
+`merge` run by `exec`, and an alias whose expansion names a merge or comes from stdin; and a `gh api graphql` call of
+`mergeBranch`, `mergePullRequest`, `enablePullRequestAutoMerge` or `enqueuePullRequest` (luainkernel/harness#503),
+read from its query fields, from the file a field or `--input` names and from the command's own text, so one it reads
+from stdin with no heredoc, or with one that opens with what the shell expands, is refused too. It reads the words as
+the shell does, so a redirection, a variable that names the endpoint and a quoted `-X GET` hide no merge
+(luainkernel/harness#682). A spelling none of this names passes it: an alias gh's configuration already
+holds, a `gs merge` of `gh stack alias`, `gh repo sync`, `gh pr update-branch` on a pull request whose head is the
+trunk, and a client other than `gh` and `curl`, whose writes `pr-body-guard.sh` refuses.
 
 `wired.sh`, which the harness's `Checks` workflow runs, holds its `.claude/settings.json` in place of
 `gh_proved`, which listed it, so that a port's wiring of the guard it brings merges on its proof: no

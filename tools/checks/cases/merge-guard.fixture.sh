@@ -55,7 +55,7 @@
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
 # replaces the merge convention. The gh fails for the repository example/gone. master.json, other.json and nobase.json are the bodies
-# a branch merge sends with --input.
+# a branch merge sends with --input, and merge.graphql, read.graphql and merge.json the queries a GraphQL call reads.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
 
@@ -65,6 +65,9 @@ printf cases > key
 printf '{"base": "master", "head": "b"}\n' > master.json
 printf '{"base": "other", "head": "b"}\n' > other.json
 printf '{"head": "b"}\n' > nobase.json
+printf 'mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }\n' > merge.graphql
+printf 'query { viewer { login } }\n' > read.graphql
+printf '{"query": "mutation { mergeBranch(input: {}) { clientMutationId } }"}\n' > merge.json
 git init -q replaced && mkdir replaced/.agents && printf 'replaces=merge\n' > replaced/.agents/harness.conf || exit 1
 mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
 # the mount at the commit #58 to #66 pin: the scripts that write the settings and the CLAUDE.md, and one hook
