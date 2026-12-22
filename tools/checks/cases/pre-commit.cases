@@ -98,3 +98,12 @@ silent	linked
 silent	linkedmarker
 # cwd: submodule
 silent	submodule
+
+# the encoding of what is staged alone says a file is binary: a script whose path holds the word, and one the
+# working tree holds as binary, without their trailing blank line, fail, and a staged binary one passes
+# cwd: binname
+fails	binname
+# cwd: bintree
+fails	bintree
+# cwd: binstaged
+silent	binstaged
