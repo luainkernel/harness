@@ -1568,6 +1568,24 @@ on 2026-12-21 a session asked it of the next item of a queue he had ordered, and
 tem nada disparado aqui?", ended its answer on the same question, "ja devia ter lancado". Of a month's replies on
 that host six asked it, one of them under a decision's ID.
 
+`bare-codes.sh` reads the same reply in the same hook, for an issue or a pull request named by its number
+alone, `#12` or `owner/repo#12`, which leaves the maintainer to look up what it is: he asked more than once
+that every id come with what it names (luainkernel/harness#559). A number is described as "what it is (#12)"
+or "what it is: #12", with two words or more before it on its line; as "#12 (what it is)" or "#12: what it
+is", a dash in place of the colon, or with its title in quotes after it; as a list item or a heading that
+opens on it and goes on; as a table cell that opens on it and goes on, or a row whose other cell says what it
+is; and as a number the reply described before. A run, "#12, #13 and #14", is described as one. A word is a
+token of letters, each part of a compound name counting, `links.sh` two, and a token with a digit, a SHA, a
+version or a run's id, none, so "#12 (c06b087)" names it alone. Fenced blocks, quoted lines, URLs, code spans
+and text in double quotes, which mention a number, are not read. It counts words and cannot tell what they
+say: "#12: merged today" passes, and "I opened #12 with the failure and its fix" is named. Of the 2909
+replies the sessions of one host ended on in the month to 2026-12-22, 2324 with a number, it names 2038, on
+4440 lines: most replies there numbered an issue and did not say what it was. Of 100 of those lines read by
+hand, four held a number described in a form it does not read, an apposition or a predicate, "#12 is the
+land script". So the hook hands one such reply back a session, 123 at most in that month, which corrects the
+session at its start, and a later one passes: he chose it on 2026-12-22 over a reply rewritten each time, whose
+cost is the whole context read again.
+
 `handoff-wait.sh` reads, in the same hook, the hand-off the session wrote, for a line that holds a step for the
 maintainer's word, "com o OK dele", "espera o OK dele", "awaiting his go", with no `D<number>` on it: the question
 above went into the hand-off as "Próximo passo, com o OK dele", beside a limit on the week's pull requests he had

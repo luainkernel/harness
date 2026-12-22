@@ -70,7 +70,7 @@ half-applied rebase or cherry-pick measures neither side. Resolve and commit, th
 What a check, a script or a hook can do on the machine is done there, not by a session's tokens each
 time, and a session does by hand only what needs judgment: "isso deveria ser uma regra geral nossa.. o
 maximo que puder ser automatizado do lado da maquina com checks, scripts, hooks, etc sem gastar tokens,
-melhor". The status a session wrote by hand is `tools/status-render.sh`'s since luainkernel/harness#369.
+melhor".
 
 ### Skills
 
@@ -134,6 +134,7 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
   before it directs: "...; entendido?" asks whether the order was understood, and the turn says what it
   would do and waits for the go. Work already ordered, by him or by a convention, goes on: a question
   about it takes the step it finds ready.
+* A reply says what each `#N` is, another repository's as `owner/repo#N` (`bare-codes.sh`).
 * A session does not stop, kill or interrupt what it started and runs, a workflow, an agent, a suite,
   on its own reading: it asks the maintainer, naming what runs, what it has done, what stopping it
   loses and what goes on if it is left, and waits for his answer. A message of his that it reads as an
