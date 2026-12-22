@@ -1342,10 +1342,11 @@ and only a reboot clears.
 
 `machine-leak.sh` reads a tracked file for what belongs to the machine it was written on: an absolute
 path in a home directory, a password handed to sudo, a credential read out of a file or carried inside a
-URL, a literal shaped like a token, a staged path `.gitignore` keeps out, which only `git add -f` puts
-back, and the name of a private repository, which it takes from
-`LUNATIK_CONSUMERS`, a colon separated list of the machine's clones of private repositories, and
-never spells itself, so that rule is silent where the variable is unset. A file the `vendored` key of
+URL, a literal shaped like a token of GitHub, AWS, Anthropic or Slack, or like a PEM private key, a
+staged path `.gitignore` keeps out, which only `git add -f` puts back, and the name of a private
+repository, which it takes from `LUNATIK_CONSUMERS`, a colon separated list of the machine's clones of
+private repositories, and never spells itself, so that rule is silent where the variable is unset. A file
+the `vendored` key of
 the project's `.agents/harness.conf` names, code another project wrote, carries that author's home and is
 not read for it, and every other rule reads it, since a credential committed in one is still committed. A
 run that read no file says so on stderr, so a gate that read nothing does not read as one that found
