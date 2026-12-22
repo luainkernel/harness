@@ -7,9 +7,10 @@
 # request or an issue references a fixup by its full commit URL, since a backtick'd
 # SHA renders as code and does not link. This blocks (exit 2) a gh write to
 # reviews/comments that carries a backtick'd SHA or whose text fails the checks
-# below; silent (exit 0) on everything else. The session posts the text without
-# the maintainer's OK on it (AGENTS.md, *Deciding what to change*), so no marker
-# stands for one.
+# below, and a review whose body links a fixup that changes a line of the diff and
+# that no inline comment links (unanchored.sh); silent (exit 0) on everything else.
+# The session posts the text without the maintainer's OK on it (AGENTS.md,
+# *Deciding what to change*), so no marker stands for one.
 # Reads the command field of the raw hook input through commands.sh: the
 # description beside it and the commands chained with the post are not the post. A script
 # file the command runs that holds a write to GitHub, which no guard would read there, is
@@ -144,6 +145,21 @@ if printf '%s' "$posts" | grep -Eq '`[0-9a-f]{7,40}'; then
 	echo "review-post-guard: a fixup reference is a backtick'd SHA, which GitHub renders as code, not a link. Use a full commit URL: https://github.com/<owner>/<repo>/commit/<sha>" >&2
 	exit 2
 fi
+
+# a submitted review cannot be deleted, so a finding its body holds and a line could take is refused here
+reviews=$(gh_writes "$cmds" 'pr review' '^repos/[^/]+/[^/]+/pulls/[0-9]+/reviews(/[0-9]+/events)?/?$')
+while IFS= read -r post; do
+	[ -n "$post" ] || continue
+	away=$(GH_TOKEN=$(gh_token "$input") bash "$(dirname "$0")/unanchored.sh" "$(gh_target "$post" "$input")" \
+		"$(gh_number "$post")" "$(gh_field "$post" commit_id)" $(gh_body "$post" | sed 's/^[a-z]* //'))
+	case $? in
+	0) continue ;;
+	1)
+		echo "review-post-guard: a finding is posted inline, anchored on the line it addresses, and a submitted review cannot be deleted. Comment on each line below in the review's comments, or drop the link where a comment posted already carries it:" >&2
+		echo "$away" >&2 ;;
+	esac
+	exit 2
+done <<< "$reviews"
 
 exit 0
 

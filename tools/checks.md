@@ -1339,10 +1339,28 @@ dismissal is the text of that post. Every text it lets through opens with GitHub
 wrote it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
 `This comment` in an inline comment or a reply, the review body and each inline comment alike, since
 the account is the maintainer's and an inline comment stands alone in the conversation. Its cases run
-under a gh their `# gh` lines answer only for a repository's visibility, the one question the guard
-asks GitHub. A comment
+under a gh their `# gh` lines answer for what the guard asks GitHub: a repository's visibility and
+what `unanchored.sh` reads of a review. A comment
 given to gh's `close` or `reopen` is refused as text no file carries, since that route has no file to
 read.
+
+A review is submitted once and only dismissed after, so `review-post-guard.sh` runs `unanchored.sh`
+over each one before it goes up: `gh pr review`, and `gh api` on a pull request's `reviews` or the
+`events` of a pending one. It refuses a body that links a fixup, by the URL of the commit, that no
+inline comment of the same review links and that changes a line a comment can be anchored on, one a
+hunk of the pull request's diff adds or keeps at the review's `commit_id`, its head where it names
+none, and prints `<path>:<line>` beside the URL. The second round of luainkernel/luaebpf#81 went up
+with a body and no inline comment: its fixups sat on `review/81-fixups`, the reviewer's lines were
+those of that branch's tip, and the session took the findings for lines of no hunk without checking
+them (luainkernel/harness#356). A fixup on top of the head, as on another account's pull request,
+addresses the lines of the head it removes or inserts beside, those an earlier fixup rewrote read as
+the head's lines they stand for; a `fixup!`, `squash!` or `amend!` in the head, as on the posting
+account's own, addresses the lines it adds that are still there. A finding whose fixup changes no
+line of the diff stays in the body. What it reads of GitHub and does not get, and a `gh pr review`
+whose number is not the word after `review`, are refused. It reads a finding by its link alone, so one
+with no fixup linked passes, as does a link to a commit neither on the head nor in it, a file GitHub
+sends no patch for, and a `PUT` of a posted review's body, which takes no comment. A comment posted
+before the review is not read: the body drops the link it already carries.
 
 `untraced.sh` reads a text about to be published, a review, a comment, a pull request body, for the
 word that names a failure nobody read: a failure that comes and goes is read in the journal around the

@@ -193,6 +193,10 @@ review he asked for is posted as written, on any author's pull request.
   GitHub resolves each `line` against the diff of `commit_id`, so a line only a fixup touches
   anchors at the head, not at the author's commit: the review of #969 answered 422 "Line could
   not be resolved" at the author's commit for a README row its fixup had changed.
+- On a pull request another account opened, `commit_id` is its head and each `line` the one there, as
+  `review.js` answers it, never the line at the tip of `review/<N>-fixups`. A review whose body links a
+  fixup that changes a line of the diff, and that no inline comment links, is refused by
+  `review-post-guard.sh`, which names the line.
 - A failure the branch's suite showed is in the journal before it is in the review
   (`sudo bash tools/journal.sh "<the test's print>"`); the review names
   the mechanism or the hypothesis, and `review-post-guard.sh` refuses the word that skips both.
