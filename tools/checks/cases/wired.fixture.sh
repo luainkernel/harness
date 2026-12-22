@@ -6,10 +6,12 @@
 # Writes, in the empty directory <dir>, the scripts whose headers wired.cases reads: a-guard.sh, a hook
 # before Bash, b-guard.sh, one before Write and Edit, c-guard.sh, one before every tool, d.sh, one at every
 # start of a session, plain.sh, a check no hook runs, .claude/hooks/on-x.sh, an adapter at Stop, and
-# .claude/hooks/on-y.sh, one at a start and after a clear.
+# .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
+# converging-hooks.sh.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
 
+bash "$(dirname "$0")/converging-hooks.sh" "$1/converging" || exit 1
 cd "$1" && mkdir -p tools/checks .claude/hooks mount/tools/checks mount/.claude/hooks || exit 1
 header() {
 	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'

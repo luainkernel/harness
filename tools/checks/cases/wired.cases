@@ -32,3 +32,23 @@ fails	no-adapter.json mount
 fails	narrow.json mount
 # a run that names no mount reads the one project_mount gives, no directory of the fixture's, and not the mount beside it
 silent	no-guard.json
+# a layer's copy of a hook of the mount that its converging key lists stands for the mount's, which is not held
+# cwd: converging/listed
+silent	listed.json mount
+fails	listed-mount.json mount
+# a listed path with no copy, or with one that declares no hook, holds the mount's, and so does a path off the list
+# cwd: converging/gone
+silent	gone.json mount
+fails	gone-own.json mount
+# cwd: converging/headless
+silent	headless.json mount
+fails	headless-own.json mount
+# cwd: converging/delisted
+silent	delisted.json mount
+fails	delisted-own.json mount
+# cwd: converging/unlisted
+silent	unlisted.json mount
+fails	unlisted-own.json mount
+# cwd: converging/nolayer
+silent	nolayer.json mount
+fails	nolayer-own.json mount

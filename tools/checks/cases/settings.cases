@@ -54,3 +54,27 @@ fails	out.json
 # env: LC_ALL=en_US.UTF-8
 # cwd: order
 silent	--check expected.json
+# a layer's copy of a hook of the mount that its converging key lists, a file or the directory that holds it,
+# runs in place of the mount's, and settings that run the mount's are refused
+# cwd: converging/listed
+silent	--check listed.json mount
+fails	--check listed-mount.json mount
+# a listed path with no copy, or with one that declares no hook, gets the mount's
+# cwd: converging/gone
+silent	--check gone.json mount
+# cwd: converging/headless
+silent	--check headless.json mount
+# the path off the list and the copy gone, the settings written while it was listed fail until the mount's are
+# cwd: converging/delisted
+fails	--check delisted-own.json mount
+# env: BASH_ENV=../../show.sh
+# env: EXPECT=delisted.json
+# env: SHOW=delisted-own.json
+silent	delisted-own.json mount
+# env: BASH_ENV=
+silent	--check delisted-own.json mount
+# every hook of the mount for a copy the key does not list, and for a project that is no layer, whatever its key
+# cwd: converging/unlisted
+silent	--check unlisted.json mount
+# cwd: converging/nolayer
+silent	--check nolayer.json mount
