@@ -61,9 +61,9 @@ pr-prep skill's `conventions.md`, read before a commit or a pull request.
   atualizar o harness tb para contemplar mudancas mecanicas como essa sem queimar token".
   `tools/checks/merge-guard.sh` refuses any other merge the session runs; `MERGE_OK=1` merges one he
   ordered merged in his own words.
-* A pull request that is not the harness's reaches master only once the maintainer has reviewed it
-  himself and approved it in his own words, `2214 aprovado`. The answer to a decision, an approval he
-  orders posted, a green CI and a clean `review.js` are not that review: the session lists the pull
-  request as waiting for his, and does not ask whether to merge it: "vc não faz merge de código (a não
-  ser harness) sem que eu revise antes". One he approved is the session's to merge, as the merged
-  skill says: "o que eu aprovar, vc pode mergear vc mesmo".
+* A pull request of code reaches master only once the maintainer has reviewed it and approved it in his
+  own words, `2214 aprovado`, which gives the session the merge. The answer to a decision, an approval he
+  orders posted, a green CI and a clean `review.js` are not that review: the session lists it as waiting
+  for his, and does not ask whether to merge it. One of tests and documentation alone, the session that
+  reviewed it merges on its CI, as the merged skill says: "o agente pode mergear autonomamente no
+  luainkernel também se for apenas teste e documentação".
