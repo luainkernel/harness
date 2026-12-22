@@ -298,9 +298,9 @@ ${PACKET}
    names each example as run:
    the pull request opens only on a head the host run passed, and says of an example the host only loaded,
    and of what the body claims of one and the host did not show, what the build said. Open nothing.
-7. Remove your worktree (\`rm -rf <tree> && git worktree prune\`) once the branch is pushed: the review, the host
-   run and a fix each work in one of their own. The checkout at \`${a.repo}\` is not yours to remove: the review
-   is read from it.
+7. Remove your worktree (\`(cd ${TREE} && bash ${H}tools/worktree.sh rm <tree>)\`) once the branch is pushed:
+   the later phases work in their own. The checkout at \`${a.repo}\` is not yours to remove: the review is read
+   from it.
 
 What you leave, a defect found on the way that is not this change's or a cell of the matrix no test covers,
 ${LEAVE}

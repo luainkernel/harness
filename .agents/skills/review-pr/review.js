@@ -182,7 +182,7 @@ the verdict on disk.
 
 ENVIRONMENT:
 - Work in a worktree of your own under ${a.scratch}/, created with an ABSOLUTE path
-  (\`git -C ${repo} worktree add --detach <abs path> <ref>\`, then \`git submodule update --init\`),
+  (\`(cd ${repo} && bash ${H}tools/worktree.sh add <abs path> <ref>)\`),
   named ${unit}-<phase>. A worktree that has the branch checked out is the launching session's, with its
   work in progress, and no phase commits, rebases or checks out there. The worktrees and the stash are
   shared, as AGENTS.md "Build, install, test" says, and the host as the project's AGENTS.md and the guards say.
@@ -310,7 +310,7 @@ ${a.machine ? 'THIS MACHINE: ' + a.machine : 'Root commands run as `sudo <cmd>`;
 ${NAMED([tip, asks && since], 'build nothing: answer clean false')}
 
 In a worktree of your own under ${a.scratch}/ at \`${tip}\`, the tip of \`${a.branch}\` with every fixup
-(\`git -C ${repo} worktree add --detach <abs path> ${tip}\`, then \`git submodule update --init\`): ${typeof a.build === 'string' ? `${a.build}
+(\`(cd ${repo} && bash ${H}tools/worktree.sh add <abs path> ${tip})\`): ${typeof a.build === 'string' ? `${a.build}
 Your answer's clean says whether that run passed.` : `the build clean, then the install, the reload and the whole suite through ${H}tools/lunatik-host,
 as the project's AGENTS.md asks them, which you read in your worktree, since you load no CLAUDE.md, then the
 examples the change touches through ${H}tools/watchdog.sh, each one driven as its README says and stopped, with
@@ -350,7 +350,7 @@ what the host reads, \`(cd ${repo} && bash ${H}tools/checks/functional.sh ${sinc
 spacing, documents or the harness alone having moved, run nothing, the examples included: answer skipped true, with
 the tip as head, ${a.validated ? 'the validated totals and core' : `totals and core empty, since nothing was measured,
 clean true`}, and in notes \`${since}\` and what \`git diff --name-only ${since} ${tip}\` lists.` : ''}
-Remove your worktree when you are done (\`rm -rf <tree> && git -C ${repo} worktree prune\`), and nothing else
+Remove your worktree at the end (\`(cd ${repo} && bash ${H}tools/worktree.sh rm <tree>)\`), and nothing else
 under ${a.scratch}/, which holds every phase's checkpoints and defect patches.
 `
 

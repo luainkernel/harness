@@ -932,6 +932,21 @@ On 2026-11-28 three waits spelled by hand read their count through a jq filter t
 had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,
 and its exit 0, or 3, makes the merge the next call.
 
+`tools/worktree.sh` makes and removes a worktree of the repository it runs in, one call each, where by
+hand they were `git worktree add`, `git submodule update --init`, `rm -rf` and `git worktree prune`, each
+a request that carries the session's whole context (luainkernel/harness#771). It reads
+`git worktree list --porcelain`, whose first entry is the main checkout: a name with no slash is
+`scratch/wt/<name>` there, and a path with one is absolute. `add` makes the worktree detached at a ref,
+or on a new branch created there, fills its submodules and prints its path alone on its standard output;
+`rm` drops it with `git worktree remove --force`, which takes one with submodules, and prunes. Exit 1
+where it refuses: to `add` a path that exists, an empty directory among them, and a new branch a worktree
+has checked out, naming that worktree; to `rm` what git refuses there, the main checkout, a directory
+that is no worktree and a locked one, and a worktree that holds a modified, a staged or an untracked file,
+in a submodule too and whatever the configuration hides from `git status`, printing that status, unless
+`--force` follows the name; and a name where the first entry is no checkout, as in a submodule. A
+submodule that does not fill leaves the worktree there, exit 1. A commit made in a worktree's submodule
+and pushed nowhere goes with the worktree, whose git directory holds it, as with `rm -rf`.
+
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
 with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first
 review squashed, and a fixup is how he reads what changed after it. `FIXUPS_OK=1` opens one that is not the

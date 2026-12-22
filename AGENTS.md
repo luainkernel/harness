@@ -43,11 +43,10 @@ CLAUDE.md, reads that file in its worktree.
 A worktree named for a task may belong to another session on the same machine. Check
 `git worktree list` and the branch a worktree holds before a checkout or a reset there, and never
 reset a branch checked out elsewhere. A review, or a build of a branch not your own, runs in a
-worktree created for it (`git worktree add`, then `git submodule update --init`) and removed at the
-end, with `rm -rf` and `git worktree prune`, since `git worktree remove` refuses a tree with
-submodules. Each one left behind carries a build on the disk every session shares, and a build that
-stops halfway on a full disk leaves the previous install in place for the suite to measure:
-`tools/checks/disk.sh` fails below a free-space threshold and names the largest worktrees. A `git checkout` carries what is
+worktree `tools/worktree.sh add` makes for it and `tools/worktree.sh rm` removes at the end. Each one
+left behind carries a build on the disk every session shares, and a build that stops halfway on a full
+disk leaves the previous install in place for the suite to measure: `tools/checks/disk.sh` fails below
+a free-space threshold and names the largest worktrees. A `git checkout` carries what is
 uncommitted onto the new HEAD, where an edit made against the old base reads as a change to the new
 one: switch branches in a tree with nothing pending, or read the other branch in a worktree of its
 own. `git stash` has no place here at all: the stack belongs to the repository and not to the

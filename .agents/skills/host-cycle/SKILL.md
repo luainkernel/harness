@@ -31,7 +31,7 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
 
 # What was installed is what is tested
 
-* A new worktree runs `git -c protocol.file.allow=always submodule update --init` and the build before
+* A new worktree, made by `tools/worktree.sh add`, which fills its submodules, runs the build before
   any install, and installs through the project's full target, never a partial one. A build or an install
   whose output was silenced fails unseen, and every run after it tests the mix: an install that stops at
   a missing build output leaves the previous install's modules, scripts and tests in place.
