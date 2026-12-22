@@ -291,7 +291,8 @@ ${PACKET}
    the examples run once, after the review, in an agent of their own, and a failure comes back to a fix.
    Run no install, reload, suite or example yourself. List the examples the project's
    tools/checks/examples-touched.sh names over the changed files, where it has one.
-6. Draft the pull request's title and body as pr-prep says, into your answer; ${H}tools/checks/title.sh
+6. Draft the pull request's title and body as \`${HARNESS}.agents/skills/pr-prep/body.md\` says,
+   into your answer; ${H}tools/checks/title.sh
    passes the title and the subjects of your commits, ${H}tools/checks/pr-body.sh passes the body over the
    changed files, and the body carries \`Closes #${a.issue}\` on a line of its
    own${keeps('mechanism') ? `, or \`#${a.issue}, which it does not close\` where it is the first of a change split in two,` : ','} and

@@ -30,7 +30,7 @@ Read before a commit, a push, a hand-back or a pull request.
 * No cosmetic changes inside a feature or fix commit, not even a blank line.
 * Never remove an existing comment unless the change made it factually wrong.
 * Restoring something that was removed puts it back exactly where and how it was.
-* A pull request's title and body are written as the pr-prep skill says.
+* A pull request's title and body are written as the pr-prep skill's `body.md` says.
 * A pull request that replaces another says so in the body, `Alternative to #N`, and the merge of
   the replacement closes #N in the same breath: one left open is a claim about the queue nobody made.
   `tools/pr-status.sh` marks an open pull request a merged body names that way as superseded and

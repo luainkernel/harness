@@ -566,7 +566,7 @@ names, with no OK of the maintainer's: on 2026-11-19 the reader failed five text
 request split out of #2630, each time on points the last one had not raised, and the maintainer
 approved the sixth, and on 2026-11-27, asked to approve a body the reader had failed three times, he
 ordered every post made without asking him. The reader's verdict fails on a closed list,
-a title or a body it cannot restate without guessing and a rule the pr-prep skill states of either,
+a title or a body it cannot restate without guessing and a rule the pr-prep skill's `body.md` states of either,
 quoted from the skill, and what else it would rather not read comes back as remarks that fail nothing:
 in eight days it had passed 20 of 94 bodies on the first read (luainkernel/harness#6). It is proved as a
 check is, on the cases in `.agents/agents/cases/harness-body-reader/`, a file each, its verdict, the title
