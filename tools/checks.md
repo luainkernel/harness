@@ -402,7 +402,10 @@ whose notes come from its tag, `--notes-from-tag`, as inline notes are (luainker
 `GH_REPO`, set before it, among `env`'s words or by an `export` before it: gh takes the repository from
 it and the guards from `-R` and the endpoint, so they read a write to another repository as one to the
 checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. So is a gh api write to
-`repositories/<id>`, which names the repository by an id no guard reads as an owner and a name. GitHub is written through gh, and where gh is absent the
+`repositories/<id>`, which names the repository by an id no guard reads as an owner and a name, and one to the issue
+import API, `repos/<owner>/<name>/import/issues`, whose `issue[title]` and `issue[body]` no guard reads, so an issue
+is opened on `repos/<owner>/<name>/issues` or with `gh issue create` (luainkernel/harness#169); both refusals read an
+endpoint a variable the command assigns holds. GitHub is written through gh, and where gh is absent the
 implement-issue workflow reads through curl and writes nothing. An issue a write opens is read by
 `contract.sh` too, over the `stimulus` key of the project's `.agents/harness.conf` where it names one, which
 refuses a finding whose stimulus reaches into the runtime's own bookkeeping, the registry, a class metatable

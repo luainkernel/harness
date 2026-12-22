@@ -545,6 +545,16 @@ pass	gh release create v1 --generate-notes --title v1
 block	gh api -X PATCH repositories/1/pulls/3 -F body=@/nonexistent/b.md
 block	gh api repositories/1/issues/5/comments -f body=x
 pass	gh api repositories/1/pulls/3
+block	EP=repositories/1/issues; gh api $EP -X POST
+# the issue import API, whose issue[title] and issue[body] no guard reads: a write there is refused, whatever
+# carries the body and where a variable holds the endpoint, and a read passes
+block	gh api repos/luainkernel/lunatik/import/issues -f 'issue[title]=t' -f 'issue[body]=b'
+block	gh api repos/luainkernel/lunatik/import/issues --input fifo.json
+block	gh api repos/luainkernel/lunatik/import/issues --input -
+block	gh api -X POST repos/luainkernel/lunatik/import/issues
+block	EP=repos/luainkernel/lunatik/import/issues; gh api "$EP" --input fifo.json
+pass	gh api repos/luainkernel/lunatik/import/issues/1
+pass	gh api -X GET repos/luainkernel/lunatik/import/issues -f since=2026-01-01
 
 # a private repository of the owner of a clone's origin is read by that owner's people alone, so a text published
 # there names the clone, as the gh on stub/ answers acme/ledger is; a public one of that owner, acme/brochure, an
