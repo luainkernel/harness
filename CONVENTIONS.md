@@ -32,9 +32,9 @@ written or judged.
   not one: the break is a cost of the option that makes it, weighed with the API's users counted, in
   the tree and in the known consumers, against what that option buys. Nor is its being the smallest,
   changing or adding nothing, or meeting what nothing in the tree runs: each holds for every option.
-  The reason is what the option buys over the one it beats, named by its letter, `B, because over A
-  it ...`; `tools/checks/decision.sh` names one that rests on any of these, whatever its words, or
-  that names no other option, asking its merit on every path.
+  The reason is what the option buys over each other, named by its letter, `B, because over A it ...
+  and over C it ...`; `tools/checks/decision.sh` names one that rests on any of these, whatever its
+  words, or leaves an option unnamed, asking its merit on every path.
 * The decisions and the questions that wait on the maintainer live in one file a session,
   `/tmp/session-<name>/decisions.txt`, `<name>` the session's title, for every repository the session
   works on, in his language. The session keeps each decision as an item of `decisions-items.txt` in that
