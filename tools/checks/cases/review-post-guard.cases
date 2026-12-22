@@ -207,3 +207,11 @@ pass	gh api -X POST repos/acme/ledger/pulls/3/reviews --input ledger.json
 block	cd .. && gh issue comment 871 --body-file ledger.md
 # cwd:
 pass	cd ledger && gh issue comment 3 --body-file ../ledger.md
+
+# a write in a script a shell runs is read by no guard, so the script is refused, and so is one the call
+# writes with a write in it
+block	bash post.sh
+block	GH_TOKEN=x sh post.sh
+pass	bash read.sh
+pass	. missing.sh
+block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\nEOF\n. ./new.sh

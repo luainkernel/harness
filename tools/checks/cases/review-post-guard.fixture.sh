@@ -15,6 +15,8 @@
 # raw file's URL of acme/ledger, and a review whose
 # inline comment names acme/ledger.
 #
+# Beside them post.sh, a script that patches an issue, and read.sh, one that only reads.
+#
 # Usage: bash tools/checks/cases/review-post-guard.fixture.sh <dir>
 
 cd "$1" || exit 1
@@ -50,4 +52,6 @@ printf '%s\n\nThe loader of acme/unknown calls the callback.\n' "$note" > unknow
 printf '%s\n\nhttps://raw.githubusercontent.com/acme/ledger/HEAD/loader.c calls the callback.\n' "$note" > raw.md
 jq -n --arg body "$review" --arg comment "$(cat ledger.md)" \
 	'{event: "COMMENT", body: $body, comments: [{path: "a.c", line: 1, side: "RIGHT", body: $comment}]}' > ledger.json
+printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\n' > post.sh
+printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
 

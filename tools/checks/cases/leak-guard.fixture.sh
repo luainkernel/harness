@@ -6,9 +6,15 @@
 # Builds, in the empty directory <dir>, the repositories leak-guard.cases pushes from, each one commit
 # past the trunk its origin/master names: leak/, whose commit message names a path in a home directory,
 # and clean/, whose message names none; beside them vault/, a clone the cases list in LUNATIK_CONSUMERS.
+# Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
+# which only reads and names a write in a comment, and one for each other write, exec.sh run by its
+# path; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
+# harness/, with a write under its tools/ tracked and one untracked, and a write under the project's own
+# tools/, which no harness holds.
 #
 # Usage: bash tools/checks/cases/leak-guard.fixture.sh <dir>
 
+harness=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
@@ -23,4 +29,25 @@ repo() {
 repo leak $'x: read the key\n\nIt sits in /\x68ome/someone/keys.' || exit 1
 repo clean $'x: read the key\n\nIt sits where the argument names.' || exit 1
 git init -q vault
+
+printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\n' > post.sh
+printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
+printf 'gh api \\\n\trepos/o/r/issues/1 \\\n\t-X PATCH\n' > continued.sh
+printf 'gh api repos/o/r/issues/1/comments -F body=@note.md\n' > field.sh
+printf 'gh api -X GET repos/o/r/pulls -f head=a\ngh api graphql -f query="{viewer{login}}"\n' > query.sh
+printf 'gh api graphql -f query="mutation{x}"\n' > mutation.sh
+printf 'gh -R o/r issue comment 1 --body-file note.md\n' > comment.sh
+printf 'curl -s https://api.github.com/repos/o/r\n' > fetch.sh
+printf 'curl -sX PATCH https://api.github.com/repos/o/r\n' > curl.sh
+printf 'git -C clean push origin HEAD\n' > push.sh
+printf '#!/usr/bin/env bash\ngh pr merge 1 --rebase\n' > exec.sh
+ln -s "$harness" own || exit 1
+# <repo> with the files <file> tracked
+track() {
+	git init -q "$1" && git -C "$1" add -- "${@:2}"
+}
+mkdir -p mount/harness/tools/checks mount/harness/tools/write mount/tools || exit 1
+cp post.sh mount/harness/tools/write/post.sh && cp post.sh mount/harness/tools/new.sh &&
+	cp post.sh mount/tools/post.sh && : > mount/harness/tools/checks/commands.sh || exit 1
+track mount/harness tools/write/post.sh tools/checks/commands.sh && track mount tools/post.sh
 

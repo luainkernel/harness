@@ -9,10 +9,14 @@
 # carries in its names, what machine-leak.sh reads as the machine or a private repository; silent
 # (exit 0) on everything else. A leak takes no marker: what is pushed is read by everyone who
 # clones. Reads the command field of the raw hook input through commands.sh, as push-guard.sh does.
+# A script file the command runs that holds a write to GitHub, a push among them, which no guard
+# would read there, is refused too (script_guard of commands.sh).
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+
+script_guard "$input" leak-guard
 
 case "$(command_words "$input")" in
 	*push*) ;;

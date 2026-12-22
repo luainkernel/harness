@@ -60,6 +60,8 @@
 # one about harness/tools/layered.sh, one about harness/base/tools/mutate.sh, one about the project's own
 # lib/own.lua and tools/mutate.sh, and the JSON gh api sends for the first.
 #
+# Among them post.sh, a script that patches an issue, and read.sh, one that only reads.
+#
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
 cases=$(cd "$(dirname "$0")" && pwd)
@@ -297,4 +299,6 @@ for dir in mounted layered; do
 	printf 'The loader in `lib/own.lua` and the check in tools/mutate.sh skip a mutant.\n' > "$dir/own.md"
 	jq -n --rawfile body "$dir/mount.md" '{title: "The check skips a mutant", body: $body, labels: ["severity: low"]}' > "$dir/mount.json"
 done
+printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@named.md\n' > post.sh
+printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
 

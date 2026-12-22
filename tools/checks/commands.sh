@@ -160,10 +160,13 @@ function canon(p,   part, out, i, k, m) {
 # it in a command of this shell that surely runs before it, where no other word names it and
 # the shell would split or glob it into no other words. With a ninth, the words that open
 # with a line --- are printed instead of the commands, each as printf reads it, a \n escape
-# a newline. The program runs in the C locale, so it reads and writes bytes, as bash reads a
-# command, and a numeric escape writes the bytes bash writes for it
+# a newline. With a tenth, given the fourth as well, each line holds in place of the words of its
+# command what the command runs, its kind and its word joined by US: sh and the script a shell or
+# a . reads, a < among them, else run and the program word; and the place is the directory the cds
+# before it reach, empty where one is unreadable. The program runs in the C locale, so it reads and
+# writes bytes, as bash reads a command, and a numeric escape writes the bytes bash writes for it
 shell_commands() {
-	command_text "$1" | LC_ALL=C awk -v joins="$2" -v reads="$3" -v start="$4" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v rw="$RW" -v sp="$SPLIT" -v home="$HOME" -v us="$US" "$CANON"'
+	command_text "$1" | LC_ALL=C awk -v joins="$2" -v reads="$3" -v start="$4" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v home="$HOME" -v us="$US" "$CANON"'
 	function word(   t) {
 		if (w == "" && !quoted)
 			return
@@ -174,7 +177,7 @@ shell_commands() {
 				print t
 		}
 		if (redirect) {
-			if (reads && redirect == "<") {
+			if ((reads || runs) && redirect == "<") {
 				A[++n] = 0
 				W[n] = w
 				X[n] = written
@@ -518,7 +521,7 @@ shell_commands() {
 	# or GIT_DIR and a GH_TOKEN, literal or read by $(cat <path>), which selects a credential alone;
 	# odd says so
 	function command(   i, k, c, stdin, line, first, last, r, g, here, j, hf, pre, a, assign, script, shell,
-		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac) {
+		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran) {
 		word()
 		redirected = redirs
 		redirs = 0
@@ -729,6 +732,8 @@ shell_commands() {
 					}
 				}
 				line = i <= n ? W[i] : ""
+				if (!c && !stdin)
+					ran = line
 				if (risky || guess) {
 					lost = 1
 					if (c || guess)
@@ -793,7 +798,8 @@ shell_commands() {
 			remember(1)
 		else if (surely && !child && !nest && ac == i && i <= n && !K[i] && W[i] ~ /^(export|unset)$/)
 			remember(i + 1, W[i])
-		here = lost || odd ? "" : dir # the place the command runs in, before it moves it
+		# the place the command runs in, before it moves it
+		here = runs ? dir : lost || odd ? "" : dir
 		# a word that expands, but a modelled GH_TOKEN, may assign a variable where the reader does not
 		# follow
 		for (j = 1; j <= n; j++)
@@ -836,6 +842,8 @@ shell_commands() {
 				line = (r != "" ? "GH_REPO=" r us : "") (g != "" ? "GIT_DIR=" g us : "") xlead line
 		}
 		gsub(/\n/, " ", line) # a quoted newline is not a new command
+		if (line != "" && runs)
+			line = ran != "" ? "sh" us ran : k ~ /^(\.|source)$/ && i < n ? "sh" us W[i + 1] : "run" us W[i]
 		if (line != "") {
 			# past && the shell admits only a newline or a ( before the next command
 			if (joins)
@@ -2688,5 +2696,128 @@ landings() {
 			[ -z "$dir" ] || printf '%s/%s\n' "$(expand "${dir%/}" "$2")" "$target"
 		done <<< "$1"
 	done
+}
+
+# awk that prints, after its line number, the first line of a shell script that writes to GitHub, a comment
+# line not read and a line that a \ ends joined to the next: gh's writes of its pr, issue and release
+# commands; gh api with a method other than GET, or with a field and no method, a graphql one only where
+# the script holds a mutation; curl to api.github.com with such a method or with data; and a git push
+SCRIPT_WRITE='
+# the words of s up to the first |, ; or & outside quotes, each quote dropped and each blank in one read as _
+function words(s,   i, c, q, out) {
+	for (i = 1; i <= length(s); i++) {
+		c = substr(s, i, 1)
+		if (q != "" ? c == q : c == "\"" || c == "\047")
+			q = q != "" ? "" : c
+		else if (q != "")
+			out = out (c ~ /[ \t]/ ? "_" : c)
+		else if (index("|;&", c))
+			break
+		else
+			out = out c
+	}
+	return out
+}
+# whether the words c name a method, and set to other where it is not GET
+function method(c,   m) {
+	if (!match(c, /(^|[ \t])(-[A-Za-z]*X|--method)[ \t=]*[^ \t=]+/))
+		return 0
+	m = substr(c, RSTART, RLENGTH)
+	sub(/^.*(-[A-Za-z]*X|--method)[ \t=]*/, "", m)
+	gsub(/[^A-Za-z$]/, "", m)
+	other = toupper(m) != "GET"
+	return 1
+}
+function writes(s,   t, c) {
+	if (s ~ /(^|[^A-Za-z0-9_.-])git([ \t]+(-[Cc][ \t]+[^ \t]+|-[^ \t]+))*[ \t]+push([^A-Za-z0-9_.-]|$)/ ||
+		s ~ /(^|[^A-Za-z0-9_.-])gh[ \t]+((-R|--repo)[ \t=]+[^ \t]+[ \t]+)?(pr|issue|release)[ \t]+(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)([^A-Za-z0-9_-]|$)/)
+		return 1
+	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])gh[ \t]+api[ \t]/); ) {
+		t = substr(t, RSTART + RLENGTH)
+		c = words(t)
+		if (method(c) ? other : c ~ /(^|[ \t])(-[A-Za-z]*[fF]|--field|--raw-field|--input)/ &&
+			(mutation || c !~ /(^|[ \t])graphql([ \t]|$)/))
+			return 1
+	}
+	if (!match(s, /(^|[^A-Za-z0-9_.-])curl[ \t]/))
+		return 0
+	c = words(substr(s, RSTART + RLENGTH))
+	return c ~ /api\.github\.com/ &&
+		(method(c) && other || c ~ /(^|[ \t])(-[A-Za-z]*[dFT]|--data|--json|--form|--upload-file)/)
+}
+{
+	n = n ? n : NR
+	line = line $0
+	if (sub(/\\$/, "", line))
+		next
+	if (line !~ /^[ \t]*#/ && writes(line)) {
+		print n ": " line
+		found = 1
+		exit
+	}
+	line = ""
+	n = 0
+}
+END {
+	exit !found
+}'
+
+# whether git tracks the file <path> under tools/ of a checkout of the harness, whose scripts write to
+# GitHub by design, as tools/write.sh and the routes under tools/write/ do
+script_harness() {
+	local top
+	top=$(git -C "${1%/*}" rev-parse --show-toplevel 2> /dev/null) && [[ $1 == "$top"/tools/* ]] &&
+		git -C "$top" ls-files --error-unmatch -- "$1" tools/checks/commands.sh > /dev/null 2>&1
+}
+
+# refuses, as the guard <guard>, a command of the hook input <input> that runs a shell script file which
+# writes to GitHub, where no guard reads the write, naming its line, but a script of the harness
+# (script_harness). A program word that is a path is read where it is a script a shell's shebang opens. A
+# script the call writes or makes before it runs is no file to read yet, so the call's own text is read in
+# its place, where a heredoc or an echo holds what the script will. One whose name the shell writes, or whose
+# directory a cd the guard cannot read leaves unknown, is refused
+script_guard() {
+	local input=$1 guard=$2 cwd written command dir kind word path file why script found
+	case $(command_words "$input") in
+		*sh[\ \<]*|*". "*|*"source "*|*/*) ;;
+		*) return 0 ;;
+	esac
+	cwd=$(input_cwd "$input")
+	while IFS= read -r command; do
+		dir=${command%%$'\t'*}
+		word=${command##*$'\t'}
+		kind=${word%%"$US"*}
+		word=${word#*"$US"}
+		case $kind:$word in
+			sh:?*|run:*/*) ;;
+			*) continue ;;
+		esac
+		why=
+		[[ $word != "~/"* ]] || word=$HOME${word#\~}
+		path=$word
+		[[ $path == /* ]] || { [ -n "$dir" ] && path=$dir/$path; } || why="the directory it runs in is unknown"
+		[[ $word != *[\$\`*?[]* && $word != "<("* ]] || why="the shell writes its name"
+		if [ -n "$why" ]; then
+			[ "$kind" = sh ] || continue
+			echo "$guard: the script $word cannot be read before it runs, $why: the guard reads the command before the shell runs it, so spell the script's path out." >&2
+			exit 2
+		fi
+		path=$(realpath -m -- "$path" 2> /dev/null)
+		[ -n "${written+x}" ] ||
+			written=$(redirections "$input" | while IFS= read -r file; do (cd "$cwd" 2> /dev/null; realpath -m -- "$file"); done)
+		if grep -qxF -- "$path" <<< "$written" || { [ "$kind" = sh ] && [ ! -f "$path" ]; }; then
+			script=$(command_text "$input")
+			word="$word, which this command makes,"
+		elif [ "$kind" = sh ] || head -c 128 "$path" 2> /dev/null | head -n 1 | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then
+			! script_harness "$path" || continue
+			script=$(tr -d '\0' < "$path")
+		else
+			continue
+		fi
+		found=$(awk -v mutation="$(grep -qw mutation <<< "$script" && echo 1)" "$SCRIPT_WRITE" <<< "$script") || continue
+		echo "$guard: $word writes to GitHub where no guard reads it, at line $found" >&2
+		echo "$guard: type the write in a command of its own, so the guards read it." >&2
+		exit 2
+	done <<< "$(shell_commands "$input" "" "" "$cwd" "" "" "" 1 "" 1)"
 }
 

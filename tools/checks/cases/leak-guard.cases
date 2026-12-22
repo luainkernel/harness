@@ -16,3 +16,58 @@ pass	echo git -C leak push origin HEAD
 block	git -C clean push origin HEAD:claude_vault_fix
 pass	git -C clean push origin HEAD:claude_key_fix
 
+# a script that bash, sh or a . runs, or a shell reads from a <, is read, and one a path runs where it opens
+# with a shell's shebang: a write in it, which no guard reads there, is refused
+# env: LUNATIK_CONSUMERS=
+block	bash post.sh
+block	GH_TOKEN=x bash post.sh
+block	sh post.sh
+block	. post.sh
+block	source ./post.sh
+block	bash < post.sh
+block	bash -x post.sh
+block	bash -c 'bash post.sh'
+block	S=post.sh; bash "$S"
+block	./exec.sh
+# the writes the reader takes, past a continuation, a field with no method and a flag cluster
+block	bash continued.sh
+block	bash field.sh
+block	bash mutation.sh
+block	bash comment.sh
+block	bash curl.sh
+block	bash push.sh
+# a script that only reads, a comment that names a write, a GET with a field, a graphql query and a curl
+# that reads
+pass	bash read.sh
+pass	bash query.sh
+pass	bash fetch.sh
+# a script not run is not read
+pass	cat post.sh
+pass	bash -c 'echo post.sh'
+pass	bash <<EOF\necho\nEOF
+# a script whose name the shell writes, or whose directory it leaves unknown, cannot be read
+block	bash "$f"
+block	source <(echo)
+block	cd "$D" && bash read.sh
+# one the call writes, or that is no file yet, is read in the call's own text
+pass	bash missing.sh
+pass	echo ls > read.sh; bash read.sh
+pass	cat > new.sh <<'EOF'\nls\nEOF\n./new.sh
+block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1\nEOF\nbash new.sh
+block	echo 'gh pr merge 1' > read.sh; . ./read.sh
+block	echo 'gh pr merge 1' > new.sh; chmod +x new.sh; ./new.sh
+block	echo 'gh pr merge 1' | tee new.sh; bash new.sh
+# the harness's own scripts write by design, run from its checkout or a project's mount of it, by a relative
+# path or an absolute one, as /proc/self/cwd spells it
+pass	bash own/tools/write.sh merge o/r 1 abc token
+pass	bash own/tools/write/merge.sh o/r 1 abc token
+pass	bash /proc/self/cwd/own/tools/write/release-publish.sh o/r 1 v0.0.1 token
+pass	bash mount/harness/tools/write/post.sh
+pass	cd mount && bash harness/tools/write/post.sh
+# but no other script: one the harness does not track, and a project's own under its tools/
+block	bash mount/harness/tools/new.sh
+block	bash mount/tools/post.sh
+# a ~ that opens the name is the home the shell reads it under
+# env: HOME=.
+pass	bash ~/read.sh
+

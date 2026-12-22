@@ -586,3 +586,11 @@ pass	CONTRACT_OK=1 gh api repos/example/project/issues -F body=@registry.md -f '
 # env: CLAUDE_PROJECT_DIR=
 # cwd:
 # env: BASH_ENV=
+
+# a write in a script a shell runs is read by no guard, so the script is refused, and so is one the call
+# writes with a write in it
+block	bash post.sh
+block	GH_TOKEN=x . ./post.sh
+pass	bash read.sh
+pass	sh missing.sh
+block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\nEOF\nsh new.sh

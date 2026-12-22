@@ -1235,6 +1235,24 @@ spelling that passed both (luainkernel/harness#303). A cycle a script file runs 
 text can read, so it goes through `tools/lunatik-host`, whose lock orders it against the cycles that
 take it too.
 
+A write a script file holds is one no guard reads in the command, so `pr-body-guard.sh`, `review-post-guard.sh` and
+`leak-guard.sh` each refuse a command that runs a script holding one, `script_guard` of `commands.sh`, naming its line:
+a session edited a public issue with a script that patched it, and its text named a private repository
+(luainkernel/harness#507). The script is read where a shell or a `.` runs it, a `<` among them, and where its path
+runs it and it opens with a shell's shebang. Its lines are read one at a time, a comment line not among them and a
+line that a `\` ends joined to the next, not as commands: `gh pr`, `gh issue` and `gh release` with a verb that writes,
+`gh api` with a method other than GET or with a field and no method, a graphql one only where the script holds a
+mutation, `curl` to `api.github.com` with such a method or with data, and `git push`, so a line that only quotes one is
+refused too. A script the call writes by a redirection, or that is no file yet, is read in the call's own text, where
+a heredoc or an `echo` holds its lines. One whose name the shell writes, as `bash "$f"`, or whose directory a `cd` it
+cannot read leaves unknown, is refused.
+A script of the harness, tracked under `tools/` of a checkout of it, passes, since `tools/write.sh` and its routes
+write by design, each through its guard. What stays unread: a script that a script runs, one a pipe or `bash -s <`
+feeds, one another program runs, as `find -exec`, `python` or `make`, a path the shell writes that no shell is given,
+as `"$D"/post.sh`, a file there already that the same call writes by `cp`, `mv`, `tee` or `sed -i`, a script the call
+makes of a text it does not hold, as `git show <ref>:post.sh > post.sh`, and a write a line does not show, as
+`"$GH" api` or one spread over an array.
+
 `crash-guard.sh`, wired before a shell call beside `lunatik-lock.sh`, refuses an install, a reload, a run or a
 suite while a tree it reads, against its HEAD, drops a line that carries a crash guard: removing a guard and
 running the test that covers it reproduces the crash the guard prevents, and on the shared host that is a
