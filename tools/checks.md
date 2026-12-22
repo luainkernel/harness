@@ -1367,6 +1367,22 @@ spells the break as the cost of the option that makes it, "B breaks `bpf.map`'s 
 uses", passes. It also names a recommendation that names no option it beats, by its letter in a
 comparison, "over A", "sobre A": the reason is what the option buys over that one, and #2202's D19
 recommended one function under two names, the maintainer then asking what it bought over one name.
+It names too a recommendation that rests on what its option leaves undone, its size or a path nothing
+uses, whatever its words: "adds nothing", "changes nothing", "não muda nada", "the smallest change",
+"menos código", "nothing in the tree runs it", "ninguém usa", "leaves the root as it stands", "fica como
+está". Each holds for every option, so it buys none (luainkernel/harness#626, #393): the first body of
+luainkernel/lunatik#2879 recommended documenting a limit because over B it "adds nothing to the root for
+two sequences nothing in the tree runs", and one of those sequences was a package upgrade that removes a
+kernel script while it runs, which the option left to a stop that exits 0 with the runtime registered.
+The maintainer asked "o merito eh soh nao mudar o cli?", then "deveria ter um hook para questionar o
+merito sempre". The check is that hook where each path already runs it, the reply `on-stop.sh` reads, the
+recommendation `decisions-render.sh` hands it from each item, and a body, a review or a comment, a run's
+returns posted among them, and its message carries the three questions of the merit: what reaching the
+defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree
+and in the known consumers; and what the option buys over each other, beside what each costs. The rows of
+the phrases are a table in the script, a family a row, and a reason that says what the option does,
+"the stop takes down the runtime the run started", passes. What the text does not say, the incidence and
+the users, no line of it shows, and no check reads them: they are asked, not read.
 A decision, two lettered options and a recommendation, that carries no ID `D1` is named,
 and so are two or more brought without a table whose rows open with their IDs: the maintainer answers
 by the ID, `D3 B`, and asked for both after a reply that made him spell out which decision he meant.

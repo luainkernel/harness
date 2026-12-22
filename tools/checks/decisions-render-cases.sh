@@ -70,6 +70,10 @@ run() {
 	printf 'D13. Como reverter as máquinas?\n📌 as máquinas de teste precisam voltar ao estado limpo\n❗ o que a sessão executa lá ela faz com o acesso que tem\nA) Pedir ao administrador que reverta pelo hipervisor.\nB) Reverter da sessão.\nover B: não depende de ninguém.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D13\./,$d' "$session/decisions-items.txt"
+	# an item whose reason is what its option leaves undone is refused with the questions of the merit, as in a reply
+	printf 'D14. Documenta o limite?\n📌 a parada lê os arquivos instalados\n❗ um arquivo removido sob a execução muda a parada\nA) Uma cláusula no guia.\nB) Um registro na raiz.\nover B: não adiciona nada à raiz para duas sequências que nada na árvore roda.\n' >> "$session/decisions-items.txt"
+	run "$session"
+	sed -i '/^D14\./,$d' "$session/decisions-items.txt"
 	# nothing open, the last item answered with no line above it
 	printf 'D10. Outra?\n📌 a\n❗ b\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
 	run "$session"

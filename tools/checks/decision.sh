@@ -12,10 +12,16 @@
 # The reason is what the option buys over the one it beats, named by its letter: D19 on #2202
 # recommended one function under two names for keeping the names an Update had settled, and the
 # maintainer had to ask what that bought over the other option.
+# The merit is asked of every decision on every path that runs this, a reply, a decisions file, a body, a
+# review or a comment: the maintainer asked "o merito eh soh nao mudar o cli?" of a recommendation that
+# documented a limit because over B it "adds nothing to the root for two sequences nothing in the tree
+# runs", and then "deveria ter um hook para questionar o merito sempre" (luainkernel/harness#626). What an
+# option leaves undone, its size and a path nothing uses hold for every option, so they buy none.
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, brings two without their table, recommends an option for keeping
-# an API, or recommends one without naming another it beats, prints the lines that do and exits 1; silent in a project that replaces the decision
+# an API or for what it leaves undone, its size or a path nothing uses, or recommends one without naming
+# another it beats, prints the lines that do and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 #
 # Usage: bash tools/checks/decision.sh <file>...
@@ -30,6 +36,18 @@ option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1
 recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 rival='([Oo]ver|than|[Ss]obre|que|[Vv]ersus|vs\.?|rela(ç|c)(ã|a)o (a|à)|[Ff]rente (a|à)|[Aa]gainst|[Ee]m vez de|[Ii]nstead of|[Rr]ather than|[Cc]omparad[oa] (a|com)|[Cc]ompared (to|with))'
 kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|(n(ã|a)o (muda|quebra|mexe|altera|toca)|sem (mudar|quebrar|mexer|alterar|tocar)) (a|o|n[oa]) (api|contrato)|(mant(é|e)m|preserva|conserva) (a api|o contrato)|(a api|o contrato)([^.;]|\.[[:alnum:]]){0,60} fica(m)? como est(á|a|ão|ao)|(a api|o contrato) fica(m)?([.,;]|$)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
+# what is no merit whatever the words, a row a family: what the option leaves undone, its size, and a path
+# nothing uses, in English and in Portuguese
+absent=(
+	'(adds?|changes?|touch(es)?|alters?) nothing|nothing (is )?(added|changed|touched)'
+	'n(ã|a)o (adiciona|acrescenta|muda|altera|toca|cria) nada|nada (muda|se (adiciona|acrescenta|altera))'
+	'(smallest|smaller|minimal|least|fewest|shortest) (change|diff|patch|fix|shape|option|code|lines?)|fewer lines|less code|(one|a single) line\b|it is (the )?(smaller|smallest|shorter|shortest)'
+	'(a )?(menor|m(í|i)nim[oa]) (mudan(ç|c)a|altera(ç|c)(ã|a)o|diff|patch|corre(ç|c)(ã|a)o|op(ç|c)(ã|a)o|c(ó|o)digo)|menos (c(ó|o)digo|linhas)|(uma|1) (só )?linha\b|(é|e) (a )?menor\b'
+	'nothing( [a-z'"'"']+){0,6} (runs|uses|reaches|calls|exercises)|(nobody|no one|no caller|no consumer|no test)( [a-z'"'"']+){0,4} (runs|uses|reaches|calls|exercises)'
+	'nada( [[:alpha:]]+){0,6} (usa|roda|chama|alcan(ç|c)a|exercita)|ningu(é|e)m( [[:alpha:]]+){0,4} (usa|roda|chama|alcan(ç|c)a)|nenhum[a]? [[:alpha:]]+( [[:alpha:]]+){0,3} (usa|roda|chama|alcan(ç|c)a|exercita)'
+	'leaves? [^.;]{0,40} as (it )?(stands|is)\b|(stays|remains) (as it is|as is|unchanged)|(fica(m)?|permanece(m)?|deixa|mant(é|e)m)( [^.;]{0,40})? como est(á|a|ão|ao)'
+)
+absence=$(IFS='|'; echo "${absent[*]}")
 
 status=0
 for file in "$@"; do
@@ -45,6 +63,13 @@ for file in "$@"; do
 	if [ -n "$reasons" ]; then
 		printf '%s\n' "$reasons" | sed "s|^|$file:|"
 		echo "$file: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted"
+		status=1
+	fi
+	# what an option leaves undone, its size and a path nothing uses are no merit: the three questions of one
+	undone=$(printf '%s\n' "$paragraphs" | grep -iE "$absence" | grep -viE "$kept")
+	if [ -n "$undone" ]; then
+		printf '%s\n' "$undone" | sed "s|^|$file:|"
+		echo "$file: the recommendation rests on what its option leaves undone, its size or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs"
 		status=1
 	fi
 	# a recommendation says what its option buys over the one it beats, named by its letter
