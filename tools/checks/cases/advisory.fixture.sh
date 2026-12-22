@@ -11,8 +11,9 @@
 # a rule gains a bullet that names nothing; a C file with a long function takes an edit of another one; a
 # function of a C file grows; and the one typedef of a C file takes a noun. Last, typed, a link replaced by a
 # C file with the long function, and linkadd, links to such a file added and put in place of another; and blank,
-# accented and bracketed, each an ab.c joined by a C file with the long function, named with a space, with a byte
-# past ASCII and with a glob that matches ab.c.
+# accented, bracketed and dashed, each an ab.c joined by a C file with the long function, named with a space, with
+# a byte past ASCII, with a glob that matches ab.c and with a hyphen that opens it; and
+# dashedshort, dashed with a short one.
 #
 # Usage: bash tools/checks/cases/advisory.fixture.sh <dir>
 
@@ -68,6 +69,8 @@ odd() {
 odd blank 'a b.c'
 odd accented 'é.c'
 odd bracketed 'a[b].c'
+odd dashed ./-d.c
+long=$short odd dashedshort ./-d.c
 
 # escaped, a C file with the long function renamed to a name git quotes even under core.quotePath=false, taking an edit of another one
 renamed escaped a.c 'b".c' "sed -i '/short_one/,\$ s/n += 1;/n += 2;/' 'b\".c'" <<< "$long"$'\n\n'"$short"

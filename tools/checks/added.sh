@@ -12,6 +12,8 @@ regular() {
 	while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
 		# a rename and a copy give the old path, then the new one
 		[[ ${meta##* } != [RC]* ]] || IFS= read -r -d '' path
+		# ./ keeps a name that opens with a hyphen from being read as an option
+		[[ $path != -* ]] || path=./$path
 		[[ ${meta#* } != 100* ]] || printf '%s\0' "$path"
 	done
 }

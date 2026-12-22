@@ -129,15 +129,16 @@ silent	layered-wt amend clean
 # env: EXPECT=ERROR: Files missing a trailing blank line:
 status 1	second-wt plain noblank
 
-# a path with a space, a byte past ASCII or a * that another file matches is handed to each gate whole, and
-# printed as it is; with none of these findings the commit passes
+# a path with a space, a byte past ASCII, a * that another file matches or a 0: that git reads as a stage is
+# handed to each gate whole, and printed as it is, names.sh cutting the last at its colon; with none of these
+# findings the commit passes
 # env: BASH_ENV=../names.sh
-# env: EXPECT=a b.txt\nc*.txt\né.txt
+# env: EXPECT=0\na b.txt\nc*.txt\né.txt
 # cwd: oddleak
 status 1	oddleak
 # cwd: oddmarker
 status 1	oddmarker
-# env: EXPECT=a b.sh\nc*.sh\né.sh
+# env: EXPECT=0\na b.sh\nc*.sh\né.sh
 # cwd: oddblank
 status 1	oddblank
 # cwd: oddlicense

@@ -36,7 +36,8 @@
 #            written over as binary in the working tree, and holding a byte no text does
 #   hooked/  the checkouts of hook.sh, which commit through their hook
 #   oddleak, oddmarker, oddblank, oddlicense, oddclean  a file at each of a path with a space, one with a byte
-#            past ASCII and one with a *, which only another file of the work tree then matches, staged: each
+#            past ASCII, one that opens with 0: and one with a *, which only another file of the work tree then
+#            matches, staged: each
 #            naming a home directory, holding a conflict marker, lacking its trailing blank line or its license
 #            line, or nothing of these
 #   licence  a licence whose name holds a space and a byte past ASCII, its copyright ending in a year gone
@@ -118,12 +119,12 @@ staged binname binary.sh "$bare"
 staged bintree run.sh "$bare" && printf '\0\n' > run.sh
 staged binstaged run.sh "$bare"'\1'
 
-# <repo> <extension> <content>: a file of the format <content> at each of three paths, c*.<extension> in the index
+# <repo> <extension> <content>: a file of the format <content> at each of four paths, c*.<extension> in the index
 # alone, with cx.<extension> in the work tree for its * to match
 odd() {
 	local name
 	git init -q "$dir/$1" && cd "$dir/$1" || exit 1
-	for name in "a b.$2" "c*.$2" "é.$2"; do
+	for name in "0:d.$2" "a b.$2" "c*.$2" "é.$2"; do
 		printf "$3" > "$name" && git add ":(literal)$name" || exit 1
 	done
 	rm "c*.$2" && echo > "cx.$2" || exit 1
