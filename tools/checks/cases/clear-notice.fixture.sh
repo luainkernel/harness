@@ -41,5 +41,6 @@ touch -d '2026-12-17T09:00:00Z' "$dir/stale.md" || exit 1
 { cat "$dir/woken.jsonl"; reply "$(notice '')"; wake wrun2; } > "$dir/chain.jsonl" || exit 1
 { human; launch wrun1; reply "$(notice 'Em andamento, cujo retorno acorda a sessão: wrun1')"; wake wrun2; } > "$dir/flight.jsonl" || exit 1
 { human; launch wrun1; reply "$(notice '')"; wake wrun1; } > "$dir/returned.jsonl" || exit 1
+cp "$dir/notice.txt" "$dir/a=b.txt" || exit 1
 exit 0
 

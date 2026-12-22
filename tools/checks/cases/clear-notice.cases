@@ -28,3 +28,7 @@ silent	flight.txt fresh.md flight.jsonl
 fails	notice.txt fresh.md flight.jsonl
 silent	notice.txt fresh.md returned.jsonl
 fails	flight.txt fresh.md returned.jsonl
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+silent	a=b.txt fresh.md

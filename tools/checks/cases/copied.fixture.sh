@@ -49,4 +49,10 @@ cp tree/lib/copy.c tree/vendor/copy.c
 cp tree/lib/copy.c bare/lib/copy.c
 { printf '/* based on project() @ vendor/lmath.c */\n'; sum total; } > tree/lib/note.c
 printf 'static int own(int x, int y)\n{\n\treturn x * y - 1;\n}\n' > tree/lib/own.c
+# assigned/, as tree/ with its vendored code in a=b/, lib/a=b.c, the copy under such a name, and lib/a\\tb.c,
+# the noted one under a name that holds a backslash
+git init -q -b master assigned && mkdir -p assigned/.agents assigned/lib assigned/a=b &&
+	printf 'code=^(lib|tests)/\nvendored=^a=b/\n' > assigned/.agents/harness.conf && sum project > assigned/a=b/lmath.c &&
+	git -C assigned add . && git -C assigned commit -q -m base && sum total > assigned/lib/copy.c || exit 1
+cp tree/lib/copy.c tree/lib/a=b.c && cp tree/lib/note.c 'tree/lib/a\tb.c' || exit 1
 

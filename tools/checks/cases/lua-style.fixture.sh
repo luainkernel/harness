@@ -20,4 +20,11 @@ done
 git -C tree add . && git -C tree commit -q -m base || exit 1
 printf 'local count = 2\n' >> tree/kept/mod.lua
 printf 'local m = 2\n' >> tree/added/mod.lua
+# c=d.lua, a local of one letter, and a=b/, two scripts that share a block, each name one awk reads as an
+# assignment
+printf 'local m = 2\n' > c=d.lua
+mkdir a=b || exit 1
+for script in x y; do
+	printf 'local %s = 1\nlocal first = run("gh issue edit --body-file one")\nlocal second = run("gh issue edit --body-file two")\nlocal third = run("gh issue edit --body-file six")\nlocal fourth = run("gh issue edit --body-file ten")\n' "$script$script" > "a=b/$script.lua"
+done
 

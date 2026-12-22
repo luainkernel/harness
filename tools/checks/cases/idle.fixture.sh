@@ -25,4 +25,5 @@ stop() {
 { launch wa; launch wb; notify wa; } > notified
 { launch wa; launch wb; stop wb; } > stopped
 { launch wa; launch wb; notify wa; launch wc; } > three
+printf 'D3 aguarda a sua decis\303\243o.\n' > a=b
 

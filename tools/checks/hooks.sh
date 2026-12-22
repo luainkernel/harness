@@ -36,6 +36,6 @@ hook_declared() {
 			gsub(/, | and |\|/, " ", tools)
 			event = w[1]
 		}
-		END { if (event) print event "\t" (dir ? dir : "-") "\t" tools }' "$1"
+		END { if (event) print event "\t" (dir ? dir : "-") "\t" tools }' < "$1"
 }
 

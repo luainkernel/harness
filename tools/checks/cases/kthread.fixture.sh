@@ -23,4 +23,5 @@ printf 'while not thread.shouldstop() do\n\tcount = count + 1\n\tlinux.schedule(
 printf 'local function nap()\n\tlinux.schedule(10)\nend\n\nwhile not thread.shouldstop() do\n\tnap()\nend\n' > tree/tests/helper.lua
 for file in tests/vendor/spin.lua lib/linux/spin.lua examples/spin.lua; do cp tree/tests/spin.lua "tree/$file"; done
 cp tree/tests/spin.lua bare/tests/spin.lua
+cp tree/tests/spin.lua tree/tests/a=b.lua
 

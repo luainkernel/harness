@@ -199,4 +199,7 @@ silent	| D1 | a defect fixed before a limit | A, B | A |\n| D2 | a third run | A
 fails	Decision D1: what a write to a hash does with IRQs disabled.\n\nA) The clause that documents it: a handler does not write a hash whose own kernel code it probes. Nothing changes in the code, and the issue stays open.\nB) Refuse the write on every hash.\n\n🔎 defect: A reading found it, no run reproduced it; the tree's probes and the known consumers write hashes.\n\nRecommendation: D1 A, because over B a handler still counts in a hash.
 fails	Decision D1: what the release of a registration that raised writes.\n\nA) Document at `lunatik_detach` that a release on a worker writes the state of its runtime, which a script meets by catching the raise.\nB) Write the state only on the task that owns the runtime.\n\n🔎 defect: A reading found it, no run reproduced it; the tree has two classes that register and the known consumers none.\n\nRecommendation: D1 A, because over B a binding keeps the call it has.
 fails	Decision D1: what the stop of a script that turned into a compiled program does.\n\nA) A clause in *Compiled programs* of the guide: such a runtime is stopped by name only while its script is installed, and by `lunatik unload` otherwise.\nB) A stop of that name asks the driver.\n\n🔎 defect: A run reproduced it on a copy of the CLI; the tree stops scripts in its tests and no known consumer calls it.\n\nRecommendation: D1 A, because over B a stop of a script not deployed writes nothing to the driver.
-
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b.md

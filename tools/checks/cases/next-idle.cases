@@ -20,3 +20,7 @@ silent	```\nnext task\n```
 silent	> minha próxima tarefa
 # an empty reply
 silent	
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b

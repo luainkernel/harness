@@ -28,7 +28,7 @@ staging() {
 	local top
 	top=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) || return
 	{
-		printf '%s\n' "$added" | awk -F'\t' -v dir="$1" '$1 == dir { print $2 }'
+		printf '%s\n' "$added" | dir="$1" awk -F'\t' '$1 == ENVIRON["dir"] { print $2 }'
 		printf '%s\n' "$2" | awk '/(^| )(-a|--all|-[a-zA-Z]*a[a-zA-Z]*)( |$)/ { print "-u"; next }
 			{ for (i = 1; i <= NF; i++) if ($i !~ /^-/) paths = paths " " $i } paths != "" { print "-u --" paths }'
 	} | while read -r words; do

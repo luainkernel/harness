@@ -101,10 +101,10 @@ for file in "$@"; do
 	repo=$(project_repo "$top")
 	mode=whole
 	[[ $file == *.md ]] && mode=passages
-	awk -v file="$file" -v lines="$lines" -v staged="$CHECK_STAGED" -v mode=$mode -v marks="$scratch/${top//\//_}" \
+	file="$file" awk -v lines="$lines" -v staged="$CHECK_STAGED" -v mode=$mode \
 		-v name="$(basename "${repo:-}" | tr '[:upper:]' '[:lower:]')" '
-	BEGIN { all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1; who = name == "" ? "the project" : name; pattern = name; gsub(/[^a-z0-9]/, "\\\\&", pattern) }
-	FILENAME == marks { if (substr($0, 1, 2) == "R\t") re[++nre] = substr($0, 3); else mark[$0] = 1; next }
+	BEGIN { file = ENVIRON["file"]; all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1; who = name == "" ? "the project" : name; pattern = name; gsub(/[^a-z0-9]/, "\\\\&", pattern) }
+	FILENAME == ARGV[1] { if (substr($0, 1, 2) == "R\t") re[++nre] = substr($0, 3); else mark[$0] = 1; next }
 	function marked(t,   n, tok, i, x, r) {
 		if (name != "" && tolower(t) ~ ("(^|[^a-z0-9])" pattern "([^a-z0-9]|$)")) return 1
 		n = split(t, tok, /[^A-Za-z0-9_.\/-]+/)
@@ -142,7 +142,7 @@ for file in "$@"; do
 	/^#/ || /^[[:space:]]*$/ { flush(); next }
 	/^(\*|-|\+|[0-9]+\.) / { flush() }
 	{ put($0, FNR) }
-	END { flush(); exit found }' "$scratch/${top//\//_}" "$source" || status=1
+	END { flush(); exit found }' "$scratch/${top//\//_}" - < "$source" || status=1
 done
 rm -rf "$scratch"
 exit $status

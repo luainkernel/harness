@@ -40,16 +40,20 @@ base=${CHECK_BASE:-HEAD}
 . "$(dirname "$(readlink -f "$0")")/comment.sh"
 
 repeated() {
-	local file="$1" lines sibling siblings=()
+	local file="$1" lines dir sibling siblings=()
 	lines=$(added "$file")
 	[ -n "$lines" ] || return 1
-	for sibling in "$(dirname "$file")"/*.lua; do
+	# ./ keeps a relative sibling from being read as name=value, which an operand of awk may be
+	dir=$(dirname "$file")
+	[[ $dir == /* ]] || dir=./$dir
+	for sibling in "$dir"/*.lua; do
 		! [ "$sibling" -ef "$file" ] && [ -f "$sibling" ] && siblings+=("$sibling")
 	done
 	[ ${#siblings[@]} -gt 0 ] || return 1
 
-	awk -v lang=lua -v file="$file" -v added="$lines" "$comment_awk"'
+	file="$file" awk -v lang=lua -v added="$lines" "$comment_awk"'
 	BEGIN {
+		file = ENVIRON["file"]
 		K = 4
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
@@ -58,7 +62,7 @@ repeated() {
 	{
 		s = $0; if (cut = comment(s)) s = substr(s, 1, cut - 1); gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); gsub(/[[:space:]]+/, " ", s)
 		if (s == "" || s ~ /^local [A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*require/) next
-		n++; txt[n] = s; at[n] = FNR; new[n] = (FILENAME == file && (every || (FNR in mine)))
+		n++; txt[n] = s; at[n] = FNR; new[n] = (FILENAME == "-" && (every || (FNR in mine)))
 		if (n < K) next
 
 		# a window of K lines, too short to be more than boilerplate under 12 columns a line
@@ -66,7 +70,7 @@ repeated() {
 		for (i = n - K + 1; i <= n; i++) { w = w "\n" txt[i]; size += length(txt[i]); if (!new[i]) fresh = 0 }
 		if (size < 12 * K) next
 
-		if (FILENAME != file) { if (!(w in seen)) seen[w] = FILENAME ":" at[n - K + 1]; next }
+		if (FILENAME != "-") { there = FILENAME; sub(/^\.\//, "", there); if (!(w in seen)) seen[w] = there ":" at[n - K + 1]; next }
 		if (fresh && (w in seen)) {
 			split(seen[w], where, ":")
 			if (!(where[1] in told)) {
@@ -76,7 +80,7 @@ repeated() {
 		}
 	}
 	END { exit !found }
-	' "${siblings[@]}" "$file"
+	' "${siblings[@]}" - < "$file"
 }
 
 # what the build generates, code another project wrote and the Lua that runs once on the host, which the
@@ -97,8 +101,9 @@ for file in "$@"; do
 	host=0
 	[ -n "$hosted" ] && [[ $file =~ $hosted ]] && host=1
 
-	awk -v lang=lua -v file="$file" -v added="$(added "$file")" -v host=$host "$comment_awk"'
+	file="$file" awk -v lang=lua -v added="$(added "$file")" -v host=$host "$comment_awk"'
 	BEGIN {
+		file = ENVIRON["file"]
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
 		m = split("string table math debug os io utf8 coroutine", a, " "); for (i = 1; i <= m; i++) stdlib[a[i]] = 1
@@ -327,7 +332,7 @@ for file in "$@"; do
 		}
 	}
 	END { exit !found }
-	' "$file" && status=1
+	' < "$file" && status=1
 	repeated "$file" && status=1
 done
 

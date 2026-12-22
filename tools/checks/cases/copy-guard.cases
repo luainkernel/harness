@@ -19,6 +19,8 @@ block	git add vendor/agent-guard.sh && git commit -m "chore: vendor the guard"
 block	git add -f vendor/agent-guard.sh NOTES && git commit -m "chore: vendor the guard"
 block	STAGE_OK=1 git add -A && git commit -m "chore: vendor the guard"
 pass	STAGE_OK=1 git add -u && git commit -m "docs: notes"
+# cwd: lo\tse
+block	git add vendor && git commit -m "chore: vendor the guard"
 # cwd: refreshed
 pass	git commit -m "docs: notes"
 block	STAGE_OK=1 git commit -am "docs: notes"

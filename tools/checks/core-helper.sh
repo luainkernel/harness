@@ -46,12 +46,15 @@ repeated() {
 	done < <(sources "$top")
 	# a file the change creates and has not staged is read beside the others it passes
 	for other in "${targets[@]}"; do
-		! [ "$other" -ef "$file" ] && ! git -C "$(dirname "$other")" ls-files --error-unmatch ":(literal)$(basename "$other")" > /dev/null 2>&1 &&
-			others+=("$other")
+		! [ "$other" -ef "$file" ] && ! git -C "$(dirname "$other")" ls-files --error-unmatch ":(literal)$(basename "$other")" > /dev/null 2>&1 || continue
+		# ./ keeps a relative one from being read as name=value, which an operand of awk may be
+		[[ $other == /* ]] || other=./$other
+		others+=("$other")
 	done
 
-	awk -v file="$file" -v added="$lines" -v top="$top/" -v header="$(project_conf helper "$top")" '
+	file="$file" top="$top/" header="$(project_conf helper "$top")" awk -v added="$lines" '
 	BEGIN {
+		file = ENVIRON["file"]; top = ENVIRON["top"]; header = ENVIRON["header"]
 		K = 3; Q = "\047"
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
@@ -90,7 +93,7 @@ repeated() {
 
 		s = shape(s)
 		if (s ~ /^(|\{|\}|\};|\} while \(\)|else|do|break;|default:|case .*:|\*.*|#.*)$/) next
-		n++; txt[n] = s; at[n] = FNR; new[n] = (FILENAME == file && (every || (FNR in mine)))
+		n++; txt[n] = s; at[n] = FNR; new[n] = (FILENAME == "-" && (every || (FNR in mine)))
 		if (n < K) next
 
 		# a window of K lines, two of them calls, not one call repeated, and long enough not to be boilerplate
@@ -102,7 +105,7 @@ repeated() {
 		}
 		if (size < 30 || c < 2 || same) next
 
-		there = FILENAME; sub("^" top, "", there); there = there ":" at[n - K + 1]
+		there = FILENAME; sub(/^\.\//, "", there); if (index(there, top) == 1) there = substr(there, length(top) + 1); there = there ":" at[n - K + 1]
 		# one finding for a run of overlapping windows that repeats the same place
 		if (fresh && (w in seen)) {
 			split(seen[w], p, ":")
@@ -112,10 +115,10 @@ repeated() {
 			}
 			last[p[1]] = at[n - K + 1]
 		}
-		else if (FILENAME != file && !(w in seen)) seen[w] = there
+		else if (FILENAME != "-" && !(w in seen)) seen[w] = there
 	}
 	END { exit !found }
-	' "${others[@]}" "$file"
+	' "${others[@]}" - < "$file"
 }
 
 targets=()

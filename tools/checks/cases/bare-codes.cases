@@ -62,3 +62,7 @@ silent	A cor é #1f2328.
 # a turn that ends on no number
 silent	Commitei e empurrei o branch.
 silent	
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b

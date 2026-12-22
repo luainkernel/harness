@@ -26,7 +26,7 @@ decision='\bD[0-9]+\b|\b(sua|your|his) (decis|call)|decis(ã|a)o (é |e )?sua'
 recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 
 # the last paragraph: a wait quoted, or in code, is one talked about, not one the turn ends on
-last=$(awk '/^[[:space:]]*$/ { gap = 1; next } gap { para = ""; gap = 0 } { para = para $0 "\n" } END { printf "%s", para }' "$reply" |
+last=$(awk '/^[[:space:]]*$/ { gap = 1; next } gap { para = ""; gap = 0 } { para = para $0 "\n" } END { printf "%s", para }' < "$reply" |
 	sed -E 's/`[^`]*`//g; s/"[^"]*"//g')
 # a decision answered, "D1 B", reported taken or said to be none waits on nothing of his
 last=$(sed -E "s/\bD[0-9]+ [A-E]\b//g; s/\b(foi|por|was|n(ã|a)o (pede|precisa de|exige)|nenhuma|needs no|is not)( a| the)? ($decision)//gI" <<< "$last")

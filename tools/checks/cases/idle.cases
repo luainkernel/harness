@@ -39,4 +39,7 @@ silent	wait three
 fails	wait notified
 fails	wait stopped
 fails	wait missing
-
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+silent	a=b

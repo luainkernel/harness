@@ -33,3 +33,7 @@ silent	Nenhuma decisão nova.\n```\nespera sua concordância\n```
 silent	Nenhuma decisão nova.\n> O design espera sua aprovação.
 # an empty reply
 silent	
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b

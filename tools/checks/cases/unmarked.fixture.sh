@@ -128,4 +128,9 @@ for tree in workspace/project workspace/plain project-wt; do
 	printf '* A lesson about the kernel that holds everywhere.\n' > "$tree/.agents/rules/bare.md"
 	printf '* Output lands in gen/out.\n' > "$tree/.agents/rules/keyed.md"
 done
+# a=b/, whose AGENTS.md a case names from above it, a name awk reads as an assignment, and p\tq/, a
+# directory whose name holds a backslash
+for name in a=b 'p\tq'; do project "$name" example/proj; done
+cd "$dir/a=b" && printf '\n%s\n' "$bare" >> AGENTS.md
+cd "$dir/p\tq" && printf '\n* The proj registry keeps one entry a module.\n' >> AGENTS.md
 

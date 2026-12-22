@@ -218,6 +218,11 @@ block	bash post.sh
 block	GH_TOKEN=x sh post.sh
 pass	bash read.sh
 pass	. missing.sh
+# ~ is the home directory as it is named, a backslash in it and all
+# env: HOME=ho\tme
+block	cd ~/d && bash post.sh
+pass	cd ~/d && bash read.sh
+# env: HOME=
 block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\nEOF\n. ./new.sh
 
 # a review whose body links a fixup that changes a line of the diff, and no inline comment links it, is refused: pull

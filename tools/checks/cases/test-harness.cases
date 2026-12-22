@@ -22,4 +22,7 @@ silent	bare/tests/net/noload.sh
 # a file that is not a script and one that is not there
 silent	suite/tests/net/README
 silent	suite/tests/net/missing.sh
-
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# cwd: suite/tests/net
+fails	a=b.lua
+# cwd:

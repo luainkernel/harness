@@ -4,4 +4,5 @@
 # args
 # a file git does not track is read whole, though its name is a pattern that a tracked one matches
 named	a[b].c
-
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+named	a=b.c

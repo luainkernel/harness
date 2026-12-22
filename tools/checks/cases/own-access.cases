@@ -34,3 +34,7 @@ silent	A) It needs administrator privileges, which the session holds as root.
 silent	The rule says a design never "depends on a third party" before the access is read.
 silent	```\nA) Ask the administrator to revert the machines.\n```
 silent	The fix needs a vendored tree, vendor directory included.
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b.md

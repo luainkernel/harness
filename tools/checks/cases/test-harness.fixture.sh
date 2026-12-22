@@ -29,4 +29,5 @@ printf '# check_dmesg reads a BUG report\n. tests/lib.sh\nrun_script load\ngrep 
 printf 'local test = require("tests.lib").test\nif multi then\n\ttest("on many CPUs", function() end)\nend\n' > suite/tests/net/cond.lua
 printf 'local test = require("util").test\n' > suite/tests/net/other.lua
 printf 'local test = require("tests.lib").test\ntest("on one", function() end)\n' > suite/tests/net/plain.lua
+cp suite/tests/net/cond.lua suite/tests/net/a=b.lua
 

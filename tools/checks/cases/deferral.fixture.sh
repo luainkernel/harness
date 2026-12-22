@@ -46,4 +46,5 @@ printf '\tint more = 1;\n' >> tree/lib/old.c
 printf '\tmylib_initdefer(wq, w);\n' >> tree/lib/edited.c
 defer own mylib_defer > bare/lib/own.c
 defer work queue_work > bare/lib/work.c
+defer work queue_work > tree/lib/a=b.c
 

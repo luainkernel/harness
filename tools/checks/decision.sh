@@ -248,7 +248,7 @@ for file in "$@"; do
 			low ~ ENVIRON["re"] { print NR "\t" text; text = ""; mode = "rec"; next }
 			low ~ ENVIRON["at"] { text = text " " line; mode = "reach"; next }
 			line ~ /^[[:space:]]*$/ { mode = ""; next }
-			mode == "reach" && low !~ ENVIRON["opt"] { text = text " " line }' "$file")
+			mode == "reach" && low !~ ENVIRON["opt"] { text = text " " line }' < "$file")
 	fi
 	# a decision reported as taken, or said to be none, hands nothing over
 	said=$(printf '%s\n' "$said" | sed -E "s/\b(foi|por|was|n(ã|a)o (pede|precisa de|exige)|nenhuma|needs no|is not)( a| the)? ($handoff)//gI")

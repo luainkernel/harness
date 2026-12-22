@@ -53,7 +53,8 @@ for file in "$@"; do
 	esac
 	[ -f "$file" ] || continue
 
-	awk -v lang="$lang" -v width="$width" -v file="$file" "$comment_awk"'
+	file="$file" awk -v lang="$lang" -v width="$width" "$comment_awk"'
+	BEGIN { file = ENVIRON["file"] }
 	function flag(n, why) { printf "%s:%d: %s\n", file, n, why; found = 1 }
 	function text(s,    at) {
 		# the comment on this line, lowercased, or "" when the line carries none
@@ -166,7 +167,7 @@ for file in "$@"; do
 		if (run > 1 && incode()) flag(runstart, run " comment lines inside code; one line carrying the reason")
 		exit !found
 	}
-	' "$file" && status=1
+	' < "$file" && status=1
 done
 
 exit $status

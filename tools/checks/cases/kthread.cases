@@ -17,4 +17,7 @@ silent	bare/tests/spin.lua
 # a file that is no Lua and one that is not there
 silent	tree/tests/README
 silent	tree/tests/missing.lua
-
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# cwd: tree/tests
+fails	a=b.lua
+# cwd:

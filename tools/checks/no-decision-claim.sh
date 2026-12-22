@@ -24,7 +24,7 @@ your='(your|the maintainer.s) (agreement|approval|decision|answer|go)\b'
 wait="\\b((esper|aguard)[a-z]* ((a|o|pel[ao]|por) )?|(dependem?|pendentes?) d[aoe] )$sua|\\b(a?wait(s|ing)?( for| on)?|pending( on)?) $your"
 
 # a claim quoted, or in a fenced block, is one talked about
-prose=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:space:]]*>/' "$reply")
+prose=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:space:]]*>/' < "$reply")
 grep -qiE "$none" <<< "$prose" || exit 0
 lines=$(grep -iE "$wait" <<< "$prose" | grep -vE '\bD[0-9]+\b')
 [ -n "$lines" ] || exit 0

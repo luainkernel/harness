@@ -28,6 +28,9 @@ pass	git add lib/luaset.c && git commit -m "set: valued"
 block	git add lib/luaset.c && git commit -m "set: valued"
 # cwd: accented
 block	git commit -m "a: x"
+# a path added in the call is read in a directory whose name holds a backslash
+# cwd: b\tc
+block	git add lib/x.c && git commit -m "a: x"
 # a file moved out of the code is read by the name it had too
 # cwd: moved
 block	git commit -m "a: x"

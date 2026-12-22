@@ -13,4 +13,7 @@ silent	! bash /tmp/handoff-cases-reboot.sh
 silent	The reboot is in /tmp/handoff-cases-reboot.sh, which you run.
 silent	! sudo systemctl reboot\n
 silent	The route is bash tools/write.sh merge, which I run myself.
-
+# file:
+# a relative name of the shape name=value, which awk reads as an assignment where it is an operand
+# args
+fails	a=b.md

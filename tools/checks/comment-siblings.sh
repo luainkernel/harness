@@ -40,8 +40,8 @@ for file in "$@"; do
 	lines=$(added "$file")
 	[ -n "$lines" ] || continue
 
-	awk -v lang="$lang" -v file="$file" -v lines="$lines" "$comment_awk"'
-	BEGIN { all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1 }
+	file="$file" awk -v lang="$lang" -v lines="$lines" "$comment_awk"'
+	BEGIN { file = ENVIRON["file"]; all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1 }
 	function lone(s) {	# a comment alone on its line, LDoc left out
 		if (lang == "c") return s ~ /^[[:space:]]*\/\*[^*].*\*\/[[:space:]]*$/
 		return s ~ /^[[:space:]]*--[^-]/
@@ -91,7 +91,7 @@ for file in "$@"; do
 		pending = 0
 	}
 	END { judge(); exit !found }
-	' "$file" && status=1
+	' < "$file" && status=1
 done
 
 exit $status

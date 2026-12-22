@@ -29,7 +29,8 @@ base=${CHECK_BASE:-HEAD}
 K=8
 RUN=16
 
-# each function of the files given, as "file<TAB>function<TAB>first line<TAB>last line<TAB>tokens"
+# each function of the files given, or of stdin with none, as
+# "file<TAB>function<TAB>first line<TAB>last line<TAB>tokens", a file given under ./ by the rest of its path
 functions() {
 	awk '
 	FNR == 1 { incomment = 0; depth = 0; name = ""; last = ""; called = ""; paren = 0; toks = "" }
@@ -55,7 +56,7 @@ functions() {
 			if (t == "{" && depth++ == 0) { name = called; toks = ""; first = FNR }
 			if (depth > 0) toks = toks " " t
 			if (t == "}" && --depth == 0) {
-				if (name != "") print FILENAME "\t" name "\t" first "\t" FNR "\t" toks
+				if (name != "") { path = FILENAME; sub(/^\.\//, "", path); print path "\t" name "\t" first "\t" FNR "\t" toks }
 				name = ""; called = ""
 			}
 		}
@@ -76,11 +77,13 @@ copied() {
 	done < <(git -C "$top" ls-files -z '*.[ch]' | grep -zvE "$vendored")
 
 	{
-		(cd "$top" && functions "${forks[@]}") | sed 's/^/F\t/'
+		# ./ keeps a path from being read as name=value, which an operand of awk may be
+		(cd "$top" && functions "${forks[@]/#/./}") | sed 's/^/F\t/'
 		functions "${others[@]}" | sed 's/^/B\t/'
-		functions "$file" | sed 's/^/T\t/'
-	} | awk -F '\t' -v K=$K -v RUN=$RUN -v added="$lines" -v src="$file" '
+		functions < "$file" | sed 's/^/T\t/'
+	} | src="$file" awk -F '\t' -v K=$K -v RUN=$RUN -v added="$lines" '
 	BEGIN {
+		src = ENVIRON["src"]
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
 		while ((getline line < src) > 0) text[++nl] = line
