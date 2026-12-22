@@ -22,7 +22,7 @@ status=0
 for file in "$@"; do
 	hits=$(grep -nE "$stimulus" "$file")
 	[ -z "$hits" ] && continue
-	printf '%s\n' "$hits" | sed "s|^|$file:|"
+	printf '%s\n' "$hits" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 	echo "$file: the stimulus reaches into the runtime's own bookkeeping, which is out of contract (.agents/rules/kernel.md, a guard in the core is for the honest mistake); close it as not a defect, or pass CONTRACT_OK=1 where a script using the API as documented reaches the same path"
 	status=1
 done

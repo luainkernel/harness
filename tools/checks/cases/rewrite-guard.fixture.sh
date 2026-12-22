@@ -182,6 +182,9 @@ git -C forcing config remote.gerrit.push 'refs/heads/*:refs/for/*'
 git -C forcing config remotes.both 'gerrit origin'
 mkdir forcing/.git/remotes && printf 'URL: ../r.git\nPush: +refs/heads/*:refs/heads/*\n' > forcing/.git/remotes/legacy
 
+# named, a remote of $GIT_DIR/remotes whose name holds a &, its Push forced
+git init -q -b topic named && mkdir named/.git/remotes && printf 'URL: ../r.git\nPush: +refs/heads/*:refs/heads/*\n' > 'named/.git/remotes/a&b' || exit 1
+
 # mirrored under a name that holds a double quote and a backslash
 git init -q -b base 'a"b\tc' && git -C 'a"b\tc' config remote.origin.mirror true || exit 1
 

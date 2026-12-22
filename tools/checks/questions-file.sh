@@ -45,14 +45,14 @@ if [ -n "$written" ]; then
 	# the line above each first option, where an item's ID and question stand
 	lines=$(awk '/^[[:space:]]*\(?[Aa]\)/ && prev !~ /^[[:space:]]*D[0-9]+\./ { print prev } NF { prev = $0 }' <<< "$written")
 	[ -n "$lines" ] || exit 0
-	printf '%s\n' "$lines" | sed "s|^|$reply: |"
+	printf '%s\n' "$lines" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
 	echo "$reply: the file of the decisions puts these options under a question with no ID; open each item with its ID and its question in one line, \"D<number>. <the question>\", then its options"
 	exit 1
 fi
 
 lines=$(grep -iE "$recommendation" "$reply")
 [ -n "$lines" ] && [ "$(grep -ciE "$option" "$reply")" -ge 2 ] || exit 0
-printf '%s\n' "$lines" | sed "s|^|$reply: |"
+printf '%s\n' "$lines" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
 echo "$reply: lays out a decision in a turn that wrote no /tmp/session-<name>/decisions.txt, the directory of the session; write each decision it asks in decisions-items.txt there, run tools/decisions-render.sh on the directory, and name the file and the IDs in the reply instead of listing them"
 exit 1
 

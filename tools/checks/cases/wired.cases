@@ -58,3 +58,10 @@ fails	none.json
 # cwd:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 fails	full.json m=n
+# a settings file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=named.sh
+# env: FOUND= sets env
+# cwd:
+# file:
+# args
+fails	a|&.json

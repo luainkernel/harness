@@ -202,7 +202,8 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 # asked, is refused here (luainkernel/harness#552, #626)
 while IFS=$'\t' read -r line id; do
 	found=$(bash "$(dirname "$(readlink -f "$0")")/checks/decision.sh" "$tmp/decision-$line") && continue
-	printf '%s\n' "$found" | grep -F "$tmp/decision-$line: " | sed "s|^$tmp/decision-$line: |$items:$line: $id: |"
+	printf '%s\n' "$found" | from="$tmp/decision-$line: " to="$items:$line: $id: " awk 'index($0, ENVIRON["from"]) == 1 {
+		print ENVIRON["to"] substr($0, length(ENVIRON["from"]) + 1) }'
 	bad=1
 done < "$tmp/decisions"
 [ -z "$bad" ] || exit 1

@@ -5,9 +5,11 @@
 #
 # Writes, in the empty directory <dir>, what the args case of decision.cases reads: a=b.md, a decision
 # whose answer to its merit does not say who uses the path.
+# Beside them named.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/decision.fixture.sh <dir>
 
+cp "$(dirname "$0")/named.sh" "$1" || exit 1
 cd "$1" || exit 1
 printf 'Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\n\360\237\224\216 defect: a run reproduced it\nRecommendation: D1 B, because over A it takes no sleep.\n' > a=b.md
 

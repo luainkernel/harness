@@ -28,7 +28,7 @@ prose=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:spac
 grep -qiE "$none" <<< "$prose" || exit 0
 lines=$(grep -iE "$wait" <<< "$prose" | grep -vE '\bD[0-9]+\b')
 [ -n "$lines" ] || exit 0
-printf '%s\n' "$lines" | sed "s|^|$reply: |"
+printf '%s\n' "$lines" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
 echo "$reply: says no decision is open for the maintainer, and these lines say an item waits for his agreement or decision with no ID; give each wait its ID in the file of the decisions and name it there, or drop the claim"
 exit 1
 

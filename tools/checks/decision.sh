@@ -149,14 +149,14 @@ for file in "$@"; do
 	paragraphs=$(printf '%s\n' "$said" | paragraphs_of)
 	reasons=$(printf '%s\n' "$paragraphs" | grep -iE "$kept")
 	if [ -n "$reasons" ]; then
-		printf '%s\n' "$reasons" | sed "s|^|$file:|"
+		printf '%s\n' "$reasons" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted"
 		status=1
 	fi
 	# what an option leaves undone and a path nothing uses are no merit: the three questions of one
 	undone=$(printf '%s\n' "$paragraphs" | grep -iE "$absence" | grep -viE "$kept")
 	if [ -n "$undone" ]; then
-		printf '%s\n' "$undone" | sed "s|^|$file:|"
+		printf '%s\n' "$undone" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: the recommendation rests on what its option leaves undone or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs"
 		status=1
 	fi
@@ -172,7 +172,7 @@ for file in "$@"; do
 				done
 		done)
 	if [ -n "$gainless" ]; then
-		printf '%s\n' "$gainless" | sed "s|^|$file:|"
+		printf '%s\n' "$gainless" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: the recommendation says of its option over another only a tie or a size; say what its option buys over the other beside its size, a defect it catches or a cost the other pays"
 		status=1
 	fi
@@ -194,7 +194,7 @@ for file in "$@"; do
 			fi
 		done; })
 	if [ -n "$unnamed" ]; then
-		printf '%s\n' "$unnamed" | sed "s|^|$file:|"
+		printf '%s\n' "$unnamed" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: the recommendation does not say what it buys over each other option; name each by its letter: \"B, because over A it ... and over C it ...\""
 		status=1
 	fi
@@ -209,7 +209,7 @@ for file in "$@"; do
 			# the answer is the ID with the letter, D3 B, so a recommendation carries both
 			bare=$(printf '%s\n' "$said" | grep -niE "$recommendation" | grep -vE '\bD[0-9]+ ?[A-E]([^A-Za-z]|$)')
 			if [ -n "$bare" ]; then
-				printf '%s\n' "$bare" | cut -c1-160 | sed "s|^|$file:|"
+				printf '%s\n' "$bare" | cut -c1-160 | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 				echo "$file: the recommendation names no decision; open it with the ID and the letter, \"Recommendation: D3 B, because over A it ...\""
 				status=1
 			fi
@@ -258,7 +258,7 @@ for file in "$@"; do
 	[ "$options" -ge 2 ] || missing="$missing, two options or more"
 	[ "$decisions" -ge 1 ] || missing="$missing, a recommendation"
 	[ -z "$missing" ] && continue
-	printf '%s\n' "$said" | grep -niE "$handoff" | sed "s|^|$file:|"
+	printf '%s\n' "$said" | grep -niE "$handoff" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 	echo "$file: hands a decision over without${missing#,}; write \"Decision: <the question>\", options A) and B) with what each changes, and \"Recommendation: <option>, because <reason>\""
 	status=1
 done

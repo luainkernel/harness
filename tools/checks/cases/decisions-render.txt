@@ -1027,6 +1027,9 @@ over B: quem lê sabe disso antes de escrever a chamada.
 --- decisions.sum
 <sum>  decisions.txt
 <sum>  decisions-items.txt
+$ decisions-render.sh <session>/a|&
+<session>/a|&/decisions-items.txt:1: D20: the recommendation rests on keeping an API, which is a cost the other options pay; give its reason in what the recommended option buys, and the break as the cost of the option that makes it, with the API's users counted
+exit 1
 $ decisions-render.sh <session>
 exit 0
 --- decisions.txt

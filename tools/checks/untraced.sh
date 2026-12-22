@@ -13,7 +13,7 @@ status=0
 for file in "$@"; do
 	hits=$(grep -niE '\bflak(e|y|es|ed|iness)\b' "$file")
 	[ -z "$hits" ] && continue
-	printf '%s\n' "$hits" | sed "s|^|$file:|"
+	printf '%s\n' "$hits" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 	echo "$file: names a failure as a flake; read the journal around the failing run (tools/journal.sh) and name the mechanism, or write it as a hypothesis with what was not captured"
 	status=1
 done

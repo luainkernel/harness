@@ -66,3 +66,8 @@ silent
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 # args
 fails	a=b
+# a file whose name holds a | and a & is named whole ahead of each finding
+# env: BASH_ENV=named.sh
+# env: FOUND=:1:
+# file: a|&\tb.md
+fails	See #12.

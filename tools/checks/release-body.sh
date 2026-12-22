@@ -19,7 +19,7 @@ for file in "$@"; do
 	fi
 	hits=$(grep -niE "$future" "$file")
 	if [ -n "$hits" ]; then
-		printf '%s\n' "$hits" | sed "s|^|$file:|"
+		printf '%s\n' "$hits" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: promises what a release to come does; the notes say what this one does"
 		status=1
 	fi

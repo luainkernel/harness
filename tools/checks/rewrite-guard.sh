@@ -159,7 +159,7 @@ while IFS= read -r run; do
 			git -C "$tree" "${cfg[@]}" config --get-regexp '^remote\..*\.push$'
 			# a remote $GIT_DIR/remotes/<name> defines, which git still reads
 			for file in "$(git -C "$tree" rev-parse --path-format=absolute --git-path remotes)"/*; do
-				[ -f "$file" ] && sed -n "s/^Push:[[:space:]]*/remote.${file##*/}.push /p" "$file"
+				[ -f "$file" ] && at="remote.${file##*/}.push " awk 'sub(/^Push:[[:space:]]*/, "") { print ENVIRON["at"] $0 }' < "$file"
 			done)
 		# push.default=upstream maps a branch named alone onto the one its branch.<name>.merge names, read
 		# where that is another branch
