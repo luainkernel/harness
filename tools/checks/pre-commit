@@ -20,8 +20,9 @@
 # Install with: ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 
-conflicted=$(git diff --cached --name-only --diff-filter=ACMR -G'^(<{7}|={7}|>{7})( |$)')
+conflicted=$(git diff --cached --raw --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
 if [ -n "$conflicted" ]; then
 	echo "ERROR: Files staged with conflict markers:"
 	for f in $conflicted; do
@@ -31,7 +32,9 @@ if [ -n "$conflicted" ]; then
 	exit 1
 fi
 
-staged=$(git diff --cached --name-only --diff-filter=ACMR --ignore-submodules=all)
+staged=$(git diff --cached --name-only --diff-filter=ACMRT --ignore-submodules=all)
+# of those, the ones the gates that read a file's text take
+texts=$(git diff --cached --raw --diff-filter=ACMRT --ignore-submodules=all | regular)
 
 # a commit that stages only a gitlink or a removal hands it nothing to read: the line it prints for a
 # call that named no file in scope is for a call outside a commit
@@ -45,7 +48,7 @@ if [ -n "$leaked" ]; then
 fi
 
 bad=""
-project_keeps blank && for f in $staged; do
+project_keeps blank && for f in $texts; do
 	case "$f" in
 		*.c|*.h|*.lua|Makefile|*.sh|bin/*)
 			if file --mime-encoding "$(git rev-parse --show-toplevel)/$f" 2>/dev/null | grep -q binary; then
@@ -69,7 +72,7 @@ fi
 
 # a file that cannot carry a header, Markdown, data or a font, is declared in REUSE.toml instead
 unlicensed=""
-project_keeps license && for f in $staged; do
+project_keeps license && for f in $texts; do
 	case "$f" in
 		*.c|*.h|*.lua|*.ld|*.sh|*.js|*.toml|Makefile|Kbuild|bin/*|tools/checks/*|.github/workflows/*)
 			header=$(git show ":$f" | head -15)

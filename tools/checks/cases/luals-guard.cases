@@ -41,6 +41,9 @@ pass	git -C kept push origin HEAD
 # declares is a slip
 pass	git -C declared push origin HEAD
 block	git -C undeclared push origin HEAD
+# a file in place of a link is read, and a link, added or in place of a file, is not read as the file it names
+block	git -C typed push origin HEAD
+pass	git -C linked push origin HEAD
 # a tree with no .luarc.json, and what is not a push
 pass	git -C bare push origin HEAD
 pass	git -C added log -1

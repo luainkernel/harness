@@ -3,7 +3,13 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sourced by the checks and hooks that read what a change does to one file, a renamed one against the
-# name it had.
+# name it had, and by those that list the files a change writes to read them.
+
+# of the lines git diff --raw prints, the path each writes where it is a regular file there: a link's
+# blob is its target and a submodule's a commit, neither the text of a file
+regular() {
+	awk -F '\t' '$1 ~ /^:[0-7]+ 100/ { print $NF }'
+}
 
 # the path <file> had where git diff <args> starts, from the top of its tree: its own, unless that diff
 # renames it

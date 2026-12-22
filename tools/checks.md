@@ -156,9 +156,10 @@ checks it had. A project whose subjects open with a type, `feat(scope):`, and wh
 license line fails every subject and every file otherwise.
 
 `advisory.sh` runs the heuristic checks over a change, the file checks over the files it adds,
-modifies or renames and the commit checks over its commits, the harness's and the project's own its
-`.agents/harness.conf` names under `advisory` and `commit`: the list the `Checks` workflow annotates a pull request
-with, and the one `tools/review-packet.sh` hands a review.
+modifies, renames or changes the type of, links and submodules aside, and the commit checks over its
+commits, the harness's and the project's own its `.agents/harness.conf` names under `advisory` and
+`commit`: the list the `Checks` workflow annotates a pull request with, and the one
+`tools/review-packet.sh` hands a review.
 
 A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
 `luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
@@ -170,6 +171,13 @@ them, a home directory added to it among what did (luainkernel/harness#622). A r
 half of the file is to git a deletion and an addition, read whole. At edit time `on-edit.sh` and
 `guard-removed.sh` read one so too: read under its new name alone, a renamed file handed every finding it
 already held back to the edit, and showed no guard it dropped.
+
+A path whose type changes, a link replaced by a file, is in those lists too, and is read whole. The gates
+that read a file's text, the conflict marker, trailing blank line and header ones of `pre-commit`,
+`advisory.sh` and `luals-guard.sh`, leave out a link, whose blob is the path it points at, and a submodule,
+whose entry is a commit (`regular`, `added.sh`). `machine-leak.sh` reads a staged link, since that path can
+name a home directory. A list without the type change passed a file that named one in place of a link
+(luainkernel/harness#671).
 
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body

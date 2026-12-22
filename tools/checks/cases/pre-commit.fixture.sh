@@ -26,6 +26,12 @@
 #   renpure, renclean, renadded  a rule of passages that name nothing, committed and renamed: as it was, with a
 #            passage that names lib/own.c, and with one more that names nothing
 # and none of the files renamed there is in its working tree, so a gate reads the index
+#   typeleak, typemarker, typeblank, typelicense  a link committed and staged as a file that names a home
+#            directory, holds a conflict marker, or lacks its trailing blank line or its license line
+#   typetarget  a file committed and staged as a link whose target names a home directory
+#   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
+#            of it, and in place of a file of a setext heading
+#   submodule  a script committed and staged as a gitlink, beside a clean file
 # and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
@@ -72,6 +78,23 @@ renamed renscript run.sh moved.sh "sed -i 's/echo one/echo three/' moved.sh" <<<
 renamed renpure .agents/rules/a.md .agents/rules/b.md : <<< "$rule"
 renamed renclean .agents/rules/a.md .agents/rules/b.md 'printf "\n* lib/own.c is read first.\n" >> .agents/rules/b.md' <<< "$rule"
 renamed renadded .agents/rules/a.md .agents/rules/b.md 'printf "\n* One more lesson for everyone.\n" >> .agents/rules/b.md' <<< "$rule"
+
+# <repo> <before> <after>: what <before> writes committed, and what <after> makes of it staged
+changed() {
+	git init -q "$dir/$1" && cd "$dir/$1" && eval "$2" && git add -A . &&
+		git -c user.name=cases -c user.email=cases@example.invalid commit -q -m base && eval "$3" && git add -A . || exit 1
+}
+header='printf "%s\n" "$script" > run.sh'
+changed typeleak 'ln -s t notes.txt' 'rm notes.txt && printf "see /%s/someone/work\n" home > notes.txt'
+changed typetarget 'echo x > notes.txt' 'rm notes.txt && ln -s "$(printf "/%s/someone/work" home)" notes.txt'
+changed typemarker 'ln -s t notes.txt' 'rm notes.txt && echo "<<<<<<< ours" > notes.txt'
+changed typeblank 'ln -s t run.sh' 'rm run.sh && printf %s "$script" > run.sh'
+changed typelicense 'ln -s t run.sh' 'rm run.sh && printf "echo one\n\n" > run.sh'
+changed linkadded "$header" 'ln -s run.sh link.sh'
+changed linked "$header && cp run.sh copy.sh" 'rm copy.sh && ln -s run.sh copy.sh'
+changed linkedmarker 'printf "Title\n=======\n" > notes.md' 'rm notes.md && ln -s title notes.md'
+changed submodule "$header" 'rm run.sh && mkdir run.sh && echo clean > notes.txt &&
+	git update-index --add --replace --cacheinfo 160000,1111111111111111111111111111111111111111,run.sh'
 
 for name in with without; do
 	mkdir "$dir/$name" && (. "$cases/workspace.sh" "$dir/$name") || exit 1

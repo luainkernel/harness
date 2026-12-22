@@ -4,10 +4,11 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The heuristic checks over a change, which annotate a pull request and do not fail it: the file
-# checks over the files it adds, modifies or renames, read in the working tree against <base>, and the
-# commit checks over each of its commits, the harness's and those the advisory and commit keys of the
-# project's .agents/harness.conf name under its tools/checks (project.sh). Prints each check's lines
-# under its name; --github prints them as the Checks workflow's annotations instead.
+# checks over the files it adds, modifies, renames or changes the type of, links and submodules aside,
+# read in the working tree against <base>, and the commit checks over each of its commits, the harness's
+# and those the advisory and commit keys of the project's .agents/harness.conf name under its tools/checks
+# (project.sh). Prints each check's lines under its name; --github prints them as the Checks workflow's
+# annotations instead.
 #
 # Usage: bash tools/checks/advisory.sh [--github] <base> <head>
 
@@ -19,8 +20,9 @@ head=$2
 
 dir=$(dirname "$0")
 . "$(dirname "$(readlink -f "$0")")/project.sh"
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 own=$(project_checks)
-files=$(git diff --name-only --diff-filter=ACMR "$base" "$head")
+files=$(git diff --raw --diff-filter=ACMRT "$base" "$head" | regular)
 commits=$(git rev-list --reverse "$base..$head")
 
 report() {

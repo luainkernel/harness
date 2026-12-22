@@ -27,7 +27,7 @@ runs:
     shell: bash
     run: |
       if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-        CHECK_STAGED=1 bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git diff --cached --name-only --diff-filter=ACMR)
+        CHECK_STAGED=1 bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git diff --cached --name-only --diff-filter=ACMRT)
       else
         bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git ls-files)
       fi
