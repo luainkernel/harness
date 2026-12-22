@@ -50,12 +50,12 @@ for file in "$@"; do
 	asks=$(printf '%s\n' "$said" | grep -iE "\\b($ask)\\b[^.;!?]{0,50}\\b($party)\\b|\\b($party)\\b[^.;!?]{0,50}\\b(please|por favor)\\b")
 	if [ -n "$plans" ] && ! grep -qiE "$failed" "$file"; then
 		printf '%s\n' "$plans" | cut -c1-160 | sed "s|^|$file:|"
-		echo "$file: plans on a third party, or rejects an option for depending on one, in a text that names no access of the session that failed; do what the session's access reaches, and name a third party only for a step a tool result of the turn shows it cannot take, with the command and what it printed"
+		echo "$file: plans on a third party, or rejects an option for depending on one, in a text that names no access of the session that failed; do what the session's access reaches, and name a third party only for a step a tool result of the turn shows it cannot take, with the command and what it printed; words a text only reports go in a code span on one line, which is not read"
 		status=1
 	fi
 	if [ -n "$asks" ] && ! printf '%s\n' "$said" | grep -qiE "$addressee"; then
 		printf '%s\n' "$asks" | cut -c1-160 | sed "s|^|$file:|"
-		echo "$file: asks a third party and names no addressee: an issue of ours that names no one is no ask, the party never reads it; name them with @login, an address or a Channel: line where they read it, or hand the maintainer the step with the channel named"
+		echo "$file: asks a third party and names no addressee: an issue of ours that names no one is no ask, the party never reads it; name them with @login, an address or a Channel: line where they read it, or hand the maintainer the step with the channel named; words a text only reports go in a code span on one line, which is not read"
 		status=1
 	fi
 done

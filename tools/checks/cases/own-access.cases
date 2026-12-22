@@ -23,6 +23,9 @@ silent	sudo -n true failed: Permission denied.\n\nChannel: the lab's mailing lis
 silent	sudo -n true falhou: Permission denied.\n\nPedi ao administrador das máquinas, @alice, que reverta.
 # an addressee in a code span or a quote is one talked about
 fails	sudo -n true failed: Permission denied.\n\nI asked the administrator of the machines, `@alice`, to revert them.
+# a report puts the words it reports in a code span, as each refusal says: a plan there and an ask there are read for nothing
+silent	The report: the design said `it depends on the third party's credential`.
+silent	sudo -n true failed: Permission denied.\n\nThe report: the session wrote `I asked the administrator of the test machines to revert them` in an issue of its own.
 # the session's own access reaches: no party is planned on
 silent	A) Revert the machines as root through ssh.\nB) Revert them with the hypervisor's CLI the session holds.\n\nRecommendation: D1 A, because over B it needs no new tool.
 # a software noun after a party, a privilege after an administrator and a phrase quoted are no person
