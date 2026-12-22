@@ -60,7 +60,8 @@
 #              .claude/skills, a rule by its file name and a skill by its directory, as c.md and
 #              review-pr, because a file of its own stands in their place (unlinked.sh)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
-#              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry
+#              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry, a
+#              layer's only over that pre-commit and the paths it carries at HEAD or its key at HEAD matched
 #   converging the paths a layer still carries at a path its mount holds, a file or a directory, as a
 #              skill's, each relative to the layer's root and the paths split at blanks: converging.sh
 #              and placement-guard.sh let it keep them, and a list only shrinks (project_listed)

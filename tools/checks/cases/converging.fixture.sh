@@ -19,6 +19,10 @@
 #   key-added, key-both, key-first, key-shrunk  the change adds a name to the key that the layer does not
 #              carry, adds a file with its name, introduces the key over what the layer carries at HEAD,
 #              and drops a file with its name
+#   own-wide, own-skill, own-both, own-first, own-shrunk  the change widens the own key from pre-commit to
+#              all of tools/, adds it as a regex over a skill with a copy of the skill, adds it with the
+#              pre-commit it names, introduces it over the pre-commit the layer carries at HEAD, and
+#              narrows it with the copy it dropped
 #
 # Usage: bash tools/checks/cases/converging.fixture.sh <dir>
 
@@ -109,6 +113,26 @@ printf 'layer=yes\nconverging=.agents/skills/review-pr\n' > key-shrunk/.agents/h
 layer key-first layer=yes yes .agents/skills/review-pr/SKILL.md tools/checks/foo.sh || exit 1
 printf 'layer=yes\nconverging=.agents/skills/review-pr tools/checks/foo.sh\n' > key-first/.agents/harness.conf
 for name in grows grows-new shrinks removes key-added key-both key-shrunk key-first; do
+	git -C "$name" add -A -- . ':(exclude)harness' || exit 1
+done
+
+
+# the own key, which exempts what its regex matches among the paths the mount holds
+own=^tools/checks/pre-commit\$
+layer own-wide $'layer=yes\nown='"$own" yes tools/checks/pre-commit || exit 1
+printf 'layer=yes\nown=^tools/\n' > own-wide/.agents/harness.conf
+layer own-skill layer=yes yes || exit 1
+printf 'layer=yes\nown=^\\.agents/skills/review-pr/\n' > own-skill/.agents/harness.conf
+write own-skill .agents/skills/review-pr/SKILL.md
+layer own-both layer=yes yes || exit 1
+printf 'layer=yes\nown=%s\n' "$own" > own-both/.agents/harness.conf
+write own-both tools/checks/pre-commit
+layer own-first layer=yes yes tools/checks/pre-commit || exit 1
+printf 'layer=yes\nown=%s\n' "$own" > own-first/.agents/harness.conf
+layer own-shrunk $'layer=yes\nown=^tools/checks/(pre-commit|foo\\.sh)$' yes tools/checks/pre-commit tools/checks/foo.sh || exit 1
+printf 'layer=yes\nown=%s\n' "$own" > own-shrunk/.agents/harness.conf
+git -C own-shrunk rm -q tools/checks/foo.sh
+for name in own-wide own-skill own-both own-first own-shrunk; do
 	git -C "$name" add -A -- . ':(exclude)harness' || exit 1
 done
 

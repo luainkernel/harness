@@ -789,15 +789,21 @@ has, unless the `own` key matches it or the `converging` key lists it, a path a 
 as `placement-guard.sh` reads it. A listed path passes, and a commit that adds a line under one fails,
 as one that adds an entry to the key for a path the layer does not carry at HEAD: the commit that
 introduces the key lists what the layer carries, and the list only shrinks, by deleting the copy and its
-entry together. A link into the mount and a mount are no copy, a deletion adds no line, and a checkout
-that is no layer is not read; one whose mount is not checked out says on stderr that nothing was
+entry together. The `own` key is read the same way, since a regex exempts every path it matches and
+`own=^tools/` would exempt every check: a commit that makes it match a path the mount holds that its key
+at HEAD did not match fails unless the layer carries that path at HEAD or it is `tools/checks/pre-commit`, so
+the key introduced with the pre-commit that runs the mount's passes, and one added with a copy of a skill, or
+widened to a directory, does not (luainkernel/harness#557). A link into the mount and a mount are no copy, a
+deletion adds no line, and a checkout that is no layer is not read; one whose mount is not checked out says on stderr that nothing was
 compared. The index is read against HEAD, which the `Checks` run of a layer stages a pull request's diff
 over, so `pre-commit` holds each commit and each pull request. The edit time half is `placement-guard.sh`,
 which refuses an edit of an unlisted file; the added lines need the file as it stood, which an edit's
 input does not carry, so they wait for the commit. The finding says where the change belongs: the
 mount's file, a key of the layer's `.agents/harness.conf`, or a rule, check or skill of the layer's own
 under a name the mount does not use. Its cases run over a fixture of layers, each the change one case
-reads, and `pre-commit`'s over the same layers.
+reads, among them an own key widened to a directory, one introduced with a copy of a skill, one introduced
+with the pre-commit it names, one introduced over what the layer carries and one narrowed, and
+`pre-commit`'s over the same layers.
 
 `placement-guard.sh`, wired before Write and Edit, refuses a file of a checkout that mounts the harness
 whose path below the checkout's root is one the mount tracks under `tools/`, `.agents/` or
