@@ -9,10 +9,12 @@
 # script's and not the session's memory (luainkernel/harness#385). <directory> is the session's, the
 # one tools/status-render.sh renders its status.txt in, which reads the decisions.txt this writes.
 # <directory>/decisions-items.txt holds, for each decision and in the order the maintainer reads them,
-# the lines `D<n>. <question>`, `📌 <what it is about>`, `❗ <why it matters>`, optionally `⏸ <why it
-# stopped>`, an option a line, `A) <the recommended one>`, `B) <another>` and so on, in the order they are
-# shown, and `over <letter>: <why the recommended one beats it>` for each option but the first; a line
-# that opens with none of them continues the line above it, and a line opening with # is a comment.
+# the lines `D<n>. <question>`, `📌 <what it is about>`, `❗ <why it matters>`, `🔎 <what reaching the defect
+# takes and whether a run reproduced it or only a reading found it, who uses the path in the tree and in the
+# known consumers>`, optionally `⏸ <why it stopped>`, an option a line, `A) <the recommended one>`,
+# `B) <another>` and so on, in the order they are shown, and `over <letter>: <why the recommended one
+# beats it>` for each option but the first; a line that opens with none of them continues the line above
+# it, and a line opening with # is a comment.
 # `answered: <the answer>` under an item moves it, with its question and the answer, to
 # decisions-respondidas.txt, and out of the items. A decision already shown keeps its letters, so the
 # recommended option is the first of the items, always `A)`, and a decision rewritten with another
@@ -28,9 +30,9 @@
 # decisions.sum beside it, which tools/checks/session-files.sh reads to name a decisions.txt written by
 # hand.
 # Prints each item it cannot lay out, an ID repeated, a missing question, 📌 or ❗, fewer than two options,
-# letters that do not run from A, an option with no `over`, and a recommendation that
-# tools/checks/decision.sh, which it runs over the line it would write, names, and exits 1 without writing
-# a file; exits 2 without a readable decisions-items.txt.
+# letters that do not run from A, an option with no `over`, and what tools/checks/decision.sh, which it
+# runs over the 🔎 line, the options and the recommendation it would write, names, and exits 1 without
+# writing a file; exits 2 without a readable decisions-items.txt.
 #
 # Usage: bash tools/decisions-render.sh <directory>
 
@@ -118,6 +120,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 			print rule() "\n" > o
 			part("📌", "pin", o)
 			part("❗", "why", o)
+			part("🔎", "reach", o)
 			part("⏸", "stop", o)
 			for (i = 1; i <= nopt; i++) {
 				wrap("   ", f["let" i] ") " f["opt" i], o)
@@ -128,7 +131,16 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 				why = why (why == "" ? "" : " e ") "sobre " l " " reason(f["over" l])
 			}
 			wrap("   ", "Recomendo " id "A, porque " why ".", o, 1)
-			print first "\t" id "\tRecomendo " id "A, porque " why "." > out "/recommendations"
+			# what decision.sh reads of a decision: its ID, its merit, its options and its recommendation
+			dec = out "/decision-" first
+			print id ". " f["q"] "\n" > dec
+			if (f["reach"] != "")
+				print "🔎 " f["reach"] "\n" > dec
+			for (i = 1; i <= nopt; i++)
+				print f["let" i] ") " f["opt" i] > dec
+			print "\nRecomendo " id "A, porque " why "." > dec
+			close(dec)
+			print first "\t" id > out "/decisions"
 		}
 		id = ""
 		raw = ""
@@ -160,6 +172,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	line == "" || line ~ /^#/ { next }
 	line ~ /^📌/ { mark("📌", "pin"); next }
 	line ~ /^❗/ { mark("❗", "why"); next }
+	line ~ /^🔎/ { mark("🔎", "reach"); next }
 	line ~ /^⏸/ { mark("⏸", "stop"); next }
 	line ~ /^[A-Z]\)/ {
 		nopt++
@@ -181,18 +194,17 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	END {
 		flush()
 		printf "" > out "/rest"
-		printf "" > out "/recommendations"
+		printf "" > out "/decisions"
 		exit bad
 	}' "$items" || bad=1
 
-# the check that reads every recommendation reads each item's, so that a reason it refuses is refused here
-# (luainkernel/harness#552)
-while IFS=$'\t' read -r line id text; do
-	printf '%s\n' "$text" > "$tmp/recommendation"
-	found=$(bash "$(dirname "$(readlink -f "$0")")/checks/decision.sh" "$tmp/recommendation") && continue
-	printf '%s\n' "$found" | grep -F "$tmp/recommendation: " | sed "s|^$tmp/recommendation: |$items:$line: $id: |"
+# the check that reads every decision reads each item's, so that a reason it refuses, or a merit it is not
+# asked, is refused here (luainkernel/harness#552, #626)
+while IFS=$'\t' read -r line id; do
+	found=$(bash "$(dirname "$(readlink -f "$0")")/checks/decision.sh" "$tmp/decision-$line") && continue
+	printf '%s\n' "$found" | grep -F "$tmp/decision-$line: " | sed "s|^$tmp/decision-$line: |$items:$line: $id: |"
 	bad=1
-done < "$tmp/recommendations"
+done < "$tmp/decisions"
 [ -z "$bad" ] || exit 1
 
 answered=$dir/decisions-respondidas.txt
@@ -207,7 +219,7 @@ open=$(grep -m 1 -oE '^D[0-9]+' "$tmp/open" 2> /dev/null)
 	echo
 	echo "Responda pelo ID e pela letra${open:+ (ex.: ${open}A)}."
 	echo
-	echo "Legenda: 📌 do que se trata · ❗ por que importa · ⏸ por que parou"
+	echo "Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou"
 	echo
 	echo "As respondidas ficam em $answered."
 	if [ -s "$tmp/open" ]; then

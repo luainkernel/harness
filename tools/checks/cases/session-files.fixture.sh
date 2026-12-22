@@ -15,7 +15,7 @@ tools=$(cd "$(dirname "$0")/../../.." && pwd)
 # the decisions of <name>, rendered from one item
 decisions() {
 	mkdir -p "$dir/$1" || exit 1
-	printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/$1/decisions-items.txt"
+	printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/$1/decisions-items.txt"
 	bash "$tools/tools/decisions-render.sh" "$dir/$1" || exit 1
 }
 # the status of <name>, as status-render.sh leaves it: the file and its items under their sums
@@ -42,7 +42,7 @@ echo "harness | - | outro passo | agent" >> "$dir/staleitems/items.txt"
 status noitems
 rm "$dir/noitems/items.txt"
 mkdir "$dir/answered"
-printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\nA) um\nB) outro\nover B: o formato é do script.\nanswered: A\nD2. Outra?\n📌 o arquivo\n❗ o formato\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/answered/decisions-items.txt"
+printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\nanswered: A\nD2. Outra?\n📌 o arquivo\n❗ o formato\n🔎 uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/answered/decisions-items.txt"
 bash "$tools/tools/decisions-render.sh" "$dir/answered" || exit 1
 mkdir "$dir/empty"
 printf 'items\n' > "$dir/empty/items.txt"
