@@ -10,7 +10,8 @@
 # whose commits the other branches' heads hold, on a trunk origin/master holds one of its commits past. origin
 # is <dir>/remote.git, which holds each <b> at <b>.old, but late, which holds a commit of mate past it that the
 # checkout lacks, and fetched, which holds one the checkout has; <dir>/empty.git holds nothing. fork fetches
-# from empty.git and pushes to remote.git, and two pushes to both.
+# from empty.git and pushes to remote.git, and two pushes to both. Of the topics of two commits rewritten
+# from master, <t>.one is the first, and a branch starts on it or on what the rewrite keeps.
 #
 # Usage: bash tools/checks/cases/rewrite-guard.fixture.sh <dir>
 
@@ -109,8 +110,44 @@ rewrite late "$(write master late 1 late)" "$(write master late 2 late)"
 rewrite fetched "$(write master fetched 1 fetched)" "$(write master fetched 2 fetched)"
 git tag fetched.mate "$(mate write fetched.old more line more)"
 
+# a topic <t> of two commits on master, rewritten from master
+topic() {
+	git tag "$1.one" "$(commit "$1 one" master)" && rewrite "$1" "$(commit two "$1.one")" "$(commit "$1 again" master)"
+}
+
+# a branch below the head replaced, and one pointing at its first commit
+topic low && git branch low-mid "$(commit dep low.one)" || exit 1
+topic point && git branch point-one point.one || exit 1
+# v1x0, which the name of the destination matches as a pattern
+topic v1.0 && git branch v1x0 "$(commit dep v1.0.one)" || exit 1
+# moved's tracking ref is on the new head, which no push replaces, and bare has none, its branch on the old one
+topic moved && git branch moved-mid "$(commit dep moved.one)" && git update-ref refs/remotes/origin/moved moved || exit 1
+topic bare && git branch bare-mid "$(commit dep bare.one)" && git tag bare.new bare && git branch -f bare bare.old &&
+	git update-ref -d refs/remotes/origin/bare || exit 1
+# a branch on the side a merge of the topic brought in
+git tag forked.one "$(commit 'forked one' master)" && git tag forked.side "$(commit 'forked side' master)"
+rewrite forked "$(git commit-tree -p forked.one -p forked.side -m merge 'master^{tree}')" "$(commit 'forked again' master)"
+git branch forked-mid "$(commit dep forked.side)"
+# a stack: base-a rewritten and pushed, upper rebased onto it, sibling still over the old base-a
+git tag stack.two "$(commit a2 "$(commit a1 master)")"
+base=$(commit 'a2 again' "$(commit 'a1 again' master)")
+git branch base-a "$base" && git update-ref refs/remotes/origin/base-a "$base"
+rewrite upper "$(commit b1 stack.two)" "$(commit 'b1 again' "$base")"
+git branch sibling "$(commit c1 stack.two)"
+# a branch rebased already, one below a rewrite of the last commit alone, and one on the trunk
+topic rebased && git branch rebased-mid "$(commit dep rebased)" || exit 1
+git tag amend.one "$(commit 'amend one' master)"
+rewrite amend "$(commit two amend.one)" "$(commit 'two again' amend.one)"
+git branch amend-mid "$(commit dep amend.one)"
+rewrite over "$(commit two "$(commit 'over one' "$trunk")")" "$(commit 'over again' master)"
+git branch over-trunk "$(commit dep "$trunk")"
+rewrite onto "$trunk" master
+# into is left on its old head, and fix, checked out in on-fix, holds the new one
+topic into && git branch fix into && git branch -f into into.old && git worktree add -q on-fix fix || exit 1
+
 git init -q --bare remote.git && git init -q --bare empty.git || exit 1
-for b in restacked kept local detached ahead own amended reworded spaced taken theirs merged evil side late; do
+for b in restacked kept local detached ahead own amended reworded spaced taken theirs merged evil side late \
+	low point v1.0 moved bare forked upper rebased amend over onto into; do
 	git push -q remote.git "$b.old:refs/heads/$b" || exit 1
 done
 git push -q remote.git fetched.mate:refs/heads/fetched || exit 1
@@ -124,6 +161,15 @@ git config url."$PWD/remote.git".insteadOf https://example.invalid/r.git
 
 # a checkout the push is run from that holds none of them
 git init -q -b master elsewhere && git -C elsewhere remote add origin "$PWD/empty.git"
+
+# a checkout of its own whose <branch> stays on the root, its remote-tracking ref on a second commit, with mid
+# on the first: untrunked holds no origin/master, and the branch of trunked is the trunk
+alone() {
+	git init -q -b "$2" "$1" && cd "$1" && git config user.name cases && git config user.email cases@example.invalid &&
+		git commit -q --allow-empty -m root && git tag one "$(commit one "$2")" &&
+		git branch mid "$(commit dep one)" && git update-ref "refs/remotes/origin/$2" "$(commit two one)"
+}
+(alone untrunked topic) && (alone trunked master) || exit 1
 
 # checkouts whose remotes' configuration forces a push: origin a mirror in one, and in the other origin's
 # push refspec opening with +, gerrit's mapping a branch with none, a group of both and a remote
