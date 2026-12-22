@@ -158,9 +158,10 @@ function canon(p,   part, out, i, k, m) {
 # that runs it, after a GH_REPO and a GIT_DIR that it runs under, its own or theirs. With an eighth,
 # a $NAME or ${NAME} outside single quotes reads as the value an assignment or an export gave
 # it in a command of this shell that surely runs before it, where no other word names it and
-# the shell would split or glob it into no other words. With a ninth, the words that open
-# with a line --- are printed instead of the commands, each as printf reads it, a \n escape
-# a newline. With a tenth, given the fourth as well, each line holds in place of the words of its
+# the shell would split or glob it into no other words. With or without it, an export of GIT_DIR
+# alone reads as one written with such a value, where that value holds no expansion. With a ninth, the
+# words that open with a line --- are printed instead of the commands, each as printf reads it, a \n
+# escape a newline. With a tenth, given the fourth as well, each line holds in place of the words of its
 # command what the command runs, its kind and its word joined by US: sh and the script a shell or
 # a . reads, a < among them, else run and the program word; and the place is the directory the cds
 # before it reach, empty where one is unreadable. The program runs in the C locale, so it reads and
@@ -796,8 +797,13 @@ shell_commands() {
 			;
 		if (surely && !child && !nest && ac == i && i > n)
 			remember(1)
-		else if (surely && !child && !nest && ac == i && i <= n && !K[i] && W[i] ~ /^(export|unset)$/)
+		else if (surely && !child && !nest && ac == i && i <= n && !K[i] && W[i] ~ /^(export|unset)$/) {
 			remember(i + 1, W[i])
+			# an export of GIT_DIR alone gives git the value the shell holds, so it reads as written with it
+			for (j = i + 1; W[i] == "export" && j <= n; j++)
+				if (W[j] == "GIT_DIR" && known(W[j], 0) && VAL[W[j]] !~ /[$`~]/)
+					W[j] = W[j] "=" VAL[W[j]]
+		}
 		# the place the command runs in, before it moves it
 		here = runs ? dir : lost || odd ? "" : dir
 		# a word that expands, but a modelled GH_TOKEN, may assign a variable where the reader does not
