@@ -1345,13 +1345,20 @@ two sequences nothing in the tree runs", and one of those sequences was a packag
 kernel script while it runs, which the option left to a stop that exits 0 with the runtime registered.
 The maintainer asked "o merito eh soh nao mudar o cli?", then "deveria ter um hook para questionar o
 merito sempre". The check is that hook where each path already runs it, the reply `on-stop.sh` reads, the
-recommendation `decisions-render.sh` hands it from each item, and a body, a review or a comment, a run's
-returns posted among them, and its message carries the three questions of the merit: what reaching the
-defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree
-and in the known consumers; and what the option buys over each other, beside what each costs. The rows of
-the phrases are a table in the script, a family a row, and a reason that says what the option does,
-"the stop takes down the runtime the run started", passes. What the text does not say, the incidence and
-the users, no line of it shows, and no check reads them: they are asked, not read.
+recommendation `decisions-render.sh` hands it from each item, and a body, a review or a
+comment, a run's returns posted among them, and its message carries the three questions of the merit: what
+reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path,
+in the tree and in the known consumers; and what the option buys over each other, beside what each costs.
+The rows of the phrases are a table in the script, a family a row, and a reason that says what the option
+does, "the stop takes down the runtime the run started", passes.
+No phrase shows the incidence and the users, so the first two are asked of every decision, whatever its
+words: a line above its recommendation that opens with `🔎` answers each question
+of a row of a second table, whether a run reproduced it or only a reading found it, and who uses the path in
+the tree and in the known consumers, by the words that say it, "ran", "a reading", "the tree", "consumers".
+A decision without the line, or whose line leaves a question unanswered, is named with the question, and
+each decision of a text carries its own, so a second decision does not borrow the first's. The check reads
+that the answers are given, not that they are true: the line says what the session found, and the maintainer
+reads it.
 A decision, two lettered options and a recommendation, that carries no ID `D1` is named,
 and so are two or more brought without a table whose rows open with their IDs: the maintainer answers
 by the ID, `D3 B`, and asked for both after a reply that made him spell out which decision he meant.
