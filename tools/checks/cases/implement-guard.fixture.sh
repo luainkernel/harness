@@ -33,6 +33,11 @@ git -C other add tests/x.lua
 git init -q -b master accented && mkdir accented/.agents accented/lib && printf 'code=^lib/\n' > accented/.agents/harness.conf &&
 	echo 'int a;' > accented/lib/é.c && git -C accented add lib/é.c || exit 1
 
+# moved/, a project whose one staged change moves a file of code out of it
+git init -q -b master moved && mkdir moved/.agents moved/lib moved/doc && printf 'code=^lib/\n' > moved/.agents/harness.conf &&
+	printf 'int a;\n' > moved/lib/x.c && git -C moved add lib/x.c && git -C moved commit -q -m base &&
+	git -C moved mv lib/x.c doc/x.c || exit 1
+
 # under ws/, the workspace of workspace.sh, whose .agents/harness.conf names lib/ as its code, and
 # workspace-wt, a worktree of it whose plain is a clone of its own, with a change staged to lib/a.c of
 # the two plain, project and project-wt, and to src/b.c of the last two

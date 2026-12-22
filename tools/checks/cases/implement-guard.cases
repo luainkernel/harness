@@ -28,6 +28,9 @@ pass	git add lib/luaset.c && git commit -m "set: valued"
 block	git add lib/luaset.c && git commit -m "set: valued"
 # cwd: accented
 block	git commit -m "a: x"
+# a file moved out of the code is read by the name it had too
+# cwd: moved
+block	git commit -m "a: x"
 # cwd: other
 pass	git commit -m "test: x"
 pass	git add tests/x.lua && git commit -m "test: x"
