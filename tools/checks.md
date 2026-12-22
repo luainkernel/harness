@@ -1188,8 +1188,9 @@ with the directory: `lunatik-lock.sh` had none, its verdict waiting on a busy de
 marker a call's description carried. While they run, every session on the machine reads the device as
 busy. A hook `.claude/settings.json` wires at another event keeps its cases there too, under a
 `# event:` line that hands it the input Claude Code sends at that event, and its verdict is what it
-does with the turn: blocks it, adds to it or stays silent; `on-edit.sh` and `checkout-behind.sh`
-had none, and luainkernel/harness#113 listed the five hooks among what nothing exercised. A check
+does with the turn: blocks it, adds to it or stays silent, and one under `# event: none` the input a
+write route hands its guard, which names no hook event; `on-edit.sh` and `checkout-behind.sh` had
+none, and luainkernel/harness#113 listed the five hooks among what nothing exercised. A check
 that takes paths keeps them under a `# file:` line, which writes each case to the file the check is
 handed, as `question.sh`, `table.sh` and `context.sh` do, whose fixtures were scratch files nobody ran
 again (luainkernel/harness#10), and one CI runs, which exits 1 where it names, reads `fails` there, as

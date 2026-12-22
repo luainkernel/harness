@@ -108,7 +108,7 @@ for cases in "$@"; do
 	while IFS=$'\t' read -r want value description; do
 		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
 		case "$want" in
-			"# event: "PreToolUse|"# event: "PostToolUse|"# event: "PostToolBatch|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
+			"# event: "none|"# event: "PreToolUse|"# event: "PostToolUse|"# event: "PostToolBatch|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
 				event=${want#\# event: }; continue ;;
 			"# file:"*) file=${want#\# file:}; file=${file# }; continue ;;
 			"# args") args=1; continue ;;
@@ -146,7 +146,7 @@ for cases in "$@"; do
 				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null < /dev/null)
 			else
 				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
-				'{session_id: "cases", hook_event_name: $event}
+				'(if $event == "none" then {} else {session_id: "cases", hook_event_name: $event} end)
 				+ if $event == "UserPromptSubmit" then {prompt: $value}
 				elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
 				elif $event == "SessionStart" then {source: $value}
@@ -172,7 +172,7 @@ for cases in "$@"; do
 			*:124) got="no verdict in $limit s, twice" ;;
 			file*) got="status $rc" ;;
 			*:2) got=block ;;
-			PreToolUse:0) got=pass ;;
+			PreToolUse:0|none:0) got=pass ;;
 			*:0) got=silent
 				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; } ;;
 			*) got="status $rc" ;;
