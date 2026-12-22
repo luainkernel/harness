@@ -22,7 +22,7 @@ dir=$(dirname "$0")
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/added.sh"
 own=$(project_checks)
-files=$(git diff --raw --diff-filter=ACMRT "$base" "$head" | regular)
+mapfile -d '' -t files < <(git diff --raw -z --diff-filter=ACMRT "$base" "$head" | regular)
 commits=$(git rev-list --reverse "$base..$head")
 
 report() {
@@ -36,10 +36,10 @@ report() {
 }
 
 for check in comment-style comment-siblings lua-style function-shape terminator rename-orphaned luals inline-code shadowed-readers cppcheck-tests test-harness kthread copied hardcoded deferral core-helper unmarked; do
-	report "$check" "$(CHECK_BASE=$base bash "$dir/$check.sh" $files 2>&1)"
+	report "$check" "$(CHECK_BASE=$base bash "$dir/$check.sh" "${files[@]}" 2>&1)"
 done
 for check in $(project_conf advisory); do
-	report "$check" "$(CHECK_BASE=$base bash "$own/$check.sh" $files 2>&1)"
+	report "$check" "$(CHECK_BASE=$base bash "$own/$check.sh" "${files[@]}" 2>&1)"
 done
 
 # a subject and a body belong to a commit, so these read each one

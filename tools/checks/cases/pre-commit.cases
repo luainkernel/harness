@@ -128,3 +128,25 @@ silent	layered-wt amend clean
 # git answer: second keeps the blank convention that first replaces
 # env: EXPECT=ERROR: Files missing a trailing blank line:
 status 1	second-wt plain noblank
+
+# a path with a space, a byte past ASCII or a * that another file matches is handed to each gate whole, and
+# printed as it is; with none of these findings the commit passes
+# env: BASH_ENV=../names.sh
+# env: EXPECT=a b.txt\nc*.txt\né.txt
+# cwd: oddleak
+status 1	oddleak
+# cwd: oddmarker
+status 1	oddmarker
+# env: EXPECT=a b.sh\nc*.sh\né.sh
+# cwd: oddblank
+status 1	oddblank
+# cwd: oddlicense
+status 1	oddlicense
+# env: BASH_ENV=../stderr.sh
+# cwd: oddclean
+silent	oddclean
+# cwd: licence
+fails	licence
+# a commit that stages a removal alone hands the gates nothing to read
+# cwd: removal
+silent	removal

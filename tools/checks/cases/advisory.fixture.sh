@@ -10,7 +10,9 @@
 # long, grown and noun, each a checkout whose tag <name>-base holds a file that <name>-head renames and edits:
 # a rule gains a bullet that names nothing; a C file with a long function takes an edit of another one; a
 # function of a C file grows; and the one typedef of a C file takes a noun. Last, typed, a link replaced by a
-# C file with the long function, and linkadd, links to such a file added and put in place of another.
+# C file with the long function, and linkadd, links to such a file added and put in place of another; and blank,
+# accented and bracketed, each an ab.c joined by a C file with the long function, named with a space, with a byte
+# past ASCII and with a glob that matches ab.c.
 #
 # Usage: bash tools/checks/cases/advisory.fixture.sh <dir>
 
@@ -57,4 +59,13 @@ git init -q -b master typed && cd typed && ln -s t a.c && git add a.c && git com
 git init -q -b master linkadd && cd linkadd && echo "$long" > a.c && echo "$short" > c.c && git add a.c c.c &&
 	git commit -q -m 'lesson: start' && git tag linkadd-base && ln -s a.c b.c && ln -sf a.c c.c && git add b.c c.c &&
 	git commit -q -m 'lesson: link them' && git tag linkadd-head && cd .. || exit 1
+# <repo> <path>: ab.c committed as <repo>-base, and <path> with the long function as <repo>-head
+odd() {
+	git init -q -b master "$1" && cd "$1" && echo "$short" > ab.c && git add ab.c && git commit -q -m 'lesson: start' &&
+		git tag "$1-base" && echo "$long" > "$2" && git add . && git commit -q -m 'lesson: write it' &&
+		git tag "$1-head" && cd .. || exit 1
+}
+odd blank 'a b.c'
+odd accented 'é.c'
+odd bracketed 'a[b].c'
 

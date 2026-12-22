@@ -30,12 +30,11 @@ tree=$(git_pushes "$cmds" "$cwd" | tail -n 1 | cut -f 1)
 root=$(git -C "$tree" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/.luarc.json" ] || exit 0
 base=$(git -C "$root" merge-base HEAD "origin/$(project_trunk "$root")" 2>/dev/null) || exit 0
-files=$(git -C "$root" diff --raw --diff-filter=ACMRT "$base" HEAD -- '*.lua' | regular)
-[ -n "$files" ] || exit 0
+mapfile -d '' -t files < <(git -C "$root" diff --raw -z --diff-filter=ACMRT "$base" HEAD -- '*.lua' | regular)
+[ ${#files[@]} -gt 0 ] || exit 0
 
 checks=$(cd "$(dirname "$0")" && pwd)
-# shellcheck disable=SC2086 # one path per word, as git prints them
-findings=$(cd "$root" && bash "$checks/luals.sh" $files)
+findings=$(cd "$root" && bash "$checks/luals.sh" "${files[@]}")
 added=$(printf '%s\n' "$findings" | while IFS=: read -r file line rest; do
 	[ -n "$rest" ] || continue
 	filediff "$root/$file" "$base" HEAD | awk -v n="$line" '

@@ -35,7 +35,16 @@
 #   binname, bintree, binstaged  a script with its header and no trailing blank line, staged: named binary.sh,
 #            written over as binary in the working tree, and holding a byte no text does
 #   hooked/  the checkouts of hook.sh, which commit through their hook
-# and beside them stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
+#   oddleak, oddmarker, oddblank, oddlicense, oddclean  a file at each of a path with a space, one with a byte
+#            past ASCII and one with a *, which only another file of the work tree then matches, staged: each
+#            naming a home directory, holding a conflict marker, lacking its trailing blank line or its license
+#            line, or nothing of these
+#   licence  a licence whose name holds a space and a byte past ASCII, its copyright ending in a year gone
+#   removal  a file committed and its removal staged
+# and beside them names.sh, which a case names as its BASH_ENV: of what the hook prints, the paths of its
+# indented lines are compared with the lines EXPECT holds as it ends, so a case reads each path as printed, as
+# its verdict `status 1` where they are the same
+# and stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
 # bash starts with no BASH_ENV, are left as they were.
 #
@@ -107,6 +116,31 @@ bare='#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Iden
 staged binname binary.sh "$bare"
 staged bintree run.sh "$bare" && printf '\0\n' > run.sh
 staged binstaged run.sh "$bare"'\1'
+
+# <repo> <extension> <content>: a file of the format <content> at each of three paths, c*.<extension> in the index
+# alone, with cx.<extension> in the work tree for its * to match
+odd() {
+	local name
+	git init -q "$dir/$1" && cd "$dir/$1" || exit 1
+	for name in "a b.$2" "c*.$2" "é.$2"; do
+		printf "$3" > "$name" && git add ":(literal)$name" || exit 1
+	done
+	rm "c*.$2" && echo > "cx.$2" || exit 1
+}
+home=home
+odd oddleak txt "see /$home/someone/work\n"
+odd oddmarker txt '<<<<<<< ours\n'
+odd oddblank sh "$bare"
+odd oddlicense sh 'echo one\n\n'
+odd oddclean sh "$bare"'\n'
+staged licence 'LICENSE é' 'Copyright (c) 2000 cases\n\n'
+changed removal 'echo x > notes.txt' 'rm notes.txt'
+cat > "$dir/names.sh" <<'NAMES'
+printed=$(mktemp)
+exec 3>&1 > "$printed"
+trap 'exec >&3; diff <(printf "%s\n" "$EXPECT") <(sed -n "s/^  \([^:]*\).*/\1/p" "$printed"); rm -f "$printed"' EXIT
+unset BASH_ENV
+NAMES
 
 for name in with without; do
 	mkdir "$dir/$name" && (. "$cases/workspace.sh" "$dir/$name") || exit 1

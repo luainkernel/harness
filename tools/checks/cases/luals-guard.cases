@@ -46,6 +46,10 @@ block	git -C typed push origin HEAD
 pass	git -C linked push origin HEAD
 # a tree under a path the server spells percent-encoded in its report is read
 block	git -C 'sp ace' push origin HEAD
+# a file whose path holds a space, a byte past ASCII or a glob that matches another file is read
+block	git -C blank push origin HEAD
+block	git -C accented push origin HEAD
+block	git -C bracketed push origin HEAD
 # a tree with no .luarc.json, and what is not a push
 pass	git -C bare push origin HEAD
 pass	git -C added log -1

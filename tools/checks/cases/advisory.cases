@@ -34,3 +34,10 @@ named	noun-base noun-head
 named	typed-base typed-head
 # cwd: linkadd
 silent	linkadd-base linkadd-head
+# and one whose path holds a space, a byte past ASCII or a glob that matches another file is read
+# cwd: blank
+named	blank-base blank-head
+# cwd: accented
+named	accented-base accented-head
+# cwd: bracketed
+named	bracketed-base bracketed-head

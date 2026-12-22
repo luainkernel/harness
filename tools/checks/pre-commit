@@ -22,24 +22,23 @@
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/added.sh"
 
-conflicted=$(git diff --cached --raw --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
-if [ -n "$conflicted" ]; then
+# every list is read -z into an array, so that each gate is handed the path git holds, whole
+mapfile -d '' -t conflicted < <(git diff --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
+if [ ${#conflicted[@]} -gt 0 ]; then
 	echo "ERROR: Files staged with conflict markers:"
-	for f in $conflicted; do
-		echo "  $f"
-	done
+	printf '  %s\n' "${conflicted[@]}"
 	echo "Resolve them: git grep -n '^<<<<<<< '"
 	exit 1
 fi
 
-staged=$(git diff --cached --name-only --diff-filter=ACMRT --ignore-submodules=all)
+mapfile -d '' -t staged < <(git diff --cached --name-only -z --diff-filter=ACMRT --ignore-submodules=all)
 # of those, the ones the gates that read a file's text take
-texts=$(git diff --cached --raw --diff-filter=ACMRT --ignore-submodules=all | regular)
+mapfile -d '' -t texts < <(git diff --cached --raw -z --diff-filter=ACMRT --ignore-submodules=all | regular)
 
 # a commit that stages only a gitlink or a removal hands it nothing to read: the line it prints for a
 # call that named no file in scope is for a call outside a commit
 leaked=
-[ -z "$staged" ] || leaked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/machine-leak.sh" $staged)
+[ ${#staged[@]} -eq 0 ] || leaked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/machine-leak.sh" "${staged[@]}")
 if [ -n "$leaked" ]; then
 	echo "ERROR: Staged files carry the machine they were written on:"
 	printf '%s\n' "$leaked" | sed 's/^/  /'
@@ -47,65 +46,60 @@ if [ -n "$leaked" ]; then
 	exit 1
 fi
 
-bad=""
-project_keeps blank && for f in $texts; do
+bad=()
+project_keeps blank && for f in "${texts[@]}"; do
 	case "$f" in
 		*.c|*.h|*.lua|Makefile|*.sh|bin/*)
 			if git show ":$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary; then
 				continue
 			fi
 			if [ "$(git show ":$f" | tail -c 2 | tr '\n' 'N')" != "NN" ]; then
-				bad="$bad $f"
+				bad+=("$f")
 			fi
 			;;
 	esac
 done
 
-if [ -n "$bad" ]; then
+if [ ${#bad[@]} -gt 0 ]; then
 	echo "ERROR: Files missing a trailing blank line:"
-	for f in $bad; do
-		echo "  $f"
-	done
+	printf '  %s\n' "${bad[@]}"
 	echo "Fix with: printf '\\n' >> <file>"
 	exit 1
 fi
 
 # a file that cannot carry a header, Markdown, data or a font, is declared in REUSE.toml instead
-unlicensed=""
-project_keeps license && for f in $texts; do
+unlicensed=()
+project_keeps license && for f in "${texts[@]}"; do
 	case "$f" in
 		*.c|*.h|*.lua|*.ld|*.sh|*.js|*.toml|Makefile|Kbuild|bin/*|tools/checks/*|.github/workflows/*)
 			header=$(git show ":$f" | head -15)
 			if ! grep -q 'SPDX-License-Identifier' <<< "$header" ||
 			   ! grep -qE 'SPDX-FileCopyrightText|Copyright' <<< "$header"; then
-				unlicensed="$unlicensed $f"
+				unlicensed+=("$f")
 			fi
 			;;
 	esac
 done
 
-if [ -n "$unlicensed" ]; then
+if [ ${#unlicensed[@]} -gt 0 ]; then
 	echo "ERROR: Files missing their copyright and license header:"
-	for f in $unlicensed; do
-		echo "  $f"
-	done
+	printf '  %s\n' "${unlicensed[@]}"
 	echo "Open them with SPDX-FileCopyrightText and SPDX-License-Identifier, as the tree's other files do."
 	exit 1
 fi
 
 # the copyright line of a licence at the top of the tree reaches the current year, as a modified file's does
 year=$(date +%Y)
-stale=""
-project_keeps license && for f in $(git ls-files ':(top)LICENSE*'); do
+stale=()
+mapfile -d '' -t licences < <(git ls-files -z ':(top)LICENSE*')
+project_keeps license && for f in "${licences[@]}"; do
 	last=$(git show ":$f" | grep -m 1 '^Copyright' | grep -oE '[0-9]{4}' | tail -n 1)
-	[ -n "$last" ] && [ "$last" -lt "$year" ] && stale="$stale $f"
+	[ -n "$last" ] && [ "$last" -lt "$year" ] && stale+=("$f")
 done
 
-if [ -n "$stale" ]; then
+if [ ${#stale[@]} -gt 0 ]; then
 	echo "ERROR: Licences whose copyright line ends before $year:"
-	for f in $stale; do
-		echo "  $f"
-	done
+	printf '  %s\n' "${stale[@]}"
 	echo "Extend the range to $year, in a commit of its own."
 	exit 1
 fi
@@ -129,7 +123,7 @@ bash "$(dirname "$(readlink -f "$0")")/../settings.sh" --check || exit 1
 
 bash "$(dirname "$(readlink -f "$0")")/../claude-md.sh" --check || exit 1
 
-if [ -n "$staged" ] && ! unmarked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/unmarked.sh" $staged); then
+if [ ${#staged[@]} -gt 0 ] && ! unmarked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/unmarked.sh" "${staged[@]}"); then
 	echo "ERROR: Staged passages that name nothing of the project:"
 	printf '%s\n' "$unmarked" | sed 's/^/  /'
 	echo "A lesson that binds every project lands in the harness (AGENTS.md, \"Deciding what to change\"); one that speaks of this project names what makes it so."

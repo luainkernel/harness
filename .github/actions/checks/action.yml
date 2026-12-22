@@ -27,9 +27,11 @@ runs:
     shell: bash
     run: |
       if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-        CHECK_STAGED=1 bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git diff --cached --name-only --diff-filter=ACMRT)
+        mapfile -d '' -t files < <(git diff --cached --name-only -z --diff-filter=ACMRT)
+        CHECK_STAGED=1 bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" "${files[@]}"
       else
-        bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" $(git ls-files)
+        mapfile -d '' -t files < <(git ls-files -z)
+        bash "$GITHUB_ACTION_PATH/../../../tools/checks/machine-leak.sh" "${files[@]}"
       fi
   - name: Trailing blank line
     # the project's own gate where it keeps one, which runs the mount's, else the mount's
