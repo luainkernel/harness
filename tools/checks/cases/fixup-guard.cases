@@ -3,6 +3,11 @@
 # run in the directory fixup-guard.fixture.sh builds
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 block	gh api repos/luainkernel/lunatik/pulls -f head=folded -f base=master -F body=@b.md
+# a redirection may stand before the noun, a variable may name the endpoint before gh, and a quoted value that
+# holds -X GET is one word
+block	gh 2>/dev/null pr create --head folded --body-file b.md
+block	p=repos/luainkernel/lunatik/pulls; gh api -X POST $p -f head=folded -f base=master -F body=@b.md
+block	gh api repos/luainkernel/lunatik/pulls -f head=folded -f base=master -f title="drop -X GET"
 pass	gh api repos/luainkernel/lunatik/pulls -f head=clean -f base=master -F body=@b.md
 block	gh api repos/luainkernel/lunatik/pulls --input folded.json
 pass	gh api repos/luainkernel/lunatik/pulls --input clean.json

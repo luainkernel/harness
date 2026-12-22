@@ -6,6 +6,9 @@ block	gh api repos/luainkernel/lunatik/pulls -f head=a -f base=b -F body=@b.md
 block	gh api repos/luainkernel/lunatik/pulls -fhead=a -fbase=b -F body=@b.md
 block	gh api -f head=a -f base=b -F body=@b.md repos/luainkernel/lunatik/pulls
 block	gh pr create --base b --head a --body-file b.md
+# a redirection may stand before the noun, and a variable may name the endpoint before gh
+block	gh 2>/dev/null pr create --base b --head a --body-file b.md
+block	p=repos/luainkernel/lunatik/pulls; gh api -X POST $p -f base=b -f head=a -F body=@b.md
 # the words as the shell reads them: g''h and g$'h' joined, two spaces, a tab and a line continuation split
 block	gh  pr create --base b --head a --body-file b.md
 block	gh\tpr create --base b --head a --body-file b.md

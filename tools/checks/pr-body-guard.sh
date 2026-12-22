@@ -57,7 +57,7 @@ script_guard "$input" pr-body-guard
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*) ;;
+	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*|*api.github.com*curl*) ;;
 	*) exit 0 ;;
 esac
 
