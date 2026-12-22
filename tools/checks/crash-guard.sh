@@ -73,7 +73,7 @@ fi
 cwd=$(input_cwd "$input" "")
 trees=
 if [ -n "$cwd" ] && ! runs_first "$cmds" && ! moves "$(command_text "$input")"; then
-	trees=$(install_dirs "$cmds" "$cwd" | while IFS= read -r dir; do
+	trees=$(install_dirs "$(fields "$input")" "$cwd" | while IFS= read -r dir; do
 		git -C "$dir" rev-parse --show-toplevel 2>/dev/null || exit 1
 	done) || trees=
 fi

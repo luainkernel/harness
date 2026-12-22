@@ -66,6 +66,10 @@ repository clone || exit 1
 git -C clone remote add origin "$(git -C "$harness" remote get-url origin)" || exit 1
 held HEAD tools/checks/stage-guard.sh clone/tools/checks/stage-guard.sh || exit 1
 git -C clone add tools
+# spaced/, as loose and as refreshed, under names that hold a space
+repository spaced && printf 'old\n' > 'spaced/NOTES of ours' && git -C spaced add . && git -C spaced commit -q -m notes || exit 1
+held HEAD tools/checks/agent-guard.sh 'spaced/vendor/a guard.sh' || exit 1
+held HEAD tools/checks/stage-guard.sh 'spaced/NOTES of ours' || exit 1
 # lo\tse/, as loose, under a directory whose name holds a backslash
 repository 'lo\tse' || exit 1
 held HEAD tools/checks/agent-guard.sh 'lo\tse/vendor/agent-guard.sh' || exit 1

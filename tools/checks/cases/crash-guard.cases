@@ -57,6 +57,12 @@ block	make -C o install
 # env: CLAUDE_PROJECT_DIR=r
 block	sudo lunatik test set
 # env: CLAUDE_PROJECT_DIR=
+# and so is one an install names, from a project none of whose worktrees drops a guard
+# cwd: q
+block	make -C '../s t' install
+block	cd '../s t' && make install
+pass	make -C ../f install
+# cwd:
 # a cwd that holds a double quote and a backslash is read whole
 # env: CLAUDE_PROJECT_DIR=.
 # cwd: a"b\tc

@@ -31,6 +31,9 @@ block	git commit -m "a: x"
 # a path added in the call is read in a directory whose name holds a backslash
 # cwd: b\tc
 block	git add lib/x.c && git commit -m "a: x"
+# and one that holds a space is read whole
+# cwd: spaced
+block	git add "lib/a b.c" && git commit -m "a: x"
 # a file moved out of the code is read by the name it had too
 # cwd: moved
 block	git commit -m "a: x"
