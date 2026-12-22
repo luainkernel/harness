@@ -35,7 +35,8 @@
 # replaces the title convention, and a new issue there
 # carries its severity label and, where its body names a file under the mount the project carries the harness
 # through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
-# where the issue is about the project and names such a file only as context. The examples a pull
+# where the issue is about the project and names such a file only as context. An issue a write opens or renames
+# takes no title an open issue of its repository has, asked of GitHub (taken). The examples a pull
 # request of the checkout's repository names are read by the project's own examples-named.sh, where the
 # tools/checks of its checkout carries one, and the stimulus of a new issue there by contract.sh over the
 # stimulus key of its .agents/harness.conf, a workspace's project's own where the call runs in a checkout of
@@ -77,6 +78,16 @@ textless='markPullRequestReadyForReview|createProjectV2|addProjectV2ItemById|lin
 at='repos/[^/ ]+/[^/ ]+'
 guarded="graphql|$at/(pulls|issues|releases)(/[0-9]+)?|$at/(pulls|issues)(/[0-9]+)?/(reviews|comments)(/[^ ]*)?"
 guarded="$guarded|$at/milestones(/[0-9]+)?|https://uploads[.]github[.]com/$at/releases/[0-9]+/assets"
+
+# gh api repos/<the repository of the write <post>>/<path> <option>..., asked where gh runs the write, with the
+# credential the command carries, for 30 seconds at most: a hook past its own time lets the call run unread
+asked() {
+	local post=$1 path=$2 gh token named
+	shift 2
+	gh=$(readlink -f "$(command -v gh)") token=$(gh_token "$input") named=$(gh_repo "$post")
+	cd "$(gh_cwd "$input" "$post")" &&
+		GH_TOKEN=$token timeout 30 "$gh" api "repos/${named:-{owner\}/{repo\}}/$path" "$@" 2> /dev/null
+}
 
 # the body file <file> of the issue write <post> with the lines the issue already carries blank, so a
 # finding keeps its line number; the whole file for a new issue or a body GitHub does not answer with
@@ -407,6 +418,51 @@ reader() {
 	done <<< "$1"
 }
 
+# what each lookup of taken that GitHub did not answer says to the session, a line each
+unasked=
+unanswered() {
+	unasked+="pr-body-guard: GitHub did not answer for $1, so no open issue's title was compared with '$2'."$'\n'
+}
+
+# the write <post>, where it opens an issue or renames one under the title <title>, is refused where an open issue
+# of its repository has that title, naming it; an edit that leaves an issue its own title passes
+taken() {
+	local post=$1 title=$2 edit= open number own
+	case $(printf '%s' "$post" | awk '{ print $2, $3 }') in
+	"issue create"|"issue new"|"api repos/"*"/issues") ;;
+	"issue edit"|"api repos/"*"/issues/"[0-9]*) edit=1 ;;
+	*) return ;;
+	esac
+	# the list holds the pull requests too, and --paginate reads it past its first hundred
+	open=$(asked "$post" 'issues?state=open&per_page=100' --paginate \
+		--jq '.[] | select(.pull_request == null) | "\(.number)\t\(.title)"') ||
+		{ unanswered "the open issues" "$title"; return; }
+	open=$(printf '%s\n' "$open" | title=$title awk '
+		substr($0, index($0, "\t") + 1) == ENVIRON["title"] { print substr($0, 1, index($0, "\t") - 1); exit }')
+	[ -n "$open" ] || return 0
+	# what the edit names, gh api's endpoint or each argument of gh issue edit, by its number where it has one
+	[ -z "$edit" ] || number=$(printf '%s\n' "$post" | awk "$GH_VALUED"'
+		$2 == "api" { sub(/.*\//, "", $3); print $3; next }
+		{
+			split($0, W, " ")
+			for (i = 4; i <= NF; i++)
+				if (valued(1, $i))
+					i++
+				else if ($i !~ /^-/) {
+					sub(/.*[\/#]/, "", $i)
+					print $i
+				}
+		}')
+	if [[ $number =~ ^[0-9]+$ ]]; then
+		own=$(asked "$post" "issues/$number" --jq 'select(.pull_request == null) | .title') ||
+			{ unanswered "issue #$number" "$title"; return; }
+		# no title of its own is a pull request's edit
+		[ -n "$own" ] && [ "$own" != "$title" ] || return 0
+	fi
+	echo "pr-body-guard: the open issue #$open has this title: add what is new to #$open, or give a different problem a title of its own." >&2
+	exit 2
+}
+
 # the title each write of <writes>, as words prints them, gives a pull request, an issue or a release goes through machine-leak.sh,
 # and one a pull request of <bound>, the writes of the family, is given passes title.sh too where the repository it
 # is written to keeps the title convention (gh_keeps): given to gh pr or gh
@@ -456,6 +512,7 @@ titles() {
 			exit 2
 		fi
 		hidden "$post" "$tmp/title" "the title"
+		taken "$post" "$title"
 		[ -n "$bound" ] && gh_keeps "$input" "$post" title || continue
 		findings=$(TITLE_KEPT=1 bash "$(dirname "$0")/title.sh" "$title") && continue
 		echo "pr-body-guard: the title $findings" >&2
@@ -505,9 +562,7 @@ pulls() {
 			print n
 		}')
 		case $(command_text "$input") in *GH_HOST*) number= ;; esac
-		[ -n "$number" ] && [ "$(gh=$(readlink -f "$(command -v gh)") token=$(gh_token "$input") named=$(gh_repo "$post") &&
-			cd "$(gh_cwd "$input" "$post")" && GH_TOKEN=$token "$gh" api "repos/${named:-{owner\}/{repo\}}/issues/$number" \
-			--jq '.pull_request != null' 2> /dev/null)" = false ] && continue
+		[ -n "$number" ] && [ "$(asked "$post" "issues/$number" --jq '.pull_request != null')" = false ] && continue
 		printf '%s\n' "$post" | awk '$2 == "api" { sub(/\/issues\//, "/pulls/", $3) } $2 == "issue" { $2 = "pr" } 1'
 	done <<< "$1"
 }
@@ -558,5 +613,8 @@ marked LAYER_OK '^([^ ]*/)?gh (issue (create|new)|api repos/[^/ ]+/[^/ ]+/issues
 check "$(gh_writes "$cmds" 'release (create|new|edit)' "$repo/releases(/[0-9]+)?\$")" "$(dirname "$0")/release-body.sh"
 # the words read a variable the command assigns as its value: EP=graphql; gh api "$EP" calls GraphQL
 unread "$cmds"$'\n'"$parts"
+# what a hook that passes prints to stderr reaches no one: the session reads this beside the call's result
+[ -z "$unasked" ] ||
+	jq -n --arg context "$unasked" '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $context}}'
 exit 0
 

@@ -703,3 +703,45 @@ block	gh pr revert 5 -dtx
 block	gh -R luainkernel/lua pr revert https://github.com/luainkernel/lua/pull/5 --title=x
 block	gh pr revert 5 $FLAGS
 block	GH_REPO=luainkernel/lua gh pr revert 5
+# an issue opens, or is renamed, under no title an open issue of its repository has, a pull request being none; the gh
+# on stub/ answers the open issues in two pages, the second only to --paginate
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+block	gh issue create --title 'ring: a wake is dropped' --body-file new.md --label 'severity: low'
+pass	gh issue create --title 'ring: a wake is dropped late' --body-file new.md --label 'severity: low'
+pass	gh issue create --title 'ring: a wake is' --body-file new.md --label 'severity: low'
+block	gh issue new -t 'ring: an entry is leaked' --body-file new.md -l 'severity: low'
+block	gh api repos/luainkernel/lunatik/issues -f title='ring: a wake is dropped' -F body=@new.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues -F title=@taken.title -F body=@new.md -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues --input taken.json
+pass	gh issue create --title 'ring: a buffer is pinned' --body-file new.md --label 'severity: low'
+pass	gh pr create --title 'ring: a wake is dropped' --head fifo-test --base master --body-file named.md
+# an edit keeps the title its issue has, one of a closed issue among them
+pass	gh issue edit 5 --title 'ring: a wake is dropped'
+block	gh issue edit 6 --title 'ring: a wake is dropped'
+pass	gh issue edit '#5' --title 'ring: a wake is dropped'
+pass	gh issue edit https://github.com/luainkernel/lunatik/issues/5 --title 'ring: a wake is dropped'
+pass	gh issue edit --title 'ring: a wake is dropped' 5
+pass	gh issue edit 9 --title 'ring: a wake is dropped'
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/5 -f title='ring: a wake is dropped'
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/6 -f title='ring: a wake is dropped'
+block	gh issue edit 5 6 --title 'ring: a wake is dropped'
+# the number of a pull request edited as an issue is no issue's
+pass	gh issue edit 25 --title 'ring: a wake is dropped'
+# the open issues are asked where gh runs the write, of other/ a clone of another repository, and with the
+# credential the command carries
+pass	cd other && gh issue create --title 'ring: a wake is dropped' --body-file ../new.md --label 'severity: low'
+# env: PATH=keyed:/usr/local/bin:/usr/bin:/bin
+block	GH_TOKEN=$(cat key) gh issue create --title 'ring: a wake is dropped' --body-file new.md --label 'severity: low'
+pass	gh issue create --title 'ring: a wake is dropped' --body-file new.md --label 'severity: low'
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# a lookup GitHub does not answer refuses nothing on its own, and the checks past it hold
+pass	gh issue create -R luainkernel/lua --title 'ring: a wake is dropped' --body-file new.md --label 'severity: low'
+pass	gh issue edit 404 --title 'ring: a wake is dropped'
+block	gh issue create -R luainkernel/lua --title 'ring: a wake is dropped' --body-file third.md --label 'severity: low'
+# and says so, in the context a hook that passes prints, which the runner reads of an event past PreToolUse
+# event: PostToolUse
+inject	gh issue create -R luainkernel/lua --title 'ring: a wake is dropped' --body-file new.md --label 'severity: low'
+inject	gh issue edit 404 --title 'ring: a wake is dropped'
+silent	gh issue create --title 'ring: a wake is dropped late' --body-file new.md --label 'severity: low'
+# event: PreToolUse
+# env: PATH=/usr/local/bin:/usr/bin:/bin
