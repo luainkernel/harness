@@ -25,7 +25,10 @@
 # under push.default=upstream the branch's upstream. Configuration the command hands git, a -c or
 # --config-env of push, remote, remotes or branch given to a push, or of alias or include or a GIT_CONFIG
 # variable given to any git, which an alias makes a push, is refused, and so is an alias that runs push,
-# whose words the guard does not read. The tree is read where the command names it with a cd, pushd, -C,
+# whose words the guard does not read, the tree's or one the call writes with git config or a clone's -c
+# (luainkernel/harness#687); where the call makes an alias the guard does not read, by an include key, a
+# renamed section, a key of another form or a value the shell writes, a word git has no command of is
+# refused. The tree is read where the command names it with a cd, pushd, -C,
 # --git-dir or GIT_DIR, its path literal or a variable an earlier command of the same shell surely
 # gives a literal value and no other word names; one named by another variable is read as the
 # directory the command runs from, or not at all (luainkernel/harness#150). The branch and the
@@ -191,18 +194,44 @@ if printf '%s\n' "$cmds" | grep -Eo "$git push( |\$)" | grep -Eiq " (-c|--config
 	exit 2
 fi
 
+# the aliases the call writes, by git config or a clone's -c, which no tree holds yet, are read with the
+# tree's. One the lookup cannot be handed is opaque: that of a file the call includes, of a section it
+# renames, under a key of another form or with a value the shell writes
+written=() opaque= lookup=(config)
+while IFS= read -r word; do
+	if [[ ${word,,} =~ ^alias\.[a-z][a-z0-9-]*= && $word != *[\$\`]* ]]; then
+		written+=(-c "$word")
+	else
+		opaque=1
+	fi
+done < <(printf '%s\n' "$cmds" | grep -E "$git (config|clone) " |
+	grep -Eio '(alias\.[^ =]+|include(if\.[^ ]*)?\.path)[ =][^ ]+|rename-section [^ ]+ (alias|include)' |
+	sed 's/ /=/' | tr "$US" ' ')
+[ ${#written[@]} -eq 0 ] || lookup=("${written[@]}" config --get-all)
+
 # an alias that runs push hides the words of the push: refused, through the aliases it names, as the
-# tree git runs it in defines them; one that runs commit is read as the commit it is
+# tree git runs it in and the call define them; one that runs commit is read as the commit it is
 commit=commit
 while IFS=$'\t' read -r tree words; do
 	verb=${words%% *} seen=" "
-	while [[ $seen != *" $verb "* ]] && value=$(git -C "$tree" config "alias.$verb" 2> /dev/null); do
+	names=("$verb")
+	# a tree the call makes is none yet: git reads there what it reads in no repository
+	[ -d "$tree" ] || tree=/
+	if [ -n "$opaque" ] && [ -n "$verb" ] && ! git --list-cmds=main | grep -qxF -- "$verb"; then
+		echo "push-guard: 'git $verb' may be an alias the call makes that the guard does not read, and run a push; run git push itself, or the alias in a command of its own." >&2
+		exit 2
+	fi
+	for ((i = 0; i < ${#names[@]}; i++)); do
+		verb=${names[i]}
+		[[ $seen != *" $verb "* ]] && value=$(git -C "$tree" "${lookup[@]}" "alias.$verb" 2> /dev/null) || continue
 		if [[ $value =~ (^|[^[:alnum:]_.-])push([^[:alnum:]_.-]|$) ]]; then
 			echo "push-guard: 'git ${words%% *}' runs a push through an alias, whose words the guard does not read; run git push itself." >&2
 			exit 2
 		fi
 		[[ $value =~ (^|[^[:alnum:]_.-])commit([^[:alnum:]_.-]|$) ]] && commit+="|${words%% *}"
-		seen+="$verb " verb=${value%% *}
+		seen+="$verb "
+		# each value of a name is followed, since a write of the call may run before or after the word
+		while read -r verb _; do names+=("$verb"); done <<< "$value"
 	done
 done < <(git_runs "$cmds" "$cwd" "" repo)
 

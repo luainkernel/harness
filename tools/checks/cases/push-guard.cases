@@ -356,6 +356,27 @@ pass	git -C aliased st
 pass	git -C aliased loop1
 pass	git -C aliased status
 pass	git -C feature p origin b
+# one the call writes, with git config or a clone's -c, and a word an include the call writes may alias
+block	git config alias.p push && git p origin HEAD:master
+block	git config alias.p "push origin HEAD:master" && git p
+block	git -C feature config --global Alias.P push && git -C feature p origin HEAD:master
+block	git -C feature config set alias.p push && git -C feature p origin HEAD:master
+block	git clone -c alias.p=push https://github.com/o/r made && git -C made p origin HEAD:master
+block	git -C feature config alias.a push && git -C feature config alias.b a && git -C feature b origin HEAD:master
+block	git -C aliased config alias.r p && git -C aliased r origin HEAD:master
+block	git -C aliased p origin b; git -C aliased config alias.p status
+block	git -C aliased q origin b; git -C aliased config alias.q status
+block	git -C feature config include.path ../x && git -C feature p origin HEAD:master
+block	git -C feature config x.p push && git -C feature config --rename-section x alias && git -C feature p origin HEAD:master
+block	git -C feature config alias.p.command push && git -C feature p origin HEAD:master
+block	git -C feature config alias.p "$(cat a)" && git -C feature p origin HEAD:master
+block	git -C feature config alias.ci commit && git -C feature ci -m x; git -C feature push origin b
+pass	git -C feature config alias.p push
+pass	git -C feature config alias.p push && git -C feature status
+pass	git -C feature config alias.st status && git -C feature st
+pass	git -C feature config alias.ci commit && git -C feature ci -m x && git -C feature push origin b
+pass	git -C feature config include.path ../x && git -C feature status
+pass	git -C feature config alias.p "$(cat a)" && git -C feature status
 
 # a $$ is a parameter, so the ' after it opens a plain quote, where a backslash escapes nothing
 block	echo $$'\x5c'; git pull && git push; echo ''
