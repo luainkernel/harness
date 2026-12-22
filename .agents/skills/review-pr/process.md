@@ -51,6 +51,21 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
 
 # Findings
 
+* A decision states the merit it rests on: what reaching the defect takes, and whether a run
+  reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers;
+  and what each option costs, in lines and in the mechanism it adds. One that an agent's run hands back
+  is weighed by the session on those three before it reaches the maintainer, never relayed as the run
+  wrote it. A refusal is weighed first in its unconditional form, on every supported kernel. A guard
+  on `LINUX_VERSION_CODE` reads a number that a distribution's backport does not move, so it refuses a
+  fixed kernel and passes a broken one. A kernel defect that a stable release fixed stays reachable on
+  every supported kernel that lacks the fix, so that fix is no reason to leave the defect reachable. On
+  2026-12-21 the session relayed two decisions of a review of luainkernel/lunatik#2868 as the review
+  wrote them. One refused a probe's map writes behind a table of kernel versions per map type, where
+  one check of about ten lines holds on every kernel. The other documented an out-of-bounds write in
+  `next` because 6.6.60 fixed it, which Ubuntu's 6.8.0-149 carries while it reads 6.8.0. The
+  maintainer asked "quao complexo eh A? e qual eh a incidencia? qual eh o merito e uso?" and "nao
+  entendi o pq nao recusar; qual eh o merito?", then: "isso deveria entrar no harness.. o verdadeiro
+  merito".
 * A finding is worded softly even when its trace is hard. A prescriptive "should" lands as a ruling
   on the author's work: say what the code does, what impression the name or contract gives, and
   offer the fix conditioned on the intent. The trace can be categorical; the phrasing is not.
