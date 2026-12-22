@@ -549,3 +549,106 @@ block	git push "https://$(evil)@github.com/o/r.git" HEAD:b
 block	git push "https://x:$(cat t; echo x)@github.com/o/r.git" HEAD:b
 block	git push "https://x-access-token:$(cat t)@$H/o/r.git" HEAD:b
 block	git push "https://x-access-token:$(cat t)@github.com/o/r.git" "$B"
+# the branch and the configuration a command of the call leaves before a push, which the hook does not find
+# in its tree yet (luainkernel/harness#663): each refusal beside the push that names its destination
+block	git -C feature checkout master && git -C feature push origin HEAD
+pass	git -C feature checkout master && git -C feature push origin x:x
+block	git -C feature worktree add ../made master && git -C made push origin HEAD
+pass	git -C feature worktree add ../made master && git -C made push origin x:x
+block	git clone https://github.com/o/r made && git -C made push origin HEAD
+pass	git clone https://github.com/o/r made && git -C made push origin x:x
+block	git -C feature config push.default upstream && git -C feature push origin a
+pass	git -C feature config push.default upstream && git -C feature push origin a:a
+# no refspec, @ and a destination HEAD as a push of HEAD
+block	git -C feature checkout master; git -C feature push
+block	git -C feature checkout master && git -C feature push origin @
+block	git -C feature checkout master && git -C feature push origin x:HEAD
+# each way a command moves HEAD to a branch
+block	cd feature && git checkout -q main && git push -u origin HEAD
+block	git -C feature switch master && git -C feature push
+block	git -C feature switch -q main origin/x && git -C feature push
+block	git -C feature checkout -B master && git -C feature push
+block	git -C feature checkout -qbmaster && git -C feature push
+block	git -C feature switch -C main && git -C feature push
+block	git -C feature switch --create=main && git -C feature push
+block	git -C feature switch --force-create master && git -C feature push
+block	git -C feature checkout --orphan main && git -C feature push
+block	git -C feature checkout refs/heads/master && git -C feature push
+block	git -C feature branch -M main && git -C feature push -u origin HEAD
+block	git -C feature branch -m x master && git -C feature push
+block	git -C feature branch --move master && git -C feature push
+block	git -C feature symbolic-ref HEAD refs/heads/master && git -C feature push
+block	git -C feature stash branch main && git -C feature push
+block	git -C feature bisect reset master && git -C feature push
+# a branch the guard cannot read: the last one, one --track names, one a substitution writes and one of a pull request
+block	git -C feature checkout - && git -C feature push
+block	git -C feature switch @{-1} && git -C feature push
+block	git -C feature checkout --track origin/master && git -C feature push
+block	git -C feature switch -t origin/main && git -C feature push
+block	git -C feature checkout "$(cat b)" && git -C feature push
+block	git -C feature switch -c "claude_$B" && git -C feature push origin HEAD
+block	gh pr checkout 5 && git -C feature push
+block	gh -R o/r pr checkout 5 && git -C feature push origin HEAD
+# a substitution, a loop and a function, whose commands run before a push written ahead of them
+block	echo "$(git -C feature checkout master 2>&1)"; git -C feature push
+block	git -C feature checkout master && echo "$(git -C feature push origin HEAD)"
+block	for r in o f; do git -C feature push origin HEAD; git -C feature checkout master; done
+block	p() { git -C feature push origin HEAD; }; git -C feature checkout master && p
+# a tree the call makes, whose branch it does not name or names as the trunk
+block	git -C feature worktree add ../master && git -C master push origin HEAD
+block	git -C feature worktree add ../main/ && git -C main push origin HEAD
+block	git -C feature worktree add -b main ../made && git -C made push
+block	git clone -b main https://github.com/o/r made && cd made && git push
+block	gh repo clone o/r made && git -C made push origin HEAD
+block	git init made && git -C made push origin HEAD
+block	git init -b master made && git -C made push origin HEAD
+block	git -C other worktree move ../feature ../made && git -C made push origin HEAD
+# configuration that maps a push of no refspec or a source alone
+block	git -C feature config remote.origin.push HEAD:master && git -C feature push origin b
+block	git -C feature config --global branch.b.merge refs/heads/master && git -C feature push origin b
+block	git -C feature config --unset push.default && git -C feature push
+block	git -C feature config include.path ../x && git -C feature push origin b
+block	git -C feature config Remote.origin.mirror true && git -C feature push
+block	git -C feature remote add --mirror=push m https://github.com/o/r && git -C feature push m
+# under push.default=upstream, a command that may set an upstream
+block	git -C upstream checkout -b x origin/master && git -C upstream push origin x
+block	git -C upstream branch -u origin/master c && git -C upstream push origin c
+block	git -C upstream worktree add -b x ../made origin/master && git -C made push origin x
+# the call names a branch that is not the trunk, or changes nothing the push reads
+pass	git checkout -b claude_x && git push -u origin claude_x
+pass	git checkout -b claude_x origin/master && git push -u origin claude_x
+pass	git -C feature checkout -b claude_x master && git -C feature push -u origin HEAD
+pass	git -C feature switch -c x && git -C feature push origin HEAD
+pass	git -C feature switch x && git -C feature push
+pass	git -C feature checkout claude_x && git -C feature push origin HEAD
+pass	B=claude_x; git -C feature checkout -b "$B" && git -C feature push -u origin "$B"
+pass	git -C feature checkout -- master.c && git -C feature push origin HEAD
+pass	git -C feature checkout master a.c && git -C feature push origin HEAD
+pass	git -C feature checkout -- '*.c' && git -C feature push origin HEAD
+pass	git -C feature checkout -f && git -C feature push
+pass	git -C feature switch --detach master && git -C feature push origin x:x
+pass	git -C feature branch -d master && git -C feature push origin HEAD
+pass	git -C feature branch -c master x && git -C feature push origin HEAD
+pass	git -C feature symbolic-ref -q --short HEAD && git -C feature push origin HEAD
+pass	git -C feature push origin HEAD && git -C feature checkout master
+pass	git -C feature push && git -C feature config push.default matching
+pass	git -C feature worktree add -b claude_x ../made origin/master && git -C made push -u origin HEAD
+pass	git -C feature worktree add ../made claude_x && git -C made push origin HEAD
+pass	git -C feature worktree add --detach ../made master && git -C made push origin HEAD:x
+pass	git -C feature worktree add ../made master && git -C feature push origin HEAD
+pass	git clone https://github.com/o/r made && git -C feature push origin HEAD
+pass	git clone https://github.com/o/r made && git -C made push origin claude_x
+pass	git clone -b claude_x https://github.com/o/r made && git -C made push origin HEAD
+pass	git init -b claude_x made && git -C made push origin HEAD
+pass	git -C feature config user.name x && git -C feature push origin b
+pass	git -C feature config branch.b.merge && git -C feature push origin b
+pass	git -C feature config --get remote.origin.url && git -C feature push origin b
+pass	git -C feature config push.default upstream && git -C feature push origin HEAD
+pass	git -C feature remote add fork https://github.com/o/r && git -C feature push fork b
+pass	git -C feature branch -u origin/master b && git -C feature push origin b
+block	git clone -ccore.abbrev=12 https://github.com/o/r made && git -C made push origin HEAD
+block	git -C feature checkout -qfB main && git -C feature push
+block	git -C feature checkout -q -- a; git -C feature switch -fc master && git -C feature push
+block	gh repo create o/r --clone && git -C r push origin HEAD
+block	gh repo fork o/r --clone && git -C r push origin HEAD
+pass	gh repo fork o/r && git -C feature push origin HEAD
