@@ -47,6 +47,15 @@ classes() {
 }
 classes declared Licences lic || exit 1
 classes undeclared Other lic || exit 1
+# typed/, whose trunk holds a link as a.lua and whose commit puts such a local in its place; and linked/,
+# whose trunk holds one in a.lua and whose commit adds a link to it and puts another in place of c.lua
+git init -q -b work typed && echo '{}' > typed/.luarc.json && ln -s t typed/a.lua && git -C typed add . &&
+	git -C typed commit -q -m root && git -C typed update-ref refs/remotes/origin/master HEAD && rm typed/a.lua &&
+	printf 'local unused = 1\nreturn 1\n' > typed/a.lua && git -C typed commit -q -am "a: grow" || exit 1
+git init -q -b work linked && echo '{}' > linked/.luarc.json && printf 'local unused = 1\nreturn 1\n' > linked/a.lua &&
+	echo 'return 1' > linked/c.lua && git -C linked add . && git -C linked commit -q -m root &&
+	git -C linked update-ref refs/remotes/origin/master HEAD && ln -s a.lua linked/b.lua && ln -sf a.lua linked/c.lua &&
+	git -C linked add . && git -C linked commit -q -m "a: link" || exit 1
 
 mkdir stub
 cat > stub/lua-language-server <<'STUB'

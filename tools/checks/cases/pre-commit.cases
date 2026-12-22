@@ -73,3 +73,28 @@ silent
 fails
 # cwd: layer/listed
 silent
+
+# a path whose type changes is read by each gate: a link staged as a file that names a home directory, holds a
+# conflict marker, or lacks its trailing blank line or its license line fails, as does a file staged as a link
+# whose target names a home directory
+# cwd: typeleak
+fails	typeleak
+# cwd: typemarker
+fails	typemarker
+# cwd: typeblank
+fails	typeblank
+# cwd: typelicense
+fails	typelicense
+# cwd: typetarget
+fails	typetarget
+# a link and a submodule are no file's text, and pass the gates that read one: a link added or in place of a file,
+# whose target has no header and no blank line, one in place of a file whose heading reads as a conflict marker
+# in the lines it removes, and a gitlink in place of a script
+# cwd: linkadded
+silent	linkadded
+# cwd: linked
+silent	linked
+# cwd: linkedmarker
+silent	linkedmarker
+# cwd: submodule
+silent	submodule

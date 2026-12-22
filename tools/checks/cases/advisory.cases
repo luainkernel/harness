@@ -29,3 +29,8 @@ named	grown-base grown-head
 # and a typedef the edit renames, against those of the old name
 # cwd: noun
 named	noun-base noun-head
+# a file in place of a link is read, and a link, added or in place of a file, is not read as the file it names
+# cwd: typed
+named	typed-base typed-head
+# cwd: linkadd
+silent	linkadd-base linkadd-head

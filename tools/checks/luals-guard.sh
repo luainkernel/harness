@@ -30,7 +30,7 @@ tree=$(git_pushes "$cmds" "$cwd" | tail -n 1 | cut -f 1)
 root=$(git -C "$tree" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/.luarc.json" ] || exit 0
 base=$(git -C "$root" merge-base HEAD "origin/$(project_trunk "$root")" 2>/dev/null) || exit 0
-files=$(git -C "$root" diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.lua')
+files=$(git -C "$root" diff --raw --diff-filter=ACMRT "$base" HEAD -- '*.lua' | regular)
 [ -n "$files" ] || exit 0
 
 checks=$(cd "$(dirname "$0")" && pwd)

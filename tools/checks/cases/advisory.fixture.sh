@@ -9,7 +9,8 @@
 # adds an AGENTS.md with a bullet that names nothing of the project and whose keys name no check. And read,
 # long, grown and noun, each a checkout whose tag <name>-base holds a file that <name>-head renames and edits:
 # a rule gains a bullet that names nothing; a C file with a long function takes an edit of another one; a
-# function of a C file grows; and the one typedef of a C file takes a noun.
+# function of a C file grows; and the one typedef of a C file takes a noun. Last, typed, a link replaced by a
+# C file with the long function, and linkadd, links to such a file added and put in place of another.
 #
 # Usage: bash tools/checks/cases/advisory.fixture.sh <dir>
 
@@ -46,4 +47,14 @@ renamed read .agents/rules/a.md .agents/rules/b.md 'printf "\n* Another lesson t
 renamed long a.c b.c "sed -i '/short_one/,\$ s/n += 1;/n += 2;/' b.c" <<< "$long"$'\n\n'"$short"
 renamed grown a.c b.c "sed -i 's/n += 1;\$/n += 1;\\n\\tn += 2;\\n\\tn += 3;\\n\\tn += 4;\\n\\tn += 5;\\n\\tn += 6;/' b.c" <<< "$short"
 renamed noun a.c b.c "sed -i 's/luax_t;/luax_state_t;/' b.c" <<< $'typedef struct luax_s {\n\tint a;\n\tint b;\n\tint c;\n} luax_t;'
+
+# typed, a link to nothing committed as typed-base and a C file with the long function in its place as typed-head
+git init -q -b master typed && cd typed && ln -s t a.c && git add a.c && git commit -q -m 'lesson: start' &&
+	git tag typed-base && rm a.c && echo "$long" > a.c && git add a.c && git commit -q -m 'lesson: write it' &&
+	git tag typed-head && cd .. || exit 1
+# linkadd, a C file with the long function and one with the short, committed as linkadd-base, and as
+# linkadd-head a link added to the first and one in place of the second
+git init -q -b master linkadd && cd linkadd && echo "$long" > a.c && echo "$short" > c.c && git add a.c c.c &&
+	git commit -q -m 'lesson: start' && git tag linkadd-base && ln -s a.c b.c && ln -sf a.c c.c && git add b.c c.c &&
+	git commit -q -m 'lesson: link them' && git tag linkadd-head && cd .. || exit 1
 
