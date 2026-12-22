@@ -108,7 +108,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - An issue of the harness runs `inline: true` where the launch names no `inline`, on sonnet at high where it
   names no model or effort: the session reads its diff, runs its gates and its reader, and opens and merges its
   pull request itself, through the land workflow (luainkernel/harness#494). Each launch named the three until
-  2026-12-22, while the table above gave the harness opus and a reviewer. The run is the implementer alone: it
+  2026-12-22, while the table above gave the harness opus and a reviewer. Another model or effort, a groomer or
+  a reviewer is refused unless the launch gives the maintainer's words for it in `confirmed`. The run is the implementer alone: it
   traces the issue, writes the smallest shape down, commits and pushes as it does without `inline`, and returns its answer, the branch, the head it
   pushed, the title and the body it drafted, its `smallest` and its `fit`, with no groomer, review, build,
   pull request or filing, so that no session writes a script of its own per issue with the worktree, the
