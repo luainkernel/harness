@@ -30,7 +30,7 @@ cat > stub/gh <<'STUB'
 #!/bin/sh
 case "$*" in
 	*pulls/9\ *) echo false ;;
-	*/luainkernel/lunatik/pulls/8\ *|*/{owner}/{repo}/pulls/8\ *) echo true ;;
+	*" repos/luainkernel/lunatik/pulls/8 "*|*/{owner}/{repo}/pulls/8\ *) echo true ;;
 	*"repos/luainkernel/lunatik --jq .default_branch") echo master ;;
 	*"repos/luainkernel/sibling --jq .default_branch") echo main ;;
 	*) exit 1 ;;

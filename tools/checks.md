@@ -401,7 +401,9 @@ brackets and braces, and a release
 whose notes come from its tag, `--notes-from-tag`, as inline notes are (luainkernel/harness#172), and a gh api `-F` or `--field` value that holds a placeholder gh fills before it sends it, `{owner}`, `{repo}`, `{branch}`, `:owner`, `:repo` or `:branch`, a GraphQL query or a title among them, which a name it completes, `create{branch}` for a branch named `Issue`, reads as no name (luainkernel/harness#163); a `-f` value is sent as written and `--input` is not filled. So is a write the guards read that its command runs under
 `GH_REPO`, set before it, among `env`'s words or by an `export` before it: gh takes the repository from
 it and the guards from `-R` and the endpoint, so they read a write to another repository as one to the
-checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. So is a gh api write to
+checkout's; `-R`, which gh obeys over `GH_REPO`, names it where they read it. They read that repository as gh does: a `-R` given as a URL or as
+`git@<host>:<path>` by its owner and name (luainkernel/harness#185).
+So is a gh api write to
 `repositories/<id>`, which names the repository by an id no guard reads as an owner and a name, and one to the issue
 import API, `repos/<owner>/<name>/import/issues`, whose `issue[title]` and `issue[body]` no guard reads, so an issue
 is opened on `repos/<owner>/<name>/issues` or with `gh issue create` (luainkernel/harness#169); both refusals read an
