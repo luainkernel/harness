@@ -38,7 +38,7 @@ held() {
 }
 
 copies=$({
-	git -C "$1" diff --cached --no-renames --no-abbrev --raw --diff-filter=AMT 2> /dev/null |
+	git -C "$1" -c core.quotePath=false diff --cached --no-renames --no-abbrev --raw --diff-filter=AMT 2> /dev/null |
 		awk -F'\t' '{ split($1, f, " "); if (f[2] != "160000" && f[2] != "120000") print f[4] "\t" $2 }'
 	cat
 } | awk -F'\t' 'NR == FNR { split($0, blob, " "); path[blob[1]] = blob[2]; next }

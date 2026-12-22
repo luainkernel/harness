@@ -5,13 +5,15 @@
 #
 # Builds, in the empty directory <dir>, the checkouts converging.cases hands the check, each a project
 # that mounts a copy of the harness at harness/, whose origin is the harness's, which tracks two skills, an
-# agent, a rule, a check, its cases, a hook and the pre-commit of tools/checks, three lines each. A
-# checkout's base is its commit, and its change what its index holds over it:
+# agent, a rule, a check, its cases, a hook, the pre-commit of tools/checks and tools/checks/é.sh, whose
+# name git quotes in a list of a path a line, three lines each. A checkout's base is its commit, and its
+# change what its index holds over it:
 #   plain, notlayer, unmounted  carry a skill, a rule and a check of the mount's name, or none: plain
 #              carries only files of its own, notlayer's conf says no layer and unmounted's says layer
 #              with no mount checked out
 #   skill, name, agent, rule, check, cases, hook  each carry one such file of the mount's, review-pr's
 #              SKILL.md, a notes.md in that skill's directory, and the other five by their paths
+#   accented   carries é.sh
 #   listed     carries all of them, the skill by its directory, and lists each; own keeps pre-commit its
 #              own; link links a rule to the mount
 #   grows, grows-new, shrinks, removes  list review-pr: the change appends a line to its SKILL.md, adds a
@@ -23,6 +25,7 @@
 #              all of tools/, adds it as a regex over a skill with a copy of the skill, adds it with the
 #              pre-commit it names, introduces it over the pre-commit the layer carries at HEAD, and
 #              narrows it with the copy it dropped
+#   own-accented  the change introduces the own key over é.sh, which it adds
 #
 # Beside them, unless a second argument is layers, the checkouts of hook.sh, whose layer commits through
 # its hook.
@@ -38,6 +41,7 @@ export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 
 files=(
 	tools/checks/foo.sh
+	tools/checks/é.sh
 	tools/checks/cases/foo.cases
 	tools/checks/pre-commit
 	.claude/hooks/on-edit.sh
@@ -95,6 +99,7 @@ layer agent layer=yes yes .agents/agents/bar.md || exit 1
 layer rule layer=yes yes .agents/rules/code.md || exit 1
 layer check layer=yes yes tools/checks/foo.sh || exit 1
 layer cases layer=yes yes tools/checks/cases/foo.cases || exit 1
+layer accented layer=yes yes tools/checks/é.sh || exit 1
 layer hook layer=yes yes .claude/hooks/on-edit.sh || exit 1
 layer listed $'layer=yes\nconverging='"$key" yes "${all[@]}" || exit 1
 layer own $'layer=yes\nown=^tools/checks/pre-commit$' yes tools/checks/pre-commit || exit 1
@@ -136,7 +141,10 @@ printf 'layer=yes\nown=%s\n' "$own" > own-first/.agents/harness.conf
 layer own-shrunk $'layer=yes\nown=^tools/checks/(pre-commit|foo\\.sh)$' yes tools/checks/pre-commit tools/checks/foo.sh || exit 1
 printf 'layer=yes\nown=%s\n' "$own" > own-shrunk/.agents/harness.conf
 git -C own-shrunk rm -q tools/checks/foo.sh
-for name in own-wide own-skill own-both own-first own-shrunk; do
+layer own-accented layer=yes yes || exit 1
+printf 'layer=yes\nown=^tools/checks/é\n' > own-accented/.agents/harness.conf
+write own-accented tools/checks/é.sh
+for name in own-wide own-skill own-both own-first own-shrunk own-accented; do
 	git -C "$name" add -A -- . ':(exclude)harness' || exit 1
 done
 

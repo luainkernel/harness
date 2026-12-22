@@ -32,6 +32,17 @@ printf 'code=^(lib|tests)/\n' > bare/.agents/harness.conf
 for tree in tree bare; do
 	git -C "$tree" add . && git -C "$tree" commit -q -m base || exit 1
 done
+# accented/, as tree/ with its vendored function in vendor/é.c, and spelled/, whose lib/é.c spells the function
+# the vendored code does, so the tree's own: names git quotes in a list of a path a line
+for tree in accented spelled; do
+	git init -q -b master "$tree" && mkdir -p "$tree/.agents" "$tree/lib" "$tree/vendor" && cp tree/.agents/harness.conf "$tree/.agents/" || exit 1
+done
+sum project > accented/vendor/é.c
+sum project > spelled/vendor/lmath.c
+sum mine > spelled/lib/é.c
+for tree in accented spelled; do
+	git -C "$tree" add . && git -C "$tree" commit -q -m base && sum total > "$tree/lib/copy.c" || exit 1
+done
 sum total > tree/lib/copy.c
 cp tree/lib/copy.c tree/tests/copy.c
 cp tree/lib/copy.c tree/vendor/copy.c

@@ -8,6 +8,7 @@ silent	at
 silent	none
 fails	over
 fails	agents
+fails	accented
 # a byte under: each file counted, the rule that names no paths and the import of an import among them,
 # listed largest first
 # env: BASH_ENV=lines.sh

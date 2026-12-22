@@ -8,6 +8,8 @@
 fails	base moved
 # a change of a built file is named, and one of a document is not, nor a move between paths the host does not read
 fails	base changed
+# and one git quotes in a list of a path a line
+fails	base accented
 silent	base doc
 silent	base docmoved
 # and the user's diff.renames decides nothing

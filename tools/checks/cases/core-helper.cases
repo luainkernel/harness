@@ -7,6 +7,8 @@ fails	tree/lib/b.c
 fails	tree/lib/p.c tree/lib/q.c
 # and so do two whose names are patterns that committed files match
 fails	tree/lib/r[s].c tree/lib/t[u].c
+# and one spells what a file git quotes in a list of a path a line does
+fails	tree/lib/x.c
 # one call three times, and a file edited on a line of no call, whose sequence the tree already spelled
 silent	tree/lib/same.c
 silent	tree/lib/old.c

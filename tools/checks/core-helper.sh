@@ -26,14 +26,14 @@
 status=0
 base=${CHECK_BASE:-HEAD}
 
-# the C files the checkout <top> tracks that are the project's own, a path a line, as project_code and the
+# the C files the checkout <top> tracks that are the project's own, each NUL ended, as project_code and the
 # tests key read them, with each key read once
 sources() {
 	local code generated vendored tests
 	code=$(project_conf code "$1"); generated=$(project_conf generated "$1")
 	vendored=$(project_conf vendored "$1"); tests=$(project_conf tests "$1")
-	git -C "$1" ls-files '*.[ch]' | grep -E -- "${code:-^$}" | grep -vE -- "${generated:-^$}" |
-		grep -vE -- "${vendored:-^$}" | grep -vE -- "${tests:-^$}"
+	git -C "$1" ls-files -z '*.[ch]' | grep -zE -- "${code:-^$}" | grep -zvE -- "${generated:-^$}" |
+		grep -zvE -- "${vendored:-^$}" | grep -zvE -- "${tests:-^$}"
 }
 
 repeated() {
@@ -41,7 +41,7 @@ repeated() {
 	lines=$(added "$file")
 	[ -n "$lines" ] || return 1
 	top=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2> /dev/null) || return 1
-	while read -r other; do
+	while IFS= read -r -d '' other; do
 		! [ "$top/$other" -ef "$file" ] && others+=("$top/$other")
 	done < <(sources "$top")
 	# a file the change creates and has not staged is read beside the others it passes

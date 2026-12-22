@@ -43,8 +43,8 @@ scratch=$(mktemp -d)
 # .agents/
 tree() {
 	{
-		git -C "$2" ls-files | sed 's/^/H /'
-		git -C "$1" ls-files -s | awk '$1 != 160000 { sub(/^[^\t]*\t/, ""); print "P " $0 }'
+		git -C "$2" ls-files -z | tr '\0' '\n' | sed 's/^/H /'
+		git -C "$1" ls-files -s -z | tr '\0' '\n' | awk '$1 != 160000 { sub(/^[^\t]*\t/, ""); print "P " $0 }'
 	} | awk '
 		function add(set, path,   n, parts, dir, i) {
 			set[path] = 1

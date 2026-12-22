@@ -52,3 +52,6 @@ fails	unlisted-own.json mount
 # cwd: converging/nolayer
 silent	nolayer.json mount
 fails	nolayer-own.json mount
+# a hook script whose name holds a space is held too
+# cwd: spaced
+fails	none.json

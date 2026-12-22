@@ -30,7 +30,7 @@ named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns
 	if has("env") then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
 	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
 
-for script in $(hook_scripts "$mount"); do
+while IFS= read -r script; do
 	declared=$(hook_declared "$script")
 	[ -n "$declared" ] || continue
 	IFS=$'\t' read -r event _ tools <<< "$declared"
@@ -43,7 +43,7 @@ for script in $(hook_scripts "$mount"); do
 		| (if $named == [] then ["*"] else $named end) as $taken
 		| ($runs != []) and all($taken[]; . as $t | any($runs[]; takes($t)))' "$settings" > /dev/null ||
 		named="$named${named:+$'\n'}does not run $script at $event${tools:+ on $tools}, as its header declares"
-done
+done < <(hook_scripts "$mount")
 
 [ -n "$named" ] || exit 0
 printf '%s\n' "$named" | sed "s|^|wired: $settings |"

@@ -64,10 +64,10 @@ for root in $roots; do
 	load "$root"
 done
 # a rule names paths in the frontmatter that opens it, which a rule without loads at every start
-while read -r rule; do
+while IFS= read -r -d '' rule; do
 	tracked "$(readlink -f "$rule")" | awk 'NR == 1 && $0 != "---" || NR > 1 && $0 == "---" { exit } /^paths:/ { found = 1; exit }
 		END { exit !found }' || load "$rule"
-done < <(git ls-files -- "$rules" | xargs -r -d '\n' -I {} find -L {} -type f -name '*.md')
+done < <(git ls-files -z -- "$rules" | xargs -r -0 -I {} find -L {} -type f -name '*.md' -print0)
 
 [ "$sum" -le "$ceiling" ] && exit 0
 echo "context-budget: $sum bytes load before a session's first turn, past the ceiling of $ceiling:"

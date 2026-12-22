@@ -7,7 +7,7 @@
 # lib/ as its code, a file that defines a symbol and one under a guard that is unset, built with the host's
 # compiler: empty/, carrying that, whose conf names lib/linux/ as generated and lib/vendored/ as vendored,
 # under which a unit is empty too, and a source outside lib/; clean/ and unbuilt/, without the empty one's
-# object, and nokey/, whose conf names no code.
+# object, nokey/, whose conf names no code, and accented/, whose one unit built to nothing is lib/é.c.
 #
 # Usage: bash tools/checks/cases/empty-units.fixture.sh <dir>
 
@@ -35,7 +35,10 @@ tree empty 'code=^lib/\ngenerated=^lib/linux/\nvendored=^lib/vendored/\n'
 tree clean 'code=^lib/\n'
 tree unbuilt 'code=^lib/\n'
 tree nokey '# no code\n'
+tree accented 'code=^lib/\n'
+cp accented/lib/luakpp.c accented/lib/é.c && git -C accented add . && git -C accented commit -q -m accented || exit 1
 (cd empty && build lib/*.c lib/linux/table.c lib/vendored/lua.c src/outside.c)
 (cd clean && build lib/luaset.c && rm lib/luakpp.o 2> /dev/null; true)
 (cd nokey && build lib/luaset.c lib/luakpp.c)
+(cd accented && build lib/luaset.c lib/é.c)
 

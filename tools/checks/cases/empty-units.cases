@@ -5,6 +5,8 @@
 # a unit under an unset guard, built to nothing: named, and exit 1; the generated, the vendored and the source
 # outside the code key, each as empty, are not
 fails	empty
+# and a unit git quotes in a list of a path a line
+fails	accented
 # every object defines a symbol, a source never built, and a tree whose conf names no code: nothing
 silent	clean
 silent	unbuilt

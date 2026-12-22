@@ -7,7 +7,7 @@
 # before Bash, b-guard.sh, one before Write and Edit, c-guard.sh, one before every tool, d.sh, one at every
 # start of a session, plain.sh, a check no hook runs, .claude/hooks/on-x.sh, an adapter at Stop, and
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
-# converging-hooks.sh.
+# converging-hooks.sh, and spaced/, a hook script whose name holds a space.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
 
@@ -26,6 +26,10 @@ header '# Stop adapter: reads the reply a turn ends on.' > .claude/hooks/on-x.sh
 header '# SessionStart (startup and clear) adapter: a start that is not a compaction.' > .claude/hooks/on-y.sh
 header '# PreToolUse (Write and Edit) hook: a guard of a write, the mount'"'"'s.' > mount/tools/checks/e-guard.sh
 header '# Stop adapter: reads the reply a turn ends on, the mount'"'"'s.' > mount/.claude/hooks/on-z.sh
+
+# spaced/, whose one hook is a script whose name holds a space, and settings that run no hook
+mkdir -p spaced/tools/checks && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'spaced/tools/checks/a guard.sh' &&
+	echo '{"hooks":{}}' > spaced/none.json || exit 1
 
 # an event, a matcher, a script and whether the hook is handed "$CLAUDE_PROJECT_DIR", a tab apart
 entries=$(printf '%s\t%s\t%s\t%s\n' \

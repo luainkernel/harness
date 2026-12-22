@@ -18,6 +18,7 @@
 #   layer    the mount of a layer, whose .agents/harness.conf says layer=yes
 #   bare     no script and no settings
 #   badown   a file of hooks that does not parse and one script, and in project/ bad.json, settings that do not parse
+#   spaced   a hook script whose name holds a space, with the settings expected.json
 #   order    two hooks whose names the C locale and en_US.UTF-8 order the other way, a-c.sh and ab.sh, with the
 #            settings expected.json that runs a-c.sh first, as the C locale does
 #   converging  the layers of converging-hooks.sh
@@ -73,6 +74,10 @@ mkdir .agents
 jq -nc '{PreToolUse: [{hooks: [{type: "command", command: "echo before"}]}], Stop: [{hooks: [{type: "command", command: "echo after"}]}]}' > .agents/hooks.json
 jq -nc --argjson a "$(cd "$dir/project" && group Bash tools/checks/a-guard.sh)" --slurpfile own .agents/hooks.json \
 	'{hooks: {PreToolUse: [$a, $own[0].PreToolUse[0]], Stop: $own[0].Stop}}' > expected.json
+
+mkdir -p "$dir/spaced/tools/checks" && cd "$dir/spaced" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'tools/checks/a guard.sh'
+jq -nc --argjson a "$(group Bash 'tools/checks/a guard.sh')" '{hooks: {PreToolUse: [$a]}}' > expected.json
 
 cd "$dir/order" || exit 1
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-c.sh

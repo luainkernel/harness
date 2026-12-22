@@ -12,6 +12,7 @@
 #   none, over  a CLAUDE.md of 24576 bytes, and of 24577, and no .agents/harness.conf
 #   agents    no CLAUDE.md and an AGENTS.md of 24577 bytes
 #   hooked/   the checkouts of hook.sh, which commit through their hook
+#   accented  a rule of 24577 bytes, .claude/rules/é.md, which git quotes in a list of a path a line
 # and beside them lines.sh, which a case names as its BASH_ENV, so that bash reads it before the check:
 # what the check prints is set aside and, as it ends, the difference from the lines EXPECT holds is
 # printed, so the case reads the text of each line, as its verdict `status 1` where there is none.
@@ -50,6 +51,8 @@ for name in none:CLAUDE.md:24576 over:CLAUDE.md:24577 agents:AGENTS.md:24577; do
 	padded "$size" '' > "$file"
 	git add "$file"
 done
+checkout accented
+mkdir -p .claude/rules && padded 10 '' > CLAUDE.md && padded 24577 '' > .claude/rules/é.md && git add CLAUDE.md .claude
 cat > "$dir/lines.sh" <<'LINES'
 printed=$(mktemp)
 exec 3>&1 > "$printed"

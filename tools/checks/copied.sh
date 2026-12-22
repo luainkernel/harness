@@ -69,11 +69,11 @@ copied() {
 	top=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2> /dev/null) || return 1
 	vendored=$(project_conf vendored "$top")
 	[ -n "$vendored" ] || return 1
-	mapfile -t forks < <(cd "$top" && git ls-files --recurse-submodules '*.c' '*.h' 2> /dev/null | grep -E "$vendored")
+	mapfile -d '' -t forks < <(cd "$top" && git ls-files -z --recurse-submodules '*.c' '*.h' 2> /dev/null | grep -zE "$vendored")
 	[ ${#forks[@]} -gt 0 ] || return 1
-	while read -r other; do
+	while IFS= read -r -d '' other; do
 		! [ "$top/$other" -ef "$file" ] && others+=("$top/$other")
-	done < <(git -C "$top" ls-files '*.[ch]' | grep -vE "$vendored")
+	done < <(git -C "$top" ls-files -z '*.[ch]' | grep -zvE "$vendored")
 
 	{
 		(cd "$top" && functions "${forks[@]}") | sed 's/^/F\t/'

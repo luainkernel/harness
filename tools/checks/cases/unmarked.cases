@@ -114,3 +114,6 @@ silent	bare plain passage
 # env: BASH_ENV=
 # cwd: pattern
 fails	.agents/rules/a[b].md
+# and a directory is the tree's though git quotes the path of its one file
+# cwd: accented
+silent	AGENTS.md

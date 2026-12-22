@@ -14,6 +14,9 @@ fails	rule
 fails	check
 fails	cases
 fails	hook
+# a check whose name git quotes, listed under no key, and exempted by an own key the change introduces
+fails	accented
+fails	own-accented
 # the same files listed, a pre-commit its own key keeps, and a link into the mount
 silent	listed
 silent	own
