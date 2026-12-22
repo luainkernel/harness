@@ -8,10 +8,12 @@ Each GitHub tool here reads the repository the checkout's `origin` names, and `i
 Waits until the CI of a commit ends, every workflow run and every check run completed, prints the check
 runs with their conclusions, and exits 0 where each passed as `checks/merge-guard.sh` reads a pass (the
 merged skill, section 0). A workflow run that started no job fails it too, and a commit with no workflow run
-and no check run after six polls exits 3.
+and no check run after six polls exits 3. With `--once` it reads once, prints a run not ended as pending and waits
+for nothing.
 
 ```sh
 bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>    # success Convention checks
+bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>
 ```
 
 ## claude-md.sh

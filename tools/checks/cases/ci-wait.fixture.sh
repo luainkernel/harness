@@ -14,7 +14,9 @@
 # passed, and its check run, passing, shows up after seven polls of the check runs; 9999... has neither a
 # workflow run nor a check run; aaaa... has no workflow run and a check run in progress at its first seven
 # polls, then passed; bbbb... has neither at its first five polls, then a passed run and check run; cccc...'s
-# one workflow run waits on approval, completed with no check run
+# one workflow run waits on approval, completed with no check run. For --once, dddd...'s second workflow run is
+# queued at the first poll and its check run passing, eeee...'s check run is in progress at the first poll and
+# ffff... has passed workflow runs and no check run
 #
 # Usage: bash tools/checks/cases/ci-wait.fixture.sh <dir>
 
@@ -43,7 +45,7 @@ queued='{"name": "Checks", "conclusion": null}'
 workflows="$ok, $ok"
 pass='{"name": "Convention checks", "conclusion": "success"}'
 case $kind$sha in
-	runs3333*) [ $first = 1 ] && workflows="$ok, $queued" ;;
+	runs3333*|runsdddd*) [ $first = 1 ] && workflows="$ok, $queued" ;;
 	runs8888*) [ "$n" -gt 7 ] || workflows=$queued ;;
 	runscccc*) workflows='{"name": "Checks", "conclusion": "action_required"}' ;;
 	runs9999*|runsaaaa*) workflows= ;;
@@ -53,11 +55,11 @@ case $kind$sha in
 	checks2222*) runs="$pass, {\"name\": \"lint\", \"conclusion\": \"failure\"}" ;;
 	checks3333*) runs=$pass
 		[ "$(wc -l < "$polls.runs")" -gt 1 ] && runs="$runs, {\"name\": \"build\", \"conclusion\": \"failure\"}" ;;
-	checks4444*) runs='{"name": "Convention checks", "conclusion": null}'
+	checks4444*|checkseeee*) runs='{"name": "Convention checks", "conclusion": null}'
 		[ $first = 1 ] || runs=$pass ;;
 	checks5555*) [ $first = 1 ] || runs=$pass ;;
 	checks8888*) [ "$n" -le 7 ] || runs=$pass ;;
-	checks9999*|checkscccc*) ;;
+	checks9999*|checkscccc*|checksffff*) ;;
 	checksaaaa*) runs='{"name": "Convention checks", "conclusion": null}'
 		[ "$n" -le 7 ] || runs=$pass ;;
 	checksbbbb*) [ "$n" -le 5 ] || runs=$pass ;;

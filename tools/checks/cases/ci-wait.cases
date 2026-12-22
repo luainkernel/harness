@@ -19,6 +19,14 @@ fails	luainkernel/harness cccccccccccccccccccccccccccccccccccccccc key
 # runs GitHub starts after five polls are waited for; a head with none at all exits 3
 named	luainkernel/harness bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb key
 status 3	luainkernel/harness 9999999999999999999999999999999999999999 key
+# --once reads once: what has not ended exits 1, a workflow run or a check run, and so does a passed
+# workflow run with no check run yet; a passed commit exits 0, one with neither run 3, one with no job 1
+named	--once luainkernel/harness 1111111111111111111111111111111111111111 key
+fails	--once luainkernel/harness dddddddddddddddddddddddddddddddddddddddd key
+fails	--once luainkernel/harness eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee key
+fails	--once luainkernel/harness ffffffffffffffffffffffffffffffffffffffff key
+fails	--once luainkernel/harness cccccccccccccccccccccccccccccccccccccccc key
+status 3	--once luainkernel/harness 9999999999999999999999999999999999999999 key
 # a request GitHub does not answer, its runs, its check runs, or any with the token in wrong: exit 1
 status 1	luainkernel/harness 6666666666666666666666666666666666666666 key
 status 1	luainkernel/harness 7777777777777777777777777777777777777777 key
@@ -29,3 +37,5 @@ status 2	luainkernel/harness 1111111 key
 status 2	luainkernel/harness 1111111111111111111111111111111111111111 none
 status 2	luainkernel/harness 1111111111111111111111111111111111111111
 status 2	luainkernel/harness 1111111111111111111111111111111111111111 key key
+status 2	--once luainkernel/harness 1111111111111111111111111111111111111111
+status 2	--onc luainkernel/harness 1111111111111111111111111111111111111111 key
