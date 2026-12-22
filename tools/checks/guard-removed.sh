@@ -11,10 +11,11 @@
 # The guards are the Lua API's and those the guards key of the project's .agents/harness.conf names.
 
 . "$(dirname "$(readlink -f "$0")")/guards.sh"
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 
 for file in "$@"; do
 	case "$file" in *.c|*.h) ;; *) continue ;; esac
-	removed=$(dropped_guards "$(dirname "$file")" "$(basename "$file")")
+	removed=$(dropped_guards "$(dirname "$file")" "$(basename "$file")" ":(top,literal)$(former "$file" HEAD)")
 	[ -z "$removed" ] && continue
 	echo "$file drops a crash guard against HEAD:"
 	echo "$removed"

@@ -6,7 +6,9 @@
 # Builds, in the empty directory <dir>, the checkout on-edit.cases edits, whose tools/checks links to the
 # checks beside these cases: leak.txt names a path in a home directory, ignored.txt names one too under
 # a .gitignore that keeps it out, and clean.txt names none; tracked.txt, committed with a path in a home
-# directory, takes a line that names none. Under ws/, the workspace of workspace.sh, whose workspace,
+# directory, takes a line that names none; moved.txt and movedleak.txt are renamed in the index from files
+# committed, the first with such a path, taking a line that names none, the second without it, taking the path.
+# Under ws/, the workspace of workspace.sh, whose workspace,
 # plain and project-wt carry no tools/checks, each with a leak.txt that names a path in a home directory,
 # and plain a clean.txt that names none; project's .agents/harness.conf names vendor/ as vendored, and
 # project-wt carries a vendor/leak.txt that names a path in a home directory too. AGENTS.md carries a
@@ -25,8 +27,12 @@ echo "the key sits in $home" > ignored.txt
 echo ignored.txt > .gitignore
 echo "the key sits where the argument names" > clean.txt
 echo "the key sits in $home" > tracked.txt
-git add tracked.txt && git -c user.name=cases -c user.email=cases@example.invalid commit -q -m tracked &&
+printf '%s\n' one two three four "the key sits in $home" > keys.txt
+printf 'the %s line of a file that is long enough to stay a rename\n' first second third fourth fifth > plain.txt
+git add tracked.txt keys.txt plain.txt && git -c user.name=cases -c user.email=cases@example.invalid commit -q -m tracked &&
 	echo "and the argument names it" >> tracked.txt
+git mv keys.txt moved.txt && echo "and the argument names it" >> moved.txt || exit 1
+git mv plain.txt movedleak.txt && echo "the key sits in $home" >> movedleak.txt || exit 1
 printf '* A lesson about the kernel that holds for any project.\n' > AGENTS.md
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
 for tree in ws/workspace ws/workspace/plain ws/project-wt; do
