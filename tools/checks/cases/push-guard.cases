@@ -51,6 +51,9 @@ block	git pull\ngit push
 block	git -c pull.rebase=true pull && git push
 block	cd other && git pull --rebase && git push
 block	git -C other pull --rebase && git -C other push
+# an empty -C takes no word of the command for its value, so the push behind it is read
+block	git -C '' push origin master
+pass	git -C '' push origin b
 block	eval git pull\; git push
 # a redirection that ends the command names no file, and the commands before it are read
 block	git rebase origin/master && git push origin b:b >
