@@ -590,6 +590,47 @@ pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text don
 pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text 'see --body below'
 pass	gh project item-edit --id "$ID" --project-id P_1 --field-id F_1 --single-select-option-id O_1
 pass	gh project item-list 1 --owner luainkernel
+# a gh api write that gives a body or a title to an endpoint where no guard reads it, which GitHub may route to an
+# issue or a pull request, is refused in every spelling of the field and of --input
+block	gh api -X POST repos/luainkernel/lunatik/forks -F body=@new.md
+pass	gh api -X POST repos/luainkernel/lunatik/forks -f organization=acme
+block	gh api -X POST repos/luainkernel/lunatik/forks --field=body=@new.md
+block	gh api -X POST repos/luainkernel/lunatik/forks -iFbody=@new.md
+block	gh api -X POST repos/luainkernel/lunatik/forks --raw-field=title=fifo
+block	gh api -X POST repos/luainkernel/lunatik/forks --input=text-body.json
+block	gh api -X POST repos/luainkernel/lunatik/forks --input good-title.json
+block	EP=repos/luainkernel/lunatik/forks; gh api "$EP" -f body=fifo
+block	gh api repos/luainkernel/lunatik/commits/0123abc/comments -F body=@new.md
+block	gh api orgs/luainkernel/projectsV2/1/drafts -f title=T -f body=B
+# in another case or with an escape no route reads, where one without a text passes
+block	gh api -X PATCH REPOS/luainkernel/lunatik/PULLS/5 -F body=@named.md
+block	gh api -X PATCH repos/luainkernel/lunatik/Issues/26 -f title=fifo
+block	gh api -X PATCH repos/luainkernel/lunatik/pulls%2F5 --input text-body.json
+pass	gh api -X PATCH repos/luainkernel/lunatik/PULLS/5 -f state=closed
+# an --input the guard cannot read as one JSON value, and one that carries neither at its top
+block	gh api -X POST repos/luainkernel/lunatik/forks --input empty.json
+block	gh api -X POST repos/luainkernel/lunatik/forks --input twice.json
+block	gh api -X POST repos/luainkernel/lunatik/forks --input absent.json
+block	gh api -X POST repos/luainkernel/lunatik/forks --input -
+pass	gh api -X POST repos/luainkernel/lunatik/forks --input nobody.json
+pass	gh api repos/luainkernel/lunatik/issues/5/labels --input labels.json
+pass	gh api repos/luainkernel/lunatik/issues/5/labels -f 'labels[]=bug'
+# a write that carries no body and no title passes wherever it goes, and a read
+pass	gh api repos/luainkernel/lunatik/forks --jq .full_name
+pass	gh api repos/luainkernel/lunatik/actions/workflows/checks.yml/dispatches -f ref=master
+pass	gh api repos/luainkernel/lunatik/actions/workflows/checks.yml/dispatches --input dispatch.json
+pass	gh api repos/luainkernel/lunatik/labels -f name=bug -f color=ff0000 -f description=fifo
+pass	gh api repos/luainkernel/lunatik/git/refs -f ref=refs/heads/fifo -f sha=0123abc
+pass	gh api gists --input gist.json
+pass	gh api -X POST repos/luainkernel/lunatik/check-runs/1/rerequest
+pass	gh api -X PUT repos/luainkernel/lunatik/contents/fifo.md -f message=fifo -f content=ZmlmbwA= -f sha=0123abc
+# where another guard reads the text, or the field is a name or the upload's file
+pass	gh api repos/luainkernel/lunatik/milestones -f title=5.3
+pass	gh api -X POST https://uploads.github.com/repos/luainkernel/lunatik/releases/1/assets -f name=fifo.txt --input fifo.md
+pass	gh api repos/luainkernel/lunatik/pulls/5/reviews -f event=COMMENT -F body=@new.md
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/comments/5 -F body=@new.md
+pass	gh api repos/luainkernel/lunatik/pulls/5/comments/7/replies -F body=@new.md
+pass	gh api graphql -f query='{ viewer { login } }' -f title=fifo
 # the issue import API, whose issue[title] and issue[body] no guard reads: a write there is refused, whatever
 # carries the body and where a variable holds the endpoint, and a read passes
 block	gh api repos/luainkernel/lunatik/import/issues -f 'issue[title]=t' -f 'issue[body]=b'

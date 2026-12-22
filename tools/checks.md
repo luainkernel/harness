@@ -413,7 +413,13 @@ is opened on `repos/<owner>/<name>/issues` or with `gh issue create` (luainkerne
 endpoint a variable the command assigns holds. So is a `gh project item-create` or `item-edit` that gives a title or a
 body, the text of a draft issue of a board, which becomes an issue with the text it has: the issue is opened with
 `gh issue create`, where the guards read it, and added with `gh project item-add`; an `item-edit` that sets a field
-passes (luainkernel/harness#616). GitHub is written through gh, and where gh is absent the
+passes (luainkernel/harness#616). So is a gh api write that gives a `body` or a `title`, as a field or at the top
+of the JSON of `--input`, to an endpoint where no guard reads it, `forks`, a commit's comments, or a path spelled in
+another case or with a `%2F`, which GitHub may route to an issue or a pull request: the endpoints are those this guard
+reads, the pulls, issues and releases, their reviews and comments, which the review guard reads, `graphql`, a milestone,
+whose title is a name, and the upload of a release's asset at `uploads.github.com`, whose `--input` is the file. An
+`--input` to any other that does not read as one JSON value is refused too; a write that carries no such text passes
+wherever it goes (luainkernel/harness#616). GitHub is written through gh, and where gh is absent the
 implement-issue workflow reads through curl and writes nothing. An issue a write opens is read by
 `contract.sh` too, over the `stimulus` key of the project's `.agents/harness.conf` where it names one, which
 refuses a finding whose stimulus reaches into the runtime's own bookkeeping, the registry, a class metatable

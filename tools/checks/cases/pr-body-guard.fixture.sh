@@ -45,7 +45,8 @@
 # a file and in the JSON gh api sends, and one that carries a path of a home directory beside one that does not,
 # the same; the JSON that opens a pull request with no body, an empty file, that JSON followed by a stray brace and
 # that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
-# null and a line of text. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
+# null and a line of text; for gh api's other endpoints, a JSON array of labels, a workflow dispatch whose inputs
+# name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
 # and title conventions, and titled/ is a clone of it carrying that file.
 # Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
@@ -180,6 +181,9 @@ printf '  \n\t\n\r\n' > blank.txt
 jq -n '{body: "\n"}' > newline-body.json
 jq -n '{body: null}' > null-body.json
 jq -n '{body: "A fifo.\n"}' > text-body.json
+jq -n '["bug"]' > labels.json
+jq -n '{ref: "master", inputs: {title: "fifo"}}' > dispatch.json
+jq -n '{description: "fifo", files: {"fifo.txt": {content: "fifo"}}}' > gist.json
 printf 'luaebpf: a program file must name its default verdict\n' > good.title
 printf 'luaebpf: a program file names the verdict it returns where it stops\n' > bad.title
 for title in good bad; do
