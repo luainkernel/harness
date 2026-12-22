@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# A rule the maintainer gives lands in the harness. A session that was corrected answered with a
+# paragraph and a note, and the next one did the opposite (luainkernel/harness#784), so the machine
+# records what he says and the turn does not end while an entry of the record has no verdict.
+# <directory>, which session-dir.sh names for a session, holds the record, orders.txt: an entry is a
+# line "O<n> <date> <time>", his words under it, each behind "> ", and the one line the session writes,
+# its verdict: task, question, rule <owner>/<repo>#<N>, or rule text <owner>/<repo>#<N>: <reason>. A
+# session with no name has no <directory>, "", and keeps its entries under the project's
+# scratch/orders/, by its process, until it has one. Names each entry with no verdict; each rule whose
+# pull request is of no repository named harness, is none GitHub shows, closed unmerged or, under
+# "rule", changes Markdown alone; a "rule text" line neither <reply> nor an earlier text of the session
+# in <transcript> quotes; and a session with no name that holds an entry; and exits 1. It adds " [told]"
+# to a "rule text" line once quoted and " [merged]" to a rule merged and passed, which is not read
+# again. GitHub is asked through gh, with the credential gh has, and a call it does not answer refuses
+# nothing.
+#
+# Usage: bash tools/checks/orders.sh <directory> <reply> <transcript>
+#        bash tools/checks/orders.sh --record <directory> <message> <transcript>   appends the entry
+#        bash tools/checks/orders.sh --carried <directory>   prints the rules not merged yet
+
+mode=check
+case $1 in --record|--carried) mode=${1#--}; shift ;; esac
+dir=$1
+file=${dir:+$dir/orders.txt}
+
+# the entries of <file>, a line each: its ID, the line number of its verdict and the verdict, \x1f apart
+entries() {
+	awk -v sep=$'\x1f' '
+	function flush() { if (id != "") print id sep at sep verdict }
+	/^O[0-9]+ / { flush(); id = $1; at = 0; verdict = ""; next }
+	id != "" && verdict == "" && !/^>/ && NF { at = NR; verdict = $0; gsub(/^[[:space:]]+|[[:space:]]+$/, "", verdict) }
+	END { flush() }' < "$1"
+}
+
+# the highest number of an entry of <file>
+last() {
+	awk '/^O[0-9]+ / { n = substr($1, 2) + 0; if (n > max) max = n } END { print max + 0 }' < "$1"
+}
+
+# appends the entries of stdin to <file>, numbered after its last, in a file of the owner's alone, since
+# a message holds what he pasted in it
+append() {
+	(umask 077; mkdir -p "${1%/*}" && touch "$1") && chmod 600 "$1" || return
+	awk -v n="$(last "$1")" '/^O[0-9]+ / { sub(/^O[0-9]+/, "O" (++n)) } 1' >> "$1"
+}
+
+if [ "$mode" = carried ]; then
+	[ -f "$file" ] || exit 0
+	rules=$(entries "$file" | awk -F '\x1f' '$3 ~ /^rule / && $3 !~ /\[merged\]$/ {
+		sub(/(:| \[).*/, "", $3); printf "%s%s %s", sep, $1, $3; sep = ", " }')
+	[ -z "$rules" ] || echo "$file: $rules"
+	exit 0
+fi
+
+reply=$2 # the message, under --record
+transcript=$3
+held=${CLAUDE_PROJECT_DIR:-.}/scratch/orders/${CLAUDE_PID:-$(basename "$transcript" .jsonl)}.txt
+# the entries held while the session had no name move to its file
+[ -z "$file" ] || [ ! -s "$held" ] || { append "$file" < "$held" && rm -f "$held"; }
+
+if [ "$mode" = record ]; then
+	# every line of his is quoted, so none of them reads as an entry or as a verdict
+	grep -q '[^[:space:]]' "$reply" || exit 0
+	{ date '+O0 %F %H:%M'; awk '{ print "> " $0 }' < "$reply"; } | append "${file:-$held}" || exit 0
+	[ -z "$file" ] || echo "O$(last "$file") $file"
+	exit 0
+fi
+
+if [ -z "$file" ]; then
+	[ -s "$held" ] || exit 0
+	echo "orders: $held holds $(grep -c '^O[0-9]' "$held") message(s) of the maintainer's, and this session has no name to keep their verdicts under: have him name it, /rename, with letters, digits, dots, underscores and hyphens, and the next turn moves them to /tmp/session-<name>/orders.txt"
+	exit 1
+fi
+[ -f "$file" ] || exit 0
+
+named=0
+finding() { echo "$file: $*"; named=1; }
+
+mark() { sed -i "${1}s/[[:space:]]*\$/ [$2]/" "$file"; }
+
+# whether <reply>, or a text of the session's in <transcript>, quotes <line>: the reply of a turn sent
+# back is read by no Stop, so it is found in the transcript at the next one
+told() {
+	grep -qF -- "$1" "$reply" && return
+	[ -f "$transcript" ] && tac "$transcript" | jq -Rr --unbuffered 'fromjson? |
+		select(.type == "assistant" and (.isSidechain | not)) | .message.content[]? |
+		select(.type == "text") | .text' 2> /dev/null | grep -qF -- "$1"
+}
+
+# the answer of gh api to <arguments>, its error in $error
+github() { timeout 10 gh api "$@" 2> "$error"; }
+
+error=$(mktemp) || exit 0
+trap 'rm -f "$error"' EXIT
+ref='[A-Za-z0-9._-]+/[A-Za-z0-9._-]+#[0-9]+'
+while IFS=$'\x1f' read -r id at verdict; do
+	[[ $verdict == *' [merged]' ]] && continue
+	line=${verdict% \[told\]}
+	case $line in
+		task|question) continue ;;
+		"") finding "$id has no verdict"; continue ;;
+	esac
+	if [[ $line =~ ^rule\ ($ref)$ ]]; then
+		text=
+	elif [[ $line =~ ^rule\ text\ ($ref):[[:space:]]*[^[:space:]] ]]; then
+		text=1
+	else
+		finding "$id: \"$line\" is no verdict"
+		continue
+	fi
+	pull=${BASH_REMATCH[1]}
+	quoted=1
+	if [ -n "$text" ] && [ "$line" = "$verdict" ]; then
+		if told "$line"; then
+			mark "$at" told
+		else
+			finding "$id: the reply leaves out a rule held by text alone; quote its line in a code span: $line"
+			quoted=
+		fi
+	fi
+	repo=${pull%#*}
+	[[ $repo == */harness ]] || { finding "$id: $pull is of no harness repository"; continue; }
+	if ! state=$(github "repos/$repo/pulls/${pull#*#}" --jq 'if .merged_at then "merged" else .state end'); then
+		! grep -q 'HTTP 404' "$error" || finding "$id: GitHub shows no pull request $pull to gh's credential"
+		continue
+	fi
+	[ "$state" != closed ] || { finding "$id: $pull closed without merging"; continue; }
+	if [ -z "$text" ]; then
+		files=$(github "repos/$repo/pulls/${pull#*#}/files?per_page=100" --paginate --jq '.[].filename') || continue
+		grep -v '\.md$' <<< "$files" | grep -q . || {
+			finding "$id: $pull changes only Markdown and no file that runs: name the pull request whose script holds the rule, or write: rule text $pull: <why no script can hold it>"
+			continue
+		}
+	fi
+	[ "$state" != merged ] || [ -z "$quoted" ] || mark "$at" merged
+done < <(entries "$file")
+
+[ $named -eq 0 ] ||
+	echo "$file: under each entry, one line: task, work done once; question, answered in the reply; rule <owner>/<repo>#<N>, how work is done from then on, with the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>"
+exit $named
+

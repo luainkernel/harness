@@ -23,8 +23,9 @@
 # notice, or ends on more than a wait on his decision while he is away, says no decision of his is
 # open beside a wait on him with no ID, names its next item as ready in a turn that took no step of
 # it, or leaves a decisions.txt of the session's directory that the render did not
-# write, or a hand-off that holds a step for his word with no ID; the checks are plain path-taking
-# scripts (tools/checks.md), this only translates.
+# write, or a hand-off that holds a step for his word with no ID, or leaves a message of his with no
+# verdict, or a rule of his with no change of the harness behind it (tools/checks/orders.sh); the checks
+# are plain path-taking scripts (tools/checks.md), this only translates.
 
 input=$(cat)
 command -v jq > /dev/null || exit 0
@@ -53,6 +54,7 @@ findings=$(for check in decision own-access reboot-capture handoff citation tldr
 		grep -qsE '"(content|text)":"Stop hook feedback:.*by its number alone' "$transcript" || printf '%s\n' "$bare"
 	bash "$checks/session-files.sh" "$(bash "$checks/session-dir.sh" "$transcript")"
 	bash "$checks/handoff-wait.sh" "$handoff"
+	bash "$checks/orders.sh" "$(bash "$checks/session-dir.sh" "$transcript")" "$reply" "$transcript"
 	bash "$checks/questions-file.sh" "$reply" "$transcript"
 	bash "$checks/long-answer.sh" "$reply" "$transcript"
 	if [ -e "$away" ]; then

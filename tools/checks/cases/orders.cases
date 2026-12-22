@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory orders.fixture.sh builds, whose gh come first
+# env: CLAUDE_PROJECT_DIR=.
+# env: CLAUDE_PID=orders
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# args
+# the two messages of 2026-12-22 with no verdict, a session with none, and a word the record does not take
+fails	messages reply none.jsonl
+silent	none reply none.jsonl
+fails	junk reply none.jsonl
+fails	second reply none.jsonl
+# work done once and a question
+silent	once reply none.jsonl
+# a rule: open or merged with a script, in a repository of that name of any owner
+silent	open reply none.jsonl
+silent	fork reply none.jsonl
+silent	merged reply none.jsonl
+# none that GitHub shows, closed unmerged, of no harness repository, or Markdown alone, open or merged
+fails	missing reply none.jsonl
+fails	closed reply none.jsonl
+fails	lunatik reply none.jsonl
+fails	markdown reply none.jsonl
+fails	markdownmerged reply none.jsonl
+fails	markdownmerged reply none.jsonl
+# the files GitHub does not answer for refuse nothing
+silent	unlisted reply none.jsonl
+silent	unlistedmerged reply none.jsonl
+# a rule held by text alone: quoted by the reply or by an earlier one of the session, then not again
+silent	textquoted quote none.jsonl
+silent	textquoted reply none.jsonl
+fails	textleft reply none.jsonl
+fails	textleft reply unquoted.jsonl
+silent	textpast reply quoted.jsonl
+silent	textpast reply none.jsonl
+silent	textmerged quote none.jsonl
+# one with no reason is no verdict, and its pull request is held as a rule's
+fails	textbare quote none.jsonl
+fails	textmissing quote none.jsonl
+# the rules that have not merged, for the hand-off
+named	--carried open
+named	--carried textquoted
+silent	--carried merged
+silent	--carried once
+silent	--carried nothere
+# a message is recorded, one of blank lines alone is not
+named	--record recorded message none.jsonl
+silent	--record unrecorded blank none.jsonl
+silent	--carried unrecorded
+# a question he asks is held as any message of his is, and a notification, a hand-back, another session's
+# message, "auto", "auto off", "continue" and the prompts Claude Code words for him are not
+# env: CLAUDE_PID=asking
+fails	asked reply none.jsonl
+# env: CLAUDE_PID=excluded
+silent	excluded reply none.jsonl
+# the entry held for a process moves to the session's file once it has a directory
+# env: CLAUDE_PID=7777
+fails	adopting reply none.jsonl
+# env: CLAUDE_PID=orders
+fails	adopting reply none.jsonl
+# a merged rule is marked and never asked again, and every other is
+# env: PATH=gone:/usr/local/bin:/usr/bin:/bin
+silent	merged reply none.jsonl
+fails	open reply none.jsonl
+fails	unlistedmerged reply none.jsonl
+# env: PATH=down:/usr/local/bin:/usr/bin:/bin
+silent	open reply none.jsonl
+silent	down reply none.jsonl
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+fails	down reply none.jsonl
+
