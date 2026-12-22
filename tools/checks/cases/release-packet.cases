@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory release-packet.fixture.sh writes
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: GIT_CONFIG_GLOBAL=/dev/null
+# env: BASH_ENV=lines.sh
+# args
+# a first release: no previous tag, every commit and the link to them
+# env: EXPECT=previous tag: none\nCI of 3a49c21df230f4304078188aabbe0c8e14e0a1da:\nsuccess Checks\nevery run passed\ncommits, oldest first:\nbf2067a74 tools: add a (#1 #2)\n5b7100352 checks: name b (#7)\n3a49c21df rules: say c (no pull request)\nauthors:\n     2 Ada\n     1 Bo\n**Full Changelog**: https://github.com/example/first/commits/v0.1.0
+silent	example/first v0.1.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# the previous tag is the newest release that is no draft nor prerelease
+# env: EXPECT=previous tag: v0.1.0\nCI of 3a49c21df230f4304078188aabbe0c8e14e0a1da:\nsuccess Checks\nevery run passed\ncommits, oldest first:\n5b7100352 checks: name b (#7)\n3a49c21df rules: say c (no pull request)\nauthors:\n     1 Ada\n     1 Bo\n**Full Changelog**: https://github.com/example/cut/compare/v0.1.0...v0.2.0
+silent	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# a cut with a run in progress says so, without waiting, and one with a failed run or with none
+# env: EXPECT=previous tag: v0.1.0\nCI of 5b7100352b223f0731d1e19e4c03c333dbdb6ca1:\nin progress Convention checks\nin progress Checks\nnot every run passed\ncommits, oldest first:\n5b7100352 checks: name b (#7)\nauthors:\n     1 Ada\n**Full Changelog**: https://github.com/example/cut/compare/v0.1.0...v0.2.0
+silent	example/cut v0.2.0 5b7100352b223f0731d1e19e4c03c333dbdb6ca1 key
+# env: EXPECT=previous tag: v0.1.0\nCI of 3a49c21df230f4304078188aabbe0c8e14e0a1da:\nfailure lint\nnot every run passed\ncommits, oldest first:\n5b7100352 checks: name b (#7)\n3a49c21df rules: say c (no pull request)\nauthors:\n     1 Ada\n     1 Bo\n**Full Changelog**: https://github.com/example/red/compare/v0.1.0...v0.2.0
+silent	example/red v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: EXPECT=previous tag: none\nCI of bf2067a74bd5e1222c791b57dbfbe794db1ecf4b:\nno workflow run and no check run on bf2067a74bd5e1222c791b57dbfbe794db1ecf4b\ncommits, oldest first:\nbf2067a74 tools: add a (#1 #2)\nauthors:\n     1 Ada\n**Full Changelog**: https://github.com/example/first/commits/v0.1.0
+silent	example/first v0.1.0 bf2067a74bd5e1222c791b57dbfbe794db1ecf4b key
+# a notes file gives the JSON of the draft, beside it, its path printed last
+# env: JSON=notes.json
+# env: EXPECT=previous tag: v0.1.0\nCI of 3a49c21df230f4304078188aabbe0c8e14e0a1da:\nsuccess Checks\nevery run passed\ncommits, oldest first:\n5b7100352 checks: name b (#7)\n3a49c21df rules: say c (no pull request)\nauthors:\n     1 Ada\n     1 Bo\n**Full Changelog**: https://github.com/example/cut/compare/v0.1.0...v0.2.0\nnotes.json\n{"tag_name":"v0.2.0","target_commitish":"3a49c21df230f4304078188aabbe0c8e14e0a1da","name":"cut v0.2.0","body":"Fixes.","draft":true}
+silent	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key notes
+# env: JSON=
+# a tag a release or a draft carries, or a ref of the repository, is refused
+# env: EXPECT=release-packet: a release of example/cut carries v0.1.0
+status 1	example/cut v0.1.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: EXPECT=release-packet: a release of example/cut carries v0.1.1
+status 1	example/cut v0.1.1 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: EXPECT=release-packet: a ref of example/cut carries v0.9.0
+status 1	example/cut v0.9.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# a sha that is no commit of the checkout
+# env: EXPECT=release-packet: ffffffffffffffffffffffffffffffffffffffff is no commit of this checkout
+status 1	example/cut v0.2.0 ffffffffffffffffffffffffffffffffffffffff key
+# env: EXPECT=release-packet: 4b825dc642cb6eb9a060e54bf8d69288fbee4904 is no commit of this checkout
+status 1	example/cut v0.2.0 4b825dc642cb6eb9a060e54bf8d69288fbee4904 key
+# a previous tag the checkout lacks, and what GitHub does not answer
+# env: EXPECT=release-packet: the checkout has no tag v0.9.9: git fetch origin tag v0.9.9
+status 1	example/stale v1.0.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: EXPECT=release-packet: GitHub did not list the releases of example/cut
+status 1	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da wrong
+# env: EXPECT=release-packet: GitHub did not answer for the tags of example/norefs
+status 1	example/norefs v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: EXPECT=previous tag: v0.1.0\nrelease-packet: GitHub did not answer for the CI of 3a49c21df230f4304078188aabbe0c8e14e0a1da
+status 1	example/noci v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: EXPECT=previous tag: v0.1.0\nCI of 3a49c21df230f4304078188aabbe0c8e14e0a1da:\nsuccess Checks\nevery run passed\ncommits, oldest first:\nrelease-packet: GitHub did not answer for the pull requests of 5b7100352
+status 1	example/nopulls v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# env: BASH_ENV=
+# a ref whose name the tag only opens refuses nothing
+named	example/cut v0.9 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+# an argument that is not a repository, a tag, a full SHA or a readable file, or a count other than four or five
+status 2	example v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+status 2	example/cut v..2 3a49c21df230f4304078188aabbe0c8e14e0a1da key
+status 2	example/cut v0.2.0 3a49c21df key
+status 2	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da none
+status 2	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key none
+status 2	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da
+status 2	example/cut v0.2.0 3a49c21df230f4304078188aabbe0c8e14e0a1da key notes notes
+
