@@ -1407,7 +1407,11 @@ does not open with a TL;DR of five lines at most, since the maintainer asked for
 the conventions settle: the finding is filed and the reply says its number. It names one that asks
 whether to post too, a verb of posting before its object or the question mark, since the noun and
 `-X POST` ask nothing, or whether to record the label or the `Update:` an implement-issue run
-returned: the maintainer ordered those posted always, and every post on 2026-11-27.
+returned: the maintainer ordered those posted always, and every post on 2026-11-27. And it names a line of
+any reply that asks whether to launch, "posso lançar", "disparo agora?", "may I launch", with no decision's ID:
+on 2026-12-21 a session asked it of the next item of a queue he had ordered, and the next day, asked "pq nao
+tem nada disparado aqui?", ended its answer on the same question, "ja devia ter lancado". Of a month's replies on
+that host six asked it, one of them under a decision's ID.
 
 `clear-notice.sh` reads the same reply in the same hook, with the session's hand-off, the path
 `on-prompt.sh` names for its process and its session, and its transcript: a reply that says the
