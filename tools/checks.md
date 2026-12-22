@@ -729,9 +729,22 @@ the publish, whose workflow runs all passed and which carries the `agent-review`
 asks of the pin of a bump; a repository `HARNESS_JUDGED` names takes neither the status nor a workflow run,
 since its merges took neither, but one whose CI failed stays refused. Both guards read the workflow
 runs and not the check runs, which GitHub gives a fine-grained token no permission for, and
-`release-guard.sh` names in its refusal a lookup GitHub did not answer. The guard is wired to no hook: a
-publish the maintainer orders goes as the skill spells it. Its arguments are held to a repository's
-name, a number and a tag.
+`release-guard.sh` names in its refusal a lookup GitHub did not answer. Its arguments are held to a
+repository's name, a number and a tag.
+
+`release-guard.sh`, wired before a shell call, refuses a command of the session's own that publishes a
+release: `gh release create` or `new` with no `--draft`, `gh release edit --draft=false`, a `gh api` POST
+to `releases` that does not say `draft` true, in a field or in the JSON of `--input`, and a write to
+`releases/<id>` that says a draft other than true, so the route above is the one way a release of the
+harness, or of a repository `HARNESS_JUDGED` names, is published. It was read by that route alone until
+luainkernel/harness#331, and a `gh release create` published at once, on any commit. The route's input
+names no hook event, which is how the guard tells it from a session's command. Another repository's
+release, which the route does not serve, takes `RELEASE_OK=1` as a prefix of the write. A draft passes, so
+the release skill drafts as before; its JSON is read as it stands before the command runs, so a command of
+its own writes it: one the same command writes is not there yet, and one it rewrites is read as it was. A
+write spelled by `curl`, a GraphQL mutation, a
+repository's id, `GH_REPO` or a word the shell expands that the command does not itself assign is
+`pr-body-guard.sh`'s to refuse.
 
 Its `delete-branch` route is how the session deletes a merged branch: the classifier refuses its
 `git push --delete` of a branch no autoMode rule names, and the deletes went to the maintainer as

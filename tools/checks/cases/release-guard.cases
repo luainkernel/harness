@@ -1,9 +1,11 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the directory release-guard.fixture.sh writes; the command is the one tools/write/release-publish.sh hands it
+# run in the directory release-guard.fixture.sh writes
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=cases
 # env: HARNESS_JUDGED=
+# the input tools/write/release-publish.sh hands it
+# event: none
 # a draft of the harness cut on a reviewed commit of the trunk whose CI passed
 pass	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # what publishes nothing
@@ -49,4 +51,62 @@ pass	gh api -X PATCH repos/example/harness/releases/8 -f tag_name=v0.1.2 -F draf
 pass	gh api -X PATCH repos/example/harness/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/luainkernel/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a session's own command, at the hook: the write the route runs, and every other that publishes
+# env: HARNESS_JUDGED=
+# event: PreToolUse
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh release create v0.1.2 --notes x
+block	gh release new v0.1.2 --notes x
+block	gh release create v0.1.2 --draft=false
+block	gh release create v0.1.2 --draft --draft=false
+block	gh -R luainkernel/harness release create v0.1.2
+# --draft as the value of another option, and past --, where it names a file of the release
+block	gh release create v0.1.2 --target --draft
+block	gh release create v0.1.2 -t -d
+block	gh release create v0.1.2 -- --draft
+block	gh release edit v0.1.2 --draft=false
+block	gh api repos/luainkernel/harness/releases -f tag_name=v0.1.2
+block	gh api -X POST /repos/luainkernel/harness/releases -f tag_name=v0.1.2 -F draft=false
+block	gh api https://api.github.com/repos/luainkernel/harness/releases -f tag_name=v0.1.2
+# an endpoint a variable of the command holds in part or whole
+block	repo=luainkernel/harness; gh api -X POST repos/$repo/releases -f tag_name=v0.1.2
+block	id=1; gh api -X PATCH repos/luainkernel/harness/releases/$id -F draft=false
+block	to=repos/luainkernel/harness/releases; gh api $to -f tag_name=v0.1.2
+# the JSON of --input decides a create, whatever a field in the query says, and one not there publishes
+block	gh api -X POST repos/luainkernel/harness/releases --input nodraft.json
+block	gh api -X POST repos/luainkernel/harness/releases --input publishing.json
+block	gh api -X POST repos/luainkernel/harness/releases --input nodraft.json -F draft=true
+block	gh api -X POST repos/luainkernel/harness/releases --input missing.json
+block	gh api repos/luainkernel/harness/releases/1 -F draft=false
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 --field=draft=false
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 --input publishing.json
+block	gh api -X PATCH repos/luainkernel/harness/releases/1 --input missing.json
+# what drafts, edits or reads, and the route itself
+pass	gh release create v0.1.2 --draft --notes x
+pass	gh release create v0.1.2 -dp
+pass	gh release create --help
+pass	gh release edit v0.1.2 --notes x
+pass	gh release edit v0.1.2 --draft
+pass	gh release view v0.1.2
+pass	gh api -X POST repos/luainkernel/harness/releases --input draft.json
+pass	gh api -X POST repos/luainkernel/harness/releases -f tag_name=v0.1.2 -F draft=true
+pass	gh api repos/luainkernel/harness/releases
+pass	gh api -X GET repos/luainkernel/harness/releases -f per_page=1
+pass	gh api -X POST repos/luainkernel/harness/releases/generate-notes -f tag_name=v0.1.2
+pass	gh api -X PATCH repos/luainkernel/harness/releases/1 -f body=x
+pass	gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
+pass	gh api -X DELETE repos/luainkernel/harness/releases/1
+pass	bash tools/write.sh release-publish luainkernel/harness 1 v0.1.2 token
+pass	echo "gh release create v0.1.2"
+# RELEASE_OK=1 lifts another repository's release, as a prefix of the write, and never the harness's
+block	gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
+pass	RELEASE_OK=1 gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
+pass	RELEASE_OK=1 gh release create v1 -R luainkernel/lunatik
+block	echo RELEASE_OK=1; gh release create v1 -R luainkernel/lunatik
+block	RELEASE_OK=1 gh release create v0.1.2 -R luainkernel/harness
+# cwd: own
+block	RELEASE_OK=1 gh release create v0.1.2
+# cwd:
+# env: HARNESS_JUDGED=Example/Judged
+block	RELEASE_OK=1 gh release create v0.1.2 -R example/judged
 

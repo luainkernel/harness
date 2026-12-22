@@ -79,6 +79,9 @@ the list of pull requests GitHub generates.
         '{tag_name: $tag, target_commitish: $sha, name: $name, body: $body, draft: true}' > <release.json>
     gh api -X POST repos/<owner>/<repo>/releases --input <release.json> --jq '[.id, .html_url] | @tsv'
 
+The JSON is written by a command before the POST, since `release-guard.sh` reads it before the POST's
+own command runs.
+
 The tag does not exist until the release is published, when GitHub creates it on `target_commitish`:
 before the POST, `gh api repos/<owner>/<repo>/releases/tags/<tag>` answers 404, so no release carries
 it, and after it `git ls-remote <url> refs/tags/<tag>` prints nothing, so the draft made no tag.
@@ -86,13 +89,15 @@ A draft rewritten after the cut or the notes moved is patched with the whole obj
 `tag_name` included: v5.1's draft, patched with its new `target_commitish` and body alone, came back
 named `untagged-…`.
 
-The session publishes the draft once the suite and the CI on the cut passed:
+The session publishes the draft once the suite and the CI on the cut passed. `release-guard.sh`
+refuses a command of the session's that publishes a release, so a project's release takes
+`RELEASE_OK=1`, set when the maintainer ordered that release:
 
-    gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
+    RELEASE_OK=1 gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
 
-A release of the harness, the public one or a private one `HARNESS_JUDGED` names, is published
-through the `release-publish` route of `tools/write.sh`, which runs that write where `release-guard.sh`
-passes it, from the checkout sessions start in, whose path the rule names:
+A release of the harness, the public one or a private one `HARNESS_JUDGED` names, takes no such mark and
+is published through the `release-publish` route of `tools/write.sh`, which runs that write where
+`release-guard.sh` passes it, from the checkout sessions start in, whose path the rule names:
 
     bash <checkout>/<mount>/tools/write.sh release-publish <owner>/<repo> <id> <tag> <file that holds the token>
 

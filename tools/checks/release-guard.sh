@@ -3,23 +3,96 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Read by tools/write/release-publish.sh, which hands it as a hook input the gh write that publishes a draft
-# release, and runs that write only where this exits 0: the session publishes a release of the harness's
-# own repository, or of one a line of $HARNESS_JUDGED names, only when the draft carries the tag the
-# write names, a v<major>.<minor>.<patch> no ref of the repository holds yet, and is cut on a full SHA
-# of the repository's default branch whose workflow runs all passed, a repository HARNESS_JUDGED names
-# passing where it has none, and which carries the agent-review status that merge-guard.sh asks of the
-# pin of a bump, in the harness's own (the release skill, step 5). Blocks (exit 2) such a write
-# otherwise, or where GitHub, asked with the credential the command carries, does not answer; silent
-# (exit 0) on every other command.
+# PreToolUse (Bash) hook: the session publishes no release by a command of its own, so this blocks
+# (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit
+# --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to
+# releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by. A
+# release of a repository that is neither the harness's own nor one a line of $HARNESS_JUDGED names, which
+# the route below does not serve, passes under RELEASE_OK=1, an assignment before the write (marked,
+# commands.sh), set when the maintainer ordered that release; silent (exit 0) on every other command.
+#
+# Read too by tools/write/release-publish.sh, which hands it the gh write that publishes a draft release
+# as an input that names no hook event, and runs that write only where this exits 0: the session publishes
+# a release of the harness's own repository, or of one a line of $HARNESS_JUDGED names, only when the
+# draft carries the tag the write names, a v<major>.<minor>.<patch> no ref of the repository holds yet,
+# and is cut on a full SHA of the repository's default branch whose workflow runs all passed, a
+# repository HARNESS_JUDGED names passing where it has none, and which carries the agent-review status
+# that merge-guard.sh asks of the pin of a bump, in the harness's own (the release skill, step 5). Blocks
+# (exit 2) such a write otherwise, or where GitHub, asked with the credential the command carries, does
+# not answer.
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
 
-cmds=$(commands "$input")
-publishes=$(gh_writes "$cmds" 'release edit' '^repos/[^/]+/[^/]+/releases/[0-9]+$')
-[ -n "$publishes" ] || exit 0
+# a cheap bail on the command's words; the command itself decides below
+case "$(command_words "$input")" in
+	*"gh api"*releases*|*releases*"gh api"*|*"gh release "*|*"gh -"*) ;;
+	*) exit 0 ;;
+esac
+
+# the values the gh release write <post> gives --draft, a line each, true where -d or --draft stands alone;
+# fails where gh only prints its help
+switched() {
+	printf '%s\n' "$1" | awk "$GH_VALUED"'
+	{
+		split($0, W, " ")
+		for (i = 4; i <= NF && $i != "--"; i++)
+			if ($i == "-d" || $i == "--draft")
+				print "true"
+			else if (match($i, /^(-d|--draft)=/))
+				print substr($i, RLENGTH + 1)
+			else if ($i == "--help")
+				exit 1
+			# the long options of gh release that take a value and valued does not list
+			else if (valued(1, $i) || $i ~ /^--(discussion-category|notes-start-tag|tag|target)$/)
+				i++
+	}'
+}
+
+# whether the gh write <post> publishes a release: one that creates it unless it says draft true, and one
+# that updates it where it says a draft that is not true
+publishes() {
+	local noun what said file json=unset create=
+	read -r _ noun what _ <<< "$1"
+	case "$noun $what" in "release create"|"release new"|api\ */releases) create=1 ;; esac
+	if [ "$noun" = api ]; then
+		said=$(gh_field "$1" draft)
+		file=$(gh_body "$1" | sed -n 's/^input //p' | tail -n 1)
+		if [ -n "$file" ]; then
+			json=$([ -f "$file" ] && jq -r 'if has("draft") then .draft | tostring else "unset" end' "$file" 2> /dev/null)
+			json=${json:-unreadable}
+			# beside --input gh sends the fields in the query string, so the JSON alone creates a draft
+			[ -z "$create" ] || said=
+		fi
+	else
+		said=$(switched "$1") || return 1
+	fi
+	[ "$json" = unset ] || said+=${said:+$'\n'}$json
+	[ -n "$said" ] || { [ -n "$create" ]; return; }
+	grep -qvxF true <<< "$said"
+}
+
+# words, so that a repository or an id a variable of the command holds reads as its value
+writes=$(gh_writes "$(gh_commands "$input" words)" 'release (create|new|edit)' '^repos/[^/]+/[^/]+/releases(/[0-9]+)?$')
+publishing=$(while IFS= read -r write; do
+	[ -n "$write" ] && publishes "$write" && printf '%s\n' "$write"
+done <<< "$writes")
+[ -n "$publishing" ] || exit 0
+
+# an input that names no hook event is the one a write route hands its guard
+if ! jq -e 'has("hook_event_name") | not' <<< "$input" > /dev/null 2>&1; then
+	ordered=
+	marked RELEASE_OK '^([^ ]*/)?gh (release (create|new|edit)|api repos/[^/ ]+/[^/ ]+/releases(/[0-9]+)?)( |$)' "$input" &&
+		ordered=1
+	while IFS= read -r publish; do
+		repo=$(gh_target "$publish" "$input")
+		[ -n "$ordered" ] && ! gh_harness "$repo" && ! gh_judged "$repo" && continue
+		echo "release-guard: this write publishes a release. One of the harness, or of a repository HARNESS_JUDGED names, is published through tools/write.sh release-publish (the release skill, step 5), and another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
+		exit 2
+	done <<< "$publishing"
+	exit 0
+fi
 
 refuse() {
 	echo "release-guard: $1. The session publishes only a harness release cut on a reviewed commit of the trunk whose CI passed (the release skill, step 5)." >&2
@@ -63,7 +136,7 @@ while IFS= read -r publish; do
 		2) refuse "GitHub did not answer for the statuses of ${cut:0:9}" ;;
 		*) refuse "${cut:0:9} carries no agent-review status" ;;
 	esac
-done <<< "$publishes"
+done <<< "$publishing"
 
 exit 0
 
