@@ -29,6 +29,10 @@ mkdir other/tests
 printf 'return true\n' > other/tests/x.lua
 git -C other add tests/x.lua
 
+# accented/, a project whose one staged file of code git quotes in a list of a path a line
+git init -q -b master accented && mkdir accented/.agents accented/lib && printf 'code=^lib/\n' > accented/.agents/harness.conf &&
+	echo 'int a;' > accented/lib/é.c && git -C accented add lib/é.c || exit 1
+
 # under ws/, the workspace of workspace.sh, whose .agents/harness.conf names lib/ as its code, and
 # workspace-wt, a worktree of it whose plain is a clone of its own, with a change staged to lib/a.c of
 # the two plain, project and project-wt, and to src/b.c of the last two

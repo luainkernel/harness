@@ -7,13 +7,14 @@
 # the code another project wrote, which machine-leak.cases reads its files from. The cases hand the
 # check a path under a scratch directory, so the key matches the directory anywhere in the path. It holds
 # too clean.txt, a file the check reads and finds nothing in, and the directory deps, which it does not
-# read, and stderr.sh, which a case names as its BASH_ENV so that the check's stderr is read beside its stdout.
+# read, clonex/é.txt, staged, under a directory named as a consumer is, and stderr.sh, which a case names as its BASH_ENV so that the check's stderr is read beside its stdout.
 #
 # Usage: bash tools/checks/cases/machine-leak.fixture.sh <dir>
 
 cd "$1" || exit 1
 git init -q . && mkdir .agents && echo 'vendored=(^|/)deps/' > .agents/harness.conf
 mkdir deps && echo 'nothing of a machine' > clean.txt
+mkdir clonex && echo 'nothing of a machine' > clonex/é.txt && git add clonex
 cat > stderr.sh <<'STDERR'
 exec 2>&1
 unset BASH_ENV

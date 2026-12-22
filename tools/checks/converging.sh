@@ -45,7 +45,7 @@ carried() {
 	awk -F'\t' 'NR == FNR { held[$0]; if (match($0, /^\.agents\/skills\/[^\/]+\//)) held[substr($0, 1, RLENGTH)]; next }
 		$1 !~ /^(120000|160000) / && ($2 in held ||
 			(match($2, /^\.agents\/skills\/[^\/]+\//) && substr($2, 1, RLENGTH) in held)) { print $2 }' \
-		<(git -C "$top/$mount" ls-files -- "${paths[@]}") -
+		<(git -C "$top/$mount" -c core.quotePath=false ls-files -- "${paths[@]}") -
 }
 
 own=$(conf : own)
@@ -64,7 +64,7 @@ carriedhead=$(git -c core.quotePath=false ls-tree -r HEAD -- "${paths[@]}" 2> /d
 # the paths the mount holds that the extended regex <own> matches: what the own key exempts, beside the
 # pre-commit that runs the mount's, which a layer keeps from the commit that adds it
 exempt() {
-	[ -z "$1" ] || git -C "$top/$mount" ls-files -- "${paths[@]}" | grep -vxF tools/checks/pre-commit | grep -E -- "$1"
+	[ -z "$1" ] || git -C "$top/$mount" -c core.quotePath=false ls-files -- "${paths[@]}" | grep -vxF tools/checks/pre-commit | grep -E -- "$1"
 }
 
 while read -r path; do

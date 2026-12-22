@@ -142,6 +142,9 @@ status 1	oddmarker
 status 1	oddblank
 # cwd: oddlicense
 status 1	oddlicense
+# env: EXPECT=é.sh = tools/checks/links.sh
+# cwd: copied
+status 1	copied
 # env: BASH_ENV=../stderr.sh
 # cwd: oddclean
 silent	oddclean

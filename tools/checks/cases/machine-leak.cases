@@ -105,3 +105,8 @@ fails	Read https://www.example.com/x and /ho\x6de/someone/notes.
 named	gone.txt
 named	deps
 silent	clean.txt
+# a clone named after a directory the tree carries is not flagged, though git quotes the path that shows it
+# env: LUNATIK_CONSUMERS=/srv/clonex
+# file: notes.txt
+silent	the clonex module
+# env: LUNATIK_CONSUMERS=

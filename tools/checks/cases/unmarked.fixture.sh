@@ -18,6 +18,7 @@
 #   staged     a bullet that names nothing, staged, and the working tree without it
 #   stagedmark a bullet of the commit that names nothing and a bullet that names proj, staged
 #   unstaged   a bullet that names nothing, in the working tree alone
+#   accented   a bullet that names a directory whose one file git quotes in a list of a path a line
 #   pattern    a new rule of a bullet that names nothing, whose name is a pattern a committed rule matches
 #   harness    the bullet that names nothing, in a checkout of luainkernel/harness
 #   first, firstmarked  a project with no commit, whose first commit stages an AGENTS.md of a bullet that
@@ -100,6 +101,10 @@ LINES
 project pattern example/proj
 cd "$dir/pattern" && mkdir -p .agents/rules && echo '* The proj build lives in lib/.' > .agents/rules/ab.md && git add . &&
 	git commit -q -m rule && printf '%s\n' "$bare" > '.agents/rules/a[b].md'
+
+project accented example/proj
+cd "$dir/accented" && mkdir docs && echo notes > docs/é.txt && git add docs && git commit -q -m docs &&
+	printf '\n* Keep the notes under docs/.\n' >> AGENTS.md
 
 for name in first firstmarked; do
 	git init -q -b master "$dir/$name" && cd "$dir/$name" || exit 1

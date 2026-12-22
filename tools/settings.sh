@@ -39,7 +39,7 @@ if project_layer "$mount"; then
 	exit 1
 fi
 
-hooks=$(for hook in $(hook_scripts "$mount"); do
+hooks=$(hook_scripts "$mount" | while IFS= read -r hook; do
 	declared=$(hook_declared "$hook")
 	[ -n "$declared" ] || continue
 	IFS=$'\t' read -r event dir tools <<< "$declared"

@@ -4,6 +4,9 @@
 # args
 # a function that spells 16 tokens in a row as a function of the vendored code does: named, exit 1
 fails	tree/lib/copy.c
+# and so is one of a vendored file git quotes, and one the project's own such file spells is the tree's
+fails	accented/lib/copy.c
+silent	spelled/lib/copy.c
 # the same function under a note that says it follows that method, one of its own, and the idiom the tree
 # already spells
 silent	tree/lib/note.c

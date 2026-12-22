@@ -78,3 +78,6 @@ silent	--check delisted-own.json mount
 silent	--check unlisted.json mount
 # cwd: converging/nolayer
 silent	--check nolayer.json mount
+# a hook script whose name holds a space is one script
+# cwd: spaced
+silent	--check expected.json

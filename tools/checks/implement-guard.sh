@@ -37,7 +37,7 @@ staged=$(git_runs "$cmds" "$cwd" commit | while IFS=$'\t' read -r dir rest; do
 	code=$(project_conf code "$dir")
 	[ -n "$code" ] || continue
 	{
-		git -C "$dir" diff --cached --name-only 2> /dev/null
+		git -C "$dir" diff --cached --name-only -z 2> /dev/null | tr '\0' '\n'
 		printf '%s\n' "$added" | awk -F'\t' -v dir="$dir" '$1 == dir { print $2 }' | tr ' ' '\n'
 	} | grep -E "$code"
 done | sort -u)

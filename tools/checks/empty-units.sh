@@ -16,8 +16,8 @@
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
 tree=${1:-.}
-empty=$(git -C "$tree" ls-files '*.c' |
-	while read -r source; do
+empty=$(git -C "$tree" ls-files -z '*.c' |
+	while IFS= read -r -d '' source; do
 		project_code "$tree" "$source" || continue
 		object=${source%.c}.o
 		[ -f "$tree/$object" ] && [ -z "$(nm --defined-only "$tree/$object")" ] && echo "$object"

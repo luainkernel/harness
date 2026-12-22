@@ -10,7 +10,7 @@
 # lib/same.c, which calls one function three times, lib/p.c and lib/q.c, which spell a sequence of their
 # own, and lib/o1.c to lib/o4.c, each a sequence that only a committed file of lib/vendor/, tests/, lib/linux/
 # or src/ spells; lib/r[s].c and lib/t[u].c, which spell another of their own, their names patterns that
-# lib/rs.c and lib/tu.c, committed, match; lib/b.c and lib/p.c again under tests/, lib/vendor/, lib/linux/ and, outside the code
+# lib/rs.c and lib/tu.c, committed, match; lib/x.c, which spells the sequence of lib/é.c, committed; lib/b.c and lib/p.c again under tests/, lib/vendor/, lib/linux/ and, outside the code
 # key, src/; and an edit of lib/old.c that adds a line of no call; and bare/, whose conf names no helper header,
 # holding lib/a.c and lib/b.c.
 #
@@ -37,6 +37,7 @@ printf 'code=^(lib|tests)/\ngenerated=^lib/linux/\nvendored=^lib/vendor/\ntests=
 printf 'code=^lib/\n' > bare/.agents/harness.conf
 fail old errno 2 > tree/lib/old.c
 for file in lib/vendor/o1 tests/o2 lib/linux/o3 src/o4; do seq "$(basename "$file")" > "tree/$file.c"; done
+seq accented > tree/lib/é.c
 for tree in tree bare; do
 	git -C "$tree" add . && git -C "$tree" commit -q -m base || exit 1
 done
@@ -51,6 +52,7 @@ other second > tree/lib/q.c
 for file in tests/p.c lib/vendor/p.c lib/linux/p.c src/p.c; do other third > "tree/$file"; done
 for file in tests/b.c lib/vendor/b.c lib/linux/b.c src/b.c; do fail third -EINVAL 2 > "tree/$file"; done
 for file in o1 o2 o3 o4; do seq "$file" > "tree/lib/$file.c"; done
+seq accented > tree/lib/x.c
 printf 'static int tail;\n' >> tree/lib/old.c
 fail second -EINVAL 2 > bare/lib/b.c
 

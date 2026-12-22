@@ -52,7 +52,7 @@ code() {
 }
 
 status=0
-while read -r path; do
+while IFS= read -r -d '' path; do
 	[ -n "$unread" ] && [[ $path =~ $unread ]] && continue
 	[ -n "$mount" ] && [ "$path" = "$mount" ] && continue
 	# the project's tools under the harness's directories, which the host may read
@@ -64,6 +64,6 @@ while read -r path; do
 	echo "$path"
 	status=1
 # a rename by both its names: the one the host read is the old one
-done < <(git diff --name-only --no-renames "$base" "$head")
+done < <(git diff -z --name-only --no-renames "$base" "$head")
 exit $status
 

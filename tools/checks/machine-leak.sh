@@ -52,7 +52,7 @@ quote() { sed 's/[][\.*+?(){}|^$]/\\&/g'; }
 consumers=""
 if [ -n "$LUNATIK_CONSUMERS" ]; then
 	# a clone named after something this tree already carries would flag the tree itself
-	tracked=$(git ls-files | tr '/' '\n' | sed -n 'p; s|\.[^.]*$||p' | sort -u)
+	tracked=$(git ls-files -z | tr '/\0' '\n\n' | sed -n 'p; s|\.[^.]*$||p' | sort -u)
 	for dir in $(echo "$LUNATIK_CONSUMERS" | tr ':' ' '); do
 		consumers="$consumers|$(printf '%s' "$dir" | quote)"
 		base=$(basename "$dir")
