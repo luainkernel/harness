@@ -49,7 +49,10 @@ only moved and not changed. Anything else runs the suite again on the cut.
 
 # 3. CI on the cut
 
-    gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | [.name, .status, .conclusion] | @tsv'
+    bash tools/release-packet.sh <owner>/<repo> <tag> <sha> <token file>
+
+It prints the previous tag, the CI of the cut, not waited for, and what step 4 takes, refuses a tag a
+release or a ref carries, and writes nothing to GitHub.
 
 The runs read are the cut's own, not a pull request head's, which passed on a tree the merge then
 changed. Every one completed with `success`, or the cut waits, unless the maintainer says to go on
@@ -57,37 +60,35 @@ without it, and then the report names the runs still in progress.
 
 # 4. The notes
 
-Written from each commit's own words since the previous release's tag, `git log --reverse <previous
-tag>..<sha>`, under Highlights, Fixes, Before upgrading, Changes to existing APIs, Known issues and
-Contributors. Each bullet names the pull request it was read from, `(#N)`, and says what that commit
+Written from each commit's own words since the previous release's tag, which the script lists oldest first
+with its pull request (`git log` gives a body), under Highlights, Fixes, Before upgrading, Changes to existing APIs, Known
+issues and Contributors. Each bullet names the pull request it was read from, `(#N)`, and says what that commit
 says, not what its issue's title says: v5.0's first draft worded #1286 from its issue and called
 every known issue documented while #1260 was not.
 
 Known issues lists the open issues the release ships with, read from GitHub and not from memory, each
 with what a script meets today. The notes promise nothing to come: not the API freeze, which stays
 the project's own rule (Lunatik's `.agents/rules/api.md`), and not the release that fixes a known
-issue. Contributors are the authors of the range, `git shortlog -sn <previous tag>..<sha>`, with their
-handles, and the first contributions with their pull requests. The body ends with
-`**Full Changelog**: https://github.com/<owner>/<repo>/compare/<previous tag>...<tag>`, and not with
-the list of pull requests GitHub generates.
+issue. Contributors are the authors of the range, which it counts too, with their handles, and the first
+contributions with their pull requests. The body ends with the script's `**Full Changelog**` line, and not
+with the list of pull requests GitHub generates.
 
 `release-body.sh` reads the notes before they are shown, and `pr-body-guard.sh` runs it on the write.
 
 # 5. The draft
 
-    jq -n --arg tag <tag> --arg sha <sha> --arg name "<the name the project gives a release> <tag>" --rawfile body <notes> \
-        '{tag_name: $tag, target_commitish: $sha, name: $name, body: $body, draft: true}' > <release.json>
-    gh api -X POST repos/<owner>/<repo>/releases --input <release.json> --jq '[.id, .html_url] | @tsv'
+    bash tools/release-packet.sh <owner>/<repo> <tag> <sha> <token file> <notes>
+    gh api -X POST repos/<owner>/<repo>/releases --input <notes>.json --jq '[.id, .html_url] | @tsv'
 
 The JSON is written by a command before the POST, since `release-guard.sh` reads it before the POST's
-own command runs.
+own command runs. A project naming its releases otherwise sets `name` first.
 
 The tag does not exist until the release is published, when GitHub creates it on `target_commitish`:
-before the POST, `gh api repos/<owner>/<repo>/releases/tags/<tag>` answers 404, so no release carries
-it, and after it `git ls-remote <url> refs/tags/<tag>` prints nothing, so the draft made no tag.
+after the POST, `git ls-remote <url> refs/tags/<tag>` prints nothing, so the draft made no tag.
 A draft rewritten after the cut or the notes moved is patched with the whole object the POST sent,
 `tag_name` included: v5.1's draft, patched with its new `target_commitish` and body alone, came back
-named `untagged-…`.
+named `untagged-…`. The script refuses the draft's tag, so edit `<notes>.json`, and read a moved cut's CI
+with `tools/ci-wait.sh`.
 
 The session publishes the draft once the suite and the CI on the cut passed. `release-guard.sh`
 refuses a command of the session's that publishes a release, so a project's release takes

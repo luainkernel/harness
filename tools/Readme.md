@@ -120,6 +120,21 @@ GH_TOKEN=... bash tools/pr-status.sh --ready    # what a maintainer can pick up
 GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
 ```
 
+## release-packet.sh
+
+Makes the reads a release takes before its draft, in one call, writing nothing to GitHub: the previous release's
+tag, the CI of the cut as `ci-wait.sh --once` reads it, the commits of the range with their pull requests, their
+authors and the `Full Changelog` line. It refuses a tag a release or a ref carries. Given the notes, it writes the
+JSON of the draft beside them and prints its path. `tools/checks.md` says what it reads and refuses.
+
+```sh
+bash tools/release-packet.sh luainkernel/harness v0.2.32 3011f076509cb109a0abb24dfe38b0c6fa00e30a <token file> notes.md
+# previous tag: v0.2.31
+# ...
+# **Full Changelog**: https://github.com/luainkernel/harness/compare/v0.2.31...v0.2.32
+# notes.md.json
+```
+
 ## resume-run.sh
 
 Makes a workflow run of this checkout resumable from the session that runs it. The Workflow tool resumes

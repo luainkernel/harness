@@ -949,6 +949,19 @@ in a submodule too and whatever the configuration hides from `git status`, print
 submodule that does not fill leaves the worktree there, exit 1. A commit made in a worktree's submodule
 and pushed nowhere goes with the worktree, whose git directory holds it, as with `rm -rf`.
 
+`tools/release-packet.sh` makes the reads of a release before its draft, the release skill's steps 3 to 5, in one call,
+where by hand each was a request that carried the session's whole context (luainkernel/harness#773). Run in a checkout of
+the repository, it writes nothing to GitHub. It lists the releases rather than asking `releases/tags/<tag>`, which answers
+for published ones alone, so a tag a draft carries is refused too, and so is one a ref of that exact name holds. The
+previous tag is that of the release GitHub calls the latest, the newest by `created_at` among those that are no draft
+nor prerelease; the checkout must hold it. The CI is `ci-wait.sh --once`'s reading, and it prints it, whether it passed
+or not, leaving the card's rule on waiting to the session. Each commit since the previous tag, or every one the
+cut reaches where there is none, is printed with every pull request GitHub names for it, then `git shortlog -sn` of the
+range and the `Full Changelog` line, `commits/<tag>` where there is no previous tag. A `<sha>` that is no commit of the
+checkout, a tag a release or a ref carries and a request GitHub does not answer exit 1. Given the notes, it writes
+`<notes>.json`, the JSON the POST sends, named `<the repository's name> <tag>`, a harness release's name.
+`tools/checks/cases/release-packet.cases` holds what it prints and refuses, over a checkout and a gh its fixture writes.
+
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
 with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first
 review squashed, and a fixup is how he reads what changed after it. `FIXUPS_OK=1` opens one that is not the
