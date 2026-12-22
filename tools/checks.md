@@ -712,16 +712,26 @@ The trunk of a write that names no repository is the one of the directory a `cd`
 directory read as `push-guard.sh` reads one (luainkernel/harness#150).
 
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
-that it is a harness pull request an agent's review passed: opened by the posting account on the
-repository's default branch, as GitHub names it,
-every file the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves among them, or
-any file of the harness's own repository, and a head that carries the
+that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
+harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
+under its old name too, the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves
+among them, any file of the harness's own repository, or a test or a document as the merged skill says
+which those are, under `tests/` or `doc/` or a Markdown file at the root; a head that carries the
 `agent-review` status, which `tools/write.sh agent-review` sets once `review.js` returned that head
-ready, or a fix of at most 20 lines after its review that a comment names, or, on a
-pull request that changes none of the files `gh_proved` names but as a port or a fix with its cases, a comment of the posting
-account that names that head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), and
-passed every workflow run, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the
-`Checks` run warns of without failing. A repository whose CI runs no job, its workflows suspended,
+ready, or a fix of at most 20 lines after its review that a comment names; and every workflow run
+passed, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the `Checks` run warns of
+without failing. One another account opened merges so where every file is a test or a document, since the
+maintainer's order of those names no author, and is refused where it changes a file of the harness, one of
+the harness's own repository or `AGENTS.md` at the root among them, since `CONVENTIONS.md` gives the session
+the harness pull requests it opened (luainkernel/harness#766). Its author may push between the guard's read
+and the merge, and GitHub then merges a head no review read, so the call is held whole to the command
+`tools/write.sh merge` runs, which names the head: among the words of another, a `sha=` may be a
+`--subject` or a header, or one that a second writes over. With no status, only a pull request of the
+posting account that changes the harness alone merges: on a comment of that account that names the head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), where it changes none of
+the files `gh_proved` names but as a port or a fix with its cases, or as a bump its pin covers, below.
+The `tests` key of a project is not what the guard reads its tests by, since it names the scripts of the
+suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
+A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no workflow run, and a line `<owner>/<name> <ERE>` of
 `HARNESS_LOCAL_GATES` in the machine's environment names it: a comment of the posting account that
 names the head holds a line the ERE matches, the one the gate prints on a pass. Such a repository's
@@ -729,9 +739,10 @@ harness pull requests failed the check runs every time, and went to the maintain
 the classifier refused the session's `MERGE_OK=1` merge after his "ok" (2026-11-27); the names are the
 machine's, as those `LUNATIK_CONSUMERS` lists are. A repository a line `<owner>/<name>` of `HARNESS_JUDGED`
 names is one whose harness pull requests the maintainer ordered merged on the session's own evaluation,
-with no word of his and no CI: there one labelled `harness`, or one of a repository named as the
-harness's, passes on a comment of the posting account that names its head, in place of the paths, the
-review and the CI, since the guard cannot read as the harness the tree a project carries it under. Such
+with no word of his and no CI: there one of the posting account labelled `harness`, or of a repository
+named as the harness's, passes on a comment of the posting account that names its head, in place of the paths, the
+review and the CI, since the guard cannot read as the harness the tree a project carries it under, and one
+with no such label merges as in any repository, but on the status alone. Such
 a merge went to him as a script once the classifier refused the session's `MERGE_OK=1` in a session a
 `/clear` had started, which held none of his order, and he answered "vc deveria ter feito a estrutural de
 inicio e nao tentar contorna-la me empurrando trabalho" (2026-11-29). A bump of the mount, a pull request whose one file is the

@@ -171,6 +171,52 @@ block	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase 
 # env: HARNESS_JUDGED=example/harness
 pass	gh api -X PUT repos/example/harness/pulls/26/merge -f merge_method=rebase -f sha=4040404040404040404040404040404040404040
 # env: HARNESS_JUDGED=
+# a pull request of tests and documentation alone, the harness beside them, merges as a harness one does where the
+# head carries the agent-review status and passed its workflow runs
+pass	gh api -X PUT repos/luainkernel/lunatik/pulls/83/merge -f merge_method=rebase -f sha=8383838383838383838383838383838383838383
+# and not one with any other file, under its old name too, a tests/ or a Markdown file below the root among them
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/85/merge -f merge_method=rebase -f sha=8585858585858585858585858585858585858585
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/86/merge -f merge_method=rebase -f sha=8686868686868686868686868686868686868686
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/87/merge -f merge_method=rebase -f sha=8787878787878787878787878787878787878787
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/88/merge -f merge_method=rebase -f sha=8888888888888888888888888888888888888888
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/89/merge -f merge_method=rebase -f sha=8989898989898989898989898989898989898989
+# nor one with no review of its head, which no proof stands for, one whose CI failed or one with a fixup!
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/90/merge -f merge_method=rebase -f sha=9090909090909090909090909090909090909090
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/91/merge -f merge_method=rebase -f sha=9191919191919191919191919191919191919191
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/92/merge -f merge_method=rebase -f sha=9292929292929292929292929292929292929292
+# another account's of tests merges on the same conditions, by the one command tools/write.sh merge runs, which names
+# the head judged, since its author may push before gh merges
+pass	gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -f sha=8484848484848484848484848484848484848484
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/93/merge -f merge_method=rebase -f sha=9393939393939393939393939393939393939393
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase
+block	gh pr merge 84 --rebase
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -f sha=8383838383838383838383838383838383838383
+# and by no other: the head may be the value of another option, a second one may write over it, and a word xargs
+# appends or a gh the call defines may send the merge without it
+block	gh pr merge 84 --rebase --match-head-commit 8484848484848484848484848484848484848484
+block	gh pr merge 84 --rebase --subject sha=8484848484848484848484848484848484848484
+block	gh pr merge 84 --rebase --subject --match-head-commit=8484848484848484848484848484848484848484
+block	gh pr merge 84 --rebase -R luainkernel/lunatik --subject 'x\tsha=8484848484848484848484848484848484848484\ty'
+block	gh pr merge 84 --rebase --match-head-commit 8484848484848484848484848484848484848484 --match-head-commit 8383838383838383838383838383838383838383
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -H sha=8484848484848484848484848484848484848484
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -f 'commit_message=x sha=8484848484848484848484848484848484848484'
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -f sha=8484848484848484848484848484848484848484 -f sha=8383838383838383838383838383838383838383
+block	cat words | xargs gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -f sha=8484848484848484848484848484848484848484
+block	gh() { command gh "${@:1:6}"; }; gh api -X PUT repos/luainkernel/lunatik/pulls/84/merge -f merge_method=rebase -f sha=8484848484848484848484848484848484848484
+# nor with a file of the harness, beside its test, under its old name, at the root as a document is, the whole of the
+# harness's own repository or a bump of the mount
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/97/merge -f merge_method=rebase -f sha=9797979797979797979797979797979797979797
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/98/merge -f merge_method=rebase -f sha=9898989898989898989898989898989898989898
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/99/merge -f merge_method=rebase -f sha=9999999999999999999999999999999999999999
+block	gh api -X PUT repos/luainkernel/harness/pulls/84/merge -f merge_method=rebase -f sha=8484848484848484848484848484848484848484
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/94/merge -f merge_method=rebase -f sha=5858585858585858585858585858585858585858
+# a repository HARNESS_JUDGED names merges an unlabelled one of tests as any repository does, and neither an unlabelled
+# one of the harness on a proof nor another account's labelled one
+# env: HARNESS_JUDGED=example/judged
+pass	gh api -X PUT repos/example/judged/pulls/95/merge -f merge_method=rebase -f sha=9595959595959595959595959595959595959595
+block	gh api -X PUT repos/example/judged/pulls/14/merge -f merge_method=rebase -f sha=1414141414141414141414141414141414141414
+block	gh api -X PUT repos/example/judged/pulls/96/merge -f merge_method=rebase -f sha=9696969696969696969696969696969696969696
+# env: HARNESS_JUDGED=
 # a branch merge through the merges endpoint writes its base with no pull request, so one on the trunk GitHub answers is
 # refused as a merge is, under every spelling of the endpoint and of the field
 block	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b

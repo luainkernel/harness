@@ -5,8 +5,10 @@
 #
 # Merges the pull request <N> of the repository <owner>/<repo> by rebase, its head named, and only where
 # checks/merge-guard.sh, handed the command this runs, passes it: a harness pull request whose head a
-# review passed or a proof names, one of a repository HARNESS_JUDGED names whose head a comment of the
-# session names, and a bump of the mount (the merged skill, sections 0 and 5). The
+# review passed or a proof names, one of tests and documentation whose head a review passed, whoever
+# opened it, one of a repository HARNESS_JUDGED names whose head a comment of the
+# session names, and a bump of the mount (the merged skill, sections 0 and 5). The guard compares the text
+# of the command to pass another account's, so the two change together. The
 # command never carries MERGE_OK=1, which the guard reads in the command alone, so nothing the guard
 # refuses merges here. The session runs it through tools/write.sh: the auto mode
 # classifier refuses the session's own merge where no order of the maintainer's is in the

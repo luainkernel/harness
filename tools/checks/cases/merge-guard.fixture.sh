@@ -50,7 +50,16 @@
 # GitHub does not answer for, the heads of the three carrying the status. #76 to #82 change what a session loads, their
 # heads carrying no status and named by a comment: #76 is #61 without the settings, #77 changes a project's CLAUDE.md
 # alone, #78 its .claude/CLAUDE.md, #79 its AGENTS.md, #80 is #77 asked of luainkernel/harness, #81 removes the
-# CLAUDE.md and #82 is #77 with a cases file of its name. Every tree holds the submodules harness and
+# CLAUDE.md and #82 is #77 with a cases file of its name. #83 to #99 are of tests and documentation and of who
+# opened a pull request, the head of each its number twenty times but #94's, opened by the posting account but
+# #84, #93, #94 and #96 to #99, which other opened: #83 changes a test, a C source of the suite among it, a document of
+# doc/, the README and a check, and #84 a test; #85 moves a source of the project under tests/, #86 changes one
+# beside a test, #87 one under lib/tests/, #88 a Markdown file below the root and #89 the Makefile; #90 changes a
+# test, its head carrying no agent-review status and named by a comment, #91 and #92 are #90 whose head carries
+# the status, #91 failing its one workflow run and #92 with a fixup!; #93 is #90, #94 is #58, #97 changes a check
+# beside a test, #98 moves a check under tests/ and #99 changes AGENTS.md. #95 changes a test, unlabelled, and
+# #96 a check, labelled harness, its head carrying no status and named by a comment, both asked of a repository HARNESS_JUDGED names.
+# Every tree holds the submodules harness and
 # lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
@@ -214,6 +223,29 @@ case "$*" in
 	*/pulls/12\ *) printf 'open\tmaster\tcases\t1212121212121212121212121212121212121212\n' ;;
 	*/pulls/13\ *) printf 'open\tmaster\tcases\t1313131313131313131313131313131313131313\n' ;;
 	*/pulls/40\ *) printf 'open\tmaster\tcases\t4242424242424242424242424242424242424242\n' ;;
+	*/pulls/8[3-9]\ *|*/pulls/9[0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
+		sha=$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20) author=cases
+		case $n in 84|93|9[6-9]) author=other ;; 94) author=other sha=5858585858585858585858585858585858585858 ;; esac
+		printf 'open\tmaster\t%s\t%s\n' "$author" "$sha" ;;
+	*/pulls/83/files*) printf 'tests/unit/check.sh\ntests/unit/check.c\ndoc/guide/check.md\nREADME.md\ntools/checks/cases.sh\n' ;;
+	*/pulls/84/files*|*/pulls/9[01235]/files*) echo tests/unit/check.sh ;;
+	*/pulls/85/files*) printf '%s\n' '[{"status": "renamed", "filename": "tests/unit/check.lua", "previous_filename": "lib/check.lua"}]' | comments "$@" ;;
+	*/pulls/86/files*) printf 'tests/unit/check.sh\nlib/check.lua\n' ;;
+	*/pulls/87/files*) echo lib/tests/check.sh ;;
+	*/pulls/88/files*) echo lib/README.md ;;
+	*/pulls/89/files*) echo Makefile ;;
+	*/pulls/96/files*) echo tools/checks/cases.sh ;;
+	*/pulls/97/files*) printf 'tests/unit/check.sh\ntools/checks/cases.sh\n' ;;
+	*/pulls/98/files*) printf '%s\n' '[{"status": "renamed", "filename": "tests/unit/cases.sh", "previous_filename": "tools/checks/cases.sh"}]' | comments "$@" ;;
+	*/pulls/99/files*) echo AGENTS.md ;;
+	*/pulls/94/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/92/commits*) printf 'tests: cover a case\nfixup! tests: cover a case\n' ;;
+	*/pulls/8[3-9]/commits*|*/pulls/9[013-9]/commits*) echo 'tests: cover a case' ;;
+	*/issues/95/labels*) ;;
+	*/issues/96/labels*) echo harness ;;
+	*/issues/9[0346]/comments*) echo 'The defect before and the case after, on 909090909, 939393939, 585858585 and 969696969' ;;
+	*/commits/9090*/status\ *|*/commits/9393*/status\ *|*/commits/9696*/status\ *) ;;
+	*/actions/runs\?head_sha=9191*) echo failure ;;
 	api\ user\ *) echo cases ;;
 	api\ repos/example/gone\ *) echo '{"message": "Not Found"}'; exit 1 ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;

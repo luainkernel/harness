@@ -60,7 +60,7 @@ pr-prep skill's `conventions.md`, read before a commit or a pull request.
   rewrite, but as a port or a fix that brings its cases, passes `review.js` at `high`
   first; the rest spends no agent on a review, as the maintainer asked on 2026-11-22, "devemos
   atualizar o harness tb para contemplar mudancas mecanicas como essa sem queimar token".
-  `tools/checks/merge-guard.sh` refuses any other merge the session runs; `MERGE_OK=1` merges one he
+  `tools/checks/merge-guard.sh` judges each merge the session runs; `MERGE_OK=1` merges one he
   ordered merged in his own words.
 * A pull request of code reaches master only once the maintainer has reviewed it and approved it in his
   own words, `2214 aprovado`, which gives the session the merge. The answer to a decision, an approval he
