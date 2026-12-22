@@ -20,7 +20,9 @@
 # tools/checks/cases/implement-test.cases run it. A file that names "workflow": "land" runs land.js in place:
 # its args hold pr, github, scratch, repo and permission under what the launch passes, land maps to the answer
 # of the agent that lands the pull request and read to the reader's, absent where either died, and throws maps
-# either word to the message its run throws with. A result maps fields of the run's result to the JSON they
+# either word to the message its run throws with. A file that names "workflow": "review" runs review.js, whose
+# args hold pr, branch, head and base beside github, scratch and repo, and review maps to the answer of the
+# agent that reviews. A result maps fields of the run's result to the JSON they
 # must hold, and the script exits 1 and prints each that differs.
 #
 # Usage: bash tools/implement-test.sh <answers.json>

@@ -155,7 +155,9 @@ const THEIRS = !a.pr ? '' : ` Read who opened the pull request before your first
 make none, \`user.login\` of \`${api(`repos/${github}/pulls/${a.pr}`)}\`, against the account that posts, \`login\` of
 \`${api('user')}\`: where they differ, or the account cannot be read, \`${a.branch}\` is the author's and takes nothing
 from this review, and the fixups go to \`refs/heads/review/${a.pr}-fixups\` in its place, a branch of ours the review
-links as suggestions. Your answer's theirs says so.`
+links as suggestions. Your answer's theirs says so. The review is then posted on \`${a.head}\`, so each finding's
+file and line in your answer are that commit's, a line a hunk of \`git diff ${a.base}...${a.head}\` adds or keeps,
+never your tip's.`
 
 // a SHA handed by hand can name no commit, and the branch's tip, which an agent then reaches for, is not the one meant
 const NAMED = (shas, answer) => `Resolve ${[...new Set(shas.filter(Boolean))].map(s => `\`${s}\``).join(', ')} once
@@ -426,8 +428,11 @@ const FINDINGS = {
   properties: {
     ready: { type: 'boolean', description: 'whether the tree of your tip, your fixups included, can merge: a defect a fixup of yours closed leaves it true, folded or not, since agent-review.sh reads it of that tree' },
     findings: { type: 'array', items: { type: 'object', properties: {
-      file: { type: 'string' }, line: { type: 'integer' }, what: { type: 'string' }, disposition: { type: 'string' },
-    }, required: ['file', 'what', 'disposition'] } },
+      file: { type: 'string' },
+      line: { type: 'integer', description: 'the line of file on the commit the review is posted on, your tip, or the head handed where theirs, one a hunk of the pull request\'s diff there adds or keeps; 0 where the finding has none' },
+      unanchored: { type: 'string', description: 'why the finding has no line in that diff, where line is 0; empty where line names one' },
+      what: { type: 'string' }, disposition: { type: 'string' },
+    }, required: ['file', 'line', 'unanchored', 'what', 'disposition'] } },
     fixups: { type: 'array', items: { type: 'string' } },
     tip: { type: 'string', description: 'the full SHA of the branch tip after every fixup' },
     coverage: { type: 'string', description: 'the matrix the change is held to, and what nothing on this kernel can see' },

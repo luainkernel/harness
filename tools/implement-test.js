@@ -3,18 +3,24 @@
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
-// Runs implement.js, or land.js, over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
+// Runs implement.js, land.js or review.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
 const fs = require('fs')
 const path = require('path')
 const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
-const land = answers.workflow === 'land'
 const skills = path.join(__dirname, '..', '.agents', 'skills')
+// each workflow's script and what a launch of it names beyond github, scratch and repo
+const workflows = {
+  implement: ['implement-issue/implement.js', { issue: 1, effort: 'low' }],
+  land: ['implement-issue/land.js', { pr: 1, permission: 'p' }],
+  review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0' }],
+}
+const [script, named] = workflows[answers.workflow || 'implement']
 // the Workflow tool runs a script as the body of an async function, so it may return and await at its top
 const compile = file => new (Object.getPrototypeOf(async function () {}).constructor)(
   'args', 'agent', 'workflow', 'log', 'phase', fs.readFileSync(file, 'utf8').replace(/^export /m, ''))
-const run = compile(path.join(skills, 'implement-issue', land ? 'land.js' : 'implement.js'))
-const args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...(land ? { pr: 1, permission: 'p' } : { issue: 1, effort: 'low' }), ...answers.args }
+const run = compile(path.join(skills, script))
+const args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...named, ...answers.args }
 // what the run hands an agent, its prompt, or a nested review, its arguments as JSON, lacks of the strings
 // prompted lists under the first word of the agent's label or under review
 const lacking = []
