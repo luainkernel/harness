@@ -47,7 +47,11 @@
 # that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
 # null and a line of text; for gh api's other endpoints, a JSON array of labels, a workflow dispatch whose inputs
 # name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision
-# and title conventions, and titled/ is a clone of it carrying that file.
+# and title conventions, and titled/ is a clone of it carrying that file. For a title of an issue, the gh on
+# stub/ answers the open issues of luainkernel/lunatik, and those of {owner}/{repo} where gh runs in a clone of
+# it, through the --jq filter of the call: two pages, the second only to --paginate, a pull request among
+# them; and the title of each of those and of the closed issues, but of #404, which it does not answer. The
+# JSON gh api sends to open an issue under one of those titles, and a file that holds it.
 # Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
 # beside it a body that names it. Bodies that name acme/ledger#4 at a line's start, a URL of
@@ -124,10 +128,23 @@ printf 'A table.\n\nThe table test is a flake.\n' > table.md
 printf 'A fifo.\n\nThe buffer holds a page.\n' > new.md
 printf 'The test machines revert slowly.\n\nThe maintainer asked the administrator to revert them. Nothing a script calls changes.\n' > third.md
 printf 'The test machines revert slowly.\n\nsudo -n true failed: Permission denied. Ask the administrator, @alice, to revert them. Nothing a script calls changes.\n' > third-named.md
+# the open issues the gh on stub/ answers, a page a file, and the closed ones
+jq -n '[{number: 5, title: "ring: a wake is dropped"}, {number: 25, title: "ring: a buffer is pinned", pull_request: {}}]' > open.json
+jq -n '[{number: 130, title: "ring: an entry is leaked"}]' > open-next.json
+jq -n '[{number: 6, title: "ring: a lock is held"}, {number: 9, title: "ring: a wake is dropped"}]' > others.json
 mkdir -p stub
 cat > stub/gh <<STUB
 #!/bin/sh
 case "\$*" in
+	*"repos/luainkernel/lunatik/issues?state=open&per_page=100"*|*"repos/{owner}/{repo}/issues?state=open&per_page=100"*)
+		[ "\$(git remote get-url origin)" = https://github.com/luainkernel/lunatik.git ] || exit 1
+		for filter; do :; done
+		jq -r "\$filter" "$PWD/open.json"
+		case " \$* " in *" --paginate "*) jq -r "\$filter" "$PWD/open-next.json" ;; esac ;;
+	*"/issues/404 --jq select"*) exit 1 ;;
+	*"/lunatik/issues/"*" --jq select"*|*"{repo}/issues/"*" --jq select"*)
+		number=\${2##*/}
+		jq -s -r "add[] | select(.number == \$number) | \$4" "$PWD/open.json" "$PWD/open-next.json" "$PWD/others.json" ;;
 	*"/lunatik/issues/5 --jq .body"|*"{repo}/issues/5 --jq .body") cat "$PWD/fifo.md" ;;
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
@@ -172,6 +189,8 @@ printf 'The probe reads %s\n' "$home" > leak.title
 printf 'The probe reads a path\n' > plain.title
 jq -n --arg home "$home" '{title: "The probe reads \($home)"}' > leak-title.json
 jq -n '{title: "The probe reads a path"}' > plain-title.json
+jq -n --rawfile body new.md '{title: "ring: a wake is dropped", body: $body, labels: ["severity: low"]}' > taken.json
+printf 'ring: a wake is dropped\n' > taken.title
 jq -n '{head: "fifo-test", base: "master"}' > nobody.json
 : > empty.json
 { cat nobody.json; echo "}"; } > trailing.json

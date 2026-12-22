@@ -428,7 +428,19 @@ implement-issue workflow reads through curl and writes nothing. An issue a write
 refuses a finding whose stimulus reaches into the runtime's own bookkeeping, the registry, a class metatable
 or an object's `__gc`, out of contract by `kernel.md`, and `CONTRACT_OK=1` opens it where a script using the API as documented
 reaches the same path. A new issue carries its severity as the repository's label, which
-the guard refuses to open it without. A new issue whose body names a path under the mount the project
+the guard refuses to open it without. An issue opens, or is renamed, under
+no title an open issue of its repository has, and the refusal names that issue: a finding filed twice, or an edit into
+another issue's title, left two under one title and split what was said of the defect (luainkernel/harness#667). The
+title is compared whole, as the guard reads it from an option, a gh api field, its file or the JSON of `--input`, with
+the open issues GitHub lists, a pull request being none. An edit that leaves an issue its own title passes, one of a
+closed issue too, and so does an edit of a pull request through its issue: where an open issue has the new title, GitHub
+is asked for the title of the number the edit names, and an edit that names two is held as a new issue is. GitHub is
+asked where gh runs the write, with the credential the command carries, one request for each hundred open issues and
+pull requests, five and some five seconds for luainkernel/lunatik's 486 on 2026-12-22, and one more for an edit that
+meets a title. The listing, that question and the one that tells a pull request's edit from an issue's run 30 seconds
+at most each, since a hook past its own time lets the call run unread. A lookup GitHub does not answer refuses
+nothing: the guard says so in the `additionalContext` it prints as it passes, and its other checks hold. A `gh issue reopen` sets no title and is not
+read. A new issue whose body names a path under the mount the project
 carries the harness through is refused unless it is posted to the repository of the layer that holds the
 path, the layer's or the harness's, the submodule of the mount the path lies in (`project_holders` in
 `project.sh`, read from the checkout's submodules and no list of names), and the refusal names that
