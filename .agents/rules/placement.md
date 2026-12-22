@@ -27,7 +27,9 @@ one place, and the check that holds it:
 * What speaks of one project alone goes to its own `AGENTS.md`, rules, checks or skills, under names
   the mount does not use. A file the project keeps its own at a path the mount tracks, its
   `tools/checks/pre-commit` that runs the mount's first, is listed in the `own` key of its
-  `.agents/harness.conf`, an extended regex over its paths, which `placement-guard.sh` reads.
+  `.agents/harness.conf`, an extended regex over its paths, which `placement-guard.sh` reads. In a
+  layer the key matches no other path of the mount that the layer does not carry at HEAD, as
+  `converging.sh` holds, so it is no way to keep a copy of a skill.
 * What a layer adds goes under names of its own, in the layer's tree. A file it still converges into
   the mount's, a skill by its directory, is listed under the `converging` key of its
   `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed;

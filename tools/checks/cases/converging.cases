@@ -29,3 +29,11 @@ fails	key-both
 silent	key-first
 # a name dropped from the key with the file it names
 silent	key-shrunk
+# the own key widened over paths the mount holds that the layer does not carry at HEAD, and one introduced with the copy it exempts
+fails	own-wide
+fails	own-skill
+# the own key introduced with the pre-commit it names, over what the layer carries at HEAD, and one narrowed with
+# the copy it dropped
+silent	own-both
+silent	own-first
+silent	own-shrunk

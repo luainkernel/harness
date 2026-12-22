@@ -7,10 +7,14 @@
 # a path the harness mount holds, under tools/, .agents/ or .claude/hooks/, or inside a skill directory of
 # a name the mount's holds, which its converging key does not list or its own key does not match, and each
 # path under a listed one that the commit adds lines to, and each entry the commit adds to the key that
-# names nothing the layer carries at HEAD: a copy that was edited once passes copies.sh, and from then on
-# every session improves the copy and the base never gets the fix (luainkernel/harness#359). The key
-# lists what the layer still converges and only shrinks: the commit that introduces it lists what the
-# layer carries, and no later one adds a file under it or a name to it. A link and a mount are no copy. It
+# names nothing the layer carries at HEAD, and each path the mount holds that its own key matches and
+# that the key at HEAD did not, unless the layer carries it at HEAD or it is tools/checks/pre-commit, which
+# a layer keeps its own to run the mount's: a copy that was edited once passes copies.sh, and from then on
+# every session improves the copy and the base never gets the fix (luainkernel/harness#359). The key lists
+# what the layer still converges and only shrinks: the commit that introduces it lists what the layer
+# carries, and no later one adds a file under it or a name to it, and the own key, which exempts what its
+# regex matches, widens over no other path the layer does not already carry, so a regex that reaches a
+# skill is no way to keep a copy of it. A link and a mount are no copy. It
 # reads the index against HEAD, so pre-commit, which the Checks run of a layer stages a pull request's diff
 # for, holds each commit and each pull request; a checkout that is no layer is not read, and one whose mount
 # is not checked out says on stderr that nothing was compared. Exits 1 when it names one.
@@ -56,6 +60,18 @@ while IFS=$'\t' read -r added _ path; do
 done < <(git -c core.quotePath=false diff --cached --numstat --no-renames)
 
 carriedhead=$(git -c core.quotePath=false ls-tree -r HEAD -- "${paths[@]}" 2> /dev/null | carried)
+
+# the paths the mount holds that the extended regex <own> matches: what the own key exempts, beside the
+# pre-commit that runs the mount's, which a layer keeps from the commit that adds it
+exempt() {
+	[ -z "$1" ] || git -C "$top/$mount" ls-files -- "${paths[@]}" | grep -vxF tools/checks/pre-commit | grep -E -- "$1"
+}
+
+while read -r path; do
+	[ -n "$path" ] && ! grep -qxF -- "$path" <<< "$carriedhead" &&
+		found+="converging: the own key now exempts $path, a path the mount holds that the layer does not carry at HEAD"$'\n'
+done < <(comm -13 <(exempt "$(conf HEAD: own)" | sort -u) <(exempt "$own" | sort -u))
+
 while read -r entry; do
 	[ -n "$entry" ] || continue
 	while read -r path; do
