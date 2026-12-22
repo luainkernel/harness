@@ -25,34 +25,88 @@
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
 # the credential the command carries, does not answer is such a pull request. It blocks too a branch merge, a gh
 # api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is the
-# default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Either runs under MERGE_OK=1, an assignment before
-# it (marked, commands.sh), set when the maintainer ordered that merge in his own words; silent (exit 0) on
-# everything else, and in a project that replaces the merge convention (project.sh). Reads the command
-# field of the raw hook input through commands.sh, as stacked-guard.sh does.
+# default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Those two spellings,
+# gh pr merge and the REST endpoints named with their repository, are the ones it judges, with no query string and
+# no --auto, and it blocks every other it knows of a merge: a write to another endpoint or gh command that names
+# one (merging, gh_merge), and a GraphQL call of a mutation that merges, or that queues or schedules a merge. Each
+# runs under MERGE_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered that merge
+# in his own words; silent (exit 0) on everything else, and in a project that replaces the merge convention
+# (project.sh). Reads the command field of the raw hook input through commands.sh, as stacked-guard.sh does.
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
 
-# a cheap bail on the command's words; the command itself decides below
-case "$(command_words "$input")" in
-	*gh*merge*|*merge*gh*|*"gh pr "*|*"gh -"*) ;;
+# a cheap bail on the command's words, in no order, since a variable may name the endpoint before gh runs; the
+# command itself decides below
+words=$(command_words "$input")
+case $words in
+	*gh*) ;;
+	*) exit 0 ;;
+esac
+case $words in
+	*[Mm]erge*|*graphql*|*"gh pr "*|*"gh alias "*|*"gh -"*) ;;
 	*) exit 0 ;;
 esac
 project_keeps merge "$(input_cwd "$input")" || exit 0
 
-cmds=$(commands "$input")
-merges=$(gh_writes "$cmds" 'pr merge' '^repos/[^/]+/[^/]+/pulls/[0-9]+/merge$')
-marked MERGE_OK '^([^ ]*/)?gh (pr merge|api repos/[^/ ]+/[^/ ]+/pulls/[0-9]+/merge)( |$)' "$input" && merges=
-# the branch merges, read as words, so a quoted value, as a message that holds -X GET, is one word
-branches=$(gh_writes "$(gh_commands "$input" words)" '' '^repos/[^/]+/[^/]+/merges$')
-marked MERGE_OK '^([^ ]*/)?gh api repos/[^/ ]+/[^/ ]+/merges( |$)' "$input" && branches=
-[ -n "$merges$branches" ] || exit 0
+# the endpoints that merge, or let an agent merge, and the two the guard judges, which name their repository:
+# a spelling an issue finds goes in the first, or in gh_merge or mutations below
+merging='/pulls/[^/]+/(merge[^/]*|agent-merge)$|/merges$|/merge-upstream$|merge[^/]*[$`]'
+pulled='repos/[^/ ]+/[^/ ]+/pulls/[0-9]+/merge'
+branched='repos/[^/ ]+/[^/ ]+/merges'
+# the gh commands that merge, gh pr merge aside, and those that define one, an alias of an expansion that names a
+# merge or comes from stdin
+gh_merge='^([^ ]*/)?gh ([^ -][^ ]* )?([a-z][a-z-]*)?merge[a-z-]*( |$)|^([^ ]*/)?gh stack (.* )?merge( |$)|^([^ ]*/)?gh (ext|extensions?) exec [^ ]+ [a-z-]*merge|^([^ ]*/)?gh alias (set|import) (.*[Mm]erge|(.* )?-( |$))'
+# the GraphQL mutations that merge a branch, a pull request, or queue or schedule its merge
+mutations='mergeBranch|mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest'
+
+# the commands the hook input <input> runs with no marker: one it lifts is no merge to judge
+unmarked() {
+	marked MERGE_OK '' "$1" list
+}
+# read as words, so a quoted value, as a message that holds -X GET, is one word; the query string of an
+# endpoint, which GitHub may read in place of a field, is the word after it
+cmds=$(QUERIED=1 gh_commands "$input" unmarked)
+merges=$(gh_writes "$cmds" 'pr merge' "^$pulled\$")
+branches=$(gh_writes "$cmds" '' "^$branched\$")
+
+# whether the GraphQL call <call> runs one of the mutations: its query read from its fields, and, where it names
+# one, from the file a field or --input gives and from the command's own text, which holds what a heredoc feeds
+# stdin and what the command writes to that file before gh reads it; a query it reads from stdin is taken as one
+# where no heredoc holds it, or where the heredoc or the here-string opens with what the shell expands
+runs_merge() {
+	local query files file text expanded='<<(<|[^[:space:]]+[[:space:]]*'$'\n'')[[:space:]]*"?[$`]'
+	query=$(gh_fields "$1" query)
+	files=$(sed -n 's/^@//p' <<< "$query"; gh_body "$1" | sed -n 's/^input //p')
+	if [ -n "$files" ]; then
+		text=$(command_text "$input")
+		grep -qx -- - <<< "$files" && [[ $text != *'<<'* || $text =~ $expanded ]] && return
+		query+=$'\n'$text
+		while IFS= read -r file; do
+			query+=$'\n'$(cat -- "${file//$US/ }" 2> /dev/null < /dev/null)
+		done <<< "$files"
+	fi
+	grep -qwE "$mutations" <<< "$query"
+}
+# the other spellings of a merge
+others=$(
+	gh_writes "$cmds" '' "$merging" | grep -Ev "^[^ ]+ api ($pulled|$branched)( |\$)"
+	grep -E "$gh_merge" <<< "$cmds" | grep -Ev '^([^ ]*/)?gh pr merge( |$)| --help( |$)'
+	while IFS= read -r call; do
+		[ -z "$call" ] || ! runs_merge "$call" || printf '%s\n' "$call"
+	done <<< "$(gh_writes "$cmds" '' '(^|/)graphql$')"
+)
+[ -n "$merges$branches$others" ] || exit 0
 
 refuse() {
 	echo "merge-guard: $1. The session merges only a harness pull request review.js passed (CONVENTIONS.md, \"Patches and commits\"); one the maintainer ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
 	exit 2
 }
+
+[ -z "$others" ] || refuse "a merge, or one queued or scheduled, in a spelling the guard does not judge, or a GraphQL query it cannot read from stdin, $(grep -m 1 . <<< "${others//$US/ }" | cut -c 1-120): merge a pull request with gh pr merge --rebase or gh api -X PUT repos/<owner>/<name>/pulls/<N>/merge -f merge_method=rebase, and hand a query to gh api graphql in a field or a file"
+! grep -qE '^[^ ]+ api [^ ]+ \?' <<< "$merges"$'\n'"$branches" || refuse "a merge endpoint with a query string, whose base or method GitHub may read in place of the fields: pass them as fields"
+! grep -qE ' --auto(=(1|t|T|true|True|TRUE))?( |$)' <<< "$merges" || refuse "--auto merges later, at whatever head the branch holds then, which no guard judges"
 
 token=$(gh_token "$input")
 # gh prints the body of an error where the answer would be, so an answer is printed only where gh

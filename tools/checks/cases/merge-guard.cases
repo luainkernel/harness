@@ -217,6 +217,114 @@ pass	gh api repos/luainkernel/lunatik/merges
 pass	gh api -X GET repos/luainkernel/lunatik/merges -f base=master
 pass	echo "gh api repos/luainkernel/lunatik/merges -f base=master -f head=b"
 pass	MERGE_OK=1 gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
+# the words the parser reads decide, in no order and past a redirection, a variable and a quoted value: a merge of a
+# pull request spelt as the guard judges it is judged however it stands
+block	gh 2>/dev/null pr merge 7 --squash
+block	gh pr 2>&1 merge 7 --squash
+block	p=repos/luainkernel/lunatik/pulls/7/merge; gh api -X PUT $p
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f commit_title="drop -X GET"
+block	v=merge; gh pr $v 7 --squash
+pass	MERGE_OK=1 gh 2>/dev/null pr merge 7 --squash
+pass	MERGE_OK=1 gh pr 2>&1 merge 7 --squash
+pass	p=repos/luainkernel/lunatik/pulls/7/merge; MERGE_OK=1 gh api -X PUT $p
+pass	MERGE_OK=1 gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f commit_title="drop -X GET"
+pass	v=merge; MERGE_OK=1 gh pr $v 7 --squash
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f commit_title="drop -X GET"
+# neither --auto, which merges whatever head the branch holds later, nor an endpoint with a query string, whose base or
+# method GitHub may read in place of the fields, is a merge the guard judges
+block	tok=$(cat key); GH_TOKEN=$tok gh pr merge 7 --rebase --auto
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT 'repos/luainkernel/lunatik/pulls/7/merge?merge_method=squash' -f merge_method=rebase
+block	gh api 'repos/luainkernel/lunatik/merges?base=master' -f base=other -f head=b
+block	gh api 'repos/luainkernel/lunatik/merges?base=master' --input other.json
+pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge 7 --rebase --auto=false
+pass	MERGE_OK=1 gh pr merge 7 --rebase --auto
+pass	MERGE_OK=1 gh api -X PUT 'repos/luainkernel/lunatik/pulls/7/merge?merge_method=squash' -f merge_method=rebase
+pass	MERGE_OK=1 gh api 'repos/luainkernel/lunatik/merges?base=master' -f base=other -f head=b
+pass	MERGE_OK=1 gh api 'repos/luainkernel/lunatik/merges?base=master' --input other.json
+# every other spelling of a merge the guard knows is refused, to be spelt as it judges: another endpoint, the merge of
+# a fork from its upstream and the merge an agent is set to run among them, or another gh command, one an alias would
+# hide included
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge-async
+block	gh api -X PUT repositories/1/pulls/7/merge
+block	gh api repositories/1/merges -f base=master -f head=b
+block	gh api repos/luainkernel/lunatik/merge-upstream -f branch=master
+block	gh api -X PUT agents/repos/luainkernel/lunatik/pulls/7/agent-merge -f a=b
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/$N/merge -f merge_method=rebase
+block	q='?base=master'; gh api repos/luainkernel/lunatik/merges$q -f base=other -f head=b
+block	gh stack merge 7 --yes
+block	gh stack --yes merge 7
+block	gh extension exec stack merge 7
+block	gh queue merge 7
+block	gh alias set m 'pr merge'
+block	gh alias set m - <<'E'\npr merge\nE
+block	gh alias set m - < key
+pass	MERGE_OK=1 gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge-async
+pass	MERGE_OK=1 gh api -X PUT repositories/1/pulls/7/merge
+pass	MERGE_OK=1 gh api repositories/1/merges -f base=master -f head=b
+pass	MERGE_OK=1 gh api repos/luainkernel/lunatik/merge-upstream -f branch=master
+pass	MERGE_OK=1 gh api -X PUT agents/repos/luainkernel/lunatik/pulls/7/agent-merge -f a=b
+pass	MERGE_OK=1 gh api -X PUT repos/luainkernel/lunatik/pulls/$N/merge -f merge_method=rebase
+pass	q='?base=master'; MERGE_OK=1 gh api repos/luainkernel/lunatik/merges$q -f base=other -f head=b
+pass	MERGE_OK=1 gh stack merge 7 --yes
+pass	MERGE_OK=1 gh stack --yes merge 7
+pass	MERGE_OK=1 gh extension exec stack merge 7
+pass	MERGE_OK=1 gh queue merge 7
+pass	MERGE_OK=1 gh alias set m 'pr merge'
+pass	MERGE_OK=1 gh alias set m - <<'E'\npr merge\nE
+# the marker lifts the refusal of the command it stands before, and of no other of the call
+block	MERGE_OK=1 gh stack merge 7 && gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge-async
+block	MERGE_OK=1 gh pr merge 9 --rebase && gh stack merge 7
+block	MERGE_OK=1 gh pr merge 7 --rebase && gh pr merge 7 --squash
+# and a read after the merge it lifts, as one that asks whether it merged, needs none
+pass	MERGE_OK=1 gh pr merge 7 --squash && gh api repos/luainkernel/lunatik/pulls/7/merge
+pass	MERGE_OK=1 gh api graphql -f query='mutation { mergeBranch(input: {}) { clientMutationId } }' && gh api graphql -f query='query { viewer { login } }'
+# a GraphQL mutation that merges, or that queues or schedules a merge, wherever the guard reads its query from: a
+# field, a file, the text that feeds stdin, or a file the command writes; and one it reads from stdin with no heredoc,
+# or from one the shell fills
+block	gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {pullRequestId: "x"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { mergeBranch(input: {}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { enqueuePullRequest(input: {}) { clientMutationId } }'
+block	gh api graphql -f query='mutation {\n  mergeBranch(input: {}) { clientMutationId } }'
+block	Q='mutation { mergeBranch(input: {}) { clientMutationId } }'; gh api graphql -f query="$Q"
+block	gh api graphql -F query=@merge.graphql
+block	gh api graphql --input merge.json
+block	gh api graphql -F query=@- <<'E'\nmutation { mergeBranch(input: {}) { clientMutationId } }\nE
+block	echo 'mutation { mergeBranch(input: {}) { clientMutationId } }' > new.graphql; gh api graphql -F query=@new.graphql
+block	cat merge.graphql | gh api graphql -F query=@-
+block	gh api graphql -F query=@- < merge.graphql
+block	gh api graphql -F query=@- <<< "$(cat merge.graphql)"
+block	Q=$(cat merge.graphql); gh api graphql -F query=@- <<< "$Q"
+block	gh api graphql -F query=@- <<E\n$(cat merge.graphql)\nE
+pass	MERGE_OK=1 gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'
+pass	MERGE_OK=1 gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {pullRequestId: "x"}) { clientMutationId } }'
+pass	MERGE_OK=1 gh api graphql -F query=@merge.graphql
+pass	MERGE_OK=1 gh api graphql --input merge.json
+pass	cat merge.graphql | MERGE_OK=1 gh api graphql -F query=@-
+# a read of a pull request or of its merge, a text that only speaks of one, and a gh or git command whose words hold
+# the letters pass
+pass	gh api repos/luainkernel/lunatik/pulls/7/merge-async/abc
+pass	gh api -X GET repos/luainkernel/lunatik/pulls/7/merge -f a=b
+pass	gh api graphql -f query='query { repository(owner: "a", name: "b") { pullRequest(number: 1) { mergeable mergeStateStatus autoMergeRequest { enabledAt } } } }'
+pass	gh api graphql -F query=@- <<'E'\nquery { viewer { login } }\nE
+pass	gh api graphql -F query=@- -f o=a <<'E'\nquery($o: String!) { user(login: $o) { login } }\nE
+pass	gh api graphql --input - <<< '{"query": "query { viewer { login } }"}'
+pass	gh api graphql -F query=@read.graphql
+pass	gh api graphql -f query='mutation { markPullRequestReadyForReview(input: {pullRequestId: "x"}) { pullRequest { mergeable } } }'
+pass	gh api graphql -f query='mutation { disablePullRequestAutoMerge(input: {pullRequestId: "x"}) { clientMutationId } }'
+pass	gh api -X DELETE repos/luainkernel/lunatik/git/refs/heads/merge-fix
+pass	gh api repos/luainkernel/merge-tool/issues/$N -f state=closed
+pass	gh api repos/luainkernel/lunatik/issues -f title='merge-guard: x' -F body=@b.md
+pass	gh pr list --search merged
+pass	gh pr list --state merged --search merge
+pass	gh issue list --search merged
+pass	gh browse tools/checks/merge-guard.sh
+pass	gh pr view merge-fix --json mergedAt
+pass	gh stack view
+pass	gh stack merge --help
+pass	gh alias set co 'pr checkout'
+pass	git merge-base HEAD origin/master; gh pr view 7
+pass	git commit -m 'gh pr merge' && gh pr view 7
 # a project that replaces the merge convention answers to a guard of its own
 # cwd: replaced
 pass	gh pr merge 7 --squash

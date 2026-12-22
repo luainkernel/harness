@@ -1743,12 +1743,12 @@ GH_CANON=$GH_VALUED'
 	# the words T[1] to T[m] after the noun and the verb of the gh command at i, or after its api, with
 	# T[at], the one word that is no option of gh api, its endpoint, before them as route spells it, and after it
 	# what route drops from a ? or a # on where that holds a $, a backtick or a brace expansion, which the shell may
-	# turn into more words
+	# turn into more words, and, for a reader that sets QUERIED, its query string
 	function gh_place(i, at, T, m,   j, k) {
 		k = i + 1 + (W[i + 1] != "api")
 		if (at)
 			W[++k] = route(T[at])
-		if (at && match(T[at], /[?#].*([$`]|\{[^}]*(,|\.\.))/))
+		if (at && (match(T[at], /[?#].*([$`]|\{[^}]*(,|\.\.))/) || queried && match(T[at], /\?.*/)))
 			W[++k] = substr(T[at], RSTART)
 		for (j = 1; j <= m; j++)
 			if (j != at)
@@ -1873,31 +1873,38 @@ assignments() {
 }
 
 # words, each command after the variables it runs under as NAME=value, a space a value holds the unit
-# separator, so that its lines are words' lines
+# separator, so that its lines are words' lines; with QUERIED set, the query string of a gh api endpoint is the
+# word after it
 assigned() {
-	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v keep=1 -v words=1 "$GH_CANON"
+	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v keep=1 -v words=1 -v queried="$QUERIED" "$GH_CANON"
 }
 # whether each command of the hook input <input> that the extended regex <run> matches, as words prints it,
 # runs under the marker <name>=1, an assignment before it as assigned reads it, its own or one of the shell
 # that reads it, the last value given deciding, and one does: the marker in a comment, in an echo, in
-# another command's words, after an export or with another value lifts nothing
+# another command's words, after an export or with another value lifts nothing. With <list>, it prints
+# instead each command <run> matches that carries no marker, its assignments taken off
 marked() {
 	# -v would read the backslashes in the regex as escapes
-	assigned "$3" | run="$2" awk -v name="$1" '
+	assigned "$3" | run="$2" awk -v name="$1" -v list="$4" '
 	BEGIN {
 		run = ENVIRON["run"]
 	}
 	{
 		match($0, /^([A-Za-z_][A-Za-z_0-9]*=[^ ]* )*/)
 		set = " " substr($0, 1, RLENGTH)
-		if (substr($0, RLENGTH + 1) !~ run)
+		bare_at = RLENGTH + 1
+		if (substr($0, bare_at) !~ run)
 			next
 		seen = 1
-		if (!sub(".* " name "=", "", set) || set !~ /^1 /)
+		if (!sub(".* " name "=", "", set) || set !~ /^1 /) {
 			bare = 1
+			if (list)
+				print substr($0, bare_at)
+		}
 	}
 	END {
-		exit !seen || bare
+		if (!list)
+			exit !seen || bare
 	}'
 }
 
