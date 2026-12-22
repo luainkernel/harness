@@ -30,9 +30,10 @@
 # (luainkernel/harness#687); where the call makes an alias the guard does not read, by an include key, a
 # renamed section, a key of another form or a value the shell writes, a word git has no command of is
 # refused. The tree is read where the command names it with a cd, pushd, -C,
-# --git-dir or GIT_DIR, its path literal or a variable an earlier command of the same shell surely
-# gives a literal value and no other word names; one named by another variable is read as the
-# directory the command runs from, or not at all (luainkernel/harness#150). The branch and the
+# --git-dir or GIT_DIR, exported by its own word or by a later export, its path literal or a variable an
+# earlier command of the same shell surely gives a literal value and no other word names; one named by
+# another variable is read as the directory the command runs from, or not at all (luainkernel/harness#150).
+# The branch and the
 # configuration are read as the hook finds them and as the git and gh commands before the push may leave
 # them (luainkernel/harness#663): a push of HEAD, @ or no refspec is refused where one of them may leave
 # HEAD on the trunk or on a branch the guard cannot read, a tree the call itself makes included, and one of

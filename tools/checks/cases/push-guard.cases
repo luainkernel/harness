@@ -228,6 +228,16 @@ block	git --git-dir=other/.git push --force-with-lease=b:ecdae44730b99450784c707
 pass	git --git-dir=feature/.git push origin b
 pass	GIT_DIR=feature/.git git push origin HEAD
 pass	export GIT_DIR=feature/.git; git push
+# a bare assignment an export gives git names the tree too, and one no export gives names none
+block	GIT_DIR=stopped/.git; export GIT_DIR; git push origin b
+block	GIT_DIR='stopped too/.git'; export GIT_DIR; git push origin b
+block	D=stopped; GIT_DIR=$D/.git; export GIT_DIR; git push origin b
+pass	GIT_DIR=stopped/.git; git push origin b
+pass	GIT_DIR=feature/.git; export GIT_DIR; git push origin b
+pass	GIT_DIR=stopped/.git; GIT_DIR=feature/.git; export GIT_DIR; git push origin b
+pass	GIT_DIR=stopped/.git; read GIT_DIR <<< feature/.git; export GIT_DIR; git push origin b
+# a value that holds an expansion is read in no tree, so the directory the command runs from is read
+block	GIT_DIR=$W; export GIT_DIR; git push origin HEAD
 pass	git --git-dir=other/.git push --force-with-lease=b:0a546312895b398d28f8dcd5157d2141c2ca0f67 origin b
 pass	PUSH_OK=1 GIT_DIR=stopped/.git git push origin b
 # the marker lifts as an assignment before the command it refuses, and in a comment, an echo or another command nothing

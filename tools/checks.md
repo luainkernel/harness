@@ -1729,7 +1729,9 @@ branch, so `git push origin 'refs/tags/*:refs/tags/*'` passes, and so does `git 
 which git reads as `refs/tags/master`; `master` alone stays a branch, a word git resolves
 (luainkernel/harness#664). A push with no refspec, or with `HEAD`,
 writes the branch of its tree, read where the command names the tree with a `cd`, `pushd`, `-C`,
-`--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included, its path
+`--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included and an
+`export GIT_DIR` after an assignment of its own, which `commands.sh` reads as one written with the value
+(luainkernel/harness#211), its path
 literal or a variable an earlier command of the same shell surely gives a literal value, by an
 assignment alone or an `export`, and no other word names, as `commands.sh` expands it; a tree named by
 another variable, unset, given by a substitution or by a command the shell may not run before the push
