@@ -21,7 +21,7 @@
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, brings two without their table, recommends an option for keeping
 # an API or for what it leaves undone, its size or a path nothing uses, or recommends one without naming
-# another it beats, prints the lines that do and exits 1; silent in a project that replaces the decision
+# each other option it beats, prints the lines that do and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 #
 # Usage: bash tools/checks/decision.sh <file>...
@@ -72,18 +72,27 @@ for file in "$@"; do
 		echo "$file: the recommendation rests on what its option leaves undone, its size or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs"
 		status=1
 	fi
-	# a recommendation says what its option buys over the one it beats, named by its letter
-	unnamed=$(printf '%s\n' "$paragraphs" | while IFS= read -r paragraph; do
+	# a recommendation says what its option buys over each other option offered above it, named by its letter
+	unnamed=$(printf '%s\n' "$paragraphs" | { previous=0; while IFS= read -r paragraph; do
+			from=$previous previous=${paragraph%%:*}
 			chosen=$(printf '%s\n' "$paragraph" | sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//; s/\bD[0-9]+ ?([A-E]([^A-Za-z]|$))/\1/' |
 				grep -oE '(^|[^A-Za-z])[A-E]([^A-Za-z]|$)' | head -1 | tr -cd 'A-E')
 			[ -n "$chosen" ] || continue
-			others=$(printf 'ABCDE' | tr -d "$chosen")
-			printf '%s\n' "$paragraph" | grep -qE "$rival[[:space:]]+(((a|o|à|ao|the) )?(op(ç|c)(ã|a)o|option) )?\(?[$others]([^A-Za-z]|$)" ||
-				printf '%s\n' "$paragraph" | cut -c1-160
-		done)
+			# the options lettered since the recommendation before, each one it beats; where none, any other
+			offered=$(printf '%s\n' "$said" | sed -n "$((from + 1)),$((previous - 1))p" | grep -iE "$option" |
+				sed -nE 's/^[[:space:]>*-]*(\*\*)?\(?([a-eA-E])\).*/\2/p' | tr 'a-e' 'A-E' | tr -d "$chosen\n")
+			[ -n "$offered" ] && others=$offered || others=$(printf 'ABCDE' | tr -d "$chosen")
+			named=$(printf '%s\n' "$paragraph" | grep -oE "$rival[[:space:]]+(((a|o|à|ao|the) )?(op(ç|c)(ã|a)o|option) )?\(?[$others]([^A-Za-z]|$)" |
+				grep -oE '[A-E]([^A-Za-z]|$)' | tr -cd 'A-E')
+			if [ -n "$offered" ]; then
+				[ -z "$(printf '%s' "$offered" | tr -d "$named")" ] || printf '%s\n' "$paragraph" | cut -c1-160
+			else
+				[ -n "$named" ] || printf '%s\n' "$paragraph" | cut -c1-160
+			fi
+		done; })
 	if [ -n "$unnamed" ]; then
 		printf '%s\n' "$unnamed" | sed "s|^|$file:|"
-		echo "$file: the recommendation names no option it beats; say what it buys over that one, by its letter: \"B, because over A it ...\""
+		echo "$file: the recommendation does not say what it buys over each other option; name each by its letter: \"B, because over A it ... and over C it ...\""
 		status=1
 	fi
 	options=$(grep -ciE "$option" "$file")

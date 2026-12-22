@@ -25,7 +25,11 @@ fails	Decisão D1: qual trava a varredura toma.\n\nA) o mutex\nB) o spinlock\n\n
 silent	Decisão D1: qual trava a varredura toma.\n\nA) o mutex\nB) o spinlock\n\nRecomendo D1B, porque sobre A ela nunca dorme.
 # the ID is not the letter: the option recommended is the one after it, which the one it beats differs from
 fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\n\nRecommendation: D1 B, because over B it never sleeps.
-silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\nD) none\n\nRecommendation: D1 B, because over D it never sleeps.
+fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\nD) none\n\nRecommendation: D1 B, because over D it never sleeps.
+silent	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\nD) none\n\nRecommendation: D1 B, because over A and over C and over D it never sleeps.
+# each option offered above a recommendation is named by it, and one offered above another decision's is not
+fails	Decision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\n\nRecommendation: D1 B, because over A it never sleeps.
+silent	| D1 | which lock | A, B, C | B |\n| D2 | which name | A, B | A |\n\nDecision D1: which lock the walk takes.\n\nA) the mutex\nB) the spinlock\nC) rcu\n\nRecommendation: D1 B, because over A it never sleeps and over C it needs no grace period.\n\nDecision D2: which name.\n\nA) old\nB) new\n\nRecommendation: D2 A, because over B the callers find it by the name they search.
 
 # a recommendation that keeps what stands says it in other words than "sem mudar o contrato", and the
 # maintainer asked what each bought (luainkernel/luaebpf#164, D715): "o contrato da #78 e os casos do
