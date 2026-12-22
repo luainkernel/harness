@@ -69,3 +69,11 @@ odd blank 'a b.c'
 odd accented 'é.c'
 odd bracketed 'a[b].c'
 
+# escaped, a C file with the long function renamed to a name git quotes even under core.quotePath=false, taking an edit of another one
+renamed escaped a.c 'b".c' "sed -i '/short_one/,\$ s/n += 1;/n += 2;/' 'b\".c'" <<< "$long"$'\n\n'"$short"
+# pattern, a[b].sh, whose third line runs inline code, edited further down, and ab.sh, edited at its third line
+git init -q -b master pattern && cd pattern && printf '%s\n' 'a=1' 'b=2' 'python3 -c 1' 'c=3' > 'a[b].sh' &&
+	printf '%s\n' 'd=1' 'e=2' 'f=3' > ab.sh && git add . && git commit -q -m 'lesson: start' &&
+	git tag pattern-base && sed -i 's/c=3/c=4/' 'a[b].sh' && sed -i 's/f=3/f=4/' ab.sh &&
+	git commit -q -am 'lesson: edit both' && git tag pattern-head && cd .. || exit 1
+

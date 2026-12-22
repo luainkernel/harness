@@ -41,3 +41,9 @@ named	blank-base blank-head
 named	accented-base accented-head
 # cwd: bracketed
 named	bracketed-base bracketed-head
+# and git is given a path as it is: a long function a renamed file already held is not named where git quotes its
+# new name, nor a line that stands in a file whose name is a pattern that another edited file matches
+# cwd: escaped
+silent	escaped-base escaped-head
+# cwd: pattern
+silent	pattern-base pattern-head

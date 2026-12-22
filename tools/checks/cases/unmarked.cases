@@ -109,3 +109,8 @@ status 1	project path rule
 status 1	bumped plain shared
 # env: EXPECT=copies: harness holds no checkout of the harness, so nothing was compared\ncontext-budget: harness holds no checkout of the harness, so nothing of it was counted\nunmarked: harness holds no checkout of the harness, so nothing was compared
 silent	bare plain passage
+
+# a new file whose name is a pattern that a tracked one matches is read as a new one
+# env: BASH_ENV=
+# cwd: pattern
+fails	.agents/rules/a[b].md

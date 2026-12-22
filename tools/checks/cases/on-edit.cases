@@ -12,6 +12,10 @@ silent	{"file_path": "gone.txt", "content": "the key"}
 # and so is a file renamed since HEAD, against the file of the old name
 silent	{"file_path": "moved.txt", "content": "the key"}
 block	{"file_path": "movedleak.txt", "content": "the key"}
+# an untracked file whose name is a pattern that a tracked one matches is read whole
+block	{"file_path": "*.txt", "content": "the key"}
+# and a tracked one on the lines the edit added, though its name holds a colon or what a regex reads
+silent	{"file_path": "k[e]y:s.txt", "content": "the key"}
 # a passage of the project's AGENTS.md that names nothing of it is handed back
 block	{"file_path": "AGENTS.md", "content": "the lesson"}
 # tool: Edit

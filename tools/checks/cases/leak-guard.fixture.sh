@@ -9,7 +9,8 @@
 # Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
 # which only reads and names a write in a comment, and one for each other write, exec.sh run by its
 # path; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
-# harness/, with a write under its tools/ tracked and one untracked, and a write under the project's own
+# harness/, with a write under its tools/ tracked, one untracked and one untracked whose name is a pattern the
+# tracked one matches, which pattern.sh links to, and a write under the project's own
 # tools/, which no harness holds.
 #
 # Usage: bash tools/checks/cases/leak-guard.fixture.sh <dir>
@@ -47,7 +48,8 @@ track() {
 	git init -q "$1" && git -C "$1" add -- "${@:2}"
 }
 mkdir -p mount/harness/tools/checks mount/harness/tools/write mount/tools || exit 1
-cp post.sh mount/harness/tools/write/post.sh && cp post.sh mount/harness/tools/new.sh &&
+cp post.sh mount/harness/tools/write/post.sh && cp post.sh mount/harness/tools/new.sh && cp post.sh 'mount/harness/tools/write/pos?.sh' &&
+	ln -s 'mount/harness/tools/write/pos?.sh' pattern.sh &&
 	cp post.sh mount/tools/post.sh && : > mount/harness/tools/checks/commands.sh || exit 1
 track mount/harness tools/write/post.sh tools/checks/commands.sh && track mount tools/post.sh
 

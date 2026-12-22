@@ -5,6 +5,8 @@
 # a sequence a file adds that another file of the tree spells, over other values, and one two new files handed together spell
 fails	tree/lib/b.c
 fails	tree/lib/p.c tree/lib/q.c
+# and so do two whose names are patterns that committed files match
+fails	tree/lib/r[s].c tree/lib/t[u].c
 # one call three times, and a file edited on a line of no call, whose sequence the tree already spelled
 silent	tree/lib/same.c
 silent	tree/lib/old.c

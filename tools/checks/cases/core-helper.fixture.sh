@@ -9,7 +9,8 @@
 # which spells it too, committed, and uncommitted beside them lib/b.c, which spells it over other values,
 # lib/same.c, which calls one function three times, lib/p.c and lib/q.c, which spell a sequence of their
 # own, and lib/o1.c to lib/o4.c, each a sequence that only a committed file of lib/vendor/, tests/, lib/linux/
-# or src/ spells; lib/b.c and lib/p.c again under tests/, lib/vendor/, lib/linux/ and, outside the code
+# or src/ spells; lib/r[s].c and lib/t[u].c, which spell another of their own, their names patterns that
+# lib/rs.c and lib/tu.c, committed, match; lib/b.c and lib/p.c again under tests/, lib/vendor/, lib/linux/ and, outside the code
 # key, src/; and an edit of lib/old.c that adds a line of no call; and bare/, whose conf names no helper header,
 # holding lib/a.c and lib/b.c.
 #
@@ -29,6 +30,8 @@ other() { printf 'static int %s(lua_State *L)\n{\n\tlua_newtable(L);\n\tfill_fie
 for tree in tree bare; do
 	git init -q -b master "$tree" && mkdir -p "$tree/.agents" "$tree/lib/linux" "$tree/tests" "$tree/lib/vendor" "$tree/src" || exit 1
 	fail first err 2 > "$tree/lib/a.c"
+	echo 'int rs;' > "$tree/lib/rs.c"
+	echo 'int tu;' > "$tree/lib/tu.c"
 done
 printf 'code=^(lib|tests)/\ngenerated=^lib/linux/\nvendored=^lib/vendor/\ntests=^tests/\nhelper=core.h\n' > tree/.agents/harness.conf
 printf 'code=^lib/\n' > bare/.agents/harness.conf
@@ -40,6 +43,9 @@ done
 
 fail second -EINVAL 2 > tree/lib/b.c
 printf 'static int same(lua_State *L)\n{\n\tlua_pushnil(L);\n\tlua_pushnil(L);\n\tlua_pushnil(L);\n}\n' > tree/lib/same.c
+third() { printf 'static int %s(lua_State *L)\n{\n\tlua_createtable(L, 0, 2);\n\tset_bounds(L, 3);\n\treturn 1;\n}\n' "$1"; }
+third one > 'tree/lib/r[s].c'
+third two > 'tree/lib/t[u].c'
 other first > tree/lib/p.c
 other second > tree/lib/q.c
 for file in tests/p.c lib/vendor/p.c lib/linux/p.c src/p.c; do other third > "tree/$file"; done
