@@ -39,8 +39,9 @@
 # repository named harness. #52 is #7 with one of its two workflow runs pending, as a run its concurrency
 # group holds waits. #58 to #65 bump the mount, harness, to the commit #10 pins, with the files the mount's scripts
 # write: #58 carries its settings and its CLAUDE.md as those scripts write them over the project, #59 settings
-# whose hooks are not the ones written, #60 settings that change a key but hooks, #61 a CLAUDE.md that is not the
-# imports written, #62 the CLAUDE.md alone, #63 is #58 with a check beside them, #64 changes both and not the mount,
+# whose hooks are not the ones written, #60 settings
+# that change a key the scripts do not write, #100 settings that set a variable a guard reads, #61 a CLAUDE.md that
+# is not the imports written, #62 the CLAUDE.md alone, #63 is #58 with a check beside them, #64 changes both and not the mount,
 # #65 is #58 of a project whose .agents/harness.conf replaces the conventions, #66 removes the settings, #67 is #58 pinning
 # a commit that is not on the harness's trunk, which a bump is refused for, #68 changes the submodule lua, which is not the harness, beside the
 # written files, and #69 is #58 whose tarball GitHub does not answer for, #68's and #69's heads carrying no agent-review
@@ -98,6 +99,7 @@ variant() {
 variant 5858585858585858585858585858585858585858 true
 variant 5959595959595959595959595959595959595959 sh -c "jq '.hooks.PreToolUse = []' .claude/settings.json > s.new && mv s.new .claude/settings.json"
 variant 6060606060606060606060606060606060606060 sh -c "jq '.attribution.sessionUrl = true' .claude/settings.json > s.new && mv s.new .claude/settings.json"
+variant 6061606160616061606160616061606160616061 sh -c "jq '.env.HARNESS_JUDGED = \"o/r\"' .claude/settings.json > s.new && mv s.new .claude/settings.json"
 variant 6161616161616161616161616161616161616161 sh -c "echo @NOTES.md >> CLAUDE.md"
 variant 6262626262626262626262626262626262626262 true
 variant 6363636363636363636363636363636363636363 true
@@ -210,7 +212,7 @@ case "$*" in
 	*/pulls/75/files*) printf 'harness\nlib/check.c\n' ;;
 	*/issues/7[0345]/comments*) echo 'The defect before and the case after, on 707070707, 737373737, 747474747 and 757575757' ;;
 	*/pulls/64/files*) printf '.claude/settings.json\nCLAUDE.md\n' ;;
-	*/pulls/66/files*) printf 'harness\n.claude/settings.json\n' ;;
+	*/pulls/66/files*|*/pulls/100/files*) printf 'harness\n.claude/settings.json\n' ;;
 	*/pulls/5[89]\ *|*/pulls/6[0-9]\ *|*/pulls/7[0-9]\ *|*/pulls/8[0-2]\ *) n=${*#*/pulls/}; n=${n%% *}
 		sha=$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)
 		printf 'open\tmaster\tcases\t%s\n' "$sha" ;;
@@ -218,6 +220,8 @@ case "$*" in
 	*/pulls/52\ *) printf 'open\tmaster\tcases\t5252525252525252525252525252525252525252\n' ;;
 	*/actions/runs\?head_sha=5252*) printf 'success\npending\n' ;;
 	*/pulls/9\ *) printf 'open\tbump\tcases\t0123456789abcdef0123456789abcdef01234567\n' ;;
+	*/pulls/100\ *) printf 'open\tmaster\tcases\t6061606160616061606160616061606160616061\n' ;;
+	*/pulls/100/commits*) echo 'harness: bump the mount' ;;
 	*/pulls/10\ *) printf 'open\tmaster\tcases\t1010101010101010101010101010101010101010\n' ;;
 	*/pulls/11\ *) printf 'open\tmaster\tcases\t1111111111111111111111111111111111111111\n' ;;
 	*/pulls/12\ *) printf 'open\tmaster\tcases\t1212121212121212121212121212121212121212\n' ;;
