@@ -7,7 +7,8 @@
 # before Bash, b-guard.sh, one before Write and Edit, c-guard.sh, one before every tool, d.sh, one at every
 # start of a session, plain.sh, a check no hook runs, .claude/hooks/on-x.sh, an adapter at Stop, and
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
-# converging-hooks.sh, and spaced/, a hook script whose name holds a space, and twice/, a hook that
+# converging-hooks.sh, and spaced/, a hook script whose name holds a space, undeclared/, hooks of
+# .claude/hooks that declare no event, checkonly/, a check that declares none, and twice/, a hook that
 # declares two events.
 # Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
 #
@@ -33,6 +34,14 @@ header '# Stop adapter: reads the reply a turn ends on, the mount'"'"'s.' > moun
 # spaced/, whose one hook is a script whose name holds a space, and settings that run no hook
 mkdir -p spaced/tools/checks && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'spaced/tools/checks/a guard.sh' &&
 	echo '{"hooks":{}}' > spaced/none.json || exit 1
+
+# undeclared/, whose adapter has a line the reader does not match and whose mount's has none
+mkdir -p undeclared/.claude/hooks undeclared/mount/.claude/hooks &&
+	header '# Stop adapter - reads the reply a turn ends on.' > undeclared/.claude/hooks/on-q.sh &&
+	header '# Reads the reply a turn ends on.' > undeclared/mount/.claude/hooks/on-r.sh &&
+	echo '{"hooks":{}}' > undeclared/none.json || exit 1
+mkdir -p checkonly/tools/checks && header '# A check no hook runs.' > checkonly/tools/checks/plain.sh &&
+	echo '{"hooks":{}}' > checkonly/none.json || exit 1
 
 # twice/, one hook at two events, and settings that run the first, the second, both and the second on fewer tools
 mkdir -p twice/tools/checks && header '# PreToolUse (Bash) hook: a guard of a shell call.
