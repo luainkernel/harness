@@ -30,6 +30,9 @@
 # and none of the files renamed there is in its working tree, so a gate reads the index
 #   typeleak, typemarker, typeblank, typelicense  a link committed and staged as a file that names a home
 #            directory, holds a conflict marker, or lacks its trailing blank line or its license line
+#   unmarker, unsetext  a committed conflict marker, and a committed Markdown heading underlined with seven
+#            equals signs, each removed by the staged change
+#   marktarget  a link whose target reads as a conflict marker and ends in a space
 #   typetarget  a file committed and staged as a link whose target names a home directory
 #   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
 #            of it, and in place of a file of a setext heading
@@ -116,6 +119,9 @@ changed typelicense 'ln -s t run.sh' 'rm run.sh && printf "echo one\n\n" > run.s
 changed linkadded "$header" 'ln -s run.sh link.sh'
 changed linked "$header && cp run.sh copy.sh" 'rm copy.sh && ln -s run.sh copy.sh'
 changed linkedmarker 'printf "Title\n=======\n" > notes.md' 'rm notes.md && ln -s title notes.md'
+changed unmarker 'printf "<<<<<<< ours\n" > notes.txt' 'echo nothing > notes.txt'
+changed unsetext 'printf "Title\n=======\n" > notes.md' 'echo "# Title" > notes.md'
+changed marktarget 'echo nothing > notes.txt' 'ln -s "<<<<<<< " marked'
 changed submodule "$header" 'rm run.sh && mkdir run.sh && echo clean > notes.txt &&
 	git update-index --add --replace --cacheinfo 160000,1111111111111111111111111111111111111111,run.sh'
 

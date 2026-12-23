@@ -104,6 +104,14 @@ silent	linkedmarker
 # cwd: submodule
 silent	submodule
 
+# a commit that removes a conflict marker, or an underline of seven equals signs, adds no marker and passes
+# cwd: unmarker
+silent	unmarker
+# cwd: unsetext
+silent	unsetext
+# cwd: marktarget
+silent	marktarget
+
 # the encoding of what is staged alone says a file is binary: a script whose path holds the word, and one the
 # working tree holds as binary, without their trailing blank line, fail, and a staged binary one passes
 # cwd: binname

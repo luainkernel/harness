@@ -203,6 +203,10 @@ commits, the harness's and the project's own its `.agents/harness.conf` names un
 `commit`: the list the `Checks` workflow annotates a pull request with, and the one
 `tools/review-packet.sh` hands a review.
 
+`pre-commit` refuses a conflict marker the commit adds. `git diff --cached --check` names it with its file
+and line. A marker the commit removes passes, so a commit that resolves a conflict is not refused. Nor is one
+that drops a heading's underline of seven `=`. The path's `conflict-marker-size` attribute sets the length.
+
 A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
 `luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
 blank line's and the header's, hold it as they hold a modified one. What the change adds to it is what it

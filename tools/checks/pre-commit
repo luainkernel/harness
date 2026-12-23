@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Pre-commit hook: reject any staged file that carries the machine it was written
-# on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
+# Pre-commit hook: reject a line a commit adds that is a conflict marker, any staged file that carries the
+# machine it was written on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
@@ -30,17 +30,27 @@ pinned=$(project_harness .)/tools/checks/pre-commit
 [ ! -f "$pinned" ] || [ "$pinned" -ef "$0" ] || exec bash "$pinned" "$@"
 
 # every list is read -z into an array, so that each gate is handed the path git holds, whole
-mapfile -d '' -t conflicted < <(git diff --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
-if [ ${#conflicted[@]} -gt 0 ]; then
-	echo "ERROR: Files staged with conflict markers:"
-	printf '  %s\n' "${conflicted[@]}"
-	echo "Resolve them: git grep -n '^<<<<<<< '"
-	exit 1
-fi
-
 mapfile -d '' -t staged < <(git diff --cached --name-only -z --diff-filter=ACMRT --ignore-submodules=all)
 # of those, the ones the gates that read a file's text take
 mapfile -d '' -t texts < <(git diff --cached --raw -z --diff-filter=ACMRT --ignore-submodules=all | regular)
+
+# a link's blob is the path it points at, so --check is handed no staged link
+declare -A text=()
+for f in "${texts[@]}"; do
+	text[${f#./}]=1
+done
+links=()
+for f in "${staged[@]}"; do
+	[ -n "${text[$f]}" ] || links+=(":(exclude,literal)$f")
+done
+
+# --check names the leftover marker a commit adds, and one it removes passes
+if marked=$(git diff --cached --check --no-color -M -- "${links[@]}" | grep 'leftover conflict marker$'); then
+	echo "ERROR: Staged lines that are conflict markers:"
+	printf '%s\n' "$marked" | sed 's/^/  /'
+	echo "Resolve them: git grep -n '^<<<<<<< '"
+	exit 1
+fi
 
 # a commit that stages only a gitlink or a removal hands it nothing to read: the line it prints for a
 # call that named no file in scope is for a call outside a commit
