@@ -26,7 +26,7 @@ status 1	project path budget
 status 1	project amend budget
 status 1	project dir budget
 status 1	wt plain budget
-# env: EXPECT=context-budget: 1209 bytes load before a session's first turn, past the ceiling of 500:
+# env: EXPECT=context-budget: 1251 bytes load before a session's first turn, past the ceiling of 500:
 status 1	layered plain budget
 status 1	layered all budget
 status 1	layered path budget

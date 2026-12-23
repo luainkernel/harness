@@ -33,7 +33,8 @@ one place, and the check that holds it:
 * What a layer adds goes under names of its own, in the layer's tree. A file it still converges into
   the mount's, a skill by its directory, is listed under the `converging` key of its
   `.agents/harness.conf`, a path each, which `placement-guard.sh` reads, and passes while listed, its
-  copy's hook wired by `settings.sh` in place of the mount's at each event the copy declares;
+  copy's hook wired by `settings.sh` in place of the mount's at each event the copy declares, in the layer
+  and in the projects behind it;
   `converging.sh`, run by `pre-commit`, refuses an unlisted one at commit and a line added under a
   listed one, and the list only shrinks.
 * What belongs to one machine, a path in a home directory, a credential, a private repository's name,

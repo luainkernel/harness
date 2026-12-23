@@ -8,21 +8,21 @@
 # v0.2.26 (luainkernel/harness#550). Claude Code reads no include in a settings file, so the one home of
 # the list is the header of each script that declares a hook, "# <event> (<tools>) hook:" or "adapter",
 # which wired.sh holds the settings to: this writes a hook for each such line of each script of the
-# project's tools/checks and .claude/hooks and of its mount's, a script of the mount aside where a layer's
-# converging key leaves it to the layer's copy at the events the copy declares, or its omits key names it
-# (hook_scripts), as bash "$CLAUDE_PROJECT_DIR/<script>", handed "$CLAUDE_PROJECT_DIR" where the Usage line of
-# its header ends in [<checkout>], under the matcher that joins the tools the line names with a |, none where it
-# names none, a group for each event and matcher, and then each group of the
-# project's .agents/hooks.json, a "hooks" object of the settings' own shape, for a hook no script
-# declares. The keys of the settings but "hooks" stay as they are. Run from the root of the project, the
+# project's tools/checks and .claude/hooks, of its mount's and, where the project mounts the harness through a
+# layer, of the harness under it (project_chain), a script of a mount aside where the converging key of the
+# layer above it leaves it to the layer's copy at the events the copy declares, or the project's omits key
+# names it (hook_scripts), as bash "$CLAUDE_PROJECT_DIR/<script>", handed "$CLAUDE_PROJECT_DIR" where the Usage
+# line of its header ends in [<checkout>], under the matcher that joins the tools the line names with a |, none
+# where it names none, a group for each event and matcher, and then each group of the .agents/hooks.json of the
+# project and of each mount, a "hooks" object of the settings' own shape, for a hook no script declares, a
+# command of a mount's naming its script under "$CLAUDE_PROJECT_DIR", which is written under the mount's path.
+# The keys of the settings but "hooks" stay as they are. Run from the root of the project, the
 # settings its first argument, default .claude/settings.json, and the mount its second, the path
 # project_mount gives where none is named, as wired.sh reads them; the bump of the mount runs it, and
 # pre-commit runs it with --check, which names a settings file whose hooks differ from what it writes and
 # exits 1, and compares nothing where the checkout holds no settings, as a project of a workspace does,
-# whose list is the workspace's. A project that mounts the harness through a layer, whose
-# .agents/harness.conf says layer=yes, writes its list through the layer, which this does not read: it says
-# so, writes nothing and exits 1, and --check compares nothing. An omits key that names a script it may not leave
-# out writes and compares nothing either: it names each and exits 1 (hook_refused).
+# whose list is the workspace's. An omits key that names a script it may not leave out writes and compares
+# nothing: it names each and exits 1 (hook_refused).
 #
 # Usage: bash <mount>/tools/settings.sh [--check] [<settings> [<mount>]]
 
@@ -33,28 +33,34 @@ check=
 [ "${1:-}" = --check ] && { check=1; shift; }
 settings=${1:-.claude/settings.json}
 mount=${2-$(project_mount)}
-script=${mount:+$mount/}tools/settings.sh
-
-if project_layer "$mount"; then
-	echo "settings: $settings is written through the layer at $mount, whose list this does not read"
-	[ -n "$check" ] && exit 0
-	exit 1
-fi
+script=$(project_chain "$mount" | tail -n 1)
+script=${script:+$script/}tools/settings.sh
 
 hook_refused settings "$mount" || exit 1
+
+# the hooks no header declares, those of the .agents/hooks.json of the project and of each mount, a command of
+# a mount's naming its own script under "$CLAUDE_PROJECT_DIR", which the mount's path follows here
+own=$({ echo .; project_chain "$mount"; } | while IFS= read -r level; do
+	[ -f "$level/.agents/hooks.json" ] || continue
+	under=
+	[ "$level" = . ] || under=$level/
+	jq -c --arg under "$under" 'if $under == "" then . else walk(if type == "object" and (.command | type) == "string"
+		then .command |= gsub("(?<dir>CLAUDE_PROJECT_DIR\\}?\"?/)"; "\(.dir)\($under)") else . end) end' \
+		"$level/.agents/hooks.json" || exit 1
+done) || exit 1
 
 hooks=$(hook_scripts "$mount" | while IFS=$'\t' read -r hook copy; do
 	hook_declared "$hook" "$copy" | while IFS=$'\t' read -r event dir tools; do
 		printf '%s\t%s\t%s\t%s\n' "$event" "$tools" "$hook" "$dir"
 	done
-done | jq -Rn --slurpfile own <(cat .agents/hooks.json 2> /dev/null || echo '{}') '
+done | jq -Rn --slurpfile own <(printf '%s' "$own") '
 	[inputs | split("\t") | {event: .[0], matcher: (.[1] | split(" ") | map(select(. != "")) | join("|")),
 		command: ("bash \"$CLAUDE_PROJECT_DIR/" + .[2] + "\"" + (if .[3] == "dir" then " \"$CLAUDE_PROJECT_DIR\"" else "" end))}]
 	| group_by([.event, .matcher])
 	| map({event: .[0].event, group: ((if .[0].matcher == "" then {} else {matcher: .[0].matcher} end) +
 		{hooks: map({type: "command", command: .command})})})
 	| group_by(.event) | map({key: .[0].event, value: map(.group)}) | from_entries
-	| reduce ($own[0] | to_entries[]) as $added (.; .[$added.key] += $added.value)') || exit 1
+	| reduce ($own[] | to_entries[]) as $added (.; .[$added.key] += $added.value)') || exit 1
 
 if [ -n "$check" ]; then
 	[ -f "$settings" ] || exit 0

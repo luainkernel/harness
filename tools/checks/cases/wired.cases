@@ -102,6 +102,13 @@ silent	all.json
 fails	none.json
 # env: FOUND= cannot run .claude/hooks/on-m.sh at Stopp, which its header declares and Claude Code runs no hook at
 fails	none.json
+# a project behind a layer is held to the hooks of the harness under the layer as to the layer's and its own
+# cwd: hooked/layered
+# env: BASH_ENV=../../copy.sh
+# env: COPY=layer/harness/tools/checks/wired.sh
+silent	.claude/settings.json
+# env: COPY=layer/harness/tools/checks/wired.sh
+fails	unwired.json
 # env: BASH_ENV=
 # cwd:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand

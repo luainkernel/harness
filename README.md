@@ -21,7 +21,10 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   the scripts of the mount and of the project, `placement-guard.sh` among them,
   `bash "$CLAUDE_PROJECT_DIR/<mount>/tools/checks/placement-guard.sh"` under `Write|Edit`, and then the
   hooks of its `.agents/hooks.json`, for a command no script declares; the commit that moves the mount runs
-  it, and `pre-commit` fails a commit whose settings differ. Its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
+  it, and `pre-commit` fails a commit whose settings differ;
+- its `.claude/skills/` and `.claude/rules/` link into its own `.agents/` and `<mount>/.agents/`:
+  `bash <mount>/tools/checks/unlinked.sh --write` makes the links, the commit that moves the mount runs it,
+  and `pre-commit` fails a commit that lacks one. Its `.claude/agents/` link into `<mount>/.agents/`;
   `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook a script of the mount
   declares that the settings leave out, but one the project's `omits` key names;
 - its `.github/workflows/checks.yml` checks the repository out with its submodules, installs what its own
@@ -41,7 +44,12 @@ A project can mount the harness through a layer instead, a repository that mount
 checks, rules and skills of its own beside it, and whose `.agents/harness.conf` says `layer=yes`: the
 project mounts the layer, `<mount>` above is the harness's path in the project, under the layer's, and the
 shared scripts read the project as the project, with its own `.agents/harness.conf`, and the layer as
-part of its harness.
+part of its harness. The three commands above write such a project's wiring from what it, the layer and the
+harness declare: the hooks of their scripts and of their `.agents/hooks.json`, a script the layer's
+`converging` key lists run from the layer's copy; the imports of the harness's `AGENTS.md` and
+`CONVENTIONS.md`, not the layer's `AGENTS.md`, which speaks of the layer; and the links to the rules and
+skills of the three. The project's `omits` key leaves out a hook of either mount as it does of one mounted
+directly.
 
 A workspace mounts the harness and, beside it, as submodules, projects of its own that mount none, and its
 `.agents/harness.conf` names their paths under `projects`: the shared scripts read a checkout of one of

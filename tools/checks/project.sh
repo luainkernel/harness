@@ -61,19 +61,19 @@
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests), or the file whole, conventions, which tools/claude-md.sh
 #              leaves out of the project's CLAUDE.md
-#   omits      what the project leaves out of its mount, each by name: a rule of the harness it does not link
-#              under .claude/rules, by its file name, and a skill under .claude/skills, by its directory, as
-#              c.md and review-pr, because a file of its own stands in their place (unlinked.sh), and a hook
-#              of the mount it does not run, by its script, as checkout-behind.sh, which settings.sh leaves
-#              out of the list and wired.sh does not ask of it (hook_scripts, hook_refused)
+#   omits      what the project leaves out of its mounts, each by name: a rule of the harness, or of a layer over
+#              it, that it does not link under .claude/rules, by its file name, and a skill under .claude/skills,
+#              by its directory, as c.md and review-pr, because a file of its own stands in their place
+#              (unlinked.sh), and a hook of either it does not run, by its script, as checkout-behind.sh, which
+#              settings.sh leaves out of the list and wired.sh does not ask of it (hook_scripts, hook_refused)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
 #              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry, a
 #              layer's only over that pre-commit and the paths it carries at HEAD or its key at HEAD matched
 #   converging the paths a layer still carries at a path its mount holds, a file or a directory, as a
 #              skill's, each relative to the layer's root and the paths split at blanks: converging.sh
 #              and placement-guard.sh let it keep them, a list only shrinks (project_listed), and settings.sh
-#              and wired.sh leave the mount's hook of one to the layer's copy at the events it declares
-#              (hook_scripts)
+#              and wired.sh leave the mount's hook of one to the layer's copy at the events it declares,
+#              in the layer and in each project behind it (hook_scripts)
 #   projects   where the checkout is a workspace, one that mounts the harness and beside it, as submodules,
 #              projects of its own that mount none, the path of each: the scripts read a checkout of one
 #              of them, any clone of its repository, as that project, its keys from its own
@@ -167,6 +167,19 @@ project_mount() {
 	super=$(git -C "$mount" rev-parse --show-superproject-working-tree)
 	[ "$super" = "$project" ] || mount=$super
 	printf '%s\n' "${mount#"$project"/}"
+}
+
+# the mounts whose wiring a project loads, a path under its root a line, the nearest first: the mount
+# <mount>, a path under that root, and where it is a layer that holds the checkout of the harness this file
+# is in, that checkout; nothing for no mount
+project_chain() {
+	local harness project
+	[ -n "$1" ] || return 0
+	printf '%s\n' "$1"
+	harness=$(harness_root)
+	project=$(project_root)
+	harness=${harness#"$project"/}
+	[[ $harness != "$1"/* ]] || printf '%s\n' "$harness"
 }
 
 # whether the mount <mount>, a path under the project's root, is a layer over the harness, whose

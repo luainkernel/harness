@@ -12,8 +12,8 @@
 # of the mount runs it, and pre-commit runs it with
 # --check, which names a file that is not what it writes and exits 1, and compares nothing where the
 # checkout holds none, as a project of a workspace does, or where it mounts nothing, as the harness
-# does. A project that mounts the harness through a layer writes its imports through the layer, which this
-# does not read: it says so, writes nothing and exits 1, and --check compares nothing.
+# does. A project that mounts the harness through a layer imports the harness the layer holds, its path under
+# the layer's (project_chain), and not the layer's AGENTS.md, which speaks of the layer.
 #
 # Usage: bash <mount>/tools/claude-md.sh [--check] [<file> [<mount>]]
 
@@ -25,11 +25,8 @@ file=${1:-CLAUDE.md}
 mount=${2-$(project_mount)}
 [ -n "$mount" ] || exit 0
 
-if project_layer "$mount"; then
-	echo "claude-md: $file is written through the layer at $mount, whose imports this does not read"
-	[ -n "$check" ] && exit 0
-	exit 1
-fi
+# a project that mounts the harness through a layer imports the harness the layer holds
+mount=$(project_chain "$mount" | tail -n 1)
 
 imports=$({ echo "@$mount/AGENTS.md"; project_keeps conventions && echo "@$mount/CONVENTIONS.md"; echo @AGENTS.md; })
 

@@ -19,7 +19,7 @@ rule, the refusal of a staged conflict marker, of a source file without its copy
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
 range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
 mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing, of a rule or a
-skill of the harness that no link of the project's `.claude/` names, of a `.claude/settings.json` whose hooks are
+skill the project loads that no link of its `.claude/` names, of a `.claude/settings.json` whose hooks are
 not the ones `tools/settings.sh` writes, of a `CLAUDE.md` that is not the imports `tools/claude-md.sh` writes,
 and of a passage a commit adds to the
 project's own rules, skills, checks or AGENTS.md that names nothing of the project (`pre-commit`). Each takes file paths and skips what does
@@ -99,19 +99,28 @@ middle of a pull request whose head repairs it, is read by neither. Its cases ru
 project with a link to a rule and one to a skill the mount holds, one to a rule and one to a skill it
 does not, one the mount dropped after the commit and one by an absolute path.
 
-`unlinked.sh` names each rule of the harness's `.agents/rules` and each skill of its `.agents/skills` that no
-link the index of a checkout tracks under `.claude/rules` or `.claude/skills` reaches, as
+`unlinked.sh` names each rule of `.agents/rules` and each skill of `.agents/skills` that a project loads and
+no link the index of a checkout tracks under `.claude/rules` or `.claude/skills` reaches, as
 `unlinked: <path>`, and `pre-commit` runs it, so it fails the commit and the `Checks` run of every tree
 that runs the mount's gate. Claude Code loads a rule or a skill of a project through the link `.claude/`
 holds to it, and one the harness gains after the project linked its files loads in no session of it,
 without a word: `c.md`, `api.md` and `design.md` loaded in neither Lunatik nor luaebpf, and `links.sh`
 names a link that points at nothing and not the one that was never made (luainkernel/harness#546, "a
-forma como foi separado o harness prejudicou a todos os projetos"). A link counts when it resolves to
-the file the mount holds, and a name that matches does not: a file of the project's own under the name
-of a rule, as Lunatik's `c.md` and `api.md`, or a copy of one, loads in place of the harness's, and the
-`omits` key of the project's `.agents/harness.conf` declares it, a rule by its file name and a skill by
-its directory, as it does a rule the project does without, and a hook of the mount the project does not
-run by its script, which `settings.sh` reads, below. Of a checkout of the project's repository it
+forma como foi separado o harness prejudicou a todos os projetos"). What a project loads is the rules and
+skills of its own tree, of the layer that mounts the harness where it mounts it through one, and of the
+harness, the nearest first: a file of the layer under the name of one of the harness's stands for it, as a
+`converging` copy does, and the harness's is not asked (luainkernel/harness#841). A link to a file of the
+project's own counts under any name, and one to a mount's when it has that file's name and resolves to it:
+a name that matches does not, since a file of the project's own under the name of a mount's, as Lunatik's
+`c.md` and `api.md`, or a copy of one, loads in place of the mount's, and the `omits` key of the project's
+`.agents/harness.conf` declares it, a rule by its file name and a skill by its directory, as it does a rule
+of a mount the project does without, and a hook of a mount it does not run by its script, which
+`settings.sh` reads, below. No key leaves out a file of the project's own. With `--write` it makes
+the links, relative: each one missing or dangling, and for a mount's file one that resolves into another
+mount, as to the harness's where the layer came to carry a copy. It leaves a file or a directory that
+stands there, a link to anything else and a `.claude/rules` or `.claude/skills` that is itself a link,
+which it would write through, names what it left and exits 1, and a second run writes nothing. The bump of
+the mount runs it, as it runs `settings.sh` and `claude-md.sh`. Of a checkout of the project's repository it
 reads the mount that checkout holds, at the path the project mounts the harness at, a layer's mount of it
 included, so the commit that bumps the mount fails until it links what the bump adds or names it. A
 commit in a worktree runs the hooks of the repository, the main checkout's scripts, while the worktree's
@@ -131,7 +140,9 @@ checkout of it the workspace holds and from the workspace's `.agents/projects/<p
 a project that mounts a harness holding a copy of the check, run with the `GIT_DIR` a hook exports and
 without it, its worktrees with every link and with one removed, with a mount bumped past a rule, with a
 mount not checked out and from before the mount, a worktree of a project over a layer, of a project that is
-itself a submodule and of the harness's own checkout, and another repository's checkout.
+itself a submodule and of the harness's own checkout, and another repository's checkout; and, for
+`--write`, a project that lacks one link and projects over a layer that track none, or hold a link to the
+harness's copy of the layer's rule, a dangling one and a copy where a link goes.
 
 `unmarked.sh` names a passage of the project's own `AGENTS.md`, `.agents/rules`, `.agents/skills` and
 `tools/checks` that names nothing of the project. The split of the harness classified each file whole, a
@@ -829,11 +840,13 @@ reading by file name tells that wiring from an unhook, and an edit that adds lin
 guard (luainkernel/harness#122). A project's settings stay in `gh_proved`, since no project's `Checks`
 workflow runs it yet (luainkernel/harness#1). Run from a project's root, it reads the scripts of the mount
 as it reads the project's own, its second argument naming the mount, the path `project_mount` gives where
-it names none, the layer's where the project mounts the harness through one, whose own mount stays
-unread, and a hook of the mount that the project's settings leave out is named as
-`<mount>/<script>` (luainkernel/harness#406), one a layer's copy stands for or the `omits` key names
-aside, as `settings.sh` leaves them out below, and it refuses the names of that key `settings.sh` refuses. It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
-that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
+it names none, and where the project mounts the harness through a layer it reads the layer's scripts and
+those of the harness under it (`project_chain` of `project.sh`), and a hook of either that the project's
+settings leave out is named as `<mount>/<script>` (luainkernel/harness#406, luainkernel/harness#418), one a
+layer's copy stands for or the `omits` key names aside, as `settings.sh` leaves them out below, and it
+refuses the names of that key `settings.sh` refuses. It names a file that does not parse, one that sets
+`disableAllHooks` or `env`, a hook that carries a key but `type` and `command`, as `async` and `timeout` keep
+it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
 take every tool, or source of a session's start, it names. A header with more than one such line declares
@@ -855,35 +868,38 @@ its own, where `wired.sh` named the omission and a project whose `Checks` did no
 `.claude/hooks` and of its mount's declares, one a line of its header, `bash "$CLAUDE_PROJECT_DIR/<script>"`
 under the matcher that joins the tools that line names with a `|`, none where it names none, handed
 `"$CLAUDE_PROJECT_DIR"` where the `Usage:` line of the header ends in `[<checkout>]`, as
-`checkout-behind.sh`'s does. A group is one event and one matcher, and the groups are ordered by them, since
-Claude Code runs the hooks of an event in parallel and
-an order carries nothing. A command no script declares is a group of the project's `.agents/hooks.json`, a
-`hooks` object of the settings' own shape, appended to the groups of its event. A script of the mount whose
-path under the mount the `converging` key of a layer lists, a file or the directory that holds it, is left
-out where the layer's copy at that path stands and declares a hook, at the events the copy declares, which
-`hooks.sh` decides for `wired.sh` too: with both wired each call was held to the copy and to the mount's,
-and settings that wired the copy's alone failed `--check` (luainkernel/harness#662). The events the copy
-does not declare are wired from the mount's script (luainkernel/harness#817), and a listed path with no
-copy, or with one older than its header, gets the mount's whole, so that no guard is left wired nowhere;
-a project that is no layer keeps every hook of the mount whatever its key says. A script of the mount that
-the `omits` key of the project's `.agents/harness.conf` names, as `checkout-behind.sh`, is left out too, for
-a project that does not run it: a layer whose own `SessionStart` hook levels a checkout on its trunk alone
-got the mount's line beside it, asking a worktree of a feature branch for a merge of the trunk
-(luainkernel/harness#855). `settings.sh` and `wired.sh` refuse two kinds of name that ends in `.sh`: one that
-no hook of the mount has, so an entry goes once the hook does, and one of `harness_gates` (`project.sh`), the
-list `gh_proved` reads, since a guard that decides a post, a push, a merge or a rewrite stays wired.
-`luals-guard.sh`, which refuses a push over a slip of the Lua it adds, is not on that list, so a project may
-leave it out. The keys of the settings but
+`checkout-behind.sh`'s does. A project that mounts the harness through a layer gets the hooks of the layer's
+scripts and of those of the harness under it, each under its path (luainkernel/harness#841). A group is one
+event and one matcher, and the groups are ordered by them, since Claude Code runs the hooks of an event in
+parallel and an order carries nothing. A command no script declares is a group of a `.agents/hooks.json`, a
+`hooks` object of the settings' own shape, appended to the groups of its event: the project's, then the
+layer's and the harness's, a command of a mount's naming its script as `"$CLAUDE_PROJECT_DIR/<path>"` or
+`"$CLAUDE_PROJECT_DIR"/<path>`, which is written under the mount's path. A script of a mount whose path the
+`converging` key of the layer above it lists, a file or the directory that holds it, the project's own tree
+where it is that layer, is left to the layer's copy at that path for the events the copy declares, which
+`hooks.sh` decides for `wired.sh` too: with both wired each call was held to the copy and to the mount's, and
+settings that wired the copy's alone failed `--check` (luainkernel/harness#662). The events the copy does not
+declare are wired from the mount's script (luainkernel/harness#817), and a listed path with no copy, or with
+one older than its header, gets the mount's whole, so that no guard is left wired nowhere; a project that is
+no layer keeps every hook of the mount whatever its key says. A script of a mount that the `omits` key of the
+project's `.agents/harness.conf` names, as `checkout-behind.sh`, is left out too, for a project that does not
+run it: a layer whose own `SessionStart` hook levels a checkout on its trunk alone got the mount's line beside
+it, asking a worktree of a feature branch for a merge of the trunk (luainkernel/harness#855). A layer's own
+`omits` key is read in the layer's checkout alone. `settings.sh` and `wired.sh` refuse two kinds of name that
+ends in `.sh`: one that no hook of a mount has, so an entry goes once the hook does, and one of
+`harness_gates` (`project.sh`), the list `gh_proved` reads, since a guard that decides a post, a push, a merge
+or a rewrite stays wired. `luals-guard.sh`, which refuses a push over a slip of the Lua it adds, is not on
+that list, so a project may leave it out. The keys of the settings but
 `hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
 writes and exits 1, and `pre-commit` runs it so, which fails the commit and the `Checks` run of every project
 that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
 until the script has run. It compares nothing where the checkout holds no settings, as a project of a
-workspace does, whose list is the workspace's. A project that mounts the harness through a layer, whose `.agents/harness.conf` says
-`layer=yes`, gets a line saying the list is written through the layer, no write, and a check that compares
-nothing. Its cases run over a fixture of a project with a hook of each shape and a mount, a project with a
-file of hooks of its own, a layer and a project with no hook, and, as `wired.sh`'s do, over the layers of
+workspace does, whose list is the workspace's. Its cases run over a fixture of a project with a hook of each
+shape and a mount, a project with a file of hooks of its own, one whose written bytes are compared, a project
+with no hook, a project behind a layer over three repositories, and, as `wired.sh`'s do, over the layers of
 `cases/converging-hooks.sh`, one for each state of the key and the copy, and the projects of
-`cases/omits-hooks.sh`, whose `omits` key names hooks it may leave out, a gate, a hook the mount lacks and a path to one.
+`cases/omits-hooks.sh`, whose `omits` key names hooks it may leave out, a gate, a hook the mount lacks and a
+path to one.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
@@ -2121,8 +2137,10 @@ How Claude Code reaches the harness: its imports, its hooks and its settings.
 For Claude Code, a project's `CLAUDE.md` imports `AGENTS.md`, `CONVENTIONS.md` where it keeps the
 harness's conventions, and its own AGENTS.md, which `tools/claude-md.sh` writes, its
 `.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
-the mount, and its `.claude/skills/` links to the skills of both; nothing there holds logic of its
-own. Claude Code's settings include no other file, so `tools/settings.sh` writes the list of hooks of each
+the mount, and its `.claude/rules/` and `.claude/skills/` link to the rules and skills of both, which
+`tools/checks/unlinked.sh --write` makes; nothing there holds logic of its own. A project that mounts the
+harness through a layer takes all three from what it, the layer and the harness declare, by the same
+commands. Claude Code's settings include no other file, so `tools/settings.sh` writes the list of hooks of each
 project's from the headers of the scripts that declare them, the mount's under its path. Those files, and an untracked
 `settings.local.json` beside them, bind every session opened on the checkout rather than the one that
 wrote them: a `permissions.deny` added
@@ -2148,11 +2166,12 @@ file the mount asked every project to load reached one only when someone edited 
 imports, so the script rewrites the file whole. `pre-commit` runs it with `--check`, which names a file
 that differs, a trailing blank line aside, and exits 1: the bump of the mount runs the script as it runs
 `settings.sh`. It compares nothing where the checkout holds no `CLAUDE.md`, as a project of a workspace
-does, or where it mounts nothing, as the harness does, and a project that mounts the harness through a layer
-gets a line saying the imports are written through the layer, no write, and a check that compares nothing.
-Its cases run over a fixture of a project with a file that is right, one with a trailing blank line, one that
-leaves out `CONVENTIONS.md`, one with a line of its own and one that is not there, a project whose
-`replaces` names `conventions` and a layer.
+does, or where it mounts nothing, as the harness does. A project that mounts the harness through a layer
+imports the harness the layer holds, `@<mount>` the harness's path under the layer's, and not the layer's
+`AGENTS.md`, which speaks of the layer (luainkernel/harness#841). Its cases run over a fixture of a project
+with a file that is right, one with a trailing blank line, one that leaves out `CONVENTIONS.md`, one with a
+line of its own and one that is not there, a project whose `replaces` names `conventions` and a project
+behind a layer.
 
 
 ## The local gate

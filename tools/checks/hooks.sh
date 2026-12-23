@@ -13,46 +13,57 @@ SubagentStart SubagentStop TaskCreated TaskCompleted Stop StopFailure Interrupt 
 InstructionsLoaded ConfigChange CwdChanged DirectoryAdded FileChanged WorktreeCreate WorktreeRemove
 PreCompact PostCompact PreModelSwitch PostModelSwitch Elicitation ElicitationResult SessionEnd'
 
-# the scripts of the project that may declare a hook, those of tools/checks and .claude/hooks, a line
-# "<script><tab><copy>" each: the project's own and then the mount <mount>'s, relative to the root of the
-# project; run from there, in the order of the C locale, which the glob would take from the host's
-# otherwise, and settings.sh writes the hooks of a group in the order of the scripts. A script of the mount
-# that a layer's converging key lists is left to the layer's copy at that path for the events the copy
-# declares, which <copy> names (hook_declared): a script the copy declares every event of is not listed, and
-# for a copy deleted, or older than the header, the mount's stays, so that no guard is left wired nowhere. A
-# script of the mount that the omits key names is left out too, hook_refused having refused the names it may
-# not be
+# the scripts of a project that may declare a hook, those of tools/checks and .claude/hooks, a line
+# "<script><tab><copy>" each: the project's own and then those of each mount it loads (project_chain),
+# <mount> and, where that is a layer, its harness, relative to the root of the project; run from there, in
+# the order of the C locale, which the glob would take from the host's otherwise, and settings.sh writes the
+# hooks of a group in the order of the scripts. A script of a mount that the converging key of the layer above
+# it lists, the project's own tree where it is that layer, is left to the layer's copy at that path for the
+# events the copy declares, which <copy> names (hook_declared): a script the copy declares every event of is
+# not listed, and for a copy deleted, or older than the header, the mount's stays, so that no guard is left
+# wired nowhere. A script of a mount that the project's omits key names is left out too, hook_refused having
+# refused the names it may not be
 hook_scripts() {
-	local script path omits converging= LC_ALL=C
-	project_layer . && converging=$(project_conf converging)
+	local above=. level script path converging omits LC_ALL=C
 	omits=$(project_conf omits)
-	for script in tools/checks/*.sh .claude/hooks/*.sh ${1:+"$1"/tools/checks/*.sh "$1"/.claude/hooks/*.sh}; do
-		[ -f "$script" ] || continue
-		path=${script#"${1:+$1/}"}
-		[ "$path" != "$script" ] && project_listed "" "$omits" "${script##*/}" && continue
-		if [ "$path" != "$script" ] && project_listed "" "$converging" "$path" && [ -f "$path" ] && [ -n "$(hook_declared "$path")" ]; then
-			[ -z "$(hook_declared "$script" "$path")" ] || printf '%s\t%s\n' "$script" "$path"
-		else
-			printf '%s\t\n' "$script"
-		fi
+	for script in tools/checks/*.sh .claude/hooks/*.sh; do
+		[ ! -f "$script" ] || printf '%s\t\n' "$script"
 	done
+	while IFS= read -r level; do
+		converging=
+		project_layer "$above" && converging=$(project_conf converging "$above")
+		for script in "$level"/tools/checks/*.sh "$level"/.claude/hooks/*.sh; do
+			[ -f "$script" ] || continue
+			project_listed "" "$omits" "${script##*/}" && continue
+			path=${script#"$level"/}
+			if project_listed "" "$converging" "$path" && [ -f "$above/$path" ] && [ -n "$(hook_declared "$above/$path")" ]; then
+				[ -z "$(hook_declared "$script" "$above/$path")" ] || printf '%s\t%s\n' "$script" "$above/$path"
+			else
+				printf '%s\t\n' "$script"
+			fi
+		done
+		above=$level
+	done < <(project_chain "$1")
 }
 
 # a line, after "<caller>: ", for each script the omits key names that hook_scripts may not leave out, one that
-# is no hook of the mount <mount>, a path to one among them, so that an entry goes once the hook does, or a hook
-# of the name of one of harness_gates, in either directory; status 1 where it names one. A name that does not end in .sh is a rule's or a skill's (unlinked.sh)
+# is no hook of the mount <mount> or of the harness under it (project_chain), a path to one among them, so that
+# an entry goes once the hook does, or a hook of the name of one of harness_gates, in either directory; status 1
+# where it names one. A name that does not end in .sh is a rule's or a skill's (unlinked.sh)
 hook_refused() {
-	local name script why status=0
+	local name level script why status=0
 	local -a names
 	read -ra names <<< "$(project_conf omits)"
 	for name in "${names[@]}"; do
 		[[ $name == *.sh ]] || continue
 		why="which is no hook of the mount"
-		for script in ${2:+"$2"/tools/checks/"$name" "$2"/.claude/hooks/"$name"}; do
-			[[ $name != */* && -f $script ]] && [ -n "$(hook_declared "$script")" ] || continue
-			harness_gates | grep -qxF "tools/checks/$name" || continue 2
-			why="a guard that stays wired, since it decides a post, a push, a merge or a rewrite"
-		done
+		while IFS= read -r level; do
+			for script in "$level"/tools/checks/"$name" "$level"/.claude/hooks/"$name"; do
+				[[ $name != */* && -f $script ]] && [ -n "$(hook_declared "$script")" ] || continue
+				harness_gates | grep -qxF "tools/checks/$name" || continue 3
+				why="a guard that stays wired, since it decides a post, a push, a merge or a rewrite"
+			done
+		done < <(project_chain "$2")
 		echo "$1: the omits key of .agents/harness.conf names $name, $why"
 		status=1
 	done

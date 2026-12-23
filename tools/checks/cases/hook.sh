@@ -17,7 +17,9 @@
 #   layer     a layer over it, which mounts dep/, another repository, before it, lists .agents/rules/a.md as
 #             converging, layer-wt, a worktree of it, and
 #             layer-bare, one whose mount is not checked out
-#   layered   a project that mounts the layer at layer/, and layered-wt, a worktree of it
+#   layered   a project that mounts the layer at layer/, with a hook of its own, its .claude/settings.json,
+#             CLAUDE.md and links what the commands of the harness under the layer write, and layered-wt, a
+#             worktree of it
 #   ws        a workspace of the projects first, which replaces the blank convention, and second, its hook
 #             linked, and second-wt, a worktree of second
 # A case hands commit.sh a checkout, the form of the commit, plain, all for git commit -a, path for git
@@ -103,19 +105,30 @@ origin dep README 'dep\n' && mounting layer https://github.com/example/layer "$h
 	g -C layer submodule add -q "$hook/dep" dep || exit 1
 file layer/AGENTS.md '# Layer\n\nThe notes of the tree.\n'
 file layer/notes.md 'notes\n'
-file layer/.agents/harness.conf 'layer=yes\nconverging=.agents/rules/a.md\nbudget=24576\n'
+file layer/.agents/harness.conf 'layer=yes\nconverging=.agents/rules/a.md tools/checks/push-guard.sh\nbudget=24576\n'
 file layer/.agents/rules/a.md 'one\ntwo\n'
 file layer/.agents/rules/layer.md '* A rule of the layer, read with notes.md.\n'
 script layer/tools/checks/layer-own.sh 'exit 0'
+# a hook of the layer's own, its copy of a hook of the harness, which converging lists, and one no header
+# declares, which takes an argument
+script layer/tools/checks/layer-guard.sh '# PreToolUse (Bash) hook: a guard of the layer.\nexit 0'
+script layer/tools/checks/push-guard.sh '# PreToolUse (Bash) hook: the guard of the push the layer keeps.\nexit 0'
+script layer/tools/live.sh 'exit 0'
+file layer/.agents/hooks.json '{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR\\"/tools/live.sh hook"}]}]}\n'
 base layer ../../harness/tools/checks/pre-commit || exit 1
 worktree layer layer-wt || exit 1
 git -C layer worktree add -q "$hook/layer-bare" -b layer-bare && git -C layer-bare tag base/layer-bare || exit 1
 
-mounting layered https://github.com/example/layered "$hook/layer" layer && links layered layer/harness || exit 1
+mounting layered https://github.com/example/layered "$hook/layer" layer || exit 1
 file layered/AGENTS.md '# Layered\n\nThe notes of the tree.\n'
-file layered/CLAUDE.md '@layer/harness/AGENTS.md\n@layer/harness/CONVENTIONS.md\n@AGENTS.md\n'
 file layered/notes.md 'notes\n'
-file layered/.agents/harness.conf 'budget=24576\n'
+file layered/.agents/harness.conf 'budget=24576\nconverging=tools/checks/rewrite-guard.sh\n'
+script layered/tools/checks/layered-guard.sh '# Stop hook: a guard of the project.\nexit 0'
+# a hook of the project's own at a path its harness holds, which its converging key, a layer's alone, names
+script layered/tools/checks/rewrite-guard.sh '# PreToolUse (Bash) hook: a guard of the project.\nexit 0'
+# its wiring is what the commands of the harness under the layer write
+(cd layered && bash layer/harness/tools/settings.sh && bash layer/harness/tools/claude-md.sh &&
+	bash layer/harness/tools/checks/unlinked.sh --write) || exit 1
 base layered ../../layer/harness/tools/checks/pre-commit || exit 1
 worktree layered layered-wt || exit 1
 
@@ -151,6 +164,11 @@ grow) file=AGENTS.md; head -c 20000 /dev/zero | tr '\0' x >> $file; echo >> $fil
 listed) file=.agents/rules/a.md; echo three >> $file ;;
 # a file of the layer's own at a path its mount holds
 shadow) file=tools/checks/added.sh; mkdir -p tools/checks; printf '#!/bin/sh\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Identifier: MIT\nexit 0\n\n' > $file ;;
+# a hook of the layer's, and then a link to its rule, left out of what the commands write, and a line added
+# to CLAUDE.md
+unwired) file=.claude/settings.json; jq 'del(.hooks.UserPromptSubmit)' $file > $file.new && mv $file.new $file ;;
+dropped) file=.claude/rules/layer.md; rm $file ;;
+extra) file=CLAUDE.md; echo '@notes.md' >> $file ;;
 noblank) file=lib/c.c; printf '// SPDX-FileCopyrightText: (c) 2026 cases\n// SPDX-License-Identifier: MIT\nint c;\n' > $file ;;
 *) echo "no change $3"; exit 2 ;;
 esac
@@ -163,7 +181,7 @@ dir) out=$({ git add -- "$file" && git --git-dir="$(git rev-parse --absolute-git
 *) echo "no form $2"; exit 2 ;;
 esac
 status=$?
-named=$(sed -nE '/written through the layer/d; s/^(  [^ :]+:[0-9]+: unmarked).*/\1/p
+named=$(sed -nE 's/^(  [^ :]+:[0-9]+: unmarked).*/\1/p
 	/^(context-budget|converging|copies|unmarked|unlinked|links|claude-md|settings):/p; /^  [^ ].* = /p
 	/^ERROR: Files missing a trailing blank line:/p' <<< "$out")
 diff <(printf '%s' "$EXPECT") <(printf '%s' "$named")

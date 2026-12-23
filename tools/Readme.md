@@ -21,8 +21,8 @@ bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb
 Writes the `CLAUDE.md` of a project that mounts the harness: the imports of the mount's `AGENTS.md`, of its
 `CONVENTIONS.md` unless the project's `replaces` key names `conventions`, and of the project's own `AGENTS.md`,
 and nothing else. Run from the project's root by the bump of the mount, which stages the file with it; with
-`--check`, which `pre-commit` runs, it names a file that is not those imports and exits 1.
-`tools/checks.md` says what it writes.
+`--check`, which `pre-commit` runs, it names a file that is not those imports and exits 1. In a project behind
+a layer the mount is the harness's path under the layer's. `tools/checks.md` says what it writes.
 
 ```sh
 bash harness/tools/claude-md.sh            # CLAUDE.md imports harness/AGENTS.md, harness/CONVENTIONS.md and AGENTS.md
@@ -182,9 +182,10 @@ bash tools/retry.sh 5 90 sudo apt-get install -yq sparse
 ## settings.sh
 
 Writes the hooks of a project's `.claude/settings.json` from the headers of the scripts under its
-`tools/checks` and `.claude/hooks` and its mount's, a layer's converging copy in place of the mount's
-and a script of the mount the `omits` key names left out, each `# <event> (<tools>) hook:` or `adapter`, and then
-the hooks of its `.agents/hooks.json`, a `hooks` object of the settings' own shape for a command no script
+`tools/checks` and `.claude/hooks` and its mount's, those of a layer and of the harness under it where it
+mounts the harness through one, a layer's converging copy in place of the harness's and a script of a mount
+the `omits` key names left out, each `# <event> (<tools>) hook:` or `adapter`, and then the hooks of each
+`.agents/hooks.json` of those trees, a `hooks` object of the settings' own shape for a command no script
 declares. Run from the project's root by the bump of the mount, which stages the settings with it; with
 `--check`, which `pre-commit` runs, it names settings whose hooks differ and exits 1. The other keys of the settings stay.
 `tools/checks.md` says what it writes.
@@ -192,6 +193,7 @@ declares. Run from the project's root by the bump of the mount, which stages the
 ```sh
 bash harness/tools/settings.sh            # .claude/settings.json holds the hooks of harness/ and of the project
 bash harness/tools/settings.sh --check    # settings: the hooks of .claude/settings.json are not the ones harness/tools/settings.sh writes: run bash harness/tools/settings.sh
+bash layer/harness/tools/settings.sh      # behind a layer at layer/: the hooks of the project, of layer/ and of layer/harness/
 ```
 
 ## stale-branches.sh
