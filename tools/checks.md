@@ -916,6 +916,18 @@ a branch already gone passes. The classifier refused, on 2026-11-29, the session
 branch of a pull request another had replaced, after the maintainer had asked that a refused step take
 a route and never reach him. Its arguments are held to a repository's name and a branch's.
 
+`tools/stale-branches.sh` names the branches that route would take, over each `<owner>/<name>` it is
+given: the route deletes the one branch it is handed, and a merge whose session skipped the delete left a
+branch nobody listed again (luainkernel/harness#809). Its predicate is the route's, a name the route's
+pattern takes and a tip that is the head of a closed pull request of the repository's own branch that
+merged or that the account gh is authenticated as opened, the newest such one named, even where a later
+pull request does not qualify. It adds what the route does not read and the merged skill asks, that no open
+pull request has the branch as its head or base, and leaves the default branch out. A fork's pull request
+names no branch of the repository. It reads the branches with their last commit dates by GraphQL and every
+pull request by REST, a hundred a page, so it makes no request a branch: a run over luainkernel/lunatik
+took 21 s on 2026-12-23. A page GitHub does not answer names the repository, and no list of it is printed. `tools/checks/cases/stale-branches.cases` holds each row over a gh
+its fixture writes, which answers no other call.
+
 `tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
 and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
 where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer. A

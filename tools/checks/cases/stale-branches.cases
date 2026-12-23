@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory stale-branches.fixture.sh writes, each case the arguments the script runs with and
+# BASH_ENV=lines.sh holding what it prints to the lines EXPECT names: it reads `silent` where they are the
+# lines and the exit 0, `status 1` where they are and the exit 1, `named` or `fails` where they differ
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: GH_TOKEN=cases
+# env: BASH_ENV=lines.sh
+# args
+# a tip that is the head of a merged pull request, and of one the posting account closed
+# env: EXPECT=example/merged b: #1 merged
+silent	example/merged
+# env: EXPECT=example/closed b: #2 closed
+silent	example/closed
+# kept: a branch pushed past the head, one with no pull request, and one another account closed
+# env: EXPECT=example/moved b: kept, pushed past the head of #3
+silent	example/moved
+# env: EXPECT=example/none b: kept, no pull request, last commit 2026-01-02T03:04:05Z
+silent	example/none
+# env: EXPECT=example/other b: kept, another account opened #4
+silent	example/other
+# env: EXPECT=example/order b: #24 merged\nexample/order a: kept, no pull request, last commit 2026-01-02T03:04:05Z
+silent	example/order
+# an earlier pull request that qualifies, and the newest of those that do, as the route takes them
+# env: EXPECT=example/earlier b: #5 merged\nexample/earlier c: #8 merged
+silent	example/earlier
+# unnamed: the default branch, under any name, and the head or the base of an open pull request
+# env: EXPECT=example/trunk master: #10 merged
+silent	example/trunk
+# env: EXPECT=
+silent	example/head
+silent	example/base
+# a fork's pull request of the same name, open or closed, says nothing of the branch
+# env: EXPECT=example/fork c: #20 merged\nexample/fork b: kept, no pull request, last commit 2026-01-01T00:00:00Z
+silent	example/fork
+# a name the route does not take is kept, and one it does is named
+# env: EXPECT=example/name x/y.z+w_v-1: #23 merged\nexample/name a@b: kept, a name delete-branch does not take, #22 merged
+silent	example/name
+# the repository as GitHub spells it, and each page of both lists
+# env: EXPECT=example/merged b: #1 merged
+silent	Example/Merged
+# env: EXPECT=example/paged b: #25 merged\nexample/paged c: #26 merged
+silent	example/paged
+# a repository GitHub does not answer for is named and the next is read, a page that fails midway with it,
+# never a shorter list
+# env: EXPECT=stale-branches: example/gone: GitHub did not answer\nexample/merged b: #1 merged
+status 1	example/gone example/merged
+# env: EXPECT=stale-branches: example/midrefs: GitHub did not answer
+status 1	example/midrefs
+# env: EXPECT=stale-branches: example/midpulls: GitHub did not answer
+status 1	example/midpulls
+# env: GH_TOKEN=wrong
+# env: EXPECT=stale-branches: GitHub did not answer for the posting account
+status 1	example/merged
+# env: GH_TOKEN=cases
+# no repository, one that is not <owner>/<repo> and any option, a delete among them: the usage, exit 2
+# env: BASH_ENV=
+status 2
+status 2	--delete example/merged
+status 2	example/merged --delete
+status 2	example
+status 2	example/merged/b
