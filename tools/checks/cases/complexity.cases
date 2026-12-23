@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory complexity.fixture.sh writes, whose gh comes first, over the pull requests it
+# answers for; each case reads the lines the script prints, then each write it made, as EXPECT names
+# them, so `silent` is those lines and the exit 0, `status 1` those and the exit 1. luainkernel/harness#770
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=lines.sh
+# args
+# without --set the label of each tier is printed, at its bounds, and nothing is written
+# env: EXPECT=complexity: small
+silent	1 example/project
+# env: EXPECT=complexity: medium
+silent	2 example/project
+silent	3 example/project
+# env: EXPECT=complexity: large
+silent	4 example/project
+# a pull request with no complexity: label takes one, another label left as it is
+# env: EXPECT=complexity: small\nPOST issues/1/labels labels[]=complexity: small
+silent	--set 1 example/project
+# one that carries that label alone is not written
+# env: EXPECT=complexity: medium
+silent	--set 2 example/project
+# the label of another tier goes and the new one is added
+# env: EXPECT=complexity: medium, replacing complexity: small\nDELETE issues/3/labels/complexity%3A%20small\nPOST issues/3/labels labels[]=complexity: medium
+silent	--set 3 example/project
+# beside that label every other complexity: one goes, each by its URL-encoded name
+# env: EXPECT=complexity: large, replacing complexity: small\nDELETE issues/4/labels/complexity%3A%20small\nPOST issues/4/labels labels[]=complexity: large
+silent	--set 4 example/project
+# env: EXPECT=complexity: small, replacing complexity: medium, complexity: a/b\nDELETE issues/5/labels/complexity%3A%20medium\nDELETE issues/5/labels/complexity%3A%20a%2Fb\nPOST issues/5/labels labels[]=complexity: small
+silent	--set 5 example/project
+# a read GitHub does not answer exits 1 and writes nothing: the pull request or its labels
+# env: EXPECT=complexity: example/project#404 cannot be read
+status 1	--set 404 example/project
+status 1	404 example/project
+# env: EXPECT=complexity: the labels of example/project#7 cannot be read, so nothing was written
+status 1	--set 7 example/project
+# a read back GitHub does not answer, or that is not the label alone, exits 1
+# env: EXPECT=complexity: the labels of example/project#8 cannot be read back after the write\nPOST issues/8/labels labels[]=complexity: small
+status 1	--set 8 example/project
+# env: EXPECT=complexity: the labels of example/project#9 read back as complexity: large\ncomplexity: small, not as complexity: small alone\nDELETE issues/9/labels/complexity%3A%20large\nPOST issues/9/labels labels[]=complexity: small
+status 1	--set 9 example/project
+# no number, --set alone among them, or too many words is a usage error
+# env: BASH_ENV=
+# args
+status 2
+status 2	--set
+status 2	--set 1 example/project more

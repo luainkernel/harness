@@ -964,6 +964,15 @@ checkout, a tag a release or a ref carries and a request GitHub does not answer 
 `<notes>.json`, the JSON the POST sends, named `<the repository's name> <tag>`, a harness release's name.
 `tools/checks/cases/release-packet.cases` holds what it prints and refuses, over a checkout and a gh its fixture writes.
 
+`tools/complexity.sh` prints the `complexity:` label of a pull request from `.additions`, the lines it adds as
+GitHub counts them, and with `--set` writes it, where the session wrote it in calls of its own: 240 requests
+past the first of an occasion over the 30 days to 2026-12-22 (luainkernel/harness#759). `--set` reads the
+`complexity:` labels the pull request carries and, unless the computed one is the only one, removes each other,
+adds it and reads them back, and it touches no other label. It refuses, exit 1, a read GitHub
+does not answer, with nothing written where that read comes before the write, and labels read back that are not
+that one alone, a write GitHub refused among the causes, and it says which; a usage error exits 2.
+`tools/checks/cases/complexity.cases` holds what it prints and writes, over a gh its fixture writes.
+
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
 with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first
 review squashed, and a fixup is how he reads what changed after it. `FIXUPS_OK=1` opens one that is not the

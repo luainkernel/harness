@@ -207,9 +207,8 @@ review he asked for is posted as written, on any author's pull request.
 - Once the review is posted, label the pull request as read end to end:
   `gh api -X POST repos/.../issues/<N>/labels -f 'labels[]=workflow-reviewed'`; `tools/pr-status.sh`
   reads that label as the sign that someone read it. Where the project keeps the `complexity`
-  convention, one whose `complexity:` label is not the one
-  `bash tools/complexity.sh <N>` prints, since the review's fixups moved it or since it carries none,
-  takes that one in the same call, and the old one is removed (the pr-prep skill's `conventions.md`).
+  convention, `bash tools/complexity.sh --set <N>` then writes the label the review's fixups moved, or
+  the one it lacks, in place of the old (the pr-prep skill's `conventions.md`).
 
 # After the merge
 
