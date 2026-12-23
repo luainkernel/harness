@@ -11,7 +11,8 @@
 # project's .claude/ names (unlinked.sh), hooks in .claude/settings.json other than the ones tools/settings.sh
 # writes (settings.sh --check), a CLAUDE.md other than the imports tools/claude-md.sh writes
 # (claude-md.sh --check), a passage a commit adds to the project's own rules, skills,
-# checks or AGENTS.md that names nothing of the project (unmarked.sh) and, each where the
+# checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
+# own text that says where it came from (provenance.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
@@ -133,6 +134,13 @@ if [ ${#staged[@]} -gt 0 ] && ! unmarked=$(CHECK_STAGED=1 bash "$(dirname "$(rea
 	echo "ERROR: Staged passages that name nothing of the project:"
 	printf '%s\n' "$unmarked" | sed 's/^/  /'
 	echo "A lesson that binds every project lands in the harness (AGENTS.md, \"Deciding what to change\"); one that speaks of this project names what makes it so."
+	exit 1
+fi
+
+if [ ${#texts[@]} -gt 0 ] && ! dated=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/provenance.sh" "${texts[@]}"); then
+	echo "ERROR: Staged lines that say where they came from:"
+	printf '%s\n' "$dated" | sed 's/^/  /'
+	echo "Write it in English, as what to do and why (.agents/rules/placement.md, \"What a passage holds\"). A sample of what a script matches goes in a code span, and an issue the text waits for after \"waits for\"."
 	exit 1
 fi
 

@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: .agents/rules/code.md
+fails	A helper is reused, not copied (luainkernel/harness#546).
+fails	#2083 copied the name into a local array.
+fails	See https://github.com/luainkernel/harness/pull/12 for the case.
+fails	The table is the maintainer's (D702).
+fails	Until D47 A the bound was two.
+fails	A session opened a dozen on 2026-12-04.
+fails	The reply opens on the answer, "nao entendi pq vc fez isso".
+fails	A rule in Portuguese: a sessão nunca faz isso antes de perguntar.
+fails	The first line is clean.\nThe second names #12.
+fails	A span `opens and\ncloses` before #12.
+fails	The span `is never closed.\n\nThe next paragraph names #12.
+silent	A helper is reused, not copied, since the copy never gets the next fix.
+silent	The step waits for luainkernel/harness#813.
+silent	The CI wait stays until #813 merges.
+fails	The step waits for #813, as #12 asked.
+silent	A decision answers by its ID, `D3 B`, and an issue is `#12: what it is`.
+silent	The check looks for `foi decisão sua, e não minha`.
+silent	A date is spelled `2026-12-04`.
+silent	A span `opens and\ncloses with #12` on the next line.
+silent	```\ngh issue view 12 # opens #12\n```
+fails	```\ncode\n```\nThe prose after it names #12.
+silent	The heading level is `#`, and a colour is #fff.
+silent	A 3D model, an ID and D-Bus are no decisions.
+silent	The os.date and com ports say no word of it.
+# file: tools/checks/some.sh
+fails	#!/bin/bash\n# Refuses a stash (luainkernel/harness#797).\ntrue
+silent	#!/bin/bash\n# Refuses a stash.\necho "#12 on 2026-12-04, D47, nao faz isso"
+silent	#!/bin/bash\n# Reads a number spelled `#12`.\ngrep '#12'
+# file: some.js
+fails	// the ceiling saved nothing (D272)\nlet a
+silent	// the ceiling saves nothing\nlet a = "#12"
+# file: tools/checks/pre-commit
+fails	#!/bin/bash\n# the mount's gate (#625)
+# file: LICENSE-MIT
+silent	# a licence is no script, whatever #12 it names
+# file: .github/workflows/some.yml
+fails	jobs:\n  # the step of #625\n  run: true
+silent	jobs:\n  # the step that stages the diff\n  run: echo "#625"
+# file: tools/checks/cases/some.md
+silent	A case that carries #12 is data.
+# file: some.lua
+silent	-- #12
+# file:
+# the checkouts provenance.fixture.sh builds, whose origin says whose text each holds
+# args
+# the working tree is read whole, and the index on the lines the change adds alone: a line that carried a
+# reference before the change is named by the first and passes the second
+# cwd: harness
+fails	.agents/rules/old.md
+# env: CHECK_STAGED=1
+silent	.agents/rules/old.md
+fails	.agents/rules/added.md
+fails	.agents/rules/new.md
+# what the working tree alone holds is not staged
+silent	.agents/rules/unstaged.md
+fails	.agents/rules/old.md .agents/rules/added.md
+# another project keeps references in its own text
+# cwd: other
+silent	AGENTS.md
+# env: CHECK_STAGED=
+silent	AGENTS.md
+

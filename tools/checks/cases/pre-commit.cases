@@ -20,6 +20,11 @@ fails
 fails
 # cwd: unlinked
 fails
+# a line staged in a rule of the harness that names an issue, and one that names none beside a line that did
+# cwd: taught
+fails
+# cwd: untaught
+silent
 # a hook a script declares that the staged settings leave out, and the settings that run it
 # cwd: settings
 fails
