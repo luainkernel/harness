@@ -12,8 +12,11 @@
 # of the mount runs it, and pre-commit runs it with
 # --check, which names a file that is not what it writes and exits 1, and compares nothing where the
 # checkout holds none, as a project of a workspace does, or where it mounts nothing, as the harness
-# does. A project that mounts the harness through a layer imports the harness the layer holds, its path under
-# the layer's (project_chain), and not the layer's AGENTS.md, which speaks of the layer.
+# does. The blank lines and the comments of a line, <!-- ... -->, of a file are the project's, as a copyright
+# line its own gate asks for: Claude Code loads no comment, so neither is compared, a file that holds the
+# imports beside them stays as it is, and one written again keeps the comments that open it. A project that
+# mounts the harness through a layer imports the harness the layer holds, its path under the layer's
+# (project_chain), and not the layer's AGENTS.md, which speaks of the layer.
 #
 # Usage: bash <mount>/tools/claude-md.sh [--check] [<file> [<mount>]]
 
@@ -28,14 +31,20 @@ mount=${2-$(project_mount)}
 # a project that mounts the harness through a layer imports the harness the layer holds
 mount=$(project_chain "$mount" | tail -n 1)
 
+# a line of the file that no session loads, a blank one or a comment
+aside='^(<!--([^-]|-[^-])*-->)?[[:blank:]]*$'
+
 imports=$({ echo "@$mount/AGENTS.md"; project_keeps conventions && echo "@$mount/CONVENTIONS.md"; echo @AGENTS.md; })
+
+[ -f "$file" ] && [ "$(grep -vE "$aside" "$file")" = "$imports" ] && exit 0
 
 if [ -n "$check" ]; then
 	[ -f "$file" ] || exit 0
-	[ "$(cat "$file")" = "$imports" ] && exit 0
 	echo "claude-md: $file is not the imports $mount/tools/claude-md.sh writes: run bash $mount/tools/claude-md.sh"
 	exit 1
 fi
 
-printf '%s\n' "$imports" > "$file"
+opening=
+[ -f "$file" ] && opening=$(sed -E "/$aside/!Q" "$file")
+printf '%s\n' "${opening:+$opening$'\n\n'}$imports" > "$file"
 

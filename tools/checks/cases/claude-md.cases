@@ -13,6 +13,10 @@ silent	--check blank.md mount
 fails	--check stale.md mount
 fails	--check extra.md mount
 silent	--check missing.md mount
+# a comment of a line, as a copyright line, and a blank line between two imports, which a session does not
+# load, are the project's to keep, and a text between two comments is a line of its own
+silent	--check commented.md mount
+fails	--check hidden.md mount
 # the file written over one that holds a line of its own, and over none
 # env: BASH_ENV=../show.sh
 # env: EXPECT=expected.md
@@ -20,6 +24,13 @@ silent	--check missing.md mount
 silent	rewrite.md mount
 # env: SHOW=fresh.md
 silent	fresh.md mount
+# a file that holds the imports stays as it is, and one written again keeps the comment that opens it
+# env: EXPECT=commented.md
+# env: SHOW=untouched.md
+silent	untouched.md mount
+# env: EXPECT=opened.md
+# env: SHOW=reopened.md
+silent	reopened.md mount
 # a project whose replaces key names conventions imports no CONVENTIONS.md of the mount
 # env: BASH_ENV=
 # cwd: own

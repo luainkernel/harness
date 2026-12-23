@@ -2164,13 +2164,16 @@ one convention that is the file whole, and `@AGENTS.md`. Every project repeated 
 file the mount asked every project to load reached one only when someone edited its `CLAUDE.md`
 (luainkernel/harness#550); what is the project's own lives in its `AGENTS.md`, which the third line
 imports, so the script rewrites the file whole. `pre-commit` runs it with `--check`, which names a file
-that differs, a trailing blank line aside, and exits 1: the bump of the mount runs the script as it runs
-`settings.sh`. It compares nothing where the checkout holds no `CLAUDE.md`, as a project of a workspace
+that differs and exits 1: the bump of the mount runs the script as it runs `settings.sh`. The blank lines and
+the comments of a line are the project's and are not compared, since Claude Code loads no comment and a
+project's own gate may ask for a copyright line at the top of each file: a file that holds the imports beside
+them stays as it is, and one written again keeps the comments that open it. It compares nothing where the checkout holds no `CLAUDE.md`, as a project of a workspace
 does, or where it mounts nothing, as the harness does. A project that mounts the harness through a layer
 imports the harness the layer holds, `@<mount>` the harness's path under the layer's, and not the layer's
 `AGENTS.md`, which speaks of the layer (luainkernel/harness#841). Its cases run over a fixture of a project
-with a file that is right, one with a trailing blank line, one that leaves out `CONVENTIONS.md`, one with a
-line of its own and one that is not there, a project whose `replaces` names `conventions` and a project
+with a file that is right, one with a trailing blank line, one with a comment and blank lines, one that leaves
+out `CONVENTIONS.md`, one with a line of its own, alone or between two comments, and one that is not there, a
+project whose `replaces` names `conventions` and a project
 behind a layer.
 
 

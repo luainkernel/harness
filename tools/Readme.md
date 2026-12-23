@@ -21,7 +21,8 @@ bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb
 Writes the `CLAUDE.md` of a project that mounts the harness: the imports of the mount's `AGENTS.md`, of its
 `CONVENTIONS.md` unless the project's `replaces` key names `conventions`, and of the project's own `AGENTS.md`,
 and nothing else. Run from the project's root by the bump of the mount, which stages the file with it; with
-`--check`, which `pre-commit` runs, it names a file that is not those imports and exits 1. In a project behind
+`--check`, which `pre-commit` runs, it names a file that is not those imports and exits 1. The file keeps its
+blank lines and its comments of a line, as a copyright line. In a project behind
 a layer the mount is the harness's path under the layer's. `tools/checks.md` says what it writes.
 
 ```sh
