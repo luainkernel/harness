@@ -12,7 +12,8 @@
 #
 #   local-gate: passed at <head>: cases <n> of <n>
 #
-# and exits 1 on a run that fails and on a tree with something uncommitted.
+# which merge-guard.sh reads in the proof (HARNESS_LOCAL_GATES, tools/checks.md), and exits 1 on a run that fails
+# and on a tree with something uncommitted.
 #
 # A script another one sources, as commands.sh, runs every case; any other with a cases file of its name, that
 # file and its fixture run those cases, and one with none the cases that name it. A document or a data file

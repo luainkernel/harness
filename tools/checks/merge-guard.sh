@@ -14,7 +14,8 @@
 # file gh_proved names, but as a port or a fix with its cases. A repository whose CI
 # runs no job, which a line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES names in the machine's
 # environment, passes where its head has no workflow run on a comment of the posting account that names
-# the head and holds a line the ERE matches, the one its local gate prints on a pass. A repository a line
+# the head and holds a line the ERE matches, the one its local gate prints on a pass, naming the head where it
+# names a full SHA. A repository a line
 # of $HARNESS_JUDGED names, where the maintainer ordered the session's harness pull requests merged on its
 # own evaluation, passes on a comment of the posting account that names the head, on a pull request of that
 # account labelled harness or of the harness's own repository, in place of the paths, the review and the CI,
@@ -138,12 +139,14 @@ naming() {
 }
 
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names
-# the head <sha> and holds a line that the ERE after <repo> on a line of $HARNESS_LOCAL_GATES matches
+# the head <sha> and holds a line that the ERE after <repo> on a line of $HARNESS_LOCAL_GATES matches,
+# naming <sha> where it names a full SHA
 gated() {
 	local gate
 	gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '
 		NF > 1 && tolower($1) == tolower(repo) { sub(/^[^ \t]+[ \t]+/, ""); print; exit }')
-	[ -n "$gate" ] && naming "$@" | grep -qE -- "$gate"
+	# a run over another head proves nothing of this one, while a line that names this one may name its base too
+	[ -n "$gate" ] && naming "$@" | grep -E -- "$gate" | sed "/$4/s/.*/its head/" | grep -qvE '[0-9a-f]{40}'
 }
 
 # whether the pull request <number> of the repository <repo> carries the label harness
