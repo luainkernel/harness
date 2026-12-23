@@ -51,6 +51,13 @@ On top of it:
 
   `rules`, a list of absolute paths, names the files of rules the reader reads beside `body.md`, as a
   layer's own, and a rule of theirs fails a title or a body as one of the skill does.
+
+  Where the project's `issues` key names a file, its rules for an issue, the body of an issue the session
+  posts is read the same way, in a launch of its own:
+  `{pr: 0, branch: '<a name for the text>', scratch, repo, mount, github, body: '<the text>',
+  issues: '<the issues key>', reviewer: false, build: false}`. The reader reads it once, as an issue,
+  against that file alone, and no writer rewrites it: what it fails, the session rewrites and launches
+  again.
 - A push, forced or not, is a command of its own, after the rebase before it is read as finished
   in `git status`; chained after one that stopped on a conflict, it publishes the base as the branch.
 - After any force-push, re-read the title and body against the branch as it now stands.

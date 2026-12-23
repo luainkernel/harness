@@ -584,7 +584,15 @@ case whose verdict differs is the change's to fix. The agent type is the definit
 session's checkout links under `.claude/agents/`, the one in its mount, so the cases of a change to the
 definition run from a session started for them in a worktree of the project whose mount is at the change:
 the checkout the sessions start in follows master, and its mount moved to the change would hand every
-session opened on it a reader no review passed.
+session opened on it a reader no review passed. The two issue cases name the rules file they are read
+against in `issues`, which the launch passes as `args.issues`: `778-issue.md` a body that passes and
+`helper-issue.md` one that fails.
+
+With neither phase `review.js` reads the body of an issue too, where `args.issues` names the file that holds
+the project's rules for one, the `issues` key of its `.agents/harness.conf`, which a workflow cannot read for
+itself. The reader reads it as an issue against that file alone, restating what it asks and why, once: the
+writer rewrites a pull request's body from the branch's commits and diff, and an issue has neither, so the
+session that wrote it rewrites it and launches again (luainkernel/harness#497).
 
 `review-body-guard.sh`, wired before the Workflow tool, refuses a launch of `review.js` whose `body` or
 `title` argument `pr-body.sh` or `title.sh` fails, with what they name: the reader passes a text those
@@ -594,7 +602,8 @@ checks fail, as it did the body of luainkernel/luaebpf#179 with six paragraphs a
 names, a renamed one by both its paths, in the checkout `repo` gives, `repo/project` where `project` is given
 and the hook's cwd's top where `repo` is not, as `review.js` takes its checkout, and against none where that
 checkout cannot read the change, as `pr-body-guard.sh` reads a post. A launch of another script, one with
-neither argument and an empty one pass. The text of a case of the reader, a body or a title under `.agents/agents/cases/harness-body-reader/`,
+neither argument, an empty one and one of an issue's body, which `args.issues` marks, pass: both checks hold
+the form of a pull request. The text of a case of the reader, a body or a title under `.agents/agents/cases/harness-body-reader/`,
 passes as it stands: those cases are texts the maintainer refused, and each runs through `review.js` as the
 paragraph above says. A body or a title the reviewer or the writer of the run returns is not read, since their
 prompts hold them to the checks. A launch carries its input as `{scriptPath, args}`, which `cases.sh` reads
