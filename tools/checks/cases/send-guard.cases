@@ -1,14 +1,26 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory send-guard.fixture.sh builds, whose session transcript holds two agents of a workflow
+# and one the session launched itself
 # tool: SendMessage
 # transcript: s.jsonl
 block	{"to": "waiting", "message": "look at x.c"}
 block	{"to": "waiting [implement:113]", "message": "look at x.c"}
 # the workflow holds the agent's result, and the message resumes nothing that runs beside it
 pass	{"to": "done", "message": "look at x.c"}
-# a recipient no workflow launched, and a call that names no transcript to find one in
-pass	{"to": "teammate", "message": "look at x.c"}
+# another session, by its name, its socket or its name and ref, handed work that no issue holds
+block	{"to": "peer", "message": "the suite fails on master, please look"}
+block	{"to": "uds:/run/peer.sock", "message": "received, thank you"}
+block	{"to": "peer [6179d4]", "message": "look at C# 7 and at x.c"}
+# the same handed over as an issue or a pull request the message names
+pass	{"to": "peer", "message": "the suite fails on master: owner/repo#12"}
+pass	{"to": "peer [6179d4]", "message": "taken, see https://github.com/owner/repo/issues/12"}
+pass	{"to": "uds:/run/peer.sock", "message": "reviewed: https://github.com/owner/repo/pull/12"}
+# no text, a wait for the session to go idle; the main conversation; an agent the session launched
+pass	{"to": "peer", "message": "", "notify_when_idle": true}
+pass	{"to": "main", "message": "look at x.c"}
+pass	{"to": "own", "message": "look at x.c"}
+# a call that names no transcript to find an agent in
 # transcript:
 pass	{"to": "waiting", "message": "look at x.c"}
 

@@ -8,9 +8,12 @@
 # original, in its worktree and on the host: #1390's and #1294's implementers ran twice that way, two
 # writers in one tree and two cycles against one device. Blocks (exit 2) a message to an agent whose
 # transcript sits under the session's subagents/workflows/<run>/ and whose run's journal.jsonl holds no
-# result for it yet; silent on every other recipient. Reads the tool call on stdin, and the session's
-# directory from its transcript_path, the layout Claude Code writes; where that layout is not found the
-# guard passes.
+# result for it yet. What one session hands another is an issue, which the message only names, so its
+# state is read there and no receipt is asked for (AGENTS.md, "Skills"): blocks too a message with a text
+# that names no issue or pull request, #N or its URL, to a recipient other than main and the agents whose
+# transcripts sit under the session's subagents/. An agent of the session's addressed by a name and not by
+# its id reads as a session. Reads the tool call on stdin, and the session's directory from its
+# transcript_path, the layout Claude Code writes; where that layout is not found the guard passes.
 
 input=$(cat)
 
@@ -30,5 +33,11 @@ for agent in "${transcript%.jsonl}"/subagents/workflows/*/"agent-$to.jsonl"; do
 	echo "send-guard: $to is an agent of a workflow that is still waiting on it, and a message to it resumes a copy that runs beside it, in its worktree and on the host: act on its result when it returns, or, where the run cannot finish as launched, stop it and relaunch it with notes." >&2
 	exit 2
 done
-exit 0
+
+[ "$to" != main ] && [ -f "$transcript" ] && command -v jq > /dev/null || exit 0
+[ -z "$(find "${transcript%.jsonl}/subagents" -name "agent-$to.jsonl" -print -quit 2> /dev/null)" ] || exit 0
+message=$(printf '%s' "$input" | jq -r '.tool_input.message // empty' 2> /dev/null)
+[ -n "$message" ] && ! printf '%s' "$message" | grep -qE '#[0-9]+|/(issues|pull)/[0-9]+' || exit 0
+echo "send-guard: this message to $to names no issue: file what it hands over, a finding, a request or a hand-off, as an issue of the repository that owns the work, or as a comment on the one that covers it, and send its number. An agent of this session's own is addressed by its id." >&2
+exit 2
 

@@ -5,7 +5,8 @@
 #
 # Builds, in the empty directory <dir>, the transcripts send-guard.cases reads: a session's, s.jsonl,
 # and beside it under s/subagents/workflows/wf_1/ two agents' of a workflow, waiting, whose run's
-# journal.jsonl holds no result for it, and done, whose result it holds.
+# journal.jsonl holds no result for it, and done, whose result it holds, and under s/subagents/ that of
+# an agent the session launched itself, own.
 #
 # Usage: bash tools/checks/cases/send-guard.fixture.sh <dir>
 
@@ -15,6 +16,7 @@ printf '{"type":"user","message":{"role":"user","content":"go"}}\n' > "$1/s.json
 for agent in waiting done; do
 	printf '{"type":"user","message":{"role":"user","content":"the prompt"}}\n' > "$run/agent-$agent.jsonl"
 done
+cp "$run/agent-done.jsonl" "$1/s/subagents/agent-own.jsonl"
 printf '%s\n' '{"type":"launched"}' \
 	'{"type":"started","key":"v2:1","agentId":"waiting","label":"implement:113","phase":"Implement"}' \
 	'{"type":"started","key":"v2:2","agentId":"done","label":"review:113","phase":"Review"}' \
