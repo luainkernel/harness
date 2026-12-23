@@ -594,6 +594,17 @@ itself. The reader reads it as an issue against that file alone, restating what 
 writer rewrites a pull request's body from the branch's commits and diff, and an issue has neither, so the
 session that wrote it rewrites it and launches again (luainkernel/harness#497).
 
+Where that key names a file, `pr-body-guard.sh` holds an issue body posted to a repository of the family to the
+reader as it holds a pull request's, a new issue or an edit that gives a body, in either spelling and through
+`--input`; where it names none, no issue body waits for a reader. `body-read.sh` counts a pass for the kind of
+text its run read it as, which the run's prompt says on the line that names the file of an issue's rules: an
+issue body takes a pass whose line names the key's file, and a pull request body one with no such line, so
+neither is posted on a read against the other's rules. An edit is read whole, as a pull request's is, and
+not by the lines it adds: an append, as of an `Update:`, needs a pass of the whole body it leaves, and a
+problem the reader names in a line the issue already carried is answered and posted under `BODY_OK=1`. An edit
+of an issue's endpoint that GitHub answers is a pull request's gives no issue body and takes the pull
+request's pass alone; one GitHub cannot tell needs a pass of each kind, as it answers to both kinds' checks.
+
 `review-body-guard.sh`, wired before the Workflow tool, refuses a launch of `review.js` whose `body` or
 `title` argument `pr-body.sh` or `title.sh` fails, with what they name: the reader passes a text those
 checks fail, as it did the body of luainkernel/luaebpf#179 with six paragraphs and an assistant footer, and

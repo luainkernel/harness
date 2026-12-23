@@ -40,6 +40,9 @@
 #              the post guards read as the checkout's (gh_family in commands.sh)
 #   reader     the agent type whose pass of a pull request body the post guard reads (body-read.sh),
 #              harness-body-reader where it names none
+#   issues     the file that holds the project's rules for an issue, a path from its root: an issue body posted to
+#              a repository of the family waits for a reader that read it against that file (pr-body-guard.sh,
+#              body-read.sh), which review.js takes as args.issues; none reads no issue body
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of

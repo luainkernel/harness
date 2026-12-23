@@ -33,7 +33,10 @@
 # harness's or another the project names (gh_family) only once a reader
 # with none of the change's history passed its text, in a run of the session, of one a /clear ended or of
 # another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the session fixed
-# or answered each point a reader failed it on. A title a pull request of those
+# or answered each point a reader failed it on. Where the issues key of the project's .agents/harness.conf names
+# the file of its rules for an issue, an issue body posted to one of those repositories waits for a reader too,
+# one that read it as an issue against that file; with no such key no issue body waits for one.
+# A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, unless that repository
 # replaces the title convention, and a new issue there
 # carries its severity label and, where its body names a file under the mount the project carries the harness
@@ -394,10 +397,14 @@ layer() {
 	done <<< "$1"
 }
 
-# a body the session or its agents post to a pull request was passed first by a reader with none of the change's
-# history in a workflow run of the session or of another of the checkout (body-read.sh)
+# a body the session or its agents post to a pull request, or with <rules>, the project's file of rules for an
+# issue, to an issue, was passed first by a reader with none of the change's history in a workflow run of the
+# session or of another of the checkout (body-read.sh)
 reader() {
-	local post body file transcript opens
+	local post body file transcript opens checkout rules=$2
+	checkout=$(input_cwd "$input")
+	# the issues key was read in the project's checkout, where body-read.sh reads it again
+	[ -z "$rules" ] || checkout=$project
 	transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
@@ -422,8 +429,8 @@ reader() {
 			jq -r .body "$file" > "$tmp/read"
 			file=$tmp/read
 		fi
-		bash "$(dirname "$0")/body-read.sh" "$file" "$transcript" "$(input_cwd "$input")" 2> /dev/null && continue
-		echo "pr-body-guard: no reader of this checkout's recent workflow runs passed this body. Run the reader over it as the pr-prep skill says, review.js with reviewer and build false, which reads it with none of the change's history, and post the file it leaves; a text changed after the read is read again. BODY_OK=1, as a prefix of the write, posts a text a reader failed once each point it failed on is fixed or answered." >&2
+		bash "$(dirname "$0")/body-read.sh" "$file" "$transcript" "$checkout" ${rules:+issue} 2> /dev/null && continue
+		echo "pr-body-guard: no reader of this checkout's recent workflow runs passed this ${rules:+issue }body. Run the reader over it as the pr-prep skill says, review.js with reviewer and build false${rules:+ and issues \"$rules\"}, which reads it with none of the change's history, and post the file it leaves; a text changed after the read is read again. BODY_OK=1, as a prefix of the write, posts a text a reader failed once each point it failed on is fixed or answered." >&2
 		exit 2
 	done <<< "$1"
 }
@@ -552,9 +559,11 @@ ours() {
 # pull request, which GitHub's REST API reads as an issue and gh issue edit takes the number of: an edit stays an
 # issue's where GitHub, asked where gh runs it with the credential the command carries, answers that the one
 # number it names is no pull request's, and is a pull request's where the answer cannot be had, a host other
-# than github.com, named by GH_HOST or --hostname, not asked
+# than github.com, named by GH_HOST or --hostname, not asked. The edits GitHub answers are a pull request's are
+# left in $tmp/prs, since they give no issue body
 pulls() {
-	local post number
+	local post number answer
+	: > "$tmp/prs"
 	while IFS= read -r post; do
 		[ -n "$post" ] && [ -n "$(gh_body "$post")$(gh_title "$post")" ] || continue
 		number=$(printf '%s\n' "$post" | awk '
@@ -572,7 +581,10 @@ pulls() {
 			print n
 		}')
 		case $(command_text "$input") in *GH_HOST*) number= ;; esac
-		[ -n "$number" ] && [ "$(asked "$post" "issues/$number" --jq '.pull_request != null')" = false ] && continue
+		answer=
+		[ -z "$number" ] || answer=$(asked "$post" "issues/$number" --jq '.pull_request != null')
+		[ "$answer" != false ] || continue
+		[ "$answer" != true ] || printf '%s\n' "$post" >> "$tmp/prs"
 		printf '%s\n' "$post" | awk '$2 == "api" { sub(/\/issues\//, "/pulls/", $3) } $2 == "issue" { $2 = "pr" } 1'
 	done <<< "$1"
 }
@@ -620,6 +632,10 @@ marked EXAMPLES_OK '^([^ ]*/)?gh (pr (create|new)|api repos/[^/ ]+/[^/ ]+/pulls)
 # an issue edit, which pulls reads as a pull request's, is read by the reader too
 marked BODY_OK '^([^ ]*/)?gh ((pr|issue) edit|pr (create|new)|api repos/[^/ ]+/[^/ ]+/(pulls|(pulls|issues)/[0-9]+))( |$)' "$input" ||
 	reader "$(ours "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
+# and an issue body, where the project names its file of rules for an issue
+issues=$(project_conf issues "$project")
+[ -z "$issues" ] || marked BODY_OK '^([^ ]*/)?gh (issue (create|new|edit)|api repos/[^/ ]+/[^/ ]+/issues(/[0-9]+)?)( |$)' "$input" ||
+	reader "$(ours "$(gh_writes "$parts" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$" | grep -vxF -f "$tmp/prs")" "$family")" "$issues"
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/untraced.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/decision.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/own-access.sh" added
