@@ -163,6 +163,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   does not close`, and the session launches the second with `base` the first's branch and `notes` naming
   the second part, which the first's notes give; the first review's `differs` on that part is the second
   run's, not a decision.
+- When an `Update:` takes work out of its issue, the session opens an issue for that work in the same turn,
+  and the `Update:` names it.
 - `github` has no default: the run reads the issue there and opens the pull request there, and a default
   would write one project's run to the other's tracker. `mount` is where the checkout mounts the harness,
   whose `review.js` the run reads, and under which the prompts name its scripts. `trunk`, default
