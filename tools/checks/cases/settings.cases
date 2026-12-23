@@ -81,3 +81,7 @@ silent	--check nolayer.json mount
 # a hook script whose name holds a space is one script
 # cwd: spaced
 silent	--check expected.json
+# a header that declares two events gets a hook at each, both handed the directory its Usage line asks
+# cwd: twice
+silent	--check expected.json
+fails	--check first.json

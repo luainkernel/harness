@@ -7,7 +7,8 @@
 # before Bash, b-guard.sh, one before Write and Edit, c-guard.sh, one before every tool, d.sh, one at every
 # start of a session, plain.sh, a check no hook runs, .claude/hooks/on-x.sh, an adapter at Stop, and
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
-# converging-hooks.sh, and spaced/, a hook script whose name holds a space.
+# converging-hooks.sh, and spaced/, a hook script whose name holds a space, and twice/, a hook that
+# declares two events.
 # Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
@@ -32,6 +33,19 @@ header '# Stop adapter: reads the reply a turn ends on, the mount'"'"'s.' > moun
 # spaced/, whose one hook is a script whose name holds a space, and settings that run no hook
 mkdir -p spaced/tools/checks && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'spaced/tools/checks/a guard.sh' &&
 	echo '{"hooks":{}}' > spaced/none.json || exit 1
+
+# twice/, one hook at two events, and settings that run the first, the second, both and the second on fewer tools
+mkdir -p twice/tools/checks && header '# PreToolUse (Bash) hook: a guard of a shell call.
+# PostToolUse (Write and Edit) hook: a reading of what a write left.' > twice/tools/checks/h-guard.sh || exit 1
+# the hooks of <event> that run h-guard.sh under <matcher>
+at() {
+	jq -nc --arg event "$1" --arg matcher "$2" '{($event): [{matcher: $matcher,
+		hooks: [{type: "command", command: "bash \"$CLAUDE_PROJECT_DIR/tools/checks/h-guard.sh\""}]}]}'
+}
+jq -nc --argjson a "$(at PreToolUse Bash)" '{hooks: $a}' > twice/first.json
+jq -nc --argjson b "$(at PostToolUse 'Write|Edit')" '{hooks: $b}' > twice/second.json
+jq -nc --argjson a "$(at PreToolUse Bash)" --argjson b "$(at PostToolUse 'Write|Edit')" '{hooks: ($a + $b)}' > twice/both.json
+jq -nc --argjson a "$(at PreToolUse Bash)" --argjson b "$(at PostToolUse Write)" '{hooks: ($a + $b)}' > twice/narrow.json
 
 # an event, a matcher, a script and whether the hook is handed "$CLAUDE_PROJECT_DIR", a tab apart
 entries=$(printf '%s\t%s\t%s\t%s\n' \
