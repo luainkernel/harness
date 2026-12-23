@@ -183,6 +183,10 @@
           },
           {
             "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/machine-env.sh\""
+          },
+          {
+            "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/mount-behind.sh\" \"$CLAUDE_PROJECT_DIR\""
           }
         ]
