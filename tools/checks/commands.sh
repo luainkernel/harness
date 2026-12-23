@@ -192,9 +192,10 @@ function canon(p,   part, out, i, k, m) {
 # pushd and popd of its shell that bash runs as a builtin, whether or not it runs, as one after && or in an
 # if: one in a subshell, in a pipe, in a list a & ends or in a shell of its own moves that shell alone,
 # and one to no directory, where no command before it may have made it, moves none, nor does the +N or -N of
-# a pushd or a popd, which the reader does not follow. A word the shell writes over stays as written, which
-# names no tree. But for the marks of the sixth, a command run elsewhere than that cwd says so: git and make
-# take a -C, and gh, as a cd or a pushd that moves does, a --cwd= after its words. The program runs in the C
+# a pushd or a popd, which the reader does not follow. An env -C or --chdir moves the command env runs, its
+# -c string and the heredoc a shell of it reads. A word the shell writes over stays as written, which names
+# no tree. But for the marks of the sixth, a command run elsewhere than that cwd says so: git and make take
+# a -C, and gh, as a cd or a pushd that moves does, a --cwd= after its words. The program runs in the C
 # locale, so it reads and writes bytes, as bash reads a command, and a numeric escape writes the bytes bash
 # writes for it
 shell_commands() {
@@ -667,7 +668,7 @@ shell_commands() {
 	# GH_REPO or GIT_DIR and a GH_TOKEN, literal or read by $(cat <path>), which selects a credential
 	# alone; odd says so
 	function command(   i, k, c, stdin, line, first, last, r, g, here, to, j, mine, hf, pre, a, assign, script, shell,
-		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran, piped) {
+		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran, at, was, piped) {
 		word()
 		redirected = redirs
 		redirs = 0
@@ -749,6 +750,7 @@ shell_commands() {
 			cr = r # the GH_REPO and the GIT_DIR of a heredoc a shell of this command reads
 			cg = g
 			cl = prelude(i) # and the assignments
+			cw = dir # and the directory an env -C moves it to
 			# an assignment, of an element of an array or an append among them, which bash runs the
 			# command after even where it refuses the assignment, as a[1]=x git push does
 			assign = W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*(\[.*\])?\+?=/
@@ -788,6 +790,9 @@ shell_commands() {
 						j++
 						break
 					}
+					# -C or --chdir, by any prefix, names the directory env runs the command in, the last one given
+					if (match(W[j], /^(-[0iv]*C|--c[a-z]*=?)/))
+						at = RLENGTH < length(W[j]) ? substr(W[j], RLENGTH + 1) : W[j + 1]
 					if (W[j] ~ /^-[0iv]*S$|^--s[-a-z]*$/)
 						t = ++j # the string is the next word
 					else if (W[j] ~ /^-[0iv]*S|^--s[-a-z]*=/)
@@ -811,6 +816,11 @@ shell_commands() {
 				}
 				i = j - 1
 				i += W[i + 1] == "-" # env reads a - past its options as -i
+				if (at != "" && start == "") {
+					was = was != "" ? was : dir
+					dir = reach(at)
+					at = ""
+				}
 			}
 			else if (k == "time") # the program, where bash reads no keyword, as GNU time with its options
 				i = options(i + 1, "^-([apqvV]*[fo]|-(f|o)[a-z]*)$") - 1
@@ -837,7 +847,7 @@ shell_commands() {
 				i += W[i + 1] ~ /^[A-Za-z_][A-Za-z_0-9]*$/ &&
 					W[i + 2] ~ /^(\{|\[\[|if|for|select|case|while|until)$/
 			}
-			else if (k == "eval") {
+			else if (k == "eval" && was == "") { # past an env it is a program, which reads no command
 				lost = 1 # as a source, since its words are expanded twice
 				# a command of the words that reads its commands from stdin reads the stdin of the eval
 				if ((rd = nested(join(i + 1, " "), 1, r, g, prelude(i))))
@@ -911,6 +921,8 @@ shell_commands() {
 					# string that reads its commands from stdin reads the stdin of the shell
 					if ((rd = !c || line != "" && nested(line, "", r, g, prelude(p))))
 						fed(sf, se, r, g, prelude(p))
+					if (was != "")
+						dir = was
 					return rd
 				}
 				script = i
@@ -929,6 +941,8 @@ shell_commands() {
 				# host, and else hands that stdin to a command that reads its commands from it
 				if ((rd = line == "" || nested(line)))
 					fed(sf, se)
+				if (was != "")
+					dir = was
 				return rd
 			}
 			else
@@ -1052,14 +1066,16 @@ shell_commands() {
 			op = ""
 		}
 		n = 0
-		# a ${ cmd; } moves the commands after the one that holds it
-		for (; start == "" && !texts && mine <= last; mine++)
-			if (QE[mine] == "}")
-				walk(Q[mine])
 		if (later != "" && nested(later, "", r, g, prelude(i)))
 			stdin = 1
 		if (stdin)
 			fed(sf, se, r, g, prelude(i))
+		if (was != "") # what an env -C moved is the command env ran alone
+			dir = was
+		# a ${ cmd; } moves the commands after the one that holds it
+		for (; start == "" && !texts && mine <= last; mine++)
+			if (QE[mine] == "}")
+				walk(Q[mine])
 		return stdin
 	}
 	# the index of the backquote that ends the one at i, past each \ and the character it quotes, or
@@ -1539,7 +1555,7 @@ shell_commands() {
 	# ends at a line that matches that print, which the reader does not make: a line that matches the
 	# word as written may not end it, so the body read is the text to the end of s, and the line past
 	# the word as written is read as commands as well
-	function heredoc(s, i,   k, text, more, from) {
+	function heredoc(s, i,   k, text, more, from, d) {
 		for (k = hr; k <= hn; k++) {
 			from = i
 			i = body(s, i, HW[k], HQ[k], HT[k], eot, eot != "")
@@ -1551,8 +1567,12 @@ shell_commands() {
 			}
 			if (!HQ[k])
 				text = expanded(text, HN[k])
-			if (HS[k])
+			if (HS[k]) {
+				d = dir
+				dir = start == "" ? HD[k] : dir
 				nested(text, "", HR[k], HG[k], HL[k])
+				dir = d
+			}
 		}
 		hr = hn + 1
 		spliced = more
@@ -1779,6 +1799,7 @@ shell_commands() {
 						HR[j] = cr
 						HG[j] = cg
 						HL[j] = cl
+						HD[j] = cw
 					}
 					GS[gd] = 1
 				}

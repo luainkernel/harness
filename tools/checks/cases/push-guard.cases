@@ -285,6 +285,24 @@ pass	pushd -- feature && git push origin HEAD
 block	pushd -n feature && git push origin HEAD
 pass	pushd -n feature; popd; git push origin HEAD
 pass	pushd -n stopped && git push origin b
+# env -C and --chdir move the command env runs, and no command after it
+block	env -C stopped git push origin b
+block	env -Cstopped git push origin b
+block	env --chdir=stopped git push origin b
+block	env --chd stopped git push origin b
+block	env -iC stopped PATH=/usr/bin git push origin b
+block	env -S '-C stopped git push origin b'
+block	env -C feature -C stopped git push origin b
+block	env -C stopped bash -c 'git push origin b'
+block	env -C stopped bash <<'EOF'\ngit push origin b\nEOF
+block	env -C stopped bash -l <<< 'git push origin b'
+block	env -C feature eval x; git push origin HEAD
+block	cd feature; env -C ../stopped git push origin b
+pass	env -C feature git push origin HEAD
+pass	env -C stopped -C ../feature git push origin HEAD
+pass	env -C stopped true; git push origin b
+pass	env -C stopped bash -c 'true'; git push origin b
+block	env -C feature true; git push origin HEAD
 # the repository --git-dir, --git-dir= and GIT_DIR name is the tree of the push, in a directory that is no checkout
 block	git --git-dir stopped/.git push origin b
 block	git --git-dir=stopped/.git push origin b
