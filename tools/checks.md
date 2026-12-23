@@ -948,7 +948,10 @@ maintainer's words were in the conversation (luainkernel/harness#45). It hands t
 input, the rebase merge it runs, the head named, and runs it only where the guard exits 0, so the
 rule lets through no merge the guard refuses; the command it builds never carries `MERGE_OK=1`, which
 the guard reads in the command alone, and its arguments are held to a repository's name, a number and
-a full SHA.
+a full SHA. The input names `/` as its directory, since the guard judges no merge in a project whose
+`replaces` key names `merge`: such a project keeps a convention of its own for the merges the classifier
+judges, and the rule takes this route past the classifier. Run from one, the route merged
+luainkernel/harness#870 on a proof that named no commit (luainkernel/harness#410).
 
 Its `release-publish` route is how the session publishes a release of the harness: the classifier
 refused its publish of luainkernel/harness v0.1.1 twice on 2026-12-03, as "Destructive or Unwanted
