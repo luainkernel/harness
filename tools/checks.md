@@ -19,8 +19,8 @@ rule, the refusal of a staged conflict marker, of a source file without its copy
 header, of a licence at the top of the tree whose copyright line ends before the current year, a
 range CONVENTIONS.md has a modified file extend, of a copy of a file of the harness, of a layer's file at a path its
 mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing, of a rule or a
-skill the project loads that no link of its `.claude/` names, of a `.claude/settings.json` whose hooks are
-not the ones `tools/settings.sh` writes, of a `CLAUDE.md` that is not the imports `tools/claude-md.sh` writes,
+skill the project loads that no link of its `.claude/` names, of a `.claude/settings.json` that is
+not what `tools/settings.sh` writes, of a `CLAUDE.md` that is not the imports `tools/claude-md.sh` writes,
 of a passage a commit adds to the
 project's own rules, skills, checks or AGENTS.md that names nothing of the project, and of a line a commit
 adds to the harness's own text that says where it came from (`pre-commit`). Each takes file paths and skips what does
@@ -871,8 +871,8 @@ those of the harness under it (`project_chain` of `project.sh`), and a hook of e
 settings leave out is named as `<mount>/<script>` (luainkernel/harness#406, luainkernel/harness#418), one a
 layer's copy stands for or the `omits` key names aside, as `settings.sh` leaves them out below, and it
 refuses the names of that key `settings.sh` refuses. It names a file that does not parse, one that sets
-`disableAllHooks` or `env`, a hook that carries a key but `type` and `command`, as `async` and `timeout` keep
-it from blocking, and each
+`disableAllHooks` or an `env` other than the one `settings.sh` writes, a hook that carries a key but `type`
+and `command`, as `async` and `timeout` keep it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
 take every tool, or source of a session's start, it names. A header with more than one such line declares
@@ -917,10 +917,10 @@ it, asking a worktree of a feature branch for a merge of the trunk (luainkernel/
 ends in `.sh`: one that no hook of a mount has, so an entry goes once the hook does, and one of
 `harness_gates` (`project.sh`), the list `gh_proved` reads, since a guard that decides a post, a push, a merge
 or a rewrite stays wired. `luals-guard.sh`, which refuses a push over a slip of the Lua it adds, is not on
-that list, so a project may leave it out. The keys of the settings but
-`hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
-writes and exits 1, and `pre-commit` runs it so, which fails the commit and the `Checks` run of every project
-that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
+that list, so a project may leave it out. Beside the hooks it sets
+the variable of `env` its header names. The other keys of the settings stay, which `wired.sh` still holds. With `--check` it names
+settings that differ from what it writes and exits 1, and `pre-commit` runs it so, which fails the commit and
+the `Checks` run of every project that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
 until the script has run. It compares nothing where the checkout holds no settings, as a project of a
 workspace does, whose list is the workspace's. Its cases run over a fixture of a project with a hook of each
 shape and a mount, a project with a file of hooks of its own, one whose written bytes are compared, a project
@@ -1218,19 +1218,6 @@ a write a program makes of itself and an input with no `scratchpad_dir`, which C
 2.1.257, pass. Its cases give the guard that field with a
 `# scratchpad:` line.
 The prompts of `implement.js` and `review.js` name the unit directory under `args.scratch` for those files.
-
-`cd-guard.sh`, wired before a shell call, refuses one whose working directory, the `cwd` the hook input
-carries, which follows the session's `cd`, lies under the checkout other than its root, until a call
-opens with `cd` back to the root: Claude Code keeps the directory a `cd` leaves for every later call,
-and its own check refuses to remove the session's working directory, so the `rm -rf` that ends a scratch
-worktree the session had entered fell to the maintainer as a script, three times on 2026-11-16 and 17. A
-subagent, whose `cd` lasts one call, and a worktree Claude Code enters under `.claude/worktrees` pass.
-It refuses too a call that opens with a `cd` into such a directory, before the `cd` moves the session:
-read only on the call after it, three such `cd`s of one session on 2026-11-28 each cost a call to come
-back, two of them a refused call before it, where `( cd <dir> && ... )` or `git -C` reaches the
-directory and leaves the session at the root. A directory only the shell expands, one a variable
-spells, passes, `CLAUDE_PROJECT_DIR` too, which a hook's environment carries and a shell call's does
-not, and the call after it is read as before.
 
 `message-guard.sh`, wired before a shell call, refuses a `git commit` whose editor copies a message in,
 `GIT_EDITOR="cp <file>"`, or edits the file `-F` reads, when that file holds a line that opens with `#`:

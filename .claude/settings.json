@@ -44,10 +44,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/cd-guard.sh\""
-          },
-          {
-            "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/copy-guard.sh\""
           },
           {
@@ -233,5 +229,8 @@
   },
   "attribution": {
     "sessionUrl": false
+  },
+  "env": {
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
   }
 }

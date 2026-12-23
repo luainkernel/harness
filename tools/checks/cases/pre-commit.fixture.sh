@@ -77,7 +77,7 @@ for name in settings settingsok; do
 	printf '#!/bin/bash\n# SPDX-License-Identifier: MIT\n# PreToolUse (Bash) hook: a guard of a shell call.\n' > tools/checks/a-guard.sh
 done
 printf '{"hooks":{}}\n' > "$dir/settings/.claude/settings.json"
-printf '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\\""}]}]}}\n' > "$dir/settingsok/.claude/settings.json"
+printf '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\\""}]}]},"env":{"CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR":"1"}}\n' > "$dir/settingsok/.claude/settings.json"
 for name in settings settingsok; do git -C "$dir/$name" add .claude/settings.json || exit 1; done
 cat > "$dir/stderr.sh" <<'STDERR'
 exec 2>&1

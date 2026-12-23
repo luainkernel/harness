@@ -12,8 +12,8 @@
 # declares two events, under omits/ the projects of omits-hooks.sh, events/, a hook at each event the
 # harness's scripts declare, and misspelled/, hooks of tools/checks and .claude/hooks at a word that is no
 # event. Under hooked/ are the checkouts of hook.sh, and in hooked/layered/ unwired.json, its settings without
-# cd-guard.sh, a hook of the harness under the layer, and copy.sh, which a case names as its BASH_ENV to run
-# the copy of the check that COPY names.
+# stage-guard.sh, a hook of the harness under the layer, and copy.sh, which a case names as its BASH_ENV to
+# run the copy of the check that COPY names.
 # Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
@@ -22,7 +22,7 @@
 bash "$(dirname "$0")/converging-hooks.sh" "$1/converging" || exit 1
 bash "$(dirname "$0")/omits-hooks.sh" "$1/omits" || exit 1
 bash "$(dirname "$0")/hook.sh" "$1" || exit 1
-jq 'del(.hooks.PreToolUse[].hooks[] | select(.command | test("/cd-guard\\.sh")))' "$1/hooked/layered/.claude/settings.json" \
+jq 'del(.hooks.PreToolUse[].hooks[] | select(.command | test("/stage-guard\\.sh")))' "$1/hooked/layered/.claude/settings.json" \
 	> "$1/hooked/layered/unwired.json" || exit 1
 printf 'unset BASH_ENV\nexec bash "$COPY" "$@"\n' > "$1/copy.sh" || exit 1
 cp "$(dirname "$0")/named.sh" "$1" || exit 1
@@ -87,6 +87,10 @@ jq -c '(.hooks.PreToolUse[] | select(.hooks[0].command | test("mount/"))).matche
 mkdir -p 'm=n/tools/checks' && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'm=n/tools/checks/f-guard.sh' || exit 1
 
 printf '{"env":{}}\n' > 'a|&.json'
+# full.json with the env settings.sh writes, with a variable a guard reads beside it, and with the variable off
+jq '.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1"' full.json > kept.json &&
+	jq '.env.HARNESS_JUDGED = "o/r"' kept.json > widened.json &&
+	jq '.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "0"' kept.json > off.json || exit 1
 
 # events/, a hook at each event the harness's scripts declare, and settings that run them
 mkdir -p events/tools/checks || exit 1

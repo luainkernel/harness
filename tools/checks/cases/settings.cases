@@ -13,6 +13,8 @@ silent	--check full.json mount
 # no list, as a project of a workspace has none
 fails	--check stale.json mount
 fails	--check star.json mount
+# settings that hold every hook and let a cd move the session
+fails	--check moves.json mount
 silent	--check missing.json mount
 fails	--check full.json
 # the hooks written over a file that has none, and over one that keeps a key, in the order of the first
@@ -143,7 +145,7 @@ silent	out.json
 # the omits key of a project behind a layer leaves out a hook of the layer and one of the harness under it, and
 # a gate that the harness alone holds, or a name that neither holds, is refused
 # cwd: hooked/omitted
-# env: ONLY=layer-guard|cd-guard|live\.sh
+# env: ONLY=layer-guard|stage-guard|live\.sh
 # env: EXPECT=UserPromptSubmit * bash "$CLAUDE_PROJECT_DIR"/layer/tools/live.sh hook
 silent	out.json
 # env: SHOW=

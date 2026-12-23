@@ -16,13 +16,15 @@
 # project and of each mount, a "hooks" object of the settings' own shape, for a hook no script declares, a
 # command of a mount's naming its script under "$CLAUDE_PROJECT_DIR", which is written under the mount's path,
 # and one that names none left to the mount's own checkout.
-# The keys of the settings but "hooks" stay as they are. Run from the root of the project, the
-# settings its first argument, default .claude/settings.json, and the mount its second, the path
-# project_mount gives where none is named, as wired.sh reads them; the bump of the mount runs it, and
-# pre-commit runs it with --check, which names a settings file whose hooks differ from what it writes and
-# exits 1, and compares nothing where the checkout holds no settings, as a project of a workspace does,
-# whose list is the workspace's. An omits key that names a script it may not leave out writes and compares
-# nothing: it names each and exits 1 (hook_refused).
+# Beside them it sets CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR in "env", which has Claude Code end each shell
+# call back in the directory the session works in, the project's root or the worktree it entered with
+# EnterWorktree: a cd that outlived its call left the session in a scratch worktree, which Claude Code then
+# refuses to remove. The other keys stay as they are. Run from the root of the project, the settings its first
+# argument, default .claude/settings.json, and the mount its second, the path project_mount gives where none
+# is named, as wired.sh reads them; the bump of the mount runs it, and pre-commit runs it with --check, which
+# names a settings file that differs from what it writes and exits 1, and compares nothing where the checkout
+# holds no settings, as a project of a workspace does, whose list is the workspace's. An omits key that names
+# a script it may not leave out writes and compares nothing: it names each and exits 1 (hook_refused).
 #
 # Usage: bash <mount>/tools/settings.sh [--check] [<settings> [<mount>]]
 
@@ -66,13 +68,14 @@ done | jq -Rn --slurpfile own <(printf '%s' "$own") '
 	| group_by(.event) | map({key: .[0].event, value: map(.group)}) | from_entries
 	| reduce ($own[] | to_entries[]) as $added (.; .[$added.key] += $added.value)') || exit 1
 
+write='.hooks = $hooks | .env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1"'
 if [ -n "$check" ]; then
 	[ -f "$settings" ] || exit 0
-	[ "$(jq -S '.hooks // {}' "$settings" 2> /dev/null)" = "$(jq -S . <<< "$hooks")" ] && exit 0
-	echo "settings: the hooks of $settings are not the ones $script writes: run bash $script"
+	[ "$(jq --argjson hooks "$hooks" ". == ($write)" "$settings" 2> /dev/null)" = true ] && exit 0
+	echo "settings: $settings is not what $script writes: run bash $script"
 	exit 1
 fi
 
 mkdir -p "$(dirname "$settings")" || exit 1
-{ cat "$settings" 2> /dev/null || echo '{}'; } | jq --argjson hooks "$hooks" '.hooks = $hooks' > "$settings.new" && mv "$settings.new" "$settings" || { rm -f "$settings.new"; exit 1; }
+{ cat "$settings" 2> /dev/null || echo '{}'; } | jq --argjson hooks "$hooks" "$write" > "$settings.new" && mv "$settings.new" "$settings" || { rm -f "$settings.new"; exit 1; }
 

@@ -8,7 +8,7 @@
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
-# project's .claude/ names (unlinked.sh), hooks in .claude/settings.json other than the ones tools/settings.sh
+# project's .claude/ names (unlinked.sh), a .claude/settings.json other than the one tools/settings.sh
 # writes (settings.sh --check), a CLAUDE.md other than the imports tools/claude-md.sh writes
 # (claude-md.sh --check), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
