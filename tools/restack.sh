@@ -225,7 +225,7 @@ for p in "${chain[@]}"; do
 	# at the old head before the state names the branch, so a rebase git refuses to start is made again too
 	out=$(git -C "$tree" checkout -q --detach "${head[$p]}" 2>&1) || die "git checkout of #$p failed: $out"
 	echo "$p ${head[$p]}" >> "$state"
-	if ! out=$(git -C "$tree" rebase --no-update-refs --onto "$onto" "${old[$p]}" 2>&1); then
+	if ! out=$(git -C "$tree" -c rebase.updateRefs=false rebase --onto "$onto" "${old[$p]}" 2>&1); then
 		rebasing && conflict "$p"
 		die "git rebase of #$p failed: $out"
 	fi
@@ -257,6 +257,7 @@ for p in "${chain[@]}"; do
 	# a local copy that holds nothing of its own, which rewrite-guard.sh would read; git refuses to move
 	# one a worktree holds
 	if git merge-base --is-ancestor "refs/heads/$b" "${head[$p]}" 2> /dev/null &&
+		[ -z "$(git for-each-ref --format='%(worktreepath)' "refs/heads/$b")" ] &&
 		git branch -qf "$b" "${new[$p]}" 2> /dev/null; then
 		echo "moved the local branch $b to ${new[$p]}"
 	fi
