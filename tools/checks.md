@@ -1366,8 +1366,8 @@ transcript of this host holds, and a background subagent are not named, and thei
 other. What no hook holds is the step itself: nothing refuses a call of the woken turn, the reminder and
 the check at its end are what ask it to take none.
 
-A message of only "auto" tells the session the maintainer is away until one of only "auto off", which he
-asked for on 2026-12-03, "quando preciso me ausentar e que vc continue trabalhando... sem esperar o meu
+A message of only "auto" or "auto on", in any case, tells the session the maintainer is away until one of
+only "auto off", which he asked for on 2026-12-03, "quando preciso me ausentar e que vc continue trabalhando... sem esperar o meu
 clear" (D252 B): `on-prompt.sh` leaves a mark under the project's `scratch/auto/`, named by the process,
 which a compaction and a clear keep, and removes it on "auto off" alone. A message of his before it is
 answered, and the turn is reminded that the absence stands: removed on any message of his, the mark went

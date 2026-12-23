@@ -39,6 +39,15 @@ inject	status
 inject	pq parou?
 silent	 autooff
 silent	merge 2214
+# "auto on" and a capital mark the absence as "auto" does, and "Auto off" ends it
+inject	auto on
+inject	merge 2214
+silent	Auto off
+silent	merge 2214
+inject	Auto
+inject	merge 2214
+silent	auto off
+silent	merge 2214
 # a notification, a hand-back or a message of another session that starts a turn after a reply that ended on the clear notice, with no message of his since, asks the turn to record it in the hand-off and end on the notice again
 # transcript: ended.jsonl
 inject	<task-notification>\n<status>completed</status>
@@ -59,6 +68,7 @@ inject	Foi uma falha extremamente grave, vc deve previnir que isso aconteça nov
 inject	A guarda é para vc não ter levado isso para base, quando pedi explicitamente
 inject	merge 2214
 silent	continue
+silent	Continue
 silent	\ncontinue\n
 silent	auto off
 silent	Permission granted for this exact command only, as one whole string: "bash a.sh"
