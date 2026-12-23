@@ -82,6 +82,18 @@ fails	narrow.json
 fails	second.json
 # env: BASH_ENV=
 # cwd:
+# a hook at each event the harness's scripts declare is read at it, and a line that opens with a word that is
+# no event is named with the word, in tools/checks as in .claude/hooks
+# cwd: events
+silent	all.json
+# cwd: misspelled
+# env: BASH_ENV=../named.sh
+# env: FOUND= cannot run tools/checks/m-guard.sh at PreTooluse, which its header declares and Claude Code runs no hook at
+fails	none.json
+# env: FOUND= cannot run .claude/hooks/on-m.sh at Stopp, which its header declares and Claude Code runs no hook at
+fails	none.json
+# env: BASH_ENV=
+# cwd:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 fails	full.json m=n
 # a settings file whose name holds a | and a & is named whole ahead of each finding

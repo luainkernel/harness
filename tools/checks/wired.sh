@@ -13,10 +13,11 @@
 # event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
 # matchers that take each tool, or each source of a session's start, it names, or every one where it
 # names none, a header that declares more than one held at each, and each script of .claude/hooks whose
-# header declares none. Run from the root of a project that mounts the harness, it reads the scripts of
-# the mount too, the second argument, default the path project_mount gives, the layer's where the project
-# mounts the harness through one, whose own mount stays unread, a script a layer's copy stands for or the
-# project's omits key names aside (hook_scripts), and each is run as
+# header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh). Run
+# from the root of a project that mounts the harness, it reads the scripts of the mount too, the second
+# argument, default the path project_mount gives, the layer's where the project mounts the harness through
+# one, whose own mount stays unread, a script a layer's copy stands for or the project's omits key names
+# aside (hook_scripts), and each is run as
 # bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
 # declares is named there. An omits key that names a script it may not leave out is named alone (hook_refused).
 # Exits 1 when it names one, silent otherwise.
@@ -41,6 +42,10 @@ while IFS= read -r script; do
 		continue
 	fi
 	while IFS=$'\t' read -r event _ tools; do
+		if ! [[ " ${hook_events//$'\n'/ } " == *" $event "* ]]; then
+			named="$named${named:+$'\n'}cannot run $script at $event, which its header declares and Claude Code runs no hook at"
+			continue
+		fi
 		jq -e --arg event "$event" --arg command "bash \"\$CLAUDE_PROJECT_DIR/$script\"" --arg tools "$tools" '
 			def takes($t): (.matcher // "") as $m | $m == "" or $m == "*" or
 				($t != "*" and (try ($t | test("^(" + $m + ")$")) catch false));

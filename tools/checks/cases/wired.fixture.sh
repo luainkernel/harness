@@ -9,7 +9,9 @@
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
 # converging-hooks.sh, and spaced/, a hook script whose name holds a space, undeclared/, hooks of
 # .claude/hooks that declare no event, checkonly/, a check that declares none, and twice/, a hook that
-# declares two events, and under omits/ the projects of omits-hooks.sh.
+# declares two events, under omits/ the projects of omits-hooks.sh, events/, a hook at each event the
+# harness's scripts declare, and misspelled/, hooks of tools/checks and .claude/hooks at a word that is no
+# event.
 # Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
@@ -79,4 +81,20 @@ jq -c '(.hooks.PreToolUse[] | select(.hooks[0].command | test("mount/"))).matche
 mkdir -p 'm=n/tools/checks' && header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'm=n/tools/checks/f-guard.sh' || exit 1
 
 printf '{"env":{}}\n' > 'a|&.json'
+
+# events/, a hook at each event the harness's scripts declare, and settings that run them
+mkdir -p events/tools/checks || exit 1
+list=
+for event in PreToolUse PostToolUse PostToolBatch SessionStart Stop UserPromptSubmit; do
+	header "# $event hook: a guard of the event." > "events/tools/checks/$event.sh"
+	list+="$event"$'\t'"tools/checks/$event.sh"$'\n'
+done
+printf '%s' "$list" | jq -Rnc '[inputs | split("\t") | {key: .[0], value: [{hooks: [{type: "command",
+	command: ("bash \"$CLAUDE_PROJECT_DIR/" + .[1] + "\"")}]}]}] | {hooks: from_entries}' > events/all.json || exit 1
+
+# misspelled/, a hook of each directory whose line opens with a word that is no event
+mkdir -p misspelled/tools/checks misspelled/.claude/hooks &&
+	header '# PreTooluse (Bash) hook: a guard of a shell call.' > misspelled/tools/checks/m-guard.sh &&
+	header '# Stopp adapter: reads the reply a turn ends on.' > misspelled/.claude/hooks/on-m.sh &&
+	echo '{"hooks":{}}' > misspelled/none.json || exit 1
 
