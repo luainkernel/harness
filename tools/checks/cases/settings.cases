@@ -85,3 +85,28 @@ silent	--check expected.json
 # cwd: twice
 silent	--check expected.json
 fails	--check first.json
+# a hook of the mount the omits key names, under tools/checks or .claude/hooks, is left out of the list, the
+# project's own script of that name kept and a rule's and a skill's name read as no hook's, and a list that lacks
+# a hook the key does not name is still refused
+# cwd: omits/named
+silent	--check named.json mount
+fails	--check unnamed.json mount
+# env: BASH_ENV=../../show.sh
+# env: EXPECT=named.json
+# env: SHOW=named-fresh.json
+silent	named-fresh.json mount
+# env: BASH_ENV=
+# a guard that decides a push, a name the mount does not hold, a script of it that no hook runs and a path to a hook
+# are refused over settings that run every hook, and a run that writes leaves no file, which --check of a project whose
+# names pass reads as no list
+# cwd: omits/gate
+fails	--check gate-full.json mount
+fails	gate-fresh.json mount
+# cwd: omits/named
+silent	--check ../gate/gate-fresh.json mount
+# cwd: omits/gone
+fails	--check gone-full.json mount
+# cwd: omits/plain
+fails	--check plain-full.json mount
+# cwd: omits/path
+fails	--check path-full.json mount

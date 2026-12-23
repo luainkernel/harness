@@ -110,7 +110,8 @@ forma como foi separado o harness prejudicou a todos os projetos"). A link count
 the file the mount holds, and a name that matches does not: a file of the project's own under the name
 of a rule, as Lunatik's `c.md` and `api.md`, or a copy of one, loads in place of the harness's, and the
 `omits` key of the project's `.agents/harness.conf` declares it, a rule by its file name and a skill by
-its directory, as it does a rule the project does without. Of a checkout of the project's repository it
+its directory, as it does a rule the project does without, and a hook of the mount the project does not
+run by its script, which `settings.sh` reads, below. Of a checkout of the project's repository it
 reads the mount that checkout holds, at the path the project mounts the harness at, a layer's mount of it
 included, so the commit that bumps the mount fails until it links what the bump adds or names it. A
 commit in a worktree runs the hooks of the repository, the main checkout's scripts, while the worktree's
@@ -830,8 +831,8 @@ workflow runs it yet (luainkernel/harness#1). Run from a project's root, it read
 as it reads the project's own, its second argument naming the mount, the path `project_mount` gives where
 it names none, the layer's where the project mounts the harness through one, whose own mount stays
 unread, and a hook of the mount that the project's settings leave out is named as
-`<mount>/<script>` (luainkernel/harness#406), one a layer's copy stands for aside, as `settings.sh`
-leaves it out below. It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
+`<mount>/<script>` (luainkernel/harness#406), one a layer's copy stands for or the `omits` key names
+aside, as `settings.sh` leaves them out below, and it refuses the names of that key `settings.sh` refuses. It names a file that does not parse, one that sets `disableAllHooks` or `env`, a hook
 that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
@@ -861,7 +862,14 @@ out where the layer's copy at that path stands and declares a hook, which `hooks
 `wired.sh` too: with both wired each call was held to the copy and to the mount's, and settings that wired
 the copy's alone failed `--check` (luainkernel/harness#662). A listed path with no copy, or with one older
 than its header, gets the mount's, so that no guard is left wired nowhere, and a project that is no layer
-keeps every hook of the mount whatever its key says. The keys of the settings but
+keeps every hook of the mount whatever its key says. A script of the mount that the `omits` key of the
+project's `.agents/harness.conf` names, as `checkout-behind.sh`, is left out too, for a project that does not
+run it: a layer whose own `SessionStart` hook levels a checkout on its trunk alone got the mount's line beside
+it, asking a worktree of a feature branch for a merge of the trunk (luainkernel/harness#855). `settings.sh`
+and `wired.sh` refuse two kinds of name that ends in `.sh`: one that no hook of the mount has, so an entry
+goes once the hook does, and one of `harness_gates` (`project.sh`), the list `gh_proved` reads, since a guard
+that decides a post, a push, a merge or a rewrite stays wired. `luals-guard.sh`, which refuses a push over a
+slip of the Lua it adds, is not on that list, so a project may leave it out. The keys of the settings but
 `hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
 writes and exits 1, and `pre-commit` runs it so, which fails the commit and the `Checks` run of every project
 that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
@@ -870,7 +878,8 @@ workspace does, whose list is the workspace's. A project that mounts the harness
 `layer=yes`, gets a line saying the list is written through the layer, no write, and a check that compares
 nothing. Its cases run over a fixture of a project with a hook of each shape and a mount, a project with a
 file of hooks of its own, a layer and a project with no hook, and, as `wired.sh`'s do, over the layers of
-`cases/converging-hooks.sh`, one for each state of the key and the copy.
+`cases/converging-hooks.sh`, one for each state of the key and the copy, and the projects of
+`cases/omits-hooks.sh`, whose `omits` key names hooks it may leave out, a gate, a hook the mount lacks and a path to one.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,

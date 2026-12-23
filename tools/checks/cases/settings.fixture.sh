@@ -24,15 +24,14 @@
 #   order    two hooks whose names the C locale and en_US.UTF-8 order the other way, a-c.sh and ab.sh, with the
 #            settings expected.json that runs a-c.sh first, as the C locale does
 #   converging  the layers of converging-hooks.sh
+#   omits    the projects of omits-hooks.sh
 #
 # Usage: bash tools/checks/cases/settings.fixture.sh <dir>
 
 dir=$1
+. "$(dirname "$0")/header.sh"
 bash "$(dirname "$0")/converging-hooks.sh" "$dir/converging" || exit 1
-header() {
-	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'
-	printf '# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n%s\n\nexit 0\n' "$1"
-}
+bash "$(dirname "$0")/omits-hooks.sh" "$dir/omits" || exit 1
 
 mkdir -p "$dir/project/tools/checks" "$dir/project/.claude/hooks" "$dir/project/mount/tools/checks" "$dir/project/mount/.claude/hooks" \
 	"$dir/own/tools/checks" "$dir/layer/mount/.agents" "$dir/bare" "$dir/order/tools/checks" "$dir/badown/tools/checks" "$dir/badown/.agents" || exit 1

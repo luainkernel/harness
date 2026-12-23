@@ -9,18 +9,16 @@
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
 # converging-hooks.sh, and spaced/, a hook script whose name holds a space, undeclared/, hooks of
 # .claude/hooks that declare no event, checkonly/, a check that declares none, and twice/, a hook that
-# declares two events.
+# declares two events, and under omits/ the projects of omits-hooks.sh.
 # Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
 #
 # Usage: bash tools/checks/cases/wired.fixture.sh <dir>
 
+. "$(dirname "$0")/header.sh"
 bash "$(dirname "$0")/converging-hooks.sh" "$1/converging" || exit 1
+bash "$(dirname "$0")/omits-hooks.sh" "$1/omits" || exit 1
 cp "$(dirname "$0")/named.sh" "$1" || exit 1
 cd "$1" && mkdir -p tools/checks .claude/hooks mount/tools/checks mount/.claude/hooks || exit 1
-header() {
-	printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n'
-	printf '# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n%s\n\nexit 0\n' "$1"
-}
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
 header '# PreToolUse (Write and Edit) hook: a guard of a write.' > tools/checks/b-guard.sh
 header '# PreToolUse hook: a guard of every call.' > tools/checks/c-guard.sh

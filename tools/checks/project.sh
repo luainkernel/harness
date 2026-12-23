@@ -61,9 +61,11 @@
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests), or the file whole, conventions, which tools/claude-md.sh
 #              leaves out of the project's CLAUDE.md
-#   omits      the rules and skills of the harness the project does not link under .claude/rules or
-#              .claude/skills, a rule by its file name and a skill by its directory, as c.md and
-#              review-pr, because a file of its own stands in their place (unlinked.sh)
+#   omits      what the project leaves out of its mount, each by name: a rule of the harness it does not link
+#              under .claude/rules, by its file name, and a skill under .claude/skills, by its directory, as
+#              c.md and review-pr, because a file of its own stands in their place (unlinked.sh), and a hook
+#              of the mount it does not run, by its script, as checkout-behind.sh, which settings.sh leaves
+#              out of the list and wired.sh does not ask of it (hook_scripts, hook_refused)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
 #              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry, a
 #              layer's only over that pre-commit and the paths it carries at HEAD or its key at HEAD matched
@@ -101,6 +103,14 @@ if [ -n "${GIT_INDEX_FILE-}${GIT_DIR-}" ]; then
 		command git "$@"
 	)
 fi
+
+# the scripts that decide whether the session posts to GitHub, pushes, merges or rewrites, the guards, what
+# they source or run to read a leak or the harness, and write.sh, a path a line from the root of the harness:
+# gh_proved reads them, and hook_refused lets no project leave one out of its settings
+harness_gates() {
+	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak}.sh tools/write.sh \
+		tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh
+}
 
 # the checkout of the harness this file is in, through any link to it
 harness_root() {
