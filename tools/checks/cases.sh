@@ -47,9 +47,10 @@
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
 # under the project's tools/checks, or the harness's where that directory holds none, a hook of its
 # .claude/hooks, a script of its tools/ or a file of tools/checks that carries no .sh, as pre-commit.
-# A case runs for ten seconds at most, and once more where it reached them, so a guard that never
-# returns is a wrong verdict, no verdict in ten seconds twice, one that exits neither 0 nor 2 is one
-# too, its status, and the run goes on.
+# A case runs for ten seconds at most, or the seconds CASES_LIMIT names, as local-gate.sh names more for
+# a machine its own runs load, and once more where it reached them, so a guard that never returns is a
+# wrong verdict, no verdict in that time twice, one that exits neither 0 nor 2 is one too, its status, and
+# the run goes on.
 # Prints each wrong verdict and a count, and exits 1 when one is wrong; run over every cases file, it
 # names too each script the harness's or the project's .claude/settings.json wires that none holds,
 # which fails nothing.
@@ -79,7 +80,7 @@ unset $(git rev-parse --local-env-vars)
 # a session exports its id, and in one decisions-render.sh refuses a fixture's items, which no reader read
 unset CLAUDE_CODE_SESSION_ID
 
-limit=10
+limit=${CASES_LIMIT:-10}
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 answers=$scratch/gh.answers

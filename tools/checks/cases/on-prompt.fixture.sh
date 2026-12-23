@@ -25,7 +25,9 @@ notice=$'Hand-off written.\n\n---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹�
 { cat "$1/ended.jsonl"; jq -nc '{type: "user", message: {role: "user", content: "<task-notification>\n<status>completed</status>"}}'; } > "$1/notified.jsonl" || exit 1
 { cat "$1/ended.jsonl"; human continue; reply Segue.; } > "$1/spoken.jsonl" || exit 1
 { human go; reply Segue.; } > "$1/plain.jsonl" || exit 1
-jq -nc '{type: "custom-title", customTitle: "on-prompt-cases"}' > "$1/titled.jsonl" || exit 1
-mkdir "$1/session" && ln -sfn "$1/session" /tmp/session-on-prompt-cases || exit 1
+title=on-prompt-cases-${1##*/} # a run's own: two runs at once would share a link
+find /tmp -maxdepth 1 -name 'session-on-prompt-cases-*' -xtype l -delete # the links of runs that ended
+jq -nc --arg title "$title" '{type: "custom-title", customTitle: $title}' > "$1/titled.jsonl" || exit 1
+mkdir "$1/session" && ln -sfn "$1/session" "/tmp/session-$title" || exit 1
 exit 0
 
