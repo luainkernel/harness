@@ -2206,7 +2206,9 @@ project's from the headers of the scripts that declare them, the mount's under i
 wrote them: a `permissions.deny` added
 there to sandbox one session's agents denied another session's commands, with no hook error to
 point at the cause. A sandbox belongs in an agent definition, or in a session started with its own
-permission mode. The checkout sessions start in is what every session and every agent it launches
+permission mode. A session is addressed by its `--name` or its `/rename`, and one on another machine is
+listed over Remote Control alone, which `remoteControlAtStartup` turns on as a process starts. The checkout
+sessions start in is what every session and every agent it launches
 loads, `AGENTS.md`, the skills and the guards, so it follows master: the session runs
 the fast-forward `checkout-behind.sh` prints when the checkout has no commit of its own and nothing
 tracked changed. A caller that lands a change runs `checkout-behind.sh --level <checkout>`, which runs

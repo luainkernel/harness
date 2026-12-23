@@ -22,7 +22,7 @@
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
 harness=$(project_harness "$top")
 if [ "$top" -ef "$harness" ]; then
-	roots="AGENTS.md CONVENTIONS.md" rules=.agents/rules ceiling=18181
+	roots="AGENTS.md CONVENTIONS.md" rules=.agents/rules ceiling=12650
 else
 	[ -e "$harness/.git" ] || echo "context-budget: ${harness#"$top"/} holds no checkout of the harness, so nothing of it was counted" >&2
 	roots="CLAUDE.md .claude/CLAUDE.md" rules=.claude/rules ceiling=$(project_conf budget)
