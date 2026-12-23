@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in a checkout restack.fixture.sh writes, each case the arguments restack.sh runs with and
+# BASH_ENV=lines.sh holding what it prints to the lines EXPECT names, after what BEFORE does and with what
+# AFTER prints: it reads `silent` where they are the lines and the exit 0, `status 1` where they are and
+# the exit 1, `named` or `fails` where they differ
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=../lines.sh
+# env: GIT_CONFIG_GLOBAL=/dev/null
+# env: GIT_ALLOW_PROTOCOL=file
+# env: GIT_COMMITTER_DATE=2026-01-02T00:00:00Z
+# args
+
+# cwd: merged
+# a stack of three after a merge, the second with a fixup, and a local branch outside the chain that holds
+# the merged commit, which the report names before rewrite-guard.sh does at the first push; the script pushes
+# nothing, so a stays at its old head on the remote
+# env: AFTER=bash ../push.sh "$printed"; git -C ../example/merged.git rev-parse a
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above m1, on master\n  #2 b b2 above a1, on a\n  #3 c c1 above b2, on b\n#1 a: the same patch\nmoved the local branch a to a1@02\n#2 b: the same patch\nmoved the local branch b to fixup! b1@02\n#3 c: the same patch\nmoved the local branch c to c1@02\nkept: the local branch old-copy holds commits dropped by the push of a b c\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1\ngit push origin fixup! b1@02:refs/heads/b --force-with-lease=refs/heads/b:b2\ngit push origin c1@02:refs/heads/c --force-with-lease=refs/heads/c:c1\nrewrite-guard: these branches keep commits this push drops from 'a':\n  old-copy\nrewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale.\nrewrite-guard: these branches keep commits this push drops from 'b':\n  old-copy\nrewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale.\nrewrite-guard: these branches keep commits this push drops from 'c':\n  old-copy\nrewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale.\na1
+silent	example/merged 1
+# without it every push passes the guard in the printed order, and each branch keeps its commits
+# env: BEFORE=git branch -D old-copy
+# env: AFTER=bash ../push.sh "$printed"; git -C ../example/merged.git log --format=%s master..c
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above m1, on master\n  #2 b b2 above a1, on a\n  #3 c c1 above b2, on b\n#1 a: the same patch\n#2 b: the same patch\n#3 c: the same patch\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1\ngit push origin fixup! b1@02:refs/heads/b --force-with-lease=refs/heads/b:b2\ngit push origin c1@02:refs/heads/c --force-with-lease=refs/heads/c:c1\npushed a\npushed b\npushed c\nc1\nfixup! b1\nb1\na1
+silent	example/merged 1
+# env: BEFORE=
+
+# cwd: rewritten
+# a base rewritten with no merge, the old head one a force push dropped, which the checkout lacks: y holds
+# x1 alone of it
+# env: AFTER=bash ../push.sh "$printed"; git -C ../example/rewritten.git log --format=%s x..y
+# env: EXPECT=restack: the chain of #2, each branch at its head, with the commit its own commits start above\n  #2 y y1 above x1, on x\n#2 y: the same patch\nmoved the local branch y to y1@02\npush, each as a command of its own:\ngit push origin y1@02:refs/heads/y --force-with-lease=refs/heads/y:y1\npushed y\ny1
+silent	example/rewritten 2
+
+# cwd: siblings
+# two pull requests on one base, one behind its fixup and one on it, each moved with its own commit
+# env: AFTER=bash ../push.sh "$printed"; git -C ../example/siblings.git log --format=%s master..t
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 s s2 above root, on master\n  #2 t t1 above s1, on s\n  #3 u u1 above s2, on s\n#1 s: the same patch\n#2 t: the same patch\n#3 u: the same patch\npush, each as a command of its own:\ngit push origin s2@02:refs/heads/s --force-with-lease=refs/heads/s:s2\ngit push origin t1@02:refs/heads/t --force-with-lease=refs/heads/t:t1\ngit push origin u1@02:refs/heads/u --force-with-lease=refs/heads/u:u1\npushed s\npushed t\npushed u\nt1\ns2\ns1
+silent	example/siblings 1
+# a branch on its base's head moves nothing and makes no worktree
+# env: AFTER=git worktree list | wc -l
+# env: EXPECT=restack: the chain of #4, each branch at its head, with the commit its own commits start above\n  #4 v v1 above up, on master\n#4 v: on its base already, nothing to push\n1
+silent	example/siblings 4
+
+# cwd: conflict
+# a conflict in the middle of three: it names the branch, the commit and the file, keeps the worktree and
+# leaves the checkout on its branch, with no rebase in progress
+# env: AFTER=git symbolic-ref --short HEAD; test -d .git/rebase-merge || echo no rebase in the checkout
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b b1 above a1, on a\n  #3 c c1 above b1, on b\nrestack: conflict on #2 b at b1 b1:\n  f\nresolve it in ./scratch/wt/restack-1, git add each file, git rebase --continue, and run this again\nmaster\nno rebase in the checkout
+status 1	example/conflict 1
+# env: AFTER=
+# run again unresolved it says the same, and after an abort it rebases the branch again
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b b1 above a1, on a\n  #3 c c1 above b1, on b\nrestack: conflict on #2 b at b1 b1:\n  f\nresolve it in ./scratch/wt/restack-1, git add each file, git rebase --continue, and run this again
+status 1	example/conflict 1
+# env: BEFORE=git -C scratch/wt/restack-1 rebase --abort
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b b1 above a1, on a\n  #3 c c1 above b1, on b\nrestack: conflict on #2 b at b1 b1:\n  f\nresolve it in ./scratch/wt/restack-1, git add each file, git rebase --continue, and run this again
+status 1	example/conflict 1
+# a branch of the chain pushed since the run stopped: nothing is rebased over it
+# env: BEFORE=sed -i "s/$(git rev-parse b1)/$(git rev-parse c1)/" ../data/conflict/open.1
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b c1 above a1, on a\n  #3 c c1 above c1, on b\nrestack: #2 moved on GitHub since the run that stopped: remove ./scratch/wt/restack-1 and run this again
+status 1	example/conflict 1
+# resolved, a day later and with master moved on, it goes on over the base it started on: the first branch
+# keeps the head of the first run, and the third is rebased on the resolution
+# env: BEFORE=sed -i "s/$(git rev-parse c1)\", \"baseRefName\": \"a/$(git rev-parse b1)\", \"baseRefName\": \"a/" ../data/conflict/open.1; git -C ../src/conflict commit -q --allow-empty -m later && git -C ../src/conflict push -q origin master; cd scratch/wt/restack-1 && echo resolved > f && git add f && GIT_EDITOR=true git rebase --continue
+# env: GIT_COMMITTER_DATE=2026-01-03T00:00:00Z
+# env: AFTER=bash ../push.sh "$printed"; git worktree list | wc -l; git -C ../example/conflict.git log --format=%s -1 master
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b b1 above a1, on a\n  #3 c c1 above b1, on b\n#1 a: the same patch\nmoved the local branch a to a1@02\n#2 b: the patch differs:\n1:  b1 ! 1:  b1@03 b1\n    @@ Metadata\n      ## Commit message ##\n         b1\n     \n    - ## f (new) ##\n    + ## f ##\n     @@\n    -+theirs\n    +-ours\n    ++resolved\nmoved the local branch b to b1@03\n#3 c: the same patch\nmoved the local branch c to c1@03\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1\ngit push origin b1@03:refs/heads/b --force-with-lease=refs/heads/b:b1\ngit push origin c1@03:refs/heads/c --force-with-lease=refs/heads/c:c1\npushed a\npushed b\npushed c\n1\nlater
+silent	example/conflict 1
+# env: BEFORE=
+# env: AFTER=
+# env: GIT_COMMITTER_DATE=2026-01-02T00:00:00Z
+
+# cwd: late
+# the bottom on master's head, which moved on while the branch above it waited for the resolution
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a2 above root, on master\n  #2 b b1 above a1, on a\nrestack: conflict on #2 b at b1 b1:\n  f\nresolve it in ./scratch/wt/restack-1, git add each file, git rebase --continue, and run this again
+status 1	example/late 1
+# env: AFTER=git -C ../example/late.git log --format=%s -1 master
+# env: BEFORE=git -C ../src/late checkout -q master && git -C ../src/late commit -q --allow-empty -m later && git -C ../src/late push -q origin master; cd scratch/wt/restack-1 && echo resolved > f && git add f && GIT_EDITOR=true git rebase --continue
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a2 above root, on master\n  #2 b b1 above a1, on a\n#1 a: on its base already, nothing to push\n#2 b: the patch differs:\n1:  b1 ! 1:  b1@02 b1\n    @@ Metadata\n      ## Commit message ##\n         b1\n     \n    - ## f (new) ##\n    + ## f ##\n     @@\n    -+theirs\n    +-ours\n    ++resolved\npush, each as a command of its own:\ngit push origin b1@02:refs/heads/b --force-with-lease=refs/heads/b:b1\nlater
+silent	example/late 1
+# env: BEFORE=
+# env: AFTER=
+
+# cwd: dropped
+# the highest commit y holds of its base's heads is x2, which the base dropped; after an abort the old head,
+# which holds the new base, is no resolution
+# env: EXPECT=restack: the chain of #2, each branch at its head, with the commit its own commits start above\n  #2 y y1 above x2, on x\nrestack: conflict on #2 y at y1 y1:\n  f\nresolve it in ./scratch/wt/restack-2, git add each file, git rebase --continue, and run this again
+status 1	example/dropped 2
+# env: BEFORE=git -C scratch/wt/restack-2 rebase --abort
+# env: EXPECT=restack: the chain of #2, each branch at its head, with the commit its own commits start above\n  #2 y y1 above x2, on x\nrestack: conflict on #2 y at y1 y1:\n  f\nresolve it in ./scratch/wt/restack-2, git add each file, git rebase --continue, and run this again
+status 1	example/dropped 2
+# env: BEFORE=
+
+# cwd: unread
+# a base whose old head cannot be read, rewritten with no force push GitHub holds or retargeted from a
+# branch with no pull request: nothing moves, and the old head is an argument, one the branch holds
+# 62a57b2 is the old head of y's base, 4219853 that of z's, and b57c5c6 the head x has now, which y lacks
+# env: AFTER=git branch --format="%(refname:short) %(subject)" --list y z; git worktree list | wc -l
+# env: EXPECT=restack: the old head of the base of #2 y cannot be read, so nothing moved: run it again with 2=<old head>, the commit its own commits start above\ny y1\nz z1\n1
+status 1	example/unread 2
+# env: EXPECT=restack: the old head of the base of #4 z cannot be read, so nothing moved: run it again with 4=<old head>, the commit its own commits start above\ny y1\nz z1\n1
+status 1	example/unread 4
+# env: AFTER=
+# env: EXPECT=restack: #2 does not hold X
+status 1	example/unread 2 2=b57c5c6
+# env: EXPECT=restack: the chain of #2, each branch at its head, with the commit its own commits start above\n  #2 y y1 above x1, on x\n#2 y: the same patch\nmoved the local branch y to y1@02\npush, each as a command of its own:\ngit push origin y1@02:refs/heads/y --force-with-lease=refs/heads/y:y1
+silent	example/unread 2 2=62a57b2
+# env: EXPECT=restack: the chain of #4, each branch at its head, with the commit its own commits start above\n  #4 z z1 above w1, on master\n#4 z: the same patch\nmoved the local branch z to z1@02\npush, each as a command of its own:\ngit push origin z1@02:refs/heads/z --force-with-lease=refs/heads/z:z1
+silent	example/unread 4 4=4219853
+# a branch below the first takes its old head the same way
+# env: EXPECT=restack: the old head of the base of #2 y cannot be read, so nothing moved: run it again with 2=<old head>, the commit its own commits start above
+status 1	example/unread 1
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 x X above root, on master\n  #2 y y1 above x1, on x\n#1 x: on its base already, nothing to push\n#2 y: the same patch\npush, each as a command of its own:\ngit push origin y1@02:refs/heads/y --force-with-lease=refs/heads/y:y1
+silent	example/unread 1 2=62a57b2
+
+# cwd: held
+# a branch a worktree holds is named with it, and its copy keeps what the push of the one below drops; a
+# pull request from a fork is left to its author
+# env: AFTER=bash ../push.sh "$printed"
+# env: EXPECT=restack: #3 theirs comes from a fork, whose author moves it\nrestack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b b1 above a1, on a\n#1 a: the same patch\nmoved the local branch a to a1@02\n#2 b: the same patch\nkept: the local branch b, checked out at ./scratch/wt/b, holds commits dropped by the push of a\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1\ngit push origin b1@02:refs/heads/b --force-with-lease=refs/heads/b:b1\nrewrite-guard: these branches keep commits this push drops from 'a':\n  b\nrewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale.\npushed b
+silent	example/held 1
+# env: AFTER=
+# a fork's pull request, a number that is no open one, and a checkout of another repository
+# env: EXPECT=restack: #3 comes from a fork, whose author moves it
+status 1	example/held 3
+# env: EXPECT=restack: #9 is no open pull request of example/held
+status 1	example/held 9
+# a base that is no branch any more, its pull request not retargeted
+# env: EXPECT=restack: #5 is based on gone, which is no branch: retarget it first
+status 1	example/held 5
+# env: EXPECT=restack: origin of this checkout is not example/merged
+status 1	example/merged 1
+
+# cwd: again
+# a pull request GitHub retargeted past the merge of its base, after master moved on: it holds the merge,
+# and keeps what lies above its merge base with master
+# env: AFTER=bash ../push.sh "$printed"; git -C ../example/again.git log --format=%s master..a
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above M, on master\n#1 a: the same patch\nmoved the local branch a to a1@02\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1\npushed a\na1
+silent	example/again 1
+# a rebase git refused to start is no resolution: the next run makes it, and the branch keeps its commit
+# env: BEFORE=git config rebase.backend none; bash "$0" example/again 1 && exit 1; git config --unset rebase.backend
+# env: AFTER=
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above M, on master\n#1 a: the same patch\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1
+silent	example/again 1
+# env: BEFORE=
+
+# cwd: landed
+# a branch whose patch its base took has no push, which would leave its pull request empty; the one on it moves
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above root, on master\n  #2 b b1 above a1, on a\n#1 a: its base holds all of its patch, so a push would leave it no commit: close it\n#2 b: the same patch\nmoved the local branch b to b1@02\nkept: the local branch a holds commits dropped by the push of b\npush, each as a command of its own:\ngit push origin b1@02:refs/heads/b --force-with-lease=refs/heads/b:b1
+silent	example/landed 1
+
+# cwd: module
+# a branch that moves a submodule leaves no worktree behind
+# env: AFTER=git worktree list | wc -l
+# env: EXPECT=restack: the chain of #1, each branch at its head, with the commit its own commits start above\n  #1 a a1 above module@01, on master\n#1 a: the same patch\nmoved the local branch a to a1@02\npush, each as a command of its own:\ngit push origin a1@02:refs/heads/a --force-with-lease=refs/heads/a:a1\n1
+silent	example/module 1
+
+# the usage, exit 2
+# env: AFTER=
+# env: BASH_ENV=
+status 2
+status 2	example/merged
+status 2	example 1
+status 2	example/merged one
+status 2	example/merged 1 abc1234
+status 2	example/merged 1 1=master
