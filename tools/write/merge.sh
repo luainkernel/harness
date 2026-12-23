@@ -10,7 +10,8 @@
 # session names, and a bump of the mount (the merged skill, sections 0 and 5). The guard compares the text
 # of the command to pass another account's, so the two change together. The
 # command never carries MERGE_OK=1, which the guard reads in the command alone, so nothing the guard
-# refuses merges here. The session runs it through tools/write.sh: the auto mode
+# refuses merges here, and the guard is handed a directory of no project, since in one whose replaces key
+# names merge it judges no merge. The session runs it through tools/write.sh: the auto mode
 # classifier refuses the session's own merge where no order of the maintainer's is in the
 # conversation, as after a /clear. Prints GitHub's answer, whose sha is the commit the merge put on the
 # trunk.
@@ -24,7 +25,7 @@ GH_TOKEN=$(cat "$4" 2> /dev/null)
 export GH_TOKEN
 merge=(gh api -X PUT "repos/$1/pulls/$2/merge" -f merge_method=rebase -f sha="$3")
 
-jq -nc --arg command "${merge[*]}" '{tool_name: "Bash", tool_input: {command: $command}}' |
+jq -nc --arg command "${merge[*]}" '{tool_name: "Bash", cwd: "/", tool_input: {command: $command}}' |
 	bash "$(dirname "$(readlink -f "$0")")/../checks/merge-guard.sh" || exit 1
 "${merge[@]}"
 

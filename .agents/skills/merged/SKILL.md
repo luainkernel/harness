@@ -101,7 +101,9 @@ suite, "o que aprovar, pode seguir sem CI e sem suite" (2026-11-15). One of his 
 GitHub approval, so his word is the approval: "o que eu aprovar, vc pode mergear vc mesmo". An approval
 posted on GitHub at his order, as the answer `D40A` had one posted on luainkernel/lunatik#2846, is no
 word of his on the merge (luainkernel/harness#761). A project whose `replaces` key names `merge` keeps a
-rule of its own in place of these two. The steps below then run as after any merge.
+rule of its own in place of these two, and a merge that rule gives and `merge-guard.sh` refuses runs
+without the `merge` route, and so without `land.js`, since the guard judges the route from any project
+(luainkernel/harness#410). The steps below then run as after any merge.
 
 # 1. Read the merge
 

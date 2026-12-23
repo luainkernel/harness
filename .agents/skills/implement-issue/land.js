@@ -10,8 +10,8 @@
 // the commit the merge put on the trunk, the retarget and the restack of each pull request based on the
 // branch, the delete of the branch and the fast-forward of the checkout. The bump, the memory and the
 // report stay with the session. The run stops at the first step that does not go as its prompt says and
-// names the step and what it printed; the merge is the write.sh route's, so merge-guard.sh judges it as
-// it judges the session's, and one it refuses stops the run.
+// names the step and what it printed; the merge is the write.sh route's, so merge-guard.sh judges it,
+// in a project that replaces the merge convention too, and one it refuses stops the run.
 //
 // Usage: Workflow({scriptPath: '.agents/skills/implement-issue/land.js', args: {...}})
 //   pr          the pull request

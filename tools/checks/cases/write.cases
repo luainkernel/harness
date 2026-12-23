@@ -28,3 +28,10 @@ status 2	release-publish luainkernel/harness x v0.1.0 key
 status 2	release-publish luainkernel/harness 1 0.1.0 key
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key key
+# under a gh that runs a merge and answers no lookup, a merge the guard does not judge goes through, exit 0:
+# the route has the guard judge it, exit 1, from a project that replaces the merge convention as from any
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# cwd: kept
+status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key
+# cwd: replaced
+status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key
