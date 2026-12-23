@@ -49,10 +49,14 @@ mawk=$(command -v mawk)
 export HOME=$scratch/home PATH=$scratch/bin:$PATH GIT_CONFIG_NOSYSTEM=1 CLAUDE_PROJECT_DIR=$root
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME GH_TOKEN
 
-# the call of <command>, as Claude Code sends it
+# the call of <command>, with <fields> beside it, as Claude Code sends it
 call() {
-	printf '{"session_id":"s","cwd":"%s","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s"}}' \
-		"$scratch/away" "$1"
+	printf '{"session_id":"s",%s"cwd":"%s","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s"}}' \
+		"$2" "$scratch/away" "$1"
+}
+# the fields of a subagent's call, for a <guard> that reads no other
+subagent() {
+	[[ $1 != */scratchpad-guard.sh ]] || echo '"agent_id":"a","scratchpad_dir":"/s",'
 }
 
 total=0 failed=0
@@ -69,16 +73,16 @@ check() {
 
 guards=$(cd "$root" && grep -l -E '^\. "\$\(dirname "\$0"\)/(\.\./\.\./tools/checks/)?commands\.sh"' tools/checks/*.sh .claude/hooks/*.sh)
 [ -n "$guards" ] || { echo "commands-test: no guard sources commands.sh"; exit 1; }
-input=$(call "git commit --fixup=HEAD -m \$'x'")
 for guard in $guards; do
+	input=$(call "git commit --fixup=HEAD -m \$'x'" "$(subagent "$guard")")
 	check "$root/$guard" "" 0
 	[ -z "$mawk" ] || check "$root/$guard" "$scratch/mawk" 0
 	for awk in syntax status warning; do
 		check "$root/$guard" "$scratch/$awk" 2
 	done
 done
-input=$(call "git commit -m \$'caf\\\\xe9'")
 for guard in $guards; do
+	input=$(call "git commit -m \$'caf\\\\xe9'" "$(subagent "$guard")")
 	LC_ALL=C.UTF-8 check "$root/$guard" "" 0
 done
 

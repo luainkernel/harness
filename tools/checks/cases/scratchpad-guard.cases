@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# scratchpad: /tmp/claude-1000/s/517290722198/scratchpad
+# agent: a5c5321fbc40a917d
+# the two clashes of luainkernel/harness#820, a commit message and a script, each a name two agents gave
+block	printf x > /tmp/claude-1000/s/517290722198/scratchpad/msg && git commit -F /tmp/claude-1000/s/517290722198/scratchpad/msg
+block	cat > /tmp/claude-1000/s/517290722198/scratchpad/defects.py <<'EOF'\nimport sys\nEOF\npython3 /tmp/claude-1000/s/517290722198/scratchpad/defects.py
+block	make >> /tmp/claude-1000/s/517290722198/scratchpad/make.log 2>&1
+block	D=/tmp/claude-1000/s/517290722198/scratchpad; git log > "$D/msg"
+block	cd /tmp/claude-1000/s/517290722198/scratchpad && cat > msg <<'EOF'\nx\nEOF
+block	echo x > /tmp/claude-1000/s/517290722198/scratchpad/./own/../msg
+# cwd: /tmp/claude-1000/s/517290722198/scratchpad
+block	echo x > msg
+# cwd:
+# tool: Write
+block	{"file_path":"/tmp/claude-1000/s/517290722198/scratchpad/msg","content":"x"}
+pass	{"file_path":"/tmp/claude-1000/s/517290722198/scratchpad/a5c5321fbc40a917d/msg","content":"x"}
+pass	{"file_path":"/tmp/claude-1000/s/517290722198/scratchpad/impl-766/msg","content":"x"}
+# tool: Edit
+block	{"file_path":"/tmp/claude-1000/s/517290722198/scratchpad/msg","old_string":"a","new_string":"b"}
+# tool: Read
+pass	{"file_path":"/tmp/claude-1000/s/517290722198/scratchpad/msg"}
+# tool: Bash
+# a directory of the scratchpad, the one the agent id names and one the run does
+pass	echo x > /tmp/claude-1000/s/517290722198/scratchpad/a5c5321fbc40a917d/msg
+pass	mkdir -p /tmp/claude-1000/s/517290722198/scratchpad/impl-766 && echo x > /tmp/claude-1000/s/517290722198/scratchpad/impl-766/msg
+pass	cd /tmp/claude-1000/s/517290722198/scratchpad/impl-766 && echo x > msg
+# a read of the root, and a write elsewhere
+pass	git commit -F /tmp/claude-1000/s/517290722198/scratchpad/msg
+pass	cat /tmp/claude-1000/s/517290722198/scratchpad/msg > /srv/u/scratch/impl-766/msg 2>/dev/null
+pass	cd /tmp/claude-1000/s/517290722198/scratchpad && ls > /dev/null
+block	cp /srv/u/msg /tmp/claude-1000/s/517290722198/scratchpad/msg
+block	make 2>&1 | tee /tmp/claude-1000/s/517290722198/scratchpad/make.log
+block	cp /srv/u/msg /tmp/claude-1000/s/517290722198/scratchpad/
+block	cp -t /tmp/claude-1000/s/517290722198/scratchpad /srv/u/msg
+# a second cd into a directory of the agent's own, and a program's own write, which the guard does not read
+pass	cd /tmp/claude-1000/s/517290722198/scratchpad && mkdir -p own && cd own && echo x > msg
+pass	python3 -c "open('/tmp/claude-1000/s/517290722198/scratchpad/msg', 'w')"
+# the session's own calls carry no agent_id
+# agent:
+pass	echo x > /tmp/claude-1000/s/517290722198/scratchpad/msg
+# tool: Write
+pass	{"file_path":"/tmp/claude-1000/s/517290722198/scratchpad/msg","content":"x"}
+# tool: Bash
+# a session with no scratchpad names none
+# scratchpad:
+# agent: a5c5321fbc40a917d
+pass	echo x > /tmp/claude-1000/s/517290722198/scratchpad/msg
