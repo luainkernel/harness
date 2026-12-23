@@ -37,5 +37,5 @@ times (#425).
   staged, in the working tree, or, where `CHECK_HEAD` is set, at that commit through git: a hook runs in a
   checkout that holds another branch, whose working tree reads what the head changes as unchanged.
 * A check ships with its cases, written from the mistake it is for and proved in both directions, a case it
-  names and a case it passes (`tools/checks/cases.sh`), and its header names the pull request or the commit
+  names and a case it passes (`tools/checks/cases.sh`), and its commit names the pull request or the commit
   whose review it came from.

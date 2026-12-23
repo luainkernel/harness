@@ -10,6 +10,8 @@
 #   leaky    a text file that names a home directory
 #   none     nothing
 #   unmarked an empty commit and a staged AGENTS.md whose one bullet names nothing of the project
+#   taught, untaught  a checkout of luainkernel/harness, a committed rule that names an issue and a staged line of
+#            it that names another in the first and none in the second
 #   unlinked a staged .claude/rules/own.md, a file of the project's own, and no link to a rule of the harness
 #   settings, settingsok  a hook in tools/checks/a-guard.sh, left unstaged, and the staged settings, which hold
 #            no hook in the first and the one the script declares in the second
@@ -61,6 +63,13 @@ cd "$dir/gitlink" && git update-index --add --cacheinfo 160000,11111111111111111
 cd "$dir/clean" && echo 'nothing of a machine' > notes.txt && git add notes.txt
 cd "$dir/leaky" && printf "see /%s/someone/work\n" home > notes.txt && git add notes.txt
 cd "$dir/unmarked" && git -c user.name=cases -c user.email=cases@example.invalid commit -q --allow-empty -m base && printf '* A lesson about the kernel that holds for any project.\n' > AGENTS.md && git add AGENTS.md
+for name in taught untaught; do
+	git init -q "$dir/$name" && cd "$dir/$name" && git remote add origin https://github.com/luainkernel/harness &&
+		mkdir -p .agents/rules && echo '* A lesson #12 taught.' > .agents/rules/some.md && git add . &&
+		git -c user.name=cases -c user.email=cases@example.invalid commit -q -m base || exit 1
+done
+cd "$dir/taught" && echo '* A lesson #13 taught.' >> .agents/rules/some.md && git add .
+cd "$dir/untaught" && echo '* A lesson that names nothing.' >> .agents/rules/some.md && git add .
 cd "$dir/unlinked" && mkdir -p .claude/rules && echo 'a rule of the project' > .claude/rules/own.md && git add .claude
 for name in settings settingsok; do
 	cd "$dir/$name" && mkdir -p tools/checks .claude || exit 1

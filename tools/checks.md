@@ -21,8 +21,9 @@ range CONVENTIONS.md has a modified file extend, of a copy of a file of the harn
 mount holds (`converging.sh`), of a tracked link under `.claude/` that points at nothing, of a rule or a
 skill the project loads that no link of its `.claude/` names, of a `.claude/settings.json` whose hooks are
 not the ones `tools/settings.sh` writes, of a `CLAUDE.md` that is not the imports `tools/claude-md.sh` writes,
-and of a passage a commit adds to the
-project's own rules, skills, checks or AGENTS.md that names nothing of the project (`pre-commit`). Each takes file paths and skips what does
+of a passage a commit adds to the
+project's own rules, skills, checks or AGENTS.md that names nothing of the project, and of a line a commit
+adds to the harness's own text that says where it came from (`pre-commit`). Each takes file paths and skips what does
 not apply, so any editor, assistant, or CI can run them. `comment-style.sh`, `comment-siblings.sh`,
 `lua-style.sh`, `function-shape.sh` and
 `luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
@@ -179,6 +180,14 @@ already there, one the change appends to, one it rewords, new files of each of t
 index against the working tree, the first commit of a project, a project of a workspace read through its own
 `.agents/harness.conf`, through its worktree's and through the workspace's file for it, a layer whose `own`
 key marks a path the harness holds too, and the harness's own checkout.
+
+`provenance.sh` names, in the harness's own Markdown and in the comment lines of its scripts and workflows,
+what says where a passage came from in place of what to do: an issue or a pull request, a decision by its
+number, a date and words in Portuguese. A reference after `waits for`, `waits on`, `until` or `blocked by`
+passes, as do a code span, a fenced block and the cases of a check. `pre-commit` refuses the lines a commit
+adds, and `on-edit.sh` hands back the ones an edit adds, so a line already there fails nothing until it is
+edited, while a run over a file by hand names every one it holds. The text of any other repository is not
+read. It reads words, so it does not see a story told with none of these.
 
 `title.sh`, `decision.sh`, `merge-guard.sh`, the header and trailing blank line checks of `pre-commit`
 and what `pr-body.sh` reads under the words `footer` and `body` hold conventions of CONVENTIONS.md, which a

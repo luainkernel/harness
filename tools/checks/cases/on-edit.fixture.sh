@@ -14,7 +14,8 @@
 # plain and project-wt carry no tools/checks, each with a leak.txt that names a path in a home directory,
 # and plain a clean.txt that names none; project's .agents/harness.conf names vendor/ as vendored, and
 # project-wt carries a vendor/leak.txt that names a path in a home directory too. AGENTS.md carries a
-# bullet that names nothing of the project.
+# bullet that names nothing of the project. own/ is a checkout of luainkernel/harness whose rules each hold a
+# committed line that names an issue: kept.md takes a line that names none, and taught.md one that names another.
 #
 # Usage: bash tools/checks/cases/on-edit.fixture.sh <dir>
 
@@ -49,4 +50,8 @@ done
 echo "the key sits where the argument names" > ws/workspace/plain/clean.txt
 printf 'vendored=(^|/)vendor/\n' >> ws/workspace/project/.agents/harness.conf &&
 	mkdir ws/project-wt/vendor && echo "the key sits in $home" > ws/project-wt/vendor/leak.txt || exit 1
+git init -q own && cd own && git remote add origin https://github.com/luainkernel/harness || exit 1
+mkdir -p tools .agents/rules && ln -s "$checks" tools/checks && for rule in kept taught; do echo '* A lesson #12 taught.' > .agents/rules/$rule.md; done
+git add .agents && git -c user.name=cases -c user.email=cases@example.invalid commit -q -m rules || exit 1
+echo '* A lesson that names nothing.' >> .agents/rules/kept.md && echo '* A lesson #13 taught.' >> .agents/rules/taught.md
 

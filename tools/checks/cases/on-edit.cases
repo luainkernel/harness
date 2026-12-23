@@ -18,6 +18,11 @@ block	{"file_path": "*.txt", "content": "the key"}
 silent	{"file_path": "k[e]y:s.txt", "content": "the key"}
 # a passage of the project's AGENTS.md that names nothing of it is handed back
 block	{"file_path": "AGENTS.md", "content": "the lesson"}
+# a rule of the harness is read on the lines the edit added, one that names an issue handed back
+# cwd: own
+silent	{"file_path": ".agents/rules/kept.md", "content": "the lesson"}
+block	{"file_path": ".agents/rules/taught.md", "content": "the lesson"}
+# cwd:
 # a path is read whole, a double quote or a backslash in it
 block	{"file_path": "q\"u.txt", "content": "the key"}
 block	{"file_path": "a\\tb.txt", "content": "the key"}

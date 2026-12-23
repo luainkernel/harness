@@ -1,10 +1,10 @@
 ---
 paths:
-  - "tools/**"
-  - ".agents/**"
-  - ".claude/**"
-  - "AGENTS.md"
-  - "CONVENTIONS.md"
+  - "**/tools/**"
+  - "**/.agents/**"
+  - "**/.claude/**"
+  - "**/AGENTS.md"
+  - "**/CONVENTIONS.md"
 ---
 
 # Where each thing goes
@@ -44,3 +44,17 @@ A defect of the harness met while working in a project is fixed in the mount, in
 harness and a pull request of its own, and the project then moves its mount. The guard passes the
 harness's own checkout and a file edited inside the project's mount.
 
+## What a passage holds
+
+The harness's text is loaded by sessions of every project, which were at none of the work that taught it:
+
+* A passage says what to do and why, in English. Where it came from, an issue, a pull request, a date, a
+  decision's number, who asked for it and in which words, goes in the commit that adds it, and
+  `tools/checks/provenance.sh` refuses it in the text. An issue is named after "waits for" alone, where it
+  changes what the reader does.
+* A passage changes what a session would do without it. What a capable agent does anyway is not written, nor
+  is a case that carries no rule.
+* What a program can hold is a check, a guard or a hook, whose message says what to do, and the text names it
+  at most.
+* A thing is said once, in the file its reader has open, and any other file names that one.
+* A bound is one the maintainer stated or the machine imposes. A number a session measured is no rule.
