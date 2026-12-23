@@ -11,10 +11,11 @@
 # one the auto mode classifier refuses takes a route it passes, as a route of tools/write.sh is, and is
 # no step of his either.
 # Takes text files, a reply; when one hands him a command, a line opening with "! " longer than 60
-# characters or continued on the next, or a command such a line spells, a script under /tmp a "! bash"
-# line runs or /tmp/<name>.sh its prose names, that deletes a branch, or that writes to GitHub with gh,
-# gh auth aside, and runs nothing as root, prints it and exits 1; so does one that runs a route of
-# tools/write.sh, with or without root, which is the session's own to run.
+# characters or continued on the next, or a command such a line, one behind a list or a quote marker or
+# a code span spells, a script under /tmp a "! bash" line runs or /tmp/<name>.sh its prose names, that
+# deletes a branch, or that writes to GitHub with gh, gh auth aside, and runs nothing as root, prints it
+# and exits 1; so does one that runs a route of tools/write.sh, with or without root, which is the
+# session's own to run.
 # So does one that hands him "bash /tmp/<name>.sh", with or without the "!", anywhere but alone as the
 # one line that is not blank of a fenced block, since he copies what stands beside it, and one with a
 # remote operand of scp or rsync that holds a glob and no quote and no backslash, which his own shell
@@ -86,7 +87,8 @@ for file in "$@"; do
 		[ -n "$reason" ] || continue
 		echo "$file: hands the maintainer $command, which $reason"
 		status=1
-	done < <(sed -nE 's/^[[:space:]]*! //p' "$file")
+	done < <(sed -nE 's/^([[:space:]>*+-]|[0-9]+[.)])*! //p' "$file" | awk 1
+		grep -ohE '`! [^`]+`' "$file" | sed -E 's/^`! //; s/`$//')
 	for script in $(grep -oE '! bash /tmp/[^[:space:]`]+\.sh|(^|[^[:alnum:]_.~/-])/tmp/[^/[:space:]`"'\'')]+\.sh' "$file" | sed 's|^[^/]*||' | sort -u); do
 		[ -f "$script" ] || continue
 		reason=$(why < "$script")
