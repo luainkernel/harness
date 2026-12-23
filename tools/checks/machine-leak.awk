@@ -5,7 +5,7 @@
 # reads what is left. In code a word with no quotes is a name, a call, a type or a keyword, and the value
 # is a literal where its expression, read across lines to its end, holds a quoted text or a number. A text
 # that is an argument, an index, a member of a table or a side of a comparison is none, but for a default,
-# and neither is one that is a placeholder whole. In a string and in a
+# and neither is one that opens with the word invented or is a placeholder whole. In a string and in a
 # comment a word with no quotes can be the password itself, so a key whose separator stands in one stays,
 # as it does in a file that is no code. A key kept for a literal of the code is followed by a \001, so that
 # the shapes machine-leak.sh passes in a text do not pass it.
@@ -75,9 +75,9 @@ function blank(size) {
 	return substr(blanks, 1, size)
 }
 
-# whether a text that opens with <line> says it is no password: a placeholder whole
+# whether a text that opens with <line> says it is no password: one a test invents, or a placeholder whole
 function hollow(line) {
-	return match(line, filled) &&
+	return line ~ /^invented([^[:alnum:]]|$)/ || match(line, filled) &&
 		substr(line, RLENGTH + 1, length(shut)) == shut && substr(line, RLENGTH + length(shut) + 1, 1) != "."
 }
 

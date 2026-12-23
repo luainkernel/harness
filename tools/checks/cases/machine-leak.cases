@@ -302,6 +302,30 @@ fails	let pa\x73sword = secret;
 # file: Signin.java
 silent	String s = "pa\x73sword=" + secret;
 fails	String s = "pa\x73sword=" + "hunter2";
+# a value that opens with the word invented is one a test made up, in any kind of file; the word passes no
+# value beside its own and no other rule
+# file: test.json
+silent	{"pa\x73sword": "invented horse battery", "new": "invented one"}
+silent	{"db": "{\"pa\x73sword\": \"invented one\"}"}
+fails	{"pa\x73sword": "inventedhunter2"}
+fails	{"pa\x73sword": "hunter2 invented"}
+fails	{"pa\x73sword": "invented one", "old": {"pa\x73sword": "hunter2"}}
+silent	{"pa\x73sword": {"default": "invented one"}}
+# file: test.lua
+silent	self:open({pa\x73sword = "invented horse battery"})
+silent	connect("host=db pa\x73sword=invented-one user=x")
+fails	local pa\x73sword = "hunter2"	-- invented
+silent	local pa\x73sword = given or "invented one"
+fails	local pa\x73sword = given and "invented one" or "hunter2"
+fails	local s = "invented one, pa\x73sword=hunter2"
+# file: test.ts
+silent	const pa\x73sword: string = "invented one";
+# file: test.sh
+silent	pa\x73sword=invented-1 run
+silent	pa\x73sword='invented one' run
+fails	pa\x73sword=invented-1 T=xo\x78b-123-456-Ab run
+# file: test.md
+silent	The pa\x73sword is invented here.
 
 # a literal shaped like an Anthropic API key or a Slack token, at its bound and one character short of it
 # file: deploy.env

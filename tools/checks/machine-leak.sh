@@ -33,6 +33,8 @@
 #     the text joined to it or next to it and one after an or;
 #   - in the body of a function after the key, but for a text it returns at once;
 #   - past a quote in a JavaScript regular expression that follows a parenthesis.
+# A password a test makes up opens with the word invented and passes: the value itself says so, since JSON
+# holds no comment and a comment beside a real password would pass that one too.
 #
 # The private repositories come from LUNATIK_CONSUMERS, a colon separated list
 # of the machine's clones of them, and that rule is silent where the variable is
@@ -96,13 +98,15 @@ parameter='\$(\$?[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?]|\{[A-Za-z0-9_]+(:\?[^}]*)?\})'
 stop='([].,;)"'\'']|$)'
 # the keys that hold no password in any kind of file, and what follows one is still read: a key negated
 # before a word, a path or the end of the line; one closed by a quote and joined to a name by a +; one
-# before an empty text or a null; one before a placeholder; and one before "is" and a word that tells of the password, with no colon before the sentence ends
+# before an empty text or a null; one before a placeholder; one before a value that opens with the word
+# invented; and one before "is" and a word that tells of the password, with no colon before the sentence ends
 unkeyed='s/(\<no|\<NO|No)[[:space:]]*'$key'[[:space:]]*([[:alnum:]_.\/~]|$)/\5/g
 	s/'$key'["'\''][[:space:]]*\+[[:space:]]*([[:alpha:]_])/\4/g
 	s/'$key'[=:]*[[:space:]]*(""|'\'\'')([[:space:]]*([],;:)}]|$))/\5/g
 	s/'$key'[=:]*[[:space:]]*(nil|null|None|NULL)'$ended'/\5/g
 	s/'$key'[=:]*[[:space:]]*'$filled$ended'/\6/g
 	s/'$key'[=:]*[[:space:]]*\\*["'\''`]'$filled'\\*["'\''`]'$ended'/\6/g
+	s/'$key'[=:]*[[:space:]]*\\*["'\''`]?invented([^[:alnum:]]|$)/\4/g
 	:told
 	s/'$word'is[[:space:]]+(('$told')('$stop'|[^[:alnum:]_:=-][^:]*'$stop')|set'$stop')/\3/
 	ttold'
@@ -170,7 +174,7 @@ for file in "$@"; do
 			'an absolute path in a home directory names one machine; take it from an argument or $HOME' \
 			<(sed -E 's|https?://[A-Za-z0-9.:@_-]+[A-Za-z0-9._~:/@!$&*+,;=%-]*||g' "$src")
 	scan sudo-password "sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|$key" \
-		'a password, or one handed to sudo; a machine that needs one says so in its own untracked notes' \
+		'a password, or one handed to sudo; a machine that needs one says so in its own untracked notes, and one a test invents opens with the word invented' \
 		<(set -o pipefail; keyed || cat "$src")
 	scan credential-file '\$\([[:space:]]*(cat|head|tr)[^)]*(token|secret|credential|passwd)' \
 		'a credential read out of a file; take it from the environment, as GH_TOKEN is taken'
