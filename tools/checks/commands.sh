@@ -20,6 +20,9 @@ RW=$'\036'
 # its place: no word that the JSON holds has it, and a word that names it with an ANSI-C quote reads
 # as one whose place the guard does not know
 SPLIT=$'\035'
+# what gh_commands puts ahead of the path of a file that the call writes: no file is under /dev/null, so
+# a guard reads none there and gives the verdict it gives a file it cannot read
+SELF_WRITTEN=/dev/null/written-by-this-call
 
 # awk, as each guard that sources this file runs it, and each bash that the guard runs, as
 # pr-body.sh, which takes the function from the environment: an awk that writes to its
@@ -2208,22 +2211,96 @@ gh_writes() {
 	}'
 }
 
+# the files the command of the hook input <input> writes by name, one a line, as realpath reads each under
+# the directory it is written from: the word of a redirection, the last operand of a cp, mv, ln or install or the
+# directory its -t names, each word of a tee, a truncate or a sed -i, and the of= of a dd; / where a job goes to
+# the background, which may write any file while gh runs. A write a program makes of itself is not read
+call_writes() {
+	shell_commands "$1" "" "" "" 1 "" "" 1 | dir=$(input_cwd "$1") awk -F "$US" '
+	function put(p) {
+		sub(/^(~|[$]HOME|[$][{]HOME[}])\//, ENVIRON["HOME"] "/", p)
+		print under(dir, p)
+	}
+	$0 == "&" {
+		print "/"
+		next
+	}
+	/^>\t/ {
+		put(substr($0, 3))
+		next
+	}
+	{
+		sub(/^\t/, "")
+		k = $1
+		sub(/.*\//, "", k)
+	}
+	k ~ /^(cp|mv|ln|install)$/ && NF > 1 {
+		for (i = NF; i > 2 && $i ~ /^-./; i--)
+			;
+		to = $i
+		for (i = 2; i < NF; i++)
+			if ($i ~ /^(-[A-Za-z]*t|--target-directory)$/)
+				to = $(i + 1)
+			else if (match($i, /^(-t|--target-directory=)/))
+				to = substr($i, RLENGTH + 1)
+		put(to)
+	}
+	k == "sed" {
+		for (i = 2; i <= NF && $i !~ /^(-[A-Za-z]*i|--in-place)/; i++)
+			;
+		if (i > NF)
+			k = ""
+	}
+	k ~ /^(tee|truncate|sed)$/ {
+		for (i = 2; i <= NF; i++)
+			if ($i !~ /^-/)
+				put($i)
+	}
+	k == "dd" {
+		for (i = 2; i <= NF; i++)
+			if ($i ~ /^of=/)
+				put(substr($i, 4))
+	}'"$FOLLOW_CD" | while IFS= read -r file; do realpath -m -- "$file"; done
+}
+
 # the commands the hook input <input> runs, as commands prints them, or as <printer> does, words, with
 # each file a gh command reads, a body, notes, the JSON gh api sends or a field's @<file>, spelled as the
 # path gh reads it from: under the input's cwd, or the hook's directory when it names none, moved by every
 # cd before it as git_runs moves it, and a gh command that runs past a cd ends with --cwd=<directory>, a space
-# it holds the unit separator, which gh_cwd reads
+# it holds the unit separator, which gh_cwd reads. A file that the call writes (call_writes), or one under a
+# directory it writes into, is spelled after $SELF_WRITTEN, since the guard would read what stood before it
 gh_commands() {
-	"${2:-commands}" "$1" | dir=$(input_cwd "$1") awk "$FOLLOW_CD""$GH_VALUED"'
+	"${2:-commands}" "$1" | dir=$(input_cwd "$1") written=$(call_writes "$1") mark=$SELF_WRITTEN awk "$FOLLOW_CD""$GH_VALUED"'
 	BEGIN {
 		start = ENVIRON["dir"]
+		targets = split(ENVIRON["written"], T, "\n")
+	}
+	# whether the call writes the file p, a link and the file it names being one
+	function written(p,   cmd, i, q, real) {
+		if (!targets)
+			return 0
+		q = p
+		gsub(/\047/, "\047\"\047\"\047", q)
+		cmd = "realpath -m -- \047" q "\047"
+		cmd | getline real
+		close(cmd)
+		for (i = 1; i <= targets; i++) {
+			q = T[i]
+			sub(/\/$/, "", q)
+			if (index(real "/", q "/") == 1)
+				return 1
+		}
+		return 0
 	}
 	# the file <path> names, with the quotes gh_body takes off taken off; - is stdin, and a path that opens
 	# with ~ stays as written, since the shell expands it unquoted and gh reads it under the directory
 	# quoted, which the parser has taken the quotes off of by now
 	function at(path) {
 		gsub(/^["\047\\]+|["\047\\]+$/, "", path)
-		return path == "" || path == "-" || path ~ /^~/ ? path : under(dir, path)
+		if (path == "" || path == "-" || path ~ /^~/)
+			return path
+		path = under(dir, path)
+		return written(path) ? ENVIRON["mark"] path : path
 	}
 	# the gh api field at <i>, read from a file when it is <name>=@<file>
 	function field(i,   j) {

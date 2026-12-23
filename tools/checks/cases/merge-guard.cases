@@ -380,3 +380,7 @@ pass	git commit -m 'gh pr merge' && gh pr view 7
 pass	gh pr merge 7 --squash
 pass	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
 # cwd:
+# a JSON the same call writes is read as none: the base that stood in it is not the one gh sends (commands.sh,
+# call_writes)
+block	cp master.json other.json && gh api repos/luainkernel/lunatik/merges --input other.json
+pass	gh api repos/luainkernel/lunatik/merges --input other.json > answer.json

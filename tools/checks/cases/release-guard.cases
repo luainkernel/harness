@@ -109,4 +109,9 @@ block	RELEASE_OK=1 gh release create v0.1.2
 # cwd:
 # env: HARNESS_JUDGED=Example/Judged
 block	RELEASE_OK=1 gh release create v0.1.2 -R example/judged
+# a JSON the same call rewrites is read as none, or the draft that stood in it would pass a release it publishes
+# (luainkernel/harness#642)
+block	cp publishing.json draft.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
+block	printf '{"draft": false}' > draft.json && gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
+pass	cp draft.json copy.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
 

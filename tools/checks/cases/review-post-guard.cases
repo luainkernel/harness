@@ -425,3 +425,7 @@ block	ACT_OK=1 gh pr review 5 -a --body-file late.md
 pass	gh issue comment 871 --body-file merit-line.md
 # env: DECISION_ITEMS=unread.md
 block	gh issue comment 871 --body-file merit-line.md
+# a text or a JSON the same call writes is read as none, or what stood in it would be read for what is posted
+block	cp late.md note.md && gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@note.md
+block	sed -i s/COMMENT/APPROVE/ pending.json && gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input pending.json
+pass	cp note.md copy.md && gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@note.md; gh api -X POST repos/luainkernel/lunatik/issues/872/comments -F body=@sub/post.md
