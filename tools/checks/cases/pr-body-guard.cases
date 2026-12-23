@@ -838,3 +838,43 @@ silent	gh issue create --title 'ring: a wake is dropped late' --body-file new.md
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@decided.md
 # env: DECISION_ITEMS=unread.items
 block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@decided.md
+# where the issues key names a file, an issue body waits for a reader that read it as an issue against that file, and
+# a pull request body for one that did not (luainkernel/harness#497)
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# transcript: session.jsonl
+# cwd: ruled
+pass	gh issue create --title 'ring: a fifo fails' --body-file read/asked.md --label 'severity: low'
+block	gh issue create --title 'ring: a fifo fails' --body-file read/unasked.md --label 'severity: low'
+block	gh issue create --title 'ring: a fifo fails' --body-file read/as-pr.md --label 'severity: low'
+block	gh issue create --title 'ring: a fifo fails' --body-file read/other-rules.md --label 'severity: low'
+pass	gh api repos/luainkernel/lunatik/issues -F body=@read/asked.md -f title='ring: a fifo fails' -f 'labels[]=severity: low'
+block	gh api repos/luainkernel/lunatik/issues --input read/unasked.json
+block	gh issue create -R luainkernel/harness --title 'ring: a fifo fails' --body-file read/unasked.md --label 'severity: low'
+pass	gh issue create -R example/elsewhere --title 'ring: a fifo fails' --body-file read/unasked.md
+pass	BODY_OK=1 gh issue create --title 'ring: a fifo fails' --body-file read/unasked.md --label 'severity: low'
+block	gh issue create --title 'ring: a fifo fails' --body-file read/unasked.md --label 'severity: low' # BODY_OK=1
+pass	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/as-pr.md
+block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file read/asked.md
+pass	gh issue edit 5 --body-file read/asked.md
+block	gh issue edit 5 --body-file read/unasked.md
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/5 -F body=@read/asked.md
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/5 -F body=@read/unasked.md
+# an append, as of an Update:, is read whole, the lines the issue carries among them
+pass	gh issue edit 5 --body-file read/appended.md
+block	gh issue edit 5 --body-file read/unappended.md
+pass	gh issue edit 5 --add-label bug
+# an edit of #25, which GitHub answers is a pull request, gives no issue body; one of #27, which it does not answer,
+# may give either, and takes a pass of each kind
+pass	gh issue edit 25 --body-file read/as-pr.md
+pass	gh api -X PATCH repos/luainkernel/lunatik/issues/25 -F body=@read/as-pr.md
+block	gh issue edit 27 --body-file read/as-pr.md
+block	gh issue edit 27 --body-file read/asked.md
+# cwd:
+# the key is the project's, read where the guard reads the project's own, whatever directory the write runs in
+# env: CLAUDE_PROJECT_DIR=ruled
+pass	gh issue create --title 'ring: a fifo fails' --body-file ruled/read/asked.md --label 'severity: low'
+block	gh issue create --title 'ring: a fifo fails' --body-file ruled/read/as-pr.md --label 'severity: low'
+# env: CLAUDE_PROJECT_DIR=
+# a project that names no key posts an issue body as before, one no reader passed
+pass	gh issue create --title 'ring: a fifo fails' --body-file ruled/read/unasked.md --label 'severity: low'
+pass	gh issue edit 5 --body-file ruled/read/unasked.md

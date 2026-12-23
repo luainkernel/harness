@@ -70,6 +70,12 @@
 # one about harness/tools/layered.sh, one about harness/base/tools/mutate.sh, one about the project's own
 # lib/own.lua and tools/mutate.sh, and the JSON gh api sends for the first.
 #
+# Under ruled/, a checkout of the repository whose .agents/harness.conf names doc/issues.md as the file of its
+# rules for an issue, bodies a reader of session.jsonl passed as an issue's against that file, one of them the body
+# the gh on stub/ answers for #5 with an Update: appended; under its read/, one no reader passed, with the JSON gh
+# api sends for it, one passed as a pull request's, one passed as an issue's against another file and a second
+# append no reader passed.
+#
 # Among them post.sh, a script that patches an issue, and read.sh, one that only reads.
 #
 # Beside them decided.md, the body of an issue that posts a decision, its item in asked.items, which a reader
@@ -278,13 +284,14 @@ chmod +x keyed/gh
 
 # the transcripts Claude Code keeps of the workflow agents of the session in <session>.jsonl, beside it:
 # agent <id>, of type <type>, wrote each <body> with its Write tool and answered <verdict>, listing the
-# problems $PROBLEMS holds, none where it is unset, its answer stamped $STAMP, now where it is unset
+# problems $PROBLEMS holds, none where it is unset, its answer stamped $STAMP, now where it is unset; its prompt
+# is $PROMPT, a pull request's where it is unset
 agent() {
 	local run=${1%.jsonl}/subagents/workflows/wf_cases body
 	mkdir -p "$run"
 	printf '{"agentType":"%s","description":"read:5"}\n' "$3" > "$run/agent-$2.meta.json"
 	{
-		jq -nc '{type: "user", message: {role: "user", content: "The body is the file you write first with your Write tool."}}'
+		jq -nc --arg prompt "${PROMPT:-The body is the file you write first with your Write tool.}" '{type: "user", message: {role: "user", content: $prompt}}'
 		for body in "${@:5}"; do
 			jq -nc --arg path "$PWD/$body" --rawfile content "$body" '
 				{type: "assistant", message: {role: "assistant", content: [{type: "tool_use", id: "toolu_w",
@@ -334,6 +341,26 @@ sed 's/fragmented/busy/' review5/body.md > review5/edited.md
 agent session.jsonl review5 harness-body-reader pass review5/body.md
 agent project/typed.jsonl keyed body-checker pass project/read/keyed.md
 agent project/typed.jsonl default harness-body-reader pass project/read/default.md
+# the checkout of a project that names its file of rules for an issue, and the prompt review.js hands the reader of
+# an issue body, its lines indented as the Workflow tool indents them
+git worktree add -q --detach ruled master && cp -r .agents ruled/ && printf 'issues=doc/issues.md\n' >> ruled/.agents/harness.conf &&
+	mkdir ruled/read || exit 1
+# <file> is the file of rules the prompt names
+issue_prompt() {
+	printf '[Workflow harness] The computed task text follows:\n  \n  The body of an issue of luainkernel/lunatik is\n  the file.\n  The rules an issue is held to are `%s`.\n' "$PWD/ruled/$1"
+}
+for body in asked unasked as-pr other-rules; do
+	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nNothing a script calls changes, in the %s body.\n' "$body" > "ruled/read/$body.md"
+done
+for body in appended unappended; do
+	{ cat fifo.md; printf '\nUpdate: the %s case forces the fallback.\n' "$body"; } > "ruled/read/$body.md"
+done
+jq -n --rawfile body ruled/read/unasked.md '{title: "ring: a fifo fails", body: $body, labels: ["severity: low"]}' > ruled/read/unasked.json
+for body in asked appended; do
+	PROMPT=$(issue_prompt doc/issues.md) agent session.jsonl "i-$body" harness-body-reader pass "ruled/read/$body.md"
+done
+PROMPT=$(issue_prompt doc/other.md) agent session.jsonl i-other harness-body-reader pass ruled/read/other-rules.md
+agent session.jsonl i-as-pr harness-body-reader pass ruled/read/as-pr.md
 mkdir ws && (. "$cases/workspace.sh" "$PWD/ws") || exit 1
 mkdir -p ws/project-wt/.agents && printf 'stimulus=getregistry\n' >> ws/project-wt/.agents/harness.conf &&
 	cp project/registry.md ws/project-wt/ || exit 1
