@@ -567,8 +567,11 @@ request split out of #2630, each time on points the last one had not raised, and
 approved the sixth, and on 2026-11-27, asked to approve a body the reader had failed three times, he
 ordered every post made without asking him. The reader's verdict fails on a closed list,
 a title or a body it cannot restate without guessing and a rule the pr-prep skill's `body.md` states of either,
-quoted from the skill, and what else it would rather not read comes back as remarks that fail nothing:
-in eight days it had passed 20 of 94 bodies on the first read (luainkernel/harness#6). It is proved as a
+quoted from the skill, or one a file the launch names in `rules` states of either, quoted from that file,
+and what else it would rather not read comes back as remarks that fail nothing: a repository that mounts the
+harness with rules of its own for a body names their files there, and keeps no launcher and no copy of the
+answer's schema (luainkernel/harness#497). In eight days it had passed 20 of 94 bodies on the first read
+(luainkernel/harness#6). It is proved as a
 check is, on the cases in `.agents/agents/cases/harness-body-reader/`, a file each, its verdict, the title
 where it has one and its source in a front matter over the body: the bodies the maintainer took pass,
 the sixth text of #2686 among them, and those he refused fail, #2527's first among them, beside the one
