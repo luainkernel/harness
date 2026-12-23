@@ -11,6 +11,9 @@
 #   project   mounts it at harness/, links its rule and skill and a rule of its own, and wt, a worktree of it
 #   bumped    a worktree of project whose mount is a commit ahead, which holds tools/new.sh and tools/own.sh
 #   bare      a worktree of project, with nothing under .claude/, whose mount is not checked out
+#   older, newer  worktrees of project whose settings hold no hook, and whose mounts are a commit ahead: the
+#             first's commit gate does not read the settings, as that of a release before settings.sh, and
+#             the second's refuses each commit in a line of its own
 #   layer     a layer over it, which mounts dep/, another repository, before it, lists .agents/rules/a.md as
 #             converging, layer-wt, a worktree of it, and
 #             layer-bare, one whose mount is not checked out
@@ -82,6 +85,16 @@ script bumped/harness/tools/own.sh 'exit 3'
 git -C bumped/harness add tools && git -C bumped/harness commit -q -m ahead || exit 1
 git -C project worktree add -q "$hook/bare" -b bare && git -C bare rm -qr .claude &&
 	git -C bare commit -q --no-verify -m 'no links' && git -C bare tag base/bare || exit 1
+
+for name in older newer; do
+	worktree project $name && file $name/.claude/settings.json '{"hooks":{}}\n' || exit 1
+done
+sed -i '/settings\.sh" --check/d' older/harness/tools/checks/pre-commit
+sed -i '2i echo "settings: a gate of the newer release"; exit 1' newer/harness/tools/checks/pre-commit
+for name in older newer; do
+	git -C $name/harness commit -q -a -m 'another release' && git -C $name add -A &&
+		git -C $name commit -q --no-verify -m 'another release' && git -C $name tag -f base/$name > /dev/null || exit 1
+done
 
 # a repository <name> with the file <path> of the text <text>, to mount beside the harness
 origin() { git init -q -b master "$1" && file "$1/$2" "$3" && git -C "$1" add -A && git -C "$1" commit -q -m base; }
