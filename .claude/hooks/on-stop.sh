@@ -62,6 +62,8 @@ findings=$(for check in decision own-access reboot-capture handoff citation tldr
 		bash "$checks/next-idle.sh" "$reply" "$transcript"
 	fi)
 [ -n "$findings" ] || exit 0
-jq -n --arg reason "${findings//$reply/the reply}" '{decision: "block", reason: $reason}'
+# the maintainer's screen may keep only the last reply, so a correction sent alone loses the answer before it
+whole='Write the reply again whole, each line named above corrected, and not the correction alone.'
+jq -n --arg reason "${findings//$reply/the reply}"$'\n'"$whole" '{decision: "block", reason: $reason}'
 exit 0
 
