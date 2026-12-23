@@ -36,3 +36,5 @@ stay in `CONVENTIONS.md`.
   Markdown, data or a font, is declared in `REUSE.toml`; `pre-commit` refuses a source file staged without one.
 * A C, Lua or shell source and a Makefile end with a blank line; `pre-commit` refuses one staged
   without it.
+* The prose a commit adds to a Markdown file keeps the bounds `tools/checks/ste.sh` reads, and
+  `pre-commit` refuses a line past one.

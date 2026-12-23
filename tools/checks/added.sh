@@ -18,11 +18,19 @@ regular() {
 	done
 }
 
+# <file> as $dir, a directory that is there, and $name, its path from it: the directory of a staged file may be
+# gone from the working tree
+located() {
+	dir=$(dirname "$1")
+	while [ ! -d "$dir" ]; do dir=$(dirname "$dir"); done
+	name=${1#"$dir"/}
+}
+
 # the path <file> had where git diff <args> starts, from the top of its tree: its own, unless that diff
 # renames it
 former() {
-	local dir path status from to
-	dir=$(dirname "$1"); path=$(git -C "$dir" rev-parse --show-prefix 2> /dev/null)$(basename "$1"); shift
+	local dir name path status from to
+	located "$1"; path=$(git -C "$dir" rev-parse --show-prefix 2> /dev/null)$name; shift
 	while IFS= read -r -d '' status && IFS= read -r -d '' from && IFS= read -r -d '' to; do
 		[ "$to" != "$path" ] || path=$from
 	done < <(git -C "$dir" diff -z -M --name-status --diff-filter=R "$@" 2> /dev/null)
@@ -32,21 +40,24 @@ former() {
 # what git diff <args> changes in <file>, with no context: the pathspec names both paths of a renamed file,
 # since under the new one alone git detects no rename and prints the whole file as added
 filediff() {
-	local file=$1
+	local file=$1 dir name
 	shift
-	git -C "$(dirname "$file")" diff -M -U0 "$@" -- ":(literal)$(basename "$file")" ":(top,literal)$(former "$file" "$@")" 2> /dev/null
+	located "$file"
+	git -C "$dir" diff -M -U0 "$@" -- ":(literal)$name" ":(top,literal)$(former "$file" "$@")" 2> /dev/null
 }
 
 # what <file> held at $base, under the name it had there
 atbase() {
-	git -C "$(dirname "$1")" show "$base:$(former "$1" "$base")" 2> /dev/null
+	local dir name
+	located "$1"
+	git -C "$dir" show "$base:$(former "$1" "$base")" 2> /dev/null
 }
 
 # the lines the change adds to a file, or "all" for one git does not track or whose base does not resolve, as
 # a repository with no commit; CHECK_STAGED reads the index
 added() {
 	local dir name
-	dir=$(dirname "$1"); name=$(basename "$1")
+	located "$1"
 	git -C "$dir" ls-files --error-unmatch ":(literal)$name" > /dev/null 2>&1 || { echo all; return; }
 	git -C "$dir" rev-parse -q --verify "$base" > /dev/null 2>&1 || { echo all; return; }
 	filediff "$1" ${CHECK_STAGED:+--cached} "$base" |

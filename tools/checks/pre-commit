@@ -3,8 +3,10 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Pre-commit hook: reject any staged file that carries the machine it was written
-# on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
+# Pre-commit hook: reject a line a commit adds that is a conflict marker, a whitespace error it adds or a
+# staged text whose last line has no newline, neither of those two read of a path the vendored key matches,
+# any staged file that carries the machine it was written on (machine-leak.sh), a copy of a file of the
+# harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
@@ -13,7 +15,8 @@
 # (claude-md.sh --check), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
 # own text that says where it came from (provenance.sh) and, each where the
-# project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
+# project keeps that convention (project.sh), a line a commit adds to a document past a bound of its prose
+# (ste.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
 # line ends before the current year. A project with a gate of its own runs this
@@ -30,17 +33,27 @@ pinned=$(project_harness .)/tools/checks/pre-commit
 [ ! -f "$pinned" ] || [ "$pinned" -ef "$0" ] || exec bash "$pinned" "$@"
 
 # every list is read -z into an array, so that each gate is handed the path git holds, whole
-mapfile -d '' -t conflicted < <(git diff --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
-if [ ${#conflicted[@]} -gt 0 ]; then
-	echo "ERROR: Files staged with conflict markers:"
-	printf '  %s\n' "${conflicted[@]}"
-	echo "Resolve them: git grep -n '^<<<<<<< '"
-	exit 1
-fi
-
 mapfile -d '' -t staged < <(git diff --cached --name-only -z --diff-filter=ACMRT --ignore-submodules=all)
 # of those, the ones the gates that read a file's text take
 mapfile -d '' -t texts < <(git diff --cached --raw -z --diff-filter=ACMRT --ignore-submodules=all | regular)
+
+# a link's blob is the path it points at, so --check is handed no staged link
+declare -A text=()
+for f in "${texts[@]}"; do
+	text[${f#./}]=1
+done
+links=()
+for f in "${staged[@]}"; do
+	[ -n "${text[$f]}" ] || links+=(":(exclude,literal)$f")
+done
+
+# --check names the leftover marker a commit adds, and one it removes passes
+if marked=$(git diff --cached --check --no-color -M -- "${links[@]}" | grep 'leftover conflict marker$'); then
+	echo "ERROR: Staged lines that are conflict markers:"
+	printf '%s\n' "$marked" | sed 's/^/  /'
+	echo "Resolve them: git grep -n '^<<<<<<< '"
+	exit 1
+fi
 
 # a commit that stages only a gitlink or a removal hands it nothing to read: the line it prints for a
 # call that named no file in scope is for a call outside a commit
@@ -71,6 +84,36 @@ if [ ${#bad[@]} -gt 0 ]; then
 	echo "ERROR: Files missing a trailing blank line:"
 	printf '  %s\n' "${bad[@]}"
 	echo "Fix with: printf '\\n' >> <file>"
+	exit 1
+fi
+
+# code another project wrote keeps the bytes of its upstream
+vendored=$(project_conf vendored)
+theirs=()
+unended=()
+for f in "${texts[@]}"; do
+	if [ -n "$vendored" ] && [[ $f =~ $vendored ]]; then
+		theirs+=(":(exclude,literal)$f")
+		continue
+	fi
+	git show ":0:$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary && continue
+	[ "$(git show ":0:$f" | tail -c 1 | wc -l)" -eq 1 ] || unended+=("$f")
+done
+
+if [ ${#unended[@]} -gt 0 ]; then
+	echo "ERROR: Files whose last line has no newline:"
+	printf '  %s\n' "${unended[@]}"
+	echo "Fix with: printf '\\n' >> <file>"
+	exit 1
+fi
+
+# a tree that keeps the blank convention ends a file with a blank line, which is no error there
+rules=$(git config core.whitespace)
+project_keeps blank && rules+=,-blank-at-eof
+if ! spaced=$(git -c core.whitespace="$rules" diff --cached --check --no-color -M -- "${theirs[@]}" "${links[@]}"); then
+	echo "ERROR: Staged lines that add a whitespace error:"
+	printf '%s\n' "$spaced" | sed -n '/^+/!s/^/  /p'
+	echo "Take the space out, or give the path the attribute -whitespace in .gitattributes where its bytes are data."
 	exit 1
 fi
 
@@ -141,6 +184,13 @@ if [ ${#texts[@]} -gt 0 ] && ! dated=$(CHECK_STAGED=1 bash "$(dirname "$(readlin
 	echo "ERROR: Staged lines that say where they came from:"
 	printf '%s\n' "$dated" | sed 's/^/  /'
 	echo "Write it in English, as what to do and why (.agents/rules/placement.md, \"What a passage holds\"). A sample of what a script matches goes in a code span, and an issue the text waits for after \"waits for\"."
+	exit 1
+fi
+
+if [ ${#texts[@]} -gt 0 ] && project_keeps ste && ! wordy=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/ste.sh" "${texts[@]}"); then
+	echo "ERROR: Staged prose past the bounds of the project:"
+	printf '%s\n' "$wordy" | sed 's/^/  /'
+	echo "Split the sentence or the paragraph. The bounds and the documents read are keys of .agents/harness.conf (tools/checks/ste.sh)."
 	exit 1
 fi
 
