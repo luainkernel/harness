@@ -49,6 +49,13 @@ the token>`, run in the background, and its exit 0 makes the merge the next call
 is a filter nobody ran. Its exit 3, a head with no workflow run and no check run, makes the merge the next
 call too, and `merge-guard.sh` reads that head, which it passes on the local gate or the evaluation named below.
 
+A pull request of luainkernel/harness runs no workflow, whoever opened it. Where this card asks for a CI passed
+on the head of one, the session runs `bash tools/checks/local-gate.sh origin/<default branch>` from a checkout
+of the harness at that head, and the proof, or a comment of the posting account that names the head, carries the
+line it prints there (`tools/checks.md`, *The local gate*). A head pushed again takes a run of its own, so a
+launch of `land.js` with `fold: true` names, in its `steps`, that run after the fold and the comment that carries
+its line.
+
 The `agent-review` route of `tools/write.sh` sets the status only on the review's own record, the newest reviewer at `high`
 effort or above of a tip whose tree is the head's, when it returned ready, so a fold, which moves the
 head and not the tree, keeps it, and a later review that returns it not ready withdraws it. Where no

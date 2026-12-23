@@ -5,8 +5,8 @@
 
 name: Checks
 on:
-  pull_request:
-  # a project's bump of the mount merges on the checks of the commit it points at
+  # a pull request of this repository runs on the machine, tools/checks/local-gate.sh, and a project's bump of
+  # the mount merges on the checks of the commit it points at
   push:
     branches: [master]
 jobs:
