@@ -26,24 +26,22 @@
 # under push.default=upstream the branch's upstream. Configuration the command hands git, a -c or
 # --config-env of push, remote, remotes or branch given to a push, or of alias or include or a GIT_CONFIG
 # variable given to any git, which an alias makes a push, is refused, and so is an alias that runs push,
-# whose words the guard does not read, the tree's or one the call writes with git config or a clone's -c
-# (luainkernel/harness#687); where the call makes an alias the guard does not read, by an include key, a
+# whose words the guard does not read, the tree's or one the call writes with git config or a clone's -c;
+# where the call makes an alias the guard does not read, by an include key, a
 # renamed section, a key of another form or a value the shell writes, a word git has no command of is
 # refused. The tree is read where the command names it with a cd, pushd, -C,
 # --git-dir or GIT_DIR, exported by its own word or by a later export, its path literal or a variable an
 # earlier command of the same shell surely gives a literal value and no other word names; one named by
-# another variable is read as the directory the command runs from, or not at all (luainkernel/harness#150).
+# another variable is read as the directory the command runs from, or not at all.
 # The branch and the
-# configuration are read as the hook finds them and as the git and gh commands before the push may leave
-# them (luainkernel/harness#663): a push of HEAD, @ or no refspec is refused where one of them may leave
+# configuration are read as the hook finds them and as the git and gh commands before the push may leave them:
+# a push of HEAD, @ or no refspec is refused where one of them may leave
 # HEAD on the trunk or on a branch the guard cannot read, a tree the call itself makes included, and one of
 # no refspec or a source alone where one changes a push, remote, branch or include key, adds a mirror
 # remote or, under push.default=upstream, may set an upstream. A push with a word the shell may
 # write over, which commands.sh marks, or one whose program the reader leaves unknown, is refused, and no
-# marker lifts it (luainkernel/harness#145).
-# Silent (exit 0) on everything else.
-# Reads the command field of the raw hook input, which embeds it verbatim; the description
-# beside it is not a command.
+# marker lifts it. Silent (exit 0) on everything else. Reads the command field of the raw hook input, which
+# embeds it verbatim; the description beside it is not a command.
 
 input=$(cat)
 
