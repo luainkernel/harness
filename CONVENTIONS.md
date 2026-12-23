@@ -38,12 +38,10 @@ written or judged.
 * The decisions and the questions that wait on the maintainer live in one file a session,
   `/tmp/session-<name>/decisions.txt`, `<name>` the session's title, for every repository the session
   works on, in his language. The session keeps each decision as an item of `decisions-items.txt` in that
-  directory, those that hold work the session could start at once first, `D<number>. <question>` on a
-  line, what it is about, why it matters and its `🔎`, its options `A)`, `B)`, the recommended one first, and what
-  that one buys over each other, and `tools/decisions-render.sh` writes the file from the items, in
-  their order, a new one at the top. The turn that asks a decision, records an answer or finds a
-  question renders it again, an answered item leaves it, and the reply names the file and the IDs, not
-  the questions: "assim nao preciso ficar scrollando o terminal" (2026-12-05). An answer past 30 lines
+  directory, in the form the header of `tools/decisions-render.sh` gives, those that hold work the
+  session could start at once first, and that script writes the file. The turn that asks a decision,
+  records an answer or finds a question renders it again, an answered item leaves it, and the reply names
+  the file and the IDs, not the questions: "assim nao preciso ficar scrollando o terminal" (2026-12-05). An answer past 30 lines
   that are not blank goes the same way to `/tmp/session-<name>/<subject>.txt` (`long-answer.sh`).
 
 ## Patches and commits

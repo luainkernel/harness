@@ -22,6 +22,12 @@ across the supported kernel range (6.6 and later), not from the one kernel you h
 Signatures and formats change between releases. If you have not checked, say so instead of
 asserting.
 
+What a text says is not checked either. An effect of code that an issue, a body or a run's report
+states, a machine it calls down, and a cost a reply weighs against an option, harder, slower, a
+capability lost, are read at their source in the turn, the code, a probe, the machine where it last
+answered, or are said as unchecked and tip nothing (luainkernel/harness#500). A cost read on one
+platform is weighed on each the project supports.
+
 ## The harness in a project
 
 A project mounts this repository as a git submodule, and every path this file, the rules, the skills
@@ -44,15 +50,13 @@ A worktree named for a task may belong to another session on the same machine. C
 `git worktree list` and the branch a worktree holds before a checkout or a reset there, and never
 reset a branch checked out elsewhere. A review, or a build of a branch not your own, runs in a
 worktree `tools/worktree.sh add` makes for it and `tools/worktree.sh rm` removes at the end. Each one
-left behind carries a build on the disk every session shares, and a build that stops halfway on a full
-disk leaves the previous install in place for the suite to measure: `tools/checks/disk.sh` fails below
-a free-space threshold and names the largest worktrees. A `git checkout` carries what is
+left behind carries a build, and a build that stops halfway on a full disk leaves the previous install
+in place for the suite to measure (`tools/checks/disk.sh`). A `git checkout` carries what is
 uncommitted onto the new HEAD, where an edit made against the old base reads as a change to the new
 one: switch branches in a tree with nothing pending, or read the other branch in a worktree of its
-own. `git stash` has no place here at all: the stack belongs to the repository and not to the
-worktree, so `stash@{0}` is usually another session's work and the pop that follows spreads its
-conflicts over your tree. Set work aside with a commit, and compare two revisions with a worktree or
-`git show <ref>:<path>`. A session's scratch worktrees live under `scratch/wt/`, since a
+own. The stack of `git stash` belongs to the repository and not to the worktree, so
+`discard-guard.sh` refuses it: set work aside with a commit, and compare two revisions with a worktree
+or `git show <ref>:<path>`. A session's scratch worktrees live under `scratch/wt/`, since a
 reboot clears `/tmp` and every tree it held.
 
 A change the host does not read, a comment, spacing, a document, is not run at all: the suite would
@@ -67,9 +71,8 @@ half-applied rebase or cherry-pick measures neither side. Resolve and commit, th
 `tools/checks/` holds the mechanical checks, the harness's here and a project's own in its tree, and
 `tools/checks.md` says what each shared one reads, the mistake it is for and the guard it backs.
 What a check, a script or a hook can do on the machine is done there, not by a session's tokens each
-time, and a session does by hand only what needs judgment: "isso deveria ser uma regra geral nossa.. o
-maximo que puder ser automatizado do lado da maquina com checks, scripts, hooks, etc sem gastar tokens,
-melhor".
+time, and a session does by hand only what needs judgment: "o maximo que puder ser automatizado do lado
+da maquina com checks, scripts, hooks, etc sem gastar tokens, melhor".
 
 ### Skills
 
@@ -108,31 +111,32 @@ prescribes a helper, a loop or a step two functions share is read as the spec, a
 Each deliverable that an epic, a phase of one or a design note plans names the maintainer's words or
 the issue that asks for it, quoted, and one that names none is a decision brought to him before it
 is a line of the plan. An issue of the plan itself, the epic or one of its phases, is not that
-issue: the design notes of the Lua to eBPF compiler made phase 6 compile the SNI parser of
-`examples/filter` whole, and phase 5 build strings for it, a goal that only #879 and #880, the
-issues of those two phases, asked for, and that the plan carried for two months, until the
-maintainer read it: "isso foi um escape grave de dimensao" (#2567).
+issue: "isso foi um escape grave de dimensao" (#2567).
 
 * A decision taken with the maintainer is not reversed alone. When the investigation that follows points
   the other way, that is a question to bring back, not a conclusion to announce. Bring the finding, say what it would change, and wait.
 * A step the session can take it takes. One only the maintainer can, a command the session's
   permissions refuse or his own terminal must run, reaches him as a script the session writes under
-  `/tmp` and the one short line that runs it, `! bash /tmp/<name>.sh` in Claude Code: a command spelled
-  out in the reply is one he copies by hand, and the terminal wraps it where the copy breaks.
-  `tools/checks/handoff.sh` names a reply that hands him one. A write to GitHub is not such a step, nor
-  a question: the session posts what its work writes, a body, a review, a comment, an issue, with no
-  OK of his on the text, and what an implement-issue run returns, its label, the groomer's `Update:`
-  and its issues, as the run returns. He ordered those posted always, "e sempre grave", and every post
-  on 2026-11-27, "nao precisa mais me pedir autorizacao para postar". One the auto mode classifier
+  `/tmp` and the one short line that runs it, `! bash /tmp/<name>.sh` in Claude Code, since the terminal
+  wraps a command spelled out in the reply where the copy breaks (`tools/checks/handoff.sh`). A write to
+  GitHub is not such a step, nor a question: the session posts what its work writes, a body, a review, a
+  comment, an issue, and what an implement-issue run returns, as it returns, with no OK of his on the
+  text: "nao precisa mais me pedir autorizacao para postar" (2026-11-27). One the auto mode classifier
   refuses takes, in the same turn, a route it passes, a route of `tools/write.sh`, and only that
-  script's grant is his, once (`tools/checks/handoff.sh`). `tools/checks/settled.sh` names a decision
-  that asks whether to post one.
+  script's grant is his, once (`tools/checks/handoff.sh`, `tools/checks/settled.sh`).
+* What waits on him is written with his words that give it to him, and holds no other item. A step of
+  his that activates a merged change heads each reply, with what stays off, until a tool result shows it
+  done; anything else is named once, and again only when it changed or stops work, never once he has it
+  in hand.
+* A reply is in the language he writes in, and GitHub's text and a commit in English. A short question
+  gets its answer first, in plain words and a few lines, with no code, path or number he does not act on.
+  A time is in his time zone, labelled, and an estimate of time rests on the pace of merged work of its
+  kind, read in the turn, the waits apart. What he asks for is handed over in the reply that reports it,
+  in the form his other documents take, whoever owns a broader version of it.
 * A question from the maintainer is answered, and the turn takes no step the question opens: what the
-  answer recommends is proposed with its decision, not done; `.claude/hooks/on-prompt.sh` reminds a
-  turn that reads a question. A message that ends in a question mark is a question whatever the text
-  before it directs: "...; entendido?" asks whether the order was understood, and the turn says what it
-  would do and waits for the go. Work already ordered, by him or by a convention, goes on: a question
-  about it takes the step it finds ready.
+  answer recommends is proposed with its decision, not done. A message that ends in a question mark is a
+  question whatever the text before it directs. Work ordered, by him or by a convention, goes on
+  (`.claude/hooks/on-prompt.sh`).
 * A reply says what each `#N` is, another repository's as `owner/repo#N` (`bare-codes.sh`).
 * A session does not stop, kill or interrupt what it started and runs, a workflow, an agent, a suite,
   on its own reading: it asks the maintainer, naming what runs, what it has done, what stopping it
@@ -145,8 +149,7 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
   assume* governs it: read it before writing it.
 * A call the conventions here already settle is made, not escalated: decide it, note it in a line, and
   move on. A question is for a genuine fork — where the answer changes the outcome and no rule,
-  precedent, or test resolves it. Asking whether to add a comment the tree's macros never carry spends
-  the maintainer on a call this document already made.
+  precedent, or test resolves it.
 * "The tree does it" is a fact about the tree, not a reason. A choice is defended by what it buys and
   what it costs; prevalence says whether it is common, never whether it is right, and a tree can be
   wrong in a hundred places. When the only support for a line is a precedent, say so and judge it
@@ -158,15 +161,8 @@ maintainer read it: "isso foi um escape grave de dimensao" (#2567).
 
 ## Patches and commits
 
-In the pr-prep skill's `commits.md`, read before a commit or a push.
-
-## Reviewing your own change
-
-In the pr-prep skill's `commits.md`, read before a change is shown or handed back.
-
-## Before opening a pull request
-
-In the pr-prep skill's `commits.md`, read before a pull request opens.
+In the pr-prep skill's `commits.md`, read before a commit or a push, before a change is shown or handed
+back and before a pull request opens.
 
 ## Reviewing a pull request
 
