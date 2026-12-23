@@ -405,8 +405,7 @@ request's diff and annotates, since it knows a pause by its name.
 `copied.sh` reads the functions a change adds or edits in the C of the project's own tree, the files its `code`
 key names less `tests`, for a run of 16 tokens that a function of the C its `vendored` key names spells too, in
 sequences of eight no other C file of the tree spells: code another project wrote is reused, not copied
-(`kernel.md`, *Deciding what to change*). luainkernel/lunatik#2347 copied the loop of `project()` in
-`lua/lmathlib.c` into `lib/lualinux.c`, 22 tokens in a row, under no note. A function under a
+(`code.md`). A function under a
 `based on <function>() @ <path>` note follows that method on purpose and is not named. It annotates, since a
 run can be the one way to write a loop, and reads nothing where the project names no vendored code or the
 submodules are not checked out.
@@ -2077,11 +2076,9 @@ para mim". It passes silent where the project replaces the decision convention.
 
 `own-access.sh` reads the texts `decision.sh` reads where a session writes one, the reply in the Stop hook, a
 pull request body, an issue's body, a review or a comment, and the `decisions-items.txt`
-`tools/decisions-render.sh` runs it over before it lays an item out, for the plan `.agents/rules/design.md`,
-*What the session's access reaches*, refuses (luainkernel/harness#618): a session recommended that the administrator of the test machines
-revert them through the hypervisor, rejected the other option for the interface and credential of that third
-party "that we do not know today", filed the ask as an issue of its own repository that names no one and reported
-it made, holding root on those machines. It names a paragraph, a list item or an option of its own, that asks a
+`tools/decisions-render.sh` runs it over before it lays an item out, for the plan `AGENTS.md`,
+*Deciding what to change*, refuses, a step handed to a third party that the session's own access reaches. It
+names a paragraph, a list item or an option of its own, that asks a
 party, depends on one or waits for one, a rejection "because it depends on a third party" included, in a text
 that names no access that failed, the error a call printed, `Permission denied`, `EACCES`, a 401 or a 403, or an
 access, `ssh`, `sudo`, a credential, beside "failed" or "denied"; and a paragraph that asks one in a text that names
@@ -2090,9 +2087,9 @@ The parties are the table at the top of the script, third party, administrator, 
 Portuguese, with a software noun after a third party and a privilege after an administrator left out; a fenced block,
 a phrase in quotes and a code span are talked about and read for nothing, as `decision.sh` reads them. It cannot see
 the tool result of the turn, so a text that names a failed access passes whatever that access was, and the reader of
-the finding holds the result; it cannot see either the reading of the session's memory the rule also asks first. The
+the finding holds the result. The
 render, and with it the cases of `decisions-render-cases.sh`, refuses an item the same way, naming it and writing no
-file. A project that replaces the decision convention keeps it, since the rule is `design.md`'s and not
+file. A project that replaces the decision convention keeps it, since the rule is `AGENTS.md`'s and not
 CONVENTIONS.md's.
 
 `.claude/hooks/on-compact.sh`, run as a session starts again after a compaction (`SessionStart`, matcher

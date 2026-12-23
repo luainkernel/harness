@@ -4,12 +4,9 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # What the work runs on, a host, a lab or a service, is done with the access the session holds, as far
-# as it reaches (.agents/rules/design.md, *What the session's access reaches*): a session recommended
-# that the administrator of the test machines revert them through the hypervisor, rejected the other
-# option for depending on that third party's "interface and credential that we do not know today", filed
-# the ask as an issue of its own repository that names no one, reported it as made, and held root on
-# those machines all along; the maintainer: "Erro grosseiro" (luainkernel/harness#618). Takes text
-# files, a reply, a decisions-items.txt, a review, a comment, a pull request or issue body, its
+# as it reaches (AGENTS.md, *Deciding what to change*): a text that plans a step on a third party hands
+# over work the session could have done itself, and an ask filed where that party does not read reaches
+# no one. Takes text files, a reply, a decisions-items.txt, a review, a comment, a pull request or issue body, its
 # fenced blocks, quoted phrases and code spans left out; names each paragraph that plans on a third
 # party, an ask of one or a dependence on one, a rejection "because it depends on a third party"
 # included, in a text that names no access that failed, and each paragraph that asks one in a text that
