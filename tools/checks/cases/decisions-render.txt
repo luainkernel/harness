@@ -1058,6 +1058,133 @@ D10 (<now>): Outra?
 --- sha256sum -c
 decisions.txt: OK
 decisions-items.txt: OK
+$ HARNESS_LANG=en decisions-render.sh <session>
+exit 0
+--- decisions.txt
+Decisions: <now>
+
+Answer by the ID and the letter (e.g. D21A).
+
+Legend: 📌 what it is about · ❗ why it matters · 🔎 reach and use · ⏸ why it stopped
+
+The answered ones are in <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D21. Read the file once?
+==============================================================================
+
+   📌 the script reads the items
+
+   ❗ each read costs a turn
+
+   🔎 need: a reading of the code found it, no run reproduced it; the tree has
+      one caller and no known consumer uses it
+
+   ⏸ waits for the layout
+
+   A) Yes.
+
+   B) No.
+
+   C) At each reply.
+
+   Recommendation: D21A, because over B the session reads the file in one turn
+   and over C a reply with no decision opens no file.
+
+
+==============================================================================
+D22. Keep the name of the file?
+==============================================================================
+
+   📌 the name of the file
+
+   ❗ it is the path he opens
+
+   🔎 need: a reading of the code found it, no run reproduced it; the tree has
+      one caller and no known consumer uses it
+
+   A) Yes.
+
+   B) No.
+
+   Recommendation: D22A, because over B he opens the same path.
+--- decisions-items.txt
+D21. Read the file once?
+📌 the script reads the items
+❗ each read costs a turn
+🔎 need: a reading of the code found it, no run reproduced it; the tree has one caller and no known consumer uses it
+⏸ waits for the layout
+A) Yes.
+B) No.
+C) At each reply.
+over B: the session reads the file in one turn.
+over C: a reply with no decision opens no file.
+
+D22. Keep the name of the file?
+📌 the name of the file
+❗ it is the path he opens
+🔎 need: a reading of the code found it, no run reproduced it; the tree has one caller and no known consumer uses it
+A) Yes.
+B) No.
+over B: he opens the same path.
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
+$ HARNESS_LANG=en decisions-render.sh <session>
+exit 0
+--- decisions.txt
+Decisions: <now>
+
+Answer by the ID and the letter (e.g. D21A).
+
+Legend: 📌 what it is about · ❗ why it matters · 🔎 reach and use · ⏸ why it stopped
+
+The answered ones are in <session>/decisions-respondidas.txt.
+
+
+==============================================================================
+D21. Read the file once?
+==============================================================================
+
+   📌 the script reads the items
+
+   ❗ each read costs a turn
+
+   🔎 need: a reading of the code found it, no run reproduced it; the tree has
+      one caller and no known consumer uses it
+
+   ⏸ waits for the layout
+
+   A) Yes.
+
+   B) No.
+
+   C) At each reply.
+
+   Recommendation: D21A, because over B the session reads the file in one turn
+   and over C a reply with no decision opens no file.
+--- decisions-respondidas.txt
+Decisions answered, in the order they were answered
+
+D22 (<now>): Keep the name of the file?
+   Answer: A, keep it
+
+--- decisions-items.txt
+D21. Read the file once?
+📌 the script reads the items
+❗ each read costs a turn
+🔎 need: a reading of the code found it, no run reproduced it; the tree has one caller and no known consumer uses it
+⏸ waits for the layout
+A) Yes.
+B) No.
+C) At each reply.
+over B: the session reads the file in one turn.
+over C: a reply with no decision opens no file.
+
+--- decisions.sum
+<sum>  decisions.txt
+<sum>  decisions-items.txt
 $ decisions-render.sh <session>, in a session
 <session>/decisions-items.txt:1: D20: no reader has read this item as it stands: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
 exit 1

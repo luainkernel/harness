@@ -24,8 +24,9 @@
 # lines that open the file, those new in one render in their order: a decision enters at the top, where the
 # maintainer reads first, whatever line the session wrote it on, and an item already shown keeps the place
 # the session gave it.
-# The file is plain text in the maintainer's language, the header with the date, the line he answers by,
-# the legend of the marks and the path of the answered ones, then each decision under two blank lines and
+# The file is plain text, what the script writes around the items in Portuguese, or in English where the
+# machine's environment sets HARNESS_LANG=en: the header with the date, the line he answers by, the legend
+# of the marks and the path of the answered ones, then each decision under two blank lines and
 # a rule of = above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
 # a blank line between its parts and between its options, wrapped at 78 columns, and the line
 # `Recomendo D<n>A, porque sobre B ... e sobre C ...`, whose ID and letter are the item's. Writes
@@ -45,6 +46,21 @@ items=$dir/decisions-items.txt
 # a plan on a third party an option carries is refused as in a reply or a body
 bash "$(dirname "$(readlink -f "$0")")/checks/own-access.sh" "$items" || exit 1
 WIDTH=78
+if [ "$HARNESS_LANG" = en ]; then
+	title="Decisions: $(date '+%Y-%m-%d, %H:%M')" now=$(date '+%Y-%m-%d %H:%M')
+	how='Answer by the ID and the letter' example='e.g.'
+	legend='Legend: 📌 what it is about · ❗ why it matters · 🔎 reach and use · ⏸ why it stopped'
+	kept='The answered ones are in' none='No open decision.'
+	log='Decisions answered, in the order they were answered'
+	answer='Answer: ' recommend='Recommendation: ' because=', because ' than='over ' also=' and '
+else
+	title="Decisões: $(date '+%Y-%m-%d, %Hh%M')" now=$(date '+%d/%m %H:%M')
+	how='Responda pelo ID e pela letra' example='ex.:'
+	legend='Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou'
+	kept='As respondidas ficam em' none='Nenhuma decisão aberta.'
+	log='Decisões respondidas, na ordem em que foram respondidas'
+	answer='Resposta: ' recommend='Recomendo ' because=', porque ' than='sobre ' also=' e '
+fi
 # the reader of each decision ran in the session, which Claude Code names to each command; outside it there is
 # no reader, and decision.sh reads the form alone
 if [ -n "$CLAUDE_CODE_SESSION_ID" ]; then
@@ -60,8 +76,9 @@ shown=$(grep -oE '^D[0-9]+\.' "$dir/decisions.txt" 2> /dev/null | tr -d . | tr '
 [ -f "$dir/decisions.txt" ] && first=0 || first=1
 
 # in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for an emoji
-LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -v out="$tmp" \
-	-v shown="$shown" -v firstrender=$first '
+LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
+	-v shown="$shown" -v firstrender=$first -v answer="$answer" -v recommend="$recommend" \
+	-v because="$because" -v than="$than" -v also="$also" '
 	function columns(s,   wide) { wide = gsub(/[\360-\364]|❗|⏸|✅/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
 	function rule(   s, i) { for (i = 0; i < width; i++) s = s "="; return s }
 	# a continuation stands under the text past the mark or the letter its line opens with, and flat under the line
@@ -113,7 +130,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 			return
 		if (f["answered"] != "") {
 			wrap("", id " (" now "): " f["q"], out "/answered")
-			wrap("   ", "Resposta: " f["answered"], out "/answered")
+			wrap("   ", answer f["answered"], out "/answered")
 			print "" > out "/answered"
 		} else {
 			fresh = !firstrender && !(id in was)
@@ -137,9 +154,9 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 			}
 			for (i = 2; i <= nopt; i++) {
 				l = f["let" i]
-				why = why (why == "" ? "" : " e ") "sobre " l " " reason(f["over" l])
+				why = why (why == "" ? "" : also) than l " " reason(f["over" l])
 			}
-			wrap("   ", "Recomendo " id "A, porque " why ".", o, 1)
+			wrap("   ", recommend id "A" because why ".", o, 1)
 			# what decision.sh reads of a decision: its ID, its merit, its options and its recommendation
 			dec = out "/decision-" first
 			print id ". " f["q"] "\n" > dec
@@ -147,7 +164,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 				print "🔎 " f["reach"] "\n" > dec
 			for (i = 1; i <= nopt; i++)
 				print f["let" i] ") " f["opt" i] > dec
-			print "\nRecomendo " id "A, porque " why "." > dec
+			print "\n" recommend id "A" because why "." > dec
 			close(dec)
 			print first "\t" id > out "/decisions"
 		}
@@ -226,23 +243,23 @@ if [ -s "$tmp/new" ]; then
 fi
 open=$(grep -m 1 -oE '^D[0-9]+' "$tmp/open" 2> /dev/null)
 {
-	echo "Decisões: $(date '+%Y-%m-%d, %Hh%M')"
+	echo "$title"
 	echo
-	echo "Responda pelo ID e pela letra${open:+ (ex.: ${open}A)}."
+	echo "$how${open:+ ($example ${open}A)}."
 	echo
-	echo "Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou"
+	echo "$legend"
 	echo
-	echo "As respondidas ficam em $answered."
+	echo "$kept $answered."
 	if [ -s "$tmp/open" ]; then
 		cat "$tmp/open"
 	else
 		echo
-		echo "Nenhuma decisão aberta."
+		echo "$none"
 	fi
 } > "$dir/decisions.txt"
 
 if [ -s "$tmp/answered" ]; then
-	[ -f "$answered" ] || printf 'Decisões respondidas, na ordem em que foram respondidas\n\n' > "$answered"
+	[ -f "$answered" ] || printf '%s\n\n' "$log" > "$answered"
 	cat "$tmp/answered" >> "$answered"
 fi
 if [ -s "$tmp/new" ]; then

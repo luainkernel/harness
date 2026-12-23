@@ -38,6 +38,8 @@ The harness's text is loaded by sessions of every project, which were at none of
   decision's number, who asked for it and in which words, goes in the commit that adds it, and
   `tools/checks/provenance.sh` refuses it in the text. An issue is named after "waits for" alone, where it
   changes what the reader does.
+* What a script prints is in English too. What it lays out for the maintainer to read, the decisions and a
+  session's spend, is in Portuguese, or in English where the machine's environment sets `HARNESS_LANG=en`.
 * A passage changes what a session would do without it. What a capable agent does anyway is not written, nor
   is a case that carries no rule.
 * What a program can hold is a check, a guard or a hook, whose message says what to do, and the text names it

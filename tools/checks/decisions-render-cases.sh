@@ -5,7 +5,7 @@
 #
 # Runs tools/decisions-render.sh over the items of a session this writes, a first render, the render
 # after an answer, one over items it refuses, one of them in a directory whose name holds a | and a &,
-# and one with nothing open, then, as a session does, one over an item no reader read, one read, one edited
+# one with nothing open and two in English, before an answer and after it, then, as a session does, one over an item no reader read, one read, one edited
 # after the read and one the reader refutes, and compares what each prints and the decisions.txt,
 # decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
 # cases/decisions-render.txt: the layout is the one the maintainer took, and no verdict of
@@ -20,7 +20,7 @@ scratch=$(mktemp -d) || exit 1
 trap 'rm -rf "$session" "$scratch"' EXIT
 export TZ=UTC
 # outside a session no decision has a reader; the runs of one are below
-unset CLAUDE_CODE_SESSION_ID
+unset CLAUDE_CODE_SESSION_ID HARNESS_LANG
 
 cat > "$session/decisions-items.txt" << 'ITEMS'
 # the session's decisions: the question, what it is about, why it matters, an option a line, the first the recommended one
@@ -63,7 +63,7 @@ read_item() {
 
 # what a render prints, its exit and the files it leaves
 run() {
-	echo "\$ decisions-render.sh $*"
+	echo "\$ ${HARNESS_LANG:+HARNESS_LANG=$HARNESS_LANG }decisions-render.sh $*"
 	bash "$render" "$@" 2>&1
 	echo "exit $?"
 	for f in decisions.txt decisions-respondidas.txt decisions-items.txt decisions.sum; do
@@ -123,6 +123,13 @@ run() {
 	echo "--- sha256sum -c"
 	(cd "$session" && sha256sum -c decisions.sum 2>&1)
 
+	# in English, decision.sh reading its merit and its recommendation as it reads the Portuguese ones
+	rm "$session"/decisions*
+	printf 'D21. Read the file once?\n📌 the script reads the items\n❗ each read costs a turn\n🔎 need: a reading of the code found it, no run reproduced it; the tree has one caller and no known consumer uses it\n⏸ waits for the layout\nA) Yes.\nB) No.\nC) At each reply.\nover B: the session reads the file in one turn.\nover C: a reply with no decision opens no file.\n\nD22. Keep the name of the file?\n📌 the name of the file\n❗ it is the path he opens\n🔎 need: a reading of the code found it, no run reproduced it; the tree has one caller and no known consumer uses it\nA) Yes.\nB) No.\nover B: he opens the same path.\n' > "$session/decisions-items.txt"
+	HARNESS_LANG=en run "$session"
+	echo 'answered: A, keep it' >> "$session/decisions-items.txt"
+	HARNESS_LANG=en run "$session"
+
 	# as a session runs it, under its id, its transcript and the reader's runs where Claude Code keeps them
 	export CLAUDE_CODE_SESSION_ID=cases CLAUDE_CONFIG_DIR=$scratch/claude
 	mkdir -p "$CLAUDE_CONFIG_DIR/projects/p"
@@ -139,6 +146,6 @@ run() {
 	read_item D20 holds
 	gate
 } | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|${render%/*}/decision-packet.sh|<packet>|g" \
-	-e 's/^[0-9a-f]\{64\}  /<sum>  /' -e 's/^Decisões: .*/Decisões: <now>/' -e 's/^\(D[0-9]* \)([0-9/ :]*)/\1(<now>)/' > "$scratch/got"
+	-e 's/^[0-9a-f]\{64\}  /<sum>  /' -e 's/^\(Decisões\|Decisions\): .*/\1: <now>/' -e 's/^\(D[0-9]* \)([0-9/ :-]*)/\1(<now>)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/decisions-render.txt") "$scratch/got" && echo "decisions-render-cases: same"
 

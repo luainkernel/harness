@@ -225,6 +225,8 @@ directory and out of the items. An item that breaks the layout is named and noth
 recommendation it would write, an item no reader passed as it stands among them.
 It writes `decisions.sum` beside `decisions.txt`, the sums of that file and of its items, which
 `tools/checks/session-files.sh` reads to name a `decisions.txt` written by hand.
+What the script writes around the items is in Portuguese, or in English where the machine's environment sets
+`HARNESS_LANG=en`.
 `tools/checks/decisions-render-cases.sh` holds what it prints and writes to the file it was proved on.
 
 ```sh
@@ -252,7 +254,8 @@ prints a line for each first, the one an implement-issue run's hand-back carries
 prints instead the header of a session's spend: its tokens since the start of the project's week,
 its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
 the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
-and the week's total at the pace so far. Given `--context`, it prints instead what the context of a
+and the week's total at the pace so far, in Portuguese, or in English where the machine's environment sets
+`HARNESS_LANG=en`. Given `--context`, it prints instead what the context of a
 request holds, for the sessions and for the agents apart: how much of what the requests read is tool
 output, a rule loaded by a path match, the files loaded at the start, the conversation and the rest, which
 is the system prompt, the tool definitions and the other attachments. A transcript keeps the total of a

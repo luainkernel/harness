@@ -29,7 +29,8 @@
 # transcript started before the week. Beside the sum it draws the share of the project's ceiling spent and
 # the share of the week gone, 20 cells each, and the week's total at the pace so far. The week and the
 # ceiling are the keys week and cap of the project's .agents/harness.conf (checks/project.sh), and the
-# session's transcript is found by its id whatever directory it started in.
+# session's transcript is found by its id whatever directory it started in. The header is in Portuguese, or
+# in English where the machine's environment sets HARNESS_LANG=en.
 #
 # --context prints in their place what the context of a request holds, for the sessions and for the agents
 # apart: the share of the context the requests read that is tool output, a rule `.claude/rules` loaded by a
@@ -158,7 +159,7 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			else ["B", 5, (del(.type) | [.. | strings | utf8bytelength] | add // 0)] end
 		elif .type == "system" and .subtype == "compact_boundary" then ["C"]
 		else empty end
-	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" -v parts="$context" '
+	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" -v parts="$context" -v lang="$HARNESS_LANG" '
 BEGIN { FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc" }
 
 function epoch(t,  a) {
@@ -285,16 +286,27 @@ function contexts(  j, k, i, name, order) {
 }
 
 # the header of what the session spent
-function spend(  k, all, gone, pace) {
+function spend(  k, all, gone, pace, title, tokens, time, rate) {
+	if (lang == "en") {
+		title = "Spend of the session in the sprint, harness ceiling ~%s M\n"
+		tokens = "  tokens %s %3.0f%%  %.0f M (session %.0f M, runs %.0f M)\n"
+		time = "  time   %s %3.0f%%  day %d of 7\n"
+		rate = "  %sat the pace so far: ~%.0f M in the week (%.0f%% of the ceiling)\n"
+	} else {
+		title = "Gasto da sessão na sprint, teto do harness ~%s M\n"
+		tokens = "  tokens %s %3.0f%%  %.0f M (sessão %.0f M, runs %.0f M)\n"
+		time = "  tempo  %s %3.0f%%  dia %d de 7\n"
+		rate = "  %sno ritmo atual: ~%.0f M na semana (%.0f%% do teto)\n"
+	}
 	for (k in ALL) all += ALL[k]
 	all /= 1e6; gone = (epoch(until) - epoch(since)) / 604800
-	printf "Gasto da sessão na sprint, teto do harness ~%s M\n", cap
-	printf "  tokens %s %3.0f%%  %.0f M (sessão %.0f M, runs %.0f M)\n", bar(all / cap), 100 * all / cap, all,
+	printf title, cap
+	printf tokens, bar(all / cap), 100 * all / cap, all,
 		ALL["sessions"] / 1e6, all - ALL["sessions"] / 1e6
-	printf "  tempo  %s %3.0f%%  dia %d de 7\n", bar(gone), 100 * gone, int(7 * gone) + 1
+	printf time, bar(gone), 100 * gone, int(7 * gone) + 1
 	if (!gone) return
 	pace = all / gone
-	printf "  %sno ritmo atual: ~%.0f M na semana (%.0f%% do teto)\n", (pace > cap ? "⚠ " : ""), pace, 100 * pace / cap
+	printf rate, (pace > cap ? "⚠ " : ""), pace, 100 * pace / cap
 }
 
 function bar(share,  i, cells) {

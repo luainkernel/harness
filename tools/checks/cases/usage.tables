@@ -128,6 +128,11 @@ Gasto da sessão na sprint, teto do harness ~100 M
   tokens █████████████░░░░░░░  63%  63 M (sessão 43 M, runs 20 M)
   tempo  ███████████████████░  93%  dia 7 de 7
   no ritmo atual: ~68 M na semana (68% do teto)
+$ HARNESS_LANG=en usage.sh --session c --until 2026-11-11T21:00:00
+Spend of the session in the sprint, harness ceiling ~100 M
+  tokens █████████████░░░░░░░  63%  63 M (session 43 M, runs 20 M)
+  time   ███████░░░░░░░░░░░░░  36%  day 3 of 7
+  ⚠ at the pace so far: ~176 M in the week (176% of the ceiling)
 $ usage.sh --session gone
 usage.sh: Claude Code keeps no transcript of the session gone
 $ usage.sh --session c --ceiling 3 40
