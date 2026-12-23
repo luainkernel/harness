@@ -16,13 +16,13 @@
 #        bash tools/checks/clear-notice.sh --block <hand-off> [<transcript>]   prints the block
 #        bash tools/checks/clear-notice.sh --woken <transcript>   exits 0 where the notice is the last word
 
-title='# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹'
+title='# 🧹🧹🧹 THE SESSION CAN BE CLEARED 🧹🧹🧹'
 
 block() {
 	local runs
 	runs=$(bash "$(dirname "$0")/runs.sh" "$2" | paste -sd, | sed 's/,/, /g')
 	printf -- '---\n\n%s\n\n1. `/clear`\n2. `continue`\n\nHand-off: `%s`\n' "$title" "$1"
-	[ -z "$runs" ] || printf 'Em andamento, cujo retorno acorda a sessão: %s\n' "$runs"
+	[ -z "$runs" ] || printf 'In flight, whose return wakes the session: %s\n' "$runs"
 	printf '\n---'
 }
 

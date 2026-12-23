@@ -20,7 +20,7 @@ done
 
 reply() { jq -nc --arg text "$1" '{type: "assistant", message: {role: "assistant", content: [{type: "text", text: $text}]}}'; }
 human() { jq -nc --arg text "$1" '{type: "user", timestamp: "2026-12-17T09:30:00Z", message: {role: "user", content: $text}}'; }
-notice=$'Hand-off written.\n\n---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `h.md`\n\n---'
+notice=$'Hand-off written.\n\n---\n\n# 🧹🧹🧹 THE SESSION CAN BE CLEARED 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `h.md`\n\n---'
 { human go; reply "$notice"; } > "$1/ended.jsonl" || exit 1
 { cat "$1/ended.jsonl"; jq -nc '{type: "user", message: {role: "user", content: "<task-notification>\n<status>completed</status>"}}'; } > "$1/notified.jsonl" || exit 1
 { cat "$1/ended.jsonl"; human continue; reply Segue.; } > "$1/spoken.jsonl" || exit 1

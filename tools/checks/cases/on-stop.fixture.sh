@@ -115,7 +115,7 @@ jq -nc '{type: "user", isCompactSummary: true, message: {role: "user", content: 
 	>> "$dir/compacted.jsonl" || exit 1
 
 # a reply that ended on the clear notice, then a notification, or a message of the maintainer's and the reply to it
-notice=$'---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `h.md`\n\n---'
+notice=$'---\n\n# 🧹🧹🧹 THE SESSION CAN BE CLEARED 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `h.md`\n\n---'
 jq -nc '{type: "user", timestamp: "2026-12-17T09:30:00Z", message: {role: "user", content: "go"}}' > "$dir/woken.jsonl" || exit 1
 jq -nc --arg text "$notice" '{type: "assistant", message: {role: "assistant", content: [{type: "text", text: $text}]}}' >> "$dir/woken.jsonl" || exit 1
 cp "$dir/woken.jsonl" "$dir/spoken.jsonl" || exit 1

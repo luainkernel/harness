@@ -2012,7 +2012,7 @@ which only that text asks for. It passes silent where the project replaces the d
 `on-prompt.sh` names for its process and its session, and its transcript: a reply that says the
 session can be cleared, "a sessão pode ser limpa", "can be cleared", or that ends the turn which wrote
 the hand-off, written since the transcript's last prompt, ends on the clear notice, a rule, the heading
-`# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹`, the steps `/clear` and `continue`, the hand-off's path and a
+`# 🧹🧹🧹 THE SESSION CAN BE CLEARED 🧹🧹🧹`, the steps `/clear` and `continue`, the hand-off's path and a
 rule, the block its `--block` prints and `on-prompt.sh`'s `[handoff]` hands the session to copy. The
 maintainer asked for the notice to be "algo mais visual", and then read it in bold inside a reply, "a
 comunicacao visual do pedido de clear nao foi respeitada". It names a reply that says so of a hand-off
@@ -2020,8 +2020,8 @@ never written too, since the session the clear starts has nothing to continue. O
 sessions of the week to 2026-11-26 ended on, the phrase reads 13: eleven that announced the clear, none
 of them on the block, and two decisions that described the mechanism.
 A turn that a notification started after the notice must write the hand-off since the notification and end on
-the notice again, and a notice that names the runs in flight, the line `Em andamento, cujo retorno acorda a
-sessão:` under the hand-off's path, is the one it is compared against (luainkernel/harness#430).
+the notice again, and a notice that names the runs in flight, the line `In flight, whose return wakes the
+session:` under the hand-off's path, is the one it is compared against.
 
 `idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` and `next-idle.sh`
 while the mark of the maintainer's absence stands, and sends back once every stop but one whose last
