@@ -8,7 +8,11 @@
 # file the case's SHOW names and the one its EXPECT names:
 #   project  expected.md, the imports of the mount's AGENTS.md and CONVENTIONS.md and the project's AGENTS.md,
 #            blank.md, expected.md and a blank line, stale.md, which leaves out the mount's CONVENTIONS.md,
-#            extra.md, expected.md and a line of the project's own, and rewrite.md, a copy of extra.md
+#            extra.md, expected.md and a line of the project's own, and rewrite.md, a copy of extra.md;
+#            commented.md, a comment and expected.md with a blank line between its lines, and its copy
+#            untouched.md, hidden.md, expected.md and a line of text between two comments, and
+#            reopened.md, the comment and extra.md, which opened.md, the comment, a blank line and
+#            expected.md, is written over
 #   own      a git repository whose .agents/harness.conf says replaces=conventions, with expected.md, the
 #            imports without the mount's CONVENTIONS.md, and kept.md, the imports with it
 #   hooked/  the checkouts of hook.sh, and beside them layered.md, the imports of a project behind a layer,
@@ -36,6 +40,12 @@ printf '@mount/AGENTS.md\n@mount/CONVENTIONS.md\n@AGENTS.md\n' > expected.md
 printf '@mount/AGENTS.md\n@AGENTS.md\n' > stale.md
 { cat expected.md; echo '@NOTES.md'; } > extra.md
 cp extra.md rewrite.md
+comment='<!-- SPDX-FileCopyrightText: (c) 2026 A Project -->'
+{ echo "$comment"; echo; sed G expected.md; } > commented.md
+cp commented.md untouched.md
+{ cat expected.md; echo '<!-- one --> a rule <!-- two -->'; } > hidden.md
+{ echo "$comment"; echo; cat extra.md; } > reopened.md
+{ echo "$comment"; echo; cat expected.md; } > opened.md
 
 cd "$dir/own" || exit 1
 git init -q . || exit 1
