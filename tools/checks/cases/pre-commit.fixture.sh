@@ -176,6 +176,11 @@ written wsbytes "$own" blob.bin '\0\1x'
 : > "$dir/wsbytes/empty.txt" && git -C "$dir/wsbytes" add empty.txt || exit 1
 changed wsold 'printf "one \n" > notes.txt' 'echo two >> notes.txt'
 renamed wsrename notes.txt moved.txt : <<< 'one '
+# 26 words, one past the bound of a sentence
+long='a b c d e f g h i j k l m n o p q r s t u v w x y z.'
+written ste "$own" notes.md "$long\n"
+written steoff 'replaces=blank ste\n' notes.md "$long\n"
+changed steold 'printf "%s\n" "$long" > notes.md' 'printf "\nA short line.\n" >> notes.md'
 
 cat > "$dir/names.sh" <<'NAMES'
 printed=$(mktemp)

@@ -206,3 +206,13 @@ silent	wsrename
 silent	wsvendor
 # cwd: wsbytes
 silent	wsbytes
+# a line the commit adds past a bound of its prose, refused unless the project turns the bounds off
+# env: BASH_ENV=../names.sh
+# env: EXPECT=notes.md
+# cwd: ste
+status 1	ste
+# env: BASH_ENV=../stderr.sh
+# cwd: steoff
+silent	steoff
+# cwd: steold
+silent	steold

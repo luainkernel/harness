@@ -213,6 +213,23 @@ file for it. A path the `vendored` key matches is read by neither. Where the pro
 convention, a new blank line at the end of a file is no error. A file whose trailing space is data, a patch
 among them, takes `-whitespace` in `.gitattributes`.
 
+`ste.sh` reads the prose of a document for the bounds of Simplified Technical English (ASD-STE100) that a
+count can read. A sentence holds 25 words, a paragraph 6 sentences, and a line no semicolon and no
+contraction. `pre-commit` runs it over the index, `CHECK_STAGED=1`, and refuses the lines a commit adds past
+a bound. It refuses a paragraph past its bound when the commit adds one of its lines. A line the commit does
+not add refuses nothing, so a project starts with its documents as they are.
+
+It reads prose alone, and leaves out front matter, code, headings, table rows, block quotes and the lines of
+HTML and of images. A code span, a quoted text and a text in parentheses are one word each. It reads
+Markdown line by line and builds no tree, so what it cannot tell apart it reads as prose. A run by hand,
+`bash tools/checks/ste.sh <file>`, reads each file whole. A guard that holds an edit outside the index gives
+the numbers of the added lines in `CHECK_LINES`, and no path key is read then.
+
+`.agents/harness.conf` gives each bound as `ste_words`, `ste_sentences`, `ste_semicolons` and
+`ste_contractions`, a number or `off`, and `replaces=ste` turns the gate off. `ste_documents` is an extended
+regex over the paths of the documents, Markdown where the project names none. A document that `ste_unread`
+or `vendored` matches is not read, and neither is one whose front matter gives a `lang` other than English.
+
 A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
 `luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
 blank line's and the header's, hold it as they hold a modified one. What the change adds to it is what it
@@ -223,6 +240,9 @@ them, a home directory added to it among what did (luainkernel/harness#622). A r
 half of the file is to git a deletion and an addition, read whole. At edit time `on-edit.sh` and
 `guard-removed.sh` read one so too: read under its new name alone, a renamed file handed every finding it
 already held back to the edit, and showed no guard it dropped.
+
+`filediff`, `atbase` and `added` run git from a directory that exists. So a staged file is judged by its added
+lines also when its directory is gone from the working tree.
 
 A path whose type changes, a link replaced by a file, is in those lists too, and is read whole. The gates
 that read a file's text, the conflict marker, trailing blank line and header ones of `pre-commit`,

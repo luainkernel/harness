@@ -15,7 +15,8 @@
 # (claude-md.sh --check), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
 # own text that says where it came from (provenance.sh) and, each where the
-# project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
+# project keeps that convention (project.sh), a line a commit adds to a document past a bound of its prose
+# (ste.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
 # line ends before the current year. A project with a gate of its own runs this
@@ -183,6 +184,13 @@ if [ ${#texts[@]} -gt 0 ] && ! dated=$(CHECK_STAGED=1 bash "$(dirname "$(readlin
 	echo "ERROR: Staged lines that say where they came from:"
 	printf '%s\n' "$dated" | sed 's/^/  /'
 	echo "Write it in English, as what to do and why (.agents/rules/placement.md, \"What a passage holds\"). A sample of what a script matches goes in a code span, and an issue the text waits for after \"waits for\"."
+	exit 1
+fi
+
+if [ ${#texts[@]} -gt 0 ] && project_keeps ste && ! wordy=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/ste.sh" "${texts[@]}"); then
+	echo "ERROR: Staged prose past the bounds of the project:"
+	printf '%s\n' "$wordy" | sed 's/^/  /'
+	echo "Split the sentence or the paragraph. The bounds and the documents read are keys of .agents/harness.conf (tools/checks/ste.sh)."
 	exit 1
 fi
 

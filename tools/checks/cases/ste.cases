@@ -1,0 +1,139 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory ste.fixture.sh builds; a \n in a document is a newline
+# file: doc.md
+# the words of a sentence, over the lines it wraps
+silent	a b c d e f g h i j k l m n o p q r s t u v w x y.
+fails	a b c d e f g h i j k l m n o p q r s t u v w x y z.
+fails	a b c d e f g h i j k l m\nn o p q r s t u v w x y z.
+silent	Short (a b c d e f g h i j k l m n o p q r s t u v w x y z) here.
+silent	A `a b c d e f g h i j k l m n o p q r s t u v w x y z` span and a "a b c d e f g h i j k l m n o p q r s t u v w x y z" quote are one word each.
+# the sentences of a paragraph, of which a list item is one
+silent	One. Two. Three. Four. Five. Six.
+fails	One. Two. Three. Four. Five. Six. Seven.
+silent	One. Two. Three.\n\nFour. Five. Six. Seven.
+silent	- One. Two. Three. Four.\n- Five. Six. Seven.
+silent	One, e.g. two. Two, i.e. three. Three vs. four. Four. Five. Six.
+# the semicolons and the contractions of a line
+fails	This one; that one.
+fails	It's done.
+fails	We don’t stop.
+fails	They're here.
+fails	We'd stop.
+silent	The project's file is read.
+silent	A `don't; stop` span and a "don't; stop" quote.
+silent	A space is spelled &nbsp; in HTML.
+# what is not prose
+silent	# a b c d e f g h i j k l m n o p q r s t u v w x y z;
+silent	a b c d e f g h i j k l m n o p q r s t u v w x y z\n===
+silent	```\na b c d e f g h i j k l m n o p q r s t u v w x y z; don't\n```
+silent	~~~\n```\na b c d e f g h i j k l m n o p q r s t u v w x y z;\n~~~
+silent	    a b c d e f g h i j k l m n o p q r s t u v w x y z; don't
+silent	> a b c d e f g h i j k l m n o p q r s t u v w x y z;\na b c d e f g h i j k l m n o p q r s t u v w x y z;
+silent	| a b c d e f g h i j k l m n o p q r s t u v w x y z; |\n|---|
+silent	x | y\n--|--\na b c d e f g h i j k l m n o p q r s t u v w x y z; | y
+silent	<!--\na b c d e f g h i j k l m n o p q r s t u v w x y z; don't\n-->
+silent	<p>a b c d e f g h i j k l m n o p q r s t u v w x y z;</p>
+silent	---\ntitle: a b c d e f g h i j k l m n o p q r s t u v w x y z; don't\n---\nShort.
+# what only looks like it
+fails	#597 holds c d e f g h i j k l m n o p q r s t u v w x y z.
+fails	a b c d e f g h i j k l m\n<name> o p q r s t u v w x y z.
+fails	```x;``` is a span.\nThis one; that one.
+fails	Short.\n\n- a b c d e f g h i j k l m n o p q r s t u v w x y z.
+# a language the bounds are not for
+silent	---\nlang: pt-BR\n---\na b c d e f g h i j k l m n o p q r s t u v w x y z.
+fails	---\nlang: en-US\n---\na b c d e f g h i j k l m n o p q r s t u v w x y z.
+# file:
+# what the check prints, run by hand: the file, the line, the count and the bound
+# args
+# env: BASH_ENV=../out.sh
+# cwd: hand
+# env: EXPECT=every.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)\nevery.md:3: 2 semicolons in a line, past the bound of 0 (rule 8.1, ste_semicolons)\nevery.md:5: 1 contraction in a line, past the bound of 0 (rule 4.2, ste_contractions)\nevery.md:7: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	every.md
+# the index, judged by the lines the change adds
+# env: CHECK_STAGED=1
+# cwd: clean
+# env: EXPECT=
+silent	clean.md
+# cwd: renamed
+silent	moved.md
+# cwd: added
+# env: EXPECT=added.md:9: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)\nadded.md:11: 1 semicolon in a line, past the bound of 0 (rule 8.1, ste_semicolons)\nadded.md:13: 1 contraction in a line, past the bound of 0 (rule 4.2, ste_contractions)
+status 1	added.md
+# cwd: paragraph
+# env: EXPECT=paragraph.md:2: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	paragraph.md
+# an added line inside an old sentence
+# cwd: inside
+# env: EXPECT=inside.md:2: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)
+status 1	inside.md
+# the staged content, not the working tree
+# cwd: unstaged
+# env: EXPECT=
+silent	unstaged.md
+# cwd: cleaned
+# env: EXPECT=cleaned.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)
+status 1	cleaned.md
+# a document whose directory is gone from the working tree
+# cwd: gone
+# env: EXPECT=sub/gone.md:3: 1 semicolon in a line, past the bound of 0 (rule 8.1, ste_semicolons)
+status 1	sub/gone.md
+# the lines added since a base
+# cwd: based
+# env: EXPECT=
+silent	based.md
+# env: CHECK_BASE=HEAD~1
+# env: EXPECT=based.md:9: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)
+status 1	based.md
+# env: CHECK_BASE=
+# env: CHECK_STAGED=
+# the keys of .agents/harness.conf
+# cwd: default
+# env: EXPECT=
+silent	default.txt
+# env: EXPECT=vendor/default.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)\nvendor/default.md:3: 2 semicolons in a line, past the bound of 0 (rule 8.1, ste_semicolons)\nvendor/default.md:5: 1 contraction in a line, past the bound of 0 (rule 4.2, ste_contractions)\nvendor/default.md:7: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	vendor/default.md
+# cwd: off
+# env: EXPECT=
+silent	off.md
+# cwd: wide
+silent	wide.md
+# cwd: tight
+# env: EXPECT=tight.md:1: 26 words in a sentence, past the bound of 2 (rule 6.3, ste_words)\ntight.md:3: 3 words in a sentence, past the bound of 2 (rule 6.3, ste_words)
+status 1	tight.md
+# cwd: named
+# env: EXPECT=
+silent	named.md
+# env: EXPECT=named.txt:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)\nnamed.txt:3: 2 semicolons in a line, past the bound of 0 (rule 8.1, ste_semicolons)\nnamed.txt:5: 1 contraction in a line, past the bound of 0 (rule 4.2, ste_contractions)\nnamed.txt:7: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	named.txt
+# cwd: left
+# env: EXPECT=
+silent	notes/left.md
+# env: EXPECT=left.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)\nleft.md:3: 2 semicolons in a line, past the bound of 0 (rule 8.1, ste_semicolons)\nleft.md:5: 1 contraction in a line, past the bound of 0 (rule 4.2, ste_contractions)\nleft.md:7: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	left.md
+# cwd: vendor
+# env: EXPECT=
+silent	vendor/vendor.md
+# env: EXPECT=vendor.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)\nvendor.md:3: 2 semicolons in a line, past the bound of 0 (rule 8.1, ste_semicolons)\nvendor.md:5: 1 contraction in a line, past the bound of 0 (rule 4.2, ste_contractions)\nvendor.md:7: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	vendor.md
+# cwd: soon
+# env: BASH_ENV=
+status 2	soon.md
+# a file the caller holds outside the index, with the lines its edit adds; no key names its path
+# env: BASH_ENV=../out.sh
+# cwd: hand
+# env: CHECK_LINES=2
+# env: EXPECT=
+silent	held.md
+# env: EXPECT=seventh.md:2: 7 sentences in a paragraph, past the bound of 6 (rule 6.6, ste_sentences)
+status 1	seventh.md
+# env: CHECK_LINES=1
+# env: EXPECT=held.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)
+status 1	held.md
+# env: CHECK_LINES=
+# env: EXPECT=
+silent	seventh.md
+# cwd: left
+# env: CHECK_LINES=1
+# env: EXPECT=notes/left.md:1: 26 words in a sentence, past the bound of 25 (rule 6.3, ste_words)
+status 1	notes/left.md
