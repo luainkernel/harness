@@ -10,7 +10,7 @@
 // past the base where none was, or an example the change touches was not run on the validated head.
 // Between them a reader with none of the change's history, the harness-body-reader agent, reads the title
 // and the body the run returns, and a writer rewrites the ones it fails on its problems before it reads
-// them again.
+// them again. With neither phase the reader also reads the body of an issue, args.issues naming the project's rules.
 //
 // Every phase appends what it finds to a checkpoint file the moment it finds it, so a phase that
 // dies leaves its findings on disk and its successor continues from them instead of reading the
@@ -53,6 +53,9 @@
 //               reader reads in its prompt, before the body
 //   rules       the absolute paths of the files of rules the reader reads beside .agents/skills/pr-prep/body.md,
 //               a rule of theirs failing a title or a body as one of the skill does; default none
+//   issues      the issues key of the project's .agents/harness.conf, the file that holds its rules for an issue, when
+//               body is an issue's, in a run of neither phase: the reader reads it as an issue against that file
+//               alone, once, with no writer, and branch names the text, under whose directory the reader writes it
 //   reads       how many times the reader reads the title and the body, a writer rewriting them between two reads,
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
@@ -367,16 +370,17 @@ const OWN = {
 }
 
 const READ = (title, text) => `
-The body of ${a.pr ? `pull request #${a.pr}` : `the pull request the branch \`${a.branch}\` opens`} on ${github} is
+The body of ${a.issues ? `an issue of ${github}` : `${a.pr ? `pull request #${a.pr}` : `the pull request the branch \`${a.branch}\` opens`} on ${github}`} is
 the file ${bodyFile}, which you write first with your Write tool, exactly as this text: ${JSON.stringify(text)}.${title ? `
 Its title is ${JSON.stringify(title)}.` : ''}
-The checkout is at \`${repo}\`; the rules a title and a body are held to are
-${RULES()}.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}
+The checkout is at \`${repo}\`; ${a.issues ? `the project keeps its rules for an issue in one file of it.
+The rules an issue is held to are \`${repo}/${a.issues}\`.` : `the rules a title and a body are held to are
+${RULES()}.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}`}
 `
 
 const READ_OUT = { type: 'object', properties: {
   title: { type: 'string', description: 'what the title says changes and for whom, in one line, from the title alone; empty when none was handed' },
-  restated: { type: 'string', description: 'what the pull request does and why, in two lines, from the title and the body alone' },
+  restated: { type: 'string', description: 'what the pull request does, or the issue asks, and why, in two lines, from the title and the body alone' },
   problems: { type: 'array', items: { type: 'object', properties: {
     quote: { type: 'string' }, rule: { type: 'string' }, why: { type: 'string' },
   }, required: ['quote', 'rule', 'why'] } },
@@ -529,7 +533,8 @@ if (handed) {
       label: `read:${a.pr || a.branch}:${n}`, phase: 'Read', agentType: 'harness-body-reader', effort: 'high', schema: READ_OUT,
     })
     read = { passed: answer?.verdict === 'pass', file: bodyFile, title, body: text, answer }
-    if (read.passed || !answer || n >= (a.reads || 3))
+    // the writer reads a branch's change, which an issue has none of
+    if (read.passed || !answer || a.issues || n >= (a.reads || 3))
       break
     const written = await agent(WRITE(tip, title, text, answer.problems), {
       label: `write:${a.pr || a.branch}:${n}`, phase: 'Read', effort, schema: WRITE_OUT, ...model,
