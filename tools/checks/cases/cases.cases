@@ -7,3 +7,8 @@
 fails	tools/checks/cases/stdin-file.cases
 fails	tools/checks/cases/stdin-args.cases
 named	tools/checks/cases/stdin-ok.cases
+# the seconds a case runs for are CASES_LIMIT's where it names them
+# env: CASES_LIMIT=1
+fails	tools/checks/cases/slow.cases
+# env: CASES_LIMIT=5
+named	tools/checks/cases/slow.cases

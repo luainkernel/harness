@@ -142,17 +142,20 @@ jq -c --rawfile text "$dir/returned.jsonl" '(.message.content[]? | objects | sel
 	"$dir/quoted.jsonl" > "$dir/quoted.tmp" && mv "$dir/quoted.tmp" "$dir/quoted.jsonl" || exit 1
 
 # a session its transcript titles, whose directory under /tmp, a link to one here, holds a decisions.txt no render wrote
-jq -nc '{type: "custom-title", customTitle: "on-stop-cases"}' > "$dir/titled.jsonl" || exit 1
-mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && ln -sfn "$dir/session" /tmp/session-on-stop-cases || exit 1
+run=${dir##*/} # in each title: two runs at once would share a link
+title=on-stop-cases-$run
+find /tmp -maxdepth 1 -name 'session-on-stop-*' -xtype l -delete # the links of runs that ended
+jq -nc --arg title "$title" '{type: "custom-title", customTitle: $title}' > "$dir/titled.jsonl" || exit 1
+mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && ln -sfn "$dir/session" "/tmp/session-$title" || exit 1
 
 # a message of the maintainer's, held for a session with no name, and in the orders.txt of a session, the
 # directory of each a link under /tmp to one here, with no verdict and with one
 order=$'O1 2026-12-22 23:10\n> A guarda é para vc não ter levado isso para base, quando pedi explicitamente'
 mkdir -p "$dir/ordered/scratch/orders" && printf '%s\n' "$order" > "$dir/ordered/scratch/orders/4343.txt" || exit 1
 for session in unjudged judged; do
-	jq -nc --arg title "on-stop-$session-cases" '{type: "custom-title", customTitle: $title}' > "$dir/$session.jsonl" || exit 1
+	jq -nc --arg title "on-stop-$session-cases-$run" '{type: "custom-title", customTitle: $title}' > "$dir/$session.jsonl" || exit 1
 	mkdir "$dir/$session" && printf '%s\n' "$order" > "$dir/$session/orders.txt" &&
-		ln -sfn "$dir/$session" "/tmp/session-on-stop-$session-cases" || exit 1
+		ln -sfn "$dir/$session" "/tmp/session-on-stop-$session-cases-$run" || exit 1
 done
 printf 'task\n' >> "$dir/judged/orders.txt" || exit 1
 

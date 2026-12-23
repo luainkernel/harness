@@ -2140,6 +2140,38 @@ leaves out `CONVENTIONS.md`, one with a line of its own and one that is not ther
 `replaces` names `conventions` and a layer.
 
 
+## The local gate
+
+`tools/checks/local-gate.sh` runs on a machine what the `Checks` workflow runs over a pull request of this
+repository (luainkernel/harness#813), from the checkout of the harness that holds the change, against the base it
+merges into:
+
+    bash tools/checks/local-gate.sh origin/master
+
+It merges the base into the head, as the workflow runs the merge of the two, in a worktree it makes and drops, and
+there, in an environment of its own, since a session exports variables the guards read, `HARNESS_JUDGED` among
+them, it runs `pre-commit` over the change staged against the base, `wired.sh`, the cases of the files the change
+touches, `commands-test.sh`, `usage-cases.sh` and `decisions-render-cases.sh`, and then those cases again from a
+project that mounts the merge, as the workflow's second job does. A script another one sources, as `commands.sh`,
+runs every case; any other with a cases file of its name, that file and its fixture run those cases, and one with
+none the cases that name it or whose fixture does. A document, a workflow or a settings file runs none. What the
+change breaks in the cases of a script it does not touch, the run on master names, which the release and the bump
+of a mount read. A cases file of more than 150 cases runs in parts, and as many runs go at once as the machine has
+processors.
+
+A run that passes prints one line,
+
+    local-gate: passed at <head>: cases <n> of <n>
+
+and one that fails prints what failed and no such line; a tree with something uncommitted is not run. One
+that runs every case took from 15 minutes to an hour on a machine of six processors that
+other sessions load, as its load went, where the workflow takes 10 to 14 minutes.
+
+Of what the workflow runs it leaves out the install of `gawk` and `jq`, which the machine carries; the leak gate's
+own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a pending fixup, since
+`merge-guard.sh` refuses the merge of one; and `advisory.sh`, whose annotations fail nothing and which a review's
+packet carries.
+
 ## The Checks workflow
 
 The steps of `.github/workflows/checks.yml` every project that mounts the harness repeated are
