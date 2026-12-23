@@ -17,16 +17,12 @@
 #
 # Usage: bash tools/checks/cases/converging-hooks.sh <dir>
 
+. "$(dirname "$0")/header.sh"
+
 dir=$1
 key='converging=tools/checks/e-guard.sh .claude/hooks'
 own=(tools/checks/e-guard.sh .claude/hooks/on-z.sh)
 mounted=("${own[@]/#/mount/}")
-
-# the script <path>, whose header is <line>
-script() {
-	mkdir -p "$(dirname "$1")" &&
-		printf '#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n%s\n\nexit 0\n' "$2" > "$1"
-}
 
 # the two hooks under <prefix>
 hooks() {

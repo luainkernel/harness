@@ -23,7 +23,7 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   hooks of its `.agents/hooks.json`, for a command no script declares; the commit that moves the mount runs
   it, and `pre-commit` fails a commit whose settings differ. Its `.claude/skills/`, `.claude/agents/` and `.claude/rules/` link into `<mount>/.agents/`;
   `bash <mount>/tools/checks/wired.sh`, run from the project's root, names each hook a script of the mount
-  declares that the settings leave out;
+  declares that the settings leave out, but one the project's `omits` key names;
 - its `.github/workflows/checks.yml` checks the repository out with its submodules, installs what its own
   checks need and runs the steps every project repeats with `uses: ./<mount>/.github/actions/checks`, beside
   the steps of its own;

@@ -2438,8 +2438,7 @@ gh_proved() {
 		return 1
 	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml .github/actions/checks/action.yml"
 	printf '%s\n' "$files" | grep -q '^[-+]\?tools/write/' && return 1
-	for gate in tools/checks/{commands,project,harness-mixed,hooks,machine-leak}.sh tools/write.sh \
-		$wiring .claude/settings.local.json tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh; do
+	for gate in $(harness_gates) $wiring .claude/settings.local.json; do
 		printf '%s\n' "$files" | grep -qxF -- "-$gate" && return 1
 		printf '%s\n' "$files" | grep -qxE "\+?${gate//./\\.}" || continue
 		case $gate in

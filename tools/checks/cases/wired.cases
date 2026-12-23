@@ -91,3 +91,29 @@ fails	full.json m=n
 # file:
 # args
 fails	a|&.json
+# a hook of the mount the omits key names is not asked of the settings, and those it does not name, the project's own
+# script of a name it does among them, still are, alone
+# cwd: omits/named
+# env: BASH_ENV=
+silent	named.json mount
+# env: BASH_ENV=../../named.sh
+# env: ONLY=wired: unnamed.json does not run mount/tools/checks/e-guard.sh at PreToolUse on Write Edit, as its header declares\nwired: unnamed.json does not run mount/tools/checks/push-guard.sh at PreToolUse on Bash, as its header declares
+fails	unnamed.json mount
+# env: ONLY=wired: lacks-own.json does not run tools/checks/checkout-behind.sh at SessionStart, as its header declares
+fails	lacks-own.json mount
+# a guard that decides a push, in tools/checks alone or in .claude/hooks too, a name the mount does not hold, a script
+# of it that no hook runs and a path to a hook are each named, over settings that run every hook
+# cwd: omits/gate
+# env: ONLY=wired: the omits key of .agents/harness.conf names push-guard.sh, a guard that stays wired, since it decides a post, a push, a merge or a rewrite
+fails	gate-full.json mount
+# cwd: omits/both
+fails	both-full.json mount
+# cwd: omits/gone
+# env: ONLY=wired: the omits key of .agents/harness.conf names gone.sh, which is no hook of the mount
+fails	gone-full.json mount
+# cwd: omits/plain
+# env: ONLY=wired: the omits key of .agents/harness.conf names plain.sh, which is no hook of the mount
+fails	plain-full.json mount
+# cwd: omits/path
+# env: ONLY=wired: the omits key of .agents/harness.conf names ./on-z.sh, which is no hook of the mount
+fails	path-full.json mount

@@ -15,10 +15,11 @@
 # names none, a header that declares more than one held at each, and each script of .claude/hooks whose
 # header declares none. Run from the root of a project that mounts the harness, it reads the scripts of
 # the mount too, the second argument, default the path project_mount gives, the layer's where the project
-# mounts the harness through one, whose own mount stays unread, a script a layer's copy stands for aside
-# (hook_scripts), and each is run as
+# mounts the harness through one, whose own mount stays unread, a script a layer's copy stands for or the
+# project's omits key names aside (hook_scripts), and each is run as
 # bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
-# declares is named there. Exits 1 when it names one, silent otherwise.
+# declares is named there. An omits key that names a script it may not leave out is named alone (hook_refused).
+# Exits 1 when it names one, silent otherwise.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/hooks.sh"
@@ -26,6 +27,7 @@
 settings=${1:-.claude/settings.json}
 mount=${2-$(project_mount)}
 jq -e 'type == "object"' "$settings" > /dev/null 2>&1 || { echo "wired: $settings does not parse as a JSON object"; exit 1; }
+hook_refused wired "$mount" || exit 1
 
 named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns every hook off" else empty end,
 	if has("env") then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
