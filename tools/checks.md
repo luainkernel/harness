@@ -861,6 +861,12 @@ misspelled event runs never and its settings looked whole (luainkernel/harness#8
 and their headers through `hooks.sh`, which it sources.
 `gh_proved` lists `wired.sh`, `local-gate.sh`, which runs it on a machine, the workflow and its action there
 instead, and `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
+It holds a `.agents/harness.conf` too, and one a workspace keeps under `.agents/projects/`, whole: the `replaces`
+key turns `merge-guard.sh` off, and others, as `repos`, `reader` and `stimulus`, change what a guard reads, so a
+change of the file alone merged on a proof with no review (luainkernel/harness#859). Telling the keys apart takes a
+second reading of the patch, which GitHub leaves out of a large file, and a list each new key must join, for a file
+that changed alone in 3 of the 36 commits that touched it on the default branches of the repositories that mount the
+harness, so a change of its other keys waits for the review too.
 
 `tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project
 that mounts the harness wrote that list by hand, and a guard the harness adds reached a project only when

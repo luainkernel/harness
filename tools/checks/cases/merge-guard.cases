@@ -136,6 +136,12 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pull
 # the local gate's script prints the line a merge with no workflow run goes on, so it is held as wired.sh is
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/104/merge -f merge_method=rebase
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/105/merge -f merge_method=rebase
+# a harness.conf merges on no proof, whichever key moved: a project's, one a workspace keeps for a project and one
+# removed, while the review of the head merges it
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/107/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/108/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/109/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/110/merge -f merge_method=rebase
 # the merge tools/write/merge.sh hands the guard, the head named and the token in GH_TOKEN, as the script exports it
 # env: GH_TOKEN=cases
 pass	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567

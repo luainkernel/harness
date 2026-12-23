@@ -63,8 +63,10 @@
 # and no workflow run, each with a comment that names its head: #100's holds the line local-gate.sh of this checkout
 # prints over the fixture of local-gate.cases, #101's the output of a run of it that fails, #102's no line of it,
 # #103's that line with a count of passed cases short of all and #106's the line of the run over another head. #104
-# changes local-gate.sh and #105 it with its cases, their heads as #29's. Every tree holds the submodules harness and
-# lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
+# changes local-gate.sh and #105 it with its cases, their heads as #29's. #107 to #110 change a harness.conf alone,
+# their heads, b7 to b9 and c0 twenty times, named by a comment: #107 a project's, #108 one a workspace keeps for a
+# project, #109 removes it, and #110 is #107 whose head carries the agent-review status, which the others' lack.
+# Every tree holds the submodules harness and lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
 # replaces the merge convention. The gh fails for the repository example/gone. master.json, other.json and nobase.json are the bodies
@@ -180,6 +182,15 @@ case "$*" in
 	*/actions/runs\?head_sha=a[0-36]a[0-36]*) ;;
 	*/pulls/104/files*) echo tools/checks/local-gate.sh ;;
 	*/pulls/105/files*) printf 'tools/checks/local-gate.sh\ntools/checks/cases/local-gate.cases\n' ;;
+	*/pulls/10[789]\ *) n=${*#*/pulls/10}; n=b${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n" ;;
+	*/pulls/110\ *) printf 'open\tmaster\tcases\tc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0\n' ;;
+	*/pulls/107/files*|*/pulls/110/files*) echo .agents/harness.conf ;;
+	*/pulls/108/files*) echo .agents/projects/deps/tool/harness.conf ;;
+	*/pulls/109/files*) printf '%s\n' '[{"status": "removed", "filename": ".agents/harness.conf"}]' | comments "$@" ;;
+	*/pulls/10[789]/commits*|*/pulls/110/commits*) echo 'chore: a key of the harness.conf' ;;
+	*/issues/10[789]/comments*|*/issues/110/comments*) echo 'The defect before and the case after, on b7b7b7b7b, b8b8b8b8b, b9b9b9b9b and c0c0c0c0c' ;;
+	*/commits/b7b7*/status\ *|*/commits/b8b8*/status\ *|*/commits/b9b9*/status\ *) ;;
 	*/pulls/29\ *|*/pulls/3[0-9]\ *|*/pulls/4[1-9]\ *|*/pulls/5[01567]\ *|*/pulls/10[45]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
 	*/pulls/29/files*) echo tools/checks/machine-leak.sh ;;
 	*/pulls/30/files*) echo tools/checks/harness-mixed.sh ;;
