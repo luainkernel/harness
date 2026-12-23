@@ -817,7 +817,8 @@ the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik and l
 some forty pull requests each (D259 C). The settings and the `CLAUDE.md` that the bump writes beside the
 mount are part of it where each is what `settings.sh` and `claude-md.sh` of the pinned commit write: the
 guard reads the project's tree at the head and the mount at the pin from their tarballs, runs those scripts
-over them, once the pin passed what a bump asks of it, and compares, and the settings keep every key but `hooks` as the base's; a release that adds a
+over them, once the pin passed what a bump asks of it, and compares, the settings
+with what `settings.sh` writes over the base's; a release that adds a
 guard otherwise cost each project a review at high effort of its bump, which the pin's review already
 covers (D723 A, luainkernel/harness#619). Any other change to those two files wants the review of the bump's head
 too, since `gh_proved` never merges them on a proof, and another file of the harness wants that review, or a proof

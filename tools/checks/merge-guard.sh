@@ -23,7 +23,7 @@
 # whatever it changes beside it, pins a commit on the harness's trunk that a release tag names, that carries the
 # agent-review status and that passed every workflow run of its own (the merged skill, section 5). That review stands
 # for the one of its head where its one file is the submodule, or where the settings and the CLAUDE.md beside it
-# are what the scripts of the pinned commit write over the project, the keys of the settings but hooks those of the
+# are what the scripts of the pinned commit write over the project, the settings over those of the
 # base; a bump that changes them otherwise, or another file, wants its head's too, as any pull request.
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. This blocks
@@ -153,23 +153,23 @@ labelled() {
 
 # whether the files <paths> of the pull request <repo> opens at <head> are the submodule <mount> alone, or beside it
 # those the scripts of a mount write over a project, its .claude/settings.json and its CLAUDE.md, each what settings.sh
-# and claude-md.sh of the commit <pin> of <upstream>, which sits at <mount>, write over the project's tree at <head>,
-# and the keys of that settings file but hooks those the branch <base> holds; read from the tarballs of both commits,
-# which GitHub answers with no checkout of the session's. It runs those scripts, so the pin is held first
+# and claude-md.sh of the commit <pin> of <upstream>, which sits at <mount>, write in the project's tree at <head>,
+# the settings over those the branch <base> holds; read from the tarballs of both commits, which GitHub answers with
+# no checkout of the session's. It runs those scripts, so the pin is held first
 written() {
 	local tree base status
 	[ "$3" != "$5" ] || return 0
 	! grep -qvxF -e "$5" -e .claude/settings.json -e CLAUDE.md <<< "$3" || return 1
 	tree=$(mktemp -d) || return 1
-	base=$(github "repos/$1/contents/.claude/settings.json?ref=$4" -H 'Accept: application/vnd.github.raw+json' | jq -S 'del(.hooks)')
+	base=$(github "repos/$1/contents/.claude/settings.json?ref=$4" -H 'Accept: application/vnd.github.raw+json')
 	GH_TOKEN=$token gh api "repos/$1/tarball/$2" | tar -xz -C "$tree" --strip-components=1 &&
 	mkdir -p "$tree/$5" && GH_TOKEN=$token gh api "repos/$6/tarball/$7" | tar -xz -C "$tree/$5" --strip-components=1 &&
 	(
 		cd "$tree" && git init -q || exit 1
 		if grep -qxF .claude/settings.json <<< "$3"; then
-			bash "$5/tools/settings.sh" written.json "$5" > /dev/null &&
-				[ "$(jq -S .hooks .claude/settings.json)" = "$(jq -S .hooks written.json)" ] &&
-				[ "$(jq -S 'del(.hooks)' .claude/settings.json)" = "$base" ] || exit 1
+			[ -n "$base" ] && printf '%s\n' "$base" > written.json &&
+				bash "$5/tools/settings.sh" written.json "$5" > /dev/null &&
+				[ "$(jq -S . .claude/settings.json)" = "$(jq -S . written.json)" ] || exit 1
 		fi
 		! grep -qxF CLAUDE.md <<< "$3" ||
 			{ bash "$5/tools/claude-md.sh" written.md "$5" > /dev/null && cmp -s CLAUDE.md written.md; } || exit 1

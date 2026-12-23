@@ -47,7 +47,7 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 # and only where a release tag names that commit
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/40/merge -f merge_method=rebase
 # a bump that carries the settings and the CLAUDE.md the mount's scripts write is the same bump, where both are what the
-# scripts of the commit it pins write over the project and the settings change no key but hooks; any other
+# scripts of the commit it pins write over the project, the settings over those of the base; any other
 # change to them is a change to what wires the guards, which waits for the review of the head
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/58/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/59/merge -f merge_method=rebase
@@ -58,6 +58,7 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/64/merge -f merge_method=rebase
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/65/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/66/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/100/merge -f merge_method=rebase
 # the scripts it runs are those of a commit on the harness's trunk: a bump to another, or of a submodule other than the
 # harness, is refused, and neither has its tarball fetched, which the pass of every case after them holds; a tarball
 # GitHub does not answer for is no pin
