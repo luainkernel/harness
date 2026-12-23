@@ -2244,6 +2244,16 @@ out `CONVENTIONS.md`, one with a line of its own, alone or between two comments,
 project whose `replaces` names `conventions`, one whose `omits` names `AGENTS.md` too and a project
 behind a layer.
 
+## What stays on the machine
+
+`machine-env.sh`, a `SessionStart` hook, holds the one list of what no repository can declare, and so stays
+in each machine's environment, the `env` of `~/.claude/settings.json`: `LUNATIK_CONSUMERS`, the paths of its
+clones of the consumers, the private ones among them, and `HARNESS_MOUNTS`, the private repositories that
+mount the harness, which no public tree can name. At each start of a session it prints a line for each of the
+two the environment lacks and one for each path of `LUNATIK_CONSUMERS` that holds no clone, and nothing
+otherwise; a machine that has none sets the variable empty. What else a check or a tool comes to read of a
+machine joins the list in the script.
+
 
 ## The local gate
 

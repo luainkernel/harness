@@ -14,7 +14,7 @@
 # `# agent: <id>` line gives the cases after it the agent_id of a subagent's call, and `# agent:` takes
 # it away; a `# env: <name>=<value>` line sets that variable for the guard in the cases after it, as a
 # session's settings set LUNATIK_CONSUMERS, a relative path in it read from the fixture's directory and
-# a `\n` in it a newline, as HARNESS_MOUNTS holds a repository a line; a
+# a `\n` in it a newline, as HARNESS_MOUNTS holds a repository a line, and `# env:` takes them all away; a
 # `# transcript: <path>` line gives them the transcript_path of the session's calls, read from there too,
 # and `# transcript:` takes it away; a `# scratchpad: <path>` line gives them that scratchpad_dir, and
 # `# scratchpad:` takes it away; a `# cwd: <path>` line gives them that cwd, the directory a
@@ -178,6 +178,7 @@ for cases in "$@"; do
 			"# scratchpad:"*) scratchpad=${want#\# scratchpad:}; scratchpad=${scratchpad# }; continue ;;
 			"# cwd:"*) casecwd=${want#\# cwd:}; casecwd=${casecwd# }
 				[[ -z $casecwd || -z $cwd || $casecwd == /* ]] || casecwd=$cwd/$casecwd; continue ;;
+			"# env:") envs=(); continue ;;
 			"# env: "*) setting=${want#\# env: }; envs+=("${setting//\\n/$'\n'}"); continue ;;
 			""|"#"*) continue ;;
 		esac

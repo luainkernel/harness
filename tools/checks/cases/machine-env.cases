@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory machine-env.fixture.sh builds, which holds clone/, a checkout
+# event: SessionStart
+# a machine that lacks both variables
+# env: -uLUNATIK_CONSUMERS
+# env: -uHARNESS_MOUNTS
+inject	startup
+# one that lacks the clones' list alone
+# env:
+# env: -uLUNATIK_CONSUMERS
+# env: HARNESS_MOUNTS=
+inject	resume
+# one that lacks the mounts' list alone
+# env:
+# env: -uHARNESS_MOUNTS
+# env: LUNATIK_CONSUMERS=clone
+inject	clear
+# one that has both, its clone there, and one whose list names a path that holds none, beside one that does
+# env: HARNESS_MOUNTS=example/private
+silent	startup
+silent	resume
+# env: LUNATIK_CONSUMERS=clone:absent
+inject	compact
+# env: LUNATIK_CONSUMERS=stub
+inject	compact
+# a machine that has none, each variable set empty
+# env: LUNATIK_CONSUMERS=
+# env: HARNESS_MOUNTS=
+silent	startup
