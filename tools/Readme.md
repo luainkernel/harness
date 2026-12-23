@@ -182,6 +182,20 @@ bash harness/tools/settings.sh            # .claude/settings.json holds the hook
 bash harness/tools/settings.sh --check    # settings: the hooks of .claude/settings.json are not the ones harness/tools/settings.sh writes: run bash harness/tools/settings.sh
 ```
 
+## stale-branches.sh
+
+Lists the branches a merge left on GitHub, in one call, writing nothing: a line for each branch `write.sh
+delete-branch` would take, with the number of its pull request and whether it merged or closed, then, as
+kept, a branch pushed past the head of its last pull request, one with none, with the date of its last commit, one whose
+closed pull request another account opened and one whose name the route does not take. The default branch and
+the head or base of an open pull request are left out. `tools/checks.md` says what it reads.
+
+```sh
+bash tools/stale-branches.sh luainkernel/lunatik luainkernel/luaebpf
+# luainkernel/lunatik add_mac_getter: #388 merged
+# luainkernel/lunatik claude_alloc_order: kept, pushed past the head of #825
+```
+
 ## decisions-render.sh
 
 Renders the decisions that wait on the maintainer, `decisions.txt` in the directory of the session, from

@@ -172,6 +172,7 @@ delete is the session's, never a script handed to the maintainer. Its commits ar
 SHAs, and GitHub keeps the old head as `refs/pull/<N>/head`. The branch of a pull request the posting
 account opened and closed unmerged, one another merged in its place among them, goes the same way, at
 the head GitHub keeps for it.
+`bash <checkout>/<mount>/tools/stale-branches.sh <owner>/<repo>` lists the branches a merge left, each for this route.
 
 A repository whose `delete_branch_on_merge` is set, as luainkernel/harness and luainkernel/luaebpf
 are, deletes the branch itself at the merge, and GitHub moves the pull requests based on it to the
