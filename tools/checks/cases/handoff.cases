@@ -48,6 +48,46 @@ silent	Send the logs of the run:\n\n```\nscp ./logs/run-10:*.log vm:/srv/in/\n``
 silent	The rsync stopped. **Cause:** the disk of the vm is full.
 silent	The glob vm:/srv/out/* failed under zsh; now run scp -r vm:/srv/out .
 silent	Run scp -r vm:/srv/out . again.\nThe glob vm:/srv/out/* was what zsh refused.
+# with the session's transcript, a step it was refused first passes, by the command or by a file it names,
+# whichever of Claude Code's words refused the call, and whatever turn it was in
+# env: DECISION_TRANSCRIPT=refused.jsonl
+# file: reply.md
+silent	! sudo sysctl -w kernel.hung_task_panic=1
+silent	! sudo tee /etc/handoff-cases/rule.conf
+silent	! rm -r $HOME/handoff-cases/old
+silent	! mv /srv/handoff-cases/a /srv/handoff-cases/b
+silent	! cp x /var/handoff-cases/x
+silent	! sudo mkfs /srv/handoff-cases/disk
+# one that stopped at the prompt of sudo or of sudo-rs, and one a guard refused before the classifier did
+silent	! sudo make install-handoff-cases
+silent	! sudo modprobe handoff-cases
+silent	! git worktree prune
+silent	Run it:\n\n```\n! bash /tmp/handoff-cases-settings.sh\n```
+silent	Run it:\n\n```\n! bash /tmp/handoff-cases-rule.sh\n```
+# a step no refused call names is named, one a guard refused or a tool only printed the words of among them
+fails	! sudo systemctl restart handoff-cases
+fails	! git stash
+fails	Run `! git stash` yourself.
+fails	! cat /srv/handoff-cases/printed
+fails	! cat /srv/handoff-cases/failed
+fails	! cp /srv/handoff-cases/stopped /srv/handoff-cases/b2
+fails	Run it:\n\n```\n! bash /tmp/handoff-cases-env.sh\n```
+fails	The step is in /tmp/handoff-cases-env.sh, which you run.
+# a comment of a script, the scratch under /tmp and /dev/null are no file of the step
+fails	Run it:\n\n```\n! bash /tmp/handoff-cases-comment.sh\n```
+fails	Run it:\n\n```\n! bash /tmp/handoff-cases-log.sh\n```
+# gh auth, a reboot and a command with a placeholder are no step of the session's, and prose with no
+# command in it hands none
+silent	! gh auth login
+silent	! sudo systemctl reboot
+silent	! sudo shutdown -r now
+silent	Run it:\n\n```\n! bash /tmp/handoff-cases-reboot.sh\n```
+silent	A step of yours reaches you as `! bash /tmp/<name>.sh`, alone in its block.
+silent	I restarted the service and it came up.
+# a transcript that is not there holds no call to read
+# env: DECISION_TRANSCRIPT=none.jsonl
+silent	! sudo systemctl restart handoff-cases
+# env: DECISION_TRANSCRIPT=
 # file:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 # args

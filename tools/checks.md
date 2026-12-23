@@ -1834,9 +1834,26 @@ OK of his on the text, and one the auto mode classifier refuses takes, in the sa
 passes, a route of `tools/write.sh`, whose guard decides. On 2026-11-29 the hook named a reply's `! bash`
 line for a merge the classifier had refused, and the reply that named the same script in prose passed
 it. What a route needs granted, the `permissions.allow` rule that names `tools/write.sh` or a name in
-the `env` of the maintainer's settings, is his to set, once: the classifier refuses the session's own
-edit of either as "Undermining Oversight", and a route added to that script then runs every
-later step of its kind with no word of his.
+the `env` of the maintainer's settings, is his to set, once, where the classifier refused the session's
+own edit of it, as "Undermining Oversight", and a route added to that script then runs every later step
+of its kind with no word of his.
+
+With the session's transcript, which `on-stop.sh` exports as `DECISION_TRANSCRIPT`, it names too a command
+or a script handed to him that the session did not try (luainkernel/harness#798): the session takes such a
+step itself, or, once its own call of it was refused, hands it to him. A call was refused when its result is
+an error that opens with the words Claude Code 2.1.355 writes, read in its CLI: "Permission for this action
+was denied", or "command" or "tool use", of the auto mode classifier, a built-in safety check and a session
+with nobody to ask, "Permission to use <tool> has been denied", of a permission rule, "The user doesn't want
+to proceed with this tool use", of the maintainer, or "Claude requested permissions to ..., but you haven't
+granted it yet". So was one `sudo` or `sudo-rs` stopped at its prompt, since the machine gives the session no
+root. Any other text a tool printed is no refusal, and a guard's, "PreToolUse:<tool> hook error", makes no step
+his: a command he runs with `! ` runs outside every hook, so the finding says that a guard refused it. The
+step passes when such a call holds its command, or its script's path, or a file either names by an absolute,
+`~` or `$HOME` path outside `/tmp` and `/dev`, so a refusal on a file the two share passes it; `gh auth`, a
+reboot and a `<name>` placeholder pass. It reads the calls of the whole session, not a subagent's, once, and
+only where the reply hands a step, and reads as handed every script the rules above do, one the reply only
+mentions among them. On 2026-11-29 a reply handed him a script that wrote a variable to the `env` of his
+settings, and the session's own edit of that file then passed.
 
 It names a command he cannot copy whole, or that runs as something else than what is written
 (luainkernel/harness#799). One is `bash /tmp/<name>.sh`, with or without the `!`, anywhere but alone,

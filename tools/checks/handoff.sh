@@ -20,10 +20,21 @@
 # one line that is not blank of a fenced block, since he copies what stands beside it, and one with a
 # remote operand of scp or rsync that holds a glob and no quote and no backslash, which his own shell
 # expands against his own files. A code span is read as the text it is in.
+# Where DECISION_TRANSCRIPT names the session's transcript, as on-stop.sh exports it, it names too a
+# command or a script handed to him that no refused call of the session names, by itself or by a file it
+# names, gh auth and a reboot aside: a step is his once the session's own call of it was refused, by the
+# auto mode classifier, a permission or a sudo that gives the session no root, and not by a guard alone.
 #
 # Usage: bash tools/checks/handoff.sh <file>...
 
 status=0
+unset calls guarded
+
+# what the error result of a refused call opens with, in Claude Code's words, or holds on a line, in those of
+# sudo and sudo-rs where the machine gives the session no root, an \x73 keeping machine-leak.sh from reading
+# a secret there; and what a guard's refusal opens with
+refusal='^(Permission for this (action|command|tool use) (was|has been) denied|Permission to use [^ ]+( with command [\s\S]*)? has been denied|The user doesn.t want to proceed with this tool use|Claude requested permissions to .*, but you haven.t granted it yet)|(^|\n)sudo: (a pa\x73sword is required|interactive authentication is required|[aA] terminal is required to )'
+guard='^PreToolUse:[^ ]+ hook error: '
 
 # why a command or a script, read on stdin, is the session's to run; gh auth logs in with his credentials
 why() {
@@ -36,6 +47,59 @@ why() {
 	elif grep -qE '(^|[[:space:];&|(])gh[[:space:]]' <<< "$text" && ! grep -qE '(^|[[:space:];&|(])sudo[[:space:]]' <<< "$text"; then
 		echo "writes to GitHub; that write is the session's: post it, and where the auto mode classifier refuses it, give it in this turn a route the classifier passes, a route of tools/write.sh, whose guard decides, under the one permissions.allow rule that names that script"
 	fi
+}
+
+# stdin with each ~ and $HOME ahead of a / spelled out, so a path reads alike in a step and in a call
+spelled() { sed -E "s#(~|\\\$HOME|\\\$\\{HOME\\})/#$HOME/#g"; }
+
+# the command, or the path, of each call of the transcript whose error result <words> matches
+refused() {
+	local ids
+	ids=$(grep -aF '"is_error":true' "$DECISION_TRANSCRIPT" | jq -Rr --arg words "$1" 'fromjson? | .message.content[]? |
+		select(.type == "tool_result" and .is_error == true and
+			(.content | if type == "array" then map(.text? // "") | join("") else tostring end |
+			test($words)
+			# an interrupted call, which the same words open
+			and (contains("not refused before it ran") | not))) | .tool_use_id')
+	[ -n "$ids" ] || return
+	grep -aF -f <(printf '%s\n' "$ids") "$DECISION_TRANSCRIPT" | jq -Rr --arg ids "$ids" 'fromjson? |
+		select(.type == "assistant") | .message.content[]? |
+		select(.type == "tool_use" and (.id as $id | $ids / "\n" | index($id))) |
+		.input.command // .input.file_path // (.input | tostring)' | spelled
+}
+
+# whether the session did not try <step>, a command or a script's path, its text on stdin, and why, in
+# $reason: it runs no gh auth and no reboot, which are his, and no refused call names <step> or a file its
+# text names; one a guard refused is told apart, since what he runs with "! " runs outside every hook
+untried() {
+	local text names placeholder='<[^[:space:]<>]+>'
+	[ -f "$DECISION_TRANSCRIPT" ] || return 1
+	# <name> stands for no step, and the script a command runs is read as a step of its own
+	[[ $1 =~ $placeholder ]] && return 1
+	[[ $1 =~ bash[[:space:]]+(/tmp/[^[:space:]]+\.sh) && -f ${BASH_REMATCH[1]} ]] && return 1
+	text=$(grep -v '^[[:space:]]*#' | spelled)
+	grep -qE '(^|[[:space:];&|(])(gh[[:space:]]+auth|reboot|shutdown)([[:space:];&|)]|$)' <<< "$text" && return 1
+	# /dev/null and the scratch under /tmp turn up in calls that share nothing with the step
+	names=$(spelled <<< "$1"; grep -oE '(^|[[:space:]"'\''=<>])/[^[:space:]"'\''`;|&()<>]+' <<< "$text" | sed 's|^[^/]||' |
+		grep -vE '^/(tmp|dev)/')
+	[ -n "${calls+read}" ] || calls=$(refused "$refusal")
+	grep -qF -f <(printf '%s\n' "$names") <<< "$calls" && return 1
+	[ -n "${guarded+read}" ] || guarded=$(refused "$guard")
+	if grep -qF -f <(printf '%s\n' "$names") <<< "$guarded"; then
+		reason="a guard refused the session, by itself or by a file it names, and he would run outside every hook: the session meets what the guard asks for"
+	else
+		reason="no refused call of the session names, by itself or by a file it names: the session takes the step, and hands it to him only once the auto mode classifier, a permission or sudo refused its own call"
+	fi
+}
+
+# names <step> of $file, its text on stdin, where it is the session's to run or the session did not try it
+step() {
+	local text reason
+	text=$(cat)
+	reason=$(why <<< "$text")
+	[ -n "$reason" ] || untried "$1" <<< "$text" || return
+	echo "$file: hands the maintainer $1, which $reason"
+	status=1
 }
 
 for file in "$@"; do
@@ -83,18 +147,12 @@ for file in "$@"; do
 		status=1
 	fi
 	while IFS= read -r command; do
-		reason=$(why <<< "$command")
-		[ -n "$reason" ] || continue
-		echo "$file: hands the maintainer $command, which $reason"
-		status=1
+		step "$command" <<< "$command"
 	done < <(sed -nE 's/^([[:space:]>*+-]|[0-9]+[.)])*! //p' "$file" | awk 1
 		grep -ohE '`! [^`]+`' "$file" | sed -E 's/^`! //; s/`$//')
 	for script in $(grep -oE '! bash /tmp/[^[:space:]`]+\.sh|(^|[^[:alnum:]_.~/-])/tmp/[^/[:space:]`"'\'')]+\.sh' "$file" | sed 's|^[^/]*||' | sort -u); do
 		[ -f "$script" ] || continue
-		reason=$(why < "$script")
-		[ -n "$reason" ] || continue
-		echo "$file: hands the maintainer $script, which $reason"
-		status=1
+		step "$script" < "$script"
 	done
 done
 exit $status
