@@ -2158,9 +2158,9 @@ prints and changes nothing, as the `SessionStart` hook runs it. Its cases run ov
 checkouts and of projects that mount a copy of the script, which the cases name as the `BASH_ENV` that
 runs it, since no case can mount the harness the cases run in.
 
-`tools/claude-md.sh` writes the `CLAUDE.md` of a project from the mount, a line each: `@<mount>/AGENTS.md`,
-`@<mount>/CONVENTIONS.md` unless the project's `replaces` key names `conventions` (`project_keeps`), the
-one convention that is the file whole, and `@AGENTS.md`. Every project repeated those lines by hand, and a
+`tools/claude-md.sh` writes the `CLAUDE.md` of a project from the mount, a line each: `@<mount>/AGENTS.md`
+unless the project's `omits` key names `AGENTS.md`, `@<mount>/CONVENTIONS.md` unless its `replaces` key names
+`conventions` (`project_keeps`), the one convention that is the file whole, and `@AGENTS.md`. Every project repeated those lines by hand, and a
 file the mount asked every project to load reached one only when someone edited its `CLAUDE.md`
 (luainkernel/harness#550); what is the project's own lives in its `AGENTS.md`, which the third line
 imports, so the script rewrites the file whole. `pre-commit` runs it with `--check`, which names a file
@@ -2170,10 +2170,12 @@ project's own gate may ask for a copyright line at the top of each file: a file 
 them stays as it is, and one written again keeps the comments that open it. It compares nothing where the checkout holds no `CLAUDE.md`, as a project of a workspace
 does, or where it mounts nothing, as the harness does. A project that mounts the harness through a layer
 imports the harness the layer holds, `@<mount>` the harness's path under the layer's, and not the layer's
-`AGENTS.md`, which speaks of the layer (luainkernel/harness#841). Its cases run over a fixture of a project
+`AGENTS.md`, which speaks of the layer (luainkernel/harness#841). A project that holds documents and no code
+names `AGENTS.md` under `omits`, since the harness's binds kernel and Lua code and loads in each of its
+sessions, and imports its own alone. Its cases run over a fixture of a project
 with a file that is right, one with a trailing blank line, one with a comment and blank lines, one that leaves
 out `CONVENTIONS.md`, one with a line of its own, alone or between two comments, and one that is not there, a
-project whose `replaces` names `conventions` and a project
+project whose `replaces` names `conventions`, one whose `omits` names `AGENTS.md` too and a project
 behind a layer.
 
 

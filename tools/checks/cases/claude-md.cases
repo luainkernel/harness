@@ -40,6 +40,13 @@ fails	--check kept.md mount
 # env: EXPECT=expected.md
 # env: SHOW=fresh.md
 silent	fresh.md mount
+# a project whose omits key names AGENTS.md too, as one that holds no code, imports its own alone
+# env: BASH_ENV=
+# cwd: bare
+silent	--check expected.md mount
+fails	--check kept.md mount
+# env: BASH_ENV=../show.sh
+silent	fresh.md mount
 # a project behind a layer imports the harness the layer holds, by the command a direct project runs, and the
 # check passes what it wrote and fails a file that imports the layer's AGENTS.md
 # cwd: hooked/layered
