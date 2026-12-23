@@ -14,6 +14,11 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
   with the lock held, names the holder while it waits, runs `tools/checks/disk.sh` first, and releases on
   exit however the command ends. A command that timed out in the tool did not die: its `sudo` child keeps
   holding the device, so confirm the child is gone before relaunching.
+* Where root takes a credential and the session has no terminal, each `sudo` the lock runs is written in
+  the form the machine's notes give for root. One `sudo` run before the lock does not serve them: with no
+  terminal, sudo keeps the credential for the commands of one parent process (sudoers(5),
+  `timestamp_type`), and a `bash -c` under the lock is another, which has each of them refused, so nothing
+  is installed or run (luainkernel/lunatik#2701).
 * The installed tree is shared too. A suite run whose totals do not match the tests in the session's own
   worktree is a mixed install, one session's modules against another's scripts, and measures neither.
 * What a worktree holds built and not run is code nobody ran: a cycle run in a worktree that is not the
