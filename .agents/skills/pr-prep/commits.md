@@ -74,6 +74,12 @@ Read before a commit, a push, a hand-back or a pull request.
   finished agents from its cache and the unfinished ones from their branch and checkpoint.
 * If a branch adds something in one commit and removes it in another, the second is a fixup of the
   first.
+* A fold changes no content, and that is proved before the push: the branch is rebased onto the default
+  branch first, its head written down, and after the fold `git diff <that head> HEAD` is empty. An equal
+  tree says nothing of the boundaries inside it, so `git show --stat` of each commit is read against its
+  message, and a fixup whose content belongs to two commits is split into one for each. A fold by
+  `git reset --soft` onto a master newer than the branch's own drops what master gained in between: one
+  was pushed with 176 deletions in six files.
 * After squashing, re read the comments, the commit bodies and the identifiers so they describe the
   final state rather than the path taken. A name is a residue as easily as a sentence: a type renamed
   to tell it apart from a sibling keeps that name after the sibling goes, and then the noun tells it
