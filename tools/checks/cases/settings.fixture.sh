@@ -19,6 +19,8 @@
 #   bare     no script and no settings
 #   badown   a file of hooks that does not parse and one script, and in project/ bad.json, settings that do not parse
 #   spaced   a hook script whose name holds a space, with the settings expected.json
+#   twice    a hook that declares two events and ends its Usage line in [<checkout>], with the settings
+#            expected.json that runs it at both and first.json that runs it at the first alone
 #   order    two hooks whose names the C locale and en_US.UTF-8 order the other way, a-c.sh and ab.sh, with the
 #            settings expected.json that runs a-c.sh first, as the C locale does
 #   converging  the layers of converging-hooks.sh
@@ -78,6 +80,15 @@ jq -nc --argjson a "$(cd "$dir/project" && group Bash tools/checks/a-guard.sh)" 
 mkdir -p "$dir/spaced/tools/checks" && cd "$dir/spaced" || exit 1
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > 'tools/checks/a guard.sh'
 jq -nc --argjson a "$(group Bash 'tools/checks/a guard.sh')" '{hooks: {PreToolUse: [$a]}}' > expected.json
+
+mkdir -p "$dir/twice/tools/checks" && cd "$dir/twice" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.
+# PostToolUse (Write and Edit) hook: a reading of what a write left.
+# Usage: bash tools/checks/h-guard.sh [<checkout>]' > tools/checks/h-guard.sh
+jq -nc '"bash \"$CLAUDE_PROJECT_DIR/tools/checks/h-guard.sh\" \"$CLAUDE_PROJECT_DIR\"" as $command |
+	def at($matcher): [{matcher: $matcher, hooks: [{type: "command", command: $command}]}];
+	{hooks: {PreToolUse: at("Bash"), PostToolUse: at("Write|Edit")}}' > expected.json
+jq 'del(.hooks.PostToolUse)' expected.json > first.json
 
 cd "$dir/order" || exit 1
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-c.sh

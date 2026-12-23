@@ -55,6 +55,16 @@ fails	nolayer-own.json mount
 # a hook script whose name holds a space is held too
 # cwd: spaced
 fails	none.json
+# a header that declares two events is held at each, on the tools its own line names
+# cwd: twice
+silent	both.json
+# env: BASH_ENV=../named.sh
+# env: FOUND= does not run tools/checks/h-guard.sh at PostToolUse on Write Edit, as its header declares
+fails	first.json
+fails	narrow.json
+# env: FOUND= does not run tools/checks/h-guard.sh at PreToolUse on Bash, as its header declares
+fails	second.json
+# env: BASH_ENV=
 # cwd:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 fails	full.json m=n

@@ -799,19 +799,21 @@ leaves it out below. It names a file that does not parse, one that sets `disable
 that carries a key but `type` and `command`, as `async` and `timeout` keep it from blocking, and each
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
-take every tool, or source of a session's start, it names. It reads the scripts and their headers
-through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh`, the workflow and its action there instead, and
+take every tool, or source of a session's start, it names. A header with more than one such line declares
+a hook at each, and each is held (luainkernel/harness#438). It reads the scripts
+and their headers through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh`, the workflow and its action there instead, and
 `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
 `tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project
 that mounts the harness wrote that list by hand, and a guard the harness adds reached a project only when
 someone edited its list: `review-body-guard.sh` came in v0.2.26 and each project wired it in a commit of
 its own, where `wired.sh` named the omission and a project whose `Checks` did not run it saw none
-(luainkernel/harness#550). The script writes, for each script of the project's `tools/checks` and
-`.claude/hooks` and of its mount's, `bash "$CLAUDE_PROJECT_DIR/<script>"` under the matcher that joins the
-tools its header names with a `|`, none where it names none, handed `"$CLAUDE_PROJECT_DIR"` where the
-`Usage:` line of the header ends in `[<checkout>]`, as `checkout-behind.sh`'s does. A group is one event and
-one matcher, and the groups are ordered by them, since Claude Code runs the hooks of an event in parallel and
+(luainkernel/harness#550). The script writes, for each hook a script of the project's `tools/checks` and
+`.claude/hooks` and of its mount's declares, one a line of its header, `bash "$CLAUDE_PROJECT_DIR/<script>"`
+under the matcher that joins the tools that line names with a `|`, none where it names none, handed
+`"$CLAUDE_PROJECT_DIR"` where the `Usage:` line of the header ends in `[<checkout>]`, as
+`checkout-behind.sh`'s does. A group is one event and one matcher, and the groups are ordered by them, since
+Claude Code runs the hooks of an event in parallel and
 an order carries nothing. A command no script declares is a group of the project's `.agents/hooks.json`, a
 `hooks` object of the settings' own shape, appended to the groups of its event. A script of the mount whose
 path under the mount the `converging` key of a layer lists, a file or the directory that holds it, is left
