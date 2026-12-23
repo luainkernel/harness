@@ -1637,7 +1637,9 @@ keys on the phrase that hands one over, "the maintainer's call", "é decisão su
 você", and asks the text around it for the three, the recommendation in the form read below and
 not the verb in passing. A reply in the session is where the maintainer
 read "é decisão sua", so `.claude/hooks/on-stop.sh`, the Stop hook, runs it over the reply a turn
-ends on and sends one that fails back once, passing the stop after it (`stop_hook_active`). A decision reported as taken, "foi decisão sua", "por decisão sua", or said to be none, "não pede decisão sua", "nenhuma decisão sua", hands nothing over and passes.
+ends on and sends one that fails back once, passing the stop after it (`stop_hook_active`). What it sends
+back asks for the reply again whole: the screen may keep the last reply alone, and a correction sent by itself
+lost the answer before it, "vc apagou as outras explicacoes" (2026-11-26). A decision reported as taken, "foi decisão sua", "por decisão sua", or said to be none, "não pede decisão sua", "nenhuma decisão sua", hands nothing over and passes.
 It also reads every recommendation, from the line that opens with one, `Recommendation:`, `Recomendação:`
 or `Recomendo`, to the end of its paragraph read as one line, for a reason that rests on keeping an API, "the
 existing contract", "não muda a API", "não mexe no contrato", "preserva o contrato", "o contrato fica como
