@@ -33,7 +33,7 @@
 #             name that neither holds, unheld/
 # and copy.sh, which a case names as its BASH_ENV to run the copy of the writer that COPY names, and then to
 # compare with EXPECT the hooks of the file SHOW names that match ONLY, a line "<event> <matcher> <command>"
-# each, and what git status reports changed
+# each, its command "no hook" for a group or an event that holds none, and what git status reports changed
 #
 # Usage: bash tools/checks/cases/settings.fixture.sh <dir>
 
@@ -56,8 +56,9 @@ omitted omitted 'cd-guard.sh layer-guard.sh' && omitted gated rewrite-guard.sh &
 cat > "$dir/copy.sh" <<'COPY'
 unset BASH_ENV
 bash "$COPY" "$@" || exit
-got=$([ -z "${SHOW:-}" ] || jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher // "*") as $matcher |
-		.hooks[] | "\($event) \($matcher) \(.command)"' "$SHOW" | grep -E "$ONLY"
+got=$([ -z "${SHOW:-}" ] || jq -r 'def held($none): if . == [] then [$none] else . end;
+		.hooks | to_entries[] | .key as $event | (.value | held({hooks: []}))[] | (.matcher // "*") as $matcher |
+		(.hooks | held({command: "no hook"}))[] | "\($event) \($matcher) \(.command)"' "$SHOW" | grep -E "$ONLY"
 	git status --porcelain --untracked-files=no)
 [ "$got" = "${EXPECT:-}" ] || diff <(printf '%s\n' "${EXPECT:-}") <(printf '%s\n' "$got")
 exit 0

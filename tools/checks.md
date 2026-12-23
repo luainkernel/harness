@@ -874,9 +874,11 @@ event and one matcher, and the groups are ordered by them, since Claude Code run
 parallel and an order carries nothing. A command no script declares is a group of a `.agents/hooks.json`, a
 `hooks` object of the settings' own shape, appended to the groups of its event: the project's, then the
 layer's and the harness's, a command of a mount's naming its script as `"$CLAUDE_PROJECT_DIR/<path>"` or
-`"$CLAUDE_PROJECT_DIR"/<path>`, which is written under the mount's path. A script of a mount whose path the
-`converging` key of the layer above it lists, a file or the directory that holds it, the project's own tree
-where it is that layer, is left to the layer's copy at that path for the events the copy declares, which
+`"$CLAUDE_PROJECT_DIR"/<path>`, which is written under the mount's path. A command of a mount's that names no
+script so is the mount's own and is not written: a layer's inline check of what it mounts read, from the root
+of a project behind it, a path the project does not hold, and refused every tool call there. A script of a
+mount whose path the `converging` key of the layer above it lists, a file or the directory that holds it, the
+project's own tree where it is that layer, is left to the layer's copy at that path for the events the copy declares, which
 `hooks.sh` decides for `wired.sh` too: with both wired each call was held to the copy and to the mount's, and
 settings that wired the copy's alone failed `--check` (luainkernel/harness#662). The events the copy does not
 declare are wired from the mount's script (luainkernel/harness#817), and a listed path with no copy, or with
