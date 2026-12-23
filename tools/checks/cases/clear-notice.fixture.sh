@@ -17,7 +17,7 @@
 
 dir=$1
 
-notice() { printf -- '---\n\n# 🧹🧹🧹 PODE LIMPAR A SESSÃO 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `fresh.md`\n%s\n---\n' "${1:+$1$'\n'}"; }
+notice() { printf -- '---\n\n# 🧹🧹🧹 THE SESSION CAN BE CLEARED 🧹🧹🧹\n\n1. `/clear`\n2. `continue`\n\nHand-off: `fresh.md`\n%s\n---\n' "${1:+$1$'\n'}"; }
 reply() { jq -nc --arg text "$1" '{type: "assistant", message: {role: "assistant", content: [{type: "text", text: $text}]}}'; }
 human() { jq -nc '{type: "user", timestamp: "2026-12-17T09:30:00Z", message: {role: "user", content: "continue"}}'; }
 wake() { jq -nc --arg text "<task-notification>
@@ -28,7 +28,7 @@ launch() { jq -nc --arg text "Workflow launched in background. Task ID: $1" '{ty
 
 printf 'Recebi o resultado, sigo com o próximo passo.\n' > "$dir/plain.txt" || exit 1
 notice '' > "$dir/notice.txt" || exit 1
-notice 'Em andamento, cujo retorno acorda a sessão: wrun1' > "$dir/flight.txt" || exit 1
+notice 'In flight, whose return wakes the session: wrun1' > "$dir/flight.txt" || exit 1
 echo > "$dir/fresh.md"
 echo > "$dir/stale.md"
 touch -d '2026-12-17T10:05:00Z' "$dir/fresh.md" || exit 1
@@ -39,7 +39,7 @@ touch -d '2026-12-17T09:00:00Z' "$dir/stale.md" || exit 1
 { cat "$dir/unwritten.jsonl"; human; reply 'Segue.'; wake wrun1; } > "$dir/spoken.jsonl" || exit 1
 { human; reply 'Segue com o próximo passo.'; wake wrun1; } > "$dir/plain.jsonl" || exit 1
 { cat "$dir/woken.jsonl"; reply "$(notice '')"; wake wrun2; } > "$dir/chain.jsonl" || exit 1
-{ human; launch wrun1; reply "$(notice 'Em andamento, cujo retorno acorda a sessão: wrun1')"; wake wrun2; } > "$dir/flight.jsonl" || exit 1
+{ human; launch wrun1; reply "$(notice 'In flight, whose return wakes the session: wrun1')"; wake wrun2; } > "$dir/flight.jsonl" || exit 1
 { human; launch wrun1; reply "$(notice '')"; wake wrun1; } > "$dir/returned.jsonl" || exit 1
 cp "$dir/notice.txt" "$dir/a=b.txt" || exit 1
 exit 0
