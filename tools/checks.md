@@ -1610,6 +1610,18 @@ it passes, whatever size it states. The reason over each rival, from its "over A
 apart, the first with what stands before it, so a merit over one rival does not carry a size over another.
 A span quoted counts there as a word, "adds `RCU_LOCKDEP_WARN` in one line" naming what it adds. The
 reading errs to passing: a wording of the tie or a word of no gain it does not know is read as a gain.
+That the option meets the need, keeps a contract or leaves the tests as they are ties it too.
+An option is put ahead in words no recommendation opens with, "escolho (b), é a menor mudança", "I'd pick
+(b), the minimal change", "(b) The one-line fix.", so the size is also read on three more lines
+(luainkernel/harness#801): one with a verb of choosing, "recomendo", "escolho", "prefiro", "recommend",
+"prefer", "choose", "I'd pick", from that line to the end of its paragraph; one that opens with an option's
+letter, to the next such line; and the line of a merit, which ends an option's. The other readings of a
+recommendation, the ID and the `🔎` line among them, are not asked of these. A line with no verb names its
+option ahead only by a size that praises it, the smallest, the minimal, less, fewer, half, one line:
+"(a) Two functions." describes, and "(a) Custa uma linha no Makefile." states a cost and passes, as does any
+such line that says an option costs, needs, takes or adds. A label with such a size and nothing else,
+"(a), the smallest change.", is named, since it says nothing of what the option changes; one that says it
+is the smallest change that makes the defect unreachable, with what it changes, passes.
 No phrase shows the incidence and the users, so the first two are asked of every decision, whatever its
 words: a line above its recommendation that opens with `🔎` answers each question
 of a row of a second table, whether a run reproduced it or only a reading found it, and who uses the path in

@@ -109,6 +109,43 @@ fails	Recommendation: A, because over B it never sleeps and over C it is 40 line
 fails	Recommendation: A, because over B and over C it is 40 lines shorter.
 silent	Recommendation: A, because over B and over C it never sleeps, in 40 lines.
 
+# a size puts an option ahead in words no recommendation opens with (luainkernel/harness#801): a line with a
+# verb of choosing, or one that opens with an option's letter, in Portuguese and in English
+fails	Escolho (b), é a menor mudança.
+fails	Prefiro (b): uma linha só no Makefile.
+fails	Prefiro (b), é uma linha no `Makefile`.
+fails	Recomendo (b), é menos código que as outras.
+fails	I recommend B: the smallest change that meets the need.
+fails	I'd pick (b), the minimal change.
+fails	I prefer B, it is one line.
+fails	I'd choose B: less code than the others.
+fails	A menor mudança é (b), por isso a recomendo.
+fails	(c) The fewest lines of the three.
+fails	(b) The one-line fix.
+fails	(a), the smallest change.
+fails	(b) É uma linha no Makefile.
+fails	(a) É a menor mudança, por isso a recomendo.
+fails	(a) E uma linha so no Makefile.
+# that an option keeps a contract or leaves the tests as they are is no gain beside its size
+fails	Escolho (b): menos código, e mantém os dois contratos.
+fails	(b) The smallest change, and the tests stay.
+fails	(b) Menos codigo, e os testes ficam como estao.
+# a line that opens with the verb, or the line of a merit, ends an option's line
+fails	A) Refuse the call.\nB) Keep the call.\nEscolho (b), é a menor mudança.
+fails	B) The smallest change.\n🔎 defect: A run reproduced it; the tree and the consumers use it.
+# a size as a cost, a count that describes an option and a line that puts none ahead pass
+silent	(a) Custa uma linha no Makefile.
+silent	(a) It costs one line in the Makefile.
+silent	(a) Two functions.
+silent	(a) Keeps the contract.
+silent	The fixup is one line, and the suite now fails without it.
+silent	A correção é a menor mudança que torna o defeito inalcançável, e o gate passou.
+silent	(a) É a menor mudança que torna o defeito inalcançável: recusa a chamada no registro.
+# a gain beside a size passes, on its line or further in the paragraph a verb does not cut
+silent	Escolho (a): é a menor mudança e pega o deadlock que (b) deixa passar.
+silent	(a) The smallest change,\nand I recommend it since it catches the leak.
+silent	Recommendation: A, because over B it is the smallest change,\nwhich I recommend since it catches the leak.
+
 # the merit is asked of every decision, whatever the words of its reason (luainkernel/harness#626): a line
 # above its recommendation, which opens with the mark 🔎, says whether a run
 # reproduced what reaching the defect takes or only a reading found it, and who uses the path, in the tree
