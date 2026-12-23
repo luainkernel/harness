@@ -16,7 +16,8 @@
 # session's settings set LUNATIK_CONSUMERS, a relative path in it read from the fixture's directory and
 # a `\n` in it a newline, as HARNESS_MOUNTS holds a repository a line; a
 # `# transcript: <path>` line gives them the transcript_path of the session's calls, read from there too,
-# and `# transcript:` takes it away; a `# cwd: <path>` line gives them that cwd, the directory a
+# and `# transcript:` takes it away; a `# scratchpad: <path>` line gives them that scratchpad_dir, and
+# `# scratchpad:` takes it away; a `# cwd: <path>` line gives them that cwd, the directory a
 # session's cd left, in place of the fixture's directory, a relative path read from there, and
 # `# cwd:` takes it away.
 # A `# event: <event>` line makes the cases after it inputs of a hook Claude Code runs at <event>, the
@@ -160,6 +161,7 @@ for cases in "$@"; do
 	tool=Bash
 	agent=
 	transcript=
+	scratchpad=
 	casecwd=
 	envs=()
 	: > "$answers"
@@ -173,6 +175,7 @@ for cases in "$@"; do
 			"# tool: "*) tool=${want#\# tool: }; continue ;;
 			"# agent:"*) agent=${want#\# agent:}; agent=${agent# }; continue ;;
 			"# transcript:"*) transcript=${want#\# transcript:}; transcript=${transcript# }; continue ;;
+			"# scratchpad:"*) scratchpad=${want#\# scratchpad:}; scratchpad=${scratchpad# }; continue ;;
 			"# cwd:"*) casecwd=${want#\# cwd:}; casecwd=${casecwd# }
 				[[ -z $casecwd || -z $cwd || $casecwd == /* ]] || casecwd=$cwd/$casecwd; continue ;;
 			"# env: "*) setting=${want#\# env: }; envs+=("${setting//\\n/$'\n'}"); continue ;;
@@ -223,7 +226,7 @@ for cases in "$@"; do
 				read -ra words <<< "$value"
 				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null < /dev/null)
 			else
-				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg form "$form" --arg value "$sent" --arg description "$description" --arg agent "$agent" --arg transcript "$path" --arg cwd "${casecwd:-$cwd}" \
+				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg form "$form" --arg value "$sent" --arg description "$description" --arg agent "$agent" --arg transcript "$path" --arg scratchpad "$scratchpad" --arg cwd "${casecwd:-$cwd}" \
 				'(if $event == "none" then {} else {session_id: "cases", hook_event_name: $event} end)
 				+ if $event == "UserPromptSubmit" then {prompt: $value}
 				elif $event == "Stop" then {stop_hook_active: false}
@@ -240,7 +243,8 @@ for cases in "$@"; do
 				+ if $event == "PostToolUse" then {tool_response: (if $input.file_path then {filePath: $input.file_path} else {} end)}
 				else {} end end
 				+ if $agent == "" then {} else {agent_id: $agent} end
-				+ if $transcript == "" then {} else {transcript_path: $transcript} end + if $cwd == "" then {} else {cwd: $cwd} end' |
+				+ if $transcript == "" then {} else {transcript_path: $transcript} end
+				+ if $scratchpad == "" then {} else {scratchpad_dir: $scratchpad} end + if $cwd == "" then {} else {cwd: $cwd} end' |
 				(cd "$run" && { [ "$event" = PreToolUse ] || export CLAUDE_PROJECT_DIR=$PWD; } &&
 					env "${envs[@]}" timeout "$limit" bash "$guard") 2> /dev/null)
 			fi

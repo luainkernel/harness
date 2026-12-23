@@ -1204,6 +1204,20 @@ two components down, never the directory beside it. The build of #2080's run rem
 under the runs in flight, and the next build found its defect patches gone (#2123). `SCRATCH_OK=1`
 removes one known to hold nothing of another run's.
 
+`scratchpad-guard.sh`, wired before a shell call and before Write and Edit, refuses a subagent's write of a file at
+the root of the session's scratchpad, the directory the hook input names as `scratchpad_dir`, and names the
+directory of the agent's own to write under, its `agent_id` there. The scratchpad is the one every agent of a
+session is told to use, so an agent that hands `git commit -F` a message, or runs a script by its path, may read
+what another wrote under that name, and a sentence of the prompt does not keep it from doing so. It refuses the root and not every path outside the agent's own
+directory: a root name, `msg` or `body.md`, is the one two agents pick alike, while a directory an agent makes is
+named after its work, and the guard cannot tell that name from another. A write is a Write or an Edit's file and
+what `call_writes` of `commands.sh` reads of a shell call, a redirection, a `cp`, `mv`, `ln`, `install`, `tee`,
+`truncate`, `sed -i` or `dd`, a copy into the scratchpad directory itself among them, since its file lands at the
+root, and a directory copied there is refused with it. A read, the session's own calls, which carry no `agent_id`,
+a write a program makes of itself and an input with no `scratchpad_dir`, which Claude Code sends from
+2.1.257, pass. Its cases give the guard that field with a
+`# scratchpad:` line.
+
 `cd-guard.sh`, wired before a shell call, refuses one whose working directory, the `cwd` the hook input
 carries, which follows the session's `cd`, lies under the checkout other than its root, until a call
 opens with `cd` back to the root: Claude Code keeps the directory a `cd` leaves for every later call,
