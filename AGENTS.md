@@ -147,9 +147,9 @@ issue: "isso foi um escape grave de dimensao" (#2567).
   order to stop is confirmed the same way, unless it names the run and says to stop it: "SEMPRE antes
   de interromper algo confirme comigo" (luainkernel/harness#518, `tools/checks/stop-guard.sh`).
 * A fact the maintainer states is taken as given and acted on, not verified back: "#736 is merged"
-  ends a question rather than opening one, and re-arguing the point it settles spends the exchange
-  on what is already decided. A state you assert yourself is the other way round, and *Verify, do not
-  assume* governs it: read it before writing it.
+  ends a question, and re-arguing it reopens what is decided. A state you assert yourself falls under
+  *Verify, do not assume*: read it before writing it. A limit a summary gives as his without his
+  words or their source is the session's own.
 * A call the conventions here already settle is made, not escalated: decide it, note it in a line, and
   move on. A question is for a genuine fork — where the answer changes the outcome and no rule,
   precedent, or test resolves it.
