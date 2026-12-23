@@ -65,6 +65,244 @@ silent	\tprobe, err := pgconn.ParseConfig("pa\x73sword=" + pa\x73swordProbe + " 
 fails	\tconninfo := "host=db " + "pa\x73sword=" + "hunter2"
 fails	\t\t{"a pa\x73sword", cluster.Database(t) + " pa\x73sword=secret", "", pa\x73swordRule},
 
+# in a file of code a key whose value is a name, a call, a type, a comparison or a keyword holds no password,
+# and one whose value is a quoted text, a number or a text on the next line does
+# file: signin.lua
+silent	local pa\x73sword = require("agent.secret")
+silent	self:open({pa\x73sword = RIGHT})
+silent	if self.pa\x73sword:verify(given) then
+silent	if pa\x73sword == nil or pa\x73sword == "" then
+silent	raise(403, "the pa\x73sword is wrong")
+silent	io.write("pa\x73sword: ")
+silent	connect("pa\x73sword=" .. secret)
+fails	local pa\x73sword = "hunter2"
+fails	self:open({name = name, pa\x73sword = "hunter2"})
+fails	if pa\x73sword == 'hunter2' then
+fails	local pa\x73sword = [[hunter2]]
+fails	local pa\x73sword = [==[hunter2]==]
+fails	local pa\x73sword = os.getenv("X") or "hunter2"
+fails	local pa\x73sword = "" .. "hunter2"
+fails	local pa\x73sword = 12345678
+fails	local pa\x73sword =\n\t"hunter2"
+fails	connect("host=db pa\x73sword=hunter2")
+fails	raise(403, "the pa\x73sword is hunter2")
+fails	-- pa\x73sword: hunter2
+fails	--[[\npa\x73sword: hunter2\n]]
+fails	local s = [[\npa\x73sword=hunter2\n]]
+silent	--[[ a note ]] local pa\x73sword = secret
+silent	local pa\x73sword = first\nlocal pa\x73sword = second
+silent	ask({pa\x73sword = secret}, name or "root")
+# a text anywhere in the value is one, but for an argument, an index and a side of a comparison
+fails	local pa\x73sword = ok and "hunter2" or nil
+fails	local pa\x73sword = prefix .. "hunter2"
+fails	local pa\x73sword = "" or "hunter2"
+fails	local pa\x73sword = f({a = 1}) or "hunter2"
+fails	local pa\x73sword = {value = "hunter2"}
+fails	local pa\x73sword = os.getenv("X") or [[hunter2]]
+fails	local pa\x73sword = os.getenv("X") or 12345678
+fails	local user, pa\x73sword = name, "hunter2"
+silent	local pa\x73sword = mode == "x" and first or second
+silent	if pa\x73sword == given then ok = "yes" end
+silent	local pa\x73sword = names["db"].text
+# a value goes on past its line after an operator, a comment or before an operator that opens the next line
+fails	local pa\x73sword = os.getenv("X") or\n\t"hunter2"
+fails	local pa\x73sword = os.getenv("X")\n\tor "hunter2"
+fails	local pa\x73sword = -- a default\n\t"hunter2"
+fails	connect("host=db pa\x73sword=" ..\n\t"hunter2")
+fails	connect("host=db \x5cz\n\tpa\x73sword=hunter2")
+silent	local pa\x73sword = secret\nlocal name = "root"
+fails	local pa\x73sword = os.getenv("X")\n\t-- a default\n\n\tor "hunter2"
+fails	local pa\x73sword = mode == "x" and "hunter2" or nil
+fails	local pa\x73sword = nil or "hunter2"
+fails	connect("pa\x73sword=" .. (os.getenv("X") or "hunter2"))
+fails	expect({["pa\x73sword: "] = "hunter2"})
+silent	if ok then\n\tpa\x73sword = secret\nelse\n\tname = "root"\nend
+silent	local pa\x73sword = secret\norder = "root"
+# file: signin.go
+silent	\tKey, pa\x73sword := cfg.pa\x73swordey, cfg.Secret
+silent	\tif pa\x73sword == "" {
+silent	\treturn fmt.Sprintf("host=%s pa\x73sword=%s", host, secret)
+fails	\tpa\x73sword := "hunter2"
+fails	\tdsn := `\npa\x73sword=hunter2\n`
+fails	\tdsn := "pa\x73sword=%shunter2"
+fails	\t/*\n\tpa\x73sword: hunter2\n\t*/
+fails	\tpa\x73sword := []byte("hunter2")
+fails	\tpa\x73sword := []string{"hunter2"}
+fails	\tpa\x73sword := cmp.Or(os.Getenv("X"), "hunter2")
+fails	\tpa\x73sword := flag.String("p", "hunter2", "the text")
+silent	\tpa\x73sword := flag.String("p", "", "the text")
+silent	\tpa\x73sword := cfg.String("db.text")
+fails	\tpa\x73sword := []string{\n\t\tcfg.Secret,\n\t\t"hunter2",\n\t}
+fails	\tdb := Input{Pa\x73sword: aws.String("hunter2")}
+fails	\tpath := strings.Trim(given, `\x5c`)\n\tdsn := `\npa\x73sword=hunter2\n`
+# file: signin.ts
+silent	function open(pa\x73sword: string) {
+silent	const { pa\x73sword } = body; if (pa\x73sword === "") return `pa\x73sword=${pa\x73sword}`
+fails	function open(pa\x73sword: string = "hunter2") {
+fails	const pa\x73sword = process.env.X ?? "hunter2"
+fails	const pa\x73sword = local ? "hunter2" : secret
+fails	const pa\x73sword = local ? secret : "hunter2"
+# a quote in a regular expression opens no string, a template inside another ends neither, and a text in a
+# string quoted otherwise is read as the string's
+silent	const r = /["]/;\nconst pa\x73sword = secret;
+silent	const r = /pa\x73sword="([^"]*)"/.exec(given);
+fails	const r = given.split(/"/); const pa\x73sword = "hunter2";
+fails	const r = given.split(/[/`]/);\nconst s = `\npa\x73sword=hunter2\n`;
+fails	const s = `a ${ok ? `b pa\x73sword=hunter2` : ""}`;
+fails	const s = `a ${ok ? `b` : ""}`;\nconst t = `\npa\x73sword=hunter2\n`;
+silent	const s = `a ${ok ? `b` : ""}`; const pa\x73sword = secret;
+fails	const s = `{"pa\x73sword": "hunter2"}`;
+fails	const pa\x73sword: string =\n  "hunter2";
+fails	const pa\x73sword = (process.env || {}).X || "hunter2";
+fails	const pa\x73sword = cond ? f(a, b) : "hunter2";
+fails	const o = { pa\x73sword: { type: String, default: "hunter2" } };
+fails	const s = `use \x5c`pa\x73sword=hunter2\x5c` here`;
+silent	const o = { pa\x73sword: { type: "string" } };
+silent	const pa\x73sword = await ask("Which?");
+silent	const s = `pa\x73sword=${encodeURIComponent(given)}`;
+fails	const pa\x73sword = trim(process.env.X || "hunter2");
+fails	const pa\x73sword = `${process.env.X}` || "hunter2";
+fails	const o = { pa\x73sword: z.string().default("hunter2") };
+silent	const checkPa\x73sword = (given) => {\n  const value = "root"\n}
+fails	const checkPa\x73sword = () => { return "hunter2" };
+# file: signin.js
+fails	return <p>pa\x73sword: hunter2</p>;
+fails	return <p>\npa\x73sword: hunter2\n</p>;
+# file: signin.c
+silent	const char *pa\x73sword = argv[1];
+fails	const char *pa\x73sword = "hunter2";
+fails	const char *s = "host=db \x5c\npa\x73sword=hunter2";
+fails	const char *s = "host=db \x5c\x0d\npa\x73sword=hunter2";
+fails	const char *pa\x73sword = (const char *)"hunter2";
+fails	const char *pa\x73sword = \x5c\n\t"hunter2";
+fails	const char *pa\x73sword = "" "hunter2";
+fails	const char *pa\x73sword = PREFIX "hunter2";
+fails	const char *s = "pa\x73sword: "\n\t"hunter2";
+silent	/* Define to 1 */ const char *pa\x73sword = secret;
+# file: signin.cpp
+fails	auto s = R"(\npa\x73sword=hunter2\n)";
+fails	auto s = R"x(\na)"\npa\x73sword=hunter2\n)x";
+silent	auto s = R"(a)"; auto pa\x73sword = secret;
+# file: signin.py
+silent	if pa\x73sword is None:
+silent	def open(name, pa\x73sword=None):
+silent	if pa\x73sword:
+silent	    elif not pa\x73sword:
+silent	connect(pa\x73sword=pa\x73sword, host=host or "localhost")
+silent	s = "pa\x73sword={}".format(secret)
+silent	pa\x73sword = os.environ.get("X", "")
+silent	pa\x73sword = config.get("db", "text")
+silent	pa\x73sword = Prompt.ask(\n    "text")
+silent	pa\x73sword = [\n    os.environ["X"],\n]\nname = [\n    "root",\n]
+fails	pa\x73sword = os.environ.get("X", "hunter2")
+fails	pa\x73sword: str = Field(default="hunter2")
+fails	pa\x73sword = b"hunter2"
+fails	pa\x73sword = secret if ok else "hunter2"
+fails	s = '''\npa\x73sword: hunter2\n'''
+fails	s = 'it\x5c's'; pa\x73sword = 'hunter2'
+fails	pa\x73sword = [  # a list\n\n    "hunter2",\n]
+fails	pa\x73sword = [\n    os.environ["X"],\n    "hunter2",\n]
+fails	pa\x73sword = os.environ.get(\n    "X",\n    "hunter2",\n)
+silent	pa\x73sword = os.environ.get(\n    "X"\n)
+fails	pa\x73sword = secret if mode == "x" else "hunter2"
+fails	pa\x73sword = None if ok else "hunter2"
+silent	if ok:\n    pa\x73sword = secret\nelse:\n    name = "root"
+silent	pa\x73sword: str\n"""a note"""
+fails	pa\x73sword = secret  # was "hunter2"
+silent	pa\x73sword = secret  # what the server's own file gives
+fails	run(events={"pa\x73sword: ": "hunter2"})
+# file: signin.json
+silent	{"pa\x73sword": true, "session": "pa\x73sword"}
+silent	{"pa\x73sword": null}
+silent	{"pa\x73sword": {"type": "string"}}
+fails	{"pa\x73sword": {"type": "string", "default": "hunter2"}}
+fails	{"pa\x73sword": ["hunter2"]}
+fails	{"pa\x73sword": [\n  "hunter2"\n]}
+silent	{"pa\x73sword": [\n  {\n    "type": "string"\n  }\n]}
+fails	{"pa\x73sword": 12345678}
+fails	{pa\x73sword: hunter2}
+fails	{"pa\x73sword": truehunter2}
+fails	{"pa\x73sword": [true, "hunter2"]}
+fails	{\n  "pa\x73sword": {\n    "type": "string",\n    "value": "hunter2"\n  }\n}
+silent	{\n  "pa\x73sword": {\n    "type": "string"\n  },\n  "name": {\n    "default": "root"\n  }\n}
+silent	{"pa\x73sword": "${DB}"}
+# in a script and a Makefile one parameter or one command the shell expands is no literal, and it is one
+# with a text beside it, as a default or in single quotes
+# file: signin.sh
+silent	pa\x73sword="$1"
+silent	pa\x73sword=${1:?usage}
+silent	pa\x73sword=$(ask)
+silent	[ "$pa\x73sword" = "$other" ]
+silent	psql "host=db pa\x73sword=$secret user=x"
+silent	read -rsp "pa\x73sword: " secret
+silent	read -rsp 'pa\x73sword: ' secret
+silent	local pa\x73sword=
+silent	: "${pa\x73sword:?set it}"
+silent	[ -z "${pa\x73sword:-}" ]
+fails	: "${pa\x73sword:=hunter2}"
+fails	: "${pa\x73sword:-hunter2}"
+fails	pa\x73sword="$1"hunter2
+fails	pa\x73sword=${1:-hunter2}
+fails	pa\x73sword="${USER}@123"
+fails	pa\x73sword=$USER!2024
+fails	pa\x73sword="$1"'hunter2'
+fails	pa\x73sword="$1 hunter2"
+fails	pa\x73sword=$(ask)hunter2
+fails	pa\x73sword=$(ask || echo hunter2)
+silent	pa\x73sword=$(echo "$x" | sha256sum)
+silent	pa\x73sword=$(printf '%s' "$x" | sha256sum)
+fails	pa\x73sword=$(printf '%s' 'hunter2' | sha256sum)
+fails	pa\x73sword=$(base64 -d <<< hunter2)
+silent	pa\x73sword=$(base64 -d <<< "$x")
+fails	pa\x73sword=$(ask)'hunter2'
+fails	pa\x73sword=$(ask)/hunter2
+fails	pa\x73sword=$(ask "$(name)")hunter2
+fails	pa\x73sword="$(ask) hunter2"
+silent	psql "pa\x73sword=$(ask) user=x"
+silent	curl -d "pa\x73sword=$secret&user=x"
+fails	pa\x73sword='$hunter2'
+fails	pa\x73sword=hunter2
+# file: Makefile
+silent	pa\x73sword = $(SECRET)
+fails	pa\x73sword = hunter2
+fails	pa\x73sword = $(SECRET)hunter2
+fails	pa\x73sword = $(or $(SECRET),hunter2)
+# in any other file a word with no quotes is a literal; an empty text, a placeholder and a sentence that
+# tells of the password are none
+# file: signin.yml
+silent	pa\x73sword: ${{ secrets.DB }}
+silent	pa\x73sword: ${DB}
+silent	pa\x73sword: "${DB}"
+silent	pa\x73sword: "{{ vault_text }}"
+silent	pa\x73sword: null
+fails	pa\x73sword: null-hunter2
+fails	pa\x73sword: "{{ vault_text }}hunter2"
+fails	pa\x73sword: "${DB} hunter2"
+silent	pa\x73sword: ""
+fails	pa\x73sword: secret
+fails	pa\x73sword: $hunter2
+fails	pa\x73sword: ${DB}hunter2
+fails	pa\x73sword: ${DB}@123
+fails	pa\x73sword: %s-hunter2
+fails	pa\x73sword='..hunter2'
+fails	pa\x73sword: "" hunter2
+fails	pa\x73sword: ${{ 'hunter2' }}
+# file: signin.md
+silent	The pa\x73sword is missing, or the pa\x73sword is set.
+silent	The pa\x73sword is required.
+fails	The pa\x73sword is required: hunter2
+fails	The pa\x73sword is required by the server: hunter2
+silent	The pa\x73sword is wrong", "code": 3
+fails	The pa\x73sword is set to hunter2
+fails	The pa\x73sword is wrong-hunter2
+fails	The pa\x73sword is the one below
+# a kind of file the rule does not name is read as text
+# file: signin.rs
+fails	let pa\x73sword = secret;
+# file: Signin.java
+silent	String s = "pa\x73sword=" + secret;
+fails	String s = "pa\x73sword=" + "hunter2";
+
 # a literal shaped like an Anthropic API key or a Slack token, at its bound and one character short of it
 # file: deploy.env
 fails	KEY=s\x6b-ant-api03-ABcd_efghi
@@ -105,6 +343,7 @@ fails	Read https://www.example.com/x and /ho\x6de/someone/notes.
 named	gone.txt
 named	deps
 silent	clean.txt
+silent	long.lua
 # a clone named after a directory the tree carries is not flagged, though git quotes the path that shows it
 # env: LUNATIK_CONSUMERS=/srv/clonex
 # file: notes.txt
@@ -117,3 +356,8 @@ silent	the clonex module
 fails	-leak.txt
 # env: CHECK_STAGED=1
 fails	-built.o
+# a file the reader of code fails on is read as it stands
+# env: BASH_ENV=awkless.sh
+# env: CHECK_STAGED=
+# file: signin.lua
+fails	local pa\x73sword = "hunter2"

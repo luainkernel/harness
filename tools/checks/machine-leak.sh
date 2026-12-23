@@ -16,6 +16,24 @@
 # reach a terminal, a CI log and a pull request annotation. Binaries and files it
 # cannot read are skipped, so callers can pass any path.
 #
+# The rule of passwords refuses a literal after a key. In a file of code, by the extensions keyed() lists,
+# that is a quoted text or a number in the value, read across lines to its end, since a word with no
+# quotes there is a name, a call, a type or a keyword (machine-leak.awk). In its strings and its comments,
+# and in every other file, a word with no quotes is a literal too, but for the shapes listed beside the
+# pattern below. A password still passes:
+#   - as the argument of a call after the key, but for one after an or, a || or a ??, a default, a value or a
+#     fallback by its name, what a read of the environment or of a flag falls back to and a text a type
+#     converts;
+#   - as the argument that fills a %s or a {} after the key, or as a name between the braces;
+#   - as a word of a command the shell expands after the key, but for one it echoes or reads from a <<<;
+#   - as a member with a name of a table or an object the value opens, but for one named value or default;
+#   - in a comment beside a value that is no literal, but for a quoted text where the comment ends the line;
+#   - after the "is" of a sentence and one of the words listed below, but for what a colon gives;
+#   - past a text of the code that ends at the key, as the answer after the question a program asks, but for
+#     the text joined to it or next to it and one after an or;
+#   - in the body of a function after the key, but for a text it returns at once;
+#   - past a quote in a JavaScript regular expression that follows a parenthesis.
+#
 # The private repositories come from LUNATIK_CONSUMERS, a colon separated list
 # of the machine's clones of them, and that rule is silent where the variable is
 # unset: the names live on the machine holding the clones, the only one that can
@@ -36,7 +54,8 @@
 # Usage: bash tools/checks/machine-leak.sh <file>...
 #        CHECK_STAGED=1 bash tools/checks/machine-leak.sh <file>...
 
-. "$(dirname "$(readlink -f "$0")")/project.sh"
+here=$(dirname "$(readlink -f "$0")")
+. "$here/project.sh"
 vendored=$(project_conf vendored)
 
 status=0
@@ -64,11 +83,58 @@ if [ -n "$LUNATIK_CONSUMERS" ]; then
 fi
 
 # a password's key in any case before its separator, past the quote, escaped by any run of
-# backslashes, and the index's bracket that close a key code quotes; a key negated before a word, a
-# path or the end of the line, or closed by a quote and joined to a name by a +, holds no password,
-# and what follows it is still read
-key='[Pp][Aa][Ss][Ss]([Ww][Oo][Rr][Dd]|[Ww][Dd])(\\*["'\''])?]?[[:space:]]*(is|=|:)'
-unkeyed="s/(\\<no|\\<NO|No)[[:space:]]*${key}[[:space:]]*([[:alnum:]_.\/~]|\$)/\\5/g; s/${key}[\"'][[:space:]]*\\+[[:space:]]*([[:alpha:]_])/\\4/g"
+# backslashes, and the index's bracket that close a key code quotes
+word='[Pp][Aa][Ss][Ss]([Ww][Oo][Rr][Dd]|[Ww][Dd])(\\*["'\''])?]?[[:space:]]*'
+key="$word(is|=|:)"
+told='wrong|incorrect|invalid|missing|empty|unset|required|needed|not|never|read|kept|checked|hashed|stored|sent|text|too'
+# a placeholder another program fills, %s, {}, {name}, ${name}, ${call(name)}, {{ name }} or ${{ name }}, a
+# parameter the shell expands, and what ends a value after one: a text beside it is part of a password
+close='[:space:],;()}`\\&|<>'
+ended='([]['$close']|["'\'']+([].+%'$close']|$)|[.]([[:space:]"'\'']|$)|$)'
+filled='(%[sqvd]|\{[0-9]?\}|\$?\{[A-Za-z_][A-Za-z0-9_.]*(\([A-Za-z0-9_.]*\))?\}|\$?\{\{[^}"'\'']*\}\})'
+parameter='\$(\$?[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?]|\{[A-Za-z0-9_]+(:\?[^}]*)?\})'
+stop='([].,;)"'\'']|$)'
+# the keys that hold no password in any kind of file, and what follows one is still read: a key negated
+# before a word, a path or the end of the line; one closed by a quote and joined to a name by a +; one
+# before an empty text or a null; one before a placeholder; and one before "is" and a word that tells of the password, with no colon before the sentence ends
+unkeyed='s/(\<no|\<NO|No)[[:space:]]*'$key'[[:space:]]*([[:alnum:]_.\/~]|$)/\5/g
+	s/'$key'["'\''][[:space:]]*\+[[:space:]]*([[:alpha:]_])/\4/g
+	s/'$key'[=:]*[[:space:]]*(""|'\'\'')([[:space:]]*([],;:)}]|$))/\5/g
+	s/'$key'[=:]*[[:space:]]*(nil|null|None|NULL)'$ended'/\5/g
+	s/'$key'[=:]*[[:space:]]*'$filled$ended'/\6/g
+	s/'$key'[=:]*[[:space:]]*\\*["'\''`]'$filled'\\*["'\''`]'$ended'/\6/g
+	:told
+	s/'$word'is[[:space:]]+(('$told')('$stop'|[^[:alnum:]_:=-][^:]*'$stop')|set'$stop')/\3/
+	ttold'
+# those a script or a Makefile adds: a key before one parameter the shell expands; one before a command it
+# runs, but for a text beside the command, one it echoes or reads from a <<< and the default of make's or;
+# the question a script asks, which ends its text after the colon; one the line leaves empty; and ${name:-}
+# and ${name:?...}. nested is what a command holds, with one more inside it, and echoed what gives a text as
+# it stands
+nested='([^()]|\([^()]*\))*'
+echoed='((echo|printf)[[:space:]]+((-[[:alpha:]]+|["'\'']?%[a-z]["'\'']?)[[:space:]]+)*|<<<[[:space:]]*)'
+expanded='s/'$key'=*[[:space:]]*'$parameter$ended'/\6/g
+	s/'$key'=*[[:space:]]*"'$parameter'"'$ended'/\6/g
+	/'$key'=*[[:space:]]*("?\$\((or[[:space:]]|'$nested'('$echoed'["'\'']?[[:alnum:]]|\)"?('\''?[[:alnum:]]|[_.@!#%+\/:*-])))|"\$\('$nested'\)[[:space:]]+[[:alnum:]])/!s/'$key'=*[[:space:]]*"?\$\(/ /g
+	s/'$word':[[:space:]]+["'\'']([[:space:]]|$)/\3/g
+	s/'$word'=[[:space:]]*$//g
+	s/'$word':(-|\?[^}"'\'']*)\}/\3/g'
+
+# the lines of <src> with no key that holds no password, as the kind of <file> writes one; where it fails
+# its caller reads the file as it stands, since what it left unread would pass
+keyed() {
+	local kind
+	case "$file" in
+		*.lua) kind=lua ;;
+		*.py) kind=py ;;
+		*.json) kind=json ;;
+		*.go) kind=go ;;
+		*.c|*.cc|*.cpp|*.h|*.hpp|*.js|*.cjs|*.mjs|*.ts) kind=c ;;
+		*.sh|*.bash|*.mk|Makefile|*/Makefile) sed -E "$expanded; $unkeyed" "$src"; return ;;
+		*) sed -E "$unkeyed" "$src"; return ;;
+	esac
+	key=$key filled=$filled LC_ALL=C awk -v kind="$kind" -f "$here/machine-leak.awk" "$src" | sed -E "$unkeyed"
+}
 
 scan() {	# rule, pattern, what the rule says, the lines it reads where they are not the file's
 	local n
@@ -104,8 +170,8 @@ for file in "$@"; do
 			'an absolute path in a home directory names one machine; take it from an argument or $HOME' \
 			<(sed -E 's|https?://[A-Za-z0-9.:@_-]+[A-Za-z0-9._~:/@!$&*+,;=%-]*||g' "$src")
 	scan sudo-password "sudo([[:space:]]+-[[:alnum:]]+)*[[:space:]]+-[A-Za-z]*S|$key" \
-		'a password handed to sudo; a machine that needs one says so in its own untracked notes' \
-		<(sed -E "$unkeyed" "$src")
+		'a password, or one handed to sudo; a machine that needs one says so in its own untracked notes' \
+		<(set -o pipefail; keyed || cat "$src")
 	scan credential-file '\$\([[:space:]]*(cat|head|tr)[^)]*(token|secret|credential|passwd)' \
 		'a credential read out of a file; take it from the environment, as GH_TOKEN is taken'
 	scan url-credential '://[^/[:space:]]+:[^/[:space:]@]+@' \
