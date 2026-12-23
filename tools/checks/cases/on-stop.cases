@@ -11,6 +11,10 @@ block	A #12 mergeou.
 silent	Commitei e empurrei o branch.
 silent	D1 B: foi decisão sua, e o branch segue nela.
 silent	Lancei a #124 (o hook de parada).\n\nA suite da #123 (o guard de push) está rodando.
+# a command the session did not try, which handoff.sh reads in the transcript on-stop.sh exports
+# transcript: none.jsonl
+block	Rode isto:\n\n! sysctl -w kernel.hung_task_panic=1
+# transcript:
 # a decision with no line that answers its merit, whatever the words of its reason
 block	Decisão D61, onde ficam as perguntas:\nA) um txt no /tmp.\nB) no PENDING.md.\nRecomendação: D61 A, porque sobre B ele lê um arquivo só.
 # a recommendation that rests on what its option adds
