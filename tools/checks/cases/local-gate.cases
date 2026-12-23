@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the checkouts local-gate.fixture.sh builds, a run of every case failing on the one wrong case of c.sh
+# args
+# a document and a data file run no case
+# cwd: doc
+named	master
+# a script no other names runs its own cases alone, and they decide
+# cwd: own
+named	master
+# cwd: ownfail
+fails	master
+# and so does a cases file
+# cwd: casesfile
+fails	master
+# a script another sources, one another runs by its stem in a for list, one with no cases file, a file
+# under cases/ and a script removed run every case
+# cwd: lib
+fails	master
+# cwd: stem
+fails	master
+# cwd: lone
+fails	master
+# cwd: table
+fails	master
+# cwd: removed
+fails	master
+# the cases run again from a project that mounts the harness
+# cwd: mounted
+fails	master
+# and in an environment of their own, whatever the session exports
+# env: HARNESS_JUDGED=example/harness
+# cwd: session
+named	master
+# env: HARNESS_JUDGED=
+# each gate and test script fails the run
+# cwd: gate
+fails	master
+# cwd: wiring
+fails	master
+# cwd: extra
+fails	master
+# a cases file runs in parts, and no case of it is lost
+# cwd: big
+named	master
+# cwd: bigodd
+fails	master
+# cwd: bigeven
+fails	master
+# the base is merged into the head, as the workflow ran the merge of the two, and one that does not merge fails
+# cwd: own
+fails	moved
+fails	clash
+# a tree with something uncommitted is not run, and neither is a base that names no commit
+# cwd: dirty
+fails	master
+# cwd: own
+fails	nobase
+fails	master extra

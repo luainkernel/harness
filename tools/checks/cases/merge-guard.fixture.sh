@@ -59,7 +59,11 @@
 # the status, #91 failing its one workflow run and #92 with a fixup!; #93 is #90, #94 is #58, #97 changes a check
 # beside a test, #98 moves a check under tests/ and #99 changes AGENTS.md. #95 changes a test, unlabelled, and
 # #96 a check, labelled harness, its head carrying no status and named by a comment, both asked of a repository HARNESS_JUDGED names.
-# Every tree holds the submodules harness and
+# #100 to #103 and #106 change a check, their heads, a0 to a3 and a6 twenty times, carrying the agent-review status
+# and no workflow run, each with a comment that names its head: #100's holds the line local-gate.sh of this checkout
+# prints over the fixture of local-gate.cases, #101's the output of a run of it that fails, #102's no line of it,
+# #103's that line with a count of passed cases short of all and #106's the line of the run over another head. #104
+# changes local-gate.sh and #105 it with its cases, their heads as #29's. Every tree holds the submodules harness and
 # lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
@@ -107,6 +111,22 @@ variant 6767676767676767676767676767676767676767 true
 variant 6868686868686868686868686868686868686868 true
 variant 7676767676767676767676767676767676767676 sh -c "echo @NOTES.md >> CLAUDE.md"
 tar -czf tars/2020202020202020202020202020202020202020.tgz --transform 's,^pin,mount,' pin
+# the lines a run of local-gate.sh prints, over a pass and over a failure, and the comments that carry them
+bash "$harness/tools/checks/cases/local-gate.fixture.sh" "$PWD/gate" || exit 1
+passed=$(cd gate/own && bash "$harness/tools/checks/local-gate.sh" master)
+failed=$(cd gate/extra && bash "$harness/tools/checks/local-gate.sh" master)
+# <number> <pair> <text>: the comments of the pull request <number>, one that names its head, <pair> twenty
+# times, above <text> with that head where it names one after "at "
+commented() {
+	local head=$2$2$2$2$2$2$2$2$2$2$2$2$2$2$2$2$2$2$2$2
+	jq -n --arg body "On ${head:0:9}:"$'\n\n'"${3/at ????????????????????????????????????????/at $head}" \
+		'[{user: {login: "cases"}, body: $body}]' > "$1.json"
+}
+commented 100 a0 "$passed"
+commented 101 a1 "$failed"
+commented 102 a2 'The gate to run.'
+commented 103 a3 'local-gate: passed at 0000000000000000000000000000000000000000: cases 1 of 12'
+jq -n --arg body "On a6a6a6a6a:"$'\n\n'"$passed" '[{user: {login: "cases"}, body: $body}]' > 106.json
 cat > stub/gh <<'STUB'
 #!/bin/sh
 [ "$GH_TOKEN" = cases ] || exit 1
@@ -152,7 +172,15 @@ case "$*" in
 	*/pulls/2[78]/commits*) echo 'push-guard: name a case' ;;
 	*/issues/2[78]/comments*) echo 'The defect before and the case after, on 272727272' ;;
 	*/commits/2727*/status\ *) ;;
-	*/pulls/29\ *|*/pulls/3[0-9]\ *|*/pulls/4[1-9]\ *|*/pulls/5[01567]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
+	*/issues/10[0-36]/comments*) n=${*#*/issues/}; comments "$@" < "@DIR@/../${n%%/*}.json" ;;
+	*/pulls/10[0-36]\ *) n=${*#*/pulls/10}; n=a${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n$n" ;;
+	*/pulls/10[0-36]/files*) echo tools/checks/cases.sh ;;
+	*/pulls/10[0-36]/commits*) echo 'checks: name a case' ;;
+	*/actions/runs\?head_sha=a[0-36]a[0-36]*) ;;
+	*/pulls/104/files*) echo tools/checks/local-gate.sh ;;
+	*/pulls/105/files*) printf 'tools/checks/local-gate.sh\ntools/checks/cases/local-gate.cases\n' ;;
+	*/pulls/29\ *|*/pulls/3[0-9]\ *|*/pulls/4[1-9]\ *|*/pulls/5[01567]\ *|*/pulls/10[45]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
 	*/pulls/29/files*) echo tools/checks/machine-leak.sh ;;
 	*/pulls/30/files*) echo tools/checks/harness-mixed.sh ;;
 	*/pulls/31/files*) echo tools/checks/project.sh ;;
@@ -180,8 +208,8 @@ case "$*" in
 	*/pulls/55/files*) printf 'tools/checks/hooks.sh\ntools/checks/cases/settings.cases\n' ;;
 	*/pulls/56/files*) echo tools/checks/hooks.sh ;;
 	*/pulls/57/files*) echo .github/actions/checks/action.yml ;;
-	*/pulls/29/commits*|*/pulls/3[0-9]/commits*|*/pulls/4[1-9]/commits*|*/pulls/5[01567]/commits*) echo 'checks: name a case' ;;
-	*/issues/29/comments*|*/issues/3[0-9]/comments*|*/issues/4[1-9]/comments*|*/issues/5[01567]/comments*) echo 'The defect before and the case after, on 292929292' ;;
+	*/pulls/29/commits*|*/pulls/3[0-9]/commits*|*/pulls/4[1-9]/commits*|*/pulls/5[01567]/commits*|*/pulls/10[45]/commits*) echo 'checks: name a case' ;;
+	*/issues/29/comments*|*/issues/3[0-9]/comments*|*/issues/4[1-9]/comments*|*/issues/5[01567]/comments*|*/issues/10[45]/comments*) echo 'The defect before and the case after, on 292929292' ;;
 	*/commits/2929*/status\ *) ;;
 	*/pulls/14\ *) printf 'open\tmaster\tcases\t1414141414141414141414141414141414141414\n' ;;
 	*/pulls/15\ *) printf 'open\tmaster\tcases\t1515151515151515151515151515151515151515\n' ;;

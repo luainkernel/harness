@@ -759,7 +759,8 @@ suite, not the `README.md`, the C sources and the Makefiles a test's pull reques
 A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no workflow run, and a line `<owner>/<name> <ERE>` of
 `HARNESS_LOCAL_GATES` in the machine's environment names it: a comment of the posting account that
-names the head holds a line the ERE matches, the one the gate prints on a pass. Such a repository's
+names the head holds a line the ERE matches, the one the gate prints on a pass, with no full SHA in it but the
+head's, so a run over another head passes nothing. Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
 the classifier refused the session's `MERGE_OK=1` merge after his "ok" (2026-11-27); the names are the
 machine's, as those `LUNATIK_CONSUMERS` lists are. A repository a line `<owner>/<name>` of `HARNESS_JUDGED`
@@ -839,8 +840,8 @@ whose header declares none, and the line to write: a hook whose header holds no 
 nowhere and looks like one that found nothing, while a script of `tools/checks` with none is a plain check
 (luainkernel/harness#810). The word that opens the line is taken as the event, whether or not Claude Code
 runs one of that name. It reads the scripts and their headers through `hooks.sh`, which it sources.
-`gh_proved` lists `wired.sh`, the workflow and its action there instead, and
-`.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
+`gh_proved` lists `wired.sh`, `local-gate.sh`, which runs it on a machine, the workflow and its action there
+instead, and `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
 `tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project
 that mounts the harness wrote that list by hand, and a guard the harness adds reached a project only when
@@ -2139,6 +2140,40 @@ Its cases run over a fixture of a project with a file that is right, one with a 
 leaves out `CONVENTIONS.md`, one with a line of its own and one that is not there, a project whose
 `replaces` names `conventions` and a layer.
 
+
+## The local gate
+
+`tools/checks/local-gate.sh` runs on a machine what the `Checks` workflow runs over a pull request of this
+repository (luainkernel/harness#813), from the checkout of the harness that holds the change, against the base it
+merges into:
+
+    bash tools/checks/local-gate.sh origin/master
+
+It merges the base into the head, as the workflow runs the merge of the two, in a worktree it makes and drops, and
+there, in an environment of its own, since a session exports variables the guards read, `HARNESS_JUDGED` among
+them, it runs `pre-commit` over the change staged against the base, `wired.sh`, the cases of the files the change
+touches, `commands-test.sh`, `usage-cases.sh` and `decisions-render-cases.sh`, and then those cases again from a
+project that mounts the merge, as the workflow's second job does. A script with a cases file of its name, that file
+and its fixture run those cases alone where no other script names it, by its file name or in a `for` list; every
+other script and file under `cases/` runs every case, and a document, a workflow or a settings file none. A cases
+file of more than 150 cases runs in parts, and as many runs go at once as the machine has processors.
+
+A run that passes prints one line,
+
+    local-gate: passed at <head>: cases <n> of <n>
+
+and one that fails prints what failed and no such line; a tree with something uncommitted is not run.
+`merge-guard.sh` passes the merge of a head with no workflow run on that line, in a comment of the posting account
+that names the head, where `HARNESS_LOCAL_GATES` names it for this repository, a line of which is then
+
+    luainkernel/harness ^local-gate: passed at [0-9a-f]{40}: cases ([0-9]+) of \1$
+
+whose back-reference refuses a line whose count of passed cases is short of all.
+
+Of what the workflow runs it leaves out the install of `gawk` and `jq`, which the machine carries; the leak gate's
+own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a pending fixup, since
+`merge-guard.sh` refuses the merge of one; and `advisory.sh`, whose annotations fail nothing and which a review's
+packet carries.
 
 ## The Checks workflow
 

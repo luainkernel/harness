@@ -4,9 +4,9 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A guard decides a post, a push, a merge or a rewrite only where .claude/settings.json runs it, and a
-# change to that file merges on a proof (gh_proved) only as the Checks workflow runs this over it: an
-# edit that adds lines alone, "disableAllHooks", a matcher or "async", turns every guard off. Takes the
-# settings, default .claude/settings.json, read from the top of the checkout, and names a file that
+# change to that file merges on a proof (gh_proved) only as the Checks workflow or local-gate.sh runs this
+# over it: an edit that adds lines alone, "disableAllHooks", a matcher or "async", turns every guard off.
+# Takes the settings, default .claude/settings.json, read from the top of the checkout, and names a file that
 # does not parse as a JSON object, one that sets disableAllHooks or env, a hook that carries a key but type and
 # command, as async and timeout keep it from blocking, each hook a script of tools/checks or
 # .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter", that no hook of that
