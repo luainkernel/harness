@@ -63,14 +63,28 @@
 # Every tree holds the submodules harness and
 # lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
-# scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments. Under replaced/, a checkout whose .agents/harness.conf
-# replaces the merge convention. The gh fails for the repository example/gone. master.json, other.json and nobase.json are the bodies
+# scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments.
+# A repository declares no harness.conf but these, each on its default branch: example/gated a gate key,
+# example/adds none while the head of #204 and #205 declares a gate and judged=yes, example/loosened a gate the head
+# of #203 loosens, example/judges judged=yes, example/unjudged judged=no, example/replaced replaces=merge, and
+# example/workspace replaces=merge for its project plain, an answer GitHub does not give where CASES_DOWN is set; the
+# lookup of example/unread's fails. #201, #202 and #203 change a check or the harness.conf, their heads with no
+# workflow run and a comment naming each beside a gate's line, passing on #201 and failing on #202 and #203, and #204
+# beside a passing one; #205 to #208 are as #22, #205 of example/adds and #206 to #208 of the other three. #210, #211,
+# #215 and #216 change a check, their heads with no workflow run, the comment of #210 holding the line local-gate.sh
+# prints on a pass over its head, that of #211 one that counts a case short, that of #215 the line of another head
+# under its own and that of #216 the one of #210's kind. #212, #213 and #214 change .agents/harness.conf and #217 the
+# one a workspace holds for a project, each head named by a comment and #214's alone carrying the status. The head of
+# each of #201 to #217 is its number repeated, cut at forty. Under replaced/, a checkout of example/replaced whose
+# .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
+# the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
+# repository example/gone. master.json, other.json and nobase.json are the bodies
 # a branch merge sends with --input, and merge.graphql, read.graphql and merge.json the queries a GraphQL call reads.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
 
 harness=$(cd "$(dirname "$0")/../../.." && pwd)
-cd "$1" || exit 1
+. "$harness/tools/checks/cases/workspace.sh" "$1"
 printf cases > key
 printf '{"base": "master", "head": "b"}\n' > master.json
 printf '{"base": "other", "head": "b"}\n' > other.json
@@ -78,7 +92,38 @@ printf '{"head": "b"}\n' > nobase.json
 printf 'mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }\n' > merge.graphql
 printf 'query { viewer { login } }\n' > read.graphql
 printf '{"query": "mutation { mergeBranch(input: {}) { clientMutationId } }"}\n' > merge.json
-git init -q replaced && mkdir replaced/.agents && printf 'replaces=merge\n' > replaced/.agents/harness.conf || exit 1
+# a checkout <dir> whose origin is <url> and whose .agents/harness.conf replaces the merge convention
+replacing() {
+	git init -q "$1" && git -C "$1" remote add origin "$2" && mkdir "$1/.agents" && echo replaces=merge > "$1/.agents/harness.conf"
+}
+replacing replaced https://github.com/example/replaced.git && replacing added https://github.com/example/adds.git || exit 1
+for name in plain project; do
+	mkdir -p "workspace/.agents/projects/$name" && echo replaces=merge > "workspace/.agents/projects/$name/harness.conf" || exit 1
+done
+# <number>: the head of the pull request <number>
+head_of() {
+	printf "$1%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40
+}
+# <number> <text>: the comment of the posting account on the pull request <number> that names its head above <text>
+commented() {
+	local head
+	head=$(head_of "$1")
+	jq -n --arg body "On ${head:0:9}:"$'\n\n'"$2" '[{user: {login: "cases"}, body: $body}]' > "$1.json"
+}
+commented 201 'gates: pass:2 fail:0'
+commented 202 'gates: pass:1 fail:1'
+commented 203 'gates: pass:1 fail:1'
+commented 204 'gates: pass:2 fail:0'
+for n in 205 206 207 208; do
+	commented $n 'Evaluated: its gate fails where the base fails'
+done
+commented 210 "local-gate: passed at $(head_of 210): cases 12 of 12"
+commented 211 "local-gate: passed at $(head_of 211): cases 11 of 12"
+commented 215 "local-gate: passed at $(head_of 210): cases 12 of 12"
+commented 216 "local-gate: passed at $(head_of 216): cases 12 of 12"
+for n in 212 213 214 217; do
+	commented $n 'The defect before and the case after'
+done
 mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
 # the mount at the commit #58 to #66 pin: the scripts that write the settings and the CLAUDE.md, and one hook
 cp "$harness"/tools/{settings,claude-md}.sh pin/tools/ && cp "$harness"/tools/checks/{project,hooks}.sh pin/tools/checks/ || exit 1
@@ -119,7 +164,37 @@ comments() {
 	for arg; do [ "$prev" = --jq ] && filter=$arg; prev=$arg; done
 	jq -r "$filter"
 }
+# the harness.conf a repository declares on a ref, none but for these
+declared() {
+	case "$*" in
+		*repos/example/gated/contents/*/harness.conf\ *|*repos/example/loosened/contents/*/harness.conf\ *)
+			echo 'gate=gates: pass:[0-9]+ fail:0' ;;
+		*repos/example/loosened/contents/*\?ref=203*) echo 'gate=gates:' ;;
+		*repos/example/adds/contents/*\?ref=20[45]*) printf 'gate=gates:\njudged=yes\n' ;;
+		*repos/example/judges/contents/*/harness.conf\ *) echo judged=yes ;;
+		*repos/example/unjudged/contents/*/harness.conf\ *) echo judged=no ;;
+		*repos/example/replaced/contents/*) echo replaces=merge ;;
+		*repos/example/workspace/contents/.agents/projects/plain/harness.conf\ *)
+			[ -z "$CASES_DOWN" ] || { echo 'gh: Server Error (HTTP 500)' >&2; exit 1; }
+			echo replaces=merge ;;
+		*repos/example/unread/contents/*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
+		*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
+	esac
+}
 case "$*" in
+	*/contents/.agents/*harness.conf*) declared "$@" ;;
+	*/pulls/20[1-9]\ *|*/pulls/21[0-7]\ *) n=${*#*/pulls/}; n=${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/issues/20[1-9]/comments*|*/issues/21[0-7]/comments*) n=${*#*/issues/}; comments "$@" < "@DIR@/../${n%%/*}.json" ;;
+	*/pulls/20[124]/files*|*/pulls/21[0156]/files*) echo tools/checks/cases.sh ;;
+	*/pulls/203/files*|*/pulls/21[234]/files*) echo .agents/harness.conf ;;
+	*/pulls/217/files*) echo .agents/projects/plain/harness.conf ;;
+	*/pulls/20[5-8]/files*) printf 'deps/tool/check.sh\ntests/unit/check_test.lua\n' ;;
+	*/pulls/20[1-9]/commits*|*/pulls/21[0-7]/commits*) echo 'checks: name a case' ;;
+	*/issues/20[5-8]/labels*) echo harness ;;
+	*/commits/20[5-8]20[5-8]*/status\ *|*/commits/21[237]21[237]*/status\ *) ;;
+	*/actions/runs\?head_sha=20[5-8]20[5-8]*) echo failure ;;
+	*/actions/runs\?head_sha=20[1-4]20[1-4]*|*/actions/runs\?head_sha=21[0156]21[0156]*) ;;
 	*/pulls/53/commits*|*/issues/54/comments*) echo '{"message": "Server Error"}'; echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/issues/17/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 171717171:\n\n    gates: pass:2 fail:0"}]' | comments "$@" ;;
 	*/issues/18/comments*) printf '%s\n' '[{"user": {"login": "cases"}, "body": "On 181818181:\n\n    gates: pass:1 fail:1"}]' | comments "$@" ;;

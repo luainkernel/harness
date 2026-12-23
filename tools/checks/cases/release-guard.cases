@@ -51,6 +51,13 @@ pass	gh api -X PATCH repos/example/harness/releases/8 -f tag_name=v0.1.2 -F draf
 pass	gh api -X PATCH repos/example/harness/releases/6 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/luainkernel/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a repository whose default branch declares judged=yes is judged with no line of the machine's, one that declares
+# judged=no is not though a line names it, and one GitHub does not answer for is refused
+# env: HARNESS_JUDGED=
+pass	gh api -X PATCH repos/example/declares/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: HARNESS_JUDGED=example/undeclares\nexample/unread
+block	gh api -X PATCH repos/example/undeclares/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/unread/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # a session's own command, at the hook: the write the route runs, and every other that publishes
 # env: HARNESS_JUDGED=
 # event: PreToolUse
@@ -114,4 +121,11 @@ block	RELEASE_OK=1 gh release create v0.1.2 -R example/judged
 block	cp publishing.json draft.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
 block	printf '{"draft": false}' > draft.json && gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
 pass	cp draft.json copy.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
+# the mark lifts no release of a repository that declares judged=yes, or that GitHub does not answer for, and lifts
+# one that declares judged=no though a line of the machine's names it
+# env: HARNESS_JUDGED=example/undeclares
+block	RELEASE_OK=1 gh release create v0.1.2 -R example/declares
+block	RELEASE_OK=1 gh release create v0.1.2 -R example/unread
+pass	RELEASE_OK=1 gh release create v0.1.2 -R example/undeclares
+# env: HARNESS_JUDGED=
 

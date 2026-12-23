@@ -11,14 +11,19 @@
 # of the harness, and merges as the one command tools/write.sh merge runs, which names the head judged,
 # since its author may push before gh merges. With no such status, one of the posting account's that
 # changes the harness alone merges on a comment of that account that names the head, where it changes no
-# file gh_proved names, but as a port or a fix with its cases. A repository whose CI
-# runs no job, which a line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES names in the machine's
-# environment, passes where its head has no workflow run on a comment of the posting account that names
-# the head and holds a line the ERE matches, the one its local gate prints on a pass. A repository a line
-# of $HARNESS_JUDGED names, where the maintainer ordered the session's harness pull requests merged on its
-# own evaluation, passes on a comment of the posting account that names the head, on a pull request of that
-# account labelled harness or of the harness's own repository, in place of the paths, the review and the CI,
-# and any other of it is read as one of any repository, but merges with no status on no proof and no pin.
+# file gh_proved names, but as a port or a fix with its cases. What a repository asks beyond this, it
+# declares in the .agents/harness.conf of its default branch, or in the one its workspace holds for it,
+# which GitHub answers (gh_declared), never in the pull request's head, and a lookup GitHub does not answer
+# refuses. A repository whose CI runs no job, which declares a gate key, passes where its head has no
+# workflow run on a comment of the posting account that names the head and holds a line the key matches, the
+# one its local gate prints on a pass, as one of the harness's own repository does with no key on the line
+# local-gate.sh prints over that head. A repository that declares judged=yes, where the maintainer ordered
+# the session's harness pull requests merged on its own evaluation, passes on a comment of the posting
+# account that names the head, on a pull request of that account labelled harness or of the harness's own
+# repository, in place of the paths, the review and the CI, and any other of it is read as one of any
+# repository, but merges with no status on no proof and no pin. Where a repository declares no such key, a
+# line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES and a line "<owner>/<name>" of $HARNESS_JUDGED in the
+# machine's environment stand for it.
 # A bump of the mount,
 # whatever it changes beside it, pins a commit on the harness's trunk that a release tag names, that carries the
 # agent-review status and that passed every workflow run of its own (the merged skill, section 5). That review stands
@@ -35,8 +40,9 @@
 # no --auto, and it blocks every other it knows of a merge: a write to another endpoint or gh command that names
 # one (merging, gh_merge), and a GraphQL call of a mutation that merges, or that queues or schedules a merge. Each
 # runs under MERGE_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered that merge
-# in his own words; silent (exit 0) on everything else, and in a project that replaces the merge convention
-# (project.sh). Reads the command field of the raw hook input through commands.sh, as stacked-guard.sh does.
+# in his own words; silent (exit 0) on everything else, and, in a project that replaces the merge convention
+# (project.sh), on a write into a repository that declares it replaces it too, but for a GraphQL call, which names
+# no repository. Reads the command field of the raw hook input through commands.sh, as stacked-guard.sh does.
 
 input=$(cat)
 
@@ -53,7 +59,9 @@ case $words in
 	*[Mm]erge*|*graphql*|*"gh pr "*|*"gh alias "*|*"gh -"*) ;;
 	*) exit 0 ;;
 esac
-project_keeps merge "$(input_cwd "$input")" || exit 0
+# a session whose project replaces the merge convention with its own
+replacing=
+project_keeps merge "$(input_cwd "$input")" || replacing=1
 
 # the endpoints that merge, or let an agent merge, and the two the guard judges, which name their repository:
 # a spelling an issue finds goes in the first, or in gh_merge or mutations below
@@ -106,6 +114,25 @@ others=$(
 )
 [ -n "$merges$branches$others" ] || exit 0
 
+token=$(gh_token "$input")
+# of the writes <writes>, a line each, those a session whose project replaces the merge convention is judged on:
+# into a repository that keeps it on its default branch, or that GitHub does not answer for, so a head that adds
+# the key to a checkout lifts nothing, and each GraphQL call, whose IDs may be another repository's
+unreplaced() {
+	local write declared
+	while IFS= read -r write; do
+		[ -n "$write" ] || continue
+		! grep -qE '^([^ ]*/)?gh api (.* )?([^ ]*/)?graphql( |$)' <<< "$write" &&
+			declared=$(GH_TOKEN=$token gh_declared "$(gh_target "$write" "$input")") &&
+			project_value replaces <<< "$declared" | project_replaced merge ||
+			printf '%s\n' "$write"
+	done <<< "$1"
+}
+if [ -n "$replacing" ]; then
+	merges=$(unreplaced "$merges") branches=$(unreplaced "$branches") others=$(unreplaced "$others")
+	[ -n "$merges$branches$others" ] || exit 0
+fi
+
 refuse() {
 	echo "merge-guard: $1. The session merges only a pull request of the harness, tests and documentation that review.js passed, or a harness one on its proof (CONVENTIONS.md, \"Patches and commits\"); one the maintainer ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
 	exit 2
@@ -116,7 +143,6 @@ refuse() {
 ! grep -qE ' --auto(=(1|t|T|true|True|TRUE))?( |$)' <<< "$merges" || refuse "--auto merges later, at whatever head the branch holds then, which no guard judges"
 ! grep -qE ' --input[= ]' <<< "$merges" || refuse "a merge whose --input names the method, while gh sends the fields beside it in the query string: pass them as fields, with no --input"
 
-token=$(gh_token "$input")
 # gh prints the body of an error where the answer would be, so an answer is printed only where gh
 # succeeded, and the error it prints on stderr says why one failed
 github() {
@@ -138,10 +164,15 @@ naming() {
 }
 
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names
-# the head <sha> and holds a line that the ERE after <repo> on a line of $HARNESS_LOCAL_GATES matches
+# the head <sha> and holds a line that the gate key of its harness.conf, $declared, matches, or, where it has no
+# such key, the one local-gate.sh prints on a pass over <sha> in the harness's own repository, and the ERE after
+# <repo> on a line of $HARNESS_LOCAL_GATES in another
 gated() {
 	local gate
-	gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '
+	gate=$(project_value gate <<< "$declared")
+	[ -n "$gate" ] || [ "${1,,}" != "$(project_repo "$(harness_root)" | tr '[:upper:]' '[:lower:]')" ] ||
+		gate="^local-gate: passed at $4: cases ([0-9]+) of \\1\$"
+	[ -n "$gate" ] || gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '
 		NF > 1 && tolower($1) == tolower(repo) { sub(/^[^ \t]+[ \t]+/, ""); print; exit }')
 	[ -n "$gate" ] && naming "$@" | grep -qE -- "$gate"
 }
@@ -250,13 +281,14 @@ while IFS= read -r merge; do
 	[ -n "$head" ] || refuse "the lookup of #$number failed"
 	trunk=$(github "repos/$repo" --jq .default_branch)
 	[ "$state" = open ] && [ -n "$trunk" ] && [ "$base" = "$trunk" ] || refuse "#$number is not open on the default branch, ${trunk:-whose lookup failed}"
+	declared=$(GH_TOKEN=$token gh_declared "$repo") || refuse "the lookup of the harness.conf $repo declares by failed"
 	login=$(github user --jq .login)
 	subjects=$(github "repos/$repo/pulls/$number/commits?per_page=100" --paginate --jq '.[].commit.message | split("\n")[0]')
 	[ -n "$subjects" ] || refuse "the lookup of the commits of #$number failed"
 	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
 		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
 
-	if [ "$author" = "$login" ] && gh_judged "$repo" && { gh_harness "$repo" || labelled "$repo" "$number"; }; then
+	if [ "$author" = "$login" ] && gh_judged "$repo" "$declared" && { gh_harness "$repo" || labelled "$repo" "$number"; }; then
 		[ -n "$(naming "$repo" "$number" "$login" "$head")" ] ||
 			refuse "no comment of the posting account on #$number names its head, ${head:0:9}, the evaluation it merges on"
 		continue
@@ -292,16 +324,16 @@ while IFS= read -r merge; do
 		GH_TOKEN=$token gh_passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
 	fi
 	# with no review of the head on record, only the harness alone merges, on a proof or as a bump its pin's review
-	# covers, the mount and what its scripts write, and in a repository HARNESS_JUDGED names only the labelled one above
+	# covers, the mount and what its scripts write, and in a judged repository only the labelled one above
 	if ! GH_TOKEN=$token gh_reviewed "$repo" "$head"; then
 		unreviewed="the head of #$number, ${head:0:9}, carries no agent-review status"
 		[ -z "$outside" ] || refuse "$unreviewed, which a pull request that changes a test or documentation merges on"
-		! gh_judged "$repo" || refuse "$unreviewed, and one of $repo, which HARNESS_JUDGED names, merges without it only where it is labelled harness"
+		! gh_judged "$repo" "$declared" || refuse "$unreviewed, and one of $repo, which is judged, merges without it only where it is labelled harness"
 		{ [ -n "$pin" ] && written "$repo" "$head" "$paths" "$base" "$mount" "$upstream" "$pin"; } ||
 			GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" || refuse "$unreviewed, nor a proof that names it"
 	fi
 	GH_TOKEN=$token gh_passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
-		refuse "the CI of ${head:0:9} has not passed, nor a local gate HARNESS_LOCAL_GATES names for $repo in a comment that names that head"
+		refuse "the CI of ${head:0:9} has not passed, nor a local gate $repo declares in a comment that names that head"
 done <<< "$merges"
 
 exit 0

@@ -48,6 +48,10 @@
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of
 #              a session's spend measures from (usage.sh --session)
 #   cap        the ceiling of a week, in millions of tokens, the header's share is of (usage.sh --session)
+#   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
+#              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key
+#   judged     yes where the maintainer ordered the session's harness pull requests of the repository merged, and its
+#              releases published, on its own evaluation (merge-guard.sh, release-guard.sh)
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)
@@ -83,7 +87,10 @@
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
-# A key the project leaves out gives nothing, budget aside: no path, no check, no repository.
+# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate and judged are
+# read of the repository a write goes into, as GitHub answers its default branch, and not of a checkout
+# (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for one a repository does not
+# declare yet.
 
 # git hands a hook the repository that commits in its environment, and git -C <other> obeys it over the
 # directory it names: a script that starts with it runs git as handed at the top it started in, elsewhere in
@@ -200,14 +207,20 @@ project_projects() {
 # clone, as the submodule a worktree of the workspace holds is; nothing where <dir> is of none, as in a
 # checkout whose root names no projects
 project_sub() {
+	project_named "$(project_repo "${1:-.}")"
+}
+
+# the path, under the project's root, of the project of the workspace whose repository is <repo>, owner/name
+# in any case; nothing where it is none's
+project_named() {
 	local repo workspace path
-	repo=$(project_repo "${1:-.}")
+	repo=${1,,}
 	[ -n "$repo" ] || return 0
 	workspace=$(project_root)
 	for path in $(project_projects); do
 		# a submodule left empty is no checkout, and git there reads the root's own repository
 		[ -e "$workspace/$path/.git" ] || continue
-		[ "$(project_repo "$workspace/$path")" = "$repo" ] && { printf '%s\n' "$path"; return; }
+		[ "$(project_repo "$workspace/$path" | tr '[:upper:]' '[:lower:]')" = "$repo" ] && { printf '%s\n' "$path"; return; }
 	done
 }
 
@@ -239,6 +252,11 @@ project_family() {
 	project_conf repos "$workspace" | tr ' ' '\n'
 }
 
+# the value of <key> among the lines of a harness.conf on stdin, that of the last line that sets it
+project_value() {
+	sed -n "s/^$1=//p" | tail -n 1
+}
+
 # the value of <key> in the .agents/harness.conf of the checkout <dir> belongs to, or where that checkout
 # carries none, as a tree older than the mount does, of the checkout the project's root holds of its
 # repository: its submodule where the checkout is of a project of the workspace (project_sub), or, where
@@ -258,7 +276,7 @@ project_conf() {
 			conf=$(project_root)/.agents/harness.conf
 		fi
 	fi
-	sed -n "s/^$1=//p" "$conf" 2> /dev/null | tail -n 1
+	cat "$conf" 2> /dev/null | project_value "$1"
 }
 
 # whether the path <path> of the checkout <top> matches the extended regex its project names under <key>; no

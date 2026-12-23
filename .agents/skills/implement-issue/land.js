@@ -34,8 +34,8 @@
 //               launching session copies it from its CLAUDE.local.md
 //   agents      {model, effort} under land, over the lander's sonnet at medium
 //   steps       the text of the steps the repository runs that the card does not, each naming the card's step it
-//               runs before, after or in place of, as a project spells its own gate where HARNESS_LOCAL_GATES
-//               names it; the agent runs them as it runs the card's, under the step name own, in its worktree of the
+//               runs before, after or in place of, as a project spells its own gate where its harness.conf
+//               declares it; the agent runs them as it runs the card's, under the step name own, in its worktree of the
 //               branch where one asks for a worktree
 //
 // The agent keeps its checkpoint, each line with the pull request's head and the trunk's tip, which holds only

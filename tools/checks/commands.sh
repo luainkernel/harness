@@ -2462,9 +2462,40 @@ gh_harness() {
 	[ -n "$harness" ] && [ "$(printf '%s' "${1##*/}" | tr '[:upper:]' '[:lower:]')" = "${harness##*/}" ]
 }
 
-# whether a line of $HARNESS_JUDGED names the repository <repo>
+# the file <path> the repository <repo> holds on its default branch, asked of GitHub with GH_TOKEN: nothing where
+# it holds none, and status 1 where GitHub does not answer
+gh_file() {
+	local answer
+	if answer=$(gh api "repos/$1/contents/$2" -H 'Accept: application/vnd.github.raw+json' 2>&1); then
+		printf '%s\n' "$answer"
+	else
+		[[ $answer == *"(HTTP 404)"* ]]
+	fi
+}
+
+# the .agents/harness.conf the repository <repo> declares by, as gh_file answers it: its own, or, where it holds
+# none and is a project of the workspace (project_named), the one the workspace holds for it
+gh_declared() {
+	local own path
+	own=$(gh_file "$1" .agents/harness.conf) || return
+	[ -n "$own" ] || path=$(project_named "$1")
+	if [ -n "$path" ]; then
+		gh_file "$(project_repo "$(project_root)")" ".agents/projects/$path/harness.conf"
+	else
+		printf '%s\n' "$own"
+	fi
+}
+
+# whether the repository <repo> is judged: the judged key of the harness.conf <declared> it holds says yes, or,
+# where it has no such key, a line of $HARNESS_JUDGED names it
 gh_judged() {
-	printf '%s\n' "$HARNESS_JUDGED" | awk -v repo="$1" 'tolower($1) == tolower(repo) { found = 1 } END { exit !found }'
+	local judged
+	judged=$(project_value judged <<< "$2")
+	if [ -n "$judged" ]; then
+		[ "$judged" = yes ]
+	else
+		printf '%s\n' "$HARNESS_JUDGED" | awk -v repo="$1" 'tolower($1) == tolower(repo) { found = 1 } END { exit !found }'
+	fi
 }
 
 # whether the commit <sha> is on the default branch of the repository <repo>, asked with GH_TOKEN
@@ -2499,24 +2530,26 @@ gh_passed() {
 
 # whether the pull request <number> of the repository <repo> changes none of the files that decide whether
 # the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
-# leak or the harness, write.sh, which runs every guarded write, and every route under write/, the settings that wire
+# leak or the harness, write.sh, which runs every guarded write, and every route under write/, the harness.conf a
+# repository declares its merges by, its own or the one a workspace holds for it, the settings that wire
 # the guards and the CLAUDE.md files a session of a project loads, or, in the harness's own repository, which
 # tracks no CLAUDE.md and whose Checks workflow runs wired.sh over the settings, that check, that workflow
 # and the action it calls, and .claude/settings.local.json, which Claude Code reads over the settings and no
 # check holds, unless it changes one with its cases, as a port of a guard and a guard's fix that brings
 # the cases it reads right do: a guard with its own cases file, the parser and project.sh with any, hooks.sh
-# with those of wired.sh or settings.sh, and never write.sh, a route or merge-guard.sh, which decide the
-# merge itself, the settings, a CLAUDE.md or the workflow, which no cases file runs, nor one it removes or
+# with those of wired.sh or settings.sh, and never write.sh, a route, merge-guard.sh or a harness.conf, which decide
+# the merge itself, the settings, a CLAUDE.md or the workflow, which no cases file runs, nor one it removes or
 # renames, which leaves the names read here; and a comment of the account <login> on it names its head <sha>,
 # the proof it merges on in place of review.js (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN
 gh_proved() {
 	local files gate cases wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
+	local declared='\.agents/(projects/.+/)?harness\.conf'
 	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
 		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
 			else .filename, "-" + (.previous_filename // empty) end') ||
 		return 1
 	gh_harness "$1" && wiring="tools/checks/wired.sh .github/workflows/checks.yml .github/actions/checks/action.yml"
-	printf '%s\n' "$files" | grep -q '^[-+]\?tools/write/' && return 1
+	printf '%s\n' "$files" | grep -qE "^[-+]?(tools/write/|$declared$)" && return 1
 	for gate in $(harness_gates) $wiring .claude/settings.local.json; do
 		printf '%s\n' "$files" | grep -qxF -- "-$gate" && return 1
 		printf '%s\n' "$files" | grep -qxE "\+?${gate//./\\.}" || continue
@@ -2597,8 +2630,7 @@ gh_replaces() {
 		return
 	fi
 	[ -n "${gh_asked[$target]+answered}" ] ||
-		gh_asked[$target]=$(GH_TOKEN=$(gh_token "$1") gh api "repos/$target/contents/.agents/harness.conf" -H 'Accept: application/vnd.github.raw+json' 2> /dev/null |
-			sed -n 's/^replaces=//p' | tail -n 1)
+		gh_asked[$target]=$(GH_TOKEN=$(gh_token "$1") gh_declared "$target" | project_value replaces)
 	REPLACED=${gh_asked[$target]}
 }
 

@@ -376,12 +376,68 @@ pass	gh stack merge --help
 pass	gh alias set co 'pr checkout'
 pass	git merge-base HEAD origin/master; gh pr view 7
 pass	git commit -m 'gh pr merge' && gh pr view 7
-# a project that replaces the merge convention answers to a guard of its own
+# a project that replaces the merge convention answers to a guard of its own, on a write into a repository whose
+# default branch replaces it too
 # cwd: replaced
 pass	gh pr merge 7 --squash
-pass	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
+pass	gh api repos/example/replaced/merges -f base=master -f head=b
+# and not on a GraphQL call, whose ID may be another repository's
+block	gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: "PR_1"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { mergeBranch(input: {repositoryId: "R_1"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { enqueuePullRequest(input: {pullRequestId: "PR_1"}) { clientMutationId } }'
+# nor on one into a repository that keeps the convention, or one GitHub does not answer for
+block	gh pr merge 7 --squash -R luainkernel/lunatik
+block	gh api repos/luainkernel/lunatik/merges -f base=master -f head=b
+block	gh pr merge 7 --squash -R example/unread
+# a checkout that adds the key to a repository whose default branch holds none lifts nothing
+# cwd: added
+block	gh pr merge 7 --squash
+block	gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'
+# a project of a workspace with no harness.conf of its own is read by the one the workspace's default branch holds for it
+# env: BASH_ENV=super.sh
+# cwd: workspace/plain
+pass	gh pr merge 7 --squash
+pass	gh pr merge 7 --squash -R Example/Plain
+# and not by the key only the checkout holds, by one of a repository the workspace does not name, or by none
+# GitHub answers
+block	gh pr merge 7 --squash -R example/project
+block	gh pr merge 7 --squash -R example/outside
+# env: CASES_DOWN=1
+block	gh pr merge 7 --squash
+# env: CASES_DOWN=
+# env: BASH_ENV=
 # cwd:
 # a JSON the same call writes is read as none: the base that stood in it is not the one gh sends (commands.sh,
 # call_writes)
 block	cp master.json other.json && gh api repos/luainkernel/lunatik/merges --input other.json
 pass	gh api repos/luainkernel/lunatik/merges --input other.json > answer.json
+# a repository declares what it asks of a merge in the harness.conf of its default branch, with no line of the
+# machine's: a gate its CI's place takes; the harness's own needs none, its local gate's line with every case passed
+# env: HARNESS_LOCAL_GATES=
+# env: HARNESS_JUDGED=
+pass	gh api -X PUT repos/example/gated/pulls/201/merge -f merge_method=rebase -f sha=2012012012012012012012012012012012012012
+block	gh api -X PUT repos/example/gated/pulls/202/merge -f merge_method=rebase -f sha=2022022022022022022022022022022022022022
+pass	gh api -X PUT repos/luainkernel/harness/pulls/210/merge -f merge_method=rebase -f sha=2102102102102102102102102102102102102102
+block	gh api -X PUT repos/luainkernel/harness/pulls/211/merge -f merge_method=rebase -f sha=2112112112112112112112112112112112112112
+# not the line of another head, nor in a repository of that name another owner holds
+block	gh api -X PUT repos/luainkernel/harness/pulls/215/merge -f merge_method=rebase -f sha=2152152152152152152152152152152152152152
+block	gh api -X PUT repos/example/harness/pulls/216/merge -f merge_method=rebase -f sha=2162162162162162162162162162162162162162
+pass	gh api -X PUT repos/example/judges/pulls/206/merge -f merge_method=rebase -f sha=2062062062062062062062062062062062062062
+# a harness.conf decides the merges after it, so no proof merges a change to one, and the review of its head does
+block	gh api -X PUT repos/luainkernel/harness/pulls/212/merge -f merge_method=rebase -f sha=2122122122122122122122122122122122122122
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/213/merge -f merge_method=rebase -f sha=2132132132132132132132132132132132132132
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/217/merge -f merge_method=rebase -f sha=2172172172172172172172172172172172172172
+pass	gh api -X PUT repos/luainkernel/lunatik/pulls/214/merge -f merge_method=rebase -f sha=2142142142142142142142142142142142142142
+# a pull request that loosens the gate, or adds one and judged=yes, is read by the default branch
+block	gh api -X PUT repos/example/loosened/pulls/203/merge -f merge_method=rebase -f sha=2032032032032032032032032032032032032032
+block	gh api -X PUT repos/example/adds/pulls/204/merge -f merge_method=rebase -f sha=2042042042042042042042042042042042042042
+block	gh api -X PUT repos/example/adds/pulls/205/merge -f merge_method=rebase -f sha=2052052052052052052052052052052052052052
+# what a repository declares stands over the machine's line, and a lookup GitHub does not answer refuses, the
+# machine's line naming the repository or not
+# env: HARNESS_LOCAL_GATES=example/gated gates:
+# env: HARNESS_JUDGED=example/unjudged\nexample/unread
+block	gh api -X PUT repos/example/gated/pulls/202/merge -f merge_method=rebase -f sha=2022022022022022022022022022022022022022
+block	gh api -X PUT repos/example/unjudged/pulls/207/merge -f merge_method=rebase -f sha=2072072072072072072072072072072072072072
+block	gh api -X PUT repos/example/unread/pulls/208/merge -f merge_method=rebase -f sha=2082082082082082082082082082082082082082
+# env: HARNESS_LOCAL_GATES=
+# env: HARNESS_JUDGED=

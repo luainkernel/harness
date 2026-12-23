@@ -10,7 +10,7 @@
 # repository that carries the harness otherwise holds a copy, which no bump moves. The repositories
 # are the one whose checkout mounts the harness, a layer's where the project mounts the harness through
 # one, those the repos key of its .agents/harness.conf names and those a line <owner>/<name> of
-# HARNESS_MOUNTS in the machine's environment names, as HARNESS_JUDGED names its own. Exits 1 when the
+# HARNESS_MOUNTS in the machine's environment names, the private ones the public tree cannot name. Exits 1 when the
 # harness has no release, or one is behind or carries no mount, 0 when each points at the latest release.
 # It counts, beside them, the commits of the trunk past that release, which the next one carries.
 #
