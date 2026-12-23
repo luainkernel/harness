@@ -147,7 +147,7 @@ project_common() {
 
 # the checkout of the harness the checkout <dir> is held to: where <dir> is of the project's repository, a
 # worktree of it among them, what <dir>'s own checkout holds where the project mounts it, since a worktree's
-# commit runs the hooks of the main checkout and reads its own mount (luainkernel/harness#598), and
+# commit runs the hooks of the main checkout and reads its own mount, and
 # elsewhere the one this file is in
 project_harness() (
 	harness=$(harness_root) root=$(project_root)

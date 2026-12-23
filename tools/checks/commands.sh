@@ -1955,8 +1955,10 @@ joined() {
 # off, a status of 0 where there is one: git with the field push and a word shell_commands marks, or a command
 # whose program is marked, as a lead word's or a shell's option leaves it, and whose words name push. The word
 # may be the force, the remote, the branch or the push itself, which a guard that reads it as written reads
-# wrongly. A message that names a push is no push, so push is a field of its own in git's words, and the tree a
-# -C, --git-dir or --work-tree names is read as luainkernel/harness#150 says
+# wrongly. A message that names a push is no push, so push is a field of its own in git's words. The tree a
+# -C, --git-dir or --work-tree names is none of those words, so its mark alone finds nothing: a guard reads a
+# -C or --git-dir the shell writes as the directory the command runs from, or not at all, and no --work-tree,
+# which leaves git pushing from the repository it finds without one
 unread_push() {
 	shell_commands "$1" "" "" "" "" 1 1 1 | awk -v rw="$RW" -v sp="$SPLIT" -v us="$US" '
 	BEGIN {
@@ -1978,7 +1980,7 @@ unread_push() {
 			gsub(strip, "", word)
 			if (j == i)
 				program = word
-			# the tree a -C, --git-dir or --work-tree names is read as luainkernel/harness#150 says
+			# the tree a -C, --git-dir or --work-tree names is no word of the push
 			any = any || $j ~ ("^" strip) && !(!pushed && (after || word ~ /^(-C|--git-dir=|--work-tree=)./)) && word !~ token
 			after = !pushed && word ~ /^(-C|--git-dir|--work-tree)$/
 			pushed = pushed || j > i && word == "push"

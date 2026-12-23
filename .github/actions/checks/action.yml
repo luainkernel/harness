@@ -6,7 +6,7 @@
 # The steps of the Checks workflow every project that mounts the harness repeats, run from the root of the
 # checkout: a project's workflow checks itself out with its submodules, which the mount is among, installs
 # what its own checks need and calls this by its path in the mount, uses: ./<mount>/.github/actions/checks,
-# then runs the steps that are its own (luainkernel/harness#550). The harness's workflow calls it by
+# then runs the steps that are its own. The harness's workflow calls it by
 # ./.github/actions/checks.
 name: Convention checks
 description: The checks of the harness over a pull request, from the mount that holds this action

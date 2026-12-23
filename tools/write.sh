@@ -8,7 +8,7 @@
 # refused. The session runs it under one narrow permissions.allow rule that names it by its absolute path
 # in the checkout sessions start in: the auto mode classifier refuses each of these writes where the
 # conversation holds no order of the maintainer's, as after a /clear, and a route added here is a harness
-# pull request gh_proved holds to review.js at high, which needs no rule of its own (D263 A).
+# pull request gh_proved holds to review.js at high, which needs no rule of its own.
 #
 # Usage: bash tools/write.sh <route> <argument>...
 

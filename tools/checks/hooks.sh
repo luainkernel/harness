@@ -5,8 +5,8 @@
 # Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of
 # Claude Code, which the settings of the project must run.
 
-# the events Claude Code runs a hook at, as its hooks reference lists them (code.claude.com/docs/en/hooks,
-# read 2026-12-23): a header that opens with another word declares a hook that nothing runs
+# the events Claude Code runs a hook at, as its hooks reference lists them (code.claude.com/docs/en/hooks): a
+# header that opens with another word declares a hook that nothing runs
 hook_events='SessionStart Setup UserPromptSubmit UserPromptExpansion PreSkillShellCommand PreToolUse
 PermissionRequest PermissionDenied PostToolUse PostToolUseFailure PostToolBatch Notification MessageDisplay
 SubagentStart SubagentStop TaskCreated TaskCompleted Stop StopFailure Interrupt TeammateIdle
