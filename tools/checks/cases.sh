@@ -29,6 +29,24 @@
 # which Claude Code adds to the turn, or `silent`; it runs, and CLAUDE_PROJECT_DIR names, the
 # directory of the case, its `# cwd:` where one is given, so a hook settings.json hands
 # "$CLAUDE_PROJECT_DIR" as its argument runs with none and reads that directory as `.`.
+# A row under `# event: Stop` that opens with `prompt: ` is a whole turn, one entry a line, `\n` between
+# two: the hook gets the transcript Claude Code writes of it, in place of a `# transcript:`, and as its
+# last_assistant_message the text of the last assistant entry, absent where that entry holds none. Each
+# entry opens with its kind, and a line that opens with none continues the entry above it: `prompt: ` a
+# message the person typed, `peer: ` one from another session, `tool: ` a Bash call of that command,
+# `call: ` a call of another tool, its name, a space and its input as JSON, `result: ` what the call
+# above printed, `failed: ` what it printed where it was refused or failed, `partial: ` the notice
+# Claude Code writes when it cuts a Read short, `hook: ` the record of a PreToolUse hook that ran before
+# the call, its exit status, a space, its command in brackets, `: ` and its standard error, `summary: `
+# a compaction's summary, `ended: ` the entries written past a reply, their subtypes with a space
+# between two, each with `+` and a hook's error, of no space, where it holds one, and `reply: ` the
+# assistant's text.
+# What a Bash call printed is a row that opens with `result: ` under `# event: PostToolUse`, the stdout
+# of its tool_response, and one that opens with `failed: ` under `# event: PostToolUseFailure`, its
+# error; the verdict `redact` is that of a hook that replaces that stdout with another.
+# A turn with a line that cannot be read, a `call: ` that holds no JSON or a `result: ` with no call
+# above it, a row under PostToolUseFailure that does not open with `failed: ` and one under PostToolUse
+# that does are wrong verdicts that say so, and the hook does not run.
 # A `# file: <name>` line makes the cases after it the contents of a file of that name, under its
 # directory where it has one, a `\n` a newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
 # of an input, until `# file:`: its verdict is `named` where it prints, `fails` where it prints and exits
@@ -60,6 +78,43 @@
 
 dir=$(cd "$(dirname "$0")" && pwd)
 . "$dir/project.sh"
+
+# writes to <path> the transcript of the turn <text> and prints the text of its last assistant entry;
+# fails at an entry that cannot be read
+turn() {
+	jq -nc --arg turn "$1" '
+		def assistant: {type: "assistant", message: {role: "assistant", content: [.]}};
+		def user: {type: "user", message: {role: "user", content: .}};
+		reduce ($turn | split("\n")[]) as $line ([];
+			if $line | test("^(prompt|peer|tool|call|result|failed|partial|hook|summary|ended|reply): ")
+			then . + [{kind: ($line | sub(": .*"; "")), text: ($line | sub("^[a-z]+: "; ""))}]
+			else .[-1].text += "\n" + $line end)
+		| foreach .[] as {$kind, $text} ({n: 0, id: null};
+			.n += 1 | if $kind == "tool" or $kind == "call" then .id = "toolu_\(.n)" else . end;
+			.id as $id | def called: $id // error("no call above");
+			if $kind == "prompt" then $text | user + {origin: {kind: "human"}}
+			elif $kind == "peer" then $text | user + {isMeta: true, origin: {kind: "peer"}}
+			elif $kind == "summary" then $text | user + {isCompactSummary: true}
+			elif $kind == "reply" then {type: "text", text: $text} | assistant
+			elif $kind == "tool" then {type: "tool_use", id: $id, name: "Bash", input: {command: $text}} | assistant
+			elif $kind == "call" then
+				($text | capture("^(?<name>\\S+) (?<input>.*)$"; "m") // error("no input")) as $call |
+				{type: "tool_use", id: $id, name: $call.name, input: ($call.input | fromjson)} | assistant
+			elif $kind == "result" or $kind == "failed" then
+				[{type: "tool_result", tool_use_id: called, content: $text, is_error: ($kind == "failed")}] | user
+			elif $kind == "partial" then
+				{type: "attachment", attachment: {type: "read_truncation_notice", banner: $text, toolUseID: called}}
+			elif $kind == "hook" then
+				($text | capture("^(?<status>[0-9]+) \\[(?<command>[^\\n]*)\\]: (?<stderr>.*)$"; "m")
+					// error("no hook")) as $hook |
+				{type: "attachment", attachment: {type: "hook_success", hookName: "PreToolUse:Bash",
+					hookEvent: "PreToolUse", toolUseID: called, stdout: "", stderr: ($hook.stderr + "\n"),
+					exitCode: ($hook.status | tonumber), command: $hook.command}}
+			else $text | split(" ")[] | split("+") | {type: "system", subtype: .[0], hookErrors: .[1:]} end)' > "$2" &&
+		jq -rs 'map(select(.type == "assistant")) | last | [.message.content[]? | select(.type == "text") | .text]
+			| join("\n")' "$2"
+}
+
 if [ $# -eq 0 ]; then
 	set -- "$dir"/cases/*.cases
 	# the mount, where it is a layer over the harness, carries cases of the harness too
@@ -111,7 +166,7 @@ for cases in "$@"; do
 	while IFS=$'\t' read -r want value description; do
 		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
 		case "$want" in
-			"# event: "none|"# event: "PreToolUse|"# event: "PostToolUse|"# event: "PostToolBatch|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
+			"# event: "none|"# event: "PreToolUse|"# event: "PostToolUse|"# event: "PostToolUseFailure|"# event: "PostToolBatch|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
 				event=${want#\# event: }; continue ;;
 			"# file:"*) file=${want#\# file:}; file=${file# }; continue ;;
 			"# args") args=1; continue ;;
@@ -132,11 +187,31 @@ for cases in "$@"; do
 			*) field= ;;
 		esac
 		[ -z "$file" ] || field=text
+		# a row that is a turn or what a call printed, told by the event and how it opens
+		form=
+		[ -n "$file$args" ] || case "$event:$value" in
+			Stop:"prompt: "*) form=turn field=text ;;
+			PostToolUse:"result: "*|PostToolUseFailure:"failed: "*) form=printed field=text ;;
+			PostToolUse:"failed: "*|PostToolUseFailure:*) form=unreadable ;;
+		esac
 		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; value=${value//\\x5c/\\}; }
 		while [ -n "$file" ] && [[ $value =~ \\x([[:xdigit:]]{2}) ]]; do
 			printf -v byte %b "\\x${BASH_REMATCH[1]}"
 			value=${value//"${BASH_REMATCH[0]}"/"$byte"}
 		done
+		sent=$value
+		path=$transcript
+		case $form in
+			turn) path=$scratch/turn.$total
+				sent=$(turn "$value" "$path" 2> /dev/null) || form=unreadable ;;
+			printed) sent=${value#*: } ;;
+		esac
+		if [ "$form" = unreadable ]; then
+			total=$((total + 1))
+			wrong=$((wrong + 1))
+			echo "$(basename "$guard"): wants $want, got a row that cannot be read: $value"
+			continue
+		fi
 		run=${cwd:-.}
 		[ "$event" = PreToolUse ] && [ -z "$file$args" ] || run=${casecwd:-$run}
 		# a case the limit kills runs once more, since a loaded host delays a guard that returns
@@ -148,12 +223,17 @@ for cases in "$@"; do
 				read -ra words <<< "$value"
 				out=$(cd "$run" && env "${envs[@]}" timeout "$limit" bash "$guard" "${words[@]}" 2> /dev/null < /dev/null)
 			else
-				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg value "$value" --arg description "$description" --arg agent "$agent" --arg transcript "$transcript" --arg cwd "${casecwd:-$cwd}" \
+				out=$(jq -nc --arg event "$event" --arg tool "$tool" --arg field "$field" --arg form "$form" --arg value "$sent" --arg description "$description" --arg agent "$agent" --arg transcript "$path" --arg cwd "${casecwd:-$cwd}" \
 				'(if $event == "none" then {} else {session_id: "cases", hook_event_name: $event} end)
 				+ if $event == "UserPromptSubmit" then {prompt: $value}
-				elif $event == "Stop" then {stop_hook_active: false, last_assistant_message: $value}
+				elif $event == "Stop" then {stop_hook_active: false}
+					+ if $form == "turn" and $value == "" then {} else {last_assistant_message: $value} end
 				elif $event == "SessionStart" then {source: $value}
 				elif $event == "PostToolBatch" then {tool_calls: []}
+				elif $form == "printed" then
+					{tool_name: "Bash", tool_input: ({command: ""} + if $description == "" then {} else {description: $description} end)}
+					+ if $event == "PostToolUse" then {tool_response: {stdout: $value, stderr: "", interrupted: false, isImage: false}}
+					else {error: $value, is_interrupt: false} end
 				else ((if $field == "" then $value | fromjson else {($field): $value} end)
 					+ if $description == "" then {} else {description: $description} end) as $input
 				| {tool_name: $tool, tool_input: $input}
@@ -177,7 +257,9 @@ for cases in "$@"; do
 			*:2) got=block ;;
 			PreToolUse:0|none:0) got=pass ;;
 			*:0) got=silent
-				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; } ;;
+				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; }
+				[ "$event:$form" = PostToolUse:printed ] && printf '%s' "$out" | jq -e --arg printed "$sent" \
+					'.hookSpecificOutput.updatedToolOutput.stdout | strings | . != $printed' > /dev/null 2>&1 && got=redact ;;
 			*) got="status $rc" ;;
 		esac
 		total=$((total + 1))
