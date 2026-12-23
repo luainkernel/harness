@@ -796,13 +796,12 @@ the files `gh_proved` names but as a port or a fix with its cases, or as a bump 
 The `tests` key of a project is not what the guard reads its tests by, since it names the scripts of the
 suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
 A repository whose CI runs no job, its workflows suspended,
-passes on its local gate where its head has no workflow run, and a line `<owner>/<name> <ERE>` of
-`HARNESS_LOCAL_GATES` in the machine's environment names it: a comment of the posting account that
-names the head holds a line the ERE matches, the one the gate prints on a pass. Such a repository's
+passes on its local gate where its head has no workflow run and it declares the gate's line, the `gate` key of its
+harness.conf (`project.sh`): a comment of the posting account that names the head holds that line.
+Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
-the classifier refused the session's `MERGE_OK=1` merge after his "ok" (2026-11-27); the names are the
-machine's, as those `LUNATIK_CONSUMERS` lists are. A repository a line `<owner>/<name>` of `HARNESS_JUDGED`
-names is one whose harness pull requests the maintainer ordered merged on the session's own evaluation,
+the classifier refused the session's `MERGE_OK=1` merge after his "ok". A judged repository
+is one whose harness pull requests the maintainer ordered merged on the session's own evaluation,
 with no word of his and no CI: there one of the posting account labelled `harness`, or of a repository
 named as the harness's, passes on a comment of the posting account that names its head, in place of the paths, the
 review and the CI, since the guard cannot read as the harness the tree a project carries it under, and one
@@ -974,8 +973,8 @@ maintainer's words were in the conversation (luainkernel/harness#45). It hands t
 input, the rebase merge it runs, the head named, and runs it only where the guard exits 0, so the
 rule lets through no merge the guard refuses; the command it builds never carries `MERGE_OK=1`, which
 the guard reads in the command alone, and its arguments are held to a repository's name, a number and
-a full SHA. The input names `/` as its directory, since the guard judges no merge in a project whose
-`replaces` key names `merge`: such a project keeps a convention of its own for the merges the classifier
+a full SHA. The input names `/` as its directory, since from a project whose `replaces` key names `merge`
+the guard judges no merge into a repository that replaces the convention too: such a project keeps a convention of its own for the merges the classifier
 judges, and the rule takes this route past the classifier. Run from one, the route merged
 luainkernel/harness#870 on a proof that named no commit (luainkernel/harness#410).
 
@@ -984,10 +983,10 @@ refused its publish of luainkernel/harness v0.1.1 twice on 2026-12-03, as "Destr
 Actions" and then "Undermining Oversight", where the maintainer had answered on 2026-11-22 "correcao, vc
 que publica, nao eu", and the publish waited on his "publica a v0.1.1". It hands `release-guard.sh`, as
 a hook input, the write that publishes the draft, and runs it only where the guard exits 0: a draft of
-the harness's own repository, or of one `HARNESS_JUDGED` names, whose tag is `v<major>.<minor>.<patch>`
+the harness's own repository, or of a judged one, whose tag is `v<major>.<minor>.<patch>`
 and held by no ref yet, cut on a full SHA of the default branch, since GitHub reads a branch's name at
 the publish, whose workflow runs all passed and which carries the `agent-review` status `merge-guard.sh`
-asks of the pin of a bump; a repository `HARNESS_JUDGED` names takes neither the status nor a workflow run,
+asks of the pin of a bump; a judged repository takes neither the status nor a workflow run,
 since its merges took neither, but one whose CI failed stays refused. Both guards read the workflow
 runs and not the check runs, which GitHub gives a fine-grained token no permission for, and
 `release-guard.sh` names in its refusal a lookup GitHub did not answer. Its arguments are held to a
@@ -997,7 +996,7 @@ repository's name, a number and a tag.
 release: `gh release create` or `new` with no `--draft`, `gh release edit --draft=false`, a `gh api` POST
 to `releases` that does not say `draft` true, in a field or in the JSON of `--input`, and a write to
 `releases/<id>` that says a draft other than true, so the route above is the one way a release of the
-harness, or of a repository `HARNESS_JUDGED` names, is published. It was read by that route alone until
+harness, or of a judged repository, is published. It was read by that route alone until
 luainkernel/harness#331, and a `gh release create` published at once, on any commit. The route's input
 names no hook event, which is how the guard tells it from a session's command. Another repository's
 release, which the route does not serve, takes `RELEASE_OK=1` as a prefix of the write. A draft passes, so
@@ -1060,7 +1059,7 @@ three runs of luainkernel/lunatik at c11c0f9d4 ended `action_required` with no c
 first run of a head 4 to 14 seconds after its push, over the 131 pushes to an open pull request of
 luainkernel/harness that got one, read on 2026-12-22, so the 100 seconds from the first poll to the sixth
 outlast that start; a run GitHub creates later is `merge-guard.sh`'s to read at the merge, but in a
-repository `HARNESS_JUDGED` names, where it reads no CI.
+judged repository, where it reads no CI.
 On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
 `[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
 had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,

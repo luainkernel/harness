@@ -7,16 +7,17 @@
 # (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit
 # --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to
 # releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by. A
-# release of a repository that is neither the harness's own nor one a line of $HARNESS_JUDGED names, which
-# the route below does not serve, passes under RELEASE_OK=1, an assignment before the write (marked,
+# release of a repository that is neither the harness's own nor a judged one, whose harness.conf on its default
+# branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged key (gh_judged), which the
+# route below does not serve, passes under RELEASE_OK=1, an assignment before the write (marked,
 # commands.sh), set when the maintainer ordered that release; silent (exit 0) on every other command.
 #
 # Read too by tools/write/release-publish.sh, which hands it the gh write that publishes a draft release
 # as an input that names no hook event, and runs that write only where this exits 0: the session publishes
-# a release of the harness's own repository, or of one a line of $HARNESS_JUDGED names, only when the
+# a release of the harness's own repository, or of a judged one, only when the
 # draft carries the tag the write names, a v<major>.<minor>.<patch> no ref of the repository holds yet,
 # and is cut on a full SHA of the repository's default branch whose workflow runs all passed, a
-# repository HARNESS_JUDGED names passing where it has none, and which carries the agent-review status
+# judged repository passing where it has none, and which carries the agent-review status
 # that merge-guard.sh asks of the pin of a bump, in the harness's own (the release skill, step 5). Blocks
 # (exit 2) such a write otherwise, or where GitHub, asked with the credential the command carries, does
 # not answer.
@@ -87,8 +88,12 @@ if ! jq -e 'has("hook_event_name") | not' <<< "$input" > /dev/null 2>&1; then
 		ordered=1
 	while IFS= read -r publish; do
 		repo=$(gh_target "$publish" "$input")
-		[ -n "$ordered" ] && ! gh_harness "$repo" && ! gh_judged "$repo" && continue
-		echo "release-guard: this write publishes a release. One of the harness, or of a repository HARNESS_JUDGED names, is published through tools/write.sh release-publish (the release skill, step 5), and another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
+		if [ -n "$ordered" ] && ! gh_harness "$repo"; then
+			declared=$(GH_TOKEN=$(gh_token "$input") gh_declared "$repo") ||
+				{ echo "release-guard: the lookup of the harness.conf $repo declares by failed, so RELEASE_OK=1 lifts nothing: run the write again once GitHub answers." >&2; exit 2; }
+			! gh_judged "$repo" "$declared" && continue
+		fi
+		echo "release-guard: this write publishes a release. One of the harness, or of a judged repository, is published through tools/write.sh release-publish (the release skill, step 5), and another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
 		exit 2
 	done <<< "$publishing"
 	exit 0
@@ -113,7 +118,10 @@ while IFS= read -r publish; do
 	id=$(printf '%s\n' "$publish" | grep -oE 'releases/[0-9]+' | head -n 1)
 	tag=$(gh_field "$publish" tag_name)
 	[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "the write names ${tag:+the tag $tag, }no v<major>.<minor>.<patch> tag"
-	gh_harness "$repo" || gh_judged "$repo" || refuse "$repo is not the harness's own repository nor one HARNESS_JUDGED names"
+	declared=$(GH_TOKEN=$token gh_declared "$repo") || refuse "the lookup of the harness.conf $repo declares by failed"
+	judged=false
+	! gh_judged "$repo" "$declared" || judged=true
+	gh_harness "$repo" || $judged || refuse "$repo is not the harness's own repository nor a judged one"
 
 	IFS=$'\t' read -r draft named cut <<< "$(github "repos/$repo/$id" --jq '[.draft, .tag_name, .target_commitish] | @tsv')"
 	[ -n "$draft" ] || refuse "the lookup of the release ${id#releases/} of $repo failed"
@@ -123,9 +131,9 @@ while IFS= read -r publish; do
 	refs=$(github "repos/$repo/git/matching-refs/tags/$tag" --jq '.[].ref') || refuse "the lookup of the tags of $repo failed"
 	! printf '%s\n' "$refs" | grep -qxF "refs/tags/$tag" || refuse "$repo already holds the tag $tag"
 
-	# gh_harness reads the name alone, so a layer over the harness that HARNESS_JUDGED names is judged
+	# gh_harness reads the name alone, so a layer over the harness that is judged is read as judged
 	own=false
-	gh_harness "$repo" && ! gh_judged "$repo" && own=true
+	gh_harness "$repo" && ! $judged && own=true
 	GH_TOKEN=$token gh_ontrunk "$repo" "$cut" || refuse "${cut:0:9} is not on the trunk of $repo"
 	GH_TOKEN=$token gh_passed "$repo" "$cut" || case $? in
 		2) ! $own || refuse "the CI of ${cut:0:9} has not passed" ;;

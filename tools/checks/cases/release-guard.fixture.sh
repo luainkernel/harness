@@ -12,7 +12,8 @@
 # no status; 7 on 7777..., one of whose workflow runs failed; 8 on 8888..., which has none; 9 a draft
 # tagged v0.1.1, which a ref of the repository holds already; 10 on aaaa..., one of whose workflow runs
 # has not ended; 11 on bbbb..., whose workflow runs GitHub refuses; 12 on cccc..., whose statuses GitHub
-# refuses. A filter handed to --jq runs over what it prints.
+# refuses. A repository declares no harness.conf on its default branch but example/declares, judged=yes,
+# example/undeclares, judged=no, and example/unread, whose lookup fails. A filter handed to --jq runs over what it prints.
 #
 # Usage: bash tools/checks/cases/release-guard.fixture.sh <dir>
 
@@ -37,6 +38,10 @@ release() {
 	printf '{"draft": %s, "tag_name": "%s", "target_commitish": "%s"}\n' "$1" "$2" "$3"
 }
 case "$*" in
+	*repos/example/declares/contents/.agents/harness.conf\ *) echo judged=yes ;;
+	*repos/example/undeclares/contents/.agents/harness.conf\ *) echo judged=no ;;
+	*repos/example/unread/contents/.agents/harness.conf\ *) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
+	*/contents/.agents/harness.conf\ *) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
 	*/releases/1\ *) release true v0.1.2 1111111111111111111111111111111111111111 | filtered "$@" ;;
 	*/releases/2\ *) release true v0.1.3 1111111111111111111111111111111111111111 | filtered "$@" ;;
 	*/releases/3\ *) release false v0.1.2 1111111111111111111111111111111111111111 | filtered "$@" ;;

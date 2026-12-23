@@ -91,8 +91,9 @@ where the maintainer ordered it, by:
 
     RELEASE_OK=1 gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
 
-A release of the harness, or of a repository `HARNESS_JUDGED` names, is published by the line below, where
-`<write.sh>` is the path of `tools/write.sh` the `permissions.allow` rule names:
+A release of the harness, or of a repository that declares `judged=yes` in its `.agents/harness.conf`, is
+published by the line below, where `<write.sh>` is the path of `tools/write.sh` the `permissions.allow` rule
+names:
 
     bash <write.sh> release-publish <owner>/<repo> <id> <tag> <file that holds the token>
 
