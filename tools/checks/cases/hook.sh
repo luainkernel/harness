@@ -5,7 +5,8 @@
 #
 # Builds, under <dir>/hooked, the checkouts whose cases make real commits through a linked pre-commit, so that
 # each gate runs under the environment git hands a hook, and hooked/commit.sh, which a case names as its
-# BASH_ENV. The fixtures of the gates share it (luainkernel/harness#623):
+# BASH_ENV. The fixtures of the gates share it (luainkernel/harness#623), and mount-behind.fixture.sh, for
+# whom the harness's base is its release v0.1.0 and the layer's its release v0.2.0:
 #   harness   a harness of its own, a copy of the tools/ of this checkout with an AGENTS.md of 1000 bytes,
 #             its hook linked, and harness-wt, a worktree of it
 #   project   mounts it at harness/, links its rule and skill and a rule of its own, and wt, a worktree of it
@@ -69,7 +70,7 @@ padded 1000 > harness/AGENTS.md
 padded 100 > harness/CONVENTIONS.md
 file harness/.agents/rules/a.md 'one rule\n'
 file harness/.agents/skills/s/SKILL.md 'one skill\n'
-base harness ../../tools/checks/pre-commit || exit 1
+base harness ../../tools/checks/pre-commit && git -C harness tag v0.1.0 || exit 1
 git -C harness worktree add -q "$hook/harness-wt" -b harness-wt && git -C harness-wt tag base/harness-wt || exit 1
 
 mounting project https://github.com/example/project "$hook/harness" harness && links project harness || exit 1
@@ -115,7 +116,7 @@ script layer/tools/checks/layer-guard.sh '# PreToolUse (Bash) hook: a guard of t
 script layer/tools/checks/push-guard.sh '# PreToolUse (Bash) hook: the guard of the push the layer keeps.\nexit 0'
 script layer/tools/live.sh 'exit 0'
 file layer/.agents/hooks.json '{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR\\"/tools/live.sh hook"}]}]}\n'
-base layer ../../harness/tools/checks/pre-commit || exit 1
+base layer ../../harness/tools/checks/pre-commit && git -C layer tag v0.2.0 || exit 1
 worktree layer layer-wt || exit 1
 git -C layer worktree add -q "$hook/layer-bare" -b layer-bare && git -C layer-bare tag base/layer-bare || exit 1
 

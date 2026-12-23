@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run over the checkouts mount-behind.fixture.sh builds, each case the lines mount-behind.sh prints in one
+# of them, which BASH_ENV=run.sh holds to the lines EXPECT names: it reads `silent` where they are those
+# lines and `fails` where they differ
+# env: BASH_ENV=run.sh
+# env: HARNESS_RELEASE=v0.1.1
+# env: LAYER_RELEASE=v0.2.1
+# args
+# a mount behind the newest release of the repository it mounts, the layer's behind a layer
+# env: AT=project
+# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.1; the merged skill, section 5, moves the mount
+silent	a mount behind the harness's release
+# env: AT=layered
+# env: EXPECT=mount-behind: origin/master pins layer at v0.2.0, and the newest release of hooked/layer is v0.2.1; the merged skill, section 5, moves the mount
+silent	a mount behind the layer's release
+# env: AT=project
+# env: HARNESS_RELEASE=v0.1.2
+# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.2; the merged skill, section 5, moves the mount
+silent	a mount the release does not hold
+# env: HARNESS_RELEASE=v0.1.1
+# the pin is the trunk's, whatever the checkout holds, and named by its commit where the mount lacks it
+# env: AT=bumped
+# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.1; the merged skill, section 5, moves the mount
+silent	a checkout whose HEAD moved the mount and its trunk did not
+# env: AT=unfetched
+# env: EXPECT=mount-behind: origin/master pins harness at 111111111, and the newest release of hooked/harness is v0.1.1; the merged skill, section 5, moves the mount
+silent	a pin the mount does not hold
+# nothing where the pin is at the release or past it, a layer's release read and not the harness's under it
+# env: EXPECT=
+# env: AT=project
+# env: HARNESS_RELEASE=v0.1.0
+silent	a mount at the release
+# env: HARNESS_RELEASE=v0.0.9
+silent	a mount past the release
+# env: AT=layered
+# env: HARNESS_RELEASE=v0.1.1
+# env: LAYER_RELEASE=v0.2.0
+silent	a layer at its release, over a harness behind
+# env: LAYER_RELEASE=v0.2.1
+# the harness's own checkout mounts nothing, and the layer's checkout here has no remote-tracking trunk
+# env: AT=harness
+silent	the harness's own checkout
+# env: AT=layer
+silent	a checkout with no trunk to read
+# env: AT=copied
+silent	a trunk that holds a directory where the checkout mounts the harness
+# GitHub does not answer for the release, or for the comparison, or not in time
+# env: AT=project
+# env: HARNESS_RELEASE=
+# env: EXPECT=mount-behind: the newest release of hooked/harness was not read from GitHub; origin/master pins harness at v0.1.0
+silent	no answer for the release
+# env: HARNESS_RELEASE=v0.3.0
+silent	no answer for the comparison
+# env: HARNESS_RELEASE=v0.1.1
+# env: SLOW=1
+silent	an answer that does not come in time
+# env: SLOW=
+# env: AT=layered
+# env: LAYER_RELEASE=
+# env: EXPECT=mount-behind: the newest release of hooked/layer was not read from GitHub; origin/master pins layer at v0.2.0
+silent	no answer for the layer's release
+# the settings settings.sh wrote for the project behind the layer run it at every start of a session
+# env: SETTINGS=1
+# env: EXPECT=every start
+silent	the hook of a project behind a layer
