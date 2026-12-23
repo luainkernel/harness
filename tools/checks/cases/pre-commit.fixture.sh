@@ -44,7 +44,8 @@
 #            line, or nothing of these
 #   licence  a licence whose name holds a space and a byte past ASCII, its copyright ending in a year gone
 #   removal  a file committed and its removal staged
-#   copied   a copy of a file of the harness under a name with a byte past ASCII, staged
+#   copied   a file of the harness as HEAD holds it, since copies.sh reads the history and not the working
+#            tree, under a name with a byte past ASCII, staged
 # and beside them names.sh, which a case names as its BASH_ENV: of what the hook prints, the paths of its
 # indented lines are compared with the lines EXPECT holds as it ends, so a case reads each path as printed, as
 # its verdict `status 1` where they are the same
@@ -145,7 +146,7 @@ odd oddblank sh "$bare"
 odd oddlicense sh 'echo one\n\n'
 odd oddclean sh "$bare"'\n'
 staged licence 'LICENSE é' 'Copyright (c) 2000 cases\n\n'
-git init -q "$dir/copied" && cp "$cases/../links.sh" "$dir/copied/é.sh" && git -C "$dir/copied" add é.sh || exit 1
+git init -q "$dir/copied" && git -C "$cases" show HEAD:tools/checks/links.sh > "$dir/copied/é.sh" && git -C "$dir/copied" add é.sh || exit 1
 changed removal 'echo x > notes.txt' 'rm notes.txt'
 cat > "$dir/names.sh" <<'NAMES'
 printed=$(mktemp)
