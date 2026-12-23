@@ -225,6 +225,7 @@ pass	cd into && gh api repos/luainkernel/lunatik/pulls --input stacked.json
 # writes under the cd there, and one past it writes where the call started
 block	(cd into; echo > stacked.json); gh api repos/luainkernel/lunatik/pulls --input into/stacked.json
 block	(cd into && cp ../move.json stacked.json); gh api repos/luainkernel/lunatik/pulls --input into/stacked.json
+block	env -C into cp ../move.json stacked.json; gh api repos/luainkernel/lunatik/pulls --input into/stacked.json
 block	(cd into); echo > master.json; gh api repos/luainkernel/lunatik/pulls --input master.json
 block	cd into | cat; cp stacked.json master.json; gh api repos/luainkernel/lunatik/pulls --input master.json
 pass	(cd into; echo > master.json); gh api repos/luainkernel/lunatik/pulls --input master.json

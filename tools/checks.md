@@ -2257,8 +2257,9 @@ which git reads as `refs/tags/master`; `master` alone stays a branch, a word git
 (luainkernel/harness#664). A push with no refspec, or with `HEAD`,
 writes the branch of its tree, read where the command names the tree with a `cd`, `pushd`, `-C`,
 `--git-dir` or `GIT_DIR`, a `cd`, a `pushd` or an export of `GIT_DIR` moving the commands of its own shell
-alone, as `commands.sh` places them: not those past a subshell, a pipe or a `-c` string it runs in, nor past one
-to no directory that no command before may have made. `GIT_DIR` stands for the repository it names, `export GIT_DIR=` included and an
+alone, as `commands.sh` places them: not those past a subshell, a pipe, a list a `&` ends or a `-c` string it
+runs in, nor past one to no directory that no command before may have made, and an `env -C` or `--chdir`
+moving the command it runs. `GIT_DIR` stands for the repository it names, `export GIT_DIR=` included and an
 `export GIT_DIR` after an assignment of its own, which `commands.sh` reads as one written with the value
 (luainkernel/harness#211), its path
 literal or a variable an earlier command of the same shell surely gives a literal value, by an
