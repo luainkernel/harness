@@ -51,6 +51,8 @@
 //               build reads for what it claims of the examples
 //   title       the title it opens with, which the reviewer answers corrected as the body, and the
 //               reader reads in its prompt, before the body
+//   rules       the absolute paths of the files of rules the reader reads beside .agents/skills/pr-prep/body.md,
+//               a rule of theirs failing a title or a body as one of the skill does; default none
 //   reads       how many times the reader reads the title and the body, a writer rewriting them between two reads,
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
@@ -354,6 +356,10 @@ Remove your worktree at the end (\`(cd ${repo} && bash ${H}tools/worktree.sh rm 
 under ${a.scratch}/, which holds every phase's checkpoints and defect patches.
 `
 
+// what a title and a body are held to, the skill's rules and those of the files a launch names beside it
+const RULES = () => `\`${HARNESS}.agents/skills/pr-prep/body.md\`${!(a.rules || []).length ? '' : `, and what these files
+state of a title or a body, a rule of theirs failing one as a rule of the skill does: ${a.rules.map(f => `\`${f}\``).join(', ')}`}`
+
 // what the reader is told where the project replaces the convention of the word
 const OWN = {
   body: 'The project keeps a form of its own for a body: no rule on the form of a body is a problem.',
@@ -365,7 +371,7 @@ The body of ${a.pr ? `pull request #${a.pr}` : `the pull request the branch \`${
 the file ${bodyFile}, which you write first with your Write tool, exactly as this text: ${JSON.stringify(text)}.${title ? `
 Its title is ${JSON.stringify(title)}.` : ''}
 The checkout is at \`${repo}\`; the rules a title and a body are held to are
-\`${HARNESS}.agents/skills/pr-prep/body.md\`.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}
+${RULES()}.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}
 `
 
 const READ_OUT = { type: 'object', properties: {
@@ -386,7 +392,7 @@ body below, and a reader with none of the change's history failed them on the pr
 it could not follow and the rule it holds them to. The change is the branch \`${a.branch}\` at \`${tip}\` over
 \`${a.base}\`, in the checkout at \`${repo}\`: read its commits, \`git -C ${repo} log ${a.base}..${tip}\`, and the files
 of its diff, \`git -C ${repo} diff --name-only ${a.base}...${tip}\`, each as \`git -C ${repo} show ${tip}:<file>\`, and the
-rules a title and a body are held to, \`${HARNESS}.agents/skills/pr-prep/body.md\`.
+rules a title and a body are held to, ${RULES()}.
 
 Rewrite what each problem quotes so that the reader can follow it and its rule holds, true to the change as its commits
 and its diff show it, and keep the rest as it stands, the issues it closes and what it says of each example among it.

@@ -108,3 +108,7 @@ fails	{"workflow":"land","args":{"agents":{"land":{"model":"haiku"}}},"options":
 # nothing of it (luainkernel/harness#356)
 silent	{"workflow": "review", "prompted": {"review": ["The review is then posted on `h`, so each finding's", "a line a hunk of `git diff b0...h` adds or keeps"]}}
 fails	{"workflow": "review", "args": {"pr": 0}, "prompted": {"review": ["a line a hunk of `git diff b0...h` adds or keeps"]}}
+# the reader and the writer of review.js are handed the files of rules a launch names beside body.md, and a launch
+# that names none hands them the skill's alone (luainkernel/harness#497)
+silent	{"workflow": "review", "args": {"reviewer": false, "build": false, "body": "x", "rules": ["/layer/commits.md", "/repo/AGENTS.md"]}, "prompted": {"read": ["`/repo/.agents/skills/pr-prep/body.md`, and what these files", "`/layer/commits.md`, `/repo/AGENTS.md`."], "write": ["`/layer/commits.md`, `/repo/AGENTS.md`."]}, "read": {"verdict": "fail", "problems": []}, "write": {"title": "", "body": "y"}}
+fails	{"workflow": "review", "args": {"reviewer": false, "build": false, "body": "x"}, "prompted": {"read": ["a rule of theirs failing one"]}, "read": {"verdict": "pass", "problems": []}}

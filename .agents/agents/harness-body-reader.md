@@ -29,3 +29,6 @@ holds its body and the checkout it lives in, and gives its title where it has on
 You read nothing of the change, its commits or its diff, write no file but that one, as the prompt
 hands it to you, and nothing to GitHub.
 
+Where the prompt names files of rules beside the pr-prep skill's, a rule one of them states of a
+title or a body is a rule of the skill's in 2 and 3, quoted from that file.
+

@@ -48,6 +48,9 @@ On top of it:
   read is read again; one `review.js` returned ready was read already. A change to this skill or to
   `.agents/agents/harness-body-reader.md` runs the reader's cases again before it merges, as `tools/checks.md`
   says of the reader.
+
+  `rules`, a list of absolute paths, names the files of rules the reader reads beside `body.md`, as a
+  layer's own, and a rule of theirs fails a title or a body as one of the skill does.
 - A push, forced or not, is a command of its own, after the rebase before it is read as finished
   in `git status`; chained after one that stopped on a conflict, it publishes the base as the branch.
 - After any force-push, re-read the title and body against the branch as it now stands.
