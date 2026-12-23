@@ -15,12 +15,11 @@
 # names none, a header that declares more than one held at each, and each script of .claude/hooks whose
 # header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh). Run
 # from the root of a project that mounts the harness, it reads the scripts of the mount too, the second
-# argument, default the path project_mount gives, the layer's where the project mounts the harness through
-# one, whose own mount stays unread, a script a layer's copy stands for, aside at the events it declares, or the
-# project's omits key names (hook_scripts), and each is run as
-# bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
-# declares is named there. An omits key that names a script it may not leave out is named alone (hook_refused).
-# Exits 1 when it names one, silent otherwise.
+# argument, default the path project_mount gives, and, where that is a layer, those of the harness under it
+# (project_chain), a script a layer's copy stands for, aside at the events it declares, or the project's omits
+# key names (hook_scripts), and each is run as bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's
+# settings leave out of what its mounts declare is named there. An omits key that names a script it may not
+# leave out is named alone (hook_refused). Exits 1 when it names one, silent otherwise.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/hooks.sh"

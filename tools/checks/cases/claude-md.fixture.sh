@@ -11,12 +11,24 @@
 #            extra.md, expected.md and a line of the project's own, and rewrite.md, a copy of extra.md
 #   own      a git repository whose .agents/harness.conf says replaces=conventions, with expected.md, the
 #            imports without the mount's CONVENTIONS.md, and kept.md, the imports with it
-#   layer    the mount of a layer, whose .agents/harness.conf says layer=yes
+#   hooked/  the checkouts of hook.sh, and beside them layered.md, the imports of a project behind a layer,
+#            and layered-stale.md, which imports the layer's own AGENTS.md
+# and copy.sh, which a case names as its BASH_ENV to run the copy of the writer that COPY names, and then to
+# compare the file SHOW names with the one EXPECT names
 #
 # Usage: bash tools/checks/cases/claude-md.fixture.sh <dir>
 
 dir=$1
-mkdir -p "$dir/project" "$dir/own/.agents" "$dir/layer/mount/.agents" || exit 1
+mkdir -p "$dir/project" "$dir/own/.agents" || exit 1
+bash "$(dirname "$0")/hook.sh" "$dir" || exit 1
+printf '@layer/harness/AGENTS.md\n@layer/harness/CONVENTIONS.md\n@AGENTS.md\n' > "$dir/hooked/layered.md"
+printf '@layer/AGENTS.md\n@AGENTS.md\n' > "$dir/hooked/layered-stale.md"
+cat > "$dir/copy.sh" <<'COPY'
+unset BASH_ENV
+bash "$COPY" "$@" || exit
+[ -z "${SHOW:-}" ] || diff "$EXPECT" "$SHOW"
+exit 0
+COPY
 
 cd "$dir/project" || exit 1
 printf '@mount/AGENTS.md\n@mount/CONVENTIONS.md\n@AGENTS.md\n' > expected.md
@@ -31,8 +43,6 @@ printf 'replaces=conventions\n' > .agents/harness.conf
 printf '@mount/AGENTS.md\n@AGENTS.md\n' > expected.md
 printf '@mount/AGENTS.md\n@mount/CONVENTIONS.md\n@AGENTS.md\n' > kept.md
 
-printf 'layer=yes\n' > "$dir/layer/mount/.agents/harness.conf"
-cp "$dir/project/stale.md" "$dir/layer/stale.md"
 cat > "$dir/show.sh" <<'SHOW'
 trap 'diff "$EXPECT" "$SHOW"' EXIT
 SHOW

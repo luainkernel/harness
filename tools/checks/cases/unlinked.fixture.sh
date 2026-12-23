@@ -30,10 +30,18 @@
 #   wtbumped   its mount at a commit that adds the rule c.md, which it does not link
 #   wtbare     its mount not checked out
 #   wtold      a branch from before proj/ mounted the harness, with a rule of its own
-# layered/ mounts at layer/ a layer that mounts the harness and has a rule of its own, super/proj/ is proj's repository as a
+# layered/ mounts at layer/ a layer that mounts the harness, has a rule of its own, own.md, and a copy of the
+# harness's a.md, and links a rule of the project's own, mine.md; super/proj/ is proj's repository as a
 # submodule of another, and harness-wt is a worktree of src/harness, which links a rule of its own; wtlayer and
 # wtsub are worktrees of the first two. other/ is a repository of its own that links nothing of proj's mount.
-# Beside them copy.sh, which a case names as its BASH_ENV to run the copy in the mount that COPY names,
+# The worktrees the cases of --write change are wtadds, a proj that has never linked b.md, wtfresh, a layered
+# that tracks nothing under .claude, and wtmixed, a layered whose link to a.md reaches the harness's, whose
+# link to own.md is dangling and whose mine.md is a copy of the rule, and wtdir, a layered whose
+# .claude/rules is a link to its own .agents/rules, and wtrenamed, one that links its own rule under another
+# name.
+# Beside them write.sh, which a case names as its BASH_ENV to run the copy in the mount that COPY names and
+# compare with EXPECT what it prints and then each link of the checkout it names, a line "<link> <target>", and
+# what git status reports changed, and copy.sh, which a case names as its BASH_ENV to run the copy in the mount that COPY names,
 # and lines.sh, which a case names as its BASH_ENV: what the check prints is set aside and, as it
 # ends, the difference from the lines EXPECT holds is printed, so a case reads the text of each line, as its
 # verdict `status 1` where there is none. copy.sh does the same with what the copy prints on either stream.
@@ -84,7 +92,8 @@ cd "$dir" && git init -q src/harness && mkdir -p src/harness/tools/checks src/ha
 	touch src/harness/.agents/rules/a.md src/harness/.agents/rules/b.md src/harness/.agents/skills/s/SKILL.md src/harness/.agents/skills/t/SKILL.md &&
 	mkdir src/harness/.claude src/harness/.claude/rules && ln -s ../../.agents/rules/a.md src/harness/.claude/rules/own.md &&
 	git -C src/harness add . && git -C src/harness commit -q -m harness || exit 1
-git init -q src/layer && mkdir -p src/layer/.agents/rules && echo layer=yes > src/layer/.agents/harness.conf && touch src/layer/.agents/rules/own.md &&
+git init -q src/layer && mkdir -p src/layer/.agents/rules && printf 'layer=yes\nconverging=.agents/rules/a.md\n' > src/layer/.agents/harness.conf &&
+	touch src/layer/.agents/rules/own.md src/layer/.agents/rules/a.md &&
 	git -C src/layer add . &&
 	g -C src/layer submodule add -q "$dir/src/harness" harness && git -C src/layer commit -q -m layer || exit 1
 
@@ -96,8 +105,18 @@ worktree proj wt && worktree proj wtrule && git -C wtrule rm -q .claude/rules/b.
 	git -C proj worktree add -q "$dir/wtbare" -b wtbare && worktree proj wtold HEAD~1 || exit 1
 
 git init -q layered && g -C layered submodule add -q "$dir/src/layer" layer &&
-	g -C layered submodule update -q --init --recursive && (cd layered && links layer/harness && git add -A . && git commit -q -m mount) &&
-	worktree layered wtlayer || exit 1
+	g -C layered submodule update -q --init --recursive && (cd layered && links layer/harness && ln -sfn ../../layer/.agents/rules/a.md .claude/rules/a.md &&
+		ln -s ../../layer/.agents/rules/own.md .claude/rules/own.md && mkdir .agents .agents/rules && echo 'a rule' > .agents/rules/mine.md &&
+		ln -s ../../.agents/rules/mine.md .claude/rules/mine.md && git add -A . && git commit -q -m mount) &&
+	worktree layered wtlayer && worktree layered wtfresh && git -C wtfresh rm -qr .claude && git -C wtfresh commit -q -m unwired &&
+	worktree layered wtmixed && (cd wtmixed && ln -sfn ../../layer/harness/.agents/rules/a.md .claude/rules/a.md &&
+		ln -sfn ../../nowhere .claude/rules/own.md && rm .claude/rules/mine.md && cp .agents/rules/mine.md .claude/rules/mine.md &&
+		git add -A . && git commit -q -m mixed) &&
+	worktree layered wtdir && (cd wtdir && rm -r .claude/rules && ln -s ../.agents/rules .claude/rules &&
+		git add -A . && git commit -q -m dir) &&
+	worktree layered wtrenamed && git -C wtrenamed mv .claude/rules/mine.md .claude/rules/renamed.md &&
+	git -C wtrenamed commit -q -m renamed || exit 1
+worktree proj wtadds && git -C wtadds rm -q .claude/rules/b.md && git -C wtadds commit -q -m unlinked || exit 1
 git init -q super && g -C super submodule add -q "$dir/proj" proj && g -C super submodule update -q --init --recursive &&
 	worktree super/proj wtsub || exit 1
 git -C src/harness worktree add -q "$dir/harness-wt" -b harness-wt || exit 1
@@ -112,6 +131,18 @@ status=$?
 diff <(printf '%s\n' "$EXPECT") <(printf '%s\n' "$printed")
 exit $status
 COPY
+
+cat > "$dir/write.sh" <<'WRITE'
+unset BASH_ENV
+printed=$(bash "$COPY" "$@" 2>&1)
+status=$?
+# the checkout follows --write
+cd "$2" || exit 1
+got=$({ [ -z "$printed" ] || printf '%s\n' "$printed"; find .claude -type l -printf '%p %l\n' | LC_ALL=C sort
+	git status --porcelain --untracked-files=all | grep -v "^[A-Z] "; })
+[ "$got" = "${EXPECT:-}" ] || diff <(printf '%s\n' "${EXPECT:-}") <(printf '%s\n' "$got")
+exit $status
+WRITE
 
 cat > "$dir/lines.sh" <<'LINES'
 printed=$(mktemp)

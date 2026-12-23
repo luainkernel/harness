@@ -15,7 +15,6 @@
 #            for the hook that names no tool
 #   own      one hook and the file .agents/hooks.json, a hook no script declares at an event of the scripts
 #            and at another, with the settings expected.json
-#   layer    the mount of a layer, whose .agents/harness.conf says layer=yes
 #   bare     no script and no settings
 #   badown   a file of hooks that does not parse and one script, and in project/ bad.json, settings that do not parse
 #   spaced   a hook script whose name holds a space, with the settings expected.json
@@ -25,6 +24,16 @@
 #            settings expected.json that runs a-c.sh first, as the C locale does
 #   converging  the layers of converging-hooks.sh
 #   omits    the projects of omits-hooks.sh
+#   exact     a hook of its own, one of its mount and one no script declares, over settings that hold a key, with
+#             the file expected.json, the bytes written for them
+#   hooked/   the checkouts of hook.sh, and in layered/ stale.json, its settings without the hook the layer's
+#             .agents/hooks.json declares, and hooked/nokey/, a copy of layered/ whose layer has no converging
+#             key and no copy of a hook of the harness, and copies of layered/ whose omits key names a hook of the
+#             layer and one of the harness under it, omitted/, a gate that the harness alone holds, gated/, and a
+#             name that neither holds, unheld/
+# and copy.sh, which a case names as its BASH_ENV to run the copy of the writer that COPY names, and then to
+# compare with EXPECT the hooks of the file SHOW names that match ONLY, a line "<event> <matcher> <command>"
+# each, and what git status reports changed
 #
 # Usage: bash tools/checks/cases/settings.fixture.sh <dir>
 
@@ -32,9 +41,30 @@ dir=$1
 . "$(dirname "$0")/header.sh"
 bash "$(dirname "$0")/converging-hooks.sh" "$dir/converging" || exit 1
 bash "$(dirname "$0")/omits-hooks.sh" "$dir/omits" || exit 1
+bash "$(dirname "$0")/hook.sh" "$dir" || exit 1
+jq 'del(.hooks.UserPromptSubmit)' "$dir/hooked/layered/.claude/settings.json" > "$dir/hooked/layered/stale.json" || exit 1
+cp -a "$dir/hooked/layered" "$dir/hooked/nokey" && cd "$dir/hooked/nokey" || exit 1
+g() { git -c user.name=cases -c user.email=cases@example.invalid "$@"; }
+sed -i '/^converging=/d' layer/.agents/harness.conf && g -C layer rm -q tools/checks/push-guard.sh &&
+	g -C layer commit -q -a -m 'no key' && g commit -q -a --no-verify -m 'no key' || exit 1
+# a copy of layered/ named <name>, whose omits key is <omits>
+omitted() {
+	cp -a "$dir/hooked/layered" "$dir/hooked/$1" && cd "$dir/hooked/$1" && printf 'omits=%s\n' "$2" >> .agents/harness.conf &&
+		g add .agents/harness.conf && g commit -q --no-verify -m omits
+}
+omitted omitted 'cd-guard.sh layer-guard.sh' && omitted gated rewrite-guard.sh && omitted unheld gone.sh || exit 1
+cat > "$dir/copy.sh" <<'COPY'
+unset BASH_ENV
+bash "$COPY" "$@" || exit
+got=$([ -z "${SHOW:-}" ] || jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher // "*") as $matcher |
+		.hooks[] | "\($event) \($matcher) \(.command)"' "$SHOW" | grep -E "$ONLY"
+	git status --porcelain --untracked-files=no)
+[ "$got" = "${EXPECT:-}" ] || diff <(printf '%s\n' "${EXPECT:-}") <(printf '%s\n' "$got")
+exit 0
+COPY
 
 mkdir -p "$dir/project/tools/checks" "$dir/project/.claude/hooks" "$dir/project/mount/tools/checks" "$dir/project/mount/.claude/hooks" \
-	"$dir/own/tools/checks" "$dir/layer/mount/.agents" "$dir/bare" "$dir/order/tools/checks" "$dir/badown/tools/checks" "$dir/badown/.agents" || exit 1
+	"$dir/own/tools/checks" "$dir/bare" "$dir/order/tools/checks" "$dir/badown/tools/checks" "$dir/badown/.agents" || exit 1
 cd "$dir/project" || exit 1
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
 header '# PreToolUse (Write and Edit) hook: a guard of a write.' > tools/checks/b-guard.sh
@@ -94,13 +124,58 @@ header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-c.s
 header '# PreToolUse (Bash) hook: another guard of a shell call.' > tools/checks/ab.sh
 jq -nc --argjson g "$(cd "$dir/project" && group Bash tools/checks/a-c.sh tools/checks/ab.sh)" '{hooks: {PreToolUse: [$g]}}' > expected.json
 
+mkdir -p "$dir/exact/tools/checks" "$dir/exact/mount/tools/checks" "$dir/exact/.agents" && cd "$dir/exact" || exit 1
+header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
+header '# PreToolUse (Write and Edit) hook: a guard of a write.' > mount/tools/checks/e-guard.sh
+jq -nc '{Stop: [{hooks: [{type: "command", command: "echo after"}]}]}' > .agents/hooks.json
+printf '{"attribution":{"sessionUrl":false},"hooks":{}}\n' > settings.json
+cat > expected.json <<'BYTES'
+{
+  "attribution": {
+    "sessionUrl": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/a-guard.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/mount/tools/checks/e-guard.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo after"
+          }
+        ]
+      }
+    ]
+  }
+}
+BYTES
+
 cd "$dir/badown" || exit 1
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
 printf '{not json\n' > .agents/hooks.json
 printf '{not json\n' > "$dir/project/bad.json"
 
-printf 'layer=yes\n' > "$dir/layer/mount/.agents/harness.conf"
 echo 'exec 2>&1' > "$dir/err.sh"
+echo 'trap "diff expected.json settings.json" EXIT' > "$dir/bytes.sh"
 cat > "$dir/show.sh" <<'SHOW'
 trap 'diff <(jq -S . "$EXPECT") <(jq -S . "$SHOW")' EXIT
 SHOW
