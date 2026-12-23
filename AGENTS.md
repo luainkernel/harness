@@ -87,7 +87,10 @@ How Claude Code reaches the harness, its imports, its hooks and its settings: `t
 and the route of an issue through agents: the implement-issue skill, *Launching agents*, read before a
 launch.
 
-Sessions reach one another by message, never by a text the maintainer pastes. A session is
+Sessions reach one another by message, never by a text the maintainer pastes. A finding, a request or
+a hand-off is an issue of the repository that owns the work, or a comment on the one that covers it,
+which the message names (`send-guard.sh`): who takes it assigns it and comments `taken`, its pull request
+closes it, and the sender reads its state there, never a receipt. A session is
 addressed by its `--name` or `/rename`, which `/clear` keeps, so a project's session takes its name;
 one on another machine is listed only over Remote Control: `remoteControlAtStartup` turns it on as a
 process starts, `/remote-control` after; `/clear` starts none. A message is answered at its `from`,

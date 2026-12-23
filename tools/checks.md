@@ -2056,6 +2056,17 @@ command names stands beside the one its tree has when the hook runs, so a push o
 the trunk is refused however the call leaves it.
 
 
+`send-guard.sh`, wired before SendMessage, refuses a message to an agent that a workflow still waits on (the
+implement-issue skill, *Launching agents*), and one to another session whose text names no issue or pull request,
+by `#N` or by its URL. A message leaves no record that a third session can read, and a session that sent a
+finding told the maintainer it had no confirmation of reading: "nao ter confirmacao de leitura eh uma
+justificativa infantil" (2026-12-10). The issue holds what is handed over, who took it and how it ended, so an
+acknowledgement names it too. A recipient is an agent of the session's own where a transcript under its
+`subagents/` has the recipient's id, and `main` is its own conversation; any other is read as a session, an agent
+addressed by a name among them, since the record beside the transcript of each of 122 workflow agents held no name;
+the record of an agent launched otherwise was not seen. The guard reads that a number is there, not that the issue
+holds the finding.
+
 ## Claude Code's wiring
 
 How Claude Code reaches the harness: its imports, its hooks and its settings.
