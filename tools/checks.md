@@ -2024,36 +2024,24 @@ the notice again, and a notice that names the runs in flight, the line `Em andam
 sessão:` under the hand-off's path, is the one it is compared against (luainkernel/harness#430).
 
 `idle.sh` reads the same reply in the same hook, in place of `clear-notice.sh` and `next-idle.sh`
-while the mark of the maintainer's absence stands, and sends back once every stop but one whose last paragraph, its quotes
-and code left out, waits on his decision alone: it names a decision, "D3", "decisão sua", "your
-call", or a line of it opens a recommendation as `decision.sh` reads one, `Recommendation:`,
-`Recomendação:` or `Recomendo`, and it names no run in flight, "rodando", "running", a wait on a suite, a CI, a review or a
-notification, or the wake-up it waits for, "quando o CI passar". A decision answered, "D1 B",
-reported taken, "foi decisão sua", or said to be none, "não pede decisão sua", waits on nothing of
-his. The stop goes back to launch, in
-parallel with what runs and within the bound the implement-issue skill, *Launching agents*, sets on what runs at once, each
-item of the hand-off or of the reply whose wait is met, an issue whose
-blocker merged, a pull request whose CI passed, a run that returned, and where none is ready to read
-the open issues of the repositories the session works on and launch the unblocked ones it can take
-through implement-issue, or to
-say in the reply why none can be taken, the bound reached among the reasons, and to say the wait each item left has; the stop that follows passes. A task's notification
-wakes the session when the task ends,
-and a stop with nothing in flight is woken by nothing until he returns: on 2026-12-04 a session he had
-left ended its turn on "the suite of one pull request is running", with an issue free since the pull
-request it waited behind had merged, and he asked "nao consegue disparar nada em paralelo?", then "pq
-ta parado?", and wrote "vc ta errando constantemente isso.. sempre ficando ocioso.. isso deve ser
-corrigido" (luainkernel/harness#226); the same day another ended on "Nao ha outro item pronto agora",
-naming only what its runs in flight waited on, with dozens of open issues free in a backlog it never
-read, and he asked "pq vc nao disparou trabalho?", then wrote "vc ja tinha que ter corrigido isso..
-eh um problema grave" (luainkernel/harness#228). The check reads the reply and not the hand-off, so it
-costs one more request per stop of his absence, a stop that already said why nothing is ready
-included, in place of a format of the hand-off's queue that a check would read. One stop it lets pass
-unread: where the session's transcript, which `on-stop.sh` hands it, shows two workflows it launched
-whose notification or stop has not come, the bound of *Skills*, a slot no stop can fill. Over one
-session's two days, from 2026-12-04 to 2026-12-06, it had sent back 52 stops at exactly that bound:
-37 came back as a reply rewritten and nothing more, each about 0.44M tokens of cache read, and 15
-took work no workflow does, a comment, a merge, a triage, which the stop at the bound no longer asks
-for (luainkernel/harness#311).
+while the mark of the maintainer's absence stands, and sends back once every stop but one whose last
+paragraph, its quotes and code left out, waits on his decision alone: it names a decision, `D3`,
+`decisão sua`, `your call`, or a line of it opens a recommendation as `decision.sh` reads one,
+`Recommendation:`, `Recomendação:` or `Recomendo`, and it names no run in flight, `rodando`, `running`,
+a wait on a suite, a CI, a review or a notification, or the wake-up it waits for, `quando o CI passar`.
+A decision answered, `D1 B`, reported taken, `foi decisão sua`, or said to be none,
+`não pede decisão sua`, waits on nothing of his. The stop goes back to launch, in parallel with what runs
+and while the host's load is not past its CPUs (the implement-issue skill, *Launching agents*), each item
+of the hand-off or of the reply whose wait is met, an issue whose blocker merged, a pull request whose CI
+passed, a run that returned, and where none is ready to read the open issues of the repositories the
+session works on and launch the unblocked ones it can take through implement-issue, or to say in the
+reply why none can be taken, and to say the wait each item left has; the stop that follows passes. A
+task's notification wakes the session when the task ends, and a stop with nothing in flight is woken by
+nothing until he returns. The check reads the reply and not the hand-off. `HARNESS_RUNS` in the machine's
+environment names how many workflow runs the machine allows at once: a stop passes unread where the
+session's transcript, which `on-stop.sh` hands it, shows that many the session launched whose
+notification or stop has not come, a slot no stop can fill, and where it is unset no count of runs passes
+a stop.
 
 `next-idle.sh` reads the same reply in the same hook while he is here, beside `clear-notice.sh`, for
 a line that names the session's own next item as ready, "minha próxima tarefa", "the next task",

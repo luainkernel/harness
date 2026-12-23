@@ -12,9 +12,7 @@ read in one pass.
 - The diff, not the body. `gh api repos/<owner>/<repo>/pulls/<N>` for base and head, then
   `git diff <base>...<head>` for the change the PR owns. A stacked PR is diffed against its own
   base, and the base of record is the `base.ref` field, not the commit's parent.
-- The source the change rests on, read here: the kernel under `/usr/src/linux-headers-$(uname -r)`
-  or a full tree, the vendored Lua under Lunatik's `lua/`, the sibling module. A mechanism named from the
-  pull request body is a claim repeated, not an explanation.
+- The source the change rests on, read here.
 - The commit bodies are the author's account of why. Read them, then confirm the part the
   explanation will assert. Where they and the code disagree, the code wins and the disagreement is
   worth one line.
@@ -33,8 +31,6 @@ read in one pass.
 
 - No verdict on merit and no praise. Whether it is worth merging is the maintainer's call; the
   explanation gives him what he needs to make it.
-- Nothing inferred. Every mechanism named is one read in the source; what was not verified is said
-  to be not verified, in the same breath.
 - No restating the diff, no bullet list of every hunk, no headers on an answer this short.
 - No em dashes: the text is often pasted somewhere public.
 

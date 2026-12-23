@@ -3,21 +3,20 @@ name: release
 description: Cut a release, of a project or of the harness: confirm its milestone, the suite and the CI on the cut commit, write the notes from the commits, draft and publish the release, rebuild the site and close the milestone. Use when asked to cut, draft or publish a release, or for its notes or its announcement.
 ---
 
-AGENTS.md is the authority, *Patches and commits* for a summary derived from commits and *Comments
-and the verdict* for text that goes public; this card orders the steps Lunatik's v5.0 cut
-ran, and the project's AGENTS.md names what is its own, where its tree declares the release, the name a
-release takes, the suite and the site. `<owner>/<repo>` is the repository the checkout's origin names. The
-cut is the commit the maintainer names, or master's tip when he names none, recorded by its full SHA:
-every step reads that SHA, never a branch that moves under it.
+`review-pr/process.md`, *Comments and the verdict*, is the authority for text that goes public; this
+card orders the steps, and the project's AGENTS.md names what is its own, where its tree declares the
+release, the name a release takes, the suite and the site. `<owner>/<repo>` is the repository the
+checkout's origin names. The cut is the commit the maintainer names, or master's tip when he names none,
+recorded by its full SHA: every step reads that SHA, never a branch that moves under it.
 
 A repository of the harness, the public one or a private one that mounts it, releases under semantic
 versions of its own, from `v0.1.0`, each tag named `v<major>.<minor>.<patch>`; a private one's notes
-open with the line that names the public release its mount pins (D258 A, 2026-12-03). A patch release
+open with the line that names the public release its mount pins. A patch release
 ends each batch of merges, or goes out at once when a merge must reach the sessions, and every
 project's mount moves to its tag (the merged skill, section 5): its cut is the trunk's tip, the commit
 the last merge put there, which carries the `agent-review` status `merge-guard.sh` asks of a bump's pin,
 and it runs steps 3 to 5 alone. A minor release closes the milestone of the planned work it carries,
-and runs steps 1, 3, 4, 5 and 7 (D260 A). The harness declares no release in its tree,
+and runs steps 1, 3, 4, 5 and 7. The harness declares no release in its tree,
 runs no suite on the cut beside its CI and builds no site, so steps 2 and 6 are never its; its notes
 read the range from the previous tag, or from the root for the first, and keep the headings of step 4
 that have an entry; its release is named `<the repository's name> <tag>`.
@@ -34,8 +33,7 @@ maintainer's word.
 
 The cut declares the release it is tagged as, read at the cut where the project's AGENTS.md says its
 tree declares it (`git show <sha>:<path>`). A cut that declares another release waits on the commit
-that bumps it, as Lunatik's v5.1 did (#1882), and the suite of the next step runs on the cut that
-carries it.
+that bumps it, and the suite of the next step runs on the cut that carries it.
 
 # 2. The suite on the cut
 
@@ -63,8 +61,7 @@ without it, and then the report names the runs still in progress.
 Written from each commit's own words since the previous release's tag, which the script lists oldest first
 with its pull request (`git log` gives a body), under Highlights, Fixes, Before upgrading, Changes to existing APIs, Known
 issues and Contributors. Each bullet names the pull request it was read from, `(#N)`, and says what that commit
-says, not what its issue's title says: v5.0's first draft worded #1286 from its issue and called
-every known issue documented while #1260 was not.
+says, not what its issue's title says.
 
 Known issues lists the open issues the release ships with, read from GitHub and not from memory, each
 with what a script meets today. The notes promise nothing to come: not the API freeze, which stays
@@ -86,29 +83,23 @@ own command runs. A project naming its releases otherwise sets `name` first.
 The tag does not exist until the release is published, when GitHub creates it on `target_commitish`:
 after the POST, `git ls-remote <url> refs/tags/<tag>` prints nothing, so the draft made no tag.
 A draft rewritten after the cut or the notes moved is patched with the whole object the POST sent,
-`tag_name` included: v5.1's draft, patched with its new `target_commitish` and body alone, came back
-named `untagged-…`. The script refuses the draft's tag, so edit `<notes>.json`, and read a moved cut's CI
+`tag_name` included. The script refuses the draft's tag, so edit `<notes>.json`, and read a moved cut's CI
 with `tools/ci-wait.sh`.
 
-The session publishes the draft once the suite and the CI on the cut passed. `release-guard.sh`
-refuses a command of the session's that publishes a release, so a project's release takes
-`RELEASE_OK=1`, set when the maintainer ordered that release:
+The session publishes the draft once the suite and the CI on the cut passed. A project's release is published
+where the maintainer ordered it, by:
 
     RELEASE_OK=1 gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
 
-A release of the harness, the public one or a private one `HARNESS_JUDGED` names, takes no such mark and
-is published through the `release-publish` route of `tools/write.sh`, which runs that write where
-`release-guard.sh` passes it, `<write.sh>` the path of it the `permissions.allow` rule names, in the checkout the
-session starts in, whichever repository the release is of:
+A release of the harness, or of a repository `HARNESS_JUDGED` names, is published by the line below, where
+`<write.sh>` is the path of `tools/write.sh` the `permissions.allow` rule names:
 
     bash <write.sh> release-publish <owner>/<repo> <id> <tag> <file that holds the token>
 
-A release is not reported delivered while a production instance that its artifacts depend on runs another
-commit than the one it pins. The session reads that commit from the instance itself, not from a note,
-and brings the instance level, or opens its report with the gap.
+Where a production instance runs the release's artifacts, the session reads from the instance itself the commit
+it runs and brings it level with the one the release pins, or opens its report with the gap.
 
-The notes go to the maintainer whole, in the message that reports the release. On 2026-11-22 a session
-handed him the draft to publish, and he answered "correcao, vc que publica, nao eu".
+The report of the release carries the notes whole.
 
 # 6. The site
 
@@ -129,8 +120,7 @@ The deployed pages are read for the release they name, not taken from the run's 
 
 # 8. The announcement
 
-Written only when the maintainer asks, as a prompt he hands on for LinkedIn and for lua-l: its facts
-come from the published notes, the README and the repository's own record, each one read, and nowhere
-else; it promises nothing to come, as the notes do not, and the lua-l post is plain text under
-`[ANN] <the release's name> released`.
+Written only when the maintainer asks, as a prompt he hands on for LinkedIn and, for a Lua project,
+lua-l: its facts come from the published notes, the README and the repository's record, each one read;
+it promises nothing to come, and the lua-l post is plain text under `[ANN] <the release's name> released`.
 
