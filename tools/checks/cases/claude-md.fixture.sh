@@ -15,6 +15,8 @@
 #            expected.md, is written over
 #   own      a git repository whose .agents/harness.conf says replaces=conventions, with expected.md, the
 #            imports without the mount's CONVENTIONS.md, and kept.md, the imports with it
+#   bare     a git repository whose .agents/harness.conf says replaces=conventions and omits=AGENTS.md, with
+#            expected.md, the import of the project's own AGENTS.md alone, and kept.md, the mount's beside it
 #   hooked/  the checkouts of hook.sh, and beside them layered.md, the imports of a project behind a layer,
 #            and layered-stale.md, which imports the layer's own AGENTS.md
 # and copy.sh, which a case names as its BASH_ENV to run the copy of the writer that COPY names, and then to
@@ -23,7 +25,7 @@
 # Usage: bash tools/checks/cases/claude-md.fixture.sh <dir>
 
 dir=$1
-mkdir -p "$dir/project" "$dir/own/.agents" || exit 1
+mkdir -p "$dir/project" "$dir/own/.agents" "$dir/bare/.agents" || exit 1
 bash "$(dirname "$0")/hook.sh" "$dir" || exit 1
 printf '@layer/harness/AGENTS.md\n@layer/harness/CONVENTIONS.md\n@AGENTS.md\n' > "$dir/hooked/layered.md"
 printf '@layer/AGENTS.md\n@AGENTS.md\n' > "$dir/hooked/layered-stale.md"
@@ -52,6 +54,12 @@ git init -q . || exit 1
 printf 'replaces=conventions\n' > .agents/harness.conf
 printf '@mount/AGENTS.md\n@AGENTS.md\n' > expected.md
 printf '@mount/AGENTS.md\n@mount/CONVENTIONS.md\n@AGENTS.md\n' > kept.md
+
+cd "$dir/bare" || exit 1
+git init -q . || exit 1
+printf 'replaces=conventions\nomits=c.md AGENTS.md\n' > .agents/harness.conf
+printf '@AGENTS.md\n' > expected.md
+printf '@mount/AGENTS.md\n@AGENTS.md\n' > kept.md
 
 cat > "$dir/show.sh" <<'SHOW'
 trap 'diff "$EXPECT" "$SHOW"' EXIT

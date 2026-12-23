@@ -64,8 +64,9 @@
 #   omits      what the project leaves out of its mounts, each by name: a rule of the harness, or of a layer over
 #              it, that it does not link under .claude/rules, by its file name, and a skill under .claude/skills,
 #              by its directory, as c.md and review-pr, because a file of its own stands in their place
-#              (unlinked.sh), and a hook of either it does not run, by its script, as checkout-behind.sh, which
-#              settings.sh leaves out of the list and wired.sh does not ask of it (hook_scripts, hook_refused)
+#              (unlinked.sh), a hook of either it does not run, by its script, as checkout-behind.sh, which
+#              settings.sh leaves out of the list and wired.sh does not ask of it (hook_scripts, hook_refused),
+#              and AGENTS.md, the harness's, which a project that holds no code does not load (claude-md.sh)
 #   own        what the project keeps its own at a path its mount tracks, as its pre-commit that runs the
 #              mount's, which placement-guard.sh lets an edit write and converging.sh lets a layer carry, a
 #              layer's only over that pre-commit and the paths it carries at HEAD or its key at HEAD matched
