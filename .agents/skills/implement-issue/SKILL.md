@@ -301,7 +301,17 @@ first, and waits at its gate, not in the queue. A limit the session sets itself 
 the queue, the commitments and the hand-off, and an order of his by his words, quoted: on 2026-12-22 a
 session read "one gate at a time" as one item of a repository at a time, noted it as his order, and gave
 the places it freed to the queue he had put behind, and he asked "nao entendi pq vc contrariou minha
-orientacao de prioridade".
+orientacao de prioridade". A priority he names covers the issues that his words or his planning name, or
+the work they serve: an issue is no priority because a milestone holds it, and one his words leave out
+waits as a question and is not launched.
+
+A fact that makes a measure or a suite unable to show what it claims, a condition it does not exercise, a
+mechanism its traffic bypasses, is fixed or brought to the maintainer before the host or a lab runs one
+more cell. The agent that runs it ends its own run there and returns the fact. A session that finds it
+while the run goes on launches no further cell and asks him in the same turn whether to stop the run, with
+the fact and what each choice costs (`stop-guard.sh`), and it reads a run's checkpoint before the step that
+a point of it would void: a benchmark once ran for hours after its own agent had written down that it
+measured nothing.
 
 A harness issue's severity is its cost to a project: `high`, a block
 with no way around; `medium`, a manual step each time; `low`, met by no run or only by
@@ -316,6 +326,11 @@ para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana".
 session stopped a running implement to launch an issue another session had raised to high, then
 stopped that one when he set it back to medium, and he said of it: "O pior erro foi interromper o
 trabalho no meio desperdiçando o que já tinha sido gasto".
+
+A lesson whose fix is small, a passage, cases or a guard of about 100 lines, is none of those runs: the
+session that learned it writes it in the turn that learned it, in the layer that owns it, while it still
+holds the evidence, and a larger one is an issue of the queue. A lesson kept in a session's memory or in
+a file of one machine reaches nobody else: it acts once it landed and the mount moved.
 
 An issue goes to agents through the implement-issue skill's workflow: a groomer, when the launch names
 one, first judges whether and how the issue is to be done, an implementer commits the
