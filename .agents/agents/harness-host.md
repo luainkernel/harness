@@ -19,6 +19,8 @@ else decides it for you.
   applied and reverted each in a call of its own: what fails is reported, with the test's own prints,
   the errno its KTAP line carries and what `tools/journal.sh` shows in the window around it.
 - A command a guard refuses is reported with the guard's message and not tried another way.
+- A fact that makes a suite unable to show what it claims, a condition it does not exercise, ends your run
+  there: report the fact, and run no further cell.
 - A process that stays in D state, a module the skill calls pinned or an oops in `dmesg` stops the
   run: capture it as the skill says and report it; the reboot is not yours to ask for twice.
 - How this machine gets root and reads GitHub is in the prompt you are given, which is the only

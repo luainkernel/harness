@@ -6,6 +6,11 @@ description: After a pull request merges, the maintainer's or a harness one the 
 AGENTS.md and CONVENTIONS.md, "Patches and commits", and the review-pr skill's process.md, "Comments and the verdict", are the authority; this card orders
 the steps. A merge reported by the maintainer is taken as given.
 
+Before a merge, by hand or through `land.js`, the session reads the runs in flight on the host and on a
+lab. Where one measures code that the merge changes, at a head that must take the merge before it lands,
+the merge waits for that run, or goes in with the rerun it costs named in the same reply
+(luainkernel/harness#386).
+
 A session that holds the order to merge a pull request and the proof that section 0 asks, its fixups
 folded or the fold decided, launches `land.js`, which the implement-issue skill keeps beside `implement.js`,
 in place of running the CI wait, the merge and sections 1 to 4 in its own context:

@@ -103,6 +103,10 @@ session starts in, whichever repository the release is of:
 
     bash <write.sh> release-publish <owner>/<repo> <id> <tag> <file that holds the token>
 
+A release is not reported delivered while a production instance that its artifacts depend on runs another
+commit than the one it pins. The session reads that commit from the instance itself, not from a note,
+and brings the instance level, or opens its report with the gap.
+
 The notes go to the maintainer whole, in the message that reports the release. On 2026-11-22 a session
 handed him the draft to publish, and he answered "correcao, vc que publica, nao eu".
 
