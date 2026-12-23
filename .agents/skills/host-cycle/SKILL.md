@@ -53,8 +53,8 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
 * A formal test is trusted over manual poking: `run`, `stop`, `ip`, `iw`, `rmmod` by hand leave an
   interface in the wrong mode, an orphan module pinning the core, a script still registered. A known
   clean baseline is restored before a run and after, so what the next run sees is the code under test.
-* A tool the cycle needs is installed, by merit and at the version the project supports (`design.md`),
-  and a case the host cannot run for the version of a tool installed there runs once that version is.
+* A tool the cycle needs is installed, by merit and at the version the project supports, and a case the
+  host cannot run for the version of a tool installed there runs once that version is.
 
 # When something will not load or unload
 

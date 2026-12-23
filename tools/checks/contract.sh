@@ -5,7 +5,7 @@
 #
 # A guard in the core is for the honest mistake, and a script that reaches into the runtime's own
 # bookkeeping, the registry, a class metatable or an object's __gc, is out of contract (.agents/rules/kernel.md,
-# "Deciding what to change"): a finding whose stimulus is such a script closes as not a defect.
+# "Hazards and refusals"): a finding whose stimulus is such a script closes as not a defect.
 # luainkernel/lunatik#1067 and #1106 were filed with that stimulus and answered with a pull request each
 # before the family was read as one. What the bookkeeping looks like in a script is the stimulus key of the
 # project's .agents/harness.conf (project.sh), an extended regex, CONTRACT_STIMULUS in its place where

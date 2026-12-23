@@ -6,8 +6,7 @@
 # Names a function a change adds or edits in a C file of the project's own tree that spells a run of tokens
 # a function of code another project wrote spells, the C the vendored key of its .agents/harness.conf names,
 # the Lua of lua/ and luac/ or klibc in luainkernel/lunatik: that code is reused, not copied
-# (.agents/rules/kernel.md, *Deciding what to change*). luainkernel/lunatik#2347 copied the loop of project()
-# in lua/lmathlib.c into lib/lualinux.c, 22 tokens in a row, under no note. A run is RUN tokens or more,
+# (.agents/rules/code.md). A run is RUN tokens or more,
 # comments and literals left out, made of K-token sequences both functions spell and no other C file
 # of the tree does: a sequence the tree spells elsewhere is its own idiom, a call of the Lua API or of
 # the kernel's, not a copy. A function under a note `based on <function>() @ <path>` follows that
@@ -118,7 +117,7 @@ copied() {
 				run = 0; best = 0
 				for (i = 1; i <= size[x]; i++) if ((f, i) in cov) { if (++run > best) best = run } else run = 0
 				if (best < RUN || f == note[x]) continue
-				printf "%s:%d: %s spells %d tokens in a row as %s does; code another project wrote is reused, not copied, and a method followed takes the note `based on %s` (.agents/rules/kernel.md, *Deciding what to change*)\n", src, at[x], fn[x], best, f, f
+				printf "%s:%d: %s spells %d tokens in a row as %s does; code another project wrote is reused, not copied, and a method followed takes the note `based on %s` (.agents/rules/code.md)\n", src, at[x], fn[x], best, f, f
 				found = 1
 			}
 		}
