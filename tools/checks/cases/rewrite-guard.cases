@@ -23,6 +23,10 @@ block	git -c 'a.b=x push' -C on-kept push --force-with-lease origin HEAD
 pass	git --git-dir push status && git push -f origin HEAD
 block	git push -f origin kept:kept
 block	git push -f origin HEAD:kept
+# a cd in a subshell or a pipe leaves the push where the call runs
+block	(cd elsewhere) && git push -f origin kept:kept
+block	cd elsewhere | git push -f origin kept:kept
+pass	(cd elsewhere && git push -f origin kept:kept)
 block	git push https://example.invalid/r.git kept:refs/heads/kept --force-with-lease=refs/heads/kept:kept.old
 block	git push https://example.invalid/r.git local.new:refs/heads/local --force-with-lease=refs/heads/local:local.old
 block	git push "https://example.invalid/$(printf %s r).git" local.new:refs/heads/local --force-with-lease=refs/heads/local:local.old

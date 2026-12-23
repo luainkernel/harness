@@ -217,6 +217,74 @@ block	pushd stopped && git push origin b
 block	pushd 'stopped too' && git push origin b
 pass	pushd feature && git push
 pass	pushd $W && git push origin b
+# a cd moves the shell that runs the push alone, as bash runs it: one in a subshell, a pipe, a background
+# command, a substitution or a -c string does not, nor one to no directory, one bash refuses or one run as a
+# program; a popd moves back
+block	(cd feature) && git push origin HEAD
+block	(cd feature; git status); git push origin HEAD
+block	cd feature | git push origin HEAD
+block	cd feature & git push origin HEAD
+block	x=$(cd feature && pwd); git push origin HEAD
+block	bash -c 'cd feature'; git push
+block	echo ${ cd stopped; }; git push origin b
+pass	echo ${ cd feature; }; git push origin HEAD
+# a & runs the whole list of && and || before it in a shell of its own, and no command before the list
+block	cd feature && git status & git push origin HEAD
+block	{ cd feature; } && true & git push origin HEAD
+pass	cd feature; true && { true & }; git push origin HEAD
+pass	cd feature; true && eval 'true &'; git push origin HEAD
+pass	cd feature; true & git push origin HEAD
+pass	cd feature; (true) & git push origin HEAD
+pass	cd feature; > f & git push origin HEAD
+# a group or a loop that a pipe or a & runs moves no shell but its own, and the pattern of a case closes none
+block	{ cd feature; } | cat; git push origin HEAD
+block	{ cd feature; } & git push origin HEAD
+block	for d in a; do cd feature; done | cat; git push origin HEAD
+block	cat f | while read l; do cd feature; done; git push origin HEAD
+block	coproc { true; cd feature; }; git push origin HEAD
+block	(function f { true; }; cd feature); git push origin HEAD
+block	{ function f { true; }; cd feature; } | cat; git push origin HEAD
+block	cat f | { cd stopped; git push origin b; }
+pass	{ cd feature; } && git push origin HEAD
+pass	{ cd feature; git push origin HEAD; } | cat
+pass	cat f | { cd feature; git push origin HEAD; }
+pass	(cd feature; case x in x) true;; esac; git push origin HEAD)
+pass	(cd feature; case x in x|y) true;; esac; git push origin HEAD)
+block	(cd feature; case x in x) true;; esac); git push origin HEAD
+block	case x in x) cd feature;; esac | cat; git push origin HEAD
+block	cd /nonexistent; git push origin HEAD
+block	cd nonexistent; git push origin HEAD
+block	cd feature extra; git push origin HEAD
+block	cd -x feature; git push origin HEAD
+block	env cd feature; git push origin HEAD
+block	/usr/bin/cd feature; git push origin HEAD
+block	pushd feature; popd; git push origin HEAD
+pass	(cd feature && git push origin HEAD)
+pass	(cd feature; git push origin HEAD)
+pass	bash -c 'cd feature && git push origin HEAD'
+pass	cd feature; git push origin HEAD
+pass	cd feature || exit 1; git push origin HEAD
+pass	builtin cd feature && git push origin HEAD
+pass	pushd feature; pushd ../other; popd; git push origin HEAD
+block	pushd feature; pushd; git push origin HEAD
+pass	pushd feature; pushd; popd; git push origin HEAD
+# a directory a command before may make is moved to, as a copy or a clone may leave one
+pass	cp -r feature made && cd made && git push
+# a directory the command changes into, in a subshell too, is read for a rebase in progress
+block	(cd stopped) && git push origin b
+block	cd stopped; cd ..; git push origin b
+# a cd's and a pushd's options, past which the directory is read, and pushd -n, which moves nothing
+block	cd -P stopped && git push origin b
+block	cd -L stopped && git push origin b
+block	cd -Pe stopped && git push origin b
+block	cd -- stopped && git push origin b
+block	pushd -- stopped && git push origin b
+pass	cd -P feature && git push origin HEAD
+pass	cd -- feature && git push origin HEAD
+pass	pushd -- feature && git push origin HEAD
+block	pushd -n feature && git push origin HEAD
+pass	pushd -n feature; popd; git push origin HEAD
+pass	pushd -n stopped && git push origin b
 # the repository --git-dir, --git-dir= and GIT_DIR name is the tree of the push, in a directory that is no checkout
 block	git --git-dir stopped/.git push origin b
 block	git --git-dir=stopped/.git push origin b
@@ -231,6 +299,13 @@ block	git --git-dir=other/.git push --force-with-lease=b:ecdae44730b99450784c707
 pass	git --git-dir=feature/.git push origin b
 pass	GIT_DIR=feature/.git git push origin HEAD
 pass	export GIT_DIR=feature/.git; git push
+# an export too gives the variable to its own shell alone
+block	(export GIT_DIR=feature/.git); git push origin HEAD
+block	export GIT_DIR=feature/.git | cat; git push origin HEAD
+block	bash -c 'export GIT_DIR=feature/.git'; git push origin HEAD
+block	export A=1 GIT_DIR=stopped/.git; git push origin b
+pass	(export GIT_DIR=feature/.git; git push origin HEAD)
+pass	true && export GIT_DIR=feature/.git; git push origin HEAD
 # a bare assignment an export gives git names the tree too, and one no export gives names none
 block	GIT_DIR=stopped/.git; export GIT_DIR; git push origin b
 block	GIT_DIR='stopped too/.git'; export GIT_DIR; git push origin b
@@ -292,6 +367,8 @@ block	export GIT_DIR=../other/.git; git push
 block	D=../other; git -C "$D" push
 pass	pushd ../feature && git push
 pass	GIT_DIR=../feature/.git git push origin HEAD
+# a clone a command before makes is read from the branch it is asked to clone
+block	git clone -b main https://github.com/o/r made; cd made; git push
 # cwd:
 pass	git push origin x:master2
 pass	git push origin master2:x

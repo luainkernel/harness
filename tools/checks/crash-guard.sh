@@ -33,7 +33,7 @@ runs() {
 	runs_lunatik "$1" '(reload|run|spawn|test)( |$)' || runs_test "$1" || runs_watchdog "$1"
 }
 
-# whether the command <text> moves a directory where install_dirs does not follow it: pushd, env -C,
+# whether the command <text> moves a directory in a way that reads every worktree: pushd, popd, env -C,
 # sudo -D, and a make option for a directory other than -C and --directory, a prefix or a cluster
 moves() {
 	printf '%s\n' "$1" | grep -Eq '(^|[^[:alnum:]_-])(pushd|popd)( |$)|--chdir|(^|[ ;&|(])env( [^ ;&|]+)* -C|(^|[ ;&|(])sudo( [^ ;&|]+)* -D|(^| )--d(i|ir|ire|irec|irect|irecto|irector)?(=| |$)|(^| )-[a-zA-Z]+C'

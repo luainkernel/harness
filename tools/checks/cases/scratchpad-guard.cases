@@ -7,8 +7,11 @@ block	printf x > /tmp/claude-1000/s/517290722198/scratchpad/msg && git commit -F
 block	cat > /tmp/claude-1000/s/517290722198/scratchpad/defects.py <<'EOF'\nimport sys\nEOF\npython3 /tmp/claude-1000/s/517290722198/scratchpad/defects.py
 block	make >> /tmp/claude-1000/s/517290722198/scratchpad/make.log 2>&1
 block	D=/tmp/claude-1000/s/517290722198/scratchpad; git log > "$D/msg"
-block	cd /tmp/claude-1000/s/517290722198/scratchpad && cat > msg <<'EOF'\nx\nEOF
 block	echo x > /tmp/claude-1000/s/517290722198/scratchpad/./own/../msg
+# a cd moves only to a directory that stands, so this scratchpad is one every machine has
+# scratchpad: /tmp
+block	cd /tmp && cat > msg <<'EOF'\nx\nEOF
+# scratchpad: /tmp/claude-1000/s/517290722198/scratchpad
 # cwd: /tmp/claude-1000/s/517290722198/scratchpad
 block	echo x > msg
 # cwd:

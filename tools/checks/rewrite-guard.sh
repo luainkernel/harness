@@ -27,8 +27,8 @@
 # adds every tag of the repository to the refspecs named, and so is one that carries an option it does
 # not know, which may take the next word. Reads the push as git does, its options as commands.sh push_read
 # takes them and its tree as push-guard.sh does, where the command names it with a literal cd, pushd, -C,
-# --git-dir or GIT_DIR; a tree a variable or ~ names, or a cd under && or || that may not run, is read as
-# the directory the command runs from or not at all. Reads the command field of
+# --git-dir or GIT_DIR; a tree a variable names, or a -C or a --git-dir with a ~, is read as the directory
+# the command runs from or not at all. Reads the command field of
 # the raw hook input through commands.sh, so a command that only mentions a push passes. A push is forced
 # too by the configuration of the remotes it writes, remote.<name>.mirror where it names no refspec and a
 # remote.<name>.push opening with +, which also maps a refspec that names a source alone onto a destination,

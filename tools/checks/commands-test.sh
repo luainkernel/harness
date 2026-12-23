@@ -28,7 +28,11 @@
 # does (NEWS of bash 5.2, 1.c), and refuses some that 5.2 runs, running no label of them. Each case
 # that one of the two skips names, in a third column, the bash it needs, 503 or 502 as major * 100
 # + minor, and a case skipped where its column names no bash newer than the host's, or run where it
-# names one, fails. Prints each case that fails and a count, and exits 1 when one fails.
+# names one, fails.
+#
+# It also holds the place shell_commands prints with a fourth argument, which no check here reads and a
+# project that mounts the harness does, to a table of the place each command of a call prints. Prints
+# each case that fails and a count, and exits 1 when one fails.
 #
 # Usage: bash tools/checks/commands-test.sh
 
@@ -179,6 +183,74 @@ over	x=$( (cat <<EOF\n)\nEOF\necho L1) ); echo L2
 over	x=$(echo case; echo L1); echo L2
 over	x=$(case a in b|a) echo L1;; *) echo L3;; esac); echo L2
 CASES
+
+# the place shell_commands prints with a fourth argument, which a project that mounts the harness reads:
+# the lines of the call of <text> with the fourth argument /s, under the awk of <bin>, with the fifth where
+# <option> is w, the sixth where it is m, the third where it is r and the eighth and the tenth where it
+# is x, as script_guard does, against <want>. Each line reads as
+# [<directory>][<GH_REPO, GIT_DIR or ?>] and the words of its command, a space between them and a # before
+# one the shell may write over, the mark of a substitution before it, and a > line as it stands, the
+# lines joined by a ; and a space
+placed() {
+	local want=$1 text=$2 bin=$3 got writes= marks= reads= runs=
+	[ "$4" != w ] || writes=1
+	[ "$4" != m ] || marks=1
+	[ "$4" != r ] || reads=1
+	[ "$4" != x ] || runs=1
+	total=$((total + 1))
+	got=$(. "$root/tools/checks/commands.sh" && PATH=$bin${bin:+:}$PATH shell_commands "$(call "$text")" "" "$reads" /s "$writes" "$marks" "" "$runs" "" "$runs" 2>&1 |
+		awk -F '\t' -v writes="$writes" -v us=$'\037' -v rw=$'\036' -v sp=$'\035' '
+		{
+			f = writes ? 2 : 1
+			line = $1 == ">" ? $0 : "[" $f "][" $(f + 1) "]" $(f + 2)
+			for (i = f + 3; $1 != ">" && i <= NF; i++)
+				line = line " " $i
+			gsub(us, " ", line)
+			gsub(rw, "#", line)
+			gsub(sp, "", line)
+			gsub(/\t/, " ", line)
+			out = out (NR > 1 ? "; " : "") line
+		}
+		END { print out }')
+	[ "$got" = "$want" ] && return
+	failed=$((failed + 1))
+	echo "commands-test: ${bin:+${bin##*/} }the place of $text reads $got; wants $want"
+}
+while IFS=$'\t' read -r want text option; do
+	placed "$want" "$text" "" "$option"
+	[ -z "$mawk" ] || placed "$want" "$text" "$scratch/mawk" "$option"
+done <<'PLACES'
+[/s][]git push	git push
+[/s][]cd x; [/s/x][]git push	cd x && git push
+[/s][]cd x; [/s][]git push	(cd x); git push
+[/s][]cd x; [/s/x][]git push	(cd x && git push)
+[/s][]cd $W; [][]git push	cd \"$W\"; git push
+[/s][]cd $W; [][]cd /t; [/t][]git push	cd \"$W\"; cd /t; git push
+[/s][]cd x; [/s/x][?]make; [][?]git push	cd x; make; git push
+[/s][]cd x; [/s/x][]cd -; [/s][]git push	cd x; cd -; git push
+[/s][]cd -; [][]git push	cd -; git push
+[/s][?]cd -P x; [][?]git push	cd -P x && git push
+[/s][]pushd x; [/s/x][]git push; [/s/x][]popd; [/s][]git push	pushd x; git push; popd; git push
+[/s][]export GH_REPO=o/r; [/s][GH_REPO=o/r]gh pr list	export GH_REPO=o/r; gh pr list
+[/s][]export GIT_DIR=g; [/s][GIT_DIR=g]git push	export GIT_DIR=g; git push
+[/s][GIT_DIR=g]git push	GIT_DIR=g git push
+[][?]git push	x=1 git push
+[][?]cat; [][?]git push; [][?]cd x	cat <<E\n$(cd x)\nE\ngit push
+[/s][]cat; [/s][]git push	cat <<'E'\n$(cd x)\nE\ngit push
+[][?]echo ${ cd x; }; [][?]git push; [][?]cd x	echo ${ cd x; }; git push
+[/s][]cd x; [/s][]cat; [/s][]git push	cd x | cat; git push
+[/s][]cd x; [/s/x][]git push; [/s][]git push	bash -c 'cd x; git push'; git push
+[][?]git push	env -C x git push
+[][?]case a in a; [][?]b; [][?]git push; [][?]esac	case a in a|b) git push;; esac
+[][?]function f { :; [][?]}; [][?]git push	bash; function f { :; } <<E\ngit push\nE
+> f; [/s][]cd x; [/s/x][]echo	cd x && echo > f	w
+> f; [/s][]cd x; [/s/x][]git push	(cd x; git push) > f	w
+[/s][]git -C x push #$b	git -C x push \"$b\"	m
+[/s][?] echo $(date); [][?]$1 date	echo $(date)	r
+[/s][?]sh s.sh	env -C x bash s.sh	x
+[/s][]run cd; [/s/x][?]sh s.sh	bash <<E; cd x\nbash s.sh\nE	x
+[/s][?]run cd; [/s/x][?]run }; [/s/x][?]run cat; [/s/x][?]sh s.sh	{ cd x; } | cat; bash s.sh	x
+PLACES
 
 echo "commands-test: $((total - failed)) of $total"
 [ "$failed" = 0 ]

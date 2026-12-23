@@ -27,6 +27,8 @@ pass	cd sub && gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=
 pass	cd sub && gh api graphql -F query=@ready.graphql
 pass	cd sub && gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file body.md
 pass	cd sub && gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master -F body.md
+block	(cd sub) && gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master -F body.md
+pass	gh pr create --title 'fifo: a --cwd=/x buffer loads' --head fifo-test --base master --body-file named.md
 pass	gh -R luainkernel/lunatik pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --base master --body-file named.md
 # gh api's endpoint read as the path GitHub routes and a field past an = or in a cluster, as the plain write
 pass	gh api repos/luainkernel/lunatik/pulls.json/ -f head=fifo-test -f base=master -F=body=@named.md

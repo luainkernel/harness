@@ -142,6 +142,10 @@ pass	gh api repos/luainkernel/lunatik/pulls -f base=master -f head=h -q --field=
 # a write that names no repository takes the trunk of the checkout it runs in, past each cd and pushd before it
 block	cd trunk && gh pr create --base master
 pass	cd trunk && gh pr create --base main
+block	(cd trunk) && gh pr create --base main
+block	cd trunk | gh pr create --base main
+block	cd -P trunk && gh pr create --base master
+pass	(cd trunk && gh pr create --base main)
 block	pushd trunk && gh pr create --base master
 block	x=${| cd trunk; }; gh pr create --base master
 block	x=${ cd trunk; }; gh pr create --base master
@@ -217,6 +221,14 @@ pass	cp master.json copy.json && gh api repos/luainkernel/lunatik/pulls --input 
 pass	gh api repos/luainkernel/lunatik/pulls --input master.json > answer.json
 pass	gh api repos/luainkernel/lunatik/pulls --input master.json; gh api repos/luainkernel/lunatik/pulls --input draft.json
 pass	cd into && gh api repos/luainkernel/lunatik/pulls --input stacked.json
+# a write is read in the directory of the shell that makes it, a redirection and a copy alike: one in a subshell
+# writes under the cd there, and one past it writes where the call started
+block	(cd into; echo > stacked.json); gh api repos/luainkernel/lunatik/pulls --input into/stacked.json
+block	(cd into && cp ../move.json stacked.json); gh api repos/luainkernel/lunatik/pulls --input into/stacked.json
+block	(cd into); echo > master.json; gh api repos/luainkernel/lunatik/pulls --input master.json
+block	cd into | cat; cp stacked.json master.json; gh api repos/luainkernel/lunatik/pulls --input master.json
+pass	(cd into; echo > master.json); gh api repos/luainkernel/lunatik/pulls --input master.json
+pass	(cd into && cp stacked.json master.json); gh api repos/luainkernel/lunatik/pulls --input master.json
 # a ~ or a $HOME that names what a command writes is read as the shell reads it
 # env: HOME=.
 block	cp stacked.json ~/master.json && gh api repos/luainkernel/lunatik/pulls --input master.json
