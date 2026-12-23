@@ -7,10 +7,10 @@
 # change to that file merges on a proof (gh_proved) only as the Checks workflow runs this over it: an
 # edit that adds lines alone, "disableAllHooks", a matcher or "async", turns every guard off. Takes the
 # settings, default .claude/settings.json, read from the top of the checkout, and names a file that
-# does not parse as a JSON object, one that sets disableAllHooks or env, a hook that carries a key but type and
-# command, as async and timeout keep it from blocking, each hook a script of tools/checks or
-# .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter", that no hook of that
-# event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
+# does not parse as a JSON object, one that sets disableAllHooks or an env other than the one settings.sh
+# writes, a hook that carries a key but type and command, as async and timeout keep it from blocking, each hook
+# a script of tools/checks or .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter",
+# that no hook of that event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
 # matchers that take each tool, or each source of a session's start, it names, or every one where it
 # names none, a header that declares more than one held at each, and each script of .claude/hooks whose
 # header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh). Run
@@ -30,7 +30,7 @@ jq -e 'type == "object"' "$settings" > /dev/null 2>&1 || { echo "wired: $setting
 hook_refused wired "$mount" || exit 1
 
 named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns every hook off" else empty end,
-	if has("env") then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
+	if has("env") and .env != {CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: "1"} then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
 	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
 
 while IFS=$'\t' read -r script copy; do

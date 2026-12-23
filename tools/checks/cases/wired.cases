@@ -30,6 +30,10 @@ silent	full.json mount
 fails	no-guard.json mount
 fails	no-adapter.json mount
 fails	narrow.json mount
+# the env settings.sh writes passes, and a variable a guard reads beside it, or the one written at another value, does not
+silent	kept.json mount
+fails	widened.json mount
+fails	off.json mount
 # a run that names no mount reads the one project_mount gives, no directory of the fixture's, and not the mount beside it
 silent	no-guard.json
 # a layer's copy of a hook of the mount that its converging key lists stands for the mount's, which is not held

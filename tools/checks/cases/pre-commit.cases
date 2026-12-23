@@ -130,7 +130,7 @@ silent	layered path clean
 silent	layered amend clean
 silent	layered-wt amend clean
 # a project behind a layer whose settings, links or CLAUDE.md differ from what the commands write fails its commit
-# env: EXPECT=settings: the hooks of .claude/settings.json are not the ones layer/harness/tools/settings.sh writes: run bash layer/harness/tools/settings.sh
+# env: EXPECT=settings: .claude/settings.json is not what layer/harness/tools/settings.sh writes: run bash layer/harness/tools/settings.sh
 status 1	layered plain unwired
 # env: EXPECT=unlinked: .claude/rules/layer.md
 status 1	layered plain dropped

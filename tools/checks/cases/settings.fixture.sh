@@ -9,10 +9,11 @@
 # that reads what jq prints on stderr:
 #   project  the scripts of a project, one hook of each shape in tools/checks and .claude/hooks, a check no
 #            hook runs, and of its mount, mount/, one before Write and Edit and one adapter, with the files
-#            expected.json, the hooks written for them, full.json, expected.json beside a key of the
-#            settings, written.json, the same by another key order, stale.json, full.json without the hook of
-#            the mount and with one that no script declares, and star.json, full.json with the matcher "*"
-#            for the hook that names no tool
+#            expected.json, the settings written for them, full.json, expected.json beside a key of the
+#            settings and one of its env, written.json, the same by another key order, stale.json, full.json
+#            without the hook of the mount and with one that no script declares, star.json, full.json with the
+#            matcher "*" for the hook that names no tool, and moves.json, full.json without the variable the
+#            script sets
 #   own      one hook and the file .agents/hooks.json, a hook no script declares at an event of the scripts
 #            and at another, with the settings expected.json
 #   bare     no script and no settings
@@ -52,7 +53,7 @@ omitted() {
 	cp -a "$dir/hooked/layered" "$dir/hooked/$1" && cd "$dir/hooked/$1" && printf 'omits=%s\n' "$2" >> .agents/harness.conf &&
 		g add .agents/harness.conf && g commit -q --no-verify -m omits
 }
-omitted omitted 'cd-guard.sh layer-guard.sh' && omitted gated rewrite-guard.sh && omitted unheld gone.sh || exit 1
+omitted omitted 'stage-guard.sh layer-guard.sh' && omitted gated rewrite-guard.sh && omitted unheld gone.sh || exit 1
 cat > "$dir/copy.sh" <<'COPY'
 unset BASH_ENV
 bash "$COPY" "$@" || exit
@@ -95,7 +96,7 @@ jq -nc --argjson c "$(group '' tools/checks/c-guard.sh)" --argjson g "$(group 'A
 	--argjson d "$(group '' tools/checks/d.sh)" --argjson y "$(group 'startup|clear' .claude/hooks/on-y.sh)" \
 	--argjson x "$(group '' .claude/hooks/on-x.sh mount/.claude/hooks/on-z.sh)" \
 	'{hooks: {PreToolUse: [$c, $g, $a, $f, $b], SessionStart: [$d, $y], Stop: [$x]}}' | dirarg > expected.json
-jq '{attribution: {sessionUrl: false}} + .' expected.json > full.json
+jq '{attribution: {sessionUrl: false}, env: {KEPT: "1"}} + .' expected.json > full.json
 jq '.hooks.PreToolUse[4].hooks |= map(select(.command | test("mount/") | not)) | .hooks.Stop[0].hooks += [{type: "command", command: "echo stale"}]' full.json > stale.json
 jq '.hooks.PreToolUse[0].matcher = "*"' full.json > star.json
 cp full.json written.json
@@ -166,9 +167,18 @@ cat > expected.json <<'BYTES'
         ]
       }
     ]
+  },
+  "env": {
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
   }
 }
 BYTES
+
+# the variable the script sets beside the hooks, in each settings file written by hand above
+for settings in "$dir"/{project,own,spaced,twice,order}/*.json "$dir"/{converging,omits}/*/*.json; do
+	jq '.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1"' "$settings" > "$settings.new" && mv "$settings.new" "$settings" || exit 1
+done
+jq 'del(.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR)' "$dir/project/full.json" > "$dir/project/moves.json" || exit 1
 
 cd "$dir/badown" || exit 1
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
