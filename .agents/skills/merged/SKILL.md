@@ -130,25 +130,20 @@ whose words the shell may expand, since it reads the command before the shell wr
 
 # 3. Restack
 
-In a worktree of the stacked branch, record its head, then:
+From a checkout of the repository, for each pull request `<M>` section 2 moved:
 
-    git rebase --onto origin/master <old tip of the merged branch>
+    bash <checkout>/<mount>/tools/restack.sh <owner>/<repo> <M>
 
-The base is the recorded old tip, never `<branch>^`, which points inside a branch that carries
-fixups and drops what lies below it. A chain moves in order, each branch onto its predecessor's new
-head, with every old head recorded before the first rebase. A conflict stops the chain: it is
-resolved hunk by hunk, never with a whole file's `--ours` or `--theirs`, and `git status` shows no
-rebase in progress before anything is pushed.
+It moves `<M>` and each pull request stacked on it onto the present head of its base, in a worktree
+of its own, says of each branch whether its patch is the same, names each local branch that keeps a
+commit the pushes drop, and prints the pushes, which it never makes: each runs as a command of its own,
+once those branches are read. It runs with no merge too, after a branch a stack stands on was rebased,
+folded or took a fixup, and that push reached GitHub, `<M>` then the pull request right above it.
 
-Each moved branch keeps its own change: `git diff <old tip>..<old head> | git patch-id` equals
-`git diff origin/master..<new head> | git patch-id`, or the difference is what master changed under
-it, said in the report. Then, a command of its own:
-
-    git push <url> <new head>:refs/heads/<branch> --force-with-lease=refs/heads/<branch>:<old head>
-
-Both SHAs are read, never typed: the old head from `git ls-remote <url> refs/heads/<branch>` and the
-new one from `git rev-parse HEAD`. A full SHA completed from its short form by hand named no commit
-and failed the lease in the restack under #1879.
+A conflict stops it and keeps the worktree: it is resolved hunk by hunk, never with a whole file's
+`--ours` or `--theirs`, then `git rebase --continue` and the same command. Where it cannot read the old
+head of a base, it takes `<pr>=<old head>`. A patch that differs is said in the report, with what master
+changed under it.
 
 The report names the ref it moved and, apart, what it was rebased onto.
 

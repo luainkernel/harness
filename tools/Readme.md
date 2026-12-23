@@ -158,6 +158,18 @@ exits and its copy over the project directories its fixture writes.
 bash tools/resume-run.sh wf_fe988b09-8b6    # resume-run: wf_fe988b09-8b6 copied into the session ..., to resume it with resumeFromRunId
 ```
 
+## restack.sh
+
+Moves an open pull request, and each one stacked on it, onto the present head of its base, in a worktree of
+its own, each branch keeping the commits above the old head of its base. It prints the chain, whether each
+patch is the same, the local branches that keep a commit the pushes drop and the pushes, which it does not
+make. A conflict stops it and the next run goes on from it. `tools/checks.md` says what it reads and refuses.
+
+```sh
+bash tools/restack.sh luainkernel/lunatik 2906
+bash tools/restack.sh luainkernel/lunatik 2906 2906=<old head>    # where it cannot read one
+```
+
 ## retry.sh
 
 Runs a command that reaches the network until it succeeds, a given number of times a given number of

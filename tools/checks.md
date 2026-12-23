@@ -968,6 +968,24 @@ pull request by REST, a hundred a page, so it makes no request a branch: a run o
 took 21 s on 2026-12-23. A page GitHub does not answer names the repository, and no list of it is printed. `tools/checks/cases/stale-branches.cases` holds each row over a gh
 its fixture writes, which answers no other call.
 
+`tools/restack.sh` moves an open pull request, and each open one stacked on it, onto the present head of
+its base: the `merged` skill, section 3, spelled it as commands a session composed, and a stack cost a call
+and a refusal for each branch it forgot (luainkernel/harness#827). The chain is read by GraphQL from the
+bases of the open pull requests, one from a fork named and left to its author. The old head of a base is
+the highest commit the branch holds of a head GitHub records for it: its present one, those the pull
+requests of that branch merged with or had before a force push, and the same of each base the pull request
+had before, a retarget by hand or by the deletion of the merged branch. A merge base on the default branch
+is none, but for a pull request there that had no other base or holds the commit the merge of one put
+there, so it stops, before it moves anything, rather than replay the commits of the old base, and takes
+`<pr>=<old head>`, a commit the branch holds. It rebases in `scratch/wt/restack-<N>`, whose git directory
+keeps the head the chain's base had and each new head, so the run after a conflict rebases no branch a
+second time, and makes again a rebase git refused to start. A branch whose patch its base took whole gets
+no push, which would leave its pull request empty. It moves each local branch of the chain that holds
+nothing past its old head and that no worktree has checked out, since no order of the pushes passes
+`rewrite-guard.sh` while one keeps a dropped commit, and names each other local branch that does. It reads
+GitHub and pushes nothing. `tools/checks/cases/restack.cases` runs it over repositories its fixture builds,
+with a gh that answers the two queries, and hands the printed pushes to `rewrite-guard.sh`.
+
 `tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
 and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
 where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer. A
