@@ -72,7 +72,8 @@
 #   converging the paths a layer still carries at a path its mount holds, a file or a directory, as a
 #              skill's, each relative to the layer's root and the paths split at blanks: converging.sh
 #              and placement-guard.sh let it keep them, a list only shrinks (project_listed), and settings.sh
-#              and wired.sh leave the mount's hook of one to the layer's copy (hook_scripts)
+#              and wired.sh leave the mount's hook of one to the layer's copy at the events it declares
+#              (hook_scripts)
 #   projects   where the checkout is a workspace, one that mounts the harness and beside it, as submodules,
 #              projects of its own that mount none, the path of each: the scripts read a checkout of one
 #              of them, any clone of its repository, as that project, its keys from its own
