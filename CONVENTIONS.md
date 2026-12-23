@@ -50,16 +50,16 @@ A subject line, a pull request's label and its scope, the copyright years and th
 pr-prep skill's `conventions.md`, read before a commit or a pull request.
 
 * A harness pull request the session opened, one whose every file `harness-mixed.sh` reads as the
-  harness, merges without waiting for the maintainer on its CI and a proof, a comment of the session
-  on it that names its head beside the command that shows the defect before, its result after and the
-  case still refused, or, for text no command reads, the passage it replaces beside the new one: what
-  a correction teaches binds the next session that day, and the maintainer reads it on master, in the
-  report the merged skill hands him. One that changes what decides a post, a push, a merge or a
-  rewrite, but as a port or a fix that brings its cases, passes `review.js` at `high`
-  first; the rest spends no agent on a review, as the maintainer asked on 2026-11-22, "devemos
+  harness, merges without waiting for the maintainer on its CI (luainkernel/harness: `local-gate.sh`'s
+  line) and a proof, a session comment naming its head beside the command that shows the defect
+  before, its result after and the case still refused, or, for text no command reads, the passage it
+  replaces beside the new one: what a correction teaches binds the next session that day, and the
+  maintainer reads it on master, in the merged skill's report. One that changes what decides a post, a
+  push, a merge or a rewrite, but as a port or a fix that brings its cases, passes `review.js` at
+  `high` first; the rest spends no agent on a review, as the maintainer asked on 2026-11-22, "devemos
   atualizar o harness tb para contemplar mudancas mecanicas como essa sem queimar token".
-  `tools/checks/merge-guard.sh` judges each merge the session runs; `MERGE_OK=1` merges one he
-  ordered merged in his own words.
+  `merge-guard.sh` judges each session merge; `MERGE_OK=1` merges one he ordered merged in
+  his own words.
 * A pull request of code reaches master only once the maintainer has reviewed it and approved it in his
   own words, `2214 aprovado`, which gives the session the merge. The answer to a decision, an approval he
   orders posted, a green CI and a clean `review.js` are not that review: the session lists it as waiting
