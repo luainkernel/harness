@@ -214,9 +214,12 @@ copy, which no bump moves, and takes a pull request that mounts it in its place:
 The last line writes the project's hooks from the headers of the mount at the release, so the bump carries
 the guards the release adds, the imports of its `CLAUDE.md` and the links to the rules and skills it adds,
 and `pre-commit` fails the commit of a bump that leaves them out. In a project that mounts the harness
-through a layer, `<mount>` is the harness's path under the layer's, and the scripts write what the project,
-the layer and the harness declare. A project's `Checks` workflow takes the steps the release adds through the mount's
-`.github/actions/checks`, which the bump moves with it.
+through a layer, the mount that moves is the layer's, to a release of the layer. There `<mount>` is the
+layer's path in the lines that fetch, check out and add it, and the checkout is followed by
+`git -C <project checkout>/<mount> submodule update --init`, without which the harness under it stays at
+the old release. In the last line `<mount>` is the harness's path under the layer's, and the scripts write
+what the project, the layer and the harness declare. A project's `Checks` workflow takes the steps the
+release adds through the mount's `.github/actions/checks`, which the bump moves with it.
 
 The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's CI, which runs the shared
 checks from the new mount over it, and on the review and the CI of the commit it pins (luainkernel/lunatik#2598,
