@@ -318,14 +318,9 @@ with no way around; `medium`, a manual step each time; `low`, met by no run or o
 a deliberate spelling. A high one, one the maintainer names, alone or in a queue he orders done, or
 one whose change governs the code the agents write, a rule of `.agents/rules/` for code or the check that holds it, takes the first
 place the bound frees, ahead of the queue, and no run that can still finish is stopped to make it
-one; of the rest, at most five implement-issue runs of the harness open a pull request a week. Of a
-rule for code the maintainer said, on 2026-12-21: "esse tipo de questao entra em fasttrack pq
-impacta a geracao de codigo". A finding a review
-leaves is filed, not launched. The maintainer, on 2026-12-05: "temos que estabelecer um ponto de corte
-para as melhorias de harness.. ja gastamos MT tokens soh com isso nessa semana". On 2026-12-10 a
-session stopped a running implement to launch an issue another session had raised to high, then
-stopped that one when he set it back to medium, and he said of it: "O pior erro foi interromper o
-trabalho no meio desperdiçando o que já tinha sido gasto".
+one: what a stopped run had read and measured is lost, and its relaunch pays for it again. A rule for
+code goes first because it decides the code every later run writes. A finding a review leaves is filed,
+not launched.
 
 A lesson whose fix is small, a passage, cases or a guard of about 100 lines, is none of those runs: the
 session that learned it writes it in the turn that learned it, in the layer that owns it, while it still
