@@ -14,11 +14,8 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
   with the lock held, names the holder while it waits, runs `tools/checks/disk.sh` first, and releases on
   exit however the command ends. A command that timed out in the tool did not die: its `sudo` child keeps
   holding the device, so confirm the child is gone before relaunching.
-* Where root takes a credential and the session has no terminal, each `sudo` the lock runs is written in
-  the form the machine's notes give for root. One `sudo` run before the lock does not serve them: with no
-  terminal, sudo keeps the credential for the commands of one parent process (sudoers(5),
-  `timestamp_type`), and a `bash -c` under the lock is another, which has each of them refused, so nothing
-  is installed or run (luainkernel/lunatik#2701).
+* Where root takes a credential and the session has no terminal, each `sudo` under the lock takes it as the
+  machine's notes say; one `sudo` before the lock does not serve them.
 * The installed tree is shared too. A suite run whose totals do not match the tests in the session's own
   worktree is a mixed install, one session's modules against another's scripts, and measures neither.
 * What a worktree holds built and not run is code nobody ran: a cycle run in a worktree that is not the
@@ -30,9 +27,6 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
   executing is replaced by a new file and a `mv`, never edited in place, since bash goes on reading the
   new file from the old offset. A script a cycle reruns lives under `scratch/`, since the reboot a crash
   forces clears `/tmp`.
-* A tree that drops a crash guard is not installed or run on the shared host (`tools/checks.md`,
-  `crash-guard.sh`): the test that covers it reproduces the crash, and an experiment needs the
-  maintainer's authorization first.
 
 # What was installed is what is tested
 
@@ -46,10 +40,7 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
 * Before a result is read, what sits under the install path is confirmed to be the tree under test: its
   timestamp, a grep for a symbol only the branch has, and the `srcversion` of each loaded module against
   the tree's.
-* A command that changes a worktree, `git am`, `checkout` or `make`, carries `cd <worktree> &&`: one run
-  without it landed on another branch and the suite of one pull request measured another's.
-* A suite that unloads the modules when it ends leaves a test script run by hand afterwards to skip with
-  `not loaded` until the next reload: that unload is the CLI's, not a leak.
+* A command that changes a worktree names it: `git -C`, `make -C` or `( cd <worktree> && ... )`.
 * A formal test is trusted over manual poking: `run`, `stop`, `ip`, `iw`, `rmmod` by hand leave an
   interface in the wrong mode, an orphan module pinning the core, a script still registered. A known
   clean baseline is restored before a run and after, so what the next run sees is the code under test.
@@ -71,10 +62,7 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
   cycle after it adds to the count: a test that spawns a thread gives its body work that ends. A module
   held by a loaded eBPF program that calls one of its kfuncs is freed by removing what keeps the program
   loaded, its pin, its link or its attachment, which `bpftool prog show` and `bpftool net show` list.
-* A host the lock refuses as pinned is described as what holds it and since when, and no reboot is said
-  to be needed, or asked for, before a trace shows that nothing else releases the reference: the message
-  of the check is its hypothesis and not a trace, and the process that held the module was another
-  session's, which knew how to release it.
+* Before saying a pinned host needs a reboot, or asking for one, trace what holds it.
 * A wedged device, a process that stays in D on the next look (one look is an ordinary `stop` while the
   kernel works), is cleared only by a reboot, and the reboot is the maintainer's to trigger since other
   sessions share the host. Before asking, `bash tools/prereboot.sh` saves the oops, the modules and what
@@ -90,6 +78,3 @@ host. Where a script is named below, `tools/checks.md` says what it reads.
 * An example arms real hooks on the host, and runs through `tools/watchdog.sh`, which stops it if the host
   loses the connectivity it had: one that cuts the network off cannot be stopped afterwards, since the
   command that would stop it has nowhere to be typed.
-* A script written to the install path with `sudo tee` while `sudo` takes its password on stdin gets the
-  rest of that stdin as the file and writes it empty, and running an empty script exits 0 and prints
-  nothing, which reads as a clean run: the script is copied in with `sudo cp` and its size read.

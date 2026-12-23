@@ -32,13 +32,21 @@ silent
 # file:
 # run in the directory idle.fixture.sh writes
 # args
-# the transcript shows the two workflows the session may run at once in flight: it can launch nothing more
+# HARNESS_RUNS unset: no count of runs in flight lets a reply pass
+# env: HARNESS_RUNS=
+fails	wait two
+fails	wait three
+# the machine allows two runs at once and the transcript shows them in flight: it can launch nothing more
+# env: HARNESS_RUNS=2
 silent	wait two
 silent	wait three
 # one of them ended, by its notification or by a stop, or no transcript is read: a slot is free
 fails	wait notified
 fails	wait stopped
 fails	wait missing
+# a machine that allows more runs than are in flight has a slot free
+# env: HARNESS_RUNS=3
+fails	wait two
 # file:
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 # args

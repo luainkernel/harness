@@ -7,10 +7,7 @@ review that fails it is not ready, whatever the code looks like.
 The checklist runs whole on every pull request, whoever wrote it: the maintainer's own, another
 session's, or this session's earlier work. Authorship shortens nothing. A change that arrives with
 a rationale attached — a comment beside the line, a body that explains the choice, a prior session
-that "already reviewed it" — is reviewed against the code, not against the rationale: a comment
-beside `raw_cpu_ptr` about a preemptible caller that does not exist is a finding to run to ground
-against the kernel's own idiom, not a reason to pass the line. Reading the rationale as the review
-is how a mutex in softirq and a crash reachable from Lua were passed.
+that "already reviewed it" — is reviewed against the code, not against the rationale.
 
 # Before the verdict
 
@@ -26,21 +23,17 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
    another account opened, the build waits once the review found problems: the author answers them, and
    the round after the answer builds what it leaves, since a run of a head still to change is work the
    merge never reads.
-2. List every file the pull request touches (`gh pr view <n> --json files`) and read from that list.
+2. List every file the pull request touches (`gh api --paginate repos/<owner>/<repo>/pulls/<n>/files`) and read from that list.
    The patch spans the repo, not the feature's folder, so a claim that the PR contains or lacks a file
    is grounded in that changeset, never in a directory listing scoped to where you assumed it would
    live. Each file the list adds, and each place the project's install puts it, is read first against
-   where its code runs (AGENTS.md, *Layout*): the luaebpf compiler, which runs only in the CLI's Lua,
-   passed several reviews at the root of Lunatik's tree, installing into the kernel's script tree. So is
-   each module the change requires, for the side it lives on: the compiler, once in `bin/`, required
-   `class` from `lib/`, which runs in the kernel, through a copy installed in its own root.
+   where its code runs and installs (the project's AGENTS.md, *Layout*), and so is each module it
+   requires.
 3. Read the PR's own conversation, not only its diff. An author's comment may raise a question or
    propose an alternative the review has to engage; a verdict that ignores an open author thread is
    incomplete. So is one that never read the issue the pull request closes: each requirement it
    states, and each point an `Update:` settles, is held to the final diff, met with the case that fails
    without it, or differing, which goes to the maintainer as a decision rather than closing narrowed.
-   #2369 asked its methods refused in a hardirq runtime and #2378 refused them where IRQs are off,
-   #2360 met two requirements of #2341 in part, and neither issue said so until a reader asked.
 4. A PR based on another branch rather than `master` is stacked: review it against its own base, and
    read the whole stack first, because what one PR seems to delete may have moved to a PR stacked on
    top of it — check there before reporting a deletion as a loss. On a pull request another person
@@ -58,14 +51,7 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   wrote it. A refusal is weighed first in its unconditional form, on every supported kernel. A guard
   on `LINUX_VERSION_CODE` reads a number that a distribution's backport does not move, so it refuses a
   fixed kernel and passes a broken one. A kernel defect that a stable release fixed stays reachable on
-  every supported kernel that lacks the fix, so that fix is no reason to leave the defect reachable. On
-  2026-12-21 the session relayed two decisions of a review of luainkernel/lunatik#2868 as the review
-  wrote them. One refused a probe's map writes behind a table of kernel versions per map type, where
-  one check of about ten lines holds on every kernel. The other documented an out-of-bounds write in
-  `next` because 6.6.60 fixed it, which Ubuntu's 6.8.0-149 carries while it reads 6.8.0. The
-  maintainer asked "quao complexo eh A? e qual eh a incidencia? qual eh o merito e uso?" and "nao
-  entendi o pq nao recusar; qual eh o merito?", then: "isso deveria entrar no harness.. o verdadeiro
-  merito".
+  every supported kernel that lacks the fix, so that fix is no reason to leave the defect reachable.
 * A finding is worded softly even when its trace is hard. A prescriptive "should" lands as a ruling
   on the author's work: say what the code does, what impression the name or contract gives, and
   offer the fix conditioned on the intent. The trace can be categorical; the phrasing is not.
@@ -90,11 +76,7 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   window — supply it yourself and reproduce the signature on demand, and log what the hook actually
   saw before naming the packet. A mechanism proved by injection is reported as that, not as the
   trigger of the run that failed, which was not captured. A failure the suite showed once is read in
-  the journal before anything runs again: the KTAP line carries an errno and the test's own prints
-  say how far it got, and the window around them, every unit and not only the kernel
-  (`tools/journal.sh`), shows who else acted on what the test created, a network manager taking down an interface
-  the test brought up among them. A rerun measures the rerun; the word for a failure nobody read is what
-  `untraced.sh` refuses.
+  the journal before anything runs again (`tools/journal.sh`).
 * A defect found on the way is fixed, not reported and left: a pre-existing one, in code the change
   does not touch, becomes a commit of its own, or a pull request of its own when it stands apart, and
   the hand-back says which. Asking whether to fix it is asking the maintainer to decide what the
@@ -106,7 +88,7 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
 * A finding about a file under a harness mount, the project's `harness/` or a layer mounted inside it,
   is filed in the repository of the layer that holds the file, read from the submodules, never in the
   project: the project's tracker cannot fix it, and `pr-body-guard.sh` refuses a new issue that names
-  such a file and is posted to the project, naming the layer (luainkernel/harness#450).
+  such a file and is posted to the project, naming the layer.
 * A finding is resolved, not parked. When something looks wrong, run it to ground — reproduce it, find
   the cause, then fix it or dismiss it. "I'll flag it to the author", "let's look into it separately",
   or asking whether to investigate is dropping it, not handling it. Deferral is for work that belongs
@@ -122,36 +104,28 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   what is scoped is the fixup, which touches only what a finding requires, not the finding. A review
   that reads the one file it expected the bug in and skips the rest is half a review, and the half it
   skipped is where the reader assumes it looked.
-* A review runs the passes of the pr-prep skill's `commits.md`, *Before opening a pull request*, over the diff as passes of its own, not
-  only the rules it can cite: the simplification pass, field by field and helper by helper, asking
-  what each buys over the minimal shape and keeping it, where the project keeps the source rule of
-  `.agents/rules/shape.md` only for a reachable defect or a stated need, with its
-  source, and the shape pass, grepping the file's own siblings for the
-  form the tree uses: a predicate written as a function in a header of macros, a comment on one
-  member of a struct whose members carry none, a wrapper a vararg made unnecessary, a field the
-  accessor could read from `current`, and, for a C function added to a module that Lua calls, the
-  rule of `.agents/rules/code.md` on which side holds the policy: one that does what a Lua function of
-  the tree already does, or that decides what its Lua caller could from the module's calls, is a finding.
-  A guard added to shared code for one of its callers, Lunatik's core for one
-  binding, is read against every caller with the same shape before the verdict, module by module, and a consumer
-  found leaves as an issue. Each comment the
-  diff adds or rewrites is read as a stranger would, with the code around it and nothing else, a fixup
-  included: a word that names nothing in that code, or a reason that does not say what runs and what it
-  would break, is a finding (`.agents/rules/comments.md`).
-* The shape pass names a repetition of variants that differ only by a datum, a function, a branch or a
-  block copied with another name, constant or type in it, as a finding against the rule of
-  `.agents/rules/code.md`, whether the copy is new or one more of the copies the diff extends: the fixup
-  moves the datum into a table and makes the variants from it (luainkernel/harness#536).
+* A review runs, as passes of their own over the diff and not only by the rules it can cite, the
+  simplification pass, field by field and helper by helper, asking what each buys over the minimal shape and
+  keeping it, where the project keeps the source rule of `.agents/rules/shape.md` only for a reachable defect
+  or a stated need, with its source, and the shape pass, grepping the file's own siblings for the form the
+  tree uses: a predicate written as a function in a header of macros, a comment on one member of a struct
+  whose members carry none, a wrapper a vararg made unnecessary, a field the accessor could read from
+  `current`, and, for a C function added to a module that Lua calls, the rule of `.agents/rules/code.md` on
+  which side holds the policy: one that does what a Lua function of the tree already does, or that decides
+  what its Lua caller could from the module's calls, is a finding. A guard added to shared code for one of its
+  callers, Lunatik's core for one binding, is read against every caller with the same shape before the
+  verdict, module by module, and a consumer found leaves as an issue. Each comment the diff adds or rewrites
+  is read as a stranger would, with the code around it and nothing else, a fixup included: a word that names
+  nothing in that code, or a reason that does not say what runs and what it would break, is a finding
+  (`.agents/rules/comments.md`).
 * A fix is read against the module it lands in before its mechanisms are read one by one: the rule of
   the module the change makes hold, one invariant in a line, and every path of the defect's family the
   module has, each with what holds it. A mechanism per path, each kept for a defect of its own, passes a
   reading of each alone and holds no rule, and a path of the family the body or a later issue leaves
   open is the guarantee that holds on some paths `.agents/rules/code.md` refuses: the
   finding is the smallest shape that holds the rule on every path, which a structural one is not by
-  being structural (#797), shipped as the fixups that replace what it subsumes, or the offer refused
-  where no such shape exists. #2729 tested `cpu_online` in `lunatik_defer`, added a hotplug state for
-  a CPU that dies and a `queue_work` at exit for one that comes up, and left the window of a CPU coming up to #2725; its review passed each, and the maintainer
-  read the whole as "um remendo mal feito em vez de se pensar como isso se encaixaria no modulo de fato".
+  being structural, shipped as the fixups that replace what it subsumes, or the offer refused
+  where no such shape exists.
 * A review holds new code to the conventions AGENTS.md, the `CONVENTIONS.md` the project keeps and `.agents/rules/` record; it does not impose preferences beyond
   them. Where the tree itself is inconsistent and a style seems worth settling, that is an exclusive
   pull request that fixes the whole tree and records the convention here — never a finding on someone's
@@ -168,11 +142,10 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   uses it, not felt.
 * The base can be the outdated one. When new code diverges from it, check which side is right before
   aligning — pulling the new code down to match a sibling that is itself behind is the wrong fix.
-  `tc`'s BPF programs were right to declare `Dual MIT/GPL`; the `xdp` ones still on `GPL` are what a
-  separate cleanup fixes.
 * Missing tests are a finding of their own, written as such, not a remark appended to another comment.
   The review writes the matrix the change is held to and reads the tests against it; a test set
-  taken as given because it came with the branch is the review not done.
+  taken as given because it came with the branch is the review not done. A cell the suite leaves uncovered
+  and the review does not fill leaves as an issue, and the review body carries its number.
 * A contract the author documented is not redesigned by the review. An ergonomics preference, `nil`
   against an object whose methods raise, is stated with its trade-off and left to the maintainer;
   shipped as a fixup, it asks the author to un-decide.
@@ -207,16 +180,13 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
 
 # Comments and the verdict
 
-* Comment on a pull request or an issue when asked, and having offered earlier is not the ask. The
-  account is the maintainer's, and the text goes up as written, with no round that shows it to him
-  first, on another author's pull request as on one his account opened: a post waits for no OK of his
-  (AGENTS.md, *Deciding what to change*). The reply that reports a post links it.
+* Comment on a pull request or an issue when asked; having offered is not the ask. The reply that
+  reports a post links it.
 * A code finding is posted inline, anchored on the line it addresses; the review body carries the
   verdict and addresses the author by handle. A finding in the body, away from its line, makes the
   reader hunt for where it applies — and a submitted review cannot be deleted, only dismissed, so the
   placement is decided before posting, not repaired after.
-* Each comment links its fixup as a full commit URL — never a backtick'd SHA, which renders as code and
-  does not link. A reply to an author's comment @-mentions the author and quotes the line it answers
+* Each comment links its fixup. A reply to an author's comment @-mentions the author and quotes the line it answers
   under the note that says an LLM wrote it: an issue comment does not thread and need not even
   notify them, so the @-mention reaches them and the quote makes it a reply, not a stray remark. A
   request for changes is not a place for praise; padding buries the change being asked for.
@@ -238,18 +208,9 @@ is how a mutex in softirq and a crash reachable from Lua were passed.
   closed and there is more to say, comment. And feedback lives in one artifact: when you fall back to a
   comment, or correct or move a comment, edit or supersede the one that carries it — never leave two
   copies to drift.
-* A stacked pull request is merged after its base, never before: GitHub merges it into the base
-  branch, the base pull request grows a commit nobody reviewed there, and the stacked one closes
-  as merged with nothing on `master`. A verdict on a stacked pull request says "after #N", and until
-  then it stays the draft it opened as, which the merged skill marks ready once it retargets it. After its
-  base merges it waits too, until it is retargeted: GitHub leaves it on the merged branch, where a
-  merge lands it instead of on `master`. `tools/pr-status.sh` names
-  a base that merged, and the merged skill retargets and restacks what a merge leaves behind.
-* Approving is the reviewer's to state; merging is the maintainer's to trigger. Even a clean, approved
-  PR is not merged on the reviewer's initiative — pushing or merging to `master` is irreversible and
-  public, and the click is the maintainer's alone. A question about state — "can we merge?", "is it
-  ready?", "what's the status?" — asks for the readiness, the way "where is it?" asks for a draft, not
-  for the merge. Wait for the imperative, "merge it"; report the state and stop.
+* A verdict on a stacked pull request says "after #N", its base's pull request.
+* Approving is the reviewer's to state; who merges is `CONVENTIONS.md`, *Patches and commits*, and a
+  question about state is not an order to merge.
 
 # After a round
 
