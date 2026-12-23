@@ -33,5 +33,5 @@ status 1	layered path budget
 status 1	layered amend budget
 status 1	layered-wt path budget
 # a worktree of the harness's own checkout is held to the harness's sum and ceiling, as that checkout is
-# env: EXPECT=context-budget: 21110 bytes load before a session's first turn, past the ceiling of 18181:
+# env: EXPECT=context-budget: 21110 bytes load before a session's first turn, past the ceiling of 12650:
 status 1	harness-wt plain grow
