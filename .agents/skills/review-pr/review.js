@@ -119,6 +119,8 @@ const unit = a.pr ? `review-${github.split('/')[1]}-${a.pr}` : `review-${a.branc
 const checkpoint = `${a.scratch}/${unit}/REVIEW.md`
 const packet = `${a.scratch}/${unit}/packet.txt`
 const bodyFile = `${a.scratch}/${unit}/body.md`
+// the agents of a session share its scratchpad, where two files of one name overwrite each other
+const OWN_FILES = `Write every script, message and other file you hand to a command under ${a.scratch}/${unit}/, never in the scratchpad your system prompt names, which every agent of the session shares.`
 // the prompt is read by an agent with a shell, so the default resolves on the machine that runs it
 const repo = a.project ? `${a.repo}/${a.project}` : a.repo || '$(git rev-parse --show-toplevel)'
 // the harness's own files, in the checkout
@@ -193,6 +195,7 @@ ENVIRONMENT:
   shared, as AGENTS.md "Build, install, test" says, and the host as the project's AGENTS.md and the guards say.
 - GitHub reads go through \`${api('<path>')}\`. DO NOT POST ANYTHING TO GITHUB.
 - A command the host's policy refuses is written in the checkpoint and not tried again.
+- ${OWN_FILES}
 
 ${a.focus ? 'THIS ROUND, in the maintainer\'s words: ' + a.focus : ''}
 `
@@ -313,6 +316,7 @@ const BUILD = (tip, body) => `
 PHASE: BUILD of ${a.pr ? `pull request #${a.pr}` : `the branch \`${a.branch}\``} of ${github}, in the checkout at \`${repo}\`.
 ${a.machine ? 'THIS MACHINE: ' + a.machine : 'Root commands run as `sudo <cmd>`; confirm that works without a prompt (`sudo -n true`) and, where it does not, skip the build and say so.'}
 ${NAMED([tip, asks && since], 'build nothing: answer clean false')}
+${OWN_FILES}
 
 In a worktree of your own under ${a.scratch}/ at \`${tip}\`, the tip of \`${a.branch}\` with every fixup
 (\`(cd ${repo} && bash ${H}tools/worktree.sh add <abs path> ${tip})\`): ${typeof a.build === 'string' ? `${a.build}
@@ -400,7 +404,8 @@ rules a title and a body are held to, ${RULES()}.
 
 Rewrite what each problem quotes so that the reader can follow it and its rule holds, true to the change as its commits
 and its diff show it, and keep the rest as it stands, the issues it closes and what it says of each example among it.
-Write the body to a file of your own under ${a.scratch}/ and run, in \`${repo}\`, \`bash ${H}tools/checks/pr-body.sh <file>
+${OWN_FILES}
+Write the body to a file of your own there and run, in \`${repo}\`, \`bash ${H}tools/checks/pr-body.sh <file>
 <the files that diff lists>\`${title ? ` and \`bash ${H}tools/checks/title.sh '<title>'\`` : ''}, and rewrite what they name.
 Change nothing in the checkout and write nothing to GitHub. Your answer is the title, empty where none is given, and the
 body.

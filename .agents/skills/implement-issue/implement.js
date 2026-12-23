@@ -138,6 +138,8 @@ const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
 const checkpoint = `${a.scratch}/${unit}/IMPLEMENT.md`
 const bodyFile = `${a.scratch}/${unit}/pull-request.md`
 const issuePacket = `${a.scratch}/${unit}/issue-packet.txt`
+// the agents of a session share its scratchpad, where two files of one name overwrite each other
+const OWN_FILES = `Write every script, message and other file you hand to a command under ${a.scratch}/${unit}/, never in the scratchpad your system prompt names, which every agent of the session shares.`
 const REVIEW = `${HARNESS}.agents/skills/review-pr/review.js`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const FIXES = 2
@@ -187,6 +189,7 @@ ${github}, and you write nothing to it.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
 CHECKPOINT: ${groomCheckpoint} is your memory across a death. If it exists, read it first and continue from
 it. Append a line per step as you take it, and your answer before you return.
+${OWN_FILES}
 You hold the issue to its contract as the project's AGENTS.md asks.
 ${PACKET}
 An issue is a request, not a decision to implement it. Judge it before you shape it:
@@ -246,6 +249,7 @@ ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
 CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-prep/commits.md, "Patches and commits", on work an
 agent does for a workflow). If it exists, read it first and continue from it. Append a line per step as
 you take it, what you read, decided, committed and measured, and your answer before you return.
+${OWN_FILES}
 You read the kernel, build, test and hold the change to its contract as the project's AGENTS.md asks.
 ${PACKET}
 1. Read the issue and its comments, and the code and the sources they name; a cause is traced before it
@@ -310,6 +314,7 @@ ${LEAVE}
 const FIX = (failed, head) => `
 You fix what the host run of issue #${a.issue}'s branch failed, on \`${head}\`${a.project ? `, in a worktree${OF}` : ''}. Read ${checkpoint} first: the
 implementer's memory of the change. You read the journal and build as the project's AGENTS.md asks.
+${OWN_FILES}
 The run reported:
 ${JSON.stringify(failed, null, 2)}
 
