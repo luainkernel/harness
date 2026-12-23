@@ -1642,6 +1642,8 @@ private repositories, and never spells itself, so that rule is silent where the 
 the `vendored` key of
 the project's `.agents/harness.conf` names, code another project wrote, carries that author's home and is
 not read for it, and every other rule reads it, since a credential committed in one is still committed. A
+password a test makes up opens with the word invented, as `invented horse battery`, and passes in any kind
+of file (luainkernel/harness#857). A
 run that read no file says so on stderr, so a gate that read nothing does not read as one that found
 nothing, and `pre-commit` calls it only over a staged file, so a commit that moves only a mount's
 gitlink prints nothing of it. It is a
