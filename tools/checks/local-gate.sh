@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# The run of the machine that stands for the Checks workflow on a pull request of the harness
-# (luainkernel/harness#813), from the checkout of the harness that holds the change, against the base it merges
+# The run of the machine that stands for the Checks workflow on a pull request of the harness, from the
+# checkout of the harness that holds the change, against the base it merges
 # into. It runs what the workflow ran, over the head with the base merged in, in a worktree it makes and drops,
 # in a clean environment: pre-commit over the change staged against the base, wired.sh, the cases of each file
 # the change touches, commands-test.sh, usage-cases.sh, decisions-render-cases.sh, and those cases again from a

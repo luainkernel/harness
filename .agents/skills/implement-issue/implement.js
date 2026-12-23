@@ -58,7 +58,7 @@
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the implementer, a
 //               fix and the reviewer, review.js's own argument too: the agent closes its checkpoint and
 //               returns, and the same prompt is launched again for one that reads it first; default
-//               none, since no ceiling saved anything net (D272)
+//               none, since no ceiling saved anything net
 //   inline      true to run the implementer alone: the run returns its answer, the branch, the head it pushed, the
 //               title and body it drafted, its smallest and its fit, before any review, build, pull request or
 //               filing, for a session that reads the diff, runs the gates and opens the pull request itself;
@@ -120,7 +120,7 @@ const implementer = role('implement', { model: a.model || (harness ? 'sonnet' : 
 const fixer = role('fix', implementer)
 const reviewer = role('review')
 const githubber = role('github', { effort: 'low' })
-// the maintainer's profile for the harness, which a rule in the card alone did not hold (D702): any other run of
+// the maintainer's profile for the harness, which a rule in the card alone did not hold: any other run of
 // one of its issues is refused before an agent launches, unless the launch gives his words for it
 const beyond = !harness ? [] : [
   ...Object.entries({ implementer, ...(inline ? {} : { fix: fixer }) })

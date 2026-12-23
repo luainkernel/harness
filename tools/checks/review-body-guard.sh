@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Workflow) hook: the reader of review.js passes a body and a title that pr-body.sh and
-# title.sh then fail at the post, so the session rewrote the text and spent another run of the reader
-# on it (luainkernel/harness#560). Blocks (exit 2) a launch of the review-pr skill's review.js whose
+# title.sh then fail at the post, so the session rewrites the text and spends another run of the reader on
+# it. Blocks (exit 2) a launch of the review-pr skill's review.js whose
 # body or title argument they fail, printing what they name; silent (exit 0) on every other script and
 # on a launch that carries neither. The body is read against the files `git diff --name-only --no-renames
 # <base>...<head>` names, a renamed one by both its paths, in the checkout the repo argument gives, the

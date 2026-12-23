@@ -6,7 +6,7 @@
 # Renders the decisions that wait on the maintainer, decisions.txt in the directory of the session, from
 # the items the session keeps in decisions-items.txt there, so a decision costs an edit of its item and
 # a run, and its layout, the part of it the maintainer corrected one session after another, is the
-# script's and not the session's memory (luainkernel/harness#385). <directory> is the session's, the
+# script's and not the session's memory. <directory> is the session's, the
 # one tools/checks/session-dir.sh names.
 # <directory>/decisions-items.txt holds, for each decision and in the order the maintainer reads them,
 # the lines `D<n>. <question>`, `📌 <what it is about>`, `❗ <why it matters>`, `🔎 <kind>: <what reaching the
@@ -42,7 +42,7 @@
 dir=${1%/}
 items=$dir/decisions-items.txt
 [ -f "$items" ] && [ -r "$items" ] || { echo "usage: $0 <directory of the session, which holds decisions-items.txt>" >&2; exit 2; }
-# a plan on a third party an option carries is refused as in a reply or a body, luainkernel/harness#618
+# a plan on a third party an option carries is refused as in a reply or a body
 bash "$(dirname "$(readlink -f "$0")")/checks/own-access.sh" "$items" || exit 1
 WIDTH=78
 # the reader of each decision ran in the session, which Claude Code names to each command; outside it there is
@@ -209,7 +209,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$(date '+%d/%m %H:%M')" -
 	}' "$items" || bad=1
 
 # the check that reads every decision reads each item's, so that a reason it refuses, or a merit it is not
-# asked, is refused here (luainkernel/harness#552, #626)
+# asked, is refused here
 while IFS=$'\t' read -r line id; do
 	found=$(bash "$(dirname "$(readlink -f "$0")")/checks/decision.sh" "$tmp/decision-$line") && continue
 	printf '%s\n' "$found" | from="$tmp/decision-$line: " to="$items:$line: " id="$id: " awk 'index($0, ENVIRON["from"]) == 1 {

@@ -19,8 +19,7 @@
 # line ends before the current year. A project with a gate of its own runs this
 # from its hook, as its own pre-commit's first step. A worktree shares the hook of the main checkout, so
 # each gate below runs from the mount of the checkout that commits, where that mount is checked out: a
-# release read over a tree that pins another refuses a commit for what that tree cannot hold
-# (luainkernel/harness#625).
+# release read over a tree that pins another refuses a commit for what that tree cannot hold.
 # Install with: ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"

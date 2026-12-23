@@ -4,14 +4,13 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A reply that says the session can be cleared, or that ends a turn which wrote the session's hand-off,
-# ends on the clear notice, the block --block prints, set apart from the text above it: the maintainer
-# missed "a sessão pode ser limpa" in bold inside a reply, "a comunicacao visual do pedido de clear nao
-# foi respeitada". The turn began at the last prompt the transcript holds. So does a turn a run's return
-# woke after a reply that ended on the notice, with no message of the maintainer's between, which writes
-# the hand-off and ends on the notice again: "vc pediu o clear e continuou fazendo algo"
-# (luainkernel/harness#430). The notice names the runs in flight, those runs.sh reads from the
-# transcript, since the return of one is what wakes the session. Names a reply that does not end on the
-# block, with the block, or one that points at a hand-off never written, and exits 1.
+# ends on the clear notice, the block --block prints, set apart from the text above it: the maintainer misses
+# a line in bold inside a reply. The turn began at the last prompt the transcript holds. So does a turn a
+# run's return woke after a reply that ended on the notice, with no message of the maintainer's between, which
+# writes the hand-off and ends on the notice again, since the notice asked him for the clear. The notice names
+# the runs in flight, those runs.sh reads from the transcript, since the return of one is what wakes the
+# session. Names a reply that does not end on the block, with the block, or one that points at a hand-off
+# never written, and exits 1.
 #
 # Usage: bash tools/checks/clear-notice.sh <reply> <hand-off> [<transcript>]
 #        bash tools/checks/clear-notice.sh --block <hand-off> [<transcript>]   prints the block

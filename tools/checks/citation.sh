@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A rule cited is a rule read: a reply that says what AGENTS.md, a rule or a skill asks carries the
-# passage in double quotes, and the passage is in the tree. "O AGENTS pede PR própria para um defeito
-# que não depende do resto" recommended splitting #1896 by a rule AGENTS.md did not have. Takes text
+# passage in double quotes, and the passage is in the tree. A recommendation that rests on a rule cited
+# from memory may rest on one the file does not have. Takes text
 # files, a reply among them; prints each line that cites a rule with no passage, or with one no
 # Markdown file the harness, a layer the project mounts it through or the project that mounts it tracks
 # holds, and exits 1.

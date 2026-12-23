@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A failure that comes and goes is read in the journal and named by its mechanism, or carried
-# as a hypothesis; "flake" is the word for a symptom nobody read, and a review that used it for
-# tests/netlink/nl80211_station passed over NetworkManager taking the test's interface (#1010).
+# as a hypothesis; "flake" is the word for a symptom nobody read, and a review that uses it
+# passes over the host process, NetworkManager for one, that took the test's interface.
 # Takes text files, a review body, a comment, a pull request body or a hand-back; prints each
 # line that names a failure that way and exits 1, silent otherwise.
 

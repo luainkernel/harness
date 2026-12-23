@@ -6,9 +6,8 @@
 # Names the code of another language a shell script carries inline: an interpreter of Lua, Python,
 # Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc when it is given - or no
 # script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb, .js or
-# .c. Such code is a file of its own beside the script, as the maintainer decided in the review of
-# luainkernel/lunatik#2724, "isso eh sujo e deveriamos ter regras contra isso no harness.. claro que
-# tem que ir prum arquivo proprio"; awk and sed one-liners stay.
+# .c. Such code is a file of its own beside the script, which its own tools read and check; awk and sed
+# one-liners stay.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the lines the
 # diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not

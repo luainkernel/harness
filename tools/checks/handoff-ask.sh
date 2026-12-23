@@ -13,7 +13,7 @@
 # it ends. With `woken` as the fourth argument, which on-prompt.sh passes at the notification of a run
 # that returned after the session ended a reply on the notice, with no message of the maintainer's
 # since, it prints instead that the turn records the result in the hand-off and ends on the notice again,
-# taking no other step (luainkernel/harness#430). on-prompt.sh and on-batch.sh print it, so the one text
+# taking no other step. on-prompt.sh and on-batch.sh print it, so the one text
 # is not kept twice. The notice names the runs in flight the transcript shows, and the text the rules of
 # the session's orders.txt whose pull request has not merged (tools/checks/orders.sh).
 #
@@ -34,7 +34,7 @@ $notice"
 fi
 
 carries="the open decisions by their IDs, the runs in flight with their scratch directories, the pull requests that wait, the items of the queue the session that continues launches first, and each hold or limit of his still in force, in his words with what ends it, one he lifted left out"
-# a rule of his whose pull request is open passes the turn and is carried (luainkernel/harness#784)
+# a rule of his whose pull request is open passes the turn and is carried
 rules=$(bash "$checks/orders.sh" --carried "$(bash "$checks/session-dir.sh" "$transcript")")
 [ -z "$rules" ] || carries+=", and the rules of his whose pull request has not merged ($rules)"
 text="[handoff] This session's last request carried $((context / 1000))k tokens of context, and every request after it carries them again. "

@@ -6,7 +6,7 @@
 # Writes the CLAUDE.md of a project that mounts the harness, which every project repeated by hand: the
 # imports of the mount's AGENTS.md unless the project's omits key names it, of its CONVENTIONS.md unless the
 # project's replaces key names conventions (project.sh), and of the project's own AGENTS.md, one a line and
-# nothing else, so what is the project's own lives in that AGENTS.md (luainkernel/harness#550), and a file the
+# nothing else, so what is the project's own lives in that AGENTS.md, and a file the
 # mount asks every project to load reaches
 # it when this writes the file again. Run from the root of the project, the file its first argument,
 # default CLAUDE.md, and the mount its second, the path project_mount gives where none is named; the bump

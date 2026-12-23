@@ -7,7 +7,7 @@
 # resolves to no file or directory, as `links: <link> -> <target>`, and exits 1 when it names one: a
 # project links its rules, agents and skills into the mount file by file, and a move of the mount that
 # renames or removes the file a link names leaves the link pointing at nothing, which Claude Code skips
-# without a word, so the rule stops loading for every session (luainkernel/harness#448). It reads each
+# without a word, so the rule stops loading for every session. It reads each
 # tracked link, not the ones a commit changes, since the commit that moves the mount changes the mount
 # and no link; the target is the one the index records, resolved against the checkout as a session
 # reads it, through the mount at the commit it holds. A link the index does not track is not read.

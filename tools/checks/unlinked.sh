@@ -7,9 +7,8 @@
 # index of the checkout <dir> tracks under .claude/rules or .claude/skills reaches, as `unlinked: <path>`,
 # and exits 1 when it names one: Claude Code loads a rule or a skill of a project through the link .claude/
 # holds to it, and one the harness gains after the project linked its files loads in no session of the
-# project, without a word, as c.md, api.md and design.md loaded in neither Lunatik nor luaebpf, and
-# links.sh names a link that points at nothing and not the one that was never made
-# (luainkernel/harness#546). What the project loads is the rules and skills of its own tree, of the layer
+# project, without a word, and links.sh names a link that points at nothing and not the one that was never
+# made. What the project loads is the rules and skills of its own tree, of the layer
 # that mounts the harness where it has one, and of the harness, the nearest first: a layer's file under the
 # name of the harness's stands for it, and any link of the project's reaches its own file, while a mount's is
 # reached by the link of its name alone. A file of a mount the omits key of the project's
@@ -24,8 +23,8 @@
 # Claude Code, and the harness's own checkout loads none through links, so each passes the check silent. The
 # harness it reads is the directory <harness> where one is given, else, of a checkout of the project's
 # repository, a worktree of it among them, the one that checkout mounts at the path the project does, since a
-# worktree's commit runs the hooks of the main checkout and links into its own mount
-# (luainkernel/harness#598), and of any other checkout the one this script is in. Where a checkout holds no
+# worktree's commit runs the hooks of the main checkout and links into its own mount, and of any other
+# checkout the one this script is in. Where a checkout holds no
 # mount there, it compares nothing, says so on stderr and passes, and --write exits 1.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
 # gate, as a bump of the mount that adds a rule fails until the project links it or names it.

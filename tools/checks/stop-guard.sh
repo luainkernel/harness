@@ -4,10 +4,8 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (TaskStop, Bash) hook: a session stops what runs only after it asked the maintainer and
-# he answered. On 2026-12-20 a session read "vamos terminar a implementacao, mas nao vamos fazer a
-# revisao" as an order to stop #500's review and stopped it with TaskStop, with no question: 1.36
-# million tokens read from the cache and a review that had written no finding were lost, and he wrote
-# "SEMPRE antes de interromper algo confirme comigo" (luainkernel/harness#518). Blocks (exit 2) a
+# he answered. A message of his read as an order to stop is confirmed the same way, since a run
+# stopped on a misreading loses all it read and wrote. Blocks (exit 2) a
 # TaskStop, and a kill, pkill or killall that sends a signal, in the session's own thread, unless the
 # transcript shows, for each task id, pid or name the call stops, a reply of the session that names it
 # and asks, with a question mark, followed by a message of the maintainer's, or a message of his that

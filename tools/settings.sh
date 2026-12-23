@@ -3,10 +3,9 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Writes the hooks of a project's .claude/settings.json, whose list each project repeated by hand until a
-# guard the harness added reached it only when someone edited that list, as review-body-guard.sh did in
-# v0.2.26 (luainkernel/harness#550). Claude Code reads no include in a settings file, so the one home of
-# the list is the header of each script that declares a hook, "# <event> (<tools>) hook:" or "adapter",
+# Writes the hooks of a project's .claude/settings.json: in a list each project keeps by hand, a guard the
+# harness adds arrives only when someone edits it. Claude Code reads no include in a settings file, so the one
+# home of the list is the header of each script that declares a hook, "# <event> (<tools>) hook:" or "adapter",
 # which wired.sh holds the settings to: this writes a hook for each such line of each script of the
 # project's tools/checks and .claude/hooks, of its mount's and, where the project mounts the harness through a
 # layer, of the harness under it (project_chain), a script of a mount aside where the converging key of the

@@ -3,17 +3,17 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# A reply that names an issue or a pull request by its number alone, "#12" or "owner/repo#12", leaves
-# the maintainer to look up what it is; he asked more than once that every id come with what it names
-# (luainkernel/harness#559). A number is described as "what it is (#12)" or "what it is: #12", with two
-# words or more before it on its line; as "#12 (what it is)", "#12: what it is", a dash in place of the
-# colon, or #12, "its title"; as a list item or a heading that opens on it and goes on; as a table cell
-# that opens on it and goes on, or a row whose other cell says what it is; and as a number the reply
-# described before. A run, "#12, #13 and #14", is described as one. A word is a token of letters, each
-# part of a compound name, as links.sh, counting, and a token with a digit, a SHA, a version or a run's
-# id, is none. Fenced blocks, quoted lines and URLs are not read, nor a number in a code span or in
-# double quotes, which mention it. A heuristic: it counts words and cannot tell what they say.
-# Takes text files, a reply; prints each line that holds a number named alone and exits 1.
+# A reply that names an issue or a pull request by its number alone, `#12` or `owner/repo#12`, leaves
+# the maintainer to look up what it is, so every id comes with what it names. A number is described as
+# `what it is (#12)` or `what it is: #12`, with two words or more before it on its line; as `#12 (what
+# it is)`, `#12: what it is`, a dash in place of the colon, or `#12, "its title"`; as a list item or a
+# heading that opens on it and goes on; as a table cell that opens on it and goes on, or a row whose
+# other cell says what it is; and as a number the reply described before. A run, `#12, #13 and #14`, is
+# described as one. A word is a token of letters, each part of a compound name, as links.sh, counting,
+# and a token with a digit, a SHA, a version or a run's id, is none. Fenced blocks, quoted lines and
+# URLs are not read, nor a number in a code span or in double quotes, which mention it. A heuristic: it
+# counts words and cannot tell what they say. Takes text files, a reply; prints each line that holds a
+# number named alone and exits 1.
 #
 # Usage: bash tools/checks/bare-codes.sh <reply>...
 
@@ -97,7 +97,7 @@ for file in "$@"; do
 					described = words(t) >= 2
 				}
 				if (!described) {
-					# "#12: what it is", past a parenthesis it closes or one that follows it
+					# `#12: what it is`, past a parenthesis it closes or one that follows it
 					t = after
 					sub(/^[ \t]*\)/, "", t)
 					sub(/^[ \t]*\([^)]*\)/, "", t)

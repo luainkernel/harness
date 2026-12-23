@@ -4,37 +4,27 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A decision handed to the maintainer is one he takes in one read: what is to be decided, the
-# options, and the recommendation with its reason. "Its rewording is the maintainer's" named who
-# decides and not what, on #1205, and the maintainer had to ask what his decision was. A
-# recommendation's reason is what the option buys: keeping an API is a cost the other options pay,
-# and #1965 recommended a positional read of a struct value because the array was "the existing
-# contract", where a read by name holds when a field moves and one test used the array.
-# The reason is what the option buys over the one it beats, named by its letter: D19 on #2202
-# recommended one function under two names for keeping the names an Update had settled, and the
-# maintainer had to ask what that bought over the other option.
+# options, and the recommendation with its reason. "Its rewording is the maintainer's" names who decides and
+# not what. A recommendation's reason is what the option buys: keeping an API is a cost the other options pay.
+# The reason is what the option buys over the one it beats, named by its letter.
 # The merit is asked of every decision on every path that runs this, a reply, a decisions file, a body, a
-# review or a comment: the maintainer asked "o merito eh soh nao mudar o cli?" of a recommendation that
-# documented a limit because over B it "adds nothing to the root for two sequences nothing in the tree
-# runs", and then "deveria ter um hook para questionar o merito sempre" (luainkernel/harness#626). What an
-# option leaves undone and a path nothing uses hold for every option, so they buy none.
-# A tie and a size buy none either: a recommendation whose reason was that over B it "pega o mesmo defeito"
-# with no new file, in 26 lines, passed, and the maintainer asked whether a new file was all the merit
-# (luainkernel/harness#719). Their words are more than a list of phrases holds, so the reason over each
+# review or a comment. What an option leaves undone and a path nothing uses hold for every option, so they buy
+# none. A tie and a size buy none either, as that over B it catches the same defect, with no new file or in
+# fewer lines. Their words are more than a list of phrases holds, so the reason over each
 # rival is read with its ties and its sizes taken out, and refused where no word that could say a gain is
-# left; a gain beside a size passes. No recommendation opens "escolho (b), é a menor mudança" or "(b), the
-# smallest change", so a line with a verb of choosing, or opening with an option's letter, is read the same
-# way (luainkernel/harness#801). A letter's line with no verb is read only for a size that praises its option,
+# left; a gain beside a size passes. No recommendation opens `escolho (b), é a menor mudança` or `(b), the
+# smallest change`, so a line with a verb of choosing, or opening with an option's letter, is read the same
+# way. A letter's line with no verb is read only for a size that praises its option,
 # and not where it states a cost.
 # The incidence and the users are asked of every decision whatever its words, since no line of it shows
 # them: a line above its recommendation, which opens with the mark 🔎, says what
 # reaching the defect takes and whether a run reproduced it or only a reading found it, and who uses the
-# path, in the tree and in the known consumers (luainkernel/harness#626).
-# The same line opens with the decision's kind and a colon, since a word further along mentions it and
-# declares none: a clause documents a limit nobody reaches, and is no fix of a defect somebody reaches,
-# which the check could not tell apart, so a recommendation to document a defect a script run twice
-# reaches passed (luainkernel/harness#748). One whose kind is defect is refused where its recommended
-# option only documents it: it opens with the act of documenting and joins no other act to it. A defect
-# of a page or of a doc block, which writing it fixes, is of the kind text.
+# path, in the tree and in the known consumers. The same line opens with the decision's kind and a colon,
+# since a word further along mentions it and declares none: a clause documents a limit nobody reaches, and is
+# no fix of a defect somebody reaches, which the check could not tell apart, so a recommendation to document a
+# defect a script reaches would pass. One whose kind is defect is refused
+# where its recommended option only documents it: it opens with the act of documenting and joins no other act
+# to it. A defect of a page or of a doc block, which writing it fixes, is of the kind text.
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, brings two without their table, recommends an option for keeping
@@ -46,7 +36,7 @@
 # Where DECISION_TRANSCRIPT names the transcript of the session, as the hooks that run this and
 # tools/decisions-render.sh set it, a decision passes only once a reader with none of the session's history
 # failed to refute its item as it stands, the item of its ID in DECISION_ITEMS, default the
-# decisions-items.txt of the session's directory (decision-read.sh, luainkernel/harness#730).
+# decisions-items.txt of the session's directory (decision-read.sh).
 #
 # Usage: bash tools/checks/decision.sh <file>...
 
@@ -238,7 +228,7 @@ for file in "$@"; do
 			echo "$file: brings a decision without its ID; number it D1, D2, kept until it is answered, so the answer names it"
 			status=1
 		else
-			# the answer is the ID with the letter, D3 B, so a recommendation carries both
+			# the answer is the ID with the letter, `D3 B`, so a recommendation carries both
 			bare=$(printf '%s\n' "$said" | grep -niE "$recommendation" | grep -vE '\bD[0-9]+ ?[A-E]([^A-Za-z]|$)')
 			if [ -n "$bare" ]; then
 				printf '%s\n' "$bare" | cut -c1-160 | at="$file:" awk '{ print ENVIRON["at"] $0 }'

@@ -76,7 +76,7 @@ How a step becomes a helper, a macro or a pair in C, where `design.md` splits a 
   with `lua_pushlightuserdata` followed by `lua_rawget` or `lua_rawset`. The pair spells one
   operation as two, and on the write it leaves the key on the stack under whatever runs between them.
 * `luaL_argcheck` is for a value that arrived at an index and is wrong: using it for an error no
-  argument could have fixed blames argument #1 for it. A check of the state the call runs in raises
+  argument could have fixed blames argument `#1` for it. A check of the state the call runs in raises
   with `luaL_error`, and is named for what it examines, not for its polarity, which belongs in the
   message.
 * A raise leaves the function without returning, so for every raise after acquiring a resource, know

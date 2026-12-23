@@ -4,8 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: an implementation is written by implement-issue's agents, so its implementer
-# and its review are not the session's (the implement-issue skill, "Launching agents"); #1894 was written in the thread of the
-# session that reviewed #1893, and the maintainer sent the shape after it to implement-issue. This
+# and its review are not the session's (the implement-issue skill, "Launching agents"). This
 # blocks (exit 2) a git commit in the session's own thread that stages code, a path the code key of the
 # tree's .agents/harness.conf matches (project.sh), staged before the call or by a git add in it, unless
 # the commit is a fixup, a squash or an amend, which correct a commit a review reads, or each commit

@@ -88,7 +88,7 @@
 //               carries no harness, or false where nothing runs on the host
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the reviewer: it closes
 //               the checkpoint and returns, and the same prompt is launched again for one that reads it
-//               first; default none (D272)
+//               first; default none
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, the conventions
 //               of CONVENTIONS.md it keeps its own in place of, since the runtime reads no file
 //               (tools/checks/project.sh); default none, as in the harness's own checkout. Where it

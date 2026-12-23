@@ -6,15 +6,15 @@
 # The decisions that wait on the maintainer live in /tmp/session-<name>/decisions.txt, the directory
 # session-dir.sh names, which tools/decisions-render.sh writes from decisions-items.txt beside it
 # (CONVENTIONS.md, *Deciding what to change*): several sessions run at once, and a decision laid out in a
-# reply scrolls away in its terminal, "assim nao preciso ficar scrollando o terminal". Reads the turn
-# that ends on <reply>, from the end of <transcript> to its last prompt, for each run of
-# decisions-render.sh and each write of the file, a Write, an Edit or a MultiEdit of it or a Bash call
-# that names it after a redirection, tee, sed -i, mv or cp, whose text is what it wrote; the render holds
-# the layout of the items, and an item written and not rendered reaches no file. Names the options a
-# write puts under a question with no ID, or, in a turn that neither ran the render nor wrote the file,
-# a reply that lays out a decision, a recommendation beside two lettered options, and exits 1; silent
-# where the transcript cannot be read and in a project that replaces the decision convention
-# (project.sh). A reply already shown is not taken back, so a turn that wrote the file passes.
+# reply scrolls away in its terminal. Reads the turn that ends on <reply>, from the end of <transcript>
+# to its last prompt, for each run of decisions-render.sh and each write of the file, a Write, an Edit or
+# a MultiEdit of it or a Bash call that names it after a redirection, tee, sed -i, mv or cp, whose text
+# is what it wrote; the render holds the layout of the items, and an item written and not rendered
+# reaches no file. Names the options a write puts under a question with no ID, or, in a turn that neither
+# ran the render nor wrote the file, a reply that lays out a decision, a recommendation beside two
+# lettered options, and exits 1; silent where the transcript cannot be read and in a project that
+# replaces the decision convention (project.sh). A reply already shown is not taken back, so a turn that
+# wrote the file passes.
 #
 # Usage: bash tools/checks/questions-file.sh <reply> <transcript>
 

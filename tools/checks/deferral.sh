@@ -7,10 +7,9 @@
 # a tasklet, and a call of the project's own that defers, the ones its deferral key names
 # (project.sh). .agents/rules/kernel.md, "Hazards and refusals", has a hazard refused in its context before
 # it is engineered around, and a deferral that keeps an unsafe call working is weighed as a capability
-# against that refusal. luainkernel/lunatik#1719 wrote the rule, and #1622 still carried a thread's stop
-# handed to lunatik_defer, a back reference and a flush at its module's exit until the maintainer asked
-# why the flush was needed; the end that could not wait was then left to the thread's own body, and the
-# three went. The files read are those the code key names, less its generated, vendored and tests keys.
+# against that refusal. A thread's stop handed to lunatik_defer takes a back reference and a flush at its
+# module's exit, and none of the three is needed where the end that cannot wait is left to the thread's own
+# body. The files read are those the code key names, less its generated, vendored and tests keys.
 #
 # Heuristic: a deferral can be the kernel's answer, as the core's deferred close is in luainkernel/lunatik,
 # so it annotates and the commit body names the refusal it was weighed against. Reads the lines the

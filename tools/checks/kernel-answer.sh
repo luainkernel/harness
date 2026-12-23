@@ -5,12 +5,10 @@
 #
 # A mechanism built over a kernel primitive is compared with the kernel's own
 # answer to the same problem before it is written, and the commit says which
-# one. #1158 answered a walk whose callback sleeps under RCU with a per-bucket
-# snapshot of the keys, a re-lookup of each and then a deferred-free list, over
-# four review rounds and a crashed host, when Documentation/RCU/whatisRCU.rst
-# answers "Will readers need to block? If so, you need SRCU" in one line and
-# lib/rhashtable.c states what a walk that drops the lock between elements gets
-# instead.
+# one. A walk whose callback sleeps under RCU needs no snapshot of the keys, no re-lookup of each and no
+# deferred-free list: Documentation/RCU/whatisRCU.rst answers "Will readers need to block? If so, you
+# need SRCU" in one line and lib/rhashtable.c states what a walk that drops the lock between elements
+# gets instead.
 #
 # This one reads commits, not files, since the comparison belongs in the body.
 # A commit that adds primitives of a family (RCU, locking, reference counts,
@@ -19,8 +17,7 @@
 # Documentation/ path nor one of the family's own facilities. A field added beside an
 # embedded kernel object, a bool unlinked beside the hlist_node whose unlink
 # already leaves pprev NULL for hlist_unhashed_lockless, is named with what the
-# object records: #1179's first shape carried that field. Heuristic: it nudges a
-# review, it does not rewrite.
+# object records. Heuristic: it nudges a review, it does not rewrite.
 #
 # Usage: bash tools/checks/kernel-answer.sh <commit or range>...   (default HEAD)
 

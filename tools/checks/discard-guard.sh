@@ -8,10 +8,9 @@
 # (exit 2) such a command while a file it writes over holds one, naming the files: the work is
 # committed first, and a defect planted to prove a test is reverted with `git apply -R` of its patch.
 # Blocks too every git stash but list and show, marker or not: the stack is the repository's and not the
-# worktree's, so what it holds may be another session's (luainkernel/harness#797).
-# Reads the command field of the raw hook input through commands.sh, so a command that only mentions
-# a checkout passes. DISCARD_OK=1, an assignment before each command that writes over (marked,
-# commands.sh), runs it once the files it names hold nothing to keep.
+# worktree's, so what it holds may be another session's. Reads the command field of the raw hook input
+# through commands.sh, so a command that only mentions a checkout passes. DISCARD_OK=1, an assignment before
+# each command that writes over (marked, commands.sh), runs it once the files it names hold nothing to keep.
 
 input=$(cat)
 

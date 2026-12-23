@@ -5,7 +5,7 @@
 #
 # PreToolUse (Write and Edit) hook: an agent that meets a defect of the harness while it works in a
 # project fixes it in the project's own file of the same path, and the fix stays there: the harness never
-# gets it, and the project's file never gets the harness's next fix (luainkernel/harness#395). This blocks
+# gets it, and the project's file never gets the harness's next fix. This blocks
 # (exit 2) a Write or an Edit of a file of a checkout that mounts the harness when the file is one the mount
 # tracks, under tools/, .agents/ or .claude/hooks/, or is a skill directory, an agent or a rule under a
 # .agents/ of any depth that bears the name of one of the mount's, and says where the change goes

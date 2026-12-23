@@ -20,7 +20,7 @@
 //   scratch     an absolute directory for the checkpoint, LAND.md, and the STEER.md beside it
 //   write       the tools/write.sh every route runs through, by the absolute path the session's permissions.allow rule
 //               names, in the checkout the session starts in; default the one of repo's mount, which no rule
-//               matches where the session starts in another repository's checkout (luainkernel/harness#594)
+//               matches where the session starts in another repository's checkout
 //   permission  what gives the session the merge, the rule of CONVENTIONS.md, "Patches and commits", or the
 //               maintainer's words; required, and a launch with none merges nothing
 //   mount       where the checkout mounts the harness, relative to its top, default its top

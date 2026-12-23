@@ -4,8 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The session a clear starts obeys the hand-off, so a wait on the maintainer it carries holds the work
-# until he asks: one said "Próximo passo, com o OK dele" of the next item of a queue he had ordered,
-# the session after it launched nothing, and he asked "pq nao tem nada disparado aqui?". A wait on him
+# until he asks, the next item of a queue he already ordered among it. A wait on him
 # is a decision the file of the decisions holds by its ID (CONVENTIONS.md, *Deciding what to change*).
 # Reads the hand-off, a phrase quoted or code left out, for a line that says a step waits for his OK
 # or his go with no ID `D<number>` on it, names each, and exits 1.

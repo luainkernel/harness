@@ -5,12 +5,11 @@
 #
 # The decisions.txt a session keeps for the maintainer in its directory is what tools/decisions-render.sh
 # wrote from the items beside it, and a turn that ends on one written or edited by hand loses the layout
-# the maintainer corrected, as the sessions that rebuilt it by hand did (luainkernel/harness#385). Reads
-# <directory>, which tools/checks/session-dir.sh names for a session: the sums the render wrote beside
-# the file, decisions.sum, name it and the items it was rendered from, and a file with no sums, or one
-# that does not match them, is named, with the render that writes it again; so are the items edited after
-# the render, which leave it a render behind. A directory with no decisions.txt and one that is not there
-# are silent. Exits 1 where it names one.
+# the script holds. Reads <directory>, which tools/checks/session-dir.sh names for a session: the sums
+# the render wrote beside the file, decisions.sum, name it and the items it was rendered from, and a file
+# with no sums, or one that does not match them, is named, with the render that writes it again; so are
+# the items edited after the render, which leave it a render behind. A directory with no decisions.txt
+# and one that is not there are silent. Exits 1 where it names one.
 #
 # Usage: bash tools/checks/session-files.sh <directory>
 

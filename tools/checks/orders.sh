@@ -3,20 +3,19 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# A rule the maintainer gives lands in the harness. A session that was corrected answered with a
-# paragraph and a note, and the next one did the opposite (luainkernel/harness#784), so the machine
-# records what he says and the turn does not end while an entry of the record has no verdict.
-# <directory>, which session-dir.sh names for a session, holds the record, orders.txt: an entry is a
-# line "O<n> <date> <time>", his words under it, each behind "> ", and the one line the session writes,
-# its verdict: task, question, rule <owner>/<repo>#<N>, or rule text <owner>/<repo>#<N>: <reason>. A
-# session with no name has no <directory>, "", and keeps its entries under the project's
-# scratch/orders/, by its process, until it has one. Names each entry with no verdict; each rule whose
-# pull request is of no repository named harness, is none GitHub shows, closed unmerged or, under
-# "rule", changes Markdown alone; a "rule text" line neither <reply> nor an earlier text of the session
-# in <transcript> quotes; and a session with no name that holds an entry; and exits 1. It adds " [told]"
-# to a "rule text" line once quoted and " [merged]" to a rule merged and passed, which is not read
-# again. GitHub is asked through gh, with the credential gh has, and a call it does not answer refuses
-# nothing.
+# A rule the maintainer gives lands in the harness. A correction answered with a paragraph and a note
+# does not reach the next session, so the machine records what he says and the turn does not end while
+# an entry of the record has no verdict. <directory>, which session-dir.sh names for a session, holds
+# the record, orders.txt: an entry is a line "O<n> <date> <time>", his words under it, each behind "> ",
+# and the one line the session writes, its verdict: task, question, rule <owner>/<repo>#<N>, or rule
+# text <owner>/<repo>#<N>: <reason>. A session with no name has no <directory>, "", and keeps its
+# entries under the project's scratch/orders/, by its process, until it has one. Names each entry with
+# no verdict; each rule whose pull request is of no repository named harness, is none GitHub shows,
+# closed unmerged or, under "rule", changes Markdown alone; a "rule text" line neither <reply> nor an
+# earlier text of the session in <transcript> quotes; and a session with no name that holds an entry;
+# and exits 1. It adds " [told]" to a "rule text" line once quoted and " [merged]" to a rule merged and
+# passed, which is not read again. GitHub is asked through gh, with the credential gh has, and a call it
+# does not answer refuses nothing.
 #
 # Usage: bash tools/checks/orders.sh <directory> <reply> <transcript>
 #        bash tools/checks/orders.sh --record <directory> <message> <transcript>   appends the entry

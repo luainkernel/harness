@@ -4,11 +4,10 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A wait on the maintainer is a decision the file of the decisions holds by its ID (CONVENTIONS.md,
-# *Deciding what to change*): a reply told him "Não há decisão nova para você" and then listed a design
-# pull request as waiting for his agreement, with no ID, and he answered "vc disse que nao tinha mais
-# decisao aberta para mim". Reads the reply, its fenced blocks and quoted lines left out, for a line
-# that says no decision of his is open, and names each line that says an item waits for his agreement,
-# approval or decision with no ID `D<number>` on it, and exits 1.
+# *Deciding what to change*): a reply that tells him no decision is open and then lists a pull request
+# as waiting for his agreement, with no ID, hides one. Reads the reply, its fenced blocks and quoted
+# lines left out, for a line that says no decision of his is open, and names each line that says an
+# item waits for his agreement, approval or decision with no ID `D<number>` on it, and exits 1.
 #
 # Usage: bash tools/checks/no-decision-claim.sh <reply>
 

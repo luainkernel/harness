@@ -4,13 +4,11 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A call the conventions settle is made, not handed to the maintainer: a finding goes to an issue, and
-# the reply says its number. "Decisão: o ponto cego do crash-guard.sh vira issue?" asked him twice
-# what the review's filing stage does unasked, and "gravo o `Update:` do groomer na #2118?" asked him,
-# a fourth time, to post what an implement-issue run returns, which he ordered posted always, as he
-# ordered every post on 2026-11-27. "Posso lançar a #882 agora?" asked him for the next item of a queue
-# he had ordered, the hand-off carried the question as a wait, and he found the session with nothing
-# running: "ja devia ter lancado". Takes text files, a reply among them; prints each decision line
-# that asks one of the first two and each line with no decision's ID that asks the third, and exits 1.
+# the reply says its number; what an implement-issue run returns is posted, as is every text the
+# session writes for GitHub; and the next item of a queue he ordered is launched, since a hand-off
+# carries the question as a wait and nothing runs until he answers. Takes text files, a reply among
+# them; prints each decision line that asks one of the first two and each line with no decision's ID
+# that asks the third, and exits 1.
 #
 # Usage: bash tools/checks/settled.sh <file>...
 

@@ -6,8 +6,8 @@
 # A change that adds a field to keep its own copy of a value another field
 # carries has decided that the two can differ; every reader of the other field
 # then has to decide which of the two it wants, and a review that proves why the
-# copy exists tends to stop there. On #795 the copy was justified to the kernel
-# line and the handler four lines above kept reading the original.
+# copy exists tends to stop there, while a handler beside it keeps reading the
+# original.
 #
 # For each C file given, every struct field the change adds whose trailing
 # comment names another field (`kp.addr`, `hook->nfops`) is paired with the
