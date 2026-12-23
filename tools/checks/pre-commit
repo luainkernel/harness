@@ -3,8 +3,10 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Pre-commit hook: reject a line a commit adds that is a conflict marker, any staged file that carries the
-# machine it was written on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
+# Pre-commit hook: reject a line a commit adds that is a conflict marker, a whitespace error it adds or a
+# staged text whose last line has no newline, neither of those two read of a path the vendored key matches,
+# any staged file that carries the machine it was written on (machine-leak.sh), a copy of a file of the
+# harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
@@ -81,6 +83,36 @@ if [ ${#bad[@]} -gt 0 ]; then
 	echo "ERROR: Files missing a trailing blank line:"
 	printf '  %s\n' "${bad[@]}"
 	echo "Fix with: printf '\\n' >> <file>"
+	exit 1
+fi
+
+# code another project wrote keeps the bytes of its upstream
+vendored=$(project_conf vendored)
+theirs=()
+unended=()
+for f in "${texts[@]}"; do
+	if [ -n "$vendored" ] && [[ $f =~ $vendored ]]; then
+		theirs+=(":(exclude,literal)$f")
+		continue
+	fi
+	git show ":0:$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary && continue
+	[ "$(git show ":0:$f" | tail -c 1 | wc -l)" -eq 1 ] || unended+=("$f")
+done
+
+if [ ${#unended[@]} -gt 0 ]; then
+	echo "ERROR: Files whose last line has no newline:"
+	printf '  %s\n' "${unended[@]}"
+	echo "Fix with: printf '\\n' >> <file>"
+	exit 1
+fi
+
+# a tree that keeps the blank convention ends a file with a blank line, which is no error there
+rules=$(git config core.whitespace)
+project_keeps blank && rules+=,-blank-at-eof
+if ! spaced=$(git -c core.whitespace="$rules" diff --cached --check --no-color -M -- "${theirs[@]}" "${links[@]}"); then
+	echo "ERROR: Staged lines that add a whitespace error:"
+	printf '%s\n' "$spaced" | sed -n '/^+/!s/^/  /p'
+	echo "Take the space out, or give the path the attribute -whitespace in .gitattributes where its bytes are data."
 	exit 1
 fi
 

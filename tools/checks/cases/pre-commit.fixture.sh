@@ -33,6 +33,13 @@
 #   unmarker, unsetext  a committed conflict marker, and a committed Markdown heading underlined with seven
 #            equals signs, each removed by the staged change
 #   marktarget  a link whose target reads as a conflict marker and ends in a space
+#   wstrail, wsend, wsnonl  a text file of a project whose .agents/harness.conf replaces blank, staged with a
+#            trailing space, with an empty last line or with no last newline
+#   wsblank, wsown  an empty last line, which passes where the project keeps blank, and a file with no last
+#            newline there
+#   wsold, wsrename  a committed trailing space, beside a staged line that adds none and under a pure rename
+#   wsvendor, wsbytes  a file of vendor/, which the vendored key matches, with each of them, and a binary and an
+#            empty file with no last newline
 #   typetarget  a file committed and staged as a link whose target names a home directory
 #   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
 #            of it, and in place of a file of a setext heading
@@ -153,6 +160,23 @@ odd oddclean sh "$bare"'\n'
 staged licence 'LICENSE é' 'Copyright (c) 2000 cases\n\n'
 git init -q "$dir/copied" && cp "$cases/../links.sh" "$dir/copied/é.sh" && git -C "$dir/copied" add é.sh || exit 1
 changed removal 'echo x > notes.txt' 'rm notes.txt'
+# <repo> <conf> <path> <format>: <path> holding <format>, staged, beside <conf> in .agents/harness.conf
+written() {
+	git init -q "$dir/$1" && cd "$dir/$1" && mkdir -p .agents "$(dirname "$3")" && printf "$2" > .agents/harness.conf &&
+		printf "$4" > "$3" && git add "$3" || exit 1
+}
+own='replaces=blank\n'
+written wstrail "$own" notes.txt 'one \n'
+written wsend "$own" notes.txt 'one\n\n'
+written wsnonl "$own" notes.txt 'one'
+written wsblank '' notes.txt 'one\n\n'
+written wsown '' notes.txt 'one'
+written wsvendor "${own}vendored=^vendor/\n" vendor/notes.txt 'one \n\nlast'
+written wsbytes "$own" blob.bin '\0\1x'
+: > "$dir/wsbytes/empty.txt" && git -C "$dir/wsbytes" add empty.txt || exit 1
+changed wsold 'printf "one \n" > notes.txt' 'echo two >> notes.txt'
+renamed wsrename notes.txt moved.txt : <<< 'one '
+
 cat > "$dir/names.sh" <<'NAMES'
 printed=$(mktemp)
 exec 3>&1 > "$printed"

@@ -180,3 +180,29 @@ fails	licence
 # a commit that stages a removal alone hands the gates nothing to read
 # cwd: removal
 silent	removal
+
+# a whitespace error a commit adds and a staged text whose last line has no newline fail, the empty last line
+# among them where the project replaces blank
+# env: BASH_ENV=../names.sh
+# env: EXPECT=notes.txt
+# cwd: wstrail
+status 1	wstrail
+# cwd: wsend
+status 1	wsend
+# cwd: wsnonl
+status 1	wsnonl
+# cwd: wsown
+status 1	wsown
+# an empty last line where the project keeps blank, a space the commit does not add, in a file it edits or
+# renames, a file the vendored key matches, and a binary and an empty file pass
+# env: BASH_ENV=../stderr.sh
+# cwd: wsblank
+silent	wsblank
+# cwd: wsold
+silent	wsold
+# cwd: wsrename
+silent	wsrename
+# cwd: wsvendor
+silent	wsvendor
+# cwd: wsbytes
+silent	wsbytes

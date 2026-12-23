@@ -207,6 +207,12 @@ commits, the harness's and the project's own its `.agents/harness.conf` names un
 and line. A marker the commit removes passes, so a commit that resolves a conflict is not refused. Nor is one
 that drops a heading's underline of seven `=`. The path's `conflict-marker-size` attribute sets the length.
 
+It refuses the whitespace errors the same command names, as `core.whitespace` and the path's `whitespace`
+attribute set them. It refuses a staged text whose last line has no newline, and reads no binary or empty
+file for it. A path the `vendored` key matches is read by neither. Where the project keeps the `blank`
+convention, a new blank line at the end of a file is no error. A file whose trailing space is data, a patch
+among them, takes `-whitespace` in `.gitattributes`.
+
 A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
 `luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
 blank line's and the header's, hold it as they hold a modified one. What the change adds to it is what it
