@@ -13,14 +13,62 @@
 # absent, as review.js takes them, with none where that checkout cannot read the change, as
 # pr-body-guard.sh reads a post. A text one of the reader's cases holds is let through, since those cases
 # are texts the maintainer refused and the reader is proved on failing them (tools/checks.md). A launch of
-# an issue's body, which args.issues marks, passes: both checks hold the form of a pull request. Reads the
-# tool call on stdin.
+# an issue's body, which args.issues marks, passes: both checks hold the form of a pull request.
+#
+# It blocks too a launch that runs the reviewer, args.reviewer not false, over a change of a repository named
+# harness whose every file a proof merges, and one that holds other scripts beside a file no proof merges
+# (gh_unproved, commands.sh), naming them to split off: the cases and fixtures, commands.sh, project.sh,
+# hooks.sh and Markdown go with such a file. It blocks one whose repo, base or head is missing, or that git
+# cannot read in that checkout. args.confirmed, the maintainer's words, lifts these, as it does a launch of
+# implement.js. Reads the tool call on stdin.
 
 input=$(cat)
 dir=$(cd "$(dirname "$0")" && pwd)
 
 printf '%s' "$input" | jq -e '(.tool_input.scriptPath // "") | test("(^|/)review-pr/review\\.js$")' > /dev/null 2>&1 || exit 0
 printf '%s' "$input" | jq -e '(.tool_input.args.issues? // "") == ""' > /dev/null 2>&1 || exit 0
+. "$dir/commands.sh"
+
+mapfile -t launch < <(printf '%s' "$input" | jq -r '.cwd // "", (.tool_input.args | .repo // "", .project // "", .base // "", .head // "",
+	.github // "", .reviewer != false, (.confirmed | type == "string" and test("\\S")))')
+repo=${launch[1]} base=${launch[3]} head=${launch[4]} github=${launch[5]}
+tree=${repo:-$(git -C "${launch[0]:-.}" rev-parse --show-toplevel 2> /dev/null)}
+[ -z "${launch[2]}" ] || tree=$tree/${launch[2]}
+
+refuse() {
+	echo "review-body-guard: $1" >&2
+	exit 2
+}
+
+# the reviewer of a change of the harness reads what no proof merges, in a pull request of its own
+if [ "${launch[6]}" = true ] && [ "${launch[7]}" = false ] && gh_harness "$github"; then
+	for name in repo base head; do
+		[ -n "${!name}" ] || refuse "args.$name is missing, so the change this reviewer of $github reads is unknown: pass it."
+	done
+	listed=$(git -C "$tree" -c core.quotePath=false diff --name-status --no-renames "$base...$head" 2> /dev/null) ||
+		refuse "git cannot read $base...$head in $tree: pass in args.repo, args.base and args.head a checkout and two commits it holds."
+	listed=$(sed 's/^A\t/+/; s/^D\t/-/; s/^[A-Z]\t//' <<< "$listed")
+	unproved=$(gh_unproved "$github" "$listed")
+	[ -n "$unproved" ] ||
+		refuse "no file of $base...$head needs a reviewer, so it merges on its proof (CONVENTIONS.md, \"Patches and commits\"): launch it with args.reviewer false, or, where the maintainer asked for this review, with his words in args.confirmed."
+	reviewed=$(cut -f 1 <<< "$unproved")
+	others=$(while IFS= read -r file; do
+		file=${file#[-+]}
+		case $file in
+		*.md|tools/checks/cases/*|tools/checks/commands.sh|tools/checks/project.sh|tools/checks/hooks.sh) continue ;;
+		*.sh|*.js) ;;
+		tools/*.*) continue ;;
+		tools/*) ;;
+		*) continue ;;
+		esac
+		grep -qxF -- "$file" <<< "$reviewed" || printf '  %s\n' "$file"
+	done <<< "$listed")
+	[ -z "$others" ] || refuse "a reviewer of the harness reads only the files no proof merges, in a pull request of their own. Split off:
+$others
+and review what stays:
+$(awk -F '\t' '{ print "  " $1 " needs a reviewer" ($2 == "" ? "" : ", or its cases, " $2) }' <<< "$unproved")
+Where the maintainer asked for this review whole, his words go in args.confirmed."
+fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -28,12 +76,9 @@ printf '%s' "$input" | jq -j '.tool_input.args.body // ""' > "$tmp/body" 2> /dev
 printf '%s' "$input" | jq -j '.tool_input.args.title // ""' > "$tmp/title" 2> /dev/null
 [ -s "$tmp/body" ] || [ -s "$tmp/title" ] || exit 0
 
-mapfile -t launch < <(printf '%s' "$input" | jq -r '.cwd // "", (.tool_input.args | .repo // "", .project // "", .base // "", .head // "")')
-tree=${launch[1]:-$(git -C "${launch[0]:-.}" rev-parse --show-toplevel 2> /dev/null)}
-[ -z "${launch[2]}" ] || tree=$tree/${launch[2]}
 files=()
-[ -z "${launch[3]}" ] || [ -z "${launch[4]}" ] ||
-	mapfile -d '' -t files < <(git -C "$tree" diff -z --name-only --no-renames "${launch[3]}...${launch[4]}" 2> /dev/null)
+[ -z "$base" ] || [ -z "$head" ] ||
+	mapfile -d '' -t files < <(git -C "$tree" diff -z --name-only --no-renames "$base...$head" 2> /dev/null)
 
 # a text of one of the reader's cases: the body under a case's front matter, the title its front matter gives
 cases=$dir/../../.agents/agents/cases/harness-body-reader

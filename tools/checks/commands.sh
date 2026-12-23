@@ -2418,40 +2418,50 @@ gh_passed() {
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
 }
 
-# whether the pull request <number> of the repository <repo> changes none of the files that decide whether
-# the session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a
-# leak or the harness, write.sh, which runs every guarded write, and every route under write/, the settings that wire
-# the guards, the CLAUDE.md files a session of a project loads and a harness.conf, whose keys turn a guard off or
-# change what it reads, the whole file and whichever key moved, or, in the harness's own repository, which
-# tracks no CLAUDE.md and whose Checks workflow and local-gate.sh run wired.sh over the settings, those two
-# scripts, that workflow and the action it calls, and .claude/settings.local.json, which Claude Code reads
-# over the settings and no check holds, unless it changes one with its cases, as a port of a guard and a
-# guard's fix that brings the cases it reads right do: a guard or local-gate.sh with its own cases file, the
-# parser and project.sh with any, hooks.sh with those of wired.sh or settings.sh, and never write.sh, a route or
-# merge-guard.sh, which decide the merge itself, the settings, a CLAUDE.md, a harness.conf or the workflow, which
-# no cases file runs, nor one it removes or renames, which leaves the names read here; and a comment of the
-# account <login> on it names its head <sha>, the proof it merges on in place of review.js (CONVENTIONS.md,
-# "Patches and commits"), asked with GH_TOKEN
+# the files of a change of the repository <repo> that no proof merges, a line each, of the names <files> lists, a
+# line each, that of a file added after a + and that of one removed, or renamed from, after a -; where the cases of
+# the file would merge it on a proof, a tab follows it and names them. They are the files that decide whether the
+# session posts to GitHub, pushes, merges or rewrites, the guards, what they source or run to read a leak or the
+# harness, write.sh, which runs every guarded write, and every route under write/, the settings that wire the
+# guards, the CLAUDE.md files a session of a project loads and a harness.conf, whose keys turn a guard off or
+# change what it reads, the whole file and whichever key moved, or, in the harness's own repository, which tracks no
+# CLAUDE.md and whose Checks workflow and local-gate.sh run wired.sh over the settings, those two scripts, that
+# workflow and the action it calls, and .claude/settings.local.json, which Claude Code reads over the settings and
+# no check holds, unless the change holds one's cases, as a port of a guard and a guard's fix that brings the cases
+# it reads right do: a guard or local-gate.sh its own cases file, the parser and project.sh any, hooks.sh that of
+# wired.sh or settings.sh, and never write.sh, a route or merge-guard.sh, which decide the merge itself, the
+# settings, a CLAUDE.md, a harness.conf or the workflow, which no cases file runs, nor one it removes or renames,
+# which leaves the names read here
+gh_unproved() {
+	local gate cases named wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
+	gh_harness "$1" && wiring="tools/checks/wired.sh tools/checks/local-gate.sh .github/workflows/checks.yml .github/actions/checks/action.yml"
+	printf '%s\n' "$2" | grep -E '^[-+]?(tools/write/|\.agents/(projects/.+/)?harness\.conf$)' | sed 's/^[-+]//'
+	for gate in $(harness_gates) $wiring .claude/settings.local.json; do
+		if printf '%s\n' "$2" | grep -qxF -- "-$gate"; then
+			echo "$gate"
+			continue
+		fi
+		printf '%s\n' "$2" | grep -qxE "\+?${gate//./\\.}" || continue
+		case $gate in
+		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*|CLAUDE.md) echo "$gate"; continue ;;
+		tools/checks/commands.sh|tools/checks/project.sh) cases='[^/]+' named='a file of tools/checks/cases/' ;;
+		tools/checks/hooks.sh) cases='(settings|wired)' named='tools/checks/cases/settings.cases or wired.cases' ;;
+		*) cases=$(basename "$gate" .sh) named=tools/checks/cases/$cases.cases ;;
+		esac
+		printf '%s\n' "$2" | grep -qxE "\+?tools/checks/cases/$cases\.cases" || printf '%s\t%s\n' "$gate" "$named"
+	done
+}
+
+# whether no file of the pull request <number> of the repository <repo> is one no proof merges (gh_unproved) and
+# a comment of the account <login> on it names its head <sha>, the proof it merges on in place of review.js
+# (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN
 gh_proved() {
-	local files gate cases wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
+	local files
 	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
 		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
 			else .filename, "-" + (.previous_filename // empty) end') ||
 		return 1
-	gh_harness "$1" && wiring="tools/checks/wired.sh tools/checks/local-gate.sh .github/workflows/checks.yml .github/actions/checks/action.yml"
-	printf '%s\n' "$files" | grep -qE '^[-+]?(tools/write/|\.agents/(projects/.+/)?harness\.conf$)' && return 1
-	for gate in $(harness_gates) $wiring .claude/settings.local.json; do
-		printf '%s\n' "$files" | grep -qxF -- "-$gate" && return 1
-		printf '%s\n' "$files" | grep -qxE "\+?${gate//./\\.}" || continue
-		case $gate in
-		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*|CLAUDE.md) return 1 ;;
-		tools/checks/commands.sh|tools/checks/project.sh) cases='[^/]+' ;;
-		tools/checks/hooks.sh) cases='(settings|wired)' ;;
-		*) cases=$(basename "$gate" .sh) ;;
-		esac
-		printf '%s\n' "$files" | grep -qxE "\+?tools/checks/cases/$cases\.cases" || return 1
-	done
-	gh_proof "$@"
+	[ -z "$(gh_unproved "$1" "$files")" ] && gh_proof "$@"
 }
 
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names the

@@ -33,3 +33,31 @@ pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"body":"In a 
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"issues":"doc/issues.md","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.","title":"no area"}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"issues":"","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive."}}
 
+# a reviewer reads a change of the harness only where a file of it merges on no proof, and then no other script:
+# its cases and fixtures, commands.sh, project.sh, hooks.sh, Markdown and data go with it
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"held"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"guard"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"conf"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"removed"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"harness"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"proved"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"text"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"script"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"workflow"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"gate"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"beside"}}
+# a repository not named harness has its code reviewed, and the reader, alone or of an issue's body, is no reviewer
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/lunatik","repo":".","base":"master","head":"script"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"script","reviewer":false}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"script","issues":"doc/issues.md","body":"One."}}
+# the maintainer's words lift it, and blank ones do not
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"script","confirmed":"revisa tudo"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","confirmed":"revisa tudo"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"script","confirmed":" "}}
+# a change the guard cannot read: no repo, base or head, or two commits git does not hold there
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","base":"master","head":"held"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","head":"held"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"nohead"}}
+# a change the reviewer may read still has its body read
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"held","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive."}}

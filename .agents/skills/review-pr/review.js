@@ -60,6 +60,9 @@
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
 //               false too the reader of body alone, as the pr-prep skill runs it on a body the session posts
+//   confirmed   the maintainer's words that ask for a reviewer over a change of the harness that
+//               review-body-guard.sh refuses one for, a file a proof merges or other scripts beside one that none
+//               does; the hook reads it, and this script does not
 //   effort      the reviewer's reasoning effort, default "high"
 //   model       the model the reviewer runs on, default the session's
 //   agents      {model, effort} for each phase's agent, under review and build: review's over effort

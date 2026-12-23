@@ -102,7 +102,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   change with its own cases, and the parser's or `project.sh`'s with any, merge on their proof. A change
   held in some of its files alone is split: those go in a pull request of their own, the only one a reviewer
   reads, and the rest merges on its proof, since luainkernel/harness#736 sent a reviewer 170 files for 12
-  lines of two (D747 A, 2026-12-22). Its
+  lines of two (D747 A, 2026-12-22); `review-body-guard.sh` refuses a launch of `review.js` over a change not
+  split so. Its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
 - An issue of the harness runs `inline: true` where the launch names no `inline`, on sonnet at high where it

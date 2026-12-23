@@ -634,6 +634,21 @@ paragraph above says. A body or a title the reviewer or the writer of the run re
 prompts hold them to the checks. A launch carries its input as `{scriptPath, args}`, which `cases.sh` reads
 as a Workflow case that opens with `{`.
 
+It refuses too a launch that runs the reviewer, `reviewer` not false, over a change of a repository named
+`harness` whose every file a proof would merge, and one that holds other scripts beside a file that no proof
+merges, which the message names to split off: that file goes to the reviewer in a pull request of its own, and
+the rest merges on its proof. It reads which files those are from `gh_unproved` of `commands.sh`, the list
+`gh_proved` reads, over `git diff --name-status --no-renames <base>...<head>` in the checkout, and names for a
+guard without its cases that they would merge it on a proof. The cases and their fixtures, `commands.sh`,
+`project.sh`, `hooks.sh`, Markdown and data go with such a file; a script is a `.sh` or a `.js`, or a file
+under `tools/` whose name has no dot. A rename reads as a removal and an addition, so the new name of a renamed
+guard is asked to be split off. A launch with no `repo`, `base` or `head`, or with commits git does not hold
+there, is refused, since the change is unknown, and `confirmed`, the maintainer's words, lifts the refusal, as
+it does for `implement.js`. No hook sees the `review.js` that `implement.js` nests, whose own test of
+`confirmed` refuses a reviewer of the harness without his words. luainkernel/harness#736 sent a reviewer 170
+files for 12 lines of two, and the rule that splits them was a sentence of the implement-issue card that no
+script read (luainkernel/harness#785).
+
 `title.sh` holds a pull request title or a commit subject to the shape the pr-prep skill's `conventions.md`
 gives a subject, `<area>: <what changes for whoever uses it>` in one plain clause, which the
 maintainer asked for after #2541: "precisamos alem dessa melhoria no corpo, melhoria no titulo tb.. os
