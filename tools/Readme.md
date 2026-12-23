@@ -32,10 +32,14 @@ bash harness/tools/claude-md.sh --check    # claude-md: CLAUDE.md is not the imp
 ## complexity.sh
 
 Prints the `complexity:` label each pull request carries, by the lines it adds: up to 40 `small`, up to
-150 `medium`, past that `large`. The maintainer picks what he reviews by it, the small first.
+150 `medium`, past that `large`. The maintainer picks what he reviews by it, the small first. With `--set`
+it writes that label in place of each other `complexity:` one and names what it replaced, writes nothing
+where the pull request carries that one alone, and exits 1 where GitHub does not answer a read or the labels
+read back are not that one alone. `tools/checks.md` says what it reads, writes and refuses.
 
 ```sh
-GH_TOKEN=... bash tools/complexity.sh 2340    # complexity: medium
+GH_TOKEN=... bash tools/complexity.sh 2340          # complexity: medium
+GH_TOKEN=... bash tools/complexity.sh --set 2340    # complexity: medium, replacing complexity: small
 ```
 
 ## issues.sh

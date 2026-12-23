@@ -11,7 +11,7 @@ stay in `CONVENTIONS.md`.
 * No assistant footer in a commit or a pull request beyond the `Co-Authored-By` trailer; one that
   slipped in is removed with a reword. A project whose `replaces` key names `footer` keeps the footer its
   tool writes in a body.
-* A pull request carries the `complexity:` label `tools/complexity.sh` prints for it, `small`,
+* A pull request carries the `complexity:` label `bash tools/complexity.sh --set <N>` writes, `small`,
   `medium` or `large` by the lines it adds: the maintainer picks what he reviews by that label, the
   small first, and asked on 2026-11-05 that every pull request take it. An implement-issue run returns
   it among its writes, one opened otherwise takes it as it opens, and one a push moves past its tier,

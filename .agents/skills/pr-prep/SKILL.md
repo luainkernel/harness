@@ -51,9 +51,9 @@ On top of it:
 - A push, forced or not, is a command of its own, after the rebase before it is read as finished
   in `git status`; chained after one that stopped on a conflict, it publishes the base as the branch.
 - After any force-push, re-read the title and body against the branch as it now stands.
-- Once open, the pull request of a project that keeps the `complexity` convention takes the label
-  `bash tools/complexity.sh <N>` prints, and after a push that changes its size, the one it prints then
-  in place of the old (`conventions.md`).
+- Once open, the pull request of a project that keeps the `complexity` convention takes its label
+  from `bash tools/complexity.sh --set <N>`, run again after a push that changes its size
+  (`conventions.md`).
 - A pull request on another pull request's branch opens as a draft (`-F draft=true`), which GitHub
   will not merge before its base; `stacked-guard.sh` refuses one that does not.
 
