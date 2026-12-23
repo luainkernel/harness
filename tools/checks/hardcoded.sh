@@ -5,12 +5,11 @@
 #
 # Names a value the library Lua of the project, the files its api key names (project.sh) less its generated
 # and vendored keys, spells by hand beside a comment that names where the kernel defines it: a number beside
-# a kernel symbol or a C source, as local SKB_LOAD_BYTES <const> = 26 -- BPF_FUNC_skb_load_bytes on
-# luainkernel/lunatik#2235 and local MAXSTACK <const> = 512 -- MAX_BPF_STACK on #2202 were, of which the
-# maintainer asked "why hardcoded?" and "shouldn't this come from autogen? why hardcoding this?"; and
-# constants picked by name beside the C source that defines their set, as #2223 spelled the range of
-# luakfunc_action in lib/luaxdp.c as action.ABORTED and action.REDIRECT. A comment counts when it trails the
-# line, or stands above a run of top-level lines with no blank line between, which it then heads, named once.
+# a kernel symbol or a C source, as `local MAXSTACK <const> = 512 -- MAX_BPF_STACK`; and constants picked by
+# name beside the C source that defines their set, as the range of
+# luakfunc_action in lib/luaxdp.c spelled action.ABORTED and action.REDIRECT. A comment counts when it
+# trails the line, or stands above a run of top-level lines with no blank line between, which it then heads,
+# named once.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the lines the
 # diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not

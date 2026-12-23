@@ -10,7 +10,7 @@
 # names nothing the layer carries at HEAD, and each path the mount holds that its own key matches and
 # that the key at HEAD did not, unless the layer carries it at HEAD or it is tools/checks/pre-commit, which
 # a layer keeps its own to run the mount's: a copy that was edited once passes copies.sh, and from then on
-# every session improves the copy and the base never gets the fix (luainkernel/harness#359). The key lists
+# every session improves the copy and the base never gets the fix. The key lists
 # what the layer still converges and only shrinks: the commit that introduces it lists what the layer
 # carries, and no later one adds a file under it or a name to it, and the own key, which exempts what its
 # regex matches, widens over no other path the layer does not already carry, so a regex that reaches a

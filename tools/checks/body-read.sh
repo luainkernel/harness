@@ -9,8 +9,8 @@
 # answered verdict pass with no problem listed, in one of the session's workflow runs. Both are read
 # from the agent's own transcript, which Claude Code keeps beside the session's,
 # <session>/subagents/workflows/<run>/agent-<id>.jsonl, with agent-<id>.meta.json naming the agent's
-# type, so no agent records a pass. pr-body-guard.sh refuses any post of a body none passed. The checks
-# read the form of a body, and #2527's passed them all and reached the maintainer unreadable. A text
+# type, so no agent records a pass. pr-body-guard.sh refuses any post of a body none passed. The checks read the form
+# of a body, and one that passes them all may still be unreadable. A text
 # changed after the read is one nobody read.
 # The runs of a session a /clear ended are the next session's too, however long ago they ran. So are the
 # runs of any other session of the same directory, which is the checkout's, whose last entry's timestamp

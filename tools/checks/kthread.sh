@@ -6,8 +6,7 @@
 # The contract of .agents/rules/kernel.md, "Execution contexts", that a line-based read can find: a
 # loop that polls thread.shouldstop() gives the CPU up in its body, through
 # linux.schedule(), a helper that calls it, or a call that blocks with a bound.
-# The reader and writer bodies of luainkernel/lunatik's tests/rcu/object_grace and map_sync looped on
-# shouldstop() and a deadline with no pause of their own until #1167. It reads the Lua of the
+# A loop on shouldstop() and a deadline alone has no such pause. It reads the Lua of the
 # project's own tree, the files the code key of its .agents/harness.conf names (project.sh) less
 # those its generated and vendored keys name.
 #

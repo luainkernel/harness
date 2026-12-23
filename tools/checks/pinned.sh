@@ -5,9 +5,8 @@
 #
 # With lunatik_run gone no Lunatik state is left to hold a module, so a reference a Lunatik module keeps
 # past its holders is one Lunatik cannot drop, and a build whose symbols differ cannot load beside it.
-# #1462's build left luarcu and lunatik that way after one batch of examples, and the cycles that
-# followed on the pinned host took them from 2 and 9 references past their holders to 25 and 33: a
-# leak, which only a reboot clears. A loaded eBPF program that calls one of the module's kfuncs holds
+# Each cycle on a host pinned that way adds to those references: a leak, which only a reboot clears. A
+# loaded eBPF program that calls one of the module's kfuncs holds
 # such a reference too, which the verifier takes (btf_try_get_module, kernel/bpf/verifier.c) and drops
 # when the program is freed, so removing what keeps it loaded, its pin, its link or its tc or XDP
 # attachment, frees it. Prints each such module with those references and the way to tell the two

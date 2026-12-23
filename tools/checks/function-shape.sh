@@ -3,25 +3,21 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Names the shapes of a C function a review round on #1158 passed over and the maintainer
-# then called out: a lock taken at more than one site of one function, where the section
-# between is a helper of its own; one buffer freed at more than one site of one function, the
-# end and each raise path, where a userdata the collector frees is the shape; a function past
-# thirty lines or nested past two blocks, which is more than one job;
+# Names the shapes of a C function a review passes over: a lock taken at more than one site of one
+# function, where the section between is a helper of its own; one buffer freed at more than one site
+# of one function, the end and each raise path, where a userdata the collector frees is the shape; a
+# function past thirty lines or nested past two blocks, which is more than one job;
 # a per-item buffer sized by a maximum, n * LUARCU_MAXKEY, which is packed by each
 # item's length; a function that existed at CHECK_BASE and that the diff grows by five lines or
-# more, whose new step is a helper of its own, as #1879's hook clear grew lunatik_pcallobject; and
-# one condition tested at two sites of one function, the bracket of a guard, which is a pair of
-# helpers that mirror. A Lua file is held to the same length and depth, and to four branches,
-# counted by its if, elseif, for, while and repeat: the maintainer asked of call.CALL on #2202, grown
-# by a fifth arm in 24 lines, "this function seems too complex/long and should be modularized; we
-# are committing the same flaw over and over again". Each Lua function the change adds or grows past
-# them is named, as #948 grew declare to 38 lines and ten branches. Takes file paths and reads the
-# functions the diff against CHECK_BASE
-# (default HEAD) touches, every function of a file the repository does not track; CHECK_ALL=1
-# reads every function. What the generated and vendored keys of the project's .agents/harness.conf
-# name, the build's output and code another project wrote, is not read. Annotates, does not fail: a
-# lock retaken after a wait is a shape the reader decides on, and the line names where to look.
+# more, whose new step is a helper of its own; and one condition tested at two sites of one function,
+# the bracket of a guard, which is a pair of helpers that mirror. A Lua file is held to the same
+# length and depth, and to four branches, counted by its if, elseif, for, while and repeat. Each
+# Lua function the change adds or grows past them is named. Takes file paths and reads the functions
+# the diff against CHECK_BASE (default HEAD) touches, every function of a file the repository does
+# not track; CHECK_ALL=1 reads every function. What the generated and vendored keys of the project's
+# .agents/harness.conf name, the build's output and code another project wrote, is not read.
+# Annotates, does not fail: a lock retaken after a wait is a shape the reader decides on, and the
+# line names where to look.
 #
 # Usage: [CHECK_BASE=origin/master] bash tools/checks/function-shape.sh <file.c|file.lua>...
 

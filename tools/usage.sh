@@ -15,7 +15,7 @@
 # five minutes. Claude Code keeps a transcript 30 days by default, its cleanupPeriodDays.
 #
 # --ceiling prints in their place, by role, the session's thread and each workflow role, the context a
-# ceiling of 100k to 250k tokens saves net, and the one that saves most (D246). A request's context is its
+# ceiling of 100k to 250k tokens saves net, and the one that saves most. A request's context is its
 # input, cache read and cache write; past the ceiling the worker restarts at R, R% of the ceiling or the
 # role's mean first context if more, and pays K requests of reorientation rising from that first context
 # to R; a drop of 20k or more is a compaction, which restarts it too. K and R are the mean, over the

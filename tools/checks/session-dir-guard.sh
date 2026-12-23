@@ -5,18 +5,17 @@
 #
 # PreToolUse (Bash, Write and Edit) hook: a session keeps the items of its decisions for the maintainer
 # in /tmp/session-<name>, the directory session-dir.sh names from the last title of its transcript, and an
-# untitled session, after a compaction, took another session's directory from its summary, appended seven
-# decisions to the decisions-items.txt there and rendered the decisions.txt the maintainer had open
-# (luainkernel/harness#489). This blocks (exit 2) a call that writes under another session's
-# /tmp/session-<name>/, or any one when the transcript carries no title, and says to /rename. What a call
-# writes is read through commands.sh: a Write or an Edit's file, a shell call's redirections, the files of
-# tee, touch, truncate, rm, mkdir, mv, a sed -i and the last of cp, install and ln, and what follows a run
-# of tools/decisions-render.sh, which writes in the directory it is given; a relative path is read as
-# written and under each directory the call changes to and the call's cwd, a variable the call assigns and
-# ~ expanded. Silent (exit 0) on a call that reads another session's directory, on a write to the
-# session's own, and on everything else. The call carries the transcript_path of the session, a subagent's
-# too, so an agent writes in its session's directory. A write by an interpreter or by a script it runs is
-# not read.
+# untitled session, after a compaction, may take another session's directory from its summary and write
+# its decisions over the file the maintainer has open. This blocks (exit 2) a call that writes under
+# another session's /tmp/session-<name>/, or any one when the transcript carries no title, and says to
+# /rename. What a call writes is read through commands.sh: a Write or an Edit's file, a shell call's
+# redirections, the files of tee, touch, truncate, rm, mkdir, mv, a sed -i and the last of cp, install and
+# ln, and what follows a run of tools/decisions-render.sh, which writes in the directory it is given; a
+# relative path is read as written and under each directory the call changes to and the call's cwd, a
+# variable the call assigns and ~ expanded. Silent (exit 0) on a call that reads another session's
+# directory, on a write to the session's own, and on everything else. The call carries the transcript_path
+# of the session, a subagent's too, so an agent writes in its session's directory. A write by an
+# interpreter or by a script it runs is not read.
 
 input=$(cat)
 

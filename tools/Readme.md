@@ -221,8 +221,8 @@ question, the indent, the wrap at 78 columns, the blank lines between the parts 
 line `Recomendo D<n>A, porque sobre B ...`, whose ID and letter are the item's, are the script's. An item
 that carries `answered: <the answer>` moves, with its answer, to `decisions-respondidas.txt` in the same
 directory and out of the items. An item that breaks the layout is named and nothing is written, and so is one
-`tools/checks/decision.sh` names, which the script runs over the 🔎 line, the options and the recommendation it would write
-(luainkernel/harness#552, luainkernel/harness#626), an item no reader passed as it stands among them.
+`tools/checks/decision.sh` names, which the script runs over the 🔎 line, the options and the
+recommendation it would write, an item no reader passed as it stands among them.
 It writes `decisions.sum` beside `decisions.txt`, the sums of that file and of its items, which
 `tools/checks/session-files.sh` reads to name a `decisions.txt` written by hand.
 `tools/checks/decisions-render-cases.sh` holds what it prints and writes to the file it was proved on.
@@ -262,9 +262,7 @@ of the conversation before the request carry and split in their proportion; over
 bytes of a token ran from 2.4 to 3.1 between the tenth and the ninetieth percentile of the requests, so a
 share is read to within that, and the first request of a transcript is split before the snapshot that
 holds its tool definitions. With `--session` it reads that session's
-transcripts, over its `/clear`s, in the window of `--since` and `--until` where given. Its baseline is
-its tables over 2026-10-28 to 2026-11-26, the window luainkernel/harness#6 measured, posted in
-https://github.com/luainkernel/harness/issues/6#issuecomment-7193630153. `tools/checks/usage-cases.sh`
+transcripts, over its `/clear`s, in the window of `--since` and `--until` where given. `tools/checks/usage-cases.sh`
 holds what it prints over a fixture of transcripts to the tables it was proved on.
 
 ```sh

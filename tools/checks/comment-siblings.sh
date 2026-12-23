@@ -6,10 +6,9 @@
 # Names a comment a change adds to one definition of a block whose other definitions carry
 # none: a run of #define lines, the members of a struct or a union, or a run of Lua
 # `local NAME <const>` lines. Either each of them has a reason worth a line or none does, and
-# the reason a block's members share belongs in the commit body. #1670 carried a line above
-# lunatik_isatomic among the predicates of lunatik.h, none of which has one, and a line on the
-# first member of a struct whose second had none, until the maintainer asked what was special
-# about them. A comment counts when it trails the definition's line or stands alone on the line
+# the reason a block's members share belongs in the commit body. A line above one predicate of
+# a run of them, or on one member of a struct, has a reader look for what is special about it.
+# A comment counts when it trails the definition's line or stands alone on the line
 # above it; a blank line or any other line ends the block, and LDoc blocks are left out.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the lines the

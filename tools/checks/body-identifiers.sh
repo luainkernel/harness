@@ -4,17 +4,16 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A commit body written before a squash keeps describing what a folded fixup
-# removed: #848's body explained a FSNOTIFY_GROUP_USER guard for a kernel range
-# the fixup had dropped, and the re-read after the squash missed it. What a
-# body names is what its reader will look for, so an identifier the body carries
-# that appears neither in the commit's diff nor in the tree at that commit is
-# read as such a leftover.
+# removed, a guard for a kernel range among it, and the re-read after the squash
+# misses it. What a body names is what its reader will look for, so an identifier
+# the body carries that appears neither in the commit's diff nor in the tree at that
+# commit is read as such a leftover.
 #
 # This one reads commits, not files, since a body belongs to a commit. An
 # identifier is a token with an underscore in it, which is how C names in this
 # tree and in the kernel are spelled, and the tree it is looked up in leaves the
-# design notes out, since a note that names a symbol is what kept #848's stale
-# paragraph hidden. A kernel symbol the body cites for a behaviour the code does
+# design notes out, since a note that names a symbol hides a stale paragraph. A
+# kernel symbol the body cites for a behaviour the code does
 # not call, synchronize_srcu behind a put that refuses to wait, is named as
 # well, and so are the kernel internals a body traces, so the report is read,
 # not obeyed. Heuristic: it nudges the re-read after a squash, it does not

@@ -8,8 +8,7 @@
 # body of a review that no later comment of the session quotes by its first line outside a quote. The
 # session posts from the maintainer's account, so its own posts are told from his by the note each one
 # opens with, "This comment was written by an LLM". An answer given in the session's chat is one the
-# pull request does not carry: #2630's review asked whether the collector could be stopped in an scx
-# callback, and the answer reached the chat alone.
+# pull request does not carry.
 # Usage: GH_TOKEN=... bash tools/checks/unanswered.sh <number>   (of the repository origin names)
 # Prints each unanswered comment as <url>: <its first line>; exits 1 when there are any, 2 when GitHub
 # could not be read.

@@ -3,11 +3,11 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# A byte written for one reader stays written after that reader goes. #1179's
-# walk stopped reading the entry's key as a C string, strscpy into a buffer,
-# and the entry kept the NUL it stored after the key and the byte it allocated
-# for it, with nothing left in the file that stops at a NUL; two review passes
-# read the store as part of the entry and not as a value with a reader.
+# A byte written for one reader stays written after that reader goes: a walk
+# that stops reading an entry's key as a C string, strscpy into a buffer,
+# leaves the NUL stored after the key and the byte allocated for it, with
+# nothing in the file that stops at a NUL, and a review reads the store as
+# part of the entry and not as a value with a reader.
 #
 # This one reads a C file for a store that terminates an array, x[n] = '\0',
 # and names it when no call in the file that reads a C string, strlen, strcmp,

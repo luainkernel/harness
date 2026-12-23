@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # What the reader of a decision reads, gathered once by the machine, so its search costs it no token and
-# misses nothing a script can list (luainkernel/harness#730). For each decision <ID> of the items of
+# misses nothing a script can list. For each decision <ID> of the items of
 # <directory>, the session's, it writes <directory>/read/<ID>-<sum>.md, the sum the one of the item as it
 # stands (tools/checks/decision-read.sh), which holds the item, the checkout and the answers the session
 # has, decisions-respondidas.txt, and <ID>-<sum>.github.md beside it, which holds, of the repositories of

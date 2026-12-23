@@ -15,10 +15,9 @@
 # script, it names a case
 # run under a condition, which reports nothing when the condition is false while
 # the script's one KTAP line counts it as passed, the way tests/runtime/percpu_object
-# ran its failing case only on more than one CPU, as luainkernel/lunatik#1166 found; and a case harness
-# taken from a module other than tests.lib, which calls nil once the module holds no
-# test: tests/linux/errname reached master taking it from util after luainkernel/lunatik#1550 had moved it,
-# in a merge that did not conflict. Heuristic: it nudges a review, it does not rewrite.
+# ran its failing case only on more than one CPU; and a case harness
+# taken from a module other than tests.lib, which calls nil once the module holds no test, as a merge that
+# does not conflict leaves it. Heuristic: it nudges a review, it does not rewrite.
 # Usage: test-harness.sh <file>...
 # Prints each finding as <file>:<line>: <what>; exits 1 when there are
 # any. Files outside its scope are skipped silently, so callers can pass

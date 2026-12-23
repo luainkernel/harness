@@ -11,12 +11,12 @@
 # next boundary and ends the reply on the clear notice tools/checks/clear-notice.sh prints, and a task's
 # notification, a subagent's hand-back or another session's message that starts a turn after that notice,
 # with no message of his since, that the turn records it in the hand-off and ends on the notice again,
-# taking no other step (luainkernel/harness#430). A message of only "auto" or "auto on", in any case,
+# taking no other step. A message of only "auto" or "auto on", in any case,
 # marks the maintainer away until one of only "auto off", whatever he sends between: past the limit the
 # session keeps its hand-off current and goes on, read on a notification too, and Claude Code compacts
 # it in place of his clear. Each message of his but those, "continue" and the prompts
 # Claude Code words for him is recorded by tools/checks/orders.sh in the session's orders.txt, its
-# verdict asked of the turn (luainkernel/harness#784). The checks are plain path-taking scripts
+# verdict asked of the turn. The checks are plain path-taking scripts
 # (tools/checks.md), this only translates.
 
 input=$(cat)

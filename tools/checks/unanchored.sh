@@ -5,11 +5,9 @@
 #
 # Names each fixup a review's body links that changes a line of the pull request's diff and that none
 # of its inline comments links: a finding posted away from the line it could be anchored on, which a
-# submitted review cannot take back. The second round of luainkernel/luaebpf#81 went up with a body
-# and no inline comment, its findings taken for lines of no hunk without being checked
-# (luainkernel/harness#356).
-# A file is a body, or the JSON gh api sends, whose body, comments and commit_id are read. A link is
-# the URL of a commit of the repository, and its lines are read as those of the review's commit: one on
+# submitted review cannot take back. Whether a line stands in a hunk is read in the diff, not taken for
+# granted. A file is a body, or the JSON gh api sends, whose body, comments and commit_id are read. A link
+# is the URL of a commit of the repository, and its lines are read as those of the review's commit: one on
 # top of that commit, as a fixup of another account's pull request is, has the lines it removes or
 # inserts beside; one in it, read only where its subject is a fixup!, squash! or amend!, those it adds
 # that are still there; a commit that is neither is not read.

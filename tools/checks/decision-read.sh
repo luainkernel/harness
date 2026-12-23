@@ -9,8 +9,8 @@
 # whose sum names the packet tools/decision-packet.sh writes and the reader reads first, so an item edited
 # after the read is one nobody read, and one unchanged is not read again. The reader's runs are those of
 # every session of the checkout (reader-runs.sh), and its answer is read reason by reason and not for a
-# last word: a reader concluded that a decision held whose own lines left it no gain over one option
-# (luainkernel/harness#730). A decision is refuted where an earlier answer or a rule settles it, where a
+# last word: a reader may conclude that a decision holds whose own lines leave it no gain over one option. A
+# decision is refuted where an earlier answer or a rule settles it, where a
 # claim of its ❗ line is false, or where an option other than A is left with no gain that holds, a gain
 # already given, one that only keeps a use and a false one holding none. One refuted run of an item
 # refutes it: the session answers a reader it finds wrong with a `checked` line in the item, which the

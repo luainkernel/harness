@@ -5,10 +5,9 @@
 #
 # Names, after a build, an object of the project's own C that defines no symbol, and exits 1 when there is
 # one: a unit wholly under a guard the kernel it built against leaves unset compiles to nothing, and the
-# build passes without it. luainkernel/lunatik#2360's lib/luacrypto_kpp.c sits under
-# IS_REACHABLE(CONFIG_CRYPTO_ECDH), which no defconfig the CI builds sets, and the job compiled crypto.kpp on
-# no kernel until #2360 set it. The sources are the tracked C of the tree that the code key of the
-# .agents/harness.conf names (project.sh), less the generated and the vendored, and the object each is
+# build passes without it. A file under IS_REACHABLE() of a config that no defconfig the CI builds sets is
+# compiled on no kernel, and its job is green. The sources are the tracked C of the tree that the code key of
+# the .agents/harness.conf names (project.sh), less the generated and the vendored, and the object each is
 # built into is the one beside it.
 #
 # Usage: bash tools/checks/empty-units.sh [tree], after the build in that tree

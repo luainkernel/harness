@@ -3,14 +3,13 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# A turn that names the session's own next item as ready takes it: a session answered a status
-# question, named the update of its guides as "minha próxima tarefa" with nothing waiting, and ended the
-# turn, and the maintainer asked "pq nao disparou a continuacao do trabalho?". Reads the reply, its
-# fenced blocks and quoted lines left out, for a line that names its next item, "o próximo trabalho",
-# "the next task", "agora faço", and does not say what the item waits for, a decision's ID, "espera",
-# "aguardo", "waiting", "blocked", "depende", or the event it starts at, "quando", "once"; names each
-# such line and exits 1 where the turn took no step, a Write, an Edit, a Workflow, an Agent or a
-# Monitor call, or a shell call run in the background or that commits, pushes or writes to GitHub. A
+# A turn that names the session's own next item as ready takes it: a turn that ends there, with nothing
+# waiting, leaves the work stopped until the maintainer asks. Reads the reply, its fenced blocks and
+# quoted lines left out, for a line that names its next item, `o próximo trabalho`, `the next task`,
+# `agora faço`, and does not say what the item waits for, a decision's ID, `espera`, `aguardo`,
+# `waiting`, `blocked`, `depende`, or the event it starts at, `quando`, `once`; names each such line and
+# exits 1 where the turn took no step, a Write, an Edit, a Workflow, an Agent or a Monitor call, or a
+# shell call run in the background or that commits, pushes or writes to GitHub. A
 # transcript that cannot be read holds no step.
 #
 # Usage: bash tools/checks/next-idle.sh <reply> [<transcript>]

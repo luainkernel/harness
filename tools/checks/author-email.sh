@@ -5,10 +5,9 @@
 #
 # Names a commit whose author email is not the one the base uses most for that author's
 # name: a rebase or a squash done from another checkout signs the result with that
-# checkout's git identity, and #850 reached its review under an address the history knows
-# from three commits against several hundred. Takes a rev-range whose left side is the base
-# (origin/master..HEAD); silent when every commit matches, and on an author the base has
-# never seen.
+# checkout's git identity, an address the history of the project barely knows. Takes a
+# rev-range whose left side is the base (origin/master..HEAD); silent when every commit
+# matches, and on an author the base has never seen.
 
 range=${1:?usage: $0 <base>..<head>}
 base=${range%%..*}

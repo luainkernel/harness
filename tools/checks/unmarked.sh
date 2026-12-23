@@ -5,11 +5,9 @@
 #
 # Names a passage that names nothing of the project, in the project's own AGENTS.md, .agents/rules,
 # .agents/skills or tools/checks, the paths where a lesson a session writes into one project's tree
-# stays there though it binds every project: the split of the harness classified each file whole, and
-# a rule that mixed what binds every project with what speaks of Lunatik alone stayed in Lunatik's
-# tree, so luaebpf ran without it (luainkernel/harness#546). A passage is a bullet or a paragraph of
-# a Markdown file, and a script or any other file whole. It names something of the project when it
-# carries the project's name, a path of its tree that the harness holds none of, a directory of one,
+# stays there though it binds every project, and the others run without it. A passage is a bullet or a
+# paragraph of a Markdown file, and a script or any other file whole. It names something of the project when
+# it carries the project's name, a path of its tree that the harness holds none of, a directory of one,
 # as lib/, the name of a file under tools/ or .agents/ that the harness has none of, a path that the
 # code, api, tools, unread, generated, vendored, host or own key of its .agents/harness.conf matches,
 # or a check that its edit, advisory, commit or range key names (project.sh).

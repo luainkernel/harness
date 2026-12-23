@@ -8,7 +8,7 @@
 # before the batch carried the hand-off limit and the one before it did not, tells the turn through
 # tools/checks/handoff-ask.sh to write its hand-off with its next call. on-prompt.sh asks at a
 # message, and a turn that crosses the limit and Claude Code's window with no message between never
-# reads it (luainkernel/harness#429). A subagent's call carries the session's transcript_path, the main
+# reads it. A subagent's call carries the session's transcript_path, the main
 # thread's, so it is left to its own: its context is its own, which ceiling-guard.sh reads. The check
 # is a plain path-taking script (tools/checks.md), this only translates.
 

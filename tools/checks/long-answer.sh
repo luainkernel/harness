@@ -5,7 +5,7 @@
 #
 # An answer longer than a terminal shows at once goes to a txt of the session, beside its file of the
 # decisions, and the reply gives the verdict and names the file (CONVENTIONS.md, *Deciding what to
-# change*): "jogue as respostas no txt para evitar a rolagem aqui". Names a reply, the turn's last
+# change*), so he reads it with no scrolling back. Names a reply, the turn's last
 # message, of more than 30 lines that are not blank, unless it names a /tmp/session-<name>/<subject>.txt
 # that the turn wrote, read from the end of <transcript> to its last prompt: a Write, an Edit or a
 # MultiEdit of it, or a Bash call that names it after a redirection, tee, sed -i, mv or cp. Exits 1 when

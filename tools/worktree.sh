@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Makes a worktree of the repository it runs in, its submodules filled, or removes one, each in one call
-# (luainkernel/harness#771). A name with no slash is scratch/wt/<name> of the main checkout; a path is
+# Makes a worktree of the repository it runs in, its submodules filled, or removes one, each in one
+# call. A name with no slash is scratch/wt/<name> of the main checkout; a path is
 # absolute.
 #   add  detached at <ref>, or on <new branch> created there; prints the path alone
 #   rm   refuses one that holds a modified, staged or untracked file, unless --force

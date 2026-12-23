@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Moves the open pull request <N> onto the present head of its base, and with it each open pull request
-# stacked on it, in that order, the chain read from the bases GitHub holds (luainkernel/harness#827).
+# stacked on it, in that order, the chain read from the bases GitHub holds.
 # Each branch keeps the commits above the old head of its base: the highest commit it holds of a head
 # that its base, or a base the pull request had before, the default branch aside, had: the present one
 # and those its pull requests merged with or had before a force push. A pull request on the default

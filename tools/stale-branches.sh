@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Prints, for each repository, the branches a merge left on GitHub (luainkernel/harness#809). A branch
+# Prints, for each repository, the branches a merge left on GitHub. A branch
 # that `tools/write.sh delete-branch` would take is named with the pull request the route takes it on,
 # merged or closed: its tip is that pull request's head, and the pull request merged, or the account gh
 # is authenticated as opened it. After them, as kept, a branch pushed past the head of its last pull

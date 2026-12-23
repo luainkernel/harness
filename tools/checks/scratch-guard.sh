@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: a workflow's scratch directory holds every phase's checkpoints, defect
-# patches and worktrees, and a phase removes its own worktree, never the directory beside it. The
-# build of #2080's run removed scratch/b2066 whole under the runs in flight, and the next build found
-# its defect patches gone (#2123). This blocks (exit 2) a recursive rm of scratch itself, of a path
-# one component under it, or of everything such a path holds (a trailing /*), unless each such rm
-# runs under SCRATCH_OK=1, an assignment before it (marked, commands.sh); silent (exit 0) on everything else, a worktree two components down among
-# them. Reads the command field of the raw hook input through commands.sh, so a target a variable
-# holds arrives unexpanded and passes.
+# patches and worktrees, and a phase removes its own worktree, never the directory beside it. A phase
+# that removes the directory whole takes with it the checkpoints and the patches the runs in flight
+# read. This blocks (exit 2) a recursive rm of scratch itself, of a path one component under it, or of
+# everything such a path holds (a trailing /*), unless each such rm runs under SCRATCH_OK=1, an
+# assignment before it (marked, commands.sh); silent (exit 0) on everything else, a worktree two
+# components down among them. Reads the command field of the raw hook input through commands.sh, so a
+# target a variable holds arrives unexpanded and passes.
 
 input=$(cat)
 

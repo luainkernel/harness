@@ -5,7 +5,7 @@
 #
 # PreToolUse hook: a workflow agent whose prompt sets a context ceiling stops working past it, closes
 # its checkpoint and returns, and the workflow launches one in its place that reads the checkpoint
-# first (luainkernel/harness#6, D192). Its prompt names the ceiling and the checkpoint on a line of
+# first. Its prompt names the ceiling and the checkpoint on a line of
 # its own, `CONTEXT CEILING: <tokens> tokens, checkpoint <path>`, which implement.js and review.js
 # write where a launch names an args.ceiling, and leave out where it names none. The call carries
 # the agent's agent_id and the session's transcript_path, beside which the agent's own transcript sits,

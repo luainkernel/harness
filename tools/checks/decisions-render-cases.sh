@@ -8,7 +8,7 @@
 # and one with nothing open, then, as a session does, one over an item no reader read, one read, one edited
 # after the read and one the reader refutes, and compares what each prints and the decisions.txt,
 # decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
-# cases/decisions-render.txt: the layout is the one the maintainer took on 2026-12-10, and no verdict of
+# cases/decisions-render.txt: the layout is the one the maintainer took, and no verdict of
 # cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
 #
 # Usage: bash tools/checks/decisions-render-cases.sh
@@ -73,7 +73,7 @@ run() {
 {
 	run "$session/none"
 	run "$session"
-	# the maintainer answers D8, which moves out of the items with its answer
+	# the maintainer answers `D8`, which moves out of the items with its answer
 	sed -i '/^over B: ele abre/a answered: A, mantém' "$session/decisions-items.txt"
 	run "$session"
 	# a decision written under the others enters at the top, of the items and of the file, and stays there

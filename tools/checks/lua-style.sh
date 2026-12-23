@@ -9,23 +9,17 @@
 # once, named where the change adds or edits one of them against CHECK_BASE; a
 # function of more than one statement written inline as a table field,
 # which is a named local function; an if that returns nil and a value above a return of what it
-# tested, which is one return whose value is the choice, as inet.udp:receivefrom took on #1584; a
-# module a file requires twice, which one local holds, as lib/socket and lib/netlink/nl80211 did
-# for each field of a linux.* table they read; an append spelled t[#t + 1] = v, which is
-# table.insert; a function or a table of a module the file holds, or of the standard library,
-# aliased in a local of its top level in a file of the Lua that runs once on the host, which the host
-# key of the project's .agents/harness.conf names, and the change adds against CHECK_BASE: the
-# maintainer asked "why caching?" of local alu, jump, reg = insn.alu, insn.jump, insn.reg on #2235, of
-# the compiler, which runs once on the host;
-# an if over one value whose arms are one assignment each, which is `x or d` or one assignment of the choice,
-# named where the change adds it, as the maintainer asked on luainkernel/luaebpf#157, "pq nao usar curto
-# circuito aqui?";
+# tested, which is one return whose value is the choice; a module a file requires twice, which one local
+# holds, as lib/socket and lib/netlink/nl80211 did for each field of a linux.* table they read; an append
+# spelled t[#t + 1] = v, which is table.insert; a function or a table of a module the file holds, or of the
+# standard library, aliased in a local of its top level in a file of the Lua that runs once on the host,
+# which the host key of the project's .agents/harness.conf names, and the change adds against CHECK_BASE,
+# since a cache buys nothing in code that runs once; an if over one value whose arms are one assignment each,
+# which is `x or d` or one assignment of the choice, named where the change adds it;
 # a parameter or a local of one letter that the change adds, past the index or the key and value of a for
-# and the o of local o = self:new(), which is a word for what it holds: the maintainer asked of the
-# compiler's f, "pq nao chamar de frame?"; and
+# and the o of local o = self:new(), which is a word for what it holds, frame in place of f; and
 # a block of four lines or more that the change adds against CHECK_BASE and a script beside it
-# carries too, which is a module both require: #1198 first spelled one pause in the four kernel
-# thread bodies of tests/rcu.
+# carries too, which is a module both require.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Prints
 # one finding per line and exits 1 when there are any; files outside its scope

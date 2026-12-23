@@ -7,7 +7,7 @@
 # first: a workflow and a background command, which the transcript shows launched by the result of the
 # call, "Workflow launched in background. Task ID: <id>" and "Command running in background with ID:
 # <id>", and ended by the notification that carries a <status>, or by the stop of the task. A run's
-# return wakes the session, which the clear notice names for the maintainer (luainkernel/harness#430).
+# return wakes the session, which the clear notice names for the maintainer.
 # A monitor is not read: its events carry no <status>, and the notice at its expiry, which no transcript
 # of this host holds, is no end this reads. Nor is a background subagent, whose return reaches the
 # session as an <agent-message>. Prints nothing where the transcript cannot be read.

@@ -9,14 +9,10 @@
 # the code is what it is, not what would happen if something changed; inside code
 # it is one line; and it does not push the line past the tree's width. In C, an
 # internal static inline helper and a function's signature line carry none; in all
-# three, no comment names the file or function that reads a value. #1358, #1421 and
-# #1383 each carried one of the three until the maintainer asked. A comment above
+# three, no comment names the file or function that reads a value. A comment above
 # an internal function-like macro, a predicate among them, is named too: the rule
-# allows the one reason its name and expansion cannot give. #1502's walked through
-# what each arm of lunatik_isclosing reads, which its commit body already said, and
-# #2095's told what luasocket_addr's _Generic does. In C and Lua, one statement
-# carries one comment, above it or on its line: #2729 put two on one call in
-# lunatik_defer, one of them past the width. The file
+# allows the one reason its name and expansion cannot give. What each arm of it reads is the commit
+# body's to say. In C and Lua, one statement carries one comment, above it or on its line. The file
 # header, LDoc blocks and doc-only comments are outside the rules; so are the
 # unindented notes between Lua functions, and a shell script's narrative, which
 # the Tests rules ask for.

@@ -5,9 +5,8 @@
 #
 # Names a sequence of calls a change adds to a C file of the project's own tree that another C file of
 # the tree already spells: the sequence is one helper, in the header the helper key of the project's
-# .agents/harness.conf names (project.sh) when its calls are the core's. luainkernel/lunatik#1584 wrote
-# lua_pushnil, the errno's name and return 2 in luasocket_pushfail while #1595 wrote the same three
-# lines in lualinux.c and luasignal.c, and the maintainer asked for lunatik_pushfail.
+# .agents/harness.conf names (project.sh) when its calls are the core's. In luainkernel/lunatik,
+# lua_pushnil, the errno's name and return 2, written in each binding, are one lunatik_pushfail.
 # A line is read for its shape, the calls it makes and what it returns, with the
 # arguments and the name an assignment stores into left out, so the same steps
 # over different values read as one sequence. The files read, and those a sequence is compared with,

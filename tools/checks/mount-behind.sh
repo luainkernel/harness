@@ -5,7 +5,7 @@
 #
 # SessionStart hook: a session works to the rules and the guards of the release its project mounts, and
 # checkout-behind.sh holds the checkout to its own trunk alone, so a trunk that pins an old release
-# passes it in silence (luainkernel/harness#842). Takes the checkout, default the current directory, and
+# passes it in silence. Takes the checkout, default the current directory, and
 # prints one line when the commit origin's trunk (project_trunk) pins the mount at lacks commits of the
 # newest release of the repository mounted there, the layer's where the project mounts the harness
 # through one: the two versions and what moves the mount. Silent when the pin is at that release or past

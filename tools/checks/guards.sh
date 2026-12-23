@@ -5,9 +5,8 @@
 # Sourced by guard-removed.sh and crash-guard.sh: the lines that carry a crash guard, and
 # the ones a tree drops against HEAD. A guard that only moved, into a helper, onto another
 # index or into a checker a macro writes, is paired with the added line that took it in and
-# not reported: luainkernel/lunatik#850's review moved an argcheck two methods shared into one
-# helper and both guards read as dropped, and #1199's checker took a class check and an argcheck
-# in as #1233. The Lua API's own checks are the harness's; the names of a project's own guards, and how
+# not reported: an argcheck two methods share, moved into one helper, would read as two guards dropped.
+# The Lua API's own checks are the harness's; the names of a project's own guards, and how
 # its checkers spell one, are the keys of its .agents/harness.conf (project.sh): guards, guardshape
 # and guardwild.
 

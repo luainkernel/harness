@@ -5,9 +5,9 @@
 #
 # PreToolUse (SendMessage) hook: an agent a workflow launched is not messaged while the workflow waits
 # on it. The message resumes a copy of the agent from its transcript, and the copy runs beside the
-# original, in its worktree and on the host: #1390's and #1294's implementers ran twice that way, two
-# writers in one tree and two cycles against one device. Blocks (exit 2) a message to an agent whose
-# transcript sits under the session's subagents/workflows/<run>/ and whose run's journal.jsonl holds no
+# original, in its worktree and on the host: two writers in one tree and two cycles against one device.
+# Blocks (exit 2) a message to an agent whose transcript sits under the session's
+# subagents/workflows/<run>/ and whose run's journal.jsonl holds no
 # result for it yet. What one session hands another is an issue, which the message only names, so its
 # state is read there and no receipt is asked for (AGENTS.md, "Skills"): blocks too a message with a text
 # that names no issue or pull request, #N or its URL, to a recipient other than main and the agents whose
