@@ -119,12 +119,13 @@ fails	--check partial-copy.json mount
 silent	--check full.json mount
 # a project behind a layer is written by the command a direct project runs: its hooks, the layer's and those of
 # the harness under the layer, the layer's copy alone of the script its converging key lists, the hook the
-# layer's .agents/hooks.json declares under the layer's path, and the hook the project's own keys name
+# layer's .agents/hooks.json declares under the layer's path, and the hook the project's own keys name; the
+# check of the layer's own mount, which that file holds too and which names no script, is the layer's alone
 # cwd: hooked/layered
 # env: BASH_ENV=../../copy.sh
 # env: COPY=layer/harness/tools/settings.sh
 # env: SHOW=out.json
-# env: ONLY=layer-guard|push-guard|rewrite-guard|layered-guard|live\.sh
+# env: ONLY=layer-guard|push-guard|rewrite-guard|layered-guard|live\.sh|harness/tools \]|no hook
 # env: EXPECT=PreToolUse Bash bash "$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/layer-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/push-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh"\nStop * bash "$CLAUDE_PROJECT_DIR/tools/checks/layered-guard.sh"\nUserPromptSubmit * bash "$CLAUDE_PROJECT_DIR"/layer/tools/live.sh hook
 silent	out.json
 # a second run changes nothing, and the check passes what it wrote and fails a list that lacks a hook

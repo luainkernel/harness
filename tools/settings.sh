@@ -15,7 +15,8 @@
 # line of its header ends in [<checkout>], under the matcher that joins the tools the line names with a |, none
 # where it names none, a group for each event and matcher, and then each group of the .agents/hooks.json of the
 # project and of each mount, a "hooks" object of the settings' own shape, for a hook no script declares, a
-# command of a mount's naming its script under "$CLAUDE_PROJECT_DIR", which is written under the mount's path.
+# command of a mount's naming its script under "$CLAUDE_PROJECT_DIR", which is written under the mount's path,
+# and one that names none left to the mount's own checkout.
 # The keys of the settings but "hooks" stay as they are. Run from the root of the project, the
 # settings its first argument, default .claude/settings.json, and the mount its second, the path
 # project_mount gives where none is named, as wired.sh reads them; the bump of the mount runs it, and
@@ -39,13 +40,17 @@ script=${script:+$script/}tools/settings.sh
 hook_refused settings "$mount" || exit 1
 
 # the hooks no header declares, those of the .agents/hooks.json of the project and of each mount, a command of
-# a mount's naming its own script under "$CLAUDE_PROJECT_DIR", which the mount's path follows here
+# a mount's naming its own script under "$CLAUDE_PROJECT_DIR", which the mount's path follows here; one that
+# names none reads the mount's own checkout, as a check of what the mount itself mounts, and stays there: run
+# from the root of the project it would read paths the project does not hold
 own=$({ echo .; project_chain "$mount"; } | while IFS= read -r level; do
 	[ -f "$level/.agents/hooks.json" ] || continue
 	under=
 	[ "$level" = . ] || under=$level/
-	jq -c --arg under "$under" 'if $under == "" then . else walk(if type == "object" and (.command | type) == "string"
-		then .command |= gsub("(?<dir>CLAUDE_PROJECT_DIR\\}?\"?/)"; "\(.dir)\($under)") else . end) end' \
+	jq -c --arg under "$under" '"(?<dir>CLAUDE_PROJECT_DIR\\}?\"?/)" as $named | if $under == "" then . else
+		with_entries(.value |= map(.hooks |= map(if (.command | type) != "string" then . else
+			select(.command | test($named)) | .command |= gsub($named; "\(.dir)\($under)") end) | select(.hooks != []))
+			| select(.value != [])) end' \
 		"$level/.agents/hooks.json" || exit 1
 done) || exit 1
 

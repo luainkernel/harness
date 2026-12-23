@@ -115,7 +115,11 @@ script layer/tools/checks/layer-own.sh 'exit 0'
 script layer/tools/checks/layer-guard.sh '# PreToolUse (Bash) hook: a guard of the layer.\nexit 0'
 script layer/tools/checks/push-guard.sh '# PreToolUse (Bash) hook: the guard of the push the layer keeps.\nexit 0'
 script layer/tools/live.sh 'exit 0'
-file layer/.agents/hooks.json '{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR\\"/tools/live.sh hook"}]}]}\n'
+# the layer's list: a hook at tools/live.sh, and a check of the layer's own mount, beside it, alone in a
+# group of an event the layer's scripts declare too, and alone at an event
+own='{"type":"command","command":"cd \\"$CLAUDE_PROJECT_DIR\\" && [ -d harness/tools ]"}'
+file layer/.agents/hooks.json '{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR\\"/tools/live.sh hook"},'"$own"']}],
+"PreToolUse":[{"hooks":['"$own"']}],"SessionEnd":[{"hooks":['"$own"']}]}\n'
 base layer ../../harness/tools/checks/pre-commit && git -C layer tag v0.2.0 || exit 1
 worktree layer layer-wt || exit 1
 git -C layer worktree add -q "$hook/layer-bare" -b layer-bare && git -C layer-bare tag base/layer-bare || exit 1

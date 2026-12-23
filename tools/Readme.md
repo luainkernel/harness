@@ -187,7 +187,7 @@ Writes the hooks of a project's `.claude/settings.json` from the headers of the 
 mounts the harness through one, a layer's converging copy in place of the harness's and a script of a mount
 the `omits` key names left out, each `# <event> (<tools>) hook:` or `adapter`, and then the hooks of each
 `.agents/hooks.json` of those trees, a `hooks` object of the settings' own shape for a command no script
-declares. Run from the project's root by the bump of the mount, which stages the settings with it; with
+declares, one of a mount's that names no script under `"$CLAUDE_PROJECT_DIR"` left to the mount's own checkout. Run from the project's root by the bump of the mount, which stages the settings with it; with
 `--check`, which `pre-commit` runs, it names settings whose hooks differ and exits 1. The other keys of the settings stay.
 `tools/checks.md` says what it writes.
 
