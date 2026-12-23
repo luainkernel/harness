@@ -45,13 +45,15 @@ which takes `-C`'s directory for the top of the work tree, and in any other repo
 variables `git rev-parse --local-env-vars` names; a gate that reads another repository sources it. Outside
 a hook nothing is set and git runs as it is.
 
-A worktree's commit runs the gates the main checkout links, so a gate that compares with the harness compares
-with the one the committing checkout holds: `copies.sh`, `unmarked.sh`, `context-budget.sh` and `unlinked.sh`
-read the mount at the path the project mounts it, of a checkout of the project's repository (`project_harness`),
-and `converging.sh` the one among its submodules. Where that mount is not checked out, each says on stderr
-what it did not compare and passes, `links.sh` fails on a link into it and `settings.sh --check` on the hooks
-of it that it cannot write. The gates' cases of both commit through a linked hook, over the checkouts
-`cases/hook.sh` builds.
+A worktree's commit runs the hook the main checkout links, and `pre-commit` then runs the one of the mount
+the worktree itself holds, so a tree that pins an older release passes the gates of that release and none a
+later one added (luainkernel/harness#625). A gate that compares with the harness compares with the one the
+committing checkout holds: `copies.sh`, `unmarked.sh`, `context-budget.sh` and `unlinked.sh` read the mount at
+the path the project mounts it, of a checkout of the project's repository (`project_harness`), and
+`converging.sh` the one among its submodules. Where that mount is not checked out, the gates that run are the
+main checkout's: each says on stderr what it did not compare and passes, `links.sh` fails on a link into it
+and `settings.sh --check` on the hooks of it that it cannot write. The gates' cases of both commit through a
+linked hook, over the checkouts `cases/hook.sh` builds.
 
 A workspace, a checkout that mounts the harness and beside it, as submodules, projects of its own that
 mount none, names their paths under the `projects` key of its `.agents/harness.conf`, and the scripts

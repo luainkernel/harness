@@ -16,11 +16,17 @@
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
 # line ends before the current year. A project with a gate of its own runs this
-# from its hook, as its own pre-commit's first step.
+# from its hook, as its own pre-commit's first step. A worktree shares the hook of the main checkout, so
+# each gate below runs from the mount of the checkout that commits, where that mount is checked out: a
+# release read over a tree that pins another refuses a commit for what that tree cannot hold
+# (luainkernel/harness#625).
 # Install with: ln -s ../../tools/checks/pre-commit .git/hooks/pre-commit
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/added.sh"
+
+pinned=$(project_harness .)/tools/checks/pre-commit
+[ ! -f "$pinned" ] || [ "$pinned" -ef "$0" ] || exec bash "$pinned" "$@"
 
 # every list is read -z into an array, so that each gate is handed the path git holds, whole
 mapfile -d '' -t conflicted < <(git diff --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)

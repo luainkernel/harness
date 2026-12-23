@@ -124,6 +124,11 @@ silent	layered all clean
 silent	layered path clean
 silent	layered amend clean
 silent	layered-wt amend clean
+# a worktree whose mount pins another release than the main checkout's commits through the gates of its own
+silent	older plain clean
+silent	older all clean
+# env: EXPECT=settings: a gate of the newer release
+status 1	newer plain clean
 # a project of a workspace reads its own keys and not those of the first project, which a worktree's GIT_DIR had
 # git answer: second keeps the blank convention that first replaces
 # env: EXPECT=ERROR: Files missing a trailing blank line:
