@@ -12,3 +12,7 @@ named	tools/checks/cases/stdin-ok.cases
 fails	tools/checks/cases/slow.cases
 # env: CASES_LIMIT=5
 named	tools/checks/cases/slow.cases
+# a turn, one entry of each kind, and what a call printed; and each row that cannot be read, said so
+# args
+named	tools/checks/cases/holds.cases
+named	tools/checks/cases/said.cases

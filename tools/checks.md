@@ -1550,6 +1550,17 @@ its review had run them once by hand (luainkernel/harness#86), and `resume-run.s
 second run of a case that prints nothing, over the project directories its fixture writes, one of them
 another checkout's (luainkernel/harness#466).
 
+Two forms of a row under `# event:` hold what a hook reads beyond the text of its input, so the case is
+beside its verdict and takes no fixture. Under `# event: Stop` a row that opens with `prompt: ` is a whole
+turn, one entry a line, each opening with its kind, which the header of `cases.sh` lists: a message typed or
+sent by another session, a call, what it printed or how it was refused, the records Claude Code writes beside
+them, and the reply. The hook gets the transcript Claude Code writes of it, and the text of its last
+assistant entry as `last_assistant_message`. A row that opens with `result: ` under `# event: PostToolUse`,
+or with `failed: ` under `# event: PostToolUseFailure`, is what a Bash call printed, and the hook gets it as
+the `stdout` of the `tool_response` or as the `error`; its verdict is `redact` where the hook replaces that
+`stdout` with another, and Claude Code takes no replacement of the output of a call that failed. A row of
+either form that cannot be read is a wrong verdict that says so.
+
 `lunatik-lock.sh`, wired before a shell call, refuses a command that touches the device, an install, a
 reload, a run, a `list`, `-V`, the REPL on a pipe or with `-e`, or a suite, while another operation is on
 it, naming the processes it found; a process in

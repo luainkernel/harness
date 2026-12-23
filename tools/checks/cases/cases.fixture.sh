@@ -8,10 +8,14 @@
 # `# file:` line, under an `# args` line, and under an `# args` line again with every verdict right.
 # The first two hold the same three cases, whose second one is wrong, so a script that read the cases
 # after its own would leave the run counting one case and no wrong verdict. And slow.sh, whose one case
-# returns after two seconds.
+# returns after two seconds. And holds.sh, which prints what the jq of SAYS makes of its input, $turn
+# the entries of its transcript, over a case for each entry of a turn and for what a call printed; a
+# holds.cases for each row that cannot be read, under a directory of its own, whose one case would be
+# right if the hook ran; and said.sh, which finds in a run of one the line that says it cannot be read.
 #
 # Usage: bash tools/checks/cases/cases.fixture.sh <dir>
 
+checks=$(cd "$(dirname "$0")/.." && pwd)
 cd "$1" || exit 1
 mkdir -p tools/checks/cases
 for name in stdin-file stdin-args stdin-ok; do
@@ -22,4 +26,70 @@ printf '# args\nsilent\tone\nnamed\ttwo\nsilent\tthree\n' > tools/checks/cases/s
 printf '# args\nsilent\tone\nsilent\ttwo\nsilent\tthree\n' > tools/checks/cases/stdin-ok.cases
 printf '#!/bin/bash\nsleep 2\n' > tools/checks/slow.sh
 printf '# args\nsilent\tone\n' > tools/checks/cases/slow.cases
+
+# the rows cases.sh builds into what a hook reads
+cat > tools/checks/holds.sh <<'EOF'
+#!/bin/bash
+input=$(cat)
+transcript=$(jq -r '.transcript_path // empty' <<< "$input")
+[ -f "$transcript" ] || transcript=/dev/null
+jq -c --slurpfile turn "$transcript" "$SAYS" <<< "$input"
+EOF
+cat > tools/checks/cases/holds.cases <<'EOF'
+# event: Stop
+# env: SAYS=select($turn == [{type: "user", message: {role: "user", content: "go\non"}, origin: {kind: "human"}}] and (has("last_assistant_message") | not)) | {decision: "block"}
+block	prompt: go\non
+# env: SAYS=select(.last_assistant_message == "done\nand more") | {decision: "block"}
+block	prompt: go\nreply: first\nreply: done\nand more
+# env: SAYS=select(has("last_assistant_message") | not) | {decision: "block"}
+block	prompt: go\nreply: first\ntool: ls
+# env: SAYS=select($turn[1] == {type: "user", message: {role: "user", content: "hi"}, isMeta: true, origin: {kind: "peer"}}) | {decision: "block"}
+block	prompt: go\npeer: hi
+# env: SAYS=select($turn[1].message.content == [{type: "tool_use", id: "toolu_2", name: "Bash", input: {command: "ls"}}] and $turn[2].message.content == [{type: "tool_result", tool_use_id: "toolu_2", content: "a\nb", is_error: false}]) | {decision: "block"}
+block	prompt: go\ntool: ls\nresult: a\nb
+# env: SAYS=select($turn[1].message.content == [{type: "tool_use", id: "toolu_2", name: "Read", input: {file_path: "/x"}}] and $turn[2].message.content == [{type: "tool_result", tool_use_id: "toolu_2", content: "no", is_error: true}]) | {decision: "block"}
+block	prompt: go\ncall: Read {"file_path": "/x"}\nfailed: no
+# env: SAYS=select($turn[3] == {type: "attachment", attachment: {type: "read_truncation_notice", banner: "cut", toolUseID: "toolu_2"}}) | {decision: "block"}
+block	prompt: go\ncall: Read {}\nresult: 1\npartial: cut
+# env: SAYS=select($turn[3].attachment | .type == "hook_success" and .hookEvent == "PreToolUse" and .toolUseID == "toolu_2" and .exitCode == 2 and .command == "a guard" and .stderr == "no\nmore\n") | {decision: "block"}
+block	prompt: go\ntool: ls\nresult: x\nhook: 2 [a guard]: no\nmore
+# env: SAYS=select($turn[1] == {type: "user", message: {role: "user", content: "before"}, isCompactSummary: true}) | {decision: "block"}
+block	prompt: go\nsummary: before
+# env: SAYS=select($turn[2:] == [{type: "system", subtype: "stop_hook_summary", hookErrors: ["missing"]}, {type: "system", subtype: "turn_duration", hookErrors: []}]) | {decision: "block"}
+block	prompt: go\nreply: ok\nended: stop_hook_summary+missing turn_duration
+# a row that is no turn is the reply alone, with the transcript a # transcript: line names
+# transcript: kept.jsonl
+# env: SAYS=select(.last_assistant_message == "reply: x" and (.transcript_path | endswith("kept.jsonl"))) | {decision: "block"}
+block	reply: x
+# env: SAYS=select(.transcript_path | endswith("kept.jsonl")) | {decision: "block"}
+silent	prompt: go
+# transcript:
+# event: PostToolUse
+# env: SAYS=select(.tool_name == "Bash" and .tool_input == {command: ""} and .tool_response == {stdout: "a\nb", stderr: "", interrupted: false, isImage: false}) | {decision: "block"}
+block	result: a\nb
+# env: SAYS=select(.tool_input == {command: "echo result: x"} and .tool_response == {}) | {decision: "block"}
+block	echo result: x
+# env: SAYS=.tool_response.stdout | if . == "note" then "note" elif . == "plain" then empty else {hookSpecificOutput: {updatedToolOutput: {stdout: sub("secret"; "x")}}} end
+redact	result: a secret
+inject	result: same
+inject	result: note
+silent	result: plain
+# event: PostToolUseFailure
+# env: SAYS=select(.tool_name == "Bash" and .error == "Exit code 1\nno" and .is_interrupt == false and (has("tool_response") | not)) | {decision: "block"}
+block	failed: Exit code 1\nno
+# env: SAYS={hookSpecificOutput: {updatedToolOutput: {stdout: "x"}}}
+inject	failed: a secret
+EOF
+# <name> <event> <row>: a holds.cases of one row that cannot be read
+unread() {
+	mkdir "tools/checks/$1" &&
+		printf '# env: SAYS=empty\n# event: %s\nsilent\t%s\n' "$2" "$3" > "tools/checks/$1/holds.cases"
+}
+unread no-json Stop 'prompt: go\ncall: Read nothing'
+unread no-call Stop 'prompt: go\nresult: x'
+unread no-hook Stop 'prompt: go\ntool: ls\nhook: refused'
+unread no-failed PostToolUseFailure 'some output'
+unread failed-at-use PostToolUse 'failed: x'
+printf '#!/bin/bash\nbash %q "$1" | grep -F "wants silent, got a row that cannot be read:"\n' "$checks/cases.sh" > tools/checks/said.sh
+{ echo '# args'; printf 'named\ttools/checks/%s/holds.cases\n' no-json no-call no-hook no-failed failed-at-use; } > tools/checks/cases/said.cases
 
