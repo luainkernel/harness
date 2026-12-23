@@ -1217,6 +1217,7 @@ root, and a directory copied there is refused with it. A read, the session's own
 a write a program makes of itself and an input with no `scratchpad_dir`, which Claude Code sends from
 2.1.257, pass. Its cases give the guard that field with a
 `# scratchpad:` line.
+The prompts of `implement.js` and `review.js` name the unit directory under `args.scratch` for those files.
 
 `cd-guard.sh`, wired before a shell call, refuses one whose working directory, the `cwd` the hook input
 carries, which follows the session's `cd`, lies under the checkout other than its root, until a call
