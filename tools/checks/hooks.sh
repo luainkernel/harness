@@ -5,6 +5,14 @@
 # Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of
 # Claude Code, which the settings of the project must run.
 
+# the events Claude Code runs a hook at, as its hooks reference lists them (code.claude.com/docs/en/hooks,
+# read 2026-12-23): a header that opens with another word declares a hook that nothing runs
+hook_events='SessionStart Setup UserPromptSubmit UserPromptExpansion PreSkillShellCommand PreToolUse
+PermissionRequest PermissionDenied PostToolUse PostToolUseFailure PostToolBatch Notification MessageDisplay
+SubagentStart SubagentStop TaskCreated TaskCompleted Stop StopFailure Interrupt TeammateIdle
+InstructionsLoaded ConfigChange CwdChanged DirectoryAdded FileChanged WorktreeCreate WorktreeRemove
+PreCompact PostCompact PreModelSwitch PostModelSwitch Elicitation ElicitationResult SessionEnd'
+
 # the scripts of the project that may declare a hook, those of tools/checks and .claude/hooks, the
 # project's own and then the mount <mount>'s, relative to the root of the project; run from there, in the
 # order of the C locale, which the glob would take from the host's otherwise, and settings.sh writes the
