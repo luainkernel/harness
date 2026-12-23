@@ -1825,7 +1825,8 @@ characters or continued on the next. A step only he can take reaches him as a sc
 the one line that runs it (AGENTS.md, *Deciding what to change*); on 2026-10-11 a reply handed him the
 delete of the 21 branches a merge left as one line of 600 characters. Of a command handed without the
 prefix it reads only the two below that he cannot copy as written. It also reads the command a `! `
-line spells, whatever its length, opens the script under `/tmp` a `! bash` line runs, and every script
+line spells, whatever its length, one behind a list or a quote marker and one a code span spells
+(`` `! git push` ``) among them, opens the script under `/tmp` a `! bash` line runs, and every script
 `/tmp/<name>.sh` the reply's prose names, not the session's own under a directory of `/tmp`, and names
 one that deletes a branch, which is the session's through `tools/write.sh delete-branch`, and one that writes to GitHub with `gh` and runs nothing
 under `sudo`, `gh auth` aside, which logs in with his credentials: a post is the session's, with no

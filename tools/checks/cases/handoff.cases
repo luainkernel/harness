@@ -8,6 +8,12 @@ fails	! bash harness/tools/write.sh delete-branch o/r b\n
 fails	Run this and it merges:\n\n```\n! bash /tmp/handoff-cases-route.sh\n```
 fails	The merge is in /tmp/handoff-cases-route.sh, which you run.
 fails	Both steps, in one script:\n\n```\n! bash /tmp/handoff-cases-sudo-route.sh\n```
+# a command behind a list or a quote marker, or in a code span, is handed as a "! " line's is
+fails	- ! bash tools/write.sh merge o/r 1 abc
+fails	> - ! bash tools/write.sh merge o/r 1 abc
+fails	1. Merge it:\n2. ! bash tools/write.sh merge o/r 1 abc
+fails	Run `! bash tools/write.sh merge o/r 1 abc` yourself.
+silent	Done! The merge ran, and `! ` is the prefix of a command of yours.
 # what only the maintainer can run is no route, with the line short or the script named
 silent	Only you can reboot:\n\n```\n! bash /tmp/handoff-cases-reboot.sh\n```
 silent	The reboot is in /tmp/handoff-cases-reboot.sh, which you run.
