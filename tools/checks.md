@@ -860,18 +860,20 @@ Claude Code runs the hooks of an event in parallel and
 an order carries nothing. A command no script declares is a group of the project's `.agents/hooks.json`, a
 `hooks` object of the settings' own shape, appended to the groups of its event. A script of the mount whose
 path under the mount the `converging` key of a layer lists, a file or the directory that holds it, is left
-out where the layer's copy at that path stands and declares a hook, which `hooks.sh` decides for
-`wired.sh` too: with both wired each call was held to the copy and to the mount's, and settings that wired
-the copy's alone failed `--check` (luainkernel/harness#662). A listed path with no copy, or with one older
-than its header, gets the mount's, so that no guard is left wired nowhere, and a project that is no layer
-keeps every hook of the mount whatever its key says. A script of the mount that the `omits` key of the
-project's `.agents/harness.conf` names, as `checkout-behind.sh`, is left out too, for a project that does not
-run it: a layer whose own `SessionStart` hook levels a checkout on its trunk alone got the mount's line beside
-it, asking a worktree of a feature branch for a merge of the trunk (luainkernel/harness#855). `settings.sh`
-and `wired.sh` refuse two kinds of name that ends in `.sh`: one that no hook of the mount has, so an entry
-goes once the hook does, and one of `harness_gates` (`project.sh`), the list `gh_proved` reads, since a guard
-that decides a post, a push, a merge or a rewrite stays wired. `luals-guard.sh`, which refuses a push over a
-slip of the Lua it adds, is not on that list, so a project may leave it out. The keys of the settings but
+out where the layer's copy at that path stands and declares a hook, at the events the copy declares, which
+`hooks.sh` decides for `wired.sh` too: with both wired each call was held to the copy and to the mount's,
+and settings that wired the copy's alone failed `--check` (luainkernel/harness#662). The events the copy
+does not declare are wired from the mount's script (luainkernel/harness#817), and a listed path with no
+copy, or with one older than its header, gets the mount's whole, so that no guard is left wired nowhere;
+a project that is no layer keeps every hook of the mount whatever its key says. A script of the mount that
+the `omits` key of the project's `.agents/harness.conf` names, as `checkout-behind.sh`, is left out too, for
+a project that does not run it: a layer whose own `SessionStart` hook levels a checkout on its trunk alone
+got the mount's line beside it, asking a worktree of a feature branch for a merge of the trunk
+(luainkernel/harness#855). `settings.sh` and `wired.sh` refuse two kinds of name that ends in `.sh`: one that
+no hook of the mount has, so an entry goes once the hook does, and one of `harness_gates` (`project.sh`), the
+list `gh_proved` reads, since a guard that decides a post, a push, a merge or a rewrite stays wired.
+`luals-guard.sh`, which refuses a push over a slip of the Lua it adds, is not on that list, so a project may
+leave it out. The keys of the settings but
 `hooks` stay, which `wired.sh` still holds. With `--check` it names settings whose hooks differ from what it
 writes and exits 1, and `pre-commit` runs it so, which fails the commit and the `Checks` run of every project
 that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds

@@ -16,8 +16,8 @@
 # header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh). Run
 # from the root of a project that mounts the harness, it reads the scripts of the mount too, the second
 # argument, default the path project_mount gives, the layer's where the project mounts the harness through
-# one, whose own mount stays unread, a script a layer's copy stands for or the project's omits key names
-# aside (hook_scripts), and each is run as
+# one, whose own mount stays unread, a script a layer's copy stands for, aside at the events it declares, or the
+# project's omits key names (hook_scripts), and each is run as
 # bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
 # declares is named there. An omits key that names a script it may not leave out is named alone (hook_refused).
 # Exits 1 when it names one, silent otherwise.
@@ -34,8 +34,8 @@ named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns
 	if has("env") then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
 	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
 
-while IFS= read -r script; do
-	declared=$(hook_declared "$script")
+while IFS=$'\t' read -r script copy; do
+	declared=$(hook_declared "$script" "$copy")
 	if [ -z "$declared" ]; then
 		[[ $script != *.claude/hooks/* ]] ||
 			named="$named${named:+$'\n'}cannot be held to $script, whose header declares no event: write \"# <event> (<tools>) hook:\" in that header"

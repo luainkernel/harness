@@ -82,6 +82,16 @@ fails	narrow.json
 fails	second.json
 # env: BASH_ENV=
 # cwd:
+# a layer's copy that declares one of the two events of the mount's hook holds the mount's at the other, and
+# one that declares both stands for it
+# cwd: converging/partial
+silent	partial.json mount
+# env: BASH_ENV=../../named.sh
+# env: FOUND= does not run mount/tools/checks/e-guard.sh at PostToolUse on Write Edit, as its header declares
+fails	partial-copy.json mount
+# env: BASH_ENV=
+# cwd: converging/full
+silent	full.json mount
 # a hook at each event the harness's scripts declare is read at it, and a line that opens with a word that is
 # no event is named with the word, in tools/checks as in .claude/hooks
 # cwd: events

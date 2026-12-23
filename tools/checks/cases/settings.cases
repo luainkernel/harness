@@ -110,3 +110,11 @@ fails	--check gone-full.json mount
 fails	--check plain-full.json mount
 # cwd: omits/path
 fails	--check path-full.json mount
+# a layer's copy that declares one of the two events of the mount's hook leaves the other to the mount's, and
+# one that declares both stands for it
+# env: BASH_ENV=
+# cwd: converging/partial
+silent	--check partial.json mount
+fails	--check partial-copy.json mount
+# cwd: converging/full
+silent	--check full.json mount

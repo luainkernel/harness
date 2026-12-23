@@ -9,10 +9,10 @@
 # the list is the header of each script that declares a hook, "# <event> (<tools>) hook:" or "adapter",
 # which wired.sh holds the settings to: this writes a hook for each such line of each script of the
 # project's tools/checks and .claude/hooks and of its mount's, a script of the mount aside where a layer's
-# converging key leaves it to the layer's copy, or its omits key names it (hook_scripts), as
-# bash "$CLAUDE_PROJECT_DIR/<script>", handed "$CLAUDE_PROJECT_DIR" where the Usage line of its header ends
-# in [<checkout>], under the matcher that joins the tools the line names with a |, none where it names none,
-# a group for each event and matcher, and then each group of the
+# converging key leaves it to the layer's copy at the events the copy declares, or its omits key names it
+# (hook_scripts), as bash "$CLAUDE_PROJECT_DIR/<script>", handed "$CLAUDE_PROJECT_DIR" where the Usage line of
+# its header ends in [<checkout>], under the matcher that joins the tools the line names with a |, none where it
+# names none, a group for each event and matcher, and then each group of the
 # project's .agents/hooks.json, a "hooks" object of the settings' own shape, for a hook no script
 # declares. The keys of the settings but "hooks" stay as they are. Run from the root of the project, the
 # settings its first argument, default .claude/settings.json, and the mount its second, the path
@@ -43,8 +43,8 @@ fi
 
 hook_refused settings "$mount" || exit 1
 
-hooks=$(hook_scripts "$mount" | while IFS= read -r hook; do
-	hook_declared "$hook" | while IFS=$'\t' read -r event dir tools; do
+hooks=$(hook_scripts "$mount" | while IFS=$'\t' read -r hook copy; do
+	hook_declared "$hook" "$copy" | while IFS=$'\t' read -r event dir tools; do
 		printf '%s\t%s\t%s\t%s\n' "$event" "$tools" "$hook" "$dir"
 	done
 done | jq -Rn --slurpfile own <(cat .agents/hooks.json 2> /dev/null || echo '{}') '
