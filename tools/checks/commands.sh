@@ -47,19 +47,25 @@ awk_failed() {
 export AWK_GUARD
 export -f awk awk_failed
 
-# the command field, closed by the first bare quote, escapes undone: a line of its own is a command
+# the command field, closed by the first bare quote, escapes undone: a line of its own is a command; or the
+# fields <keys> names, read so and joined by US, an empty one where the input holds none
 command_text() {
-	printf '%s' "$1" | awk '
+	printf '%s' "$1" | awk -v keys="${2:-command}" -v us="$US" '
 	{ s = (NR > 1 ? s "\n" : "") $0 }
 	END {
-		if (!match(s, /"command"[ \t]*:[ \t]*"/))
-			exit
-		for (i = RSTART + RLENGTH; (c = substr(s, i, 1)) != "\"" && c != ""; i++) {
-			if (c == "\\") {
-				c = substr(s, ++i, 1)
-				c = c == "n" ? "\n" : c == "t" ? "\t" : c
+		m = split(keys, K, " ")
+		for (k = 1; k <= m; k++) {
+			if (k > 1)
+				printf "%s", us
+			if (!match(s, "\"" K[k] "\"[ \t]*:[ \t]*\""))
+				continue
+			for (i = RSTART + RLENGTH; (c = substr(s, i, 1)) != "\"" && c != ""; i++) {
+				if (c == "\\") {
+					c = substr(s, ++i, 1)
+					c = c == "n" ? "\n" : c == "t" ? "\t" : c
+				}
+				printf "%s", c
 			}
-			printf "%s", c
 		}
 	}'
 }
@@ -146,11 +152,16 @@ function canon(p,   part, out, i, k, m) {
 # as one outside does, since that command prints its errors past the substitution around it,
 # and a line whose command an assignment leads into ends with a tab and a =. The command of
 # a process substitution opens with no $: it is read as a command that stands alone. With a
-# fourth argument alone, the directory the call starts in, each line opens with the place of its
-# command. With a fifth argument, each line opens with a tab more,
+# fourth argument, the directory the call starts in, each line opens with the place of its command,
+# which a project that mounts the harness reads: the directory it runs in, empty where the guard cannot
+# know it, a tab, the GH_REPO and the GIT_DIR it runs under, each NAME=value, joined by US, or ? where
+# the guard cannot know them, and a tab. That place is read by the rules of certain, so a command that
+# the guard does not follow exactly leaves it unknown, and neither a command nor a > line then names a
+# directory of its own. With a fifth argument, each line opens with a tab more,
 # each & that sends a command to the background prints a line &, as each coproc does, and each
 # redirection that opens a file for writing prints a line of its own, > and a tab and the word
-# it writes: >, >>, >|, &>, &>> and <> write the file their word names, and so does >& with a
+# it writes, and past a tab the directory it is written from, where that is not the cwd the input
+# names: >, >>, >|, &>, &>> and <> write the file their word names, and so does >& with a
 # word that names no descriptor, as >& out does and >&2 does not; a redirection to /dev/null
 # writes no file. With a sixth argument, each word that the shell may write over opens with
 # RW: a word that holds a $ or a backquote that the shell expands, bare or in a double quote,
@@ -165,7 +176,8 @@ function canon(p,   part, out, i, k, m) {
 # it may name any program, and the noun of gh takes one where another word may stand in its
 # place, as the comments of command and of noun say. With a seventh argument, each line opens
 # with the assignments that lead into its command and into the shell, the eval or the heredoc
-# that runs it, after a GH_REPO and a GIT_DIR that it runs under, its own or theirs. With an eighth,
+# that runs it, after a GH_REPO and a GIT_DIR that it runs under, its own or theirs, or, for the GIT_DIR
+# with no fourth, one an export gave the shell. With an eighth,
 # a $NAME or ${NAME} outside single quotes reads as the value an assignment or an export gave
 # it in a command of this shell that surely runs before it, where no other word names it and
 # the shell would split or glob it into no other words. With or without it, an export of GIT_DIR
@@ -174,10 +186,19 @@ function canon(p,   part, out, i, k, m) {
 # escape a newline. With a tenth, given the fourth as well, each line holds in place of the words of its
 # command what the command runs, its kind and its word joined by US: sh and the script a shell or
 # a . reads, a < among them, else run and the program word; and the place is the directory the cds
-# before it reach, empty where one is unreadable. The program runs in the C locale, so it reads and
-# writes bytes, as bash reads a command, and a numeric escape writes the bytes bash writes for it
+# before it reach, empty where one is unreadable.
+#
+# Without a fourth argument, the directory a command runs in is the cwd the input names, moved by each cd,
+# pushd and popd of its shell that bash runs as a builtin, whether or not it runs, as one after && or in an
+# if: one in a subshell, in a pipe, in a list a & ends or in a shell of its own moves that shell alone,
+# and one to no directory, where no command before it may have made it, moves none, nor does the +N or -N of
+# a pushd or a popd, which the reader does not follow. A word the shell writes over stays as written, which
+# names no tree. But for the marks of the sixth, a command run elsewhere than that cwd says so: git and make
+# take a -C, and gh, as a cd or a pushd that moves does, a --cwd= after its words. The program runs in the C
+# locale, so it reads and writes bytes, as bash reads a command, and a numeric escape writes the bytes bash
+# writes for it
 shell_commands() {
-	command_text "$1" | start="$4" LC_ALL=C awk -v joins="$2" -v reads="$3" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v us="$US" "$CANON"'
+	command_text "$1" "cwd command" | start="$4" LC_ALL=C awk -v joins="$2" -v reads="$3" -v writes="$5" -v marks="$6" -v leading="$7" -v expanding="$8" -v texts="$9" -v runs="${10}" -v rw="$RW" -v sp="$SPLIT" -v us="$US" "$CANON"'
 	function word(   t) {
 		if (w == "" && !quoted)
 			return
@@ -195,7 +216,7 @@ shell_commands() {
 				S[n] = splits
 			}
 			else if (writes && redirect ~ />/ && w != "/dev/null" && !(redirect ~ /&$/ && w ~ /^([0-9]+-?|-)$/))
-				print ">\t" w
+				print ">\t" w (start == "" && dir != begin ? "\t" away(dir) : "")
 			if (redirect == "<<<") # a here-string, which a shell that reads its stdin runs as commands
 				HSTR[++sn] = w
 			redirect = 0
@@ -397,21 +418,46 @@ shell_commands() {
 			line = line (j > i ? us : "") (marks && X[j] ? rw (S[j] ? sp : "") : "") W[j]
 		return line
 	}
-	# the place of a command: dir, the directory the shell runs it in, empty where the guard cannot
-	# know it; old, the one a cd - goes back to; stack, the directories of pushd, each ended by a
-	# newline, the top first; xrepo and xgit, the GH_REPO and the GIT_DIR an export set; and lost,
-	# whether a command the guard does not follow exactly came before it, past which it knows no part
-	# of the place for the rest of the call, a substitution of the call among it
-	# the directory a cd to the word p reaches from dir, ~ and - read: nothing when the shell would
-	# expand the word, or when dir is unknown and p relative
-	function reach(p) {
-		if (p == "-")
+	# the place of a command: dir, the directory the shell runs it in, opened by sp where a word the shell
+	# writes over names it; old, the one a cd - goes back to; stack, the directories of pushd, each ended by a
+	# newline, the top first; xrepo and xgit, the GH_REPO, with start alone, and the GIT_DIR an export set;
+	# begin, the cwd of the call; and made, whether a command before may have made a directory. With start, the
+	# fourth argument, dir is empty where the guard cannot know it, and lost says whether a command the guard
+	# does not follow exactly came before, past which it knows no part of the place for the rest of the call, a
+	# substitution of the call among it
+	# the directory a cd to the word p reaches from dir, ~ and - read as bash reads them; with start,
+	# nothing when the shell would expand the word, or when dir or old is unknown where p needs it
+	function reach(p,   q) {
+		if (p == "-") {
+			if (start == "")
+				return old != "" ? old : dir
 			p = old
+		}
 		else if (p ~ /^~(\/|$)/)
 			p = home substr(p, 2)
-		if (p == "" || p ~ /[$`*?[~]/ || p !~ /^\// && dir == "")
+		if (start != "" && (p == "" || p ~ /[$`*?[~]/ || p !~ /^\// && dir == ""))
 			return ""
-		return canon(p ~ /^\// ? p : dir "/" p)
+		q = p ~ /^\// ? p : dir "/" p
+		if (start != "" || p !~ /[$`*?[~]/ && (p ~ /^\// || !index(dir, sp)))
+			return canon(q)
+		gsub(sp, "", q)
+		return sp q
+	}
+	# whether the directory p stands as the guard reads it, by test -d, whose sh a quote in p would end,
+	# so such a path is taken to stand
+	function stands(p) {
+		return index(p, "\047") || !system("test -d \047" p "\047")
+	}
+	# whether the command of W at i, whose name is k, may make a directory, past which a cd to one that
+	# does not stand yet may succeed
+	function makes(i, k,   j) {
+		if (k ~ /^(git|gh)$/) {
+			for (j = i + 1; j <= n; j++)
+				if (W[j] ~ /^(clone|init|worktree|submodule)$/)
+					return 1
+			return 0
+		}
+		return k !~ /^(cd|pushd|popd|export|ls|cat|echo|printf|test|\[|true|false|:|pwd)$/
 	}
 	# the top of stack, removed from it
 	function pop(   j, top) {
@@ -420,16 +466,16 @@ shell_commands() {
 		stack = substr(stack, j + 1)
 		return top
 	}
-	# moves the place by the command of W whose name k is at i, which odd says a word before it
-	# leads into where the guard does not follow: a cd with no option and a directory or none, which
-	# goes to HOME, a pushd with no option and one directory, a popd with no argument, and an export of
-	# a literal GH_REPO or GIT_DIR alone. A command that a short list names changes neither the
+	# moves the place that start prints by the command of W whose name k is at i, which odd says a word
+	# before it leads into where the guard does not follow: a cd with no option and a directory or none,
+	# which goes to HOME, a pushd with no option and one directory, a popd with no argument, and an export
+	# of a literal GH_REPO or GIT_DIR alone. A command that a short list names changes neither the
 	# directory nor the environment, as git, gh, cat or a printf with no -v. Every other command, and
 	# each of these after && or ||, which skip says may not run, loses the place, since it may change
 	# it where the guard does not follow, as a source, a function, a set -P or a cd -P does. A command
 	# in a pipeline or sent to the background runs in a subshell, and moves nothing
-	function move(i, k, skip,   j, t) {
-		if (!n || start == "")
+	function certain(i, k, skip,   j, t) {
+		if (!n)
 			return
 		lost = lost || odd # in a pipeline too, since its own GH_REPO and GIT_DIR are unknown
 		if (fork || op ~ /(^|[^|])\|&?\n*$/)
@@ -465,16 +511,105 @@ shell_commands() {
 				else
 					xgit = substr(W[j], 9)
 	}
+	# moves the place by the command of W whose name k is at i: an export of GIT_DIR, and a cd, a pushd or
+	# a popd this shell runs, whether or not it runs; returns the directory a cd or a pushd goes to, or
+	# nothing
+	function move(i, k, skip, piped,   j, t, stay) {
+		if (start != "") {
+			certain(i, k, skip)
+			return ""
+		}
+		# a command in a pipeline or sent to the background runs in a subshell, and moves nothing
+		if (!n || i > n || fork || piped)
+			return ""
+		for (j = i + 1; k == "export" && j <= n; j++)
+			if (W[j] ~ /^GIT_DIR=/)
+				xgit = substr(W[j], 9)
+		if (k !~ /^(cd|pushd|popd)$/ || W[i] != k)
+			return ""
+		# bash runs a builtin past these words alone: past any other, as sudo or env, it runs a program
+		for (j = 1; j < i; j++)
+			if (!A[j] && W[j] !~ /^(-p|--|builtin|command)$/)
+				return ""
+		j = i + 1
+		if (k == "popd") {
+			if (j > n && stack != "") {
+				old = dir
+				dir = pop()
+			}
+			else if (j == n && W[j] == "-n" && stack != "")
+				pop()
+			return ""
+		}
+		if (k == "pushd" && j <= n && W[j] == "-n") {
+			stay = 1
+			j++
+		}
+		while (k == "cd" && j <= n && W[j] ~ /^-[LPe]+$/)
+			j++
+		if (j <= n && W[j] == "--")
+			j++
+		else if (j <= n && W[j] ~ (k == "cd" ? "^-." : "^[-+]")) # an option bash refuses, or a rotation
+			return ""
+		if (j < n || k == "pushd" && j > n && (stay || stack == "")) # bash refuses a second word, or no other directory
+			return ""
+		t = j <= n ? reach(W[j]) : k == "pushd" ? pop() : reach("~") # a bare pushd swaps the two on top
+		if (!made && !index(t, sp) && !stands(t))
+			return ""
+		if (stay) {
+			stack = t "\n" stack
+			return ""
+		}
+		if (k == "pushd")
+			stack = dir "\n" stack
+		old = dir
+		dir = t
+		return t
+	}
+	# the directory d as a line of a command names it, with no mark; GH_CANON splits the words at us, and
+	# makes each sp one
+	function away(d) {
+		gsub(sp, "", d)
+		gsub(writes ? "\n" : "[ \n]", sp, d)
+		return d
+	}
+	# line, the command at i whose name is k, run in here, or, as a cd or a pushd, moving to to: where that
+	# is not the cwd of the call, git and make take a -C, which each reads so, and gh, a cd and, with the
+	# writes, any command a --cwd=, which gh_commands, push-guard.sh and call_writes read
+	function placed(i, k, here, to, line,   d) {
+		d = to != "" ? to : here
+		if (d == begin)
+			return line
+		d = away(d)
+		if (to != "" || writes || k == "gh")
+			return line us "--cwd=" d
+		if (k ~ /^(git|make)$/)
+			return W[i] us "-C" us d substr(line, length(W[i]) + 1)
+		return line
+	}
+	# reads a ${ cmd; } for the moves alone, since it runs in this shell: the queue prints its commands, in
+	# the place they run in, and with the writes they print here as well
+	function walk(s,   o, q, l, c, v, a) {
+		o = nout; q = nq; l = lines; c = cur; v = surely; a = after
+		cur = 0
+		nested(s, 1)
+		nout = o; nq = q; owned = q; lines = l; cur = c; surely = v; after = a
+		op = ""
+	}
+	# keeps in P, under i, the place the shell is in, which restore goes back to
+	function save(P, i) {
+		P[i, "dir"] = dir; P[i, "old"] = old; P[i, "stack"] = stack; P[i, "repo"] = xrepo; P[i, "git"] = xgit
+	}
+	function restore(P, i) {
+		dir = P[i, "dir"]; old = P[i, "old"]; stack = P[i, "stack"]; xrepo = P[i, "repo"]; xgit = P[i, "git"]
+	}
 	# a subshell opens with the place it is in, and closes back to the place outside it
 	function enter() {
-		depth++
-		SD[depth] = dir; SO[depth] = old; SS[depth] = stack; SR[depth] = xrepo; SG[depth] = xgit
+		save(SP, ++depth)
 	}
 	function leave() {
-		if (!depth)
-			return
-		dir = SD[depth]; old = SO[depth]; stack = SS[depth]; xrepo = SR[depth]; xgit = SG[depth]
-		depth--
+		if (depth)
+			restore(SP, depth--)
 	}
 	# parses s, returns whether a command of s reads its commands from stdin, as parse says; s runs in
 	# the place it is in, which it moves only when keep says it runs in this shell, as an eval does, and
@@ -528,14 +663,17 @@ shell_commands() {
 	# may read them there, as a shell whose script word the shell writes over, or whether it runs one
 	# that does with its own stdin, as an eval, the -c string of a shell, the remote command of an ssh
 	# and the command that closes a group do.
-	# Its place is unknown past an option or an assignment that leads into it, but a literal GH_REPO
-	# or GIT_DIR and a GH_TOKEN, literal or read by $(cat <path>), which selects a credential alone;
-	# odd says so
-	function command(   i, k, c, stdin, line, first, last, r, g, here, j, hf, pre, a, assign, script, shell,
-		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran) {
+	# With start, its place is unknown past an option or an assignment that leads into it, but a literal
+	# GH_REPO or GIT_DIR and a GH_TOKEN, literal or read by $(cat <path>), which selects a credential
+	# alone; odd says so
+	function command(   i, k, c, stdin, line, first, last, r, g, here, to, j, mine, hf, pre, a, assign, script, shell,
+		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran, piped) {
 		word()
 		redirected = redirs
 		redirs = 0
+		# a list of && and || opens where none of them, nor a |, stands before the command
+		if ((n || redirected || term == "(") && op !~ /(&&|\|\|?&?)\n*$/)
+			save(LP, gd)
 		hf = hc + 1 # the heredocs this command reads: those queued since the command before it
 		hc = hn
 		sf = sc + 1 # and its here-strings
@@ -553,11 +691,12 @@ shell_commands() {
 		# a pattern of a case, one word with no redirection that a ) or a | ends, where pattern says that
 		# one may stand, as after a case <word> in or a ;; : bash matches it and runs no command. Bash
 		# refuses there a second word or a redirection, so any other command there is read as a command.
-		# The reserved word esac ends the case. matched says that the command was such a pattern
+		# The reserved word esac ends the case, and the ) or the | past it closes a subshell or pipes the
+		# case; with start, it prints no line there. matched says that the command was such a pattern
 		matched = 0
 		if (pattern && n) {
 			pattern = 0
-			if (n == 1 && !redirected && index(")|", term) && term != "") {
+			if (n == 1 && !redirected && index(")|", term) && term != "" && (start != "" || W[1] != "esac" || K[1])) {
 				pattern = term == "|" && !(W[1] == "esac" && !K[1])
 				matched = 1
 				n = 0
@@ -573,11 +712,23 @@ shell_commands() {
 		# its stdin
 		stdin = after
 		after = 0
-		if (n && !K[1] && W[1] ~ /^(\}|fi|done|esac)$/)
+		piped = op ~ /(^|[^|])\|&?\n*$/
+		if (n && !K[1] && W[1] ~ /^(\}|fi|done|esac)$/) {
+			# a group that a pipe or a & runs moved in a shell of its own
+			if (gd > bottom && GK[gd] != "" && (fork || GK[gd] == "piped"))
+				restore(GP, gd)
 			stdin = gd > bottom ? GS[gd--] : GS[gd]
-		for (j = 1; j <= n && !K[j] && (j == 1 || A[j - 1] == 2); j++)
-			if (W[j] ~ /^(\{|if|while|until|for|select|case)$/)
+		}
+		# the word that opens a group may follow function or coproc and the name each gives
+		for (j = 1; j <= n && !K[j] && (j == 1 || A[j - 1] == 2 || start == "" &&
+			(W[j - 1] ~ /^(function|coproc)$/ || W[j - 2] ~ /^(function|coproc)$/)); j++)
+			if (W[j] ~ /^(\{|if|while|until|for|select|case)$/) {
 				GS[++gd] = 0
+				save(GP, gd)
+				save(LP, gd)
+				GK[gd] = start != "" ? "" : piped || W[1] == "coproc" ? "piped" : "group"
+				piped = 0 # the pipe runs the group, in which a command moves the commands after it
+			}
 		r = xrepo
 		g = xgit
 		odd = 0
@@ -801,6 +952,12 @@ shell_commands() {
 		for (j = 1; j < i && j <= n; j++)
 			odd = odd || W[j] ~ /^-/ && !timed(j)
 		odd = odd || k ~ /^(cd|pushd|popd|export)$/ && (i > 1 || W[1] ~ /\//)
+		# the first pattern of a case may stand on its line, where a ) or a | ends it
+		if (start == "" && n && W[i] == "case" && !K[i] && n == i + 3 && W[i + 2] == "in" &&
+			term != "" && index(")|", term)) {
+			matched = term == ")"
+			pattern = term == "|"
+		}
 		# a body may run or not
 		surely = surely && !(n && !K[1] && W[1] ~ /^(if|then|elif|else|do|while|until)$/)
 		for (ac = 1; ac < i && W[ac] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; ac++)
@@ -815,12 +972,13 @@ shell_commands() {
 					W[j] = W[j] "=" VAL[W[j]]
 		}
 		# the place the command runs in, before it moves it
-		here = runs ? dir : lost || odd ? "" : dir
+		here = runs || start == "" ? dir : lost || odd ? "" : dir
 		# a word that expands, but a modelled GH_TOKEN, may assign a variable where the reader does not
 		# follow
 		for (j = 1; j <= n; j++)
 			lost = lost || !modelled(W[j]) && expands(W[j])
-		move(i, k, op ~ /(&&|\|\|)\n*$/) # a command after && or || may not run
+		to = move(i, k, op ~ /(&&|\|\|)\n*$/, piped)
+		made = made || i <= n && makes(i, k)
 		# the program word, where the shell writes it over, may name any program, and keeps its mark. It
 		# names a program the guard knows where no part of it may split and its last segment, past its
 		# last /, holds no expansion, as "$D"/x.sh and ~/bin/x do. The script of a shell or of a lua is a
@@ -852,6 +1010,9 @@ shell_commands() {
 			;
 		pre = j < i && i <= n # an assignment leads into the command
 		line = printed(i)
+		if (i <= n && start == "" && !marks)
+			line = placed(i, k, here, to, line)
+		mine = first # the substitutions of this command, before the lead words move first
 		if (leading) {
 			line = prelude(i) line
 			if (line != "" || i > 1)
@@ -891,6 +1052,10 @@ shell_commands() {
 			op = ""
 		}
 		n = 0
+		# a ${ cmd; } moves the commands after the one that holds it
+		for (; start == "" && !texts && mine <= last; mine++)
+			if (QE[mine] == "}")
+				walk(Q[mine])
 		if (later != "" && nested(later, "", r, g, prelude(i)))
 			stdin = 1
 		if (stdin)
@@ -1255,7 +1420,8 @@ shell_commands() {
 		R[nq] = redirect # the redirection it stands in, as <<< for a here-string, and so in no word
 		QW[nq] = n + 1 # the word of the command that holds it, where it stands in none
 		P[nq] = p
-		QD[nq] = dir; QO[nq] = old; QS[nq] = stack; QR[nq] = xrepo; QG[nq] = xgit; QX[nq] = xlead # where it runs
+		save(QP, nq) # where it runs
+		QX[nq] = xlead
 		QL[nq] = cur ? cur : nout + 1 # the line of the command that holds it, as emit counts them
 	}
 	# prints the line of a command, past those emitted before it; a ${ cmd; } runs in this shell before
@@ -1272,13 +1438,13 @@ shell_commands() {
 	# its own and part of the word: a $(, a <( or a >( ends where ends ends it, a ${ cmd; } where
 	# listed ends it, past the | of a ${| cmd; }, and a backquote at the next backquote that no \
 	# quotes, its command with each \ that quotes a \, a $, a backquote, or a " where dq says a double
-	# quote holds it, removed, as bash reads it. A ${ cmd; } runs in this shell, so the place of the
-	# command that holds it, and of each command after it, is lost, and the command of a ${| cmd; }
-	# stands alone, as one of a process substitution does, since bash prints its output and gives the
-	# value of REPLY in its place. In the word of a heredoc, which wanted says the reader reads, it is
-	# text alone, since bash only removes the quotes of that word and runs no part of it. bash parses
-	# a $( or a ${ cmd; } there, though, and prints it again in the word that ends the body, where
-	# again records it; returns where it ends
+	# quote holds it, removed, as bash reads it. A ${ cmd; } runs in this shell, as walk reads its moves,
+	# so the place that start prints of the command that holds it, and of each command after it, is lost,
+	# and the command of a ${| cmd; } stands alone, as one of a process substitution does, since bash
+	# prints its output and gives the value of REPLY in its place. In the word of a heredoc, which wanted
+	# says the reader reads, it is text alone, since bash only removes the quotes of that word and runs no
+	# part of it. bash parses a $( or a ${ cmd; } there, though, and prints it again in the word that
+	# ends the body, where again records it; returns where it ends
 	function substitution(s, i, dq,   j, k, c, t, e, from) {
 		unsure = 0
 		if (substr(s, i, 1) == "`") {
@@ -1475,6 +1641,7 @@ shell_commands() {
 		w = ""
 		b = bottom
 		GS[bottom = ++gd] = 0 # the level of s, under the groups it opens
+		save(LP, gd)
 		hr = hn + 1 # the heredocs of s queue past those of the text around it
 		hc = hn # the last heredoc that a command of s reads, none yet
 		sc = sn # and here-string
@@ -1615,6 +1782,8 @@ shell_commands() {
 					}
 					GS[gd] = 1
 				}
+				if (start == "" && fork && c == "&") # bash runs the whole list that a & ends in a shell of its own
+					restore(LP, gd)
 				fork = 0
 				# a bare ;; , ;& or ;;& ends an item of a case, and a pattern may follow
 				if (c == ";" && substr(s, i + 1, 1) ~ /^[;&]$/)
@@ -1626,11 +1795,19 @@ shell_commands() {
 				else if (start != "" && c == ")")
 					leave()
 				# a subshell opens a level of the groups, as command reads them, and the redirections past
-				# its ) close it; the ( and the ) of a pattern of a case do not
-				if (c == "(" && !pattern)
+				# its ) close it; the ( and the ) of a pattern of a case do not, and with no start the walk
+				# enters and leaves a subshell here, past them
+				if (c == "(" && !pattern) {
 					GS[++gd] = 0
-				else if (c == ")" && !matched)
+					GK[gd] = ""
+					if (start == "")
+						enter()
+				}
+				else if (c == ")" && !matched) {
+					if (start == "")
+						leave()
 					after = gd > bottom ? GS[gd--] : GS[gd]
+				}
 				op = op c
 				if (c == "\n" && hr <= hn) {
 					i = heredoc(s, i)
@@ -1656,13 +1833,19 @@ shell_commands() {
 	END {
 		home = ENVIRON["HOME"]
 		start = ENVIRON["start"]
-		dir = canon(start)
+		i = index(text, us)
+		begin = substr(text, 1, i - 1)
+		text = substr(text, i + 1)
+		begin = canon(begin != "" ? begin : ENVIRON["PWD"])
+		dir = start != "" ? canon(start) : begin
 		surely = 1
 		parse(text)
 		child = 1 # a substitution parsed here runs before the commands after it
 		for (q = 1; q <= nq; q++) {
 			inner = !P[q]
-			dir = QD[q]; old = QO[q]; stack = QS[q]; xrepo = QR[q]; xgit = QG[q]; xlead = QX[q]; depth = 0
+			restore(QP, q)
+			xlead = QX[q]
+			depth = 0
 			eot = QE[q]
 			cur = QE[q] == "}" ? QL[q] : 0
 			parse(Q[q])
@@ -1851,11 +2034,15 @@ GH_CANON=$GH_VALUED'
 		}
 		gitdir = ""
 		if (W[i] ~ /(^|\/)gh$/ && i < n) {
+			cwd = W[n] ~ /^--cwd=/ ? W[n--] : "" # no word of gh, so it is read past them
 			gh_order(i)
 			gh_flags(i)
 			gh_url(i)
+			if (cwd != "")
+				W[++n] = cwd
 		}
 		for (i = 1; i <= n; i++) {
+			gsub(sp, us, W[i]) # a space of the place of a command
 			if (words)
 				gsub(/[ \n]/, us, W[i])
 			printf "%s%s", W[i], i < n ? " " : "\n"
@@ -1865,12 +2052,12 @@ GH_CANON=$GH_VALUED'
 # the simple commands the command field runs, one a line, as shell_commands reads them, with gh as
 # GH_CANON orders it
 commands() {
-	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" "$GH_CANON"
+	shell_commands "$1" "" "" "" "" "" 1 | awk -v sp="$SPLIT" -v us="$US" "$GH_CANON"
 }
 
 # commands, each word a field: a space a word holds is the unit separator, and a variable stays as written
 fields() {
-	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" -v words=1 "$GH_CANON"
+	shell_commands "$1" "" "" "" "" "" 1 | awk -v sp="$SPLIT" -v us="$US" -v words=1 "$GH_CANON"
 }
 
 # the files the command field's redirections write, one a line, with the quotes taken off
@@ -1885,7 +2072,7 @@ texts() {
 
 # the commands the command field runs, each after the names of the variables it runs under, NAME=
 assignments() {
-	shell_commands "$1" "" "" "" "" "" 1 | awk -v us="$US" -v keep=1 -v words=1 "$GH_CANON" |
+	shell_commands "$1" "" "" "" "" "" 1 | awk -v sp="$SPLIT" -v us="$US" -v keep=1 -v words=1 "$GH_CANON" |
 		awk -F '[ ]' -v us="$US" '{ for (i = 1; i <= NF && $i ~ /^[A-Za-z_][A-Za-z_0-9]*=/; i++) sub(/=.*/, "=", $i); gsub(us, " ") } 1'
 }
 
@@ -1893,7 +2080,7 @@ assignments() {
 # separator, so that its lines are words' lines; with QUERIED set, the query string of a gh api endpoint is the
 # word after it
 assigned() {
-	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v keep=1 -v words=1 -v queried="$QUERIED" "$GH_CANON"
+	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v sp="$SPLIT" -v us="$US" -v keep=1 -v words=1 -v queried="$QUERIED" "$GH_CANON"
 }
 # whether each command of the hook input <input> that the extended regex <run> matches, as words prints it,
 # runs under the marker <name>=1, an assignment before it as assigned reads it, its own or one of the shell
@@ -1927,7 +2114,7 @@ marked() {
 
 # the commands the command field runs, each word a field: a space a word holds is the unit separator
 words() {
-	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v us="$US" -v words=1 "$GH_CANON"
+	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v sp="$SPLIT" -v us="$US" -v words=1 "$GH_CANON"
 }
 
 # the commands the command field runs, as words prints them with the assignments that lead into each
@@ -2004,38 +2191,31 @@ GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--conf
 # too as commands prints it, with the quotes taken off and so with any space it held, which words keeps in one word
 GIT_COMMAND="^([^ ]*/)?git( ($GIT_VALUE_OPTIONS) [^ ]*| -c [^ =]+=([^ -][^ ]*( [^ -][^ ]*)*)?| -[^ ]+)*"
 
-# the directory dir a walk over commands, one a line, has reached: each cd or pushd moves it, under it or
-# to an absolute path, a space a word of words holds read back
-FOLLOW_CD='
+# the awk function under(), which reads path under the directory base, or alone where it is absolute, a
+# space a word of words holds read back, and dir, the directory a reader starts from
+UNDER='
 	BEGIN {
 		dir = ENVIRON["dir"]
 	}
 	function under(base, path) {
 		gsub(/\037/, " ", path)
 		return path == "" ? base : path ~ /^\// ? path : base "/" path
-	}
-	$1 ~ /^(cd|pushd)$/ && NF > 1 {
-		dir = under(dir, $2)
 	}'
 
-# each git <verb> among <cmds>, the commands words prints, run from the directory <cwd>: the directory
-# it runs in, resolved against every cd before it and its own -C, a tab, and its words past <verb>, the
-# first word no global option takes. With a fourth argument, the repository a command names with
-# --git-dir or an exported GIT_DIR, or with a GIT_DIR before it, is the directory printed, for a verb that
-# reads the repository and no work tree; with a fifth, a tab and the key=value of each -c it carries follow,
-# a space between them. An empty <verb> takes every git, its words from its verb on. A space one of its
-# words or of a key=value holds stays the unit separator
+# each git <verb> among <cmds>, the commands words prints, run from the directory <cwd>: the directory it
+# runs in, <cwd> and each -C of it, the one that places it where a cd moved it among them, a tab, and its
+# words past <verb>, the first word no global option takes. With a fourth argument, the repository a command
+# names with --git-dir, as words prints a GIT_DIR before it or exported too, is the directory printed, for a
+# verb that reads the repository and no work tree; with a fifth, a tab and the key=value of each -c it
+# carries follow, a space between them. An empty <verb> takes every git, its words from its verb on. A space
+# one of its words or of a key=value holds stays the unit separator
 git_words() {
 	# words prints an empty word between two blanks, so each blank ends a field
 	printf '%s\n' "$1" | dir="${2:-.}" awk -F '[ \t]' -v verb="$3" -v run="$GIT_COMMAND${3:+ $3}( |\$)" \
-		-v repo="$4" -v config="$5" -v valued="^($GIT_VALUE_OPTIONS)\$" "$FOLLOW_CD"'
-	$1 == "export" && $2 ~ /^GIT_DIR=/ {
-		gitdir = substr($2, 9)
-	}
+		-v repo="$4" -v config="$5" -v valued="^($GIT_VALUE_OPTIONS)\$" "$UNDER"'
 	$0 ~ run {
 		d = dir
-		g = gitdir
-		c = ""
+		g = c = ""
 		for (i = 2; $i ~ /^-/; i++)
 			if ($i == "-C")
 				d = under(d, $++i)
@@ -2132,10 +2312,10 @@ runs_install() {
 	printf '%s\n' "$1" | grep -Eq "$MAKE_INSTALL"
 }
 
-# the directory each make install among <cmds> runs in, from the directory <cwd>: resolved against every
-# cd before it and its own -C, as git_runs resolves git's
+# the directory each make install among <cmds>, the commands fields prints, runs in, from the directory
+# <cwd>: resolved against each -C of it, as git_runs resolves git's
 install_dirs() {
-	printf '%s\n' "$1" | dir="$2" awk -v run="$MAKE_INSTALL" "$FOLLOW_CD"'
+	printf '%s\n' "$1" | dir="$2" awk -v run="$MAKE_INSTALL" "$UNDER"'
 	$0 ~ run {
 		d = dir
 		for (i = 2; i <= NF; i++)
@@ -2218,21 +2398,28 @@ gh_writes() {
 # directory its -t names, each word of a tee, a truncate or a sed -i, and the of= of a dd; / where a job goes to
 # the background, which may write any file while gh runs. A write a program makes of itself is not read
 call_writes() {
-	shell_commands "$1" "" "" "" 1 "" "" 1 | dir=$(input_cwd "$1") awk -F "$US" '
+	shell_commands "$1" "" "" "" 1 "" "" 1 | dir=$(input_cwd "$1") awk -F "$US" "$UNDER"'
 	function put(p) {
 		sub(/^(~|[$]HOME|[$][{]HOME[}])\//, ENVIRON["HOME"] "/", p)
-		print under(dir, p)
+		print under(at, p)
 	}
 	$0 == "&" {
 		print "/"
 		next
 	}
 	/^>\t/ {
-		put(substr($0, 3))
+		split($0, W, "\t")
+		at = under(dir, W[3])
+		put(W[2])
 		next
 	}
 	{
 		sub(/^\t/, "")
+		at = dir
+		if ($NF ~ /^--cwd=/) {
+			at = under(dir, substr($NF, 7))
+			NF--
+		}
 		k = $1
 		sub(/.*\//, "", k)
 	}
@@ -2262,19 +2449,18 @@ call_writes() {
 		for (i = 2; i <= NF; i++)
 			if ($i ~ /^of=/)
 				put(substr($i, 4))
-	}'"$FOLLOW_CD" | while IFS= read -r file; do realpath -m -- "$file"; done
+	}' | while IFS= read -r file; do realpath -m -- "$file"; done
 }
 
 # the commands the hook input <input> runs, as commands prints them, or as <printer> does, words, with
 # each file a gh command reads, a body, notes, the JSON gh api sends or a field's @<file>, spelled as the
-# path gh reads it from: under the input's cwd, or the hook's directory when it names none, moved by every
-# cd before it as git_runs moves it, and a gh command that runs past a cd ends with --cwd=<directory>, a space
-# it holds the unit separator, which gh_cwd reads. A file that the call writes (call_writes), or one under a
-# directory it writes into, is spelled after $SELF_WRITTEN, since the guard would read what stood before it
+# path gh reads it from: under the directory its --cwd= names, which commands gives a command that runs
+# elsewhere than the input's cwd, else under that cwd, or the hook's directory when it names none. A file that
+# the call writes (call_writes), or one under a directory it writes into, is spelled after $SELF_WRITTEN, since
+# the guard would read what stood before it
 gh_commands() {
-	"${2:-commands}" "$1" | dir=$(input_cwd "$1") written=$(call_writes "$1") mark=$SELF_WRITTEN awk "$FOLLOW_CD""$GH_VALUED"'
+	"${2:-commands}" "$1" | dir=$(input_cwd "$1") written=$(call_writes "$1") mark=$SELF_WRITTEN awk "$UNDER""$GH_VALUED"'
 	BEGIN {
-		start = ENVIRON["dir"]
 		targets = split(ENVIRON["written"], T, "\n")
 	}
 	# whether the call writes the file p, a link and the file it names being one
@@ -2301,7 +2487,7 @@ gh_commands() {
 		gsub(/^["\047\\]+|["\047\\]+$/, "", path)
 		if (path == "" || path == "-" || path ~ /^~/)
 			return path
-		path = under(dir, path)
+		path = under(cwd, path)
 		return written(path) ? ENVIRON["mark"] path : path
 	}
 	# the gh api field at <i>, read from a file when it is <name>=@<file>
@@ -2311,6 +2497,7 @@ gh_commands() {
 	}
 	$1 ~ /^([^ ]*\/)?gh$/ {
 		split($0, W, " ")
+		cwd = $NF ~ /^--cwd=/ ? under(dir, substr($NF, 7)) : dir # the last word, past the text of a body
 		for (i = 3; i <= NF; i++)
 			if (i < NF && ($i ~ /^--(input|body-file|notes-file)$/ || $i == "-F" && $2 != "api")) {
 				i++
@@ -2324,11 +2511,6 @@ gh_commands() {
 				field(i)
 			else if (valued(1, $i))
 				i++
-		if (dir != start) {
-			d = dir
-			gsub(/ /, "\037", d)
-			$0 = $0 " --cwd=" d
-		}
 	}
 	{
 		print
@@ -2418,8 +2600,8 @@ gh_self() {
 	project_repo "$(input_cwd "$1")"
 }
 
-# the directory the gh write <post> runs in: the one a cd before it moved it to, as gh_commands ends it, else
-# the cwd of the hook input <input>
+# the directory the gh write <post> runs in: the one its --cwd= names, where it runs elsewhere than the cwd
+# of the hook input <input>, else that cwd
 gh_cwd() {
 	printf '%s\n' "$2" | dir=$(input_cwd "$1") awk "$GH_VALUED"'
 	BEGIN {

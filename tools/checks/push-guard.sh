@@ -29,7 +29,8 @@
 # whose words the guard does not read, the tree's or one the call writes with git config or a clone's -c;
 # where the call makes an alias the guard does not read, by an include key, a
 # renamed section, a key of another form or a value the shell writes, a word git has no command of is
-# refused. The tree is read where the command names it with a cd, pushd, -C,
+# refused. The tree is read where the command names it with a cd or a pushd of the shell that runs the
+# push, as commands.sh places it, -C,
 # --git-dir or GIT_DIR, exported by its own word or by a later export, its path literal or a variable an
 # earlier command of the same shell surely gives a literal value and no other word names; one named by
 # another variable is read as the directory the command runs from, or not at all.
@@ -325,18 +326,13 @@ while IFS=$'\t' read -r tree words; do
 		exit 2
 	done
 done < <(git_words "$({ printf '%s\n' "$ahead" | grep -Ev "$git push( |\$)"; printf '%s\n' "$cmds"; } |
-	sed -E 's#^([^ ]*/)?gh (pr checkout|repo (clone|create|fork))( |$)#git gh-\2\4#')" "$cwd" "" repo)
+	sed -E 's#^([^ ]*/)?gh (pr checkout|repo (clone|create|fork))( |$)#git gh-\2\4#; /^git gh-/s/ --cwd=[^ ]*$//')" "$cwd" "" repo)
 
 marked PUSH_OK "$git push( |\$)" "$input" && exit 0
 
-# each directory resolved against the one the command is in when it gets there, and each push's own
-trees=$(printf '%s\n' "$cmds" | dir="$cwd" awk "$FOLLOW_CD"'
-	BEGIN {
-		print dir
-	}
-	$1 ~ /^(cd|pushd)$/ && NF > 1 {
-		print dir
-	}'; git_runs "$cmds" "$cwd" push repo | cut -f 1)
+# the session's cwd, each directory a cd or a pushd of the command moves to, and each push's own
+trees=$(printf '%s\n' "$cwd"; printf '%s\n' "$cmds" | sed -En 's/^(cd|pushd) (.* )?--cwd=//p' | tr "$US" ' '
+	git_runs "$cmds" "$cwd" push repo | cut -f 1)
 while read -r tree; do
 	[ -d "$tree" ] || continue
 	gitdir=$(git -C "$tree" rev-parse --absolute-git-dir 2>/dev/null) || continue

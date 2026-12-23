@@ -62,6 +62,10 @@ block	sudo lunatik test set
 block	make -C '../s t' install
 block	cd '../s t' && make install
 pass	make -C ../f install
+# cwd: d
+block	(cd ../p) && sudo make install && sudo lunatik test set
+pass	(cd ../p && sudo make install) && sudo lunatik test set
+block	cd ../p | sudo make install && sudo lunatik test set
 # cwd:
 # a cwd that holds a double quote and a backslash is read whole
 # env: CLAUDE_PROJECT_DIR=.

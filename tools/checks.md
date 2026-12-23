@@ -363,7 +363,12 @@ check that lists files itself reads them `-z` too, and `copies.sh` and `convergi
 with `core.quotePath=false`: read a line each, a name git quotes matched no key and was left unread. A guard
 takes the directory of a call, the hook input's `cwd`, from `input_cwd` (`commands.sh`), which reads it with
 jq, and hands it to awk through the environment, since `-v` decodes a backslash: cut at its first double
-quote, it named no directory, and the guard judged nothing. Where jq is absent it is still cut there. A path a
+quote, it named no directory, and the guard judged nothing. Where jq is absent it is still cut there. A command
+a `cd` or a `pushd` moves carries its directory in the words the readers print, a `-C` of git and make and a
+`--cwd=` of `gh` and of the `cd`, so no reader follows them again: a walk over the printed words moved past a
+subshell's `cd`, a pipe's and a `-c` string's, which move no shell that runs a later push. With a fourth
+argument, `shell_commands` prints the place beside each command in their place, for a project that mounts
+the harness. A path a
 command names is read from `git_words` or `fields`, which keep a word that holds a space one field, and the
 space is turned back once the words are apart: split at it, the path named no file, and the guard passed the
 call. `git_words` reads an empty word as a field too, as the `''` of `git -C ''`, which git reads as the
@@ -862,9 +867,9 @@ guard read (luainkernel/harness#665). It reads the push as
 `git push` does, as `push-guard.sh` does: `commands.sh` `push_read` takes the options as parse-options
 does, a cluster of short flags up to the one that takes a value and a long option by the prefix that
 names one, and skips the value of `-o`, `--push-option`, `--repo`, `--recurse-submodules`,
-`--receive-pack` and `--exec`, and the repository `--git-dir`, `GIT_DIR` or `pushd` names is the one it
-reads, a variable or `~` or a `cd` under `&&` or `||` read as `push-guard.sh` reads them
-(luainkernel/harness#150). A push the configuration of the remotes it writes forces is read as forced:
+`--receive-pack` and `--exec`, and the repository `--git-dir`, `GIT_DIR`, a `cd` or a `pushd` names is the one
+it reads, as `push-guard.sh` reads them. A push the configuration of the remotes it writes forces is read
+as forced:
 `remote.<name>.mirror` where it names no refspec, and a `remote.<name>.push` opening with `+`, which forces
 too a source alone it maps: `git push origin` passed under either, and `git push origin feature` under the
 second (luainkernel/harness#192). It reads that configuration with the command's `-c`, of the remote the push
@@ -913,9 +918,9 @@ among them. Of a `--base` or a `--draft` given twice it reads the last, as gh ke
 A write whose `--input` is no JSON object it reads, `-`, a process substitution, a missing or empty file,
 one the call writes or a path that opens with `~`, has an unknown base and is refused like one on another:
 write the JSON to a file in a call of its own and pass its path.
-The trunk of a write that names no repository is the one of the directory a `cd`, a `pushd` or a bash 5.3
-`${ cd x; }` before it moved to, as `gh` takes the repository from the checkout it runs in, a variable's
-directory read as `push-guard.sh` reads one (luainkernel/harness#150).
+The trunk of a write that names no repository is the one of the directory it runs in, past each `cd`, `pushd`,
+`popd` and bash 5.3 `${ cd x; }` of its shell, as `commands.sh` places it, since `gh` takes the repository from
+the checkout it runs in, a variable's directory read as `push-guard.sh` reads one.
 
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
@@ -1663,8 +1668,10 @@ GitHub would, answers nothing or answers 404.
 `commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
 a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
 fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline
-after a `:` of gawk's; and the end `commands.sh` gives a substitution, a heredoc or a case in it
-among them, is the end the bash of the host gives it.
+after a `:` of gawk's; the end `commands.sh` gives a substitution, a heredoc or a case in it
+among them, is the end the bash of the host gives it; and the place `shell_commands` prints under its
+fourth argument, the directory of each command, exact or empty, and its `GH_REPO` and `GIT_DIR`, exact or
+`?`, against a table, since no check of this repository reads it and a project that mounts the harness does.
 
 A check ships proved, the way a test does: run it against the mistake it is for, and against a case
 it must pass. A condition that cannot fire reads as protection and is none, and nothing downstream
@@ -2258,7 +2265,9 @@ branch, so `git push origin 'refs/tags/*:refs/tags/*'` passes, and so does `git 
 which git reads as `refs/tags/master`; `master` alone stays a branch, a word git resolves
 (luainkernel/harness#664). A push with no refspec, or with `HEAD`,
 writes the branch of its tree, read where the command names the tree with a `cd`, `pushd`, `-C`,
-`--git-dir` or `GIT_DIR`, which stands for the repository it names, `export GIT_DIR=` included and an
+`--git-dir` or `GIT_DIR`, a `cd`, a `pushd` or an export of `GIT_DIR` moving the commands of its own shell
+alone, as `commands.sh` places them: not those past a subshell, a pipe or a `-c` string it runs in, nor past one
+to no directory that no command before may have made. `GIT_DIR` stands for the repository it names, `export GIT_DIR=` included and an
 `export GIT_DIR` after an assignment of its own, which `commands.sh` reads as one written with the value
 (luainkernel/harness#211), its path
 literal or a variable an earlier command of the same shell surely gives a literal value, by an
