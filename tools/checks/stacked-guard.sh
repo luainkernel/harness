@@ -59,8 +59,8 @@ draft() {
 }
 
 # the base of the write <post> on the trunk <trunk>, or ?, which is no branch name, where gh sends the JSON
-# of an --input that is no object this reads: a missing or empty file, stdin, a process substitution or
-# a path opening with ~, which the shell expands where it is unquoted
+# of an --input that is no object this reads: a missing or empty file, one the call writes, stdin, a process
+# substitution or a path opening with ~, which the shell expands where it is unquoted
 based() {
 	local base body
 	read -r base _ <<< "$(gh_named "$1" "$2")"
@@ -76,7 +76,7 @@ based() {
 
 # what a refusal of a base ? adds
 unknown() {
-	[ "$1" != '?' ] || echo " Its --input is no JSON object this reads, so its base is unknown: write the JSON to a file and pass its path."
+	[ "$1" != '?' ] || echo " Its --input is no JSON object this reads, so its base is unknown: write the JSON to a file in a call of its own, then pass its path."
 }
 
 while IFS= read -r move; do

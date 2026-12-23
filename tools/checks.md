@@ -229,6 +229,23 @@ current directory: with the empty word dropped, `-C` takes the verb for its valu
 call. A check puts a file's name ahead of a finding through the environment too: in a `sed` replacement a
 `|` dropped the line and a `&` garbled it.
 
+A guard reads a file before the command runs, so what it reads of a file that the call itself writes is not
+what gh sends. `gh_commands` (`commands.sh`), which hands every guard of a gh write the files that write
+sends, spells such a file after `/dev/null/written-by-this-call`, where no file can be, and each guard gives the
+verdict it gives a file it cannot read (luainkernel/harness#745, luainkernel/harness#642). `call_writes`
+reads the writes the call names, in any of its commands, before the gh write or after it: the word of a
+redirection that opens a file for writing, the last operand of a `cp`, `mv`, `ln` or `install` or the directory its
+`-t` names, each word of a `tee`, a `truncate` or a `sed -i`, and the `of=` of a `dd`. A directory written into
+holds every file under it, a symbolic link and the file it names are one, so a write to either is a write to
+both, while a link the call does not write is read as it stands, and a job sent to the background may write any
+file while gh runs, so a call with one reads none. The writes a program makes of its own, a script, `python`,
+`git checkout`, `patch` and `curl -o` among them, one to a name the shell writes from a variable the command
+does not assign, and the one operand of an `ln` are not read. Taking any command beside the write for one that
+writes, but a few that write nothing, would read those too and refuse more calls that write no file: of some 3600
+calls the sessions of one project made that sent a file by a gh write, the reader refuses about 270, nearly all of
+which write the file by name, where the wider rule refuses over twice as many, a chain of `gh api` writes and
+`GH_TOKEN=$(cat <file>)` passing under both.
+
 `body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
 identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body
 written before the squash still explains. A kernel symbol a body cites
@@ -743,9 +760,9 @@ It reads a write's flags and fields as gh does, one shell word each, so the text
 is none, and neither is the word gh takes as an option's value, a `--field=draft=true` after `-q`
 among them. Of a `--base` or a `--draft` given twice it reads the last, as gh keeps it, and of
 `--draft=<bool>` and `-d=<bool>` the value gh reads.
-A write whose `--input` is no JSON object it reads, `-`, a process substitution, a missing or empty file
-or a path that opens with `~`, has an unknown base and is refused like one on another: write the JSON to a
-file and pass its path.
+A write whose `--input` is no JSON object it reads, `-`, a process substitution, a missing or empty file,
+one the call writes or a path that opens with `~`, has an unknown base and is refused like one on another:
+write the JSON to a file in a call of its own and pass its path.
 The trunk of a write that names no repository is the one of the directory a `cd`, a `pushd` or a bash 5.3
 `${ cd x; }` before it moved to, as `gh` takes the repository from the checkout it runs in, a variable's
 directory read as `push-guard.sh` reads one (luainkernel/harness#150).
@@ -975,8 +992,8 @@ harness, or of a repository `HARNESS_JUDGED` names, is published. It was read by
 luainkernel/harness#331, and a `gh release create` published at once, on any commit. The route's input
 names no hook event, which is how the guard tells it from a session's command. Another repository's
 release, which the route does not serve, takes `RELEASE_OK=1` as a prefix of the write. A draft passes, so
-the release skill drafts as before; its JSON is read as it stands before the command runs, so a command of
-its own writes it: one the same command writes is not there yet, and one it rewrites is read as it was. A
+the release skill drafts as before; its JSON is read before the command runs, so a command of its own writes
+it: one the same command writes is read as none. A
 write spelled by `curl`, a GraphQL mutation, a
 repository's id, `GH_REPO` or a word the shell expands that the command does not itself assign is
 `pr-body-guard.sh`'s to refuse.
@@ -1671,7 +1688,7 @@ review or a comment and each deletion of an issue. A `COMMENT` review, a pending
 reply, a read of the same endpoints and a dismissal pass it, the dismissal read as a text, its message
 from a file under the note. A GraphQL mutation and a `curl` write are refused by `pr-body-guard.sh`,
 which no marker lifts.
-A JSON the same command rewrites before the post is read as it stood (luainkernel/harness#642).
+A JSON the same command writes is read as none (luainkernel/harness#642).
 
 A review is submitted once and only dismissed after, so `review-post-guard.sh` runs `unanchored.sh`
 over each one before it goes up: `gh pr review`, and `gh api` on a pull request's `reviews` or the

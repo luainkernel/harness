@@ -878,3 +878,15 @@ block	gh issue create --title 'ring: a fifo fails' --body-file ruled/read/as-pr.
 # a project that names no key posts an issue body as before, one no reader passed
 pass	gh issue create --title 'ring: a fifo fails' --body-file ruled/read/unasked.md --label 'severity: low'
 pass	gh issue edit 5 --body-file ruled/read/unasked.md
+# a body or a title the same call writes is read as none, or the text that stood in it would be read for the one
+# posted (luainkernel/harness#642)
+# cwd:
+block	printf '\x5cn' > sub/body.md && gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@sub/body.md
+block	cp silent.md sub/body.md && gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@sub/body.md
+block	cp bad.title good.title && gh api -X PATCH repos/luainkernel/lunatik/pulls/12 -F title=@good.title
+# so is the query of a GraphQL call, from a field's file or an --input, or a mutation written over a read would pass
+block	cp sub/ready.graphql q.graphql && gh api graphql -F query=@q.graphql
+block	printf '{"query": "query { viewer { login } }"}' > q.json; gh api graphql --input q.json
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@sub/body.md
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@sub/body.md; gh api -X PATCH repos/luainkernel/lua/pulls/4 -F body=@named.md
+pass	cd sub && gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@body.md

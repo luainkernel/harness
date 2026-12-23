@@ -165,7 +165,7 @@ check() {
 		# to another private one of its owner
 		private=$(gh_private "$post" "$input")
 		if [ ! -f "$file" ]; then
-			echo "pr-body-guard: a body is read from a file, and $file is not one. The guard reads the command before it runs, so a body the same command writes, by cp, a redirect or a heredoc, is not there yet: write it in a command of its own first. A path written as a shell variable arrives here unexpanded: spell it out." >&2
+			echo "pr-body-guard: a body is read from a file, and $file is not one. The guard reads the command before it runs, so a body the same command writes, by cp, a redirect or a heredoc, is not read: write it in a command of its own first. A path written as a shell variable arrives here unexpanded: spell it out." >&2
 			exit 2
 		fi
 
@@ -233,7 +233,7 @@ unread() {
 		file=$(printf '%s' "$line" | grep -oE "(query=@|--input[ =])[\"'\\\\]*[^[:space:]\"'\\\\]+" | head -n 1 |
 			sed -E "s/^(query=@|--input[ =])[\"'\\\\]*//")
 		if [ -n "$file" ] && ! query=$(cat "$file" 2>/dev/null); then
-			echo "pr-body-guard: the GraphQL query is read from a file, and $file is not one." >&2
+			echo "pr-body-guard: the GraphQL query is read from a file, and $file is not one; one the same command writes is not read, so write it in a command of its own first." >&2
 			exit 2
 		fi
 		printf '%s' "$query" | grep -qw mutation || continue
@@ -267,7 +267,7 @@ unguarded() {
 		printf '%s\n' "$post" | grep -qE ' (-[fF]|--field|--raw-field)[ =](body|title)=' ||
 			{ [ -n "$file" ] && ! jq -se 'length == 1 and ([.[0] | objects | has("body", "title")] | any | not)' \
 				"$file" < /dev/null > /dev/null 2>&1; } || continue
-		echo "pr-body-guard: this gh api write gives a body or a title, or an --input that does not read as JSON without them, to an endpoint where no guard reads them, which GitHub may route to an issue or a pull request: write the text to repos/<owner>/<name>/pulls, issues or releases, or to their reviews and comments, in lower case and with no % escape." >&2
+		echo "pr-body-guard: this gh api write gives a body or a title, or an --input that does not read as JSON without them, as one the same command writes does not, to an endpoint where no guard reads them, which GitHub may route to an issue or a pull request: write the text to repos/<owner>/<name>/pulls, issues or releases, or to their reviews and comments, in lower case and with no % escape." >&2
 		exit 2
 	done <<< "$1"
 }
@@ -506,7 +506,7 @@ titles() {
 		case $title in
 		@-|@/*)
 			if [ ! -f "${title#@}" ]; then
-				echo "pr-body-guard: a title is read from the file -F title=@ names, and ${title#@} is not one. The guard reads the command before it runs, so a title the same command writes, or gh reads from its stdin, is not there yet: write it in a command of its own first." >&2
+				echo "pr-body-guard: a title is read from the file -F title=@ names, and ${title#@} is not one. The guard reads the command before it runs, so a title the same command writes, or gh reads from its stdin, is not read: write it in a command of its own first." >&2
 				exit 2
 			fi
 			title=$(cat "${title#@}") ;;
