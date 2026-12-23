@@ -800,8 +800,12 @@ that carries a key but `type` and `command`, as `async` and `timeout` keep it fr
 script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
 `adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
 take every tool, or source of a session's start, it names. A header with more than one such line declares
-a hook at each, and each is held (luainkernel/harness#438). It reads the scripts
-and their headers through `hooks.sh`, which it sources. `gh_proved` lists `wired.sh`, the workflow and its action there instead, and
+a hook at each, and each is held (luainkernel/harness#438). It names too each script of `.claude/hooks`
+whose header declares none, and the line to write: a hook whose header holds no line in that form is wired
+nowhere and looks like one that found nothing, while a script of `tools/checks` with none is a plain check
+(luainkernel/harness#810). The word that opens the line is taken as the event, whether or not Claude Code
+runs one of that name. It reads the scripts and their headers through `hooks.sh`, which it sources.
+`gh_proved` lists `wired.sh`, the workflow and its action there instead, and
 `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
 `tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project

@@ -40,9 +40,14 @@ fails	listed-mount.json mount
 # cwd: converging/gone
 silent	gone.json mount
 fails	gone-own.json mount
+# a copy that declares no hook holds the mount's, and in .claude/hooks is named itself
 # cwd: converging/headless
-silent	headless.json mount
+# env: BASH_ENV=../../named.sh
+# env: FOUND= cannot be held to .claude/hooks/on-z.sh, whose header declares no event: write "# <event> (<tools>) hook:" in that header
+fails	headless.json mount
+# env: FOUND= does not run mount/
 fails	headless-own.json mount
+# env: BASH_ENV=
 # cwd: converging/delisted
 silent	delisted.json mount
 fails	delisted-own.json mount
@@ -55,6 +60,17 @@ fails	nolayer-own.json mount
 # a hook script whose name holds a space is held too
 # cwd: spaced
 fails	none.json
+# a hook of .claude/hooks, the project's or the mount's, whose header declares no event is named with the line to write
+# cwd: undeclared
+# env: BASH_ENV=../named.sh
+# env: FOUND= cannot be held to .claude/hooks/on-q.sh, whose header declares no event: write "# <event> (<tools>) hook:" in that header
+fails	none.json
+# env: FOUND= cannot be held to mount/.claude/hooks/on-r.sh, whose header declares no event: write "# <event> (<tools>) hook:" in that header
+fails	none.json mount
+# env: BASH_ENV=
+# a check of tools/checks that declares none passes
+# cwd: checkonly
+silent	none.json
 # a header that declares two events is held at each, on the tools its own line names
 # cwd: twice
 silent	both.json

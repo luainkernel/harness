@@ -12,10 +12,11 @@
 # .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter", that no hook of that
 # event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
 # matchers that take each tool, or each source of a session's start, it names, or every one where it
-# names none, a header that declares more than one held at each. Run from the root of a project that
-# mounts the harness, it reads the scripts of the mount too, the second argument, default the path
-# project_mount gives, the layer's where the project mounts the harness through one, whose own mount
-# stays unread, a script a layer's copy stands for aside (hook_scripts), and each is run as
+# names none, a header that declares more than one held at each, and each script of .claude/hooks whose
+# header declares none. Run from the root of a project that mounts the harness, it reads the scripts of
+# the mount too, the second argument, default the path project_mount gives, the layer's where the project
+# mounts the harness through one, whose own mount stays unread, a script a layer's copy stands for aside
+# (hook_scripts), and each is run as
 # bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's settings leave out of what its mount
 # declares is named there. Exits 1 when it names one, silent otherwise.
 
@@ -32,7 +33,11 @@ named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns
 
 while IFS= read -r script; do
 	declared=$(hook_declared "$script")
-	[ -n "$declared" ] || continue
+	if [ -z "$declared" ]; then
+		[[ $script != *.claude/hooks/* ]] ||
+			named="$named${named:+$'\n'}cannot be held to $script, whose header declares no event: write \"# <event> (<tools>) hook:\" in that header"
+		continue
+	fi
 	while IFS=$'\t' read -r event _ tools; do
 		jq -e --arg event "$event" --arg command "bash \"\$CLAUDE_PROJECT_DIR/$script\"" --arg tools "$tools" '
 			def takes($t): (.matcher // "") as $m | $m == "" or $m == "*" or
