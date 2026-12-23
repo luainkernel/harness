@@ -2158,6 +2158,21 @@ prints and changes nothing, as the `SessionStart` hook runs it. Its cases run ov
 checkouts and of projects that mount a copy of the script, which the cases name as the `BASH_ENV` that
 runs it, since no case can mount the harness the cases run in.
 
+A session works to the release its project mounts, and `checkout-behind.sh` compares the checkout with
+its own trunk alone, so a trunk that pins an old release passed it in silence, and a lesson reached a
+project only when someone remembered to move its mount (luainkernel/harness#842). `mount-behind.sh`,
+at each start of a session, every source of `SessionStart`, holds the commit origin's trunk pins the mount
+at against the newest release of the repository mounted there, the layer's where the project mounts the
+harness through one, as GitHub's `releases/latest` and its comparison of the two answer. Where the
+release holds commits the pin lacks, it prints one line with the two versions and what moves the mount,
+the merged skill, section 5, and the session takes no other step from it. It prints nothing where the pin
+is at the release or past it. The pin is read from the remote-tracking ref, which the script does not
+fetch, so a checkout whose ref is older than a move on GitHub is told of it until a fetch. Each call to
+GitHub is bounded by a timeout of 3 seconds, and where one is not answered, with no `gh`, credential or
+network, a repository with no release among these, the line says the release was not read. It is a script
+of its own, since `checkout-behind.sh` reads the disk alone and `--level` runs it as a change lands. Its
+cases run over the checkouts `cases/hook.sh` builds, with a `gh` of the fixture's own.
+
 `tools/claude-md.sh` writes the `CLAUDE.md` of a project from the mount, a line each: `@<mount>/AGENTS.md`
 unless the project's `omits` key names `AGENTS.md`, `@<mount>/CONVENTIONS.md` unless its `replaces` key names
 `conventions` (`project_keeps`), the one convention that is the file whole, and `@AGENTS.md`. Every project repeated those lines by hand, and a
