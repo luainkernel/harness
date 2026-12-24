@@ -14,7 +14,8 @@
 #
 # A Markdown passage is read over the lines the change adds, against CHECK_BASE (default HEAD), every
 # line where that revision does not resolve, as in the first commit of a repository, and a whole file
-# over its text. Prints `<file>:<line>: unmarked: ...` for each passage that names nothing, and exits 1
+# over its text. An edit that leaves its lines with no more letters than those it replaces adds no passage,
+# since a cut that takes the project's name out of a passage already there writes no lesson. Prints `<file>:<line>: unmarked: ...` for each passage that names nothing, and exits 1
 # when the change adds one: the others are what is already there, which the audit moves to
 # the harness or marks. CHECK_STAGED=1 reads the index and prints the passages the change adds alone,
 # which the commit gate fails on, so a file edited after staging is not what is read. A file outside
@@ -57,6 +58,16 @@ tree() {
 
 # the file of the marks of the project <top>: those of its tree, a regex of each path key of its
 # .agents/harness.conf on a line that opens with R and a tab, and the checks its other keys name
+# the lines the change adds to <file>, less those of a hunk that holds no more letters than what it replaces
+grown() {
+	filediff "$1" ${CHECK_STAGED:+--cached} "$base" | awk '
+		function flush(   i) { if (new > old) for (i = 0; i < n; i++) print start + i; new = old = n = 0 }
+		/^@@/ { flush(); split($3, h, /[+,]/); start = h[2]; n = h[3] == "" ? 1 : h[3]; hunk = 1; next }
+		hunk && /^\+/ { new += gsub(/[A-Za-z]/, "&") }
+		hunk && /^-/ { old += gsub(/[A-Za-z]/, "&") }
+		END { flush() }'
+}
+
 marksfile() {
 	local key name
 	[ -f "$scratch/${1//\//_}" ] && return
@@ -86,6 +97,7 @@ for file in "$@"; do
 	fi
 	[ -f "$source" ] && grep -Iq . "$source" || continue
 	lines=$(added "$file")
+	[ "$lines" = all ] || lines=$(grown "$file")
 	[ -z "$CHECK_STAGED" ] || [ -n "$lines" ] || continue
 	mounts[$top]=${mounts[$top]:-$(project_harness "$top")}
 	[ "$top" -ef "${mounts[$top]}" ] && continue

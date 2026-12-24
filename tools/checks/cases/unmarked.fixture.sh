@@ -13,7 +13,11 @@
 #   shared     a bullet that names AGENTS.md and tools/checks/pre-commit alone, which the harness holds too
 #   legacy     a bullet of the commit that names nothing, and one the change adds that names the project
 #   partial    a line that continues the bullet of the commit, naming nothing
-#   touched    the bullet of the commit that names nothing, reworded, and touchedmarked, which names lib/
+#   touched    the bullet of the commit that names nothing, reworded shorter, longer, reworded longer, and
+#              touchedmarked, which names lib/
+#   cut        the bullet of the commit that names proj, without the name, stagedcut, the same staged, and
+#              cutadded, the same and a bullet that names nothing
+#   script     a script of the commit whose comment names proj, without the name
 #   files      new files of .agents/rules, .agents/skills, tools/checks and others
 #   staged     a bullet that names nothing, staged, and the working tree without it
 #   stagedmark a bullet of the commit that names nothing and a bullet that names proj, staged
@@ -52,7 +56,7 @@ project() {	# the committed project of <dir>/<name>, its origin <owner>/<repo> o
 	git add . && git commit -q -m base || exit 1
 }
 bare='* A lesson about the kernel that holds for any project.'
-for name in added marked shared legacy partial touched touchedmarked files staged stagedmark unstaged; do
+for name in added marked shared legacy partial touched longer touchedmarked cut stagedcut cutadded script files staged stagedmark unstaged; do
 	project $name example/proj
 done
 project harness luainkernel/harness
@@ -76,6 +80,14 @@ cd "$dir/shared" && printf '\n* Read AGENTS.md and tools/checks/pre-commit befor
 cd "$dir/legacy" && printf '\n%s\n' "$bare" >> AGENTS.md && git commit -q -am legacy && printf '\n* The proj registry keeps one entry a module.\n' >> AGENTS.md
 cd "$dir/partial" && printf '  and a sentence about the kernel that holds for any project.\n' >> AGENTS.md
 cd "$dir/touched" && printf '\n%s\n' "$bare" >> AGENTS.md && git commit -q -am legacy && sed -i 's/lesson/rule/' AGENTS.md
+cd "$dir/longer" && printf '\n%s\n' "$bare" >> AGENTS.md && git commit -q -am legacy && sed -i 's/lesson/longer lesson/' AGENTS.md
+for name in cut stagedcut cutadded; do
+	cd "$dir/$name" && printf '\n%s\n' "$bare (example/proj)" >> AGENTS.md && git commit -q -am legacy && sed -i 's/ (example.*//' AGENTS.md
+done
+cd "$dir/stagedcut" && git add AGENTS.md
+cd "$dir/cutadded" && printf '\n%s\n' "$bare" >> AGENTS.md
+cd "$dir/script" && printf '#!/bin/bash\n# %s\nexit 0\n' "$bare (example/proj)" > tools/checks/own.sh && git add . &&
+	git commit -q -m script && sed -i 's/ (example.*//' tools/checks/own.sh
 cd "$dir/touchedmarked" && printf '\n%s\n' "$bare" >> AGENTS.md && git commit -q -am legacy && sed -i 's/for any project/for any project, as lib\/ does/' AGENTS.md
 cd "$dir/files" || exit 1
 mkdir -p .agents/rules .agents/skills/t tools/checks/cases
