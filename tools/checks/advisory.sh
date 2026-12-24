@@ -8,7 +8,8 @@
 # read in the working tree against <base>, and the commit checks over each of its commits, the harness's
 # and those the advisory and commit keys of the project's .agents/harness.conf name under its tools/checks
 # (project.sh). Prints each check's lines under its name; --github prints them as the Checks workflow's
-# annotations instead.
+# annotations instead. Where the project's conf names no code key, a change of C or Lua is told that the checks that
+# read the project's own code read none of it.
 #
 # Usage: bash tools/checks/advisory.sh [--github] <base> <head>
 
@@ -40,6 +41,13 @@ for check in comment-style comment-siblings lua-style function-shape terminator 
 done
 for check in $(project_conf advisory); do
 	report "$check" "$(CHECK_BASE=$base bash "$own/$check.sh" "${files[@]}" 2>&1)"
+done
+
+# an empty code key names no file, which reads as a change that repeats nothing and defers nothing
+[ -n "$(project_conf code)" ] || for file in "${files[@]}"; do
+	[[ $file == *.[ch] ]] || islua "$file" || continue
+	report code "kthread, copied, deferral and core-helper read none of this change: .agents/harness.conf names no code key"
+	break
 done
 
 # a subject and a body belong to a commit, so these read each one

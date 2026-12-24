@@ -13,7 +13,8 @@
 # C file with the long function, and linkadd, links to such a file added and put in place of another; and blank,
 # accented, bracketed and dashed, each an ab.c joined by a C file with the long function, named with a space, with
 # a byte past ASCII, with a glob that matches ab.c and with a hyphen that opens it; and
-# dashedshort, dashed with a short one.
+# dashedshort, dashed with a short one. And keyless, whose change adds a short C file, and neither, whose change
+# adds a text, neither with a conf; the checkouts of C the cases expect silent name a code key.
 #
 # Usage: bash tools/checks/cases/advisory.fixture.sh <dir>
 
@@ -79,4 +80,16 @@ git init -q -b master pattern && cd pattern && printf '%s\n' 'a=1' 'b=2' 'python
 	printf '%s\n' 'd=1' 'e=2' 'f=3' > ab.sh && git add . && git commit -q -m 'lesson: start' &&
 	git tag pattern-base && sed -i 's/c=3/c=4/' 'a[b].sh' && sed -i 's/f=3/f=4/' ab.sh &&
 	git commit -q -am 'lesson: edit both' && git tag pattern-head && cd .. || exit 1
+
+# <repo> <file>: a file of text committed as <repo>-base, and <file>, holding stdin, added as <repo>-head
+adds() {
+	git init -q -b master "$1" && cd "$1" && echo base > README && git add README && git commit -q -m 'lesson: start' &&
+		git tag "$1-base" && cat > "$2" && git add "$2" && git commit -q -m 'lesson: add it' &&
+		git tag "$1-head" && cd .. || exit 1
+}
+adds keyless a.c <<< "$short"
+adds neither notes.txt <<< 'a note'
+for repo in long linkadd dashedshort escaped; do
+	mkdir -p "$repo/.agents" && printf 'code=.\n' > "$repo/.agents/harness.conf" || exit 1
+done
 

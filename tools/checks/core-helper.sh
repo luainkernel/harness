@@ -12,7 +12,8 @@
 # arguments and the name an assignment stores into left out, so the same steps
 # over different values read as one sequence: three lines of a function in a row, 30 characters or more
 # of shape, two of them calls; the line that names a Lua function counts as one, so a body of two lines
-# is read where another function of its name spells it. The files read, and those a sequence is compared with,
+# is read where another function of its name spells it, and the fields of a table constructor are values and no steps,
+# but for the body of a function one holds. The files read, and those a sequence is compared with,
 # are those the code key names, less its generated, vendored and tests keys, and the files of one
 # language alone. The repositories beside a tree are its submodules, the project that mounts this
 # harness and that project's submodules and projects, each read by its own keys, the harness and another
@@ -161,6 +162,18 @@ repeated() {
 		gsub(/"([^"\\]|\\.)*"/, "\"\"", s); gsub(Q "([^" Q "\\\\]|\\\\.)" Q, Q Q, s)
 		return s
 	}
+	# whether the line of Lua opens inside a table constructor, and no function the constructor holds; follows
+	# what the line opens and closes, a brace or a block, whose word a for and a while spell do and an if then
+	function field(s,   was, word) {
+		was = nest ~ /t$/
+		while (match(s, /[{}]|[A-Za-z_][A-Za-z0-9_]*/)) {
+			word = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+			if (word == "{") nest = nest "t"
+			else if (word ~ /^(function|do|if|repeat)$/) nest = nest "b"
+			else if (word ~ /^(\}|end|until)$/) sub(/.$/, "", nest)
+		}
+		return was
+	}
 	# whether the line is in a function body, whose brace is open in C and whose end in Lua stands at column 0
 	function inside(s,   was) {
 		was = depth > 0
@@ -179,10 +192,11 @@ repeated() {
 		}
 		last[p[1]] = i
 	}
-	FNR == 1 { n = 0; incomment = 0; inlong = 0; depth = 0; own = FILENAME == "-" }
+	FNR == 1 { n = 0; incomment = 0; inlong = 0; depth = 0; nest = ""; own = FILENAME == "-" }
 	{
 		s = (lang == "c" ? ccode($0) : luacode($0))
 		if (s ~ /^[ \t]*$/) next
+		infield = lang == "lua" && field(s)
 		# a sequence lives in a function body: a line at file scope ends the one before it
 		if (!inside(s)) {
 			n = 0
@@ -190,6 +204,7 @@ repeated() {
 			if (lang != "lua" || !depth || !named(s)) next
 		}
 
+		if (infield) next
 		s = shape(s)
 		if (lang == "c" ? s ~ /^(|\{|\}|\};|\} while \(\)|else|do|break;|default:|case .*:|\*.*|#.*)$/ :
 		                  s ~ /^(|[{}(),;]+|end[),;]*|else|do|then|repeat|break|return)$/) next

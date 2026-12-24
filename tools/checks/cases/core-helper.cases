@@ -51,6 +51,10 @@ silent	lua/lib/two.lua
 silent	lua/lib/constants.lua
 silent	lua/lib/scope.lua
 silent	lua/lib/text.lua
+# the fields of a table are no steps, while the body of a function one holds and what follows the table are
+silent	lua/lib/fields.lua
+fails	lua/lib/held.lua
+fails	lua/lib/past.lua
 # a sequence a C file spells is none of a Lua one's, and a test is no source
 silent	lua/lib/c.lua
 silent	lua/tests/b.lua
