@@ -42,6 +42,6 @@ On top of it:
   posts is read the same way, in a launch of its own:
   `{pr: 0, branch: '<a name for the text>', scratch, repo, mount, github, body: '<the text>',
   issues: '<the issues key>', reviewer: false, build: false}`. The reader reads it once, as an issue,
-  against that file alone, and no writer rewrites it: what it fails, the session rewrites and launches
-  again.
+  against that file and those `rules` names, and no writer rewrites it: what it fails, the session
+  rewrites and launches again.
 

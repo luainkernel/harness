@@ -772,7 +772,8 @@ against in `issues`, which the launch passes as `args.issues`: `778-issue.md` a 
 
 With neither phase `review.js` reads the body of an issue too, where `args.issues` names the file that holds
 the project's rules for one, the `issues` key of its `.agents/harness.conf`, which a workflow cannot read for
-itself. The reader reads it as an issue against that file alone, restating what it asks and why, once: the
+itself. The reader reads it as an issue against that file, and against those `rules` names, as the `AGENTS.md` of
+a workspace and of its project, restating what it asks and why, once: the
 writer rewrites a pull request's body from the branch's commits and diff, and an issue has neither, so the
 session that wrote it rewrites it and launches again (luainkernel/harness#497).
 
