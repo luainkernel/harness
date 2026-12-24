@@ -73,12 +73,14 @@ size="$praise|size|((second|segundo) +)?(lines?|loc|files?|scripts?|functions?|c
 # a size beside one of these on an option's own line is its cost, which puts it ahead of nothing
 cost='costs?|needs?|requires?|takes?|adds?|custa|precisa|exige|pede'
 glue='recommendation|because|since|the|an|it|its|s|this|that|which|what|where|of|in|on|at|to|for|with|without|by|from|than|as|against|versus|vs|over|and|or|but|is|are|be|has|have|does|do|comes?|fits?|uses?|no|not|only|just|also|too|single|one|two|three|four|five|six|seven|eight|nine|ten|twice|more|others?|another|extra|new|both|options?|change|diff|patch|fix|shape|code'
-glue+='|recommend|prefer|choose|pick|i|d|would|escolho|prefiro'
+glue+='|here|recommend|recommended|prefer|choose|pick|i|d|would|escolho|prefiro'
 glue+='|recomendo|recomenda(ç|c)(ã|a)o|porque|pois|um|uma|o|os|as|de|da|das|dos|em|na|nas|nos|com|sem|por|para|pelo|pela|e|ou|mas|que|onde|ao|ele|ela|isso|esse|essa|este|esta|sobre|contra|vez|é|É|s(ã|a)o|tem|têm|dispensa|usa|leva|fica|cabe|n(ã|a)o|s(ó|o)|apenas|tamb(é|e)m|j(á|a)|nem|nenhuma?|dois|duas|tr(ê|e)s|quatro|cinco|seis|sete|oito|nove|dez|(ú|u)nic[oa]|mais|nov[oa]|outr[oa]s?|à|às|op(ç|c)(ã|a)o|mudan(ç|c)a|altera(ç|c)(ã|a)o|corre(ç|c)(ã|a)o|c(ó|o)digo'
 glue+="|$cost|[a-e]|d?[0-9]+[a-e]?"
 # the verbs that put an option ahead on a line no recommendation opens
-picks='(recomendo|escolho|prefiro|recommend|prefer|choose|i(.d| would)? +pick)([^[:alpha:]]|$)'
+picks='(recomendo|escolho|prefiro|recommend(ed)?|prefer|choose|i(.d| would)? +pick)([^[:alpha:]]|$)'
 picked="(^|[^[:alpha:]])$picks"
+# what such a line puts ahead, up to where its reason opens: the words that name the option are no gain of it
+ahead="^(.*[^[:alpha:]])?$picks[^:,;]*([:,;]|[[:space:]](porque|pois|por +ser|because|since|for +being)[[:space:]])"
 # where the reason over one more rival opens
 lead='([Oo]ver|[Ss]obre) +((the|a|o) +)?((option|op(ç|c)(ã|a)o) +)?[A-E]([^A-Za-z]|$)'
 # the mark that opens the line of the merit, and a row a question it answers, `question=what says it`
@@ -183,7 +185,7 @@ for file in "$@"; do
 			text=${paragraph#*:} bare="" # an option's own line: no recommendation and no verb
 			grep -qiE "$recommendation|$picked" <<< "$text" || bare=1
 			[ -z "$bare" ] || ! grep -qiwE "$cost" <<< "$text" || continue
-			sed -E "s/\b$lead/\n&/2g" <<< "$paragraph" | sed -E 's/[[:space:][:punct:]]+/  /g; s/.*/ & /' |
+			sed -E "s/\b$lead/\n&/2g" <<< "$paragraph" | sed -E "s/$ahead/ /I" | sed -E 's/[[:space:][:punct:]]+/  /g; s/.*/ & /' |
 				while IFS= read -r words; do
 					left=$(sed -E "s/ ($tie|$size) / /gI" <<< "$words")
 					[ "$left" != "$words" ] && ! tr -s ' ' '\n' <<< "$left" | grep -qvixE "($glue)?" || continue
