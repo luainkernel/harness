@@ -2,7 +2,7 @@
 
 `tools/checks/` holds the mechanical checks the harness shares, and a project keeps its own in its
 own `tools/checks/`, which its rules describe. The index below holds a line for each, the first sentence of
-its header; the header and the section on it here say the rest.
+its header; the header says the rest, and so does the section on it here, where it has one.
 
 A file check takes file paths and skips what does not apply, so any editor, assistant, or CI can run
 it. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`, `function-shape.sh` and
@@ -197,123 +197,6 @@ its hooks too, from the workspace's top:
 <!-- index end -->
 
 ## What each one reads
-
-`context-budget.sh` holds to a ceiling of bytes the sum of what a session of a checkout loads before
-its first turn, and again on every request, and `pre-commit` runs it, so it fails the commit and the
-`Checks` run of every tree that runs the mount's gate: its `CLAUDE.md`, or its `AGENTS.md` where it
-tracks none, as Claude Code reads them, each file they import with `@` followed to its end, and each
-rule `.claude/rules` holds that names no `paths`, through the links into the mounts, a file reached
-twice counted once, each as the index of the repository that tracks it holds it. From 2026-10-09 to
-2026-11-22 the one AGENTS.md the harness's and a project's replaced grew from 42268 bytes to the 66014
-the two weigh (luainkernel/harness#6, D172 D), and a ceiling on each file moved no total:
-luainkernel/lunatik@ca96f6ffe took Lunatik's AGENTS.md from 24121 bytes to 3915 and left the 40906 of
-the harness's files every project carried, and a layer's rules that name no paths, 60058 bytes, were
-read by nothing (luainkernel/harness#361). In the harness's own checkout the sum is of what a project
-loads of it, its AGENTS.md, its CONVENTIONS.md and its rules that name no paths, a worktree of it too, held
-to a line of the check; a project's ceiling is the `budget` key of its `.agents/harness.conf`, and 24576 where it names
-none. When it fails it lists each file by its bytes, largest first. A lesson that needs room moves an
-older passage to the check, the skill or the path rule that holds its subject, and a pull request that
-moves a ceiling says why.
-
-`links.sh` names each link under `.claude/` that the index of a checkout tracks, mode 120000, whose
-target resolves to no file or directory, beside the target it records, and `pre-commit` runs it, so it
-fails the commit and the `Checks` run of every tree that runs the mount's gate. A project links its
-rules, agents and skills into the mount file by file, and a move of the mount across a release that
-removes or renames one leaves the link pointing at nothing: Claude Code skips it without a word, the
-rule stops loading for every session and agent of the project, and no gate failed until a review read
-the release's notes and listed the directory (luainkernel/harness#448). It reads every tracked link and
-not the ones a commit changes, since the commit that moves the mount changes the mount and no link, and
-resolves each target against the checkout, through the mount at the commit the checkout holds, as a
-session reads it. A link no index tracks is not read, and a checkout with no tracked link under
-`.claude/`, the harness's own, passes. The hook holds each commit made with it, and the `Checks` run,
-which stages a pull request's diff over the head's tree, the head: a commit made past the hook, in the
-middle of a pull request whose head repairs it, is read by neither. Its cases run over a fixture of a
-project with a link to a rule and one to a skill the mount holds, one to a rule and one to a skill it
-does not, one the mount dropped after the commit and one by an absolute path.
-
-`unlinked.sh` names each rule of `.agents/rules` and each skill of `.agents/skills` that a project loads and
-no link the index of a checkout tracks under `.claude/rules` or `.claude/skills` reaches, as
-`unlinked: <path>`, and `pre-commit` runs it, so it fails the commit and the `Checks` run of every tree
-that runs the mount's gate. Claude Code loads a rule or a skill of a project through the link `.claude/`
-holds to it, and one the harness gains after the project linked its files loads in no session of it,
-without a word: `c.md`, `api.md` and `design.md` loaded in neither Lunatik nor luaebpf, and `links.sh`
-names a link that points at nothing and not the one that was never made (luainkernel/harness#546, "a
-forma como foi separado o harness prejudicou a todos os projetos"). What a project loads is the rules and
-skills of its own tree, of the layer that mounts the harness where it mounts it through one, and of the
-harness, the nearest first: a file of the layer under the name of one of the harness's stands for it, as a
-`converging` copy does, and the harness's is not asked (luainkernel/harness#841). A link to a file of the
-project's own counts under any name, and one to a mount's when it has that file's name and resolves to it:
-a name that matches does not, since a file of the project's own under the name of a mount's, as Lunatik's
-`c.md` and `api.md`, or a copy of one, loads in place of the mount's, and the `omits` key of the project's
-`.agents/harness.conf` declares it, a rule by its file name and a skill by its directory, as it does a rule
-of a mount the project does without, and a hook of a mount it does not run by its script, which
-`settings.sh` reads, below. No key leaves out a file of the project's own. With `--write` it makes
-the links, relative: each one missing or dangling, and for a mount's file one that resolves into another
-mount, as to the harness's where the layer came to carry a copy. It leaves a file or a directory that
-stands there, a link to anything else and a `.claude/rules` or `.claude/skills` that is itself a link,
-which it would write through, names what it left and exits 1, and a second run writes nothing. The bump of
-the mount runs it, as it runs `settings.sh` and `claude-md.sh`. Of a checkout of the project's repository it
-reads the mount that checkout holds, at the path the project mounts the harness at, a layer's mount of it
-included, so the commit that bumps the mount fails until it links what the bump adds or names it. A
-commit in a worktree runs the hooks of the repository, the main checkout's scripts, while the worktree's
-links resolve into its own mount, so read against the script's own mount every rule and skill of a
-worktree was unlinked and every commit in one failed (luainkernel/harness#598). Of another repository's
-checkout, as a project of a workspace's, it reads the harness this script is in. Where the checkout holds no mount there, a worktree whose
-mount is not checked out or one of a branch from before the project mounted it, it compares nothing,
-says so on stderr and passes: a mount left out under links that point into it is `links.sh`'s to fail. A
-project that tracks nothing under `.claude/rules` and `.claude/skills`
-loads its rules by no link, and the harness's own checkout loads none, so each passes silent. Its cases
-run over a fixture of a project that links every rule and skill, one that names a file of its own under
-`omits`, one that names what it lacks, one that lacks a rule, one that lacks a skill, one with a file of
-its own under a rule's name, one with the skills copied, one whose link no index tracks and one that links
-rules and no skill, a layer that links a rule of its own beside the mount's with and without `omits`, and a
-project of a workspace whose `omits` comes from its own `.agents/harness.conf`, from the file of the
-checkout of it the workspace holds and from the workspace's `.agents/projects/<path>/harness.conf`; and over
-a project that mounts a harness holding a copy of the check, run with the `GIT_DIR` a hook exports and
-without it, its worktrees with every link and with one removed, with a mount bumped past a rule, with a
-mount not checked out and from before the mount, a worktree of a project over a layer, of a project that is
-itself a submodule and of the harness's own checkout, and another repository's checkout; and, for
-`--write`, a project that lacks one link and projects over a layer that track none, or hold a link to the
-harness's copy of the layer's rule, a dangling one and a copy where a link goes.
-
-`unmarked.sh` names a passage of the project's own `AGENTS.md`, `.agents/rules`, `.agents/skills` and
-`tools/checks` that names nothing of the project. The split of the harness classified each file whole, a
-rule that mixed what binds every project with what speaks of Lunatik alone stayed in Lunatik's tree, and
-nothing on the machine stopped the next lesson a session wrote into one tree from staying there
-(luainkernel/harness#546). A passage is a bullet or a paragraph of a Markdown file, and any other file,
-a check script among them, whole. It names something of the project when it carries the project's name
-as a word, a path of its tree that the harness holds none of or a directory of one with its slash,
-`lib/`, the name of a file under `tools/` or `.agents/` that the harness has none of, a path that the
-`code`, `api`, `tools`, `unread`, `generated`, `vendored`, `host` or `own` key of its `.agents/harness.conf`
-matches, or a check its `edit`, `advisory`, `commit` or `range` key names; `AGENTS.md` and the paths both
-trees hold name nothing of it. A passage that names none binds every project, so it goes in the harness
-or names what makes it the project's. A Markdown passage is read over the lines the change adds,
-against `CHECK_BASE`, since a sentence appended to a bullet that names the project is a passage that
-names nothing, and a file whole over its text. An edit that leaves its lines with no more letters than those
-it replaces adds no passage: a cut that takes the project's name out of a passage already there writes no
-lesson. The check counts letters alone, so a new passage written over a longer one passes too, and the review
-reads it. Where the base does not resolve, as in the first commit of
-a repository, every line is one the change adds, since `added()` of `added.sh` answers `all` there, for
-each check that sources it (luainkernel/harness#557).
-
-The change that adds such a passage fails: the check prints `<file>:<line>: unmarked: ...` at the line it
-adds and exits 1. `pre-commit` runs it over the index, `CHECK_STAGED=1`, which prints those passages alone,
-so a file edited after staging is not what is read and the commit and the `Checks` run of every tree
-that runs the mount's gate fail; `on-edit.sh` hands the finding back at edit time, on the lines the
-edit added. A passage already there is printed too, and fails nothing, in the annotations of
-`advisory.sh` over a pull request, for the audit of a tree to move to the harness or mark. It skips
-the harness's own checkout, a file outside those four paths and one in a directory of `tools/checks`,
-and it reads words, so a passage that names a word of the project's is not read as generic: the check
-leaves to the review what it cannot tell, and names what names nothing at all. What the harness holds is
-read in the mount the file's checkout holds, so a worktree with its mount at another commit is judged against
-that one. At the pin Lunatik
-holds it names, among others, passages of its `kernel.md`, `c.md` and `api.md`. Its cases run over
-projects with a bullet that names nothing, one that names the project, a file, `lib/`, a path its `api`
-key matches, a check and a file of its tools, one that names what the harness holds too, a bullet
-already there, one the change appends to, one it makes longer, one it makes shorter, new files of each of the four paths, the
-index against the working tree, the first commit of a project, a project of a workspace read through its own
-`.agents/harness.conf`, through its worktree's and through the workspace's file for it, a layer whose `own`
-key marks a path the harness holds too, and the harness's own checkout.
 
 `provenance.sh` names, in the harness's own Markdown and in the comment lines of its scripts and workflows,
 what says where a passage came from in place of what to do: an issue or a pull request, a decision by its

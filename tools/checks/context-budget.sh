@@ -12,9 +12,12 @@
 # the harness's own checkout the sum is of what a project loads of it, its AGENTS.md, its CONVENTIONS.md
 # and its rules that name no paths, and its ceiling the line below; a project's is the budget key of its
 # .agents/harness.conf (project.sh), and 24576 where it names none. A pull request that moves a ceiling
-# says why. Where the mount the checkout holds, a worktree's own (project_harness), is no checkout of the
-# harness, it says on stderr that nothing of it was counted and reads the rest.
+# says why, and a lesson that needs room moves an older passage to the check, the skill or the path rule
+# that holds its subject. Where the mount the checkout holds, a worktree's own (project_harness), is no
+# checkout of the harness, it says on stderr that nothing of it was counted and reads the rest.
 # Prints the sum and each file, largest first, and exits 1 past the ceiling, silent otherwise.
+# pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
+# gate.
 # Usage: bash tools/checks/context-budget.sh [<dir>]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"

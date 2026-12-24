@@ -10,18 +10,24 @@
 # it carries the project's name, a path of its tree that the harness holds none of, a directory of one,
 # as lib/, the name of a file under tools/ or .agents/ that the harness has none of, a path that the
 # code, api, tools, unread, generated, vendored, host or own key of its .agents/harness.conf matches,
-# or a check that its edit, advisory, commit or range key names (project.sh).
+# or a check that its edit, advisory, commit or range key names (project.sh). AGENTS.md and a path both
+# trees hold name nothing of it.
 #
 # A Markdown passage is read over the lines the change adds, against CHECK_BASE (default HEAD), every
 # line where that revision does not resolve, as in the first commit of a repository, and a whole file
 # over its text. An edit that leaves its lines with no more letters than those it replaces adds no passage,
-# since a cut that takes the project's name out of a passage already there writes no lesson. Prints `<file>:<line>: unmarked: ...` for each passage that names nothing, and exits 1
+# since a cut that takes the project's name out of a passage already there writes no lesson; it counts
+# letters alone, so a new passage written over a longer one passes too, and the review reads it. Prints
+# `<file>:<line>: unmarked: ...` for each passage that names nothing, and exits 1
 # when the change adds one: the others are what is already there, which the audit moves to
 # the harness or marks. CHECK_STAGED=1 reads the index and prints the passages the change adds alone,
 # which the commit gate fails on, so a file edited after staging is not what is read. A file outside
 # those paths and one of the harness's own checkout are skipped silently, so callers can pass any path.
 # The harness a file is read against is the one its checkout holds, a worktree's own (project_harness), and
 # where that holds no checkout the file is not read, which it says on stderr.
+#
+# pre-commit runs it over the index, on-edit.sh over the lines an edit added, and advisory.sh annotates a
+# pull request with the passages already there too.
 #
 # Heuristic: it fails a commit on a reading of words. A passage that speaks of the project alone has
 # to name what makes it so.
