@@ -12,6 +12,7 @@ status 2	../merge
 status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key
 status 1	delete-branch luainkernel/harness b key
 status 1	release-publish luainkernel/harness 1 v0.1.0 key
+status 1	release-tag luainkernel/harness v0.1.0 4444444444444444444444444444444444444444 key
 status 1	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key
 # each argument a route refuses before any lookup, its usage, exit 2: a count other than its own, a
 # repository with no owner, a number, a head, a branch or a tag of another form
@@ -26,6 +27,9 @@ status 2	release-publish luainkernel/harness 1 v0.1.0
 status 2	release-publish luainkernel 1 v0.1.0 key
 status 2	release-publish luainkernel/harness x v0.1.0 key
 status 2	release-publish luainkernel/harness 1 0.1.0 key
+status 2	release-tag luainkernel/harness v0.1.0 4444444444444444444444444444444444444444
+status 2	release-tag luainkernel v0.1.0 4444444444444444444444444444444444444444 key
+status 2	release-tag luainkernel/harness v0.1.0 master key
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key key
 # under a gh that sends a merge and answers no lookup but of the harness.conf of example/replaced, which
@@ -40,3 +44,11 @@ status 1	merge example/replaced 1 4444444444444444444444444444444444444444 key
 named	merge example/replaced 1 4444444444444444444444444444444444444444 key
 status 1	merge example/kept 1 4444444444444444444444444444444444444444 key
 status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key
+# release-tag creates the tag where the gate passes the commit, read in the repository it names, and of a
+# harness alone, and none on a commit the gate passes that holds no Release workflow
+# cwd: kept
+named	release-tag example/harness v0.2.0 4444444444444444444444444444444444444444 key
+status 1	release-tag example/harness v0.2.0 5555555555555555555555555555555555555555 key
+status 1	release-tag example/harness v0.2.0 6666666666666666666666666666666666666666 key
+status 1	release-tag example/project v0.2.0 4444444444444444444444444444444444444444 key
+
