@@ -30,8 +30,8 @@ written or judged.
 A subject line, a pull request's label and its scope, the copyright years and the last blank line: the
 pr-prep skill's `conventions.md`, read before a commit or a pull request.
 
-* A harness pull request the session opened merges without waiting for the maintainer, on its CI and a proof,
-  a comment on it that names its head with what it did before and what it does after. One that changes what
+* A harness pull request the session opened, `.github/` alone included, merges without the maintainer, on its
+  CI and a proof, a comment that names its head with what it did before and after. One that changes what
   decides a post, a push, a merge or a rewrite, but as a port or a fix that brings its cases, passes
   `review.js` at `high` first. The merged skill, section 0, says how each merges.
 * A pull request of code reaches master only once the maintainer has reviewed it and approved it in his own
