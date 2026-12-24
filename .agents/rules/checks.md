@@ -11,9 +11,10 @@ paths:
 
 # Checks
 
-`tools/checks.md` says what each shared check, hook and guard reads, the mistake it is for and
-the guard it backs, and how Claude Code reaches the harness. A change to one of them reads its section
-there before the edit and changes the section in the same commit. A new one opens its header with a sentence
+The header of each shared check, hook and guard says what it reads, the mistake it is for and the guard it
+backs, and `tools/checks.md` holds a section on those whose header does not say it all yet, and how Claude
+Code reaches the harness. A change to one of them reads its header, and its section there where it has one,
+before the edit and changes them in the same commit. A new one opens its header with a sentence
 that says what it does, up to a period or a semicolon, which `tools/checks-index.sh` writes into the index
 of `tools/checks.md`, and says the rest in that header.
 

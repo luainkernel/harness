@@ -14,7 +14,7 @@
 # reached by the link of its name alone. A file of a mount the omits key of the project's
 # .agents/harness.conf names is not asked (project.sh): a file of the project's own under the name of one,
 # as Lunatik's c.md and api.md, or a copy of it, loads in place of the mount's and is declared there, since a
-# name that matches is no link to it.
+# name that matches is no link to it. No key leaves out a file of the project's own.
 # With --write it makes each link it would name, relative, where nothing stands at its path, or a dangling
 # link, or, for a mount's file, a link into another mount, as to the harness's where the layer came to carry
 # a copy; it leaves a file or a directory there, a link to anything else and a .claude/rules or
@@ -27,7 +27,8 @@
 # checkout the one this script is in. Where a checkout holds no
 # mount there, it compares nothing, says so on stderr and passes, and --write exits 1.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
-# gate, as a bump of the mount that adds a rule fails until the project links it or names it.
+# gate, as a bump of the mount that adds a rule fails until the project links it or names it;
+# the bump runs it with --write, as it runs settings.sh and claude-md.sh.
 # Usage: bash <mount>/tools/checks/unlinked.sh [--write] [<dir> [<harness>]]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"

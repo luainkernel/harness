@@ -10,9 +10,11 @@
 # without a word, so the rule stops loading for every session. It reads each
 # tracked link, not the ones a commit changes, since the commit that moves the mount changes the mount
 # and no link; the target is the one the index records, resolved against the checkout as a session
-# reads it, through the mount at the commit it holds. A link the index does not track is not read.
+# reads it, through the mount at the commit it holds. A link the index does not track is not read,
+# and a checkout that tracks none under .claude/, as the harness's own, passes.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
-# gate.
+# gate. The run stages a pull request's diff over its head's tree, so a commit made past the hook, whose
+# link a later one repairs, is read by neither.
 # Usage: bash tools/checks/links.sh [<dir>]
 
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
