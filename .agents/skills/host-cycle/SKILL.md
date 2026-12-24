@@ -5,7 +5,7 @@ description: Build, install and run a project's kernel modules and tests on the 
 
 What holds for any project whose cycle loads modules into the host's kernel. The project's own commands,
 its CLI, its install target and its suite, are in its own cycle skill, which defers here for the shared
-host. Where a script is named below, `tools/checks.md` says what it reads.
+host. Where a script is named below, its header says what it reads.
 
 # One cycle at a time
 
