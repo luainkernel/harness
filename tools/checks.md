@@ -275,7 +275,7 @@ a fixup or a reason.
 than four paragraphs outside its fenced examples, an em dash,
 a "Test plan" section, a session link, a `claude.ai/code/session_` address with its id, or an assistant's footer; `pr-body-guard.sh`, wired before a shell call,
 blocks a `gh` write to pulls that carries a body file the check fails on, or that `machine-leak.sh`
-finds the machine in; a body it cannot read is refused rather than skipped, as in the review guard below,
+finds the machine in; a body it cannot read is refused rather than skipped, as in `review-post-guard.sh`,
 and so is one of white space alone, from a body file or the JSON `gh api --input` sends, which GitHub
 takes in place of the body an edit finds there, whoever wrote it.
 The footer and the form of a body are conventions a project replaces: under `footer` in its `replaces` key
@@ -729,110 +729,6 @@ or with `failed: ` under `# event: PostToolUseFailure`, is what a Bash call prin
 the `stdout` of the `tool_response` or as the `error`; its verdict is `redact` where the hook replaces that
 `stdout` with another, and Claude Code takes no replacement of the output of a call that failed. A row of
 either form that cannot be read is a wrong verdict that says so.
-
-A write a script file holds is one no guard reads in the command, so `pr-body-guard.sh`, `review-post-guard.sh` and
-`leak-guard.sh` each refuse a command that runs a script holding one, `script_guard` of `commands.sh`, naming its line:
-a session edited a public issue with a script that patched it, and its text named a private repository
-(luainkernel/harness#507). The script is read where a shell or a `.` runs it, a `<` among them, and where its path
-runs it and it opens with a shell's shebang. Its lines are read one at a time, a comment line not among them and a
-line that a `\` ends joined to the next, not as commands: `gh pr`, `gh issue` and `gh release` with a verb that writes,
-`gh api` with a method other than GET or with a field and no method, a graphql one only where the script holds a
-mutation, `curl` to `api.github.com` with such a method or with data, and `git push`, so a line that only quotes one is
-refused too. A `git push` whose repository is spelled as a path or as a host that is not GitHub passes, since a test
-runner ships the tree under test to a machine by one: a path opens with `/`, `./`, `../` or
-`~/`, and a host the shell writes, as `"$1:work/tree.git"`, passes only where neither the script, its comments aside, nor
-the call names GitHub. A remote's name, a whole repository the shell writes, an option whose value may be the next
-word, as `--receive-pack <program>` and not `--receive-pack=<program>`, and `--recurse-submodules`, which pushes each
-submodule to its own remote, are refused.
-A script the call writes by a redirection, or that is no file yet, is read in the call's own text, where
-a heredoc or an `echo` holds its lines. One whose name the shell writes, as `bash "$f"`, or whose directory a `cd` it
-cannot read leaves unknown, is refused.
-A script of the harness, tracked under `tools/` of a checkout of it, passes, since `tools/write.sh` and its routes
-write by design, each through its guard. What stays unread: a script that a script runs, one a pipe or `bash -s <`
-feeds, one another program runs, as `find -exec`, `python` or `make`, a path the shell writes that no shell is given,
-as `"$D"/post.sh`, a file there already that the same call writes by `cp`, `mv`, `tee` or `sed -i`, a script the call
-makes of a text it does not hold, as `git show <ref>:post.sh > post.sh`, a write a line does not show, as
-`"$GH" api` or one spread over an array, a push whose host is GitHub only by a value the script reads,
-from the environment or a command, by an alias of the ssh configuration or by an `insteadOf` of git's, and the
-submodules a push takes along by git's `submodule.recurse` or `push.recurseSubmodules`.
-
-`machine-leak.sh` reads a tracked file for what belongs to the machine it was written on: an absolute
-path in a home directory, a password handed to sudo, a credential read out of a file or carried inside a
-URL, a literal shaped like a token of GitHub, AWS, Anthropic or Slack, or like a PEM private key, a
-staged path `.gitignore` keeps out, which only `git add -f` puts back, and the name of a private
-repository, which it takes from `LUNATIK_CONSUMERS`, a colon separated list of the machine's clones of
-private repositories, and never spells itself, so that rule is silent where the variable is unset. A file
-the `vendored` key of
-the project's `.agents/harness.conf` names, code another project wrote, carries that author's home and is
-not read for it, and every other rule reads it, since a credential committed in one is still committed. A
-password a test makes up opens with the word invented, as `invented horse battery`, and passes in any kind
-of file (luainkernel/harness#857). A
-run that read no file says so on stderr, so a gate that read nothing does not read as one that found
-nothing, and `pre-commit` calls it only over a staged file, so a commit that moves only a mount's
-gitlink prints nothing of it. It is a
-gate and not a nudge, so it fails the commit and the run rather than annotating them: what is committed
-is read by everyone who clones, and a credential committed once is a credential rotated. It reports the
-file, the line and the rule, never the text it matched, which would otherwise reach a terminal and a CI
-log. What belongs to one machine lives in that machine's environment or in its untracked
-`CLAUDE.local.md`, and reaches the tree as an argument whose default names no host. `leak-guard.sh`,
-wired before a shell call, reads with it what a push publishes besides the files, the messages of the
-commits past `origin`'s trunk and the names its refspec carries, word by word, and refuses the push
-that leaks; a branch pushed with a private clone's name in its messages and in its own name was read by
-nothing until it was public.
-
-`review-post-guard.sh` reads the tool command on stdin instead of a file, for an assistant wired
-to run it before a shell call (`PreToolUse`): it blocks a `gh` write to reviews or comments on a
-pull request or an issue whose text gives a fixup reference as a backtick'd SHA, which renders as code
-and does not link. It asks for no OK of the maintainer's, on any author's pull request: a post on one
-the posting account did not open waited for a marker he set once he had read the exact text, until he
-ordered on 2026-11-27 every post made without asking him (AGENTS.md, *Deciding what to change*). The
-text goes through `machine-leak.sh` and through `gh_hidden`, as a pull request's body does, and text the guard cannot read, passed inline or on stdin, is
-refused rather than skipped, as is a body flag with no path or a process substitution, and each body
-flag of the write is read, not the first, since gh posts the last; the `message` of a review's
-dismissal is the text of that post. Every text it lets through opens with GitHub's note that an LLM
-wrote it, `> [!NOTE]` and, on the next line, `> This review was written by an LLM, not a human.`,
-`This comment` in an inline comment or a reply, the review body and each inline comment alike, since
-the account is the maintainer's and an inline comment stands alone in the conversation. Its cases run
-under a gh their `# gh` lines answer for what the guard asks GitHub: a repository's visibility and
-what `unanchored.sh` reads of a review. A comment
-given to gh's `close` or `reopen` is refused as text no file carries, since that route has no file to
-read.
-
-A verdict on a review and a deletion are acts of the account that no check of a text reads, so
-`review-post-guard.sh` blocks them (luainkernel/harness#318): a review's event other than `COMMENT`,
-by `gh pr review` with `--approve`, `-a`, `--request-changes` or `-r`, or by `gh api` on a pull
-request's `reviews` or the `events` of a pending one, with any `event` field but `COMMENT`, the one gh
-keeps or not, a JSON sent by `--input` that names another or that the guard cannot read, or an `event`
-of the endpoint's query string; the deletion of a comment or a review, by `gh api` with `DELETE`
-on the path of one, a commit's comment among them, or by `gh pr comment` and `gh issue comment` with
-`--delete-last`; and the deletion of an issue, which takes every comment on it with no copy on GitHub,
-by `gh issue delete`, with `--yes` or without, since gh asks nothing where it has no terminal. A variable
-the command assigns is read as its value. `ACT_OK=1`, an assignment before
-the write (`marked` in `commands.sh`), lifts it for an act the maintainer ordered in his own words,
-and lifts no check of a text; a call that holds an act carries it before each of its writes of a
-review or a comment and each deletion of an issue. A `COMMENT` review, a pending one with no event, a
-reply, a read of the same endpoints and a dismissal pass it, the dismissal read as a text, its message
-from a file under the note. A GraphQL mutation and a `curl` write are refused by `pr-body-guard.sh`,
-which no marker lifts.
-A JSON the same command writes is read as none (luainkernel/harness#642).
-
-A review is submitted once and only dismissed after, so `review-post-guard.sh` runs `unanchored.sh`
-over each one before it goes up: `gh pr review`, and `gh api` on a pull request's `reviews` or the
-`events` of a pending one. It refuses a body that links a fixup, by the URL of the commit, that no
-inline comment of the same review links and that changes a line a comment can be anchored on, one a
-hunk of the pull request's diff adds or keeps at the review's `commit_id`, its head where it names
-none, and prints `<path>:<line>` beside the URL. The second round of luainkernel/luaebpf#81 went up
-with a body and no inline comment: its fixups sat on `review/81-fixups`, the reviewer's lines were
-those of that branch's tip, and the session took the findings for lines of no hunk without checking
-them (luainkernel/harness#356). A fixup on top of the head, as on another account's pull request,
-addresses the lines of the head it removes or inserts beside, those an earlier fixup rewrote read as
-the head's lines they stand for; a `fixup!`, `squash!` or `amend!` in the head, as on the posting
-account's own, addresses the lines it adds that are still there. A finding whose fixup changes no
-line of the diff stays in the body. What it reads of GitHub and does not get, and a `gh pr review`
-whose number is not the word after `review`, are refused. It reads a finding by its link alone, so one
-with no fixup linked passes, as does a link to a commit neither on the head nor in it, a file GitHub
-sends no patch for, and a `PUT` of a posted review's body, which takes no comment. A comment posted
-before the review is not read: the body drops the link it already carries.
 
 ## Claude Code's wiring
 

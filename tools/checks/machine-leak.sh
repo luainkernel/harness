@@ -9,7 +9,8 @@
 # Anthropic or Slack, or like a PEM private key, the name of a private repository
 # this tree cannot see, or a generated artifact forced past .gitignore. Whatever
 # is committed is read by everyone who clones, and a credential committed once is
-# a credential rotated.
+# a credential rotated. What belongs to one machine lives in its environment or its untracked
+# CLAUDE.local.md, and reaches the tree as an argument whose default names no host.
 #
 # A gate, not a heuristic: any finding exits 1 and the commit fails. It prints the
 # file, the line and the rule, never the text that matched, which would otherwise
