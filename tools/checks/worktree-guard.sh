@@ -8,7 +8,10 @@
 # isolation, those already running among them, which lose their shell. Blocks (exit 2) an EnterWorktree
 # in the session's own thread while runs.sh --agents reads a run in flight, and names each. A call of a
 # subagent passes: Claude Code refuses one from the repository's checkout, and one pinned to a worktree
-# switches alone, as the tool says. So does a call whose transcript cannot be read.
+# switches alone, as the tool says. So does a call whose transcript cannot be read. runs.sh reads no teammate
+# of an agent team, no agent the user resumed from its view, no run a subagent launched and no transcript a
+# /clear ended that stayed in another directory, the session having moved since. A run whose end never
+# reaches the transcript, its process gone, stays named, and git -C still works on the other tree.
 #
 # Usage: bash tools/checks/worktree-guard.sh
 

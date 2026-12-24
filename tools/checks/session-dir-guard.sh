@@ -15,7 +15,8 @@
 # variable the call assigns and ~ expanded. Silent (exit 0) on a call that reads another session's
 # directory, on a write to the session's own, and on everything else. The call carries the transcript_path
 # of the session, a subagent's too, so an agent writes in its session's directory. A write by an
-# interpreter or by a script it runs is not read.
+# interpreter or by a script it runs is not read, nor is cp -t, dd of= or a redirection built in a variable
+# the call does not assign.
 
 input=$(cat)
 

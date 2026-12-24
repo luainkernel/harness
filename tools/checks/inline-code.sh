@@ -11,10 +11,9 @@
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite, and it reads lines and not the
 # shell's grammar: a | inside a quoted message opens a command there that the shell never runs. Reads
-# the lines the
-# diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not
-# track, a line a backslash continues read with the next; prints one finding per line and exits 1
-# when there are any. Files outside its scope are skipped silently, so callers can pass any path.
+# the lines the diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not
+# track, a line a backslash continues read with the next; prints one finding per line and exits 1 when there
+# are any. Files outside its scope are skipped silently, so callers can pass any path.
 #
 # Usage: [CHECK_BASE=origin/master] bash tools/checks/inline-code.sh <file>...
 
