@@ -150,8 +150,9 @@ review of its head or the comment that proves it, and refuses a commit that merg
     bash <write.sh> agent-review <owner>/<harness> <merged commit> <file that holds the token>
 
 A mount pins a release of the harness and nothing between two: once the session's queue of harness pull
-requests is empty, or at once for a merge that unblocks work in progress, cut a patch release, as the release
-skill's harness arm says. Each project that mounts the harness then takes a pull request of its own, a harness
+requests is empty, or at once for a merge that unblocks work in progress or closes an issue labelled
+`severity: high`, cut a patch release, as the release skill's harness arm says.
+Each project that mounts the harness then takes a pull request of its own, a harness
 pull request of that project, that moves the mount to that release's tag, with the settings and the
 `CLAUDE.md` the scripts below write from it and nothing else.
 The projects are the ones `tools/mounts.sh` lists, each with the commit its mount points at and how

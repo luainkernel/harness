@@ -12,7 +12,8 @@ recorded by its full SHA: every step reads that SHA, never a branch that moves u
 A repository of the harness, the public one or a private one that mounts it, releases under semantic
 versions of its own, from `v0.1.0`, each tag named `v<major>.<minor>.<patch>`; a private one's notes
 open with the line that names the public release its mount pins. A patch release
-ends each batch of merges, or goes out at once when a merge must reach the sessions, and every
+ends each batch of merges, or goes out at once when a merge must reach the sessions, as one that closes
+an issue labelled `severity: high` always must, and every
 project's mount moves to its tag (the merged skill, section 5): its cut is the trunk's tip, the commit
 the last merge put there, which carries the `agent-review` status `merge-guard.sh` asks of a bump's pin,
 and it runs steps 3 to 5 alone. A minor release closes the milestone of the planned work it carries,
