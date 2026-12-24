@@ -136,6 +136,21 @@ GH_TOKEN=... bash tools/pr-status.sh --ready    # what a maintainer can pick up
 GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
 ```
 
+## release.sh
+
+The steps of the release of a harness, which `.github/workflows/release-call.yml` runs once a tag is pushed:
+`gate` passes the version next after the newest release on a commit of master past it, whose newest Checks run and
+`agent-review` status passed,
+`facts` prints as JSON what the notes take from GitHub and `notes` renders them with git-cliff and `cliff.toml`.
+`tools/checks.md` says what each reads and refuses.
+
+```sh
+bash tools/release.sh gate v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c
+# release: v0.2.36 may be cut on 3f51849abd9c44126363734d26b5b1f965962a1c
+bash tools/release.sh facts 3f51849abd9c44126363734d26b5b1f965962a1c > facts.json
+bash tools/release.sh notes v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c facts.json    # needs git-cliff on the PATH
+```
+
 ## release-packet.sh
 
 Makes the reads a release takes before its draft, in one call, writing nothing to GitHub: the previous release's

@@ -25,7 +25,8 @@
 # rewrite-guard.sh's, #48 removes push-guard.sh and its cases, #49 renames both, #50 removes
 # tools/write/label.sh, #51 changes .claude/settings.local.json beside a cases file of its name, and #55 and #56
 # change hooks.sh, the one wired.sh reads the headers through, #55 with settings.cases and #56 alone, and #57 the
-# action the Checks workflow calls. #53 is #7 and #54
+# action the Checks workflow calls. #110 to #113 are #29 changing release.sh alone, release.sh with its cases,
+# release-call.yml and release.yml. #53 is #7 and #54
 # is #22, whose commits and comments, one each, gh fails to look up, printing the error's body where the answer
 # would be. #17 to #20 change a check and their
 # heads have no workflow run: #17's head carries the agent-review status and a comment names it beside a
@@ -241,7 +242,7 @@ case "$*" in
 	*/pulls/2[78]/commits*) echo 'push-guard: name a case' ;;
 	*/issues/2[78]/comments*) echo 'The defect before and the case after, on 272727272' ;;
 	*/commits/2727*/status\ *) ;;
-	*/pulls/29\ *|*/pulls/3[0-9]\ *|*/pulls/4[1-9]\ *|*/pulls/5[01567]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
+	*/pulls/29\ *|*/pulls/3[0-9]\ *|*/pulls/4[1-9]\ *|*/pulls/5[01567]\ *|*/pulls/11[0-3]\ *) printf 'open\tmaster\tcases\t2929292929292929292929292929292929292929\n' ;;
 	*/pulls/29/files*) echo tools/checks/machine-leak.sh ;;
 	*/pulls/30/files*) echo tools/checks/harness-mixed.sh ;;
 	*/pulls/31/files*) echo tools/checks/project.sh ;;
@@ -269,8 +270,12 @@ case "$*" in
 	*/pulls/55/files*) printf 'tools/checks/hooks.sh\ntools/checks/cases/settings.cases\n' ;;
 	*/pulls/56/files*) echo tools/checks/hooks.sh ;;
 	*/pulls/57/files*) echo .github/actions/checks/action.yml ;;
-	*/pulls/29/commits*|*/pulls/3[0-9]/commits*|*/pulls/4[1-9]/commits*|*/pulls/5[01567]/commits*) echo 'checks: name a case' ;;
-	*/issues/29/comments*|*/issues/3[0-9]/comments*|*/issues/4[1-9]/comments*|*/issues/5[01567]/comments*) echo 'The defect before and the case after, on 292929292' ;;
+	*/pulls/110/files*) echo tools/release.sh ;;
+	*/pulls/111/files*) printf 'tools/release.sh\ntools/checks/cases/release.cases\n' ;;
+	*/pulls/112/files*) echo .github/workflows/release-call.yml ;;
+	*/pulls/113/files*) echo .github/workflows/release.yml ;;
+	*/pulls/29/commits*|*/pulls/3[0-9]/commits*|*/pulls/4[1-9]/commits*|*/pulls/5[01567]/commits*|*/pulls/11[0-3]/commits*) echo 'checks: name a case' ;;
+	*/issues/29/comments*|*/issues/3[0-9]/comments*|*/issues/4[1-9]/comments*|*/issues/5[01567]/comments*|*/issues/11[0-3]/comments*) echo 'The defect before and the case after, on 292929292' ;;
 	*/commits/2929*/status\ *) ;;
 	*/pulls/14\ *) printf 'open\tmaster\tcases\t1414141414141414141414141414141414141414\n' ;;
 	*/pulls/15\ *) printf 'open\tmaster\tcases\t1515151515151515151515151515151515151515\n' ;;

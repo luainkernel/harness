@@ -134,6 +134,11 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pull
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/51/merge -f merge_method=rebase
 # the action the harness's workflow calls holds those steps, wired.sh among them, so it waits too
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/57/merge -f merge_method=rebase
+# the gate of a harness's release merges on its proof with its cases alone, and the workflows that run it wait
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/110/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/111/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/112/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/113/merge -f merge_method=rebase
 # the merge tools/write/merge.sh hands the guard, the head named and the token in GH_TOKEN, as the script exports it
 # env: GH_TOKEN=cases
 pass	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567

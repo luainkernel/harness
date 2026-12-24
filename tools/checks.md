@@ -862,6 +862,22 @@ a branch already gone passes. The classifier refused, on 2026-11-29, the session
 branch of a pull request another had replaced, after the maintainer had asked that a refused step take
 a route and never reach him. Its arguments are held to a repository's name and a branch's.
 
+The release of a harness is `.github/workflows/release-call.yml`, which the Release workflow of this repository
+and of a private harness that mounts it call, over `tools/release.sh` and `cliff.toml` of the commit of the called
+workflow, so a caller copies neither. The push of a tag `v<major>.<minor>.<patch>` publishes the release
+`<the repository's name> <tag>` of its commit, a run by hand creates a draft of the same notes, and a pull request
+that changes what renders them renders them. The gate, the first job of a run that is no pull request's, reads the
+repository of the run: the version is the next patch, minor or major one after the newest release, since a
+published one is not taken back and the mounts follow the latest, the commit is on master and past that
+release, the newest run of `checks.yml` on it completed with success and its status `agent-review` is success. It runs on GitHub, so whoever pushes the tag passes it; a commit it
+refuses keeps its tag, and the run is started again once what it lacks is done. `facts` reads the newest
+release, and not the nearest tag, which the gate may have refused, the release of luainkernel/harness a harness that mounts it holds, which its `.gitmodules` names, the
+authors and the open `severity: high` issues. `notes` renders them with git-cliff, whose `cliff.toml` groups a
+subject that opens with a type under it and keeps under "Changes" the piece any other opens with, which a
+conventional commit reads as its type. `tools/checks/cases/release.cases` holds the three over a gh and a
+git-cliff its fixture writes, so the rendering of `cliff.toml` itself is read by the pull request's run. `gh_proved` holds `release.sh` as it does a
+guard, and the two workflows as it does `Checks`: one that drops the gate waits for the review.
+
 `tools/release-packet.sh` makes the reads of a release before its draft, the release skill's steps 3 to 5, in one call,
 where by hand each was a request that carried the session's whole context (luainkernel/harness#773). Run in a checkout of
 the repository, it writes nothing to GitHub. It lists the releases rather than asking `releases/tags/<tag>`, which answers

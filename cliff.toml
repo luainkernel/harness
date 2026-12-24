@@ -1,0 +1,86 @@
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# The notes of the release of a harness, which `tools/release.sh notes` renders, here and for a private harness
+# that mounts this one. A subject that opens with a type, as `fix(checks): ...`, goes under the group of its
+# type; each other one, as `merge-guard: ...`, goes under "Changes" and keeps the piece it opens with, which
+# the conventional commit would otherwise drop as its type. `extra` holds the facts of `tools/release.sh facts`.
+
+[changelog]
+header = ""
+# The link of a commit is its full URL: GitHub resolves a relative one against the page of the
+# release. The text of an unconventional commit is its whole message, so the template takes its
+# first line.
+body = """
+{%- macro commit(commit, text, repository) -%}
+- {% if commit.group == "Changes" and commit.conventional %}**{{ commit.raw_message | split(pat=":") | first | replace(from="!", to="") | replace(from="(", to=", ") | replace(from=")", to="") }}**: \
+{% elif commit.scope %}**{{ commit.scope }}**: {% endif %}{{ text }} \
+([`{{ commit.id | truncate(length=7, end="") }}`](https://github.com/{{ repository }}/commit/{{ commit.id }}))
+{% endmacro -%}
+
+{% if message %}{{ message }}
+
+{% endif -%}
+{% if extra.mount -%}
+This release holds luainkernel/harness {{ extra.mount }}.
+
+{% endif -%}
+{% set breaking = commits | filter(attribute="breaking", value=true) -%}
+{% if breaking -%}
+## Before upgrading
+
+{% for commit in breaking -%}
+{{ self::commit(commit=commit, text=commit.breaking_description | replace(from="\n", to=" "), repository=extra.repository) -}}
+{% endfor %}
+{% endif -%}
+
+{% for group, commits in commits | group_by(attribute="group") -%}
+## {{ group }}
+
+{% for commit in commits -%}
+{{ self::commit(commit=commit, text=commit.message | split(pat="\n") | first, repository=extra.repository) -}}
+{% endfor %}
+{% endfor -%}
+
+{% if extra.known_issues -%}
+## Known issues
+
+{% for issue in extra.known_issues -%}
+- {{ issue.title }} (#{{ issue.number }})
+{% endfor %}
+{% endif -%}
+
+## Contributors
+
+{% for author in extra.contributors -%}
+- {{ author.name }}{% if author.login %} (@{{ author.login }}){% endif %}
+{% endfor %}
+{% if extra.previous -%}
+**Full Changelog**: https://github.com/{{ extra.repository }}/compare/{{ extra.previous }}...{{ version }}
+{% endif -%}
+"""
+trim = true
+footer = ""
+
+[git]
+# no commit is dropped: one of no type, as a revert, goes under "Changes"
+filter_unconventional = false
+# git-cliff reads the `BREAKING CHANGE:` of a conventional commit alone, so a subject of two pieces, as
+# `release, merged: ...`, is read as `release(merged): ...`, which the template prints as it was
+commit_preprocessors = [{ pattern = '^([\w./-]+), ([\w./-]+(?:, [\w./-]+)*)(!?:)', replace = "${1}(${2})${3}" }]
+commit_parsers = [
+  { message = '^feat[(!:]',     group = "Features" },
+  { message = '^fix[(!:]',      group = "Fixes" },
+  { message = '^docs[(!:]',     group = "Documentation" },
+  { message = '^refactor[(!:]', group = "Refactoring" },
+  { message = '^style[(!:]',    group = "Style" },
+  { message = '^chore[(!:]',    group = "Chores" },
+  { message = '^import[(!:]',   group = "Imports" },
+  { message = '^build[(!:]',    group = "Build" },
+  { message = '^ci[(!:]',       group = "CI" },
+  { message = '^test[(!:]',     group = "Tests" },
+  { message = '.*',             group = "Changes" },
+]
+sort_commits = "newest"
+

@@ -1,0 +1,137 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in repo/ of the directory release.fixture.sh writes
+# cwd: repo
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: GIT_CONFIG_GLOBAL=../gitconfig
+# env: GIT_CONFIG_NOSYSTEM=1
+# env: BASH_ENV=../lines.sh
+# args
+# the gate passes a version on a commit of master whose newest Checks run completed with success and whose
+# agent-review status is success
+# env: EXPECT=release: v1.2.3 may be cut on 1111
+silent	gate v1.2.3 1111
+# env: EXPECT=release: v1.2.3 may be cut on 2222
+silent	gate v1.2.3 2222
+# a version of another form
+# env: EXPECT=release: v1.2.3-rc1 is no v<major>.<minor>.<patch>
+status 1	gate v1.2.3-rc1 1111
+# env: EXPECT=release: xv1.2.3 is no v<major>.<minor>.<patch>
+status 1	gate xv1.2.3 1111
+# env: EXPECT=release: v1.2 is no v<major>.<minor>.<patch>
+status 1	gate v1.2 1111
+# a commit ahead of master or diverged from it
+# env: EXPECT=release: 3333 is not on master
+status 1	gate v1.2.3 3333
+# env: EXPECT=release: 4444 is not on master
+status 1	gate v1.2.3 4444
+# after the newest release, a draft aside, the next patch, minor or major version of a commit past it
+# env: RELEASED=v1.2.10 v1.2.9
+# env: EXPECT=release: v1.2.11 may be cut on 1111
+silent	gate v1.2.11 1111
+# env: EXPECT=release: v1.3.0 may be cut on 1111
+silent	gate v1.3.0 1111
+# env: EXPECT=release: v2.0.0 may be cut on 1111
+silent	gate v2.0.0 1111
+# the version released, one before it, one that skips, a minor that keeps its patch, and a commit behind the
+# release or its own
+# env: EXPECT=release: v1.2.10 is not the next patch, minor or major version after v1.2.10, the newest release
+status 1	gate v1.2.10 1111
+# env: EXPECT=release: v1.2.8 is not the next patch, minor or major version after v1.2.10, the newest release
+status 1	gate v1.2.8 1111
+# env: EXPECT=release: v1.2.12 is not the next patch, minor or major version after v1.2.10, the newest release
+status 1	gate v1.2.12 1111
+# env: EXPECT=release: v1.3.11 is not the next patch, minor or major version after v1.2.10, the newest release
+status 1	gate v1.3.11 1111
+# env: EXPECT=release: dddd is not past v1.2.10, the newest release
+status 1	gate v1.2.11 dddd
+# env: EXPECT=release: eeee is not past v1.2.10, the newest release
+status 1	gate v1.2.11 eeee
+# env: RELEASED=
+# no Checks run, one in progress, and one whose newest run failed after a pass
+# env: EXPECT=release: the newest Checks run of 5555 is absent, not completed success
+status 1	gate v1.2.3 5555
+# env: EXPECT=release: the newest Checks run of 6666 is in_progress null, not completed success
+status 1	gate v1.2.3 6666
+# env: EXPECT=release: the newest Checks run of 7777 is completed failure, not completed success
+status 1	gate v1.2.3 7777
+# no agent-review status, and one that failed
+# env: EXPECT=release: the commit status agent-review of 8888 is absent, not success
+status 1	gate v1.2.3 8888
+# env: EXPECT=release: the commit status agent-review of 9999 is failure, not success
+status 1	gate v1.2.3 9999
+# what GitHub does not answer
+# env: EXPECT=release: GitHub did not answer for the place of aaaa on master
+status 1	gate v1.2.3 aaaa
+# env: FAIL=releases
+# env: EXPECT=release: GitHub did not answer for the releases
+status 1	gate v1.2.3 1111
+# env: FAIL=
+# env: EXPECT=release: GitHub did not answer for the Checks run of bbbb
+status 1	gate v1.2.3 bbbb
+# env: EXPECT=release: GitHub did not answer for the commit statuses of cccc
+status 1	gate v1.2.3 cccc
+# the facts: the newest release, a draft aside, the release of the harness that the commit's .gitmodules mounts, each
+# author once and the open issues without the pull requests
+# env: RELEASED=v0.1.0
+# env: EXPECT={"repository":"example/harness","previous":"v0.1.0","mount":"v0.2.0","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts two
+# a first release
+# env: RELEASED=
+# env: EXPECT={"repository":"example/harness","previous":"","mount":"v0.1.0","contributors":[{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts one
+# env: RELEASED=v0.2.0
+# a mount at a lightweight tag, after an annotated one
+# env: EXPECT={"repository":"example/harness","previous":"v0.2.0","mount":"v0.1.0","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts three
+# a mount at another path, its URL by ssh in capitals
+# env: EXPECT={"repository":"example/harness","previous":"v0.2.0","mount":"v0.2.0","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts elsewhere
+# no mount: a submodule of another repository, no .gitmodules, and a directory where the mount sat
+# env: EXPECT={"repository":"example/harness","previous":"v0.2.0","mount":"","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts other
+# env: EXPECT={"repository":"example/harness","previous":"v0.2.0","mount":"","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts none
+# env: EXPECT={"repository":"example/harness","previous":"v0.2.0","mount":"","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
+silent	facts directory
+# env: RELEASED=
+# a mount at no release, and tags of the harness that cannot be read
+# env: EXPECT=release: unreleased mounts luainkernel/harness at 30a51ce1dcd8e336f4d9cb36ce1e606b10833f1f, which is no release of it
+status 1	facts unreleased
+# env: GIT_CONFIG_GLOBAL=../unread
+# env: EXPECT=release: the tags of luainkernel/harness cannot be read
+status 1	facts two
+# env: GIT_CONFIG_GLOBAL=../gitconfig
+# what GitHub does not answer
+# env: RELEASED=v0.1.0
+# env: FAIL=repository
+# env: EXPECT=release: GitHub did not answer for the repository of this checkout
+status 1	facts two
+# env: FAIL=commits
+# env: EXPECT=release: GitHub did not answer for the commits of the release
+status 1	facts two
+# env: FAIL=releases
+# env: EXPECT=release: GitHub did not answer for the releases
+status 1	facts two
+# env: FAIL=issues
+# env: EXPECT=release: GitHub did not answer for the open issues
+status 1	facts two
+# env: FAIL=
+# the notes: git-cliff, handed the cliff.toml beside the script and never the checkout's, the range of the release
+# and the facts as its extra
+# env: EXPECT=[{"args":"--offline --config harness/cliff.toml --tag-pattern ^v1.2.3$ --tag v1.2.3 --context v0.1.0..2d1a8ced09567a8469cd9b120a38a397374c7d5e","extra":{"previous":"v0.1.0"}}]\nrendered with: --offline --config harness/cliff.toml --from-context -
+silent	notes v1.2.3 two ../later.json
+# env: EXPECT=[{"args":"--offline --config harness/cliff.toml --tag-pattern ^v1.2.3$ --tag v1.2.3 --context 2d1a8ced09567a8469cd9b120a38a397374c7d5e","extra":{"previous":""}}]\nrendered with: --offline --config harness/cliff.toml --from-context -
+silent	notes v1.2.3 2d1a8ced0956 ../first.json
+# env: EXPECT=release: nothing is no commit
+status 1	notes v1.2.3 nothing ../later.json
+# no command, one with an argument missing or past it, and one that does not exist
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+status 2
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+status 2	gate v1.2.3
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+status 2	facts two two
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+status 2	refuse x
+
