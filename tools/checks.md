@@ -956,32 +956,6 @@ first he reads. It and `stacked-guard.sh` read the refs a write names in every s
 `pr-body-guard.sh` reads, the JSON `gh api --input` sends included; beside `--input`, gh sends the fields in
 the query string, so the draft stacked-guard counts there is the JSON's.
 
-`fixups.sh` names the `fixup!`, `amend!` and `squash!` commits of a rev-range, and the `Checks` workflow
-warns of one on a pull request without failing the run: each round of the maintainer's review pushes a
-fixup, and a red run per round filled his mail, 69 of the 96 failed runs from 2026-11-14 to 21.
-
-`discard-guard.sh`, wired before a shell call, refuses a command that writes over a file holding a
-change nobody committed, a checkout or a restore of a path, `git reset --hard`, and a checkout or a
-switch that forces, naming the files: a session that meant to put back its head's version of two
-guards typed `origin/master`, and the edit it had made over them went with no copy left. A defect
-planted to prove a test is a patch reverted with `git apply -R`; `DISCARD_OK=1` writes over files
-known to hold nothing to keep. It refuses too every `git stash` but `git stash list` and `git stash
-show`, a bare one and one that opens on an option included, and `DISCARD_OK=1` does not lift that one:
-the stack belongs to the repository and not to the worktree, and what a command takes from it may be
-another session's (luainkernel/harness#797).
-
-`unanswered.sh <pr>` reads a pull request on GitHub and names each comment a person left there that no
-reply of the session answers: an inline one whose thread holds no later reply of the session's, and one
-of the conversation, or a review's body, that no later comment of the session quotes by its first line
-outside a quote. The session posts from the maintainer's account, so its posts are told from his by the
-note each opens with. #2630's review asked whether the collector could be stopped in an `scx` callback,
-and the answer reached the session's chat alone.
-
-`stage-guard.sh`, wired before a shell call, refuses staging the whole tree, `git add -A`, `--all`, `-u`,
-`--update`, `.` or `:/`, and `git commit -a`: a commit is staged by purpose, and a tree an edit left with
-several changes in it otherwise fuses them under a message that explains one. `STAGE_OK=1` stages a tree
-that holds one change only.
-
 `copies.sh` names each file the index of a checkout adds or changes, and each blob it is handed,
 whose content is that of a file the harness held under `tools/`, `.agents/` or `.claude/hooks/`,
 or as its AGENTS.md or CONVENTIONS.md, at a commit of its history up to the mount's HEAD or its
@@ -1041,79 +1015,6 @@ project's own and are not read. A write through the shell, a redirection, `sed -
 held. Its cases run over a fixture of a project, a layer, the harness's checkout and a checkout with no
 mount, and read the exit status alone, so the message it prints is read by hand.
 
-`scratch-guard.sh`, wired before a shell call, refuses a recursive `rm` of `scratch` itself, of a path one
-component under it, or of everything such a path holds: that is a workflow's scratch directory, where every
-phase of a batch keeps its checkpoints, defect patches and worktrees, and a phase removes its own worktree,
-two components down, never the directory beside it. The build of #2080's run removed `scratch/b2066` whole
-under the runs in flight, and the next build found its defect patches gone (#2123). `SCRATCH_OK=1`
-removes one known to hold nothing of another run's.
-
-`scratchpad-guard.sh`, wired before a shell call and before Write and Edit, refuses a subagent's write of a file at
-the root of the session's scratchpad, the directory the hook input names as `scratchpad_dir`, and names the
-directory of the agent's own to write under, its `agent_id` there. The scratchpad is the one every agent of a
-session is told to use, so an agent that hands `git commit -F` a message, or runs a script by its path, may read
-what another wrote under that name, and a sentence of the prompt does not keep it from doing so. It refuses the root and not every path outside the agent's own
-directory: a root name, `msg` or `body.md`, is the one two agents pick alike, while a directory an agent makes is
-named after its work, and the guard cannot tell that name from another. A write is a Write or an Edit's file and
-what `call_writes` of `commands.sh` reads of a shell call, a redirection, a `cp`, `mv`, `ln`, `install`, `tee`,
-`truncate`, `sed -i` or `dd`, a copy into the scratchpad directory itself among them, since its file lands at the
-root, and a directory copied there is refused with it. A read, the session's own calls, which carry no `agent_id`,
-a write a program makes of itself and an input with no `scratchpad_dir`, which Claude Code sends from
-2.1.257, pass. Its cases give the guard that field with a
-`# scratchpad:` line.
-The prompts of `implement.js` and `review.js` name the unit directory under `args.scratch` for those files.
-
-`message-guard.sh`, wired before a shell call, refuses a `git commit` whose editor copies a message in,
-`GIT_EDITOR="cp <file>"`, or edits the file `-F` reads, when that file holds a line that opens with `#`:
-git cleans a message an editor gave in strip mode, which drops such a line without a word, and an amend!
-for #1917's design note lost "#1905 settles..." that way. `-F` alone keeps it, and so does
-`--cleanup=whitespace`; `MESSAGE_OK=1` commits the message as git cleans it.
-
-`stop-guard.sh`, wired before a TaskStop and a shell call, refuses a stop of what runs that the maintainer
-did not answer a question about: a TaskStop of a task id, and a `kill`, `pkill` or `killall` of the pids
-or patterns its words name, a signal 0 or a list left out, in the session's own thread, unless the
-transcript shows a reply of the session that names the target and asks, with a question mark, followed
-by a message of his, or a message of his that names the target beside a word that orders a stop
-(AGENTS.md, *Deciding what to change*). On 2026-12-20 a session read "vamos terminar a implementacao,
-mas nao vamos fazer a revisao" as an order to stop the review of #500 and stopped it with no question,
-losing 1.36 million tokens read from the cache and a review that had written no finding
-(luainkernel/harness#518). The guard reads the transcript from its end back, through `jq`, and stops at
-the question; it reads that a question was asked and a message followed, not what the question says or
-what he answered, which is the rule's and his. It sees no kill a script runs, nor one whose target a
-variable names, which no question can name and which is refused, so a kill is by the pid or the name.
-A call of a subagent, which has no one to ask, and a transcript that cannot be read pass. Its cases run
-over the transcripts `cases/stop-guard.fixture.sh` writes.
-
-`worktree-guard.sh`, wired before an EnterWorktree, refuses one in the session's own thread while a workflow
-or a background agent of the session is in flight, naming each run. Claude Code holds every subagent of a
-session that entered a worktree to its isolation, those already running among them
-(code.claude.com/docs/en/worktrees, *How Claude Code enforces isolation*): an agent at work in the checkout
-the session left has its next shell call refused, and its run ends with the work unfinished. It reads the
-runs through `runs.sh --agents`: a workflow by the result of its call; a subagent by the fields Claude Code
-keeps beside a result, `async_launched` for one the Agent tool launched, `background` for a forked skill
-that runs in the background and `resumedAgentId` for one a SendMessage resumed, each ended by the
-notification that carries a status or by a stop; and all of them over the transcripts a /clear or a
-compaction ended (`session_chain` of `reader-runs.sh`), since the runs go on. A background command holds no
-agent and passes. A call of a subagent passes: Claude Code 2.1.358 refused an EnterWorktree, by a name or by
-a path, to a subagent started in the repository's checkout, and one pinned to a worktree switches alone, as
-the tool says; a workflow's agent was not tried. It does not read a teammate of an agent team, an agent the
-user resumed from its view, a run a subagent launched, whose record is in the subagent's own transcript, or
-a transcript a /clear ended that stayed in another directory, the session having moved since. A run whose
-end never reaches the transcript, its process gone, stays named, and `git -C` still works on the other tree.
-Its cases run over the transcripts `cases/worktree-guard.fixture.sh` writes.
-
-`implement-guard.sh`, wired before a shell call, refuses a commit in the session's own thread that
-carries code, a path the `code` key of the tree's `.agents/harness.conf` matches, staged before the
-call or by a `git add` in it: an implementation is written by
-implement-issue's agents, whose calls carry the `agent_id` a main thread's never does, so its
-implementer and its review are not the session's. A fixup, a squash and an amend pass, since they
-correct a commit a review reads, and `IMPLEMENT_OK=1` commits one the maintainer asked the session to
-write itself.
-
-`luals-guard.sh`, wired before a shell call, refuses a push whose tree adds, on a line its branch
-introduced against the merge base with `origin`'s trunk, what `luals.sh` reads as a slip; what the branch
-inherited is not the push's to fix. `LUALS_OK=1` pushes a name that is the code's on purpose.
-
 `memory-guard.sh`, wired before a shell call and before Write and Edit, refuses a call that leaves in
 Claude Code's memory, a file under `.claude/projects/<project>/memory/`, a memory of type `feedback`
 when what the call adds names no path of the repository where its lesson lives, `AGENTS.md` or a path
@@ -1167,25 +1068,6 @@ Every later write to such a memory, a typo fixed included, names a path in its o
 a whole memory that names one passes whatever else it adds. Its cases give Write and Edit their whole
 input as JSON, beside a fixture that holds the memories an edit and an append read, and two
 indexes, one 75 bytes under the ceiling and one past it.
-
-`session-dir-guard.sh`, wired before a shell call and before Write and Edit, refuses a call that writes under the
-`/tmp/session-<name>/` of another session, the directory `session-dir.sh` names from the last title of the
-transcript the hook's input carries, a subagent's call carrying its session's, and every call that writes under
-one when the transcript carries no title, saying to `/rename` first. An untitled session, after a compaction,
-took `/tmp/session-<name>/` from the summary it continued from, appended seven decisions of its own to the
-`decisions-items.txt` there and ran `tools/decisions-render.sh`, which rewrote the `decisions.txt` the other
-session hands the maintainer while he had it open: the render writes in the directory it is given, and a
-script a shell runs does not know the transcript of the session that runs it, which only a hook's input
-carries (luainkernel/harness#489). What a call writes is read through `commands.sh`, as `memory-guard.sh`
-reads it: a Write or an Edit's file, a shell call's redirections, the files of `tee`, `touch`, `truncate`,
-`rm`, `mkdir`, `mv` and `sed -i`, the last argument of `cp`, `install` and `ln`, and each argument after
-`decisions-render.sh` in a command, its directory, which it renders in;
-a path is read as `expand` and `landings` give it, `~` and a variable the call assigns expanded, a relative
-one under each directory the call changes to and under its cwd, and resolved, so `..` and a trailing `/` name
-the same directory. A call that only reads another session's directory, a `cat`, a `grep`, a `diff`, passes, and
-so does a write to the session's own. A write by an interpreter or by a script it runs is not read, and nor
-is `cp -t`, `dd of=` or a redirection built in a variable the call does not assign. Its cases give the guard
-two transcripts, a session retitled and one never titled.
 
 `question.sh` reads a message the maintainer sends for a question, a question mark or an opening
 interrogative, and `.claude/hooks/on-prompt.sh`, run as the message arrives (`UserPromptSubmit`), tells
@@ -2039,18 +1921,6 @@ with no `-b`, or a name the shell writes. A push of no refspec or of a source al
 so `git -C <other> checkout master` refuses a push of `HEAD` beside it, and it reads no `&&`: a branch a
 command names stands beside the one its tree has when the hook runs, so a push of `HEAD` from a tree on
 the trunk is refused however the call leaves it.
-
-
-`send-guard.sh`, wired before SendMessage, refuses a message to an agent that a workflow still waits on (the
-implement-issue skill, *Launching agents*), and one to another session whose text names no issue or pull request,
-by `#N` or by its URL. A message leaves no record that a third session can read, and a session that sent a
-finding told the maintainer it had no confirmation of reading: "nao ter confirmacao de leitura eh uma
-justificativa infantil" (2026-12-10). The issue holds what is handed over, who took it and how it ended, so an
-acknowledgement names it too. A recipient is an agent of the session's own where a transcript under its
-`subagents/` has the recipient's id, and `main` is its own conversation; any other is read as a session, an agent
-addressed by a name among them, since the record beside the transcript of each of 122 workflow agents held no name;
-the record of an agent launched otherwise was not seen. The guard reads that a number is there, not that the issue
-holds the finding.
 
 ## Claude Code's wiring
 

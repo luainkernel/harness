@@ -13,7 +13,8 @@
 # no reading of them is. Whether the question says what runs, what it has done, what stopping it loses
 # and what goes on if it is left is the rule's, AGENTS.md; what his answer says is his. A call of a
 # subagent, which has no one to ask, a kill -0 or -l, and a transcript that cannot be read pass.
-# Reads the transcript from the newest message back, and stops at the question.
+# Reads the transcript from the newest message back, and stops at the question. It sees no kill a script
+# runs, and a target a variable names, which no question can name, is refused: a kill is by the pid or the name.
 
 input=$(cat)
 

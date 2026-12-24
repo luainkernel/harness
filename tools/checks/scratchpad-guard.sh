@@ -9,7 +9,9 @@
 # scratchpad_dir: a Write or an Edit, or a shell write as call_writes of commands.sh reads it. Silent
 # (exit 0) on the session's own calls, which carry no agent_id, on a write into a directory of the
 # scratchpad, on a read, where the input names no scratchpad, and on a write call_writes does not read,
-# a program's own among them.
+# a program's own among them. The root alone is refused, since a name there, msg or body.md, is one two
+# agents pick alike, and a directory an agent makes is named after its work; a copy into the scratchpad
+# directory itself lands at the root and is refused too.
 
 input=$(cat)
 

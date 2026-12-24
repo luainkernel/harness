@@ -12,7 +12,8 @@
 # state is read there and no receipt is asked for (AGENTS.md, "Skills"): blocks too a message with a text
 # that names no issue or pull request, #N or its URL, to a recipient other than main and the agents whose
 # transcripts sit under the session's subagents/. An agent of the session's addressed by a name and not by
-# its id reads as a session. Reads the tool call on stdin, and the session's directory from its
+# its id reads as a session. The guard reads that a number is there, not that the issue holds the finding.
+# Reads the tool call on stdin, and the session's directory from its
 # transcript_path, the layout Claude Code writes; where that layout is not found the guard passes.
 
 input=$(cat)
