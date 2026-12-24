@@ -53,3 +53,32 @@ added() {
 		awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }'
 }
 
+# whether <file> is Lua, by its name or, where that has no extension, by its first line
+islua() {
+	[[ $1 == *.lua ]] || [[ ${1##*/} != *.* && $(head -n 1 "$1" 2> /dev/null) =~ ^#!.*[/\ ]lua ]]
+}
+
+# an awk program's luacode(s): the code of the line s of a Lua file, its strings emptied and its comment and
+# long brackets out; one that reads several files sets inlong to 0 at the first line of each
+lua_awk='
+	function luaown(s,   out, ends, i) {
+		while (s != "") {
+			if (inlong) {
+				ends = "]" level "]"
+				if (!(i = index(s, ends))) break
+				s = substr(s, i + length(ends)); inlong = 0
+			}
+			else if (match(s, /(--)?\[=*\[/)) {
+				out = out substr(s, 1, RSTART - 1); level = substr(s, RSTART, RLENGTH); sub(/^(--)?\[/, "", level); sub(/\[$/, "", level)
+				inlong = 1; s = substr(s, RSTART + RLENGTH)
+			}
+			else return out s
+		}
+		return out
+	}
+	function luacode(s) {
+		s = luaown(s)
+		gsub(/"([^"\\]|\\.)*"|\047([^\047\\]|\\.)*\047/, "\"\"", s); sub(/--.*$/, "", s)
+		return s
+	}'
+

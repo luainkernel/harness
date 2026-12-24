@@ -32,26 +32,8 @@ MAXLINES=30 MAXDEPTH=3 MAXBRANCHES=4
 # each top-level function of the Lua on stdin, a named function to the end at column 0, as
 # "name start lines depth branches", read past strings, comments and long brackets
 luafunctions() {
-	awk '
-	function own(s,   out, ends, i) {
-		while (s != "") {
-			if (inlong) {
-				ends = "]" level "]"
-				if (!(i = index(s, ends))) break
-				s = substr(s, i + length(ends)); inlong = 0
-			}
-			else if (match(s, /(--)?\[=*\[/)) {
-				out = out substr(s, 1, RSTART - 1); level = substr(s, RSTART, RLENGTH); sub(/^(--)?\[/, "", level); sub(/\[$/, "", level)
-				inlong = 1; s = substr(s, RSTART + RLENGTH)
-			}
-			else return out s
-		}
-		return out
-	}
-	{
-		code = own($0)
-		gsub(/"([^"\\]|\\.)*"|\047([^\047\\]|\\.)*\047/, "\"\"", code); sub(/--.*$/, "", code)
-	}
+	awk "$lua_awk"'
+	{ code = luacode($0) }
 	!infn && (code ~ /^(local[ \t]+)?function[ \t]+[A-Za-z_][A-Za-z0-9_.:]*[ \t]*\(/ ||
 	          code ~ /^[A-Za-z_][A-Za-z0-9_.]*[ \t]*=[ \t]*function[ \t]*\(/) {
 		if (code ~ /[^A-Za-z0-9_]end[ \t]*$/) next
