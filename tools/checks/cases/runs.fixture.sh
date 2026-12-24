@@ -7,7 +7,8 @@
 # Code records them: none, with no launch; flight, a workflow and a command launched; workflow, one
 # whose notification came; command, one whose notification came; both, each ended; stopped, one the
 # session stopped; monitor, a monitor started, whose events carry no status, and a subagent's hand-back;
-# and unstarted, a notification of a run whose launch the transcript does not hold.
+# unstarted, a notification of a run whose launch the transcript does not hold; and agent, a background
+# subagent launched.
 #
 # Usage: bash tools/checks/cases/runs.fixture.sh <dir>
 
@@ -38,5 +39,6 @@ stop() { result "{\"message\":\"Successfully stopped task: $1 (Implement an issu
 	jq -nc '{type: "user", message: {role: "user", content: "<agent-message from=\"review:1\">done</agent-message>"}}'
 } > monitor
 notify wz9 > unstarted
+jq -nc '{type: "user", message: {role: "user", content: [{type: "tool_result", tool_use_id: "t", content: [{type: "text", text: "Async agent launched successfully."}]}]}, toolUseResult: {isAsync: true, status: "async_launched", agentId: "a1"}}' > agent
 exit 0
 
