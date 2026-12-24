@@ -5,6 +5,9 @@ stay in `CONVENTIONS.md`.
 
 * A subject line or a title is `<area>: <what changes for whoever uses it>`, one plain clause of 60 characters
   at most (`tools/checks/title.sh`). A commit has a body only where the diff does not say what it holds.
+* A commit of a harness that asks a step of the project that moves its mount says it in a paragraph of its
+  body that opens with `BREAKING CHANGE: `: the notes of a release are written from the commits, and put that
+  paragraph under Before upgrading.
 * No session link and no assistant footer in a commit or a pull request beyond the `Co-Authored-By`
   trailer; one that slipped in is removed with a reword. A project whose `replaces` key names `footer`
   keeps the footer its tool writes in a body.

@@ -113,11 +113,12 @@ if [ -n "${GIT_INDEX_FILE-}${GIT_DIR-}" ]; then
 	)
 fi
 
-# the scripts that decide whether the session posts to GitHub, pushes, merges or rewrites, the guards, what
-# they source or run to read a leak or the harness, and write.sh, a path a line from the root of the harness:
+# the scripts that decide whether the session posts to GitHub, pushes, merges, releases or rewrites, the guards,
+# what they source or run to read a leak or the harness, release.sh, the gate of a harness's release, and
+# write.sh, a path a line from the root of the harness:
 # gh_proved reads them, and hook_refused lets no project leave one out of its settings
 harness_gates() {
-	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak}.sh tools/write.sh \
+	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak}.sh tools/{release,write}.sh \
 		tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh
 }
 

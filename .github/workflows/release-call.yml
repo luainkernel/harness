@@ -1,0 +1,145 @@
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+
+# The release of a harness (the release skill), which release.yml here and the one of a private harness that
+# mounts this one call, with the gate, the script and the cliff.toml of the commit of this file. The github
+# context is the caller's, so its event sets the run: the push of a tag publishes its release, a run by hand
+# creates a draft, and a pull request renders the notes only. The caller triggers on those it takes, hands a run
+# by hand its version, and grants contents: write, issues: read, actions: read and statuses: read.
+name: Release call
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version of a run by hand, v<major>.<minor>.<patch>
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Gate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+    outputs:
+      commit: ${{ steps.gate.outputs.commit }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Checkout the harness of this workflow
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: release-harness
+        persist-credentials: false
+    - name: Read the Checks run and the review of the commit
+      id: gate
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version || github.ref_name }}
+      # HEAD is the commit, where the ref is an annotated tag too
+      run: |
+        commit=$(git rev-parse HEAD)
+        bash release-harness/tools/release.sh gate "$VERSION" "$commit"
+        echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  notes:
+    name: Notes
+    needs: gate
+    # the gate is skipped on a pull request alone, and a job after a skipped one runs only under a status function
+    if: ${{ !cancelled() && (needs.gate.result == 'success' || github.event_name == 'pull_request') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # this job runs a downloaded program, so it writes nothing
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      notes: ${{ steps.render.outputs.notes }}
+    env:
+      VERSION: ${{ inputs.version || (github.event_name == 'pull_request' && 'v0.0.0') || github.ref_name }}
+      COMMIT: ${{ needs.gate.outputs.commit || github.event.pull_request.head.sha }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ env.COMMIT }}
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Checkout the harness of this workflow
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: release-harness
+        persist-credentials: false
+    - name: Read the facts from GitHub
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: bash release-harness/tools/release.sh facts "$COMMIT" > "$RUNNER_TEMP/facts.json"
+    - name: Download git-cliff
+      env:
+        GIT_CLIFF_VERSION: 2.14.2
+        GIT_CLIFF_SHA256: 24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4
+      run: |
+        name=git-cliff-$GIT_CLIFF_VERSION
+        archive=$name-x86_64-unknown-linux-gnu.tar.gz
+        mkdir "$RUNNER_TEMP/git-cliff"
+        cd "$RUNNER_TEMP/git-cliff"
+        curl -fsSLO "https://github.com/orhun/git-cliff/releases/download/v$GIT_CLIFF_VERSION/$archive"
+        echo "$GIT_CLIFF_SHA256  $archive" | sha256sum -c -
+        tar -xzf "$archive" --strip-components=1 "$name/git-cliff"
+    - name: Render the notes
+      id: render
+      # no token reaches this step; the delimiter is made after git-cliff ends, so no text of a
+      # commit can hold it
+      run: |
+        PATH="$RUNNER_TEMP/git-cliff:$PATH" bash release-harness/tools/release.sh \
+          notes "$VERSION" "$COMMIT" "$RUNNER_TEMP/facts.json" > "$RUNNER_TEMP/notes.md"
+        cat "$RUNNER_TEMP/notes.md"
+        delimiter=$(openssl rand -hex 16)
+        {
+          echo "notes<<$delimiter"
+          cat "$RUNNER_TEMP/notes.md"
+          echo "$delimiter"
+        } >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish
+    needs: [gate, notes]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # the one job that writes: it checks nothing out and runs nothing that the work fetches
+    permissions:
+      contents: write
+    steps:
+    - name: Create the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version || github.ref_name }}
+        COMMIT: ${{ needs.gate.outputs.commit }}
+        NOTES: ${{ needs.notes.outputs.notes }}
+        # no --target, which GitHub may refuse to this token on a commit whose workflows differ from
+        # master's; --verify-tag refuses a tag that was removed, in place of making it on master
+        KIND: ${{ github.event_name == 'workflow_dispatch' && '--draft' || '--verify-tag' }}
+      # GitHub empties an output that seems to hold a secret, so empty notes stop here
+      run: |
+        [ -n "$NOTES" ] || { echo "the notes are empty" >&2; exit 1; }
+        # a tag moved since its push names a commit this run's gate did not read
+        [ "$KIND" = --draft ] || [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$VERSION" --jq .sha)" = "$COMMIT" ] ||
+          { echo "$VERSION does not name $COMMIT, the commit the gate passed" >&2; exit 1; }
+        printf '%s\n' "$NOTES" | gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" \
+          --title "${GITHUB_REPOSITORY#*/} $VERSION" --notes-file - "$KIND"
+

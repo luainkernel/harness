@@ -1,0 +1,41 @@
+#
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+
+name: Release
+on:
+  # the push of a tag publishes the release of its commit, after the gate (the release skill)
+  push:
+    tags: ["v*.*.*"]
+  # a pull request that changes what renders the notes renders them, and publishes nothing
+  pull_request:
+    paths:
+    - .github/workflows/release.yml
+    - .github/workflows/release-call.yml
+    - cliff.toml
+    - tools/release.sh
+    - tools/checks/project.sh
+  # a run by hand passes the same gate, on the branch it starts on, and creates a draft
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version of the draft, v<major>.<minor>.<patch>
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release
+    # a pull request's run asks for these too, since the called workflow declares them
+    permissions:
+      contents: write
+      issues: read
+      actions: read
+      statuses: read
+    uses: ./.github/workflows/release-call.yml
+    with:
+      version: ${{ inputs.version }}
+
