@@ -10,8 +10,9 @@
 // the commit the merge put on the trunk, the retarget and the restack of each pull request based on the
 // branch, the delete of the branch and the fast-forward of the checkout. The bump, the memory and the
 // report stay with the session. The run stops at the first step that does not go as its prompt says and
-// names the step and what it printed; the merge is the write.sh route's, so merge-guard.sh judges it,
-// in a project that replaces the merge convention too, and one it refuses stops the run.
+// names the step and what it printed; the merge is the write.sh route's, so merge-guard.sh judges it as
+// one the session types, one it refuses stops the run, and where the session's project and the repository
+// merged into each replace the merge convention, the project's own rule gives it.
 //
 // Usage: Workflow({scriptPath: '.agents/skills/implement-issue/land.js', args: {...}})
 //   pr          the pull request
@@ -22,7 +23,8 @@
 //               names, in the checkout the session starts in; default the one of repo's mount, which no rule
 //               matches where the session starts in another repository's checkout
 //   permission  what gives the session the merge, the rule of CONVENTIONS.md, "Patches and commits", or the
-//               maintainer's words; required, and a launch with none merges nothing
+//               project's own where it replaces the merge convention, or the maintainer's words; required, and a
+//               launch with none merges nothing
 //   mount       where the checkout mounts the harness, relative to its top, default its top
 //   project     the path, relative to repo's top, of a project repo mounts beside the harness as a workspace does,
 //               under the projects key of its .agents/harness.conf (tools/checks/project.sh), whose pull request
@@ -120,9 +122,10 @@ expires while the log has no exit line. The step's verdict is that exit status.
 
 The steps, in this order, are sections 0 to 4 of the card, each run as it spells it, by the absolute paths of
 \`${H}tools/\`, but each route of write.sh, which runs through \`${WRITE}\`, the card's \`<write.sh>\`, and through
-no other copy of it, which the session's permission rule does not match: the CI on the head through
+no other copy of it, which the session's permission rule does not match, with no \`cd\` before it, since the merge
+route reads the session's project in the directory its call runs in: the CI on the head through
 \`${H}tools/ci-wait.sh\` (ci), whose exit 3, a head with no run, is ok as
-its exit 0 is, the merge route's guard reading that head, the \`agent-review\` status on the head before the
+its exit 0 is, the \`agent-review\` status on the head before the
 merge, where section 0 sets it (status), the merge through its \`merge\` route (merge), the status on
 the commit the merge put on the trunk, where the pull request is the harness's own and section 5's first
 paragraph says so (merge-status), the retarget and ready of each pull request based on the branch (retarget),

@@ -69,9 +69,10 @@ he read, the messages re-read against it, and it waits for no CI and runs no sui
     MERGE_OK=1 gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f merge_method=rebase -f sha=<head>
 
 A project whose `replaces` key names `merge` keeps a rule of its own in place of this one and of that of tests
-and documentation, and a merge its rule gives and `merge-guard.sh` refuses runs without the `merge` route, and
-so without `land.js`, since the guard judges the route from any project. The steps below then run as after any
-merge.
+and documentation. A merge its rule gives into a repository whose default branch on GitHub names `merge` in its
+`replaces` key too runs through the `merge` route, and so through `land.js`, run from a directory of the project,
+since the route reads that project's key there. Into any other repository `merge-guard.sh` judges the merge
+as it judges any, through the route or typed. The steps below then run as after any merge.
 
 # 1. Read the merge
 

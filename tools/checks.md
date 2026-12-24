@@ -973,10 +973,11 @@ maintainer's words were in the conversation (luainkernel/harness#45). It hands t
 input, the rebase merge it runs, the head named, and runs it only where the guard exits 0, so the
 rule lets through no merge the guard refuses; the command it builds never carries `MERGE_OK=1`, which
 the guard reads in the command alone, and its arguments are held to a repository's name, a number and
-a full SHA. The input names `/` as its directory, since from a project whose `replaces` key names `merge`
-the guard judges no merge into a repository that replaces the convention too: such a project keeps a convention of its own for the merges the classifier
-judges, and the rule takes this route past the classifier. Run from one, the route merged
-luainkernel/harness#870 on a proof that named no commit (luainkernel/harness#410).
+a full SHA. The input names no directory, so the guard reads the session's project in the directory the
+route runs in, as for a merge the session types: from a project whose `replaces` key names `merge`, into a
+repository whose default branch on GitHub names it too, the merge is the project's own rule's to give, unjudged
+here and past the classifier by the rule that allows the route. Every other merge is judged, one into the
+harness from such a project among them.
 
 Its `release-publish` route is how the session publishes a release of the harness: the classifier
 refused its publish of luainkernel/harness v0.1.1 twice on 2026-12-03, as "Destructive or Unwanted
@@ -1058,8 +1059,8 @@ luainkernel/harness#555 it waited for either commit with no end, and the lander 
 three runs of luainkernel/lunatik at c11c0f9d4 ended `action_required` with no check run. GitHub created the
 first run of a head 4 to 14 seconds after its push, over the 131 pushes to an open pull request of
 luainkernel/harness that got one, read on 2026-12-22, so the 100 seconds from the first poll to the sixth
-outlast that start; a run GitHub creates later is `merge-guard.sh`'s to read at the merge, but in a
-judged repository, where it reads no CI.
+outlast that start; a run GitHub creates later is `merge-guard.sh`'s to read at the merge, but where
+it reads no CI, in a judged repository or for a merge it leaves to the project's own rule.
 On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
 `[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
 had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,

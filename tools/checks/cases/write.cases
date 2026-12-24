@@ -28,10 +28,15 @@ status 2	release-publish luainkernel/harness x v0.1.0 key
 status 2	release-publish luainkernel/harness 1 0.1.0 key
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key key
-# under a gh that runs a merge and answers no lookup, a merge the guard does not judge goes through, exit 0:
-# the route has the guard judge it, exit 1, from a project that replaces the merge convention as from any
+# under a gh that sends a merge and answers no lookup but of the harness.conf of example/replaced, which
+# replaces the merge convention, and of example/kept, which holds none, a merge the guard does not judge goes
+# through: from a project that keeps the convention the guard judges each, and from one that replaces it each
+# but into a repository that replaces it too, one whose lookup GitHub does not answer among them
 # env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
 # cwd: kept
 status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key
+status 1	merge example/replaced 1 4444444444444444444444444444444444444444 key
 # cwd: replaced
+named	merge example/replaced 1 4444444444444444444444444444444444444444 key
+status 1	merge example/kept 1 4444444444444444444444444444444444444444 key
 status 1	merge luainkernel/harness 1 4444444444444444444444444444444444444444 key

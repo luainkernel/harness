@@ -317,7 +317,8 @@ is refused.
   trunk, the pull request it merged was reviewed so or merged on its proof (the merged skill, sections
   0 and 5).
 - `merge` merges a pull request by rebase, its head named, only where `checks/merge-guard.sh` passes
-  the merge, whatever convention of merging the session's project keeps, and prints GitHub's answer,
+  the merge from the directory it runs in, which leaves to the project's own rule a merge from a project
+  that replaces the merge convention into a repository that replaces it too, and prints GitHub's answer,
   whose `sha` is the commit the merge put on the trunk (the merged skill, sections 0 and 5).
 - `delete-branch` deletes a merged branch on GitHub, or the branch of a pull request the posting
   account opened and closed unmerged, and only where its tip is the head the pull request merged or
