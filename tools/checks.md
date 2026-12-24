@@ -288,7 +288,10 @@ matches, or a check its `edit`, `advisory`, `commit` or `range` key names; `AGEN
 trees hold name nothing of it. A passage that names none binds every project, so it goes in the harness
 or names what makes it the project's. A Markdown passage is read over the lines the change adds,
 against `CHECK_BASE`, since a sentence appended to a bullet that names the project is a passage that
-names nothing, and a file whole over its text. Where the base does not resolve, as in the first commit of
+names nothing, and a file whole over its text. An edit that leaves its lines with no more letters than those
+it replaces adds no passage: a cut that takes the project's name out of a passage already there writes no
+lesson. The check counts letters alone, so a new passage written over a longer one passes too, and the review
+reads it. Where the base does not resolve, as in the first commit of
 a repository, every line is one the change adds, since `added()` of `added.sh` answers `all` there, for
 each check that sources it (luainkernel/harness#557).
 
@@ -306,7 +309,7 @@ that one. At the pin Lunatik
 holds it names, among others, passages of its `kernel.md`, `c.md` and `api.md`. Its cases run over
 projects with a bullet that names nothing, one that names the project, a file, `lib/`, a path its `api`
 key matches, a check and a file of its tools, one that names what the harness holds too, a bullet
-already there, one the change appends to, one it rewords, new files of each of the four paths, the
+already there, one the change appends to, one it makes longer, one it makes shorter, new files of each of the four paths, the
 index against the working tree, the first commit of a project, a project of a workspace read through its own
 `.agents/harness.conf`, through its worktree's and through the workspace's file for it, a layer whose `own`
 key marks a path the harness holds too, and the harness's own checkout.

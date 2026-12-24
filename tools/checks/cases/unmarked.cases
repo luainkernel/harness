@@ -25,9 +25,20 @@ silent	AGENTS.md
 # a line the change adds to a bullet is read alone: a sentence that names nothing fails though the bullet names the project
 # cwd: partial
 fails	AGENTS.md
-# a bullet the change edits is a passage it adds, unless the line it edits names something
-# cwd: touched
+# a bullet the change edits is a passage it adds where the edit makes it longer, unless the line it edits
+# names something, and one already there where it does not, though the edit takes out the project's name
+# cwd: longer
 fails	AGENTS.md
+# cwd: touched
+named	AGENTS.md
+# cwd: cut
+named	AGENTS.md
+# a bullet the change adds fails beside one it cuts
+# cwd: cutadded
+fails	AGENTS.md
+# a script is read whole, and one the change only cuts is already there
+# cwd: script
+named	tools/checks/own.sh
 # cwd: touchedmarked
 silent	AGENTS.md
 # a rule, a skill and a script of the project that name nothing fail, and the ones that name the project do not; a
@@ -51,6 +62,8 @@ fails	AGENTS.md
 # cwd: unstaged
 silent	AGENTS.md
 # cwd: stagedmark
+silent	AGENTS.md
+# cwd: stagedcut
 silent	AGENTS.md
 # env: CHECK_STAGED=
 # the harness's own checkout holds what binds every project
