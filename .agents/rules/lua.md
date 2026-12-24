@@ -39,6 +39,9 @@ paths:
 * Dispatch over a type or a key uses a table whose handlers are declared in place —
   `function codecs.string(format)` — not an if/elseif chain. Look the handler up once and guard the
   result with `== nil`; a looked-up constructor is named `new`, never the same name as what it builds.
+  A step only some rows take is a function each row names, `kinds[kind].keyof(spec)`, never a flag of the
+  row an `if` in the caller tests, `if not kinds[kind].keyless`: a kind that differs then adds a row and
+  leaves the caller as it is. `lua-style.sh` names the test.
 * A value with a default is `x or d`, wherever `x` cannot be `false`: where `false` reaches `x` and means
   something other than nil, the `if` stays. An `if` that sets one target in each arm, and two returns that
   differ in one value, are one assignment or one return whose value is that choice, `x and a or b` where `a`

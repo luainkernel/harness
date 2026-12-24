@@ -16,6 +16,8 @@
 # which the host key of the project's .agents/harness.conf names, and the change adds against CHECK_BASE,
 # since a cache buys nothing in code that runs once; an if over one value whose arms are one assignment each,
 # which is `x or d` or one assignment of the choice, named where the change adds it;
+# an if that tests a field of a table's row, if kinds[kind].keyless, or a local that holds one, which the row
+# answers with the function that does the step, named where the change adds it;
 # a parameter or a local of one letter that the change adds, past the index or the key and value of a for
 # and the o of local o = self:new(), which is a word for what it holds, frame in place of f; and
 # a block of four lines or more that the change adds against CHECK_BASE and a script beside it
@@ -172,6 +174,18 @@ for file in "$@"; do
 		else if (arms == 2 && second == first)
 			flag(n, "an if that sets " first " in each arm is one assignment whose value is the choice, x or d or x and a or b (.agents/rules/lua.md)")
 	}
+	# the field of a row a condition tests for its truth, `kinds[kind].keyless` or a local that holds one, or ""
+	function rowflag(s,   before, after, name) {
+		gsub(/"([^"\\]|\\.)*"|\047([^\047\\]|\\.)*\047/, "\"\"", s); s = " " s " "
+		while (match(s, /[A-Za-z_][A-Za-z0-9_.]*(\[[A-Za-z_][A-Za-z0-9_.]*\]\.[A-Za-z_][A-Za-z0-9_]*)?/)) {
+			name = substr(s, RSTART, RLENGTH); before = substr(s, 1, RSTART - 1); after = substr(s, RSTART + RLENGTH)
+			if ((name ~ /\]/ || (name in held_flag)) && before !~ /[]A-Za-z0-9_.:#=~<>+*\/%-][[:space:]]*$/ &&
+			    after ~ /^[[:space:]]*(\)|and[^A-Za-z0-9_]|or[^A-Za-z0-9_]|$)/)
+				return name ~ /\]/ ? name : held_flag[name]
+			s = (name ~ /^(and|or|not)$/ ? " " : "@") after
+		}
+		return ""
+	}
 	# an if of one line, as `local n = t[k]; if n then t[k] = n + 1 else t[k] = 1 end`
 	function oneline(s, n, fresh,   i, j, test) {
 		if (!match(s, /(^|;)[[:space:]]*if[[:space:]]/) || !sub(/[[:space:]]+end$/, "", s)) return 0
@@ -261,6 +275,17 @@ for file in "$@"; do
 
 		# if not x then x = d end, if x then t = a else t = b end: an if over a value that assigns in its arms
 		stmt = code; gsub(/^[[:space:]]+|[[:space:]]+$/, "", stmt)
+		# if kinds[kind].keyless then, if indexed then over local indexed = kinds[kind].indexed, until the function ends
+		if (code ~ /^(end|local function|function)/) split("", held_flag)
+		if (match(stmt, /^local[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*[A-Za-z_][A-Za-z0-9_.]*\[[A-Za-z_][A-Za-z0-9_.]*\]\.[A-Za-z_][A-Za-z0-9_]*$/)) {
+			field = stmt; sub(/^[^=]*=[[:space:]]*/, "", field)
+			name = stmt; sub(/^local[[:space:]]+/, "", name); sub(/[^A-Za-z0-9_].*$/, "", name); held_flag[name] = field
+		}
+		if ((every || (NR in mine)) && match(stmt, /^(else)?if[[:space:]]/)) {
+			test = substr(stmt, RLENGTH + 1); sub(/[[:space:]]then([[:space:]].*)?$/, "", test)
+			if ((field = rowflag(test)) != "")
+				flag(NR, "an if tests " field "; the row names the function that does its step, and the caller calls it (.agents/rules/lua.md)")
+		}
 		if (stmt != "") {
 			held = 0
 			if (ifs) {
