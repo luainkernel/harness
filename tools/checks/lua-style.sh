@@ -87,10 +87,7 @@ hosted=$(project_conf host)
 for file in "$@"; do
 	[ -n "$generated" ] && [[ $file =~ $generated ]] && continue
 	[ -n "$vendored" ] && [[ $file =~ $vendored ]] && continue
-	case "$file" in
-		*.lua) ;;
-		*) [[ ${file##*/} != *.* && $(head -n 1 "$file" 2> /dev/null) =~ ^#!.*[/\ ]lua ]] || continue ;;
-	esac
+	islua "$file" || continue
 	[ -f "$file" ] || continue
 	host=0
 	[ -n "$hosted" ] && [[ $file =~ $hosted ]] && host=1
