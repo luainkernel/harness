@@ -12,7 +12,7 @@
 # harness's own checkout of the project argument's where it names one and the hook's cwd's where repo is
 # absent, as review.js takes them, with none where that checkout cannot read the change, as
 # pr-body-guard.sh reads a post. A text one of the reader's cases holds is let through, since those cases
-# are texts the maintainer refused and the reader is proved on failing them (tools/checks.md). A launch of
+# are texts the maintainer refused and the reader is proved on failing them (body-read.sh). A launch of
 # an issue's body, which args.issues marks, passes: both checks hold the form of a pull request. A body or a
 # title the run returns is not read here, since the prompts of its reviewer and its writer hold them to both
 # checks. Reads the tool call on stdin.

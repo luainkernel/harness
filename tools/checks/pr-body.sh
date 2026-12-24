@@ -5,8 +5,8 @@
 #
 # Checks a pull request body against the pr-prep skill. It asks for at most four
 # paragraphs outside its fenced examples, the first one the failure or the need in one plain sentence, no em dash, no "Test plan" section,
-# no failure named as a flake (untraced.sh), no plan on a third party before the session's own access
-# failed (own-access.sh), and a body tied to an issue in words GitHub
+# no failure named as a flake (untraced.sh), no decision handed over without the three (decision.sh), no plan
+# on a third party before the session's own access failed (own-access.sh), and a body tied to an issue in words GitHub
 # does not act on (Part of, Top of, Bottom of, Answers, reported as) closes one or names
 # the one it leaves open (closing.sh), no session link, and no footer an assistant appends, which a
 # Co-Authored-By trailer on the commit replaces. With the files the change carries, a
