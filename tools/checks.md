@@ -334,7 +334,10 @@ license line fails every subject and every file otherwise.
 modifies, renames or changes the type of, links and submodules aside, and the commit checks over its
 commits, the harness's and the project's own its `.agents/harness.conf` names under `advisory` and
 `commit`: the list the `Checks` workflow annotates a pull request with, and the one
-`tools/review-packet.sh` hands a review.
+`tools/review-packet.sh` hands a review. `kthread.sh`, `copied.sh`, `deferral.sh` and `core-helper.sh` read the
+project's own code, which its `code` key names, and a project with no such key passed each of them with nothing read
+and nothing said: over a change of C or Lua there, `advisory.sh` says so. At edit time `on-edit.sh` does not,
+since the line would come back at each edit.
 
 A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
 `luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
@@ -568,7 +571,9 @@ answer to a release in atomic context; the commit body names the refusal each li
 names less `generated`, `vendored` and `tests`, for three in a row inside a function, 30 characters or more and two of
 them calls, that the same file, another of its language or one of a repository beside the tree already spells in the
 same order, read with the arguments left out, but the constants a Lua call names, which say what the step does; the line that names a Lua
-function counts as one of the three. The sequence is one helper, in C in the header its `helper` key names when its calls are the core's, as `lunatik_pushfail`
+function counts as one of the three. A field of a table constructor is a value and no step, so its lines are passed over,
+but for those of a function the table holds: two constructors that fill their fields by the same calls repeat
+no step. The sequence is one helper, in C in the header its `helper` key names when its calls are the core's, as `lunatik_pushfail`
 spells `lua_pushnil`, `lunatik_pusherrname` and `return 2` in luainkernel/lunatik, where three bindings
 wrote them each on its own. In Lua, three handlers of luaebpf's compiler spelled a jump and the state it carries, which
 one helper now holds. The repositories beside a tree are its submodules and,

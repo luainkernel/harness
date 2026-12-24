@@ -45,6 +45,11 @@ named	bracketed-base bracketed-head
 named	dashed-base dashed-head
 # cwd: dashedshort
 silent	dashedshort-base dashedshort-head
+# C or Lua of a project that names no code key is told which checks read none of it, and a change of neither is not
+# cwd: keyless
+named	keyless-base keyless-head
+# cwd: neither
+silent	neither-base neither-head
 # and git is given a path as it is: a long function a renamed file already held is not named where git quotes its
 # new name, nor a line that stands in a file whose name is a pattern that another edited file matches
 # cwd: escaped

@@ -97,5 +97,13 @@ luafn leave 'report(2)' 'os.exit(2)' > lua/lib/renamed.lua
 printf 'frame:jump(2)\nlocal at = frame:reach(2, state)\nreturn at\n' > lua/lib/scope.lua
 { echo 'local function text()'; echo '	--[['; jump inner 3 | sed 1d | sed '$d'; echo '	]]'; echo 'end'; } > lua/lib/text.lua
 luafn second 'queue:push(2)' 'queue:flush()' 'return queue' > lua/lib/c.lua
+# <n> in a table of a function: calls that fill its fields, and the body of a function a field holds
+fields() { luafn "$1" 'return {' "	name = text:lower($2)," "	size = text:len($2)," "	tail = text:rep($2)," '}'; }
+held() { luafn "$1" 'return {' '	run = function()' "		wheel:turn($2)" "		wheel:brake($2)" '		return wheel' '	end,' '}'; }
+{ fields one 1; fields two 2; } > lua/lib/fields.lua
+{ held one 1; held two 2; } > lua/lib/held.lua
+# and the steps past a table, with a loop and a condition before it
+past() { luafn "$1" 'for i = 1, 2 do if i then i = {} end end' 'local t = {' "	a = $2," '}' "door:open($2)" 'door:close()' 'return door'; }
+{ past one 1; past two 2; } > lua/lib/past.lua
 printf 'local tail\n' >> lua/lib/old.lua
 
