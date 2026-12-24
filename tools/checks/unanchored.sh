@@ -11,6 +11,10 @@
 # top of that commit, as a fixup of another account's pull request is, has the lines it removes or
 # inserts beside; one in it, read only where its subject is a fixup!, squash! or amend!, those it adds
 # that are still there; a commit that is neither is not read.
+# It reads a finding by its link alone: one with no fixup linked passes, as does one in a file GitHub sends no
+# patch for, and one whose fixup changes no line of the diff stays in the body. A comment posted before the review
+# is not read, so the body drops the link that comment carries. review-post-guard.sh runs it over a review as it
+# is submitted, and not over a PUT of a posted review's body, which takes no comment.
 # Usage: GH_TOKEN=... bash tools/checks/unanchored.sh <owner/name> <number> <commit or ""> <file>...
 # Prints <path>:<line>: <URL> for each, the first such line, and exits 1; exits 2 when what a link
 # changes cannot be read.

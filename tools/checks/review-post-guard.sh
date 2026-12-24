@@ -14,7 +14,10 @@
 # reads, it blocks too: a review's event other than COMMENT, by gh pr review or gh api, the deletion of a
 # comment or a review, by gh api or gh's --delete-last, and that of an issue, by gh issue delete, unless the
 # write runs under ACT_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered
-# that act in his own words. A dismissal
+# that act in his own words. The marker lifts no check of a text, and a call that holds an act carries it before
+# each of its writes of a review or a comment and each deletion of an issue. On a pull request's reviews and a
+# pending one's events, an --input that the same command writes, or that this cannot read, counts as an act.
+# A dismissal
 # carries a message and is read as a text; a GraphQL mutation and a curl write are pr-body-guard.sh's.
 # Reads the command field of the raw hook input through commands.sh: the
 # description beside it and the commands chained with the post are not the post. A script
@@ -25,13 +28,16 @@
 # --body-file, --input) and run through machine-leak.sh, since a review comment
 # is how the machine escaped into GitHub before any file did, and through the
 # check that every text, the review body and each inline comment, opens with
-# GitHub's note that an LLM wrote it, since the account it posts under is the
-# maintainer's. A text names no repository GitHub, asked with the
-# credential the command carries, does not answer as public, but where it is posted to a
-# private one. The raw input is not scanned: it carries the working directory
+# GitHub's note that an LLM wrote it, "> [!NOTE]" and, on the next line, "> This review was written by an LLM,
+# not a human.", with "This comment" in a comment or a reply, since the account it posts under is the
+# maintainer's and an inline comment stands alone in the conversation. A text names no repository
+# GitHub, asked with the credential the command carries, does not answer as public, but where it is
+# posted to a private one. The raw input is not scanned: it carries the working directory
 # on every command, so a scan of it would fire on every post. Text the guard
-# cannot read, passed inline or on stdin, is refused rather than skipped, and so
-# is a comment given to gh's close or reopen, which no file carries.
+# cannot read, passed inline or on stdin, or named by a body flag with no path or
+# by a process substitution, is refused rather than skipped, and so is a comment
+# given to gh's close or reopen, which no file carries. Every body flag of a
+# write is read, since gh posts the last.
 
 input=$(cat)
 

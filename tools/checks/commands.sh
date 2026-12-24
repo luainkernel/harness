@@ -3118,7 +3118,11 @@ landings() {
 # line not read and a line that a \ ends joined to the next: gh's writes of its pr, issue and release
 # commands; gh api with a method other than GET, or with a field and no method, a graphql one only where
 # the script holds a mutation; curl to api.github.com with such a method or with data; and a git push but one
-# whose words show that it goes elsewhere
+# whose words show that it goes elsewhere, since a test runner ships the tree under test to a machine by such a
+# push. The words of a push to a remote's name or to a whole repository the shell writes do not show that, nor
+# do those of one with an option whose value may be the next word, as --receive-pack <program> and not
+# --receive-pack=<program>, or with --recurse-submodules, which pushes each submodule to its own remote. A line
+# that only quotes a write is printed too
 SCRIPT_WRITE='
 # the words of s up to the first |, ; or & outside quotes, each quote dropped and each blank in one read as _
 function words(s,   i, c, q, out) {
@@ -3212,7 +3216,14 @@ script_harness() {
 # (script_harness). A program word that is a path is read where it is a script a shell's shebang opens. A
 # script the call writes or makes before it runs is no file to read yet, so the call's own text is read in
 # its place, where a heredoc or an echo holds what the script will. One whose name the shell writes, or whose
-# directory a cd the guard cannot read leaves unknown, is refused
+# directory a cd the guard cannot read leaves unknown, is refused.
+# Not read: a script that a script runs; one a pipe feeds, or bash -s with a <; one that another program runs, as
+# find -exec, python or make; a path the shell writes that no shell is given, "$D"/post.sh; a file already there
+# that the same call writes by cp, mv, tee or sed -i; one the call makes of a text it does not hold, git show
+# <ref>:post.sh > post.sh; a write no line shows, "$GH" api or one spread over an array; a push whose host is
+# GitHub only by a value the script reads from the environment or a command, by an alias of the ssh
+# configuration or by an insteadOf of git's; and the submodules that git's submodule.recurse or
+# push.recurseSubmodules adds to a push
 script_guard() {
 	local input=$1 guard=$2 cwd written command dir kind word path file why script github found
 	case $(command_words "$input") in
