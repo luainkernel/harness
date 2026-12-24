@@ -262,7 +262,7 @@ for cases in "$@"; do
 			PreToolUse:0|none:0) got=pass ;;
 			*:0) got=silent
 				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; }
-				[ "$event:$form" = PostToolUse:printed ] && printf '%s' "$out" | jq -e --arg printed "$sent" \
+				[ -n "$out" ] && [ "$event:$form" = PostToolUse:printed ] && printf '%s' "$out" | jq -e --arg printed "$sent" \
 					'.hookSpecificOutput.updatedToolOutput.stdout | strings | . != $printed' > /dev/null 2>&1 && got=redact ;;
 			*) got="status $rc" ;;
 		esac
