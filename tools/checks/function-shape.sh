@@ -17,7 +17,8 @@
 # not track; CHECK_ALL=1 reads every function. What the generated and vendored keys of the project's
 # .agents/harness.conf name, the build's output and code another project wrote, is not read.
 # Annotates, does not fail: a lock retaken after a wait is a shape the reader decides on, and the
-# line names where to look.
+# line names where to look. The review answers each line with the function's jobs listed, and the fixup that
+# splits them or the reason they are one.
 #
 # Usage: [CHECK_BASE=origin/master] bash tools/checks/function-shape.sh <file.c|file.lua>...
 

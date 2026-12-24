@@ -5,7 +5,9 @@
 #
 # Names what lua-language-server reports at its warning level in the Lua files given, read with the
 # tree's .luarc.json: a local or a function declared and never read, and a global assigned where a
-# local was meant. The tree is checked once, as the editor opens it, so a name another directory declares
+# local was meant; a require nobody reads loads its module into the kernel for the runtime's life. That
+# configuration turns off what the server infers about types the bindings' C never declares to it, and says
+# why beside each. The tree is checked once, as the editor opens it, so a name another directory declares
 # resolves, and only the files given are reported, but what the generated and vendored keys of the project's
 # .agents/harness.conf name. Silent without a Lua file; says so when the server is absent. The server does
 # not read a file whose name, or a directory's on its path, holds a colon, so nothing is reported for it.

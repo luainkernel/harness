@@ -9,9 +9,11 @@
 # the reason a block's members share belongs in the commit body. A line above one predicate of
 # a run of them, or on one member of a struct, has a reader look for what is special about it.
 # A comment counts when it trails the definition's line or stands alone on the line
-# above it; a blank line or any other line ends the block, and LDoc blocks are left out.
+# above it; a blank line or any other line ends the block, and LDoc blocks are left out. In Lua it opens
+# outside the strings of its line (comment.sh).
 #
-# Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the lines the
+# Heuristic: it nudges at edit time and in review, it does not rewrite, since a definition can hold the one
+# constraint its siblings do not. Reads the lines the
 # diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not
 # track; prints one finding per line and exits 1 when there are any. Files outside its scope
 # are skipped silently, so callers can pass any path.

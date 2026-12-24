@@ -23,6 +23,16 @@
 # a block of four lines or more that the change adds against CHECK_BASE and a script beside it
 # carries too, which is a module both require.
 #
+# What each leaves alone: two registrations that share three fields can be two different hooks. A require in
+# a long string or a comment is text, and a line's code ends at its comment, found outside the strings
+# (comment.sh). No alias is a constant the module exports, a field in capitals, a module taken as
+# require("linux.xdp").action or a value computed from a field. An if whose arm does more than assign, that
+# tests more than the value or that returns the default is not named; one where a false reaches the value and
+# means something is, and is answered with that. A row's field compared, called or indexed is not named, nor
+# one read through a local that holds the row; a row that keeps a state and not a kind, runs[id].done, is
+# named, and is answered with that. A one letter name already in the file is not named, and a parameter list
+# split over several lines is not read.
+#
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Prints
 # one finding per line and exits 1 when there are any; files outside its scope
 # are skipped silently, so callers can pass any path.

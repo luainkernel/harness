@@ -15,7 +15,11 @@
 # body's to say. In C and Lua, one statement carries one comment, above it or on its line. The file
 # header, LDoc blocks and doc-only comments are outside the rules; so are the
 # unindented notes between Lua functions, and a shell script's narrative, which
-# the Tests rules ask for.
+# the Tests rules ask for. A braceless if and the line under it are one statement, and a comment opens at the
+# first opener outside the strings of its line (comment.sh).
+#
+# A comment on a condition that says what it tests is a predicate not named yet, which no read of the line
+# tells from one that gives the branch its reason, so the review reads each.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Prints
 # one finding per line and exits 1 when there are any; files outside its scope
