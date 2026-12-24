@@ -774,7 +774,7 @@ path to one.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
-`release-publish` and `delete-branch`, each the script of that name under `tools/write/`, run with the
+`release-publish`, `release-tag` and `delete-branch`, each the script of that name under `tools/write/`, run with the
 arguments it takes through the guard it runs. It refuses a route it does not list, so the one rule that
 names it runs no script of the tree but those. A narrow `permissions.allow` rule, which auto mode keeps
 where it drops `Bash(*)`, runs it with no classifier, and a `GH_TOKEN=` before the command is past what a
@@ -836,6 +836,12 @@ since its merges took neither, but one whose CI failed stays refused. Both guard
 runs and not the check runs, which GitHub gives a fine-grained token no permission for, and
 `release-guard.sh` names in its refusal a lookup GitHub did not answer. Its arguments are held to a
 repository's name, a number and a tag.
+
+Its `release-tag` route is how the session releases a harness: it creates the tag on GitHub, whose push
+`release-call.yml` publishes. It takes a repository of the harness's name alone, a release of any other being
+no tag's to publish, and a full SHA whose tree holds `release.yml`, and runs `release.sh gate` over that repository
+first, so no tag is left on a commit that starts no run or that the workflow refuses; the workflow runs the gate
+again, which a tag pushed by hand passes too.
 
 `release-guard.sh`, wired before a shell call, refuses a command of the session's own that publishes a
 release: `gh release create` or `new` with no `--draft`, `gh release edit --draft=false`, a `gh api` POST
