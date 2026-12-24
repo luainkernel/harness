@@ -1656,7 +1656,9 @@ of his, a question among them, but `auto`, `auto off` and `continue`, and no not
 message of another session or prompt Claude Code words for him, on a permission he grants or a usage
 limit that resets: it appends an entry to `orders.txt` of the session's directory, mode 600,
 since a message holds what he pasted, `O1 <date> <time>` over his words, each line behind `> ` so that
-none reads as a verdict, and tells the turn the ID. A session with no name keeps its entries under the
+none reads as a verdict, and tells the turn the ID, and to write a decision the message takes in the
+issue it decides, the document it changes or an issue of its own, before the conversation that holds it
+is summarized. A session with no name keeps its entries under the
 project's `scratch/orders/`, by its process, until it has one. The session writes one line under each
 entry: `task`, work done once; `question`, answered in the reply; `rule <owner>/<repo>#<N>`, how work is
 done from then on, with the pull request that lands it; or `rule text <owner>/<repo>#<N>: <reason>`, a
@@ -2234,7 +2236,10 @@ CONVENTIONS.md's.
 `compact`), prints into its context the rules a compacted session broke, each read from AGENTS.md or
 `.agents/rules/` by the words it opens with, so the hook keeps no copy: what the session corrected
 before the compaction survives only in the summary. A rule reworded past its opening is named
-instead of printed, and the hook's list follows it. It names too the hand-off the session wrote under
+instead of printed, and the hook's list follows it. It then sends the session to where the maintainer's
+decisions were written, since the summary does not keep them, and has a limit the summary gives as his
+stand only with its source, since a summary listed the session's own caution among his limits.
+It names too the hand-off the session wrote under
 its process and its id, which a compaction keeps, to read before anything else. And it asks for the
 hand-off and a restart of the process where the compaction came under the hand-off limit, which
 `context.sh` reads with `COMPACTED` set: from the last request, which is the one the compaction replaced

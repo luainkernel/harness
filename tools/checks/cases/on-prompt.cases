@@ -67,6 +67,14 @@ silent	<task-notification>\n<status>completed</status>
 inject	Foi uma falha extremamente grave, vc deve previnir que isso aconteça novamente.. check, hook, não sei como.. mas algum mecanismo que enforce
 inject	A guarda é para vc não ter levado isso para base, quando pedi explicitamente
 inject	merge 2214
+# a decision the message takes is written where the reply names, and what carries no words of his asks for none
+# env: BASH_ENV=said.sh
+# env: FOUND=and the reply names where
+inject	D3 B
+inject	faz sem o cache, nao quero a opcao A
+silent	continue
+silent	<task-notification>\n<status>completed</status>
+# env:
 silent	continue
 silent	Continue
 silent	\ncontinue\n

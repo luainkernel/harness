@@ -8,7 +8,8 @@
 # cited a rule it had not read and asked the maintainer what the conventions settle; and a summary can
 # list a caution of the session's own among his limits. This prints the rules for these into the context
 # as the tree states them now, each read from its file by the words it opens with, so the hook keeps no
-# copy of them; a rule it cannot find is named instead.
+# copy of them; a rule it cannot find is named instead. It then says where his decisions are read, and
+# that a limit the summary gives as his stands only with its source.
 
 root="$(dirname "$0")/../.."
 rules='AGENTS.md|**Verify, do not assume.**
@@ -30,6 +31,8 @@ while IFS='|' read -r file opening; do
 		printf '\nThe rule opening with "%s" is not in %s; .claude/hooks/on-compact.sh names it.\n' "$opening" "$file"
 	fi
 done <<< "$rules"
+
+printf '\nThe decisions the maintainer took are read where they were written, an issue, a document or the memory, before the summary is acted on; one the conversation alone held is written now, and the reply names where. A limit the summary gives as his stands only with its source, an issue, a document, the memory or his words with their date: one with none is the session'"'"'s own caution, and is never told as his.\n'
 
 # the hand-off on-prompt.sh names for this process and session, which a compaction keeps
 command -v jq > /dev/null || exit 0

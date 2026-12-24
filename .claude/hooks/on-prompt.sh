@@ -17,8 +17,8 @@
 # session keeps its hand-off current and goes on, read on a notification too, and Claude Code compacts
 # it in place of his clear. Each message of his but those, "continue" and the prompts
 # Claude Code words for him is recorded by tools/checks/orders.sh in the session's orders.txt, its
-# verdict asked of the turn. The checks are plain path-taking scripts
-# (tools/checks.md), this only translates.
+# verdict asked of the turn, and the place a decision it takes is written in, since one the conversation
+# alone holds goes with it. The checks are plain path-taking scripts (tools/checks.md), this only translates.
 
 input=$(cat)
 command -v jq > /dev/null || exit 0
@@ -55,7 +55,7 @@ else
 	# no order of his: "continue", and what Claude Code words for him on a permission he grants or a limit that resets
 	if ! grep -qxiE 'continue|Permissiongrantedforthisexactcommandonly,.*|Yourclaude\.aiusagelimithasreset\..*' <<< "$bare"; then
 		order=$(bash "$checks/orders.sh" --record "$(bash "$checks/session-dir.sh" "$transcript")" "$prompt" "$transcript")
-		[ -z "$order" ] || ctx="${ctx:+$ctx }[orders] This message is ${order% *} of ${order#* }: before the turn ends, write its verdict under it, one line: task; question; rule <owner>/<repo>#<N>, for how work is done from now on, the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>."
+		[ -z "$order" ] || ctx="${ctx:+$ctx }[orders] This message is ${order% *} of ${order#* }: before the turn ends, write its verdict under it, one line: task; question; rule <owner>/<repo>#<N>, for how work is done from now on, the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>. A decision it takes, a requirement, a choice between options, a refusal or a base to start from, is written before the turn ends in the issue it decides, the document it changes or an issue of its own, and the reply names where."
 	fi
 	[ -n "$(bash "$checks/question.sh" "$prompt")" ] &&
 		ctx="${ctx:+$ctx }"'[question] The maintainer asked, and did not direct: the reply opens on the answer to the question as he asked it, a "why" (pq, por que) answered by the cause and not by what will be done about it, and the turn takes no step the question opens. No edit, commit, push, workflow, agent or GitHub write he has not ordered and no convention gives the session; a step the answer recommends is proposed with its decision, not taken. Work an earlier order or a convention gives the session goes on: the step the question finds ready, a merge whose CI passed among them, is taken in this turn, after the answer, with no go awaited. A question mark after text that directs, "...; entendido?", still asks: say what you would do and wait for the go.'

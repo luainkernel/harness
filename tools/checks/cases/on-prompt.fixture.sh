@@ -8,7 +8,9 @@
 # session whose last reply ended on the clear notice: ended.jsonl, with no message after it,
 # notified.jsonl, where the notification that woke it is written, spoken.jsonl, where a message of the
 # maintainer's follows, and plain.jsonl, whose last reply ended on no notice; and titled.jsonl, a session
-# whose directory under /tmp, a link to one here, holds the orders.txt its messages are recorded in.
+# whose directory under /tmp, a link to one here, holds the orders.txt its messages are recorded in; and
+# said.sh, which a case names as its BASH_ENV to have what the hook prints only where it holds $FOUND, as
+# the hook's own trap takes the place of the one named.sh sets.
 #
 # Usage: bash tools/checks/cases/on-prompt.fixture.sh <dir>
 
@@ -28,6 +30,10 @@ notice=$'Hand-off written.\n\n---\n\n# 🧹🧹🧹 THE SESSION CAN BE CLEARED �
 title=on-prompt-cases-${1##*/} # a run's own: two runs at once would share a link
 find /tmp -maxdepth 1 -name 'session-on-prompt-cases-*' -xtype l -delete # the links of runs that ended
 jq -nc --arg title "$title" '{type: "custom-title", customTitle: $title}' > "$1/titled.jsonl" || exit 1
+cat > "$1/said.sh" << 'EOT' || exit 1
+unset BASH_ENV
+jq() { case $* in *hookSpecificOutput*) command jq "$@" | grep -F -- "$FOUND" ;; *) command jq "$@" ;; esac; }
+EOT
 mkdir "$1/session" && ln -sfn "$1/session" "/tmp/session-$title" || exit 1
 exit 0
 
