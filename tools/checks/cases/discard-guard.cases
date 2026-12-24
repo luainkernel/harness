@@ -12,6 +12,20 @@ block	git checkout origin/master tools/checks
 block	git checkout .
 block	git checkout HEAD -- lib/luaset.c
 block	git checkout -f other
+# a forced checkout, its -f among other letters or beside a new branch, writes over the whole work tree
+block	git checkout -qf
+block	git checkout -fq other
+block	git checkout -f -b topic
+block	git checkout -b topic -f
+block	git checkout -fb topic
+block	git checkout -f --orphan topic
+block	git switch -qf other
+block	git switch -fq other
+# past a -b the letters name the branch
+pass	git checkout -bf
+pass	git checkout -bfix
+pass	git checkout -qbfix
+pass	git switch -cf
 block	cd tools && git checkout -- checks
 block	git -C tools checkout -- checks/crash-guard.sh
 # a global option of git that takes its value in the next word, taken with that word, and the verb behind it read

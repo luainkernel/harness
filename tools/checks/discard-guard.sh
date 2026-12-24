@@ -15,6 +15,7 @@
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+shopt -s extglob
 
 case "$(command_words "$input")" in
 	*checkout*|*restore*|*reset*|*switch*|*stash*) ;;
@@ -50,8 +51,9 @@ while IFS=$'\t' read -r tree words; do
 	while [ $# -gt 0 ]; do
 		case "$1" in
 			--) shift; break ;;
-			-b|-B|--orphan) continue 2 ;; # a new branch carries the work tree
-			-f|--force) forced=1 ;;
+			-b|-B|--orphan) shift ;; # a new branch carries the work tree, unless forced
+			--force) forced=1 ;;
+			-*([dlmqt23])f*) forced=1; [[ $1 != -*[bB] ]] || shift ;; # past a b, the letters are a branch's name
 			-*) ;;
 			*) args+=("$1") ;;
 		esac
@@ -99,7 +101,7 @@ done < <(git_runs "$cmds" "$cwd" reset)
 
 while IFS=$'\t' read -r tree words; do
 	case " $words " in
-		*" -f "*|*" --force "*|*" --discard-changes "*) check "$tree" ;;
+		*" -"*([dmqt])f*([dmqt])" "*|*" --force "*|*" --discard-changes "*) check "$tree" ;;
 	esac
 done < <(git_runs "$cmds" "$cwd" switch)
 
