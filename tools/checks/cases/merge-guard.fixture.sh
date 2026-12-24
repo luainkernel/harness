@@ -67,7 +67,8 @@
 # A repository declares no harness.conf but these, each on its default branch: example/gated a gate key,
 # example/adds none while the head of #204 and #205 declares a gate and judged=yes, example/loosened a gate the head
 # of #203 loosens, example/judges judged=yes, example/unjudged judged=no, example/replaced replaces=merge, and
-# example/workspace replaces=merge for its project plain, an answer GitHub does not give where CASES_DOWN is set; the
+# example/workspace replaces=merge for its project plain, an answer GitHub does not give where CASES_DOWN is set, and,
+# where CASES_OWN is set, for its project project, which then declares one of its own that replaces nothing; the
 # lookup of example/unread's fails. #201, #202 and #203 change a check or the harness.conf, their heads with no
 # workflow run and a comment naming each beside a gate's line, passing on #201 and failing on #202 and #203, and #204
 # beside a passing one; #205 to #208 are as #22, #205 of example/adds and #206 to #208 of the other three. #210, #211,
@@ -164,6 +165,11 @@ comments() {
 	for arg; do [ "$prev" = --jq ] && filter=$arg; prev=$arg; done
 	jq -r "$filter"
 }
+# GitHub's answer for a file the ref does not hold
+absent() {
+	echo 'gh: Not Found (HTTP 404)' >&2
+	exit 1
+}
 # the harness.conf a repository declares on a ref, none but for these
 declared() {
 	case "$*" in
@@ -177,8 +183,14 @@ declared() {
 		*repos/example/workspace/contents/.agents/projects/plain/harness.conf\ *)
 			[ -z "$CASES_DOWN" ] || { echo 'gh: Server Error (HTTP 500)' >&2; exit 1; }
 			echo replaces=merge ;;
+		*repos/example/project/contents/.agents/harness.conf\ *)
+			[ -n "$CASES_OWN" ] || absent
+			echo 'code=^src/' ;;
+		*repos/example/workspace/contents/.agents/projects/project/harness.conf\ *)
+			[ -n "$CASES_OWN" ] || absent
+			echo replaces=merge ;;
 		*repos/example/unread/contents/*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
-		*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
+		*) absent ;;
 	esac
 }
 case "$*" in

@@ -405,6 +405,10 @@ block	gh pr merge 7 --squash -R example/outside
 # env: CASES_DOWN=1
 block	gh pr merge 7 --squash
 # env: CASES_DOWN=
+# a project that declares one of its own goes by it, whatever the workspace declares for it
+# env: CASES_OWN=1
+block	gh pr merge 7 --squash -R example/project
+# env: CASES_OWN=
 # env: BASH_ENV=
 # cwd:
 # a JSON the same call writes is read as none: the base that stood in it is not the one gh sends (commands.sh,
