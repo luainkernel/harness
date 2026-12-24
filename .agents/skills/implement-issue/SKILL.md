@@ -44,10 +44,12 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   |---|---|---|---|
   | tests, documents, or an issue labelled `severity: low` | opus, high | opus, high | opus, high |
   | a binding, the core, the compiler | fable, high | opus, high | fable, high |
-  | the harness | none | sonnet, high | none, but for what `gh_proved` holds, below |
+  | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
 
 - An issue of the harness that needs a design, a contract no case pins or more than one mechanism is a
   candidate for opus, which the maintainer confirms and `confirmed` carries.
+- `review.js` holds the reviewer of the harness to that row, launched by itself too: another model than
+  sonnet, or an effort below high, waits for his words in `confirmed`.
 - An issue of the harness launched whole, `inline: false`, names in `build` the run of its own checks, each step
   `.github/workflows/checks.yml` runs, `tools/checks/cases.sh` among them, over the branch against its
   base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design

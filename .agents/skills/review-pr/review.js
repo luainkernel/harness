@@ -61,7 +61,11 @@
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
 //               false too the reader of body alone, as the pr-prep skill runs it on a body the session posts
 //   effort      the reviewer's reasoning effort, default "high"
-//   model       the model the reviewer runs on, default the session's
+//   model       the model the reviewer runs on, default the session's, and sonnet for the reviewer of the
+//               harness, a github whose name is harness
+//   confirmed   the maintainer's words that ask, for the reviewer of the harness, for another model than sonnet
+//               or an effort below high; a launch of one without his words is refused before an agent runs,
+//               and one with reviewer false is held to none of it
 //   agents      {model, effort} for each phase's agent, under review and build: review's over effort
 //               and model, build's over its agent's definition, sonnet at medium effort; build's type
 //               is the agent the build runs in, default harness-host, which runs the cycle the
@@ -107,10 +111,17 @@ export const meta = {
 const a = args
 const agents = a.agents || {}
 const effort = agents.review?.effort || a.effort || 'high'
-const model = agents.review?.model || a.model ? { model: agents.review?.model || a.model } : {}
 const builder = { effort: (agents.build || {}).effort || 'medium', ...((agents.build || {}).model ? { model: agents.build.model } : {}) }
 if (!a.github) throw new Error('review-pr: args.github is required')
 const github = a.github
+// the reviewer of the harness, which the repository's name tells, runs on the maintainer's profile
+const profiled = a.reviewer !== false && /\/harness$/.test(github)
+const named = agents.review?.model || a.model || (profiled ? 'sonnet' : undefined)
+const model = named ? { model: named } : {}
+const beyond = profiled && (!/sonnet/.test(named) || !/^(high|xhigh|max)$/.test(effort)) ? `its reviewer on ${named} at ${effort}` : ''
+if (beyond && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
+  throw new Error(`review-pr: a review of the harness runs its reviewer on sonnet at high; ${beyond} waits for the maintainer, whose words go in args.confirmed`)
+if (beyond) log(`the maintainer confirmed ${beyond}: ${a.confirmed}`)
 // the harness's scripts, under the mount in the tree under review, or in repo's where a project's is
 const H = a.project ? `${a.repo}/${a.mount ? `${a.mount}/` : ''}` : a.mount ? `${a.mount}/` : ''
 const packetTool = a.packet || `${H}tools/review-packet.sh`
