@@ -10,7 +10,8 @@
 # writes the hand-off and ends on the notice again, since the notice asked him for the clear. The notice names
 # the runs in flight, those runs.sh reads from the transcript, since the return of one is what wakes the
 # session. Names a reply that does not end on the block, with the block, or one that points at a hand-off
-# never written, and exits 1.
+# never written, and exits 1. A monitor and a background subagent are not among the runs it names. No hook
+# refuses a call of the woken turn: what asks it to take no step is the text of handoff-ask.sh and this check.
 #
 # Usage: bash tools/checks/clear-notice.sh <reply> <hand-off> [<transcript>]
 #        bash tools/checks/clear-notice.sh --block <hand-off> [<transcript>]   prints the block

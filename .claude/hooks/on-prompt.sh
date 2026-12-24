@@ -13,7 +13,8 @@
 # notification, a subagent's hand-back or another session's message that starts a turn after that notice,
 # with no message of his since, that the turn records it in the hand-off and ends on the notice again,
 # taking no other step. A message of only "auto" or "auto on", in any case,
-# marks the maintainer away until one of only "auto off", whatever he sends between: past the limit the
+# marks the maintainer away, a file under scratch/auto/ named by the process, which a compaction and a clear
+# keep, until one of only "auto off", whatever he sends between: past the limit the
 # session keeps its hand-off current and goes on, read on a notification too, and Claude Code compacts
 # it in place of his clear. Each message of his but those, "continue" and the prompts
 # Claude Code words for him is recorded by tools/checks/orders.sh in the session's orders.txt, its

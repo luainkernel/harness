@@ -14,7 +14,8 @@
 # of the mount's, a path its converging key lists, a path through a link into the mount, and a checkout
 # that mounts no harness, the harness's own, its worktrees and the mount edited from a project among
 # them. The checkout is the one the file is in, so a layer's file is read against the layer's conf and
-# against the mount the layer carries.
+# against the mount the layer carries. A write through the shell, a redirection, a sed -i or a cp, is no Write
+# or Edit and is not read.
 
 input=$(cat)
 

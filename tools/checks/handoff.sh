@@ -23,7 +23,10 @@
 # Where DECISION_TRANSCRIPT names the session's transcript, as on-stop.sh exports it, it names too a
 # command or a script handed to him that no refused call of the session names, by itself or by a file it
 # names, gh auth and a reboot aside: a step is his once the session's own call of it was refused, by the
-# auto mode classifier, a permission or a sudo that gives the session no root, and not by a guard alone.
+# auto mode classifier, a permission or a sudo that gives the session no root, and not by a guard alone, since a
+# command he runs with "! " runs outside every hook. The refusal is read by the words Claude Code and sudo open
+# it with, over the calls of the whole session and not a subagent's; a file the step shares with a refused call
+# passes it, one under /tmp or /dev aside, and so does a step written with a `<name>` placeholder.
 #
 # Usage: bash tools/checks/handoff.sh <file>...
 

@@ -9,7 +9,9 @@
 # list a caution of the session's own among his limits. This prints the rules for these into the context
 # as the tree states them now, each read from its file by the words it opens with, so the hook keeps no
 # copy of them; a rule it cannot find is named instead. It then says where his decisions are read, and
-# that a limit the summary gives as his stands only with its source.
+# that a limit the summary gives as his stands only with its source. It names the hand-off the session wrote,
+# to read before anything else, and, where the compaction came under the hand-off limit (context.sh, COMPACTED),
+# asks for the hand-off and a restart of the process, which compacts at the window it read as it started.
 
 root="$(dirname "$0")/../.."
 rules='AGENTS.md|**Verify, do not assume.**
@@ -43,6 +45,6 @@ handoff=${CLAUDE_PROJECT_DIR:-.}/scratch/handoff/${CLAUDE_PID:+$CLAUDE_PID-}$(jq
 # a process compacts at the window it read as it started, so one that compacted under the hand-off
 # limit compacts as early after every summary until it starts again
 context=$(COMPACTED=1 bash "$root/tools/checks/context.sh" "$(jq -r '.transcript_path // empty' <<< "$input")")
-[ -n "$context" ] && printf '\nThis process compacted at %s tokens of context, under the hand-off limit: write the hand-off now, as tools/checks.md says, and ask the maintainer to close Claude Code and open it again, `claude` and then `continue`, a restart of the process and not of the machine.\n' "$context"
+[ -n "$context" ] && printf '\nThis process compacted at %s tokens of context, under the hand-off limit: write the hand-off now, with what tools/checks/handoff-ask.sh lists, and ask the maintainer to close Claude Code and open it again, `claude` and then `continue`, a restart of the process and not of the machine.\n' "$context"
 exit 0
 

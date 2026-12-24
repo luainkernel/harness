@@ -18,7 +18,9 @@
 # skill is no way to keep a copy of it. A link and a mount are no copy. It
 # reads the index against HEAD, so pre-commit, which the Checks run of a layer stages a pull request's diff
 # for, holds each commit and each pull request; a checkout that is no layer is not read, and one whose mount
-# is not checked out says on stderr that nothing was compared. Exits 1 when it names one.
+# is not checked out says on stderr that nothing was compared. placement-guard.sh refuses the edit of a file
+# neither key names; the added lines wait for the commit, since an edit's input does not carry the file as it
+# stood. Exits 1 when it names one.
 #
 # Usage: bash tools/checks/converging.sh [<dir>]
 

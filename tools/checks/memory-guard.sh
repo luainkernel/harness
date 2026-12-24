@@ -21,6 +21,12 @@
 # quoted string that does, its \n escapes newlines, where the file does not stand yet, and in the file
 # as it stands, and a memory that gives no type is a lesson when it, or the command beside it, carries
 # a How to apply line.
+# A #N is no path of the repository, and neither is CLAUDE.local.md: a lesson that belongs to no place of the
+# public tree, the tone or a private consumer, is a memory of type user. A call that writes a memory and its
+# line of the index is refused: the memory goes first, in a call of its own. The ceiling is there because every
+# session and every workflow agent loads the index before its first turn, and the merged skill makes the room.
+# Not read: a write a script makes, python3 over a heredoc among them, and one by another command, as rsync
+# or perl -i.
 
 input=$(cat)
 

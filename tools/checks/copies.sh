@@ -12,9 +12,12 @@
 # is the one the checkout <dir> holds, a worktree's own (project_harness), and where that holds no checkout
 # of the harness it compares nothing, says so on stderr and passes. A licence text or
 # an ignore list that a project shares with the harness is no copy of it, and a mount and a link are no
-# file. A checkout of the harness's own repository names nothing. copy-guard.sh hands it what a commit
-# takes past the index, and pre-commit runs it over the index, which the Checks run stages a pull
-# request's diff into, so a copy a merge, a cherry-pick or a subtree brought is named there too.
+# file. The content decides, whatever path the copy sits at and whichever commit it was taken from, so a check of
+# the project's own that shares a name with one of the harness's is no copy, and no marker lifts a finding: the
+# project runs from the mount what it needs. A checkout of the harness's own repository names nothing.
+# copy-guard.sh hands it what a commit takes past the index, and pre-commit runs it over the index, which the
+# Checks run stages a pull request's diff into, so a copy a merge, a cherry-pick or a subtree brought is named
+# there too.
 #
 # Usage: bash tools/checks/copies.sh <dir> < <blobs>
 
