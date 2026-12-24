@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# UserPromptSubmit adapter: reads the maintainer's message through tools/checks/question.sh and, when
+# UserPromptSubmit adapter: adds to a turn what the message that opens it asks of the reply. It
+# reads the maintainer's message through tools/checks/question.sh and, when
 # it asks rather than directs, adds to the turn that the reply opens on the answer and takes no step
 # it opens, and through tools/checks/table.sh and, when it asks for a table, how much a cell holds for
 # the table to be drawn, and reads the session's transcript through tools/checks/context.sh and, when

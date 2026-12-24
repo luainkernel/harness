@@ -3,8 +3,9 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Names each file the index of the checkout <dir> adds or changes, and each one a line `<blob><TAB><path>` of
-# its stdin gives, whose content is that of a file the harness held under tools/, .agents/ or
+# Names each file of a project that is a copy of one of the harness. It reads each file the index of the
+# checkout <dir> adds or changes, and each one a line `<blob><TAB><path>` of
+# its stdin gives, and names one whose content is that of a file the harness held under tools/, .agents/ or
 # .claude/hooks/, or as its AGENTS.md or CONVENTIONS.md, at a commit of its history up to the mount's
 # HEAD or its trunk, as `<path> = <the harness's path>`, and exits 1 when it names one: the harness
 # reaches a project through its mount alone (AGENTS.md, "The harness in a project"). The mount it reads

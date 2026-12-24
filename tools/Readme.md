@@ -16,6 +16,17 @@ bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12
 bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>
 ```
 
+## checks-index.sh
+
+Writes the index of `tools/checks.md`: a line for each script of `tools/checks/` and `.claude/hooks/`, under the
+event it is a hook of, with the first sentence of its header. Run from the root of the harness, after a script
+is added, renamed or removed or the opening of its header changes; `pre-commit` refuses the commit otherwise.
+
+```sh
+bash tools/checks-index.sh            # tools/checks.md holds a line for each script
+bash tools/checks-index.sh --check    # checks-index: the index of tools/checks.md is not what tools/checks-index.sh writes: run bash tools/checks-index.sh
+```
+
 ## claude-md.sh
 
 Writes the `CLAUDE.md` of a project that mounts the harness: the imports of the mount's `AGENTS.md`, unless

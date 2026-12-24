@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Checks a pull request body against the pr-prep skill: at most four
+# Checks a pull request body against the pr-prep skill. It asks for at most four
 # paragraphs outside its fenced examples, the first one the failure or the need in one plain sentence, no em dash, no "Test plan" section,
 # no failure named as a flake (untraced.sh), no plan on a third party before the session's own access
 # failed (own-access.sh), and a body tied to an issue in words GitHub

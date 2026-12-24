@@ -5,7 +5,7 @@
 #
 # Names each rule of .agents/rules and each skill of .agents/skills that the project loads and no link the
 # index of the checkout <dir> tracks under .claude/rules or .claude/skills reaches, as `unlinked: <path>`,
-# and exits 1 when it names one: Claude Code loads a rule or a skill of a project through the link .claude/
+# and exits 1 when it names one. Claude Code loads a rule or a skill of a project through the link .claude/
 # holds to it, and one the harness gains after the project linked its files loads in no session of the
 # project, without a word, and links.sh names a link that points at nothing and not the one that was never
 # made. What the project loads is the rules and skills of its own tree, of the layer

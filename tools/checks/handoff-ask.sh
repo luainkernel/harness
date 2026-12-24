@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Prints what a session past the hand-off limit is told: that its last request carried the context
+# Prints what a session past the hand-off limit is told. The text says that its last request carried the context
 # the first argument names, in tokens, that every request after it carries again, and that it writes
 # the hand-off to the project's scratch/handoff/, under its process and the session's id, which the
 # second argument names, and then goes on while the maintainer is away, a mark under scratch/auto/,

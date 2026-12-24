@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names each link under .claude/ that the index of the checkout <dir> tracks, mode 120000, whose target
-# resolves to no file or directory, as `links: <link> -> <target>`, and exits 1 when it names one: a
+# resolves to no file or directory, as `links: <link> -> <target>`, and exits 1 when it names one. A
 # project links its rules, agents and skills into the mount file by file, and a move of the mount that
 # renames or removes the file a link names leaves the link pointing at nothing, which Claude Code skips
 # without a word, so the rule stops loading for every session. It reads each

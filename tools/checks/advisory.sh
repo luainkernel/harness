@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# The heuristic checks over a change, which annotate a pull request and do not fail it: the file
+# The heuristic checks over a change, which annotate a pull request and do not fail it. They are the file
 # checks over the files it adds, modifies, renames or changes the type of, links and submodules aside,
 # read in the working tree against <base>, and the commit checks over each of its commits, the harness's
 # and those the advisory and commit keys of the project's .agents/harness.conf name under its tools/checks

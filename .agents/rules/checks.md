@@ -13,7 +13,9 @@ paths:
 
 `tools/checks.md` says what each shared check, hook and guard reads, the mistake it is for and
 the guard it backs, and how Claude Code reaches the harness. A change to one of them reads its section
-there before the edit and changes the section in the same commit, and a new one adds its own.
+there before the edit and changes the section in the same commit. A new one opens its header with a sentence
+that says what it does, up to a period or a semicolon, which `tools/checks-index.sh` writes into the index
+of `tools/checks.md`, and says the rest in that header.
 
 ## Writing a check
 
