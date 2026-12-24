@@ -13,7 +13,8 @@
 # names no addressee, a bare @login, an address or a `Channel:` line, since an issue of ours that names
 # no one is no ask; exits 1 where it names one. A heuristic: it reads the words of the tables below and
 # cannot see the tool result of the turn, which the reader of the finding holds; an access the text
-# names failing is taken as the result.
+# names failing is taken as the result. A project that replaces the decision convention (project.sh) keeps it,
+# since the rule is AGENTS.md's.
 #
 # Usage: bash tools/checks/own-access.sh <file>...
 

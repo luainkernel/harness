@@ -15,7 +15,13 @@
 # earlier text of the session in <transcript> quotes; and a session with no name that holds an entry;
 # and exits 1. It adds " [told]" to a "rule text" line once quoted and " [merged]" to a rule merged and
 # passed, which is not read again. GitHub is asked through gh, with the credential gh has, and a call it
-# does not answer refuses nothing.
+# does not answer refuses nothing, and the entry is read again at the next turn.
+#
+# A rule whose pull request is open passes, and handoff-ask.sh names it as one the hand-off carries. The check
+# holds that each message has a verdict and not that the verdict is right: whether a message is a rule is the
+# session's word. Any file but a .md is one that runs, so a pull request that adds a case alone passes. Words of
+# his that reach a turn as a tool's result, an answer to a question tool or the reason of a refused call, run no
+# prompt hook and are not recorded.
 #
 # Usage: bash tools/checks/orders.sh <directory> <reply> <transcript>
 #        bash tools/checks/orders.sh --record <directory> <message> <transcript>   appends the entry

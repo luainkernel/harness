@@ -11,6 +11,8 @@
 # A list, -V and the REPL, on a pipe or with -e, write a chunk to the device like a run.
 # Reads the tool command on stdin. LUNATIK_LOCK_OK=1, an assignment before each such command
 # (marked, commands.sh), overrides it once the processes it names are known to be stale.
+# A cycle a script file runs names nothing the command's text shows, so it goes through tools/lunatik-host, whose
+# lock orders it against the cycles that take it too, and the refusal names the wait for one that holds it.
 
 input=$(cat)
 

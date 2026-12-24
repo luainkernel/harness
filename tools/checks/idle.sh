@@ -9,7 +9,8 @@
 # decision alone does not name; names a reply that ends on anything else and exits 1. HARNESS_RUNS in the
 # machine's environment is the number of workflow runs the machine allows at once: where the transcript
 # shows the session running that many, it can launch nothing more and the reply passes; where it is unset,
-# no count of runs passes a reply.
+# no count of runs passes a reply. A decision answered, `D1 B`, reported taken or said to be none waits on nothing
+# of his. It reads the reply and not the hand-off.
 #
 # Usage: bash tools/checks/idle.sh <reply> [<transcript>]
 

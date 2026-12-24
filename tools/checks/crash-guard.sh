@@ -22,7 +22,8 @@
 # its first install, one whose tree is not resolved and one that moves a directory by a
 # spelling other than cd and make's -C or --directory read every worktree of the project,
 # since the install under /lib/modules/lua may be any of theirs.
-# What the command runs is read by commands.sh, from the raw hook input.
+# What a guard is, and one that only moved, is read by guards.sh; guard-removed.sh names the same lines at edit
+# time. What the command runs is read by commands.sh, from the raw hook input.
 
 input=$(cat)
 

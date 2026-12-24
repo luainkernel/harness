@@ -17,6 +17,13 @@
 # compacts at the window it read as it started. A request is written as one line per content block,
 # each with the request's usage.
 #
+# The limit is 300k because a session whose rules, tools and memory weigh near 90k as it starts has too little
+# room to work under a lower one, and because Claude Code compacts near 367k where the settings set no
+# autoCompactWindow, as the harness's set none: the 67k between hold the largest step a request was measured to
+# add but for rare ones, and a turn whose requests add more with no message between reaches the window unasked.
+# The transcript is written asynchronously and may lag a hook by a request, and a crossing is then read at the
+# next batch or message.
+#
 # Usage: [CROSSING=1 | COMPACTED=1] bash tools/checks/context.sh <transcript> [<limit>]
 
 LIMIT=${2:-300000}

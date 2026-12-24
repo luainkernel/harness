@@ -13,7 +13,8 @@
 # and a token with a digit, a SHA, a version or a run's id, is none. Fenced blocks, quoted lines and
 # URLs are not read, nor a number in a code span or in double quotes, which mention it. A heuristic: it
 # counts words and cannot tell what they say. Takes text files, a reply; prints each line that holds a
-# number named alone and exits 1.
+# number named alone and exits 1. on-stop.sh hands one such reply back a session, since a reply written again
+# costs the whole context read again.
 #
 # Usage: bash tools/checks/bare-codes.sh <reply>...
 
