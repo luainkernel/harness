@@ -3,14 +3,15 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Pre-commit hook: reject any staged file that carries the machine it was written
-# on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
+# The gates every commit passes, as git's pre-commit hook. They refuse any staged file that
+# carries the machine it was written on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
 # project's .claude/ names (unlinked.sh), a .claude/settings.json other than the one tools/settings.sh
 # writes (settings.sh --check), a CLAUDE.md other than the imports tools/claude-md.sh writes
-# (claude-md.sh --check), a passage a commit adds to the project's own rules, skills,
+# (claude-md.sh --check), an index of tools/checks.md other than the one tools/checks-index.sh writes
+# (checks-index.sh --check), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
 # own text that says where it came from (provenance.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
@@ -128,6 +129,8 @@ bash "$(dirname "$(readlink -f "$0")")/unlinked.sh" || exit 1
 bash "$(dirname "$(readlink -f "$0")")/../settings.sh" --check || exit 1
 
 bash "$(dirname "$(readlink -f "$0")")/../claude-md.sh" --check || exit 1
+
+bash "$(dirname "$(readlink -f "$0")")/../checks-index.sh" --check || exit 1
 
 if [ ${#staged[@]} -gt 0 ] && ! unmarked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/unmarked.sh" "${staged[@]}"); then
 	echo "ERROR: Staged passages that name nothing of the project:"

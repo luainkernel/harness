@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Names, in the checkout <dir> where its .agents/harness.conf says layer=yes, each file its index carries at
+# Names each file of a layer that copies one its mount holds and is not declared. It reads the checkout <dir>
+# where its .agents/harness.conf says layer=yes, and names each file its index carries at
 # a path the harness mount holds, under tools/, .agents/ or .claude/hooks/, or inside a skill directory of
 # a name the mount's holds, which its converging key does not list or its own key does not match, and each
 # path under a listed one that the commit adds lines to, and each entry the commit adds to the key that

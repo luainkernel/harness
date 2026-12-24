@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Stop adapter: reads the reply a turn ends on through tools/checks/decision.sh,
+# Stop adapter: sends a reply back once when one of the reply checks refuses it. It reads the reply a
+# turn ends on through tools/checks/decision.sh,
 # tools/checks/own-access.sh, tools/checks/reboot-capture.sh, tools/checks/handoff.sh,
 # tools/checks/citation.sh, tools/checks/tldr.sh, tools/checks/settled.sh, tools/checks/bare-codes.sh,
 # tools/checks/no-decision-claim.sh, tools/checks/questions-file.sh, tools/checks/long-answer.sh,

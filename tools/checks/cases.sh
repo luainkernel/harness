@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs the command guards over the cases each one was proved against, so a later change to a guard,
-# or to commands.sh beneath them, is read against them again: tools/checks/cases/<guard>.cases holds
+# or to commands.sh beneath them, is read against them again. tools/checks/cases/<guard>.cases holds
 # one case a line, `block` or `pass`, a tab and the tool input the guard reads, a command, where `\n`
 # is a newline, `\t` a tab and `\x5c` a backslash, as `\x5cn` spells the two characters `\n`, unless
 # a `# tool: Agent` or `# tool: Workflow` line names the subagent

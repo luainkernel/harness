@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the trees checks-index.fixture.sh builds, each a harness of three scripts; a case that writes is read
+# through the BASH_ENV show.sh, which compares the file written to the one that is right
+# args
+# cwd: right
+silent	--check
+# in the order of C, whatever the locale of the session
+# env: LC_ALL=en_US.UTF-8
+silent	--check
+# env: LC_ALL=
+# an index that lacks a script, and one that holds a sentence its header no longer opens with
+# cwd: lacks
+fails	--check
+# cwd: old
+fails	--check
+# a header that opens with no sentence, under an index that says so
+# cwd: mute
+fails	--check
+# a file with no index, as a project's own checks.md, and a checkout that holds none
+# cwd: plain
+silent	--check
+# cwd: none
+silent	--check
+# env: BASH_ENV=../show.sh
+# cwd: lacks
+silent	
+# cwd: old
+silent	
+

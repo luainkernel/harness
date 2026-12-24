@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Holds to a ceiling of bytes the sum of what a session of the checkout <dir> loads before its first
-# turn, and again on every request: its CLAUDE.md and .claude/CLAUDE.md, or its AGENTS.md and
+# turn, and again on every request. It counts its CLAUDE.md and .claude/CLAUDE.md, or its AGENTS.md and
 # .claude/AGENTS.md where it tracks neither, as Claude Code reads
 # them, each file they import with @ followed to its end, and each rule .claude/rules holds that names no
 # paths, a file reached twice counted once, each as the index of the repository that tracks it holds it,

@@ -3,10 +3,11 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Whether a reader with none of a change's history passed a pull request body, or an issue body: an agent
-# of the reader's type, which the reader key of the project's .agents/harness.conf names (project.sh) and
-# harness-body-reader is where it names none, left this text, the last its Write tool wrote, as review.js hands it, and
-# answered verdict pass with no problem listed, in one of the session's workflow runs. Both are read
+# Whether a reader with none of a change's history passed a pull request body, or an issue body.
+# One did where an agent of the reader's type, which the reader key of the project's .agents/harness.conf
+# names (project.sh) and harness-body-reader is where it names none, left this text, the last its Write
+# tool wrote, as review.js hands it, and answered verdict pass with no problem listed, in one of the
+# session's workflow runs. Both are read
 # from the agent's own transcript, which Claude Code keeps beside the session's,
 # <session>/subagents/workflows/<run>/agent-<id>.jsonl, with agent-<id>.meta.json naming the agent's
 # type, so no agent records a pass. pr-body-guard.sh refuses any post of a body none passed. The checks read the form

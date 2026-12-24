@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Runs tools/decisions-render.sh over the items of a session this writes, a first render, the render
+# Runs tools/decisions-render.sh over the items of a session this writes. It takes a first render, the render
 # after an answer, one over items it refuses, one of them in a directory whose name holds a | and a &,
 # one with nothing open and two in English, before an answer and after it, then, as a session does, one over an item no reader read, one read, one edited
 # after the read and one the reader refutes, and compares what each prints and the decisions.txt,
