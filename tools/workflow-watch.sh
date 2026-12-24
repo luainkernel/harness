@@ -65,7 +65,7 @@ for pid in $(pgrep -f 'workflow-watch\.sh'); do
 	grep -qzx "CLAUDE_PID=$CLAUDE_PID" "/proc/$pid/environ" 2> /dev/null || continue
 	runs=$(watched "$pid") || continue
 	watched "$(ps -o ppid= -p "$pid" | tr -d ' ')" > /dev/null && continue # a subshell of a watch
-	comm -23 <(sort <<<"$runs") <(printf '%s\n' "$@" | sort) | grep -q . && continue
+	LC_ALL=C comm -23 <(LC_ALL=C sort <<<"$runs") <(printf '%s\n' "$@" | LC_ALL=C sort) | grep -q . && continue
 	kill "$pid" 2> /dev/null && echo "$(paste -sd ' ' <<<"$runs"): stopped the watch $pid this process armed before"
 done
 

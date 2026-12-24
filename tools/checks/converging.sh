@@ -71,7 +71,7 @@ exempt() {
 while read -r path; do
 	[ -n "$path" ] && ! grep -qxF -- "$path" <<< "$carriedhead" &&
 		found+="converging: the own key now exempts $path, a path the mount holds that the layer does not carry at HEAD"$'\n'
-done < <(comm -13 <(exempt "$(conf HEAD: own)" | sort -u) <(exempt "$own" | sort -u))
+done < <(LC_ALL=C comm -13 <(exempt "$(conf HEAD: own)" | LC_ALL=C sort -u) <(exempt "$own" | LC_ALL=C sort -u))
 
 while read -r entry; do
 	[ -n "$entry" ] || continue
@@ -79,7 +79,7 @@ while read -r entry; do
 		project_listed "" "$entry" "$path" && continue 2
 	done <<< "$carriedhead"
 	found+="converging: $entry joins the key, and the layer carries nothing under it at HEAD"$'\n'
-done < <(comm -13 <(conf HEAD: converging | tr ' ' '\n' | sort -u) <(tr ' ' '\n' <<< "$key" | sort -u))
+done < <(LC_ALL=C comm -13 <(conf HEAD: converging | tr ' ' '\n' | LC_ALL=C sort -u) <(tr ' ' '\n' <<< "$key" | LC_ALL=C sort -u))
 
 [ -n "$found" ] || exit 0
 printf '%s' "$found"
