@@ -52,10 +52,12 @@
 //   title       the title it opens with, which the reviewer answers corrected as the body, and the
 //               reader reads in its prompt, before the body
 //   rules       the absolute paths of the files of rules the reader reads beside .agents/skills/pr-prep/body.md,
-//               a rule of theirs failing a title or a body as one of the skill does; default none
+//               or beside the file issues names, a rule of theirs failing a title, a body or an issue as one of
+//               that file does; default none
 //   issues      the issues key of the project's .agents/harness.conf, the file that holds its rules for an issue, when
 //               body is an issue's, in a run of neither phase: the reader reads it as an issue against that file
-//               alone, once, with no writer, and branch names the text, under whose directory the reader writes it
+//               and those of rules, once, with no writer, and branch names the text, under whose directory the
+//               reader writes it
 //   reads       how many times the reader reads the title and the body, a writer rewriting them between two reads,
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
@@ -389,7 +391,8 @@ The body of ${a.issues ? `an issue of ${github}` : `${a.pr ? `pull request #${a.
 the file ${bodyFile}, which you write first with your Write tool, exactly as this text: ${JSON.stringify(text)}.${title ? `
 Its title is ${JSON.stringify(title)}.` : ''}
 The checkout is at \`${repo}\`; ${a.issues ? `the project keeps its rules for an issue in one file of it.
-The rules an issue is held to are \`${repo}/${a.issues}\`.` : `the rules a title and a body are held to are
+The rules an issue is held to are \`${repo}/${a.issues}\`.${!(a.rules || []).length ? '' : `
+What these files state of an issue fails it as a rule of that file does: ${a.rules.map(f => `\`${f}\``).join(', ')}.`}` : `the rules a title and a body are held to are
 ${RULES()}.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}`}
 `
 
