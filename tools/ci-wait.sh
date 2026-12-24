@@ -10,7 +10,8 @@
 # A workflow run that ends with no job, as a startup failure or one that waits on approval, creates no check
 # run: where the commit has none, the lines of the runs that did not pass stand for them, exit 1.
 # A commit with neither a workflow run nor a check run at six polls, 20 seconds apart, is one no workflow
-# runs on: it says so and exits 3, and the merge is left to merge-guard.sh.
+# runs on: it says so and exits 3, and the merge is left to merge-guard.sh. GitHub creates the first run of a
+# head seconds after its push, which the six polls outlast, and merge-guard.sh reads one created later.
 # The session runs it in the background and takes the merge as the next call once it exits 0 or 3.
 # Under --once it reads the CI once and waits for nothing, as tools/release-packet.sh takes it: a run not ended
 # prints as pending and exits 1, as does a commit whose workflow runs have no check run yet, and one with

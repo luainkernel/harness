@@ -9,7 +9,8 @@
 #
 # It compares against what worked before the run and nothing else: the loopback,
 # and the gateway of the default route when there is one. A check that already
-# failed is not held against the script.
+# failed is not held against the script. A stop that does not return is a
+# wedged device, which it reports and only a reboot clears.
 #
 # Usage: sudo bash tools/watchdog.sh <script> [spawn | [--context=softirq|hardirq] [--percpu]]
 #        LUNATIK_WATCHDOG_GRACE=<seconds> before the check, default 3

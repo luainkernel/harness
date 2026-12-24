@@ -11,7 +11,9 @@
 # stripped bytecode does, read without the lines its functions span and the addresses it was loaded at,
 # a shell script when a line other than a comment does, a submodule when the commit it points at does,
 # and any other file when its bytes or its mode do; one the compiler cannot read counts too. The base is
-# read from where the head forked from it. Exits 1 when it names one.
+# read from where the head forked from it, so a base that moved past the fork lends the change none of its later
+# commits, and a file the change moved is named by its old path and its new one. Exits 1 when it names one: the
+# review's build phase runs nothing for a head that moved past the validated one with none named.
 #
 # Usage: bash tools/checks/functional.sh <base> [<head>]   (default head HEAD)
 

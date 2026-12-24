@@ -7,7 +7,9 @@
 # as a hypothesis; "flake" is the word for a symptom nobody read, and a review that uses it
 # passes over the host process, NetworkManager for one, that took the test's interface.
 # Takes text files, a review body, a comment, a pull request body or a hand-back; prints each
-# line that names a failure that way and exits 1, silent otherwise.
+# line that names a failure that way and exits 1, silent otherwise. tools/journal.sh prints the lines of every
+# unit around the failing run. pr-body.sh, release-body.sh, review-post-guard.sh and, on an issue body,
+# pr-body-guard.sh run it.
 
 status=0
 for file in "$@"; do

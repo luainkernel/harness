@@ -14,7 +14,7 @@
 # ran the render nor wrote the file, a reply that lays out a decision, a recommendation beside two
 # lettered options, and exits 1; silent where the transcript cannot be read and in a project that
 # replaces the decision convention (project.sh). A reply already shown is not taken back, so a turn that
-# wrote the file passes.
+# wrote the file passes. A write by another route, a script or an interpreter, is not read.
 #
 # Usage: bash tools/checks/questions-file.sh <reply> <transcript>
 

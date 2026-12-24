@@ -8,7 +8,8 @@
 # that asks for the reboot runs it: the others learn of the reboot when it is done.
 # The request is the imperative or the need said to the maintainer. What only a reboot clears, said of
 # the host, asks for one only while the host is stuck, a module pinned or a lunatik process in D state:
-# on a sound host it describes what a bug would leave, and asks for nothing.
+# on a sound host it describes what a bug would leave, and asks for nothing. A restart of Claude Code, of its
+# process or of the session, clears nothing of the host and asks for no capture.
 # Takes text files, a reply; when one asks for a reboot and the checkout holds no scratch/reboot-*
 # capture taken in the last hour, prints the lines that ask and exits 1.
 #

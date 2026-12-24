@@ -8,6 +8,11 @@
 # absolute.
 #   add  detached at <ref>, or on <new branch> created there; prints the path alone
 #   rm   refuses one that holds a modified, staged or untracked file, unless --force
+# add refuses a path that exists and a new branch that a worktree has checked out, which it names, and leaves the
+# worktree there where a submodule does not fill. rm reads the files of a submodule too, whatever the
+# configuration hides from git status, and --force lifts that alone: git refuses the main checkout, a
+# directory that is no worktree and a locked one. A commit made in a worktree's submodule and pushed nowhere
+# goes with the worktree, whose git directory holds it.
 # Exits 1 where it refuses or a step fails.
 # Usage: bash tools/worktree.sh add <path or name> <ref> [<new branch>]
 #        bash tools/worktree.sh rm <path or name> [--force]

@@ -5,7 +5,8 @@
 #
 # Names a message to the session that asks for a table, "tabela" or "table", in Portuguese or
 # English. Claude Code draws a table only while its cells are short and prints its rows as
-# "Header: value" lines past that, so the reply to such a message is told how much a cell may hold.
+# "Header: value" lines when one runs past four lines or the table past the terminal, so the
+# reply to such a message is told how much a cell may hold.
 # Prints "table" for such a message, nothing otherwise.
 #
 # Usage: bash tools/checks/table.sh <file>

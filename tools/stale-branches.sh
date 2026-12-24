@@ -11,7 +11,8 @@
 # another account opened, and one whose name the route does not take. The default branch and the head
 # or base of an open pull request are left unnamed; a fork's pull request names no branch here. It reads
 # only, a request a page. A repository GitHub does not answer for is named, the next is read, and the
-# script exits 1.
+# script exits 1. Where several closed pull requests had the tip as their head, the newest one the route takes
+# is named, even where a later one does not qualify.
 #
 # Usage: bash tools/stale-branches.sh <owner>/<repo>...
 

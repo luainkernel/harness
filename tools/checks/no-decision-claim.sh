@@ -7,7 +7,8 @@
 # *Deciding what to change*): a reply that tells him no decision is open and then lists a pull request
 # as waiting for his agreement, with no ID, hides one. Reads the reply, its fenced blocks and quoted
 # lines left out, for a line that says no decision of his is open, and names each line that says an
-# item waits for his agreement, approval or decision with no ID `D<number>` on it, and exits 1.
+# item waits for his agreement, approval or decision with no ID `D<number>` on it, and exits 1. It is silent in
+# a project that replaces the decision convention (project.sh).
 #
 # Usage: bash tools/checks/no-decision-claim.sh <reply>
 
