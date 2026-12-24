@@ -13,7 +13,9 @@
 # lib/rs.c and lib/tu.c, committed, match; lib/x.c, which spells the sequence of lib/é.c, committed; lib/a=b.c,
 # lib/a=p.c and lib/a=q.c, copies of the three they name; lib/b.c and lib/p.c again under tests/, lib/vendor/, lib/linux/ and, outside the code
 # key, src/; and an edit of lib/old.c that adds a line of no call; and bare/, whose conf names no helper header,
-# holding lib/a.c and lib/b.c.
+# holding lib/a.c and lib/b.c; and lua/, whose conf names bin/, lib/ and tests/ as its code and tests/ as its
+# tests, with lib/a.lua, the script bin/tool, lib/a.c, lib/before.lua and lib/old.lua committed, and mount/, a
+# repository of its own that names src/ as its code, and uncommitted the files of lib/ the cases name.
 #
 # Usage: bash tools/checks/cases/core-helper.fixture.sh <dir>
 
@@ -57,4 +59,43 @@ seq accented > tree/lib/x.c
 printf 'static int tail;\n' >> tree/lib/old.c
 fail second -EINVAL 2 > bare/lib/b.c
 for file in b p q; do cp "tree/lib/$file.c" "tree/lib/a=$file.c"; done
+
+# a Lua function of <name> whose lines are the ones that follow
+luafn() { printf 'local function %s(frame, state)\n' "$1"; shift; printf '\t%s\n' "$@"; printf 'end\n'; }
+jump() { luafn "$1" "frame:jump($2)" "local at = frame:reach($2, state)" 'return at'; }
+stop() { luafn "$1" "reporter:write($2)" 'close(state)' "os.exit($2)"; }
+load() { luafn "$1" "code:load(insn.$2, state)" "code:store(insn.$2, frame)" 'return code'; }
+save() { luafn "$1" "file:write($2)" 'file:close()' 'return file'; }
+
+git init -q -b master lua && mkdir -p lua/.agents lua/bin lua/lib lua/tests || exit 1
+git init -q -b master lua/mount && mkdir -p lua/mount/.agents lua/mount/src lua/mount/doc || exit 1
+printf 'code=^src/\n' > lua/mount/.agents/harness.conf
+save first 1 > lua/mount/src/a.lua
+# a project may keep a check of this name of its own
+mkdir -p lua/mount/tools/checks && : > lua/mount/tools/checks/core-helper.sh
+luafn unkeyed 'socket:bind(1)' 'socket:listen()' 'return socket' > lua/mount/doc/a.lua
+git -C lua/mount add . && git -C lua/mount commit -q -m base || exit 1
+printf 'code=^(bin|lib|tests)/\ntests=^tests/\n' > lua/.agents/harness.conf
+{ jump first 1; load first R1; luafn quit 'report(1)' 'os.exit(1)'; } > lua/lib/a.lua
+{ echo '#!/usr/bin/lua5.5'; stop first 1; } > lua/bin/tool
+printf 'static int c(void)\n{\n\tqueue:push(1);\n\tqueue:flush();\n\treturn queue;\n}\n' > lua/lib/a.c
+luafn first 'list:lock(1)' 'list:unlock()' 'return list' > lua/lib/before.lua
+{ luafn one 'pool:take(1)' 'pool:give()' 'return pool'; luafn two 'pool:take(2)' 'pool:give()' 'return pool'; } > lua/lib/old.lua
+git -C lua -c advice.addEmbeddedRepo=false add . && git -C lua commit -q -m base || exit 1
+
+jump second 2 > lua/lib/b.lua
+jump second 2 > lua/tests/b.lua
+stop second 2 > lua/lib/tool.lua
+{ luafn one 'timer:arm(1)' 'timer:wait()' 'return timer'; luafn two 'timer:arm(2)' 'timer:wait()' 'return timer'; } > lua/lib/twice.lua
+{ luafn zero 'list:lock(0)' 'list:unlock()' 'return list'; git -C lua show HEAD:lib/before.lua; } > lua/lib/before.lua
+save second 2 > lua/lib/mounted.lua
+luafn second 'socket:bind(2)' 'socket:listen()' 'return socket' > lua/lib/unkeyed.lua
+luafn second 'frame:jump(2)' 'local at = frame:reach(2, state)' > lua/lib/two.lua
+load second R2 > lua/lib/constants.lua
+luafn quit 'report(2)' 'os.exit(2)' > lua/lib/named.lua
+luafn leave 'report(2)' 'os.exit(2)' > lua/lib/renamed.lua
+printf 'frame:jump(2)\nlocal at = frame:reach(2, state)\nreturn at\n' > lua/lib/scope.lua
+{ echo 'local function text()'; echo '	--[['; jump inner 3 | sed 1d | sed '$d'; echo '	]]'; echo 'end'; } > lua/lib/text.lua
+luafn second 'queue:push(2)' 'queue:flush()' 'return queue' > lua/lib/c.lua
+printf 'local tail\n' >> lua/lib/old.lua
 

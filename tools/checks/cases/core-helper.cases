@@ -34,3 +34,26 @@ silent	tree/lib/missing.c
 fails	a=b.c
 fails	a=p.c a=q.c
 # cwd:
+# a Lua sequence another file spells, one a script with no extension spells, and one the same file does
+fails	lua/lib/b.lua
+fails	lua/lib/tool.lua
+fails	lua/lib/twice.lua
+# one the file spelled once before the change and once in it, whichever comes first
+fails	lua/lib/before.lua
+# one of a repository the tree mounts, read by the keys of its own
+fails	lua/lib/mounted.lua
+silent	lua/lib/unkeyed.lua
+# a body of two lines, which counts with the line that names its function
+fails	lua/lib/named.lua
+silent	lua/lib/renamed.lua
+# two lines of it, three whose constants differ, three at file scope, and three in a comment or a string
+silent	lua/lib/two.lua
+silent	lua/lib/constants.lua
+silent	lua/lib/scope.lua
+silent	lua/lib/text.lua
+# a sequence a C file spells is none of a Lua one's, and a test is no source
+silent	lua/lib/c.lua
+silent	lua/tests/b.lua
+# an edit of a line of no call beside a sequence the file already spelled twice
+silent	lua/lib/old.lua
+

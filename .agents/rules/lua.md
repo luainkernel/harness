@@ -20,8 +20,9 @@ paths:
 * No nested function definitions; helpers go at module level.
 * A function past thirty lines, nested past two blocks or branching more than four ways is split: its steps
   are helpers, and a dispatch is a table of handlers (`function-shape.sh`).
-* Code two scripts of one directory repeat goes in a module beside them that both require: the data
-  suite's buffer checks live in `tests/data/zeroing.lua`, required as `tests.data.zeroing`.
+* A step two places spell is one function: a helper or a method where one file repeats it, a module both
+  require where two do, as the data suite's buffer checks live in `tests/data/zeroing.lua`
+  (`core-helper.sh`).
 * Hooks and callbacks are named `local function`s referenced by name, never anonymous functions inline
   in a table field. A closure of one statement stays where it is used, as a sentinel's `__gc` that
   stops its child does: named, it only moves that statement away from the one place it is read.

@@ -129,7 +129,7 @@ its hooks too, from the workspace's top:
 - `converging.sh`: Names each file of a layer that copies one its mount holds and is not declared
 - `copied.sh`: Names a function a change adds or edits in a C file of the project's own tree that spells a run of tokens a function of code another project wrote spells, the C the vendored key of its .agents/harness.conf names, the Lua of lua/ and luac/ or klibc in luainkernel/lunatik: that code is reused, not copied (.agents/rules/code.md)
 - `copies.sh`: Names each file of a project that is a copy of one of the harness
-- `core-helper.sh`: Names a sequence of calls a change adds to a C file of the project's own tree that another C file of the tree already spells: the sequence is one helper, in the header the helper key of the project's .agents/harness.conf names (project.sh) when its calls are the core's
+- `core-helper.sh`: Names a sequence of calls a change adds to a C or a Lua file of the project's own tree that the same file, another of the tree or one of a repository beside it already spells: the sequence is one helper
 - `cppcheck-tests.sh`: Runs cppcheck on a userspace test C file (tests/**/*.c)
 - `decision-read.sh`: Whether a reader with none of the session's history, the harness-decision-reader agent, tried to refute the recommendation of each decision <ID> and could not
 - `decision.sh`: A decision handed to the maintainer is one he takes in one read: what is to be decided, the options, and the recommendation with its reason
@@ -564,15 +564,20 @@ to its deferral, a back reference and a flush at its module's exit until the mai
 needed. It runs at edit time and over a pull request's diff and annotates, since a deferral can be the kernel's
 answer to a release in atomic context; the commit body names the refusal each line it prints was weighed against.
 
-`core-helper.sh` reads the lines a change adds to the C of the project's own tree, the files its `code` key names less
-`generated`, `vendored` and `tests`, for three in a row inside a function whose calls another C file of the tree
-already makes in the same order, read with the arguments left out: the sequence is one helper, in the header its
-`helper` key names when its calls are the core's, as `lunatik_pushfail` spells `lua_pushnil`, `lunatik_pusherrname` and
-`return 2` in luainkernel/lunatik, where #1584 wrote them in `luasocket_pushfail` while #1595 wrote the same lines in two
-bindings. It runs at edit time and over a pull request's diff and annotates, since two encryptions that set up one
-request each are two callers of the kernel's API and not a helper missing; the review answers each line it prints with
-the helper or the reason the calls are the kernel's sequence. A file the change creates and has not staged is read
-beside the others it is handed with.
+`core-helper.sh` reads the lines a change adds to the C and the Lua of the project's own tree, the files its `code` key
+names less `generated`, `vendored` and `tests`, for three in a row inside a function, 30 characters or more and two of
+them calls, that the same file, another of its language or one of a repository beside the tree already spells in the
+same order, read with the arguments left out, but the constants a Lua call names, which say what the step does; the line that names a Lua
+function counts as one of the three. The sequence is one helper, in C in the header its `helper` key names when its calls are the core's, as `lunatik_pushfail`
+spells `lua_pushnil`, `lunatik_pusherrname` and `return 2` in luainkernel/lunatik, where three bindings
+wrote them each on its own. In Lua, three handlers of luaebpf's compiler spelled a jump and the state it carries, which
+one helper now holds. The repositories beside a tree are its submodules and,
+in a session, the project that mounts the harness with its own submodules and projects: luainkernel/luaebpf's command
+repeated `bin/lunatik`, of the repository that mounts it, which a CI that checks luaebpf out alone does not hold. It runs
+at edit time and over a pull request's diff and annotates, since two encryptions that set up one request each are two
+callers of the kernel's API and not a helper missing; the review answers each line it prints with the helper or the reason
+the calls are the API's sequence. A file the change creates and has not staged is read beside the others it is handed
+with.
 
 `author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
 uses most for that author's name: a rebase or a squash done from another checkout signs the result
