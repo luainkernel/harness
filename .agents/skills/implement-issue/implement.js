@@ -67,7 +67,7 @@
 //               false runs whole
 //   confirmed   the maintainer's words that ask, for an issue of the harness, for another model or effort of its
 //               implementer or its fix, for a groomer or for a reviewer; a launch of any of them without his words
-//               is refused before an agent runs
+//               is refused before an agent runs, and review.js is handed them for its own refusal
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,
@@ -553,7 +553,7 @@ const reviewArgs = (impl, extra) => ({
   focus: a.focus || a.notes, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
   issue: a.issue, update: groomed?.update || '', cases: impl.cases, ceiling: a.ceiling,
   agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, project: a.project, github: a.github, machine: a.machine, gh: a.gh,
-  replaces: a.replaces, ...extra,
+  replaces: a.replaces, confirmed: a.confirmed, ...extra,
 })
 // a failure the base has too is no fix's to trace, so a build whose every failure is the base's gets none
 const regressed = (build) => !Array.isArray(build?.introduced) || build.introduced.length > 0
