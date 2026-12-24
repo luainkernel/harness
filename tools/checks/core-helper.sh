@@ -9,7 +9,8 @@
 # its calls are the core's: in luainkernel/lunatik, lua_pushnil, the errno's name and return 2, written in
 # each binding, are one lunatik_pushfail.
 # A line is read for its shape, the calls it makes and what it returns, with the
-# arguments and the name an assignment stores into left out, so the same steps
+# arguments and the name an assignment stores into left out, but the constants a Lua call names, which say
+# what the step does, so the same steps
 # over different values read as one sequence: three lines of a function in a row, 30 characters or more
 # of shape, two of them calls; the line that names a Lua function counts as one, so a body of two lines
 # is read where another function of its name spells it, and the fields of a table constructor are values and no steps,
@@ -22,7 +23,10 @@
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the
 # lines the diff against CHECK_BASE (default HEAD) adds, every line of a file the
 # repository does not track; prints one finding per line and exits 1 when there
-# are any. A step repeated on one line alone, and Lua outside a function, it does not see.
+# are any, each answered with the helper or with the reason the calls are the sequence of the kernel's API,
+# as two encryptions that set up one request each. A file the change creates and has not staged is read
+# beside the others it is handed with. A step repeated on one line alone, and Lua outside a function, it does
+# not see.
 # Files outside its scope are skipped silently, so callers can pass any path.
 #
 # Usage: [CHECK_BASE=origin/master] bash tools/checks/core-helper.sh <file.c|file.h|file.lua>...

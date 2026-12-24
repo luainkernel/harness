@@ -11,7 +11,10 @@
 # trails the line, or stands above a run of top-level lines with no blank line between, which it then heads,
 # named once.
 #
-# Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the lines the
+# A kernel constant is read from the linux.* table the build generates (.agents/rules/lua.md).
+#
+# Heuristic: it nudges at edit time and in review, it does not rewrite, since a comment can name the symbol a
+# value was checked against. Reads the lines the
 # diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not
 # track; prints one finding per line and exits 1 when there are any. Files outside its scope
 # are skipped silently, so callers can pass any path.

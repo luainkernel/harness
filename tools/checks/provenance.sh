@@ -16,7 +16,9 @@
 # Reads a file of the harness's own checkout, and one in no repository; any other is skipped silently, so
 # callers can pass any path. CHECK_STAGED=1 reads the index, and there only the lines the change adds
 # against CHECK_BASE (default HEAD). Prints `<file>:<line>: provenance: ...` for each line that carries one,
-# and exits 1 when any does.
+# and exits 1 when any does. pre-commit refuses the lines a commit adds and on-edit.sh hands back the ones an
+# edit adds, so a line already there fails nothing until it is edited. It reads words, so it does not see a
+# story told with none of these.
 #
 # Usage: [CHECK_BASE=origin/master] [CHECK_STAGED=1] bash tools/checks/provenance.sh <file>...
 
