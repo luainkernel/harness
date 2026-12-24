@@ -32,21 +32,29 @@
 # the session or its agents post to the checkout's repository, the
 # harness's or another the project names (gh_family) only once a reader
 # with none of the change's history passed its text, in a run of the session, of one a /clear ended or of
-# another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the session fixed
-# or answered each point a reader failed it on. Where the issues key of the project's .agents/harness.conf names
-# the file of its rules for an issue, an issue body posted to one of those repositories waits for a reader too,
-# one that read it as an issue against that file; with no such key no issue body waits for one.
+# another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the
+# session fixed or answered each point a reader failed it on, which takes no OK of the maintainer's. A write
+# that opens a pull request with no body is refused as one no reader passed, unless it runs under that marker.
+# Where the issues key of the project's .agents/harness.conf names the file of its rules for an issue, an issue
+# body posted to one of those repositories waits for a reader too, one that read it as an issue against that
+# file; with no such key no issue body waits for one. An edit that gives a body needs a pass of that whole body,
+# an append's too, where the other checks of an issue edit read only the lines it adds. An edit of an issue that
+# GitHub answers is a pull request's takes the pull request's pass alone, and one GitHub cannot tell takes both.
 # A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, unless that repository
 # replaces the title convention, and a new issue there
 # carries its severity label and, where its body names a file under the mount the project carries the harness
 # through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
 # where the issue is about the project and names such a file only as context. An issue a write opens or renames
-# takes no title an open issue of its repository has, asked of GitHub (taken). The examples a pull
-# request of the checkout's repository names are read by the project's own examples-named.sh, where the
-# tools/checks of its checkout carries one, and the stimulus of a new issue there by contract.sh over the
-# stimulus key of its .agents/harness.conf, a workspace's project's own where the call runs in a checkout of
-# that project. A
+# takes no title an open issue of its repository has, asked of GitHub (taken): where GitHub does not answer,
+# that comparison refuses nothing, and the additionalContext this prints as it passes says that no title was
+# compared. The examples a pull request of the checkout's repository names are read by the project's own
+# examples-named.sh, where the tools/checks of its checkout carries one, and the stimulus of a new issue there
+# by contract.sh over the stimulus key of its .agents/harness.conf, a workspace's project's own where the call
+# runs in a checkout of that project. EXAMPLES_OK=1 before the write opens a pull request whose body says of
+# each example what it did, and CONTRACT_OK=1 an issue contract.sh refused, where a script that uses the API as
+# documented reaches the same defect. No marker lifts the refusal of a merge's subject or body, and in a
+# repository that replaces the merge convention no guard reads either. A
 # text names no private repository LUNATIK_CONSUMERS lists but where it is published to that one or to
 # another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
 # public but where it is published to a private one. A script file the command runs that holds a write to
@@ -442,7 +450,8 @@ unanswered() {
 }
 
 # the write <post>, where it opens an issue or renames one under the title <title>, is refused where an open issue
-# of its repository has that title, naming it; an edit that leaves an issue its own title passes
+# of its repository has that title, naming it; an edit that leaves an issue its own title passes, and one that
+# names two issues is held as a new issue is
 taken() {
 	local post=$1 title=$2 edit= open number own
 	case $(printf '%s' "$post" | awk '{ print $2, $3 }') in

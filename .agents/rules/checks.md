@@ -35,3 +35,5 @@ of `tools/checks.md`, and says the rest in that header.
 * A check ships with its cases, written from the mistake it is for and proved in both directions, a case it
   names and a case it passes (`tools/checks/cases.sh`), and its commit names the pull request or the commit
   whose review it came from.
+* The agent that reads a body, `harness-body-reader`, is proved as a check is: a change to its definition or to
+  the pr-prep skill runs its cases again before it merges, as the header of `body-read.sh` says.
