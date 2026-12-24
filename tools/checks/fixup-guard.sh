@@ -6,9 +6,10 @@
 # PreToolUse (Bash) hook: a pull request reaches the maintainer's first review squashed, so it does
 # not open with a fixup!, amend! or squash! commit on its head. This blocks (exit 2) a gh write that
 # creates a pull request whose head, compared on GitHub with its base, carries one, unless the
-# write runs under FIXUPS_OK=1, an assignment before it (marked, commands.sh); silent (exit 0) on everything else, and on a gh pr create that names
-# no head, whose branch is the checkout's. Reads the command field of the raw hook input through
-# commands.sh, as stacked-guard.sh does.
+# write runs under FIXUPS_OK=1, an assignment before it (marked, commands.sh), for a pull request that is not
+# the first the maintainer reads; silent (exit 0) on everything else, and on a gh pr create that names no head,
+# whose branch is the checkout's. Reads the command field of the raw hook input through commands.sh, as
+# stacked-guard.sh does, the head and the base that the JSON of an --input gives among it.
 
 input=$(cat)
 

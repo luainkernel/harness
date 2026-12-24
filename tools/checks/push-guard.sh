@@ -11,37 +11,41 @@
 # session's cwd, any directory the command changes into or the one git -C gives the push,
 # the latter unless each push runs under the PUSH_OK=1 marker, an assignment before it (marked,
 # commands.sh), set once git status was read and the push is meant. It blocks a push that follows a
-# commit in the command unless && alone joins every command between them (joined, commands.sh), as a
-# commit the pre-commit gate refuses leaves HEAD where it was and a push after it publishes the branch
-# without it, with no marker that lets it through; an alias that runs commit is a commit. It also blocks a
-# --force-with-lease=<ref>:<hash> whose full hash does not name a commit the push's tree holds: git
-# sends it, and the remote refuses it as stale info, "failed to push some refs", with no word of the
-# lease. And it blocks a push that writes the trunk, master
-# or main, which only the merge of a pull request does, with no marker that lets it through: a refspec whose
-# destination, as git push maps it, is the trunk, a pattern, or ':', which pushes every branch the remote
-# shares, --all, --mirror or --branches, and a push naming no refspec or HEAD where the branch of its tree
-# is the trunk; a destination under refs/tags/, tag <name> among them, is no branch. A push naming no
-# refspec, or a source with no destination, is read where its tree's configuration maps it: the push
-# refspecs and the mirror flag of any remote, push.default=matching, and
-# under push.default=upstream the branch's upstream. Configuration the command hands git, a -c or
-# --config-env of push, remote, remotes or branch given to a push, or of alias or include or a GIT_CONFIG
-# variable given to any git, which an alias makes a push, is refused, and so is an alias that runs push,
-# whose words the guard does not read, the tree's or one the call writes with git config or a clone's -c;
-# where the call makes an alias the guard does not read, by an include key, a
-# renamed section, a key of another form or a value the shell writes, a word git has no command of is
-# refused. The tree is read where the command names it with a cd or a pushd of the shell that runs the
-# push, or an env -C, as commands.sh places it, -C,
-# --git-dir or GIT_DIR, exported by its own word or by a later export, its path literal or a variable an
-# earlier command of the same shell surely gives a literal value and no other word names; one named by
-# another variable is read as the directory the command runs from, or not at all.
-# The branch and the
-# configuration are read as the hook finds them and as the git and gh commands before the push may leave them:
-# a push of HEAD, @ or no refspec is refused where one of them may leave
-# HEAD on the trunk or on a branch the guard cannot read, a tree the call itself makes included, and one of
-# no refspec or a source alone where one changes a push, remote, branch or include key, adds a mirror
-# remote or, under push.default=upstream, may set an upstream. A push with a word the shell may
-# write over, which commands.sh marks, or one whose program the reader leaves unknown, is refused, and no
-# marker lifts it. Silent (exit 0) on everything else. Reads the command field of the raw hook input, which
+# commit in the command unless && joins every command between them, a pipe whose left side is no commit aside
+# (joined, commands.sh), as a commit the pre-commit gate refuses leaves HEAD where it was and a push after it
+# publishes the branch without it, with no marker that lets it through; an alias that runs commit is a commit.
+# It also blocks a --force-with-lease=<ref>:<hash> whose full hash does not name a commit the push's tree
+# holds: git sends it, and the remote refuses it as stale info, "failed to push some refs", with no word of the
+# lease. A lease with no value, or one spelled as a ref or an abbreviated hash, git resolves before it sends,
+# refusing it there when it cannot, so the guard leaves it to git; PUSH_OK=1 passes no lease the guard refuses.
+# And it blocks a push that writes the trunk, master or main, which only the merge of a pull request does, with
+# no marker that lets it through: a refspec whose destination, as git push maps it, is the trunk, a pattern,
+# or ':', which pushes every branch the remote shares, --all, --mirror or --branches, and a push naming no
+# refspec or HEAD where the branch of its tree is the trunk; a destination under refs/tags/, tag <name> among
+# them, is no branch. A push naming no refspec, or a source with no destination, HEAD and @ aside, is read
+# where its tree's configuration maps it: the push refspecs and the mirror flag of any remote,
+# push.default=matching, and under push.default=upstream or tracking the branch's upstream. Configuration the
+# command hands git, a -c or --config-env of push, remote, remotes or branch given to a push, or of alias or
+# include or a GIT_CONFIG variable given to any git, which an alias makes a push, is refused, and so is an
+# alias that runs push, whose words the guard does not read, the tree's or one the call writes with git config
+# or a clone's -c; where the call makes an alias the guard does not read, by an include key, a renamed section,
+# a key of another form or a value the shell writes, a word git has no command of is refused. The tree is read
+# where the command names it with a cd or a pushd of the shell that runs the push, or an env -C, as commands.sh
+# places it, -C, --git-dir or GIT_DIR, exported by its own word or by a later export, its path literal or a
+# variable an earlier command of the same shell surely gives a literal value and no other word names; one named
+# by another variable is read as the directory the command runs from, or not at all.
+# The branch and the configuration are read as the hook finds them and as the git and gh commands that may run
+# before the push may leave them, one written after it in a substitution, a loop or a function among them: a
+# push of HEAD, @ or no refspec is refused where one of them may leave HEAD on the trunk or on a branch the
+# guard cannot read, a tree the call itself makes included, and one of no refspec or a source alone where one
+# changes a push, remote, branch or include key, adds a mirror remote or, under push.default=upstream or
+# tracking, may set an upstream. A push that names its destination, <src>:<dst>, passes each of these. The
+# guard does not tell one tree from another, and reads no && between a change of branch and a push: git -C
+# <other> checkout master refuses a push of HEAD beside it, and a push of HEAD from a tree on the trunk is
+# refused though the call leaves the trunk first. A push with a word the shell may write over, which
+# commands.sh marks, or one whose program the reader leaves unknown, is refused, and no marker lifts it; a
+# command whose words hold no git, "$t" push, reads as no push.
+# Silent (exit 0) on everything else. Reads the command field of the raw hook input, which
 # embeds it verbatim; the description beside it is not a command.
 
 input=$(cat)
