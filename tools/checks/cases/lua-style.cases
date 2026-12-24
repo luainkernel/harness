@@ -87,6 +87,24 @@ silent	local doc = [[\nfunction(f)\nlocal n = 1\n]]\n
 silent	local run = myfunction(a)\n
 # a parameter list of words and the vararg
 silent	local function send(sock, msg, ...)\n\treturn sock\nend\n
+# file: row.lua
+# a field of a table's row that an if tests: the step belongs to a function the row names
+fails	if kinds[kind].keyless then\n\tskip()\nend\n
+fails	if not kinds[kind].keyless then\n\tkey = codecof(spec.key)\nelseif spec.key ~= nil then\n\terror("no key")\nend\n
+fails	if kinds[kind].prefixed and (key.fields == nil or key.size < 5) then\n\terror("no prefix")\nend\n
+fails	if spec == nil then\n\tskip()\nelseif map.kinds[kind].indexed then\n\tcheck(key)\nend\n
+fails	if kinds[kind].keyless then return nil end\n
+# through a local that holds the field
+fails	local indexed = kinds[kind].indexed\nif indexed and key.fields ~= nil then\n\terror("no index")\nend\n
+# the function the row names, called, and a field compared, read as a value or tested in another function
+silent	local key = kinds[kind].keyof(spec)\n
+silent	if kinds[kind].accepts(key) then\n\tskip()\nend\n
+silent	if state[index].t == NIL then\n\tskip()\nend\n
+silent	if size > kinds[kind].longest then\n\tskip()\nend\n
+silent	if #kinds[kind].fields > 1 then\n\tskip()\nend\n
+silent	if entry.keyless then\n\tskip()\nend\n
+silent	local function first()\n\tlocal indexed = kinds[kind].indexed\n\treturn indexed\nend\nlocal function second(indexed)\n\tif indexed then\n\t\tskip()\n\tend\nend\n
+silent	if name == "kinds[kind].keyless" then -- kinds[kind].keyless\n\tskip()\nend\n
 # file:
 # run in the tree lua-style.fixture.sh builds: the one letter names the file carries are not named, a line the change adds is
 # args

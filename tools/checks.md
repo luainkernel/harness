@@ -470,6 +470,11 @@ that does more than assign, a test of more than the value and a return of the de
 the `if`, are not named. A line-based read cannot see where `false` reaches the value and means something, as a
 license of `false` does where `programs.lua` keeps `if program.license == nil`, so the line it names is
 answered with the reason the `if` stays (luainkernel/harness#592).
+It names an `if` or an `elseif` that a change adds and that tests a field of a table's row for its truth,
+`if not kinds[kind].keyless then`, or a local that holds one, `local indexed = kinds[kind].indexed` above
+`if indexed and`: the row names the function that does the step. A field compared, called or indexed is not named, nor
+is one read through a local that holds the row, `row.keyless`, which a line-based read cannot tell from a field of
+an object. A row that keeps a state and not a kind, `runs[id].done`, is named too, and is answered with that.
 It names a parameter or a local of one letter that a change adds, `local function register(f, pc)` and `local n = #list`
 among them, which the rule names for what it holds: the index, or the key and value, of a `for` and the `o` of
 `local o = self:new()` are not named, and a one letter name already in the file is not, since its rename is a
