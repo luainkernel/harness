@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a release, of a project or of the harness: confirm its milestone, the suite and the CI on the cut commit, write the notes from the commits, draft and publish the release, rebuild the site and close the milestone. Use when asked to cut, draft or publish a release, or for its notes or its announcement.
+description: Cut a release, of the harness by the push of its tag, or of a project: confirm its milestone, the suite and the CI on the cut commit, write the notes from the commits, draft and publish the release, rebuild the site and close the milestone. Use when asked to cut, draft or publish a release, or for its notes or its announcement.
 ---
 
 `review-pr/process.md`, *Comments and the verdict*, is the authority for text that goes public; this
@@ -9,18 +9,42 @@ release, the name a release takes, the suite and the site. `<owner>/<repo>` is t
 checkout's origin names. The cut is the commit the maintainer names, or master's tip when he names none,
 recorded by its full SHA: every step reads that SHA, never a branch that moves under it.
 
+Steps 1 to 8 are a project's release; a harness's is the section below.
+
+# A release of a harness
+
 A repository of the harness, the public one or a private one that mounts it, releases under semantic
-versions of its own, from `v0.1.0`, each tag named `v<major>.<minor>.<patch>`; a private one's notes
-open with the line that names the public release its mount pins. A patch release
-ends each batch of merges, or goes out at once when a merge must reach the sessions, as one that closes
-an issue labelled `severity: high` always must, and every
-project's mount moves to its tag (the merged skill, section 5): its cut is the trunk's tip, the commit
-the last merge put there, which carries the `agent-review` status `merge-guard.sh` asks of a bump's pin,
-and it runs steps 3 to 5 alone. A minor release closes the milestone of the planned work it carries,
-and runs steps 1, 3, 4, 5 and 7. The harness declares no release in its tree,
-runs no suite on the cut beside its CI and builds no site, so steps 2 and 6 are never its; its notes
-read the range from the previous tag, or from the root for the first, and keep the headings of step 4
-that have an entry; its release is named `<the repository's name> <tag>`.
+versions of its own, from `v0.1.0`, each tag named `v<major>.<minor>.<patch>`. The push of a tag publishes
+the release `<the repository's name> <tag>` of the commit that the tag names: the Release workflow, which calls
+`.github/workflows/release-call.yml`, writes its notes from the commits, those whose body says
+`BREAKING CHANGE:` first, then the open `severity: high` issues, the contributors and the full changelog, and,
+of a private one, the release of the public one it holds. A patch release ends each batch of merges, or goes out at once when a merge
+must reach the sessions, as one that closes an issue labelled `severity: high` always must, and every
+project's mount moves to its tag (the merged skill, section 5): its cut is the trunk's tip, the commit the
+last merge put there. A minor release closes the milestone of the planned work it carries, steps 1 and 7.
+A private one may ask for more before its tag, as its own skill says.
+
+The workflow publishes only a commit of `master` past the newest release, whose newest Checks run succeeded and
+whose `agent-review` status is success, under the next patch, minor or major version. The session pushes the
+tag, a command of its own, `<write.sh>` as in step 5:
+
+    bash <write.sh> release-tag <owner>/<repo> <tag> <sha> <file that holds the token>
+
+The route refuses a commit the workflow would, or one that holds no Release workflow, before it leaves a tag. A
+tag a person pushes passes the same gate on GitHub, and the message of an annotated one opens the notes. Where the
+run refused the commit, the session does what is missing and starts the same run again, `gh run rerun <run id>`,
+with no new tag. A run that no rerun passes, of a version that is not the next one or of a commit that stays
+refused, is deleted, `gh run delete <run id>`, since `merge-guard.sh` refuses every bump to a commit one of whose
+runs failed. The tag that started it goes too, `git push origin :refs/tags/<tag>`, only where
+`gh release view <tag>` shows no published release, since the next release may take that version.
+
+`gh workflow run release.yml -f version=<tag>` writes the notes of the tip of `master` in a draft and
+publishes nothing, to read them before the tag. Nobody publishes that draft, since GitHub then creates the
+tag, and the run of that tag fails on the release that exists: the session deletes it once it has read it. A
+run by hand that failed is started again, and passes, or is deleted, before the tag, since the gate refuses that
+version once it is released.
+
+The report of the release carries the notes whole, as the release holds them.
 
 # 1. The milestone
 
@@ -92,7 +116,7 @@ where the maintainer ordered it, by:
 
     RELEASE_OK=1 gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
 
-A release of the harness, or of a repository that declares `judged=yes` in its `.agents/harness.conf`, is
+A release of a repository that declares `judged=yes` in its `.agents/harness.conf`, and is no harness, is
 published by the line below, where `<write.sh>` is the path of `tools/write.sh` the `permissions.allow` rule
 names:
 
