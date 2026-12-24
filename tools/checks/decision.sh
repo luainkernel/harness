@@ -36,7 +36,13 @@
 # Where DECISION_TRANSCRIPT names the transcript of the session, as the hooks that run this and
 # tools/decisions-render.sh set it, a decision passes only once a reader with none of the session's history
 # failed to refute its item as it stands, the item of its ID in DECISION_ITEMS, default the
-# decisions-items.txt of the session's directory (decision-read.sh).
+# decisions-items.txt of the session's directory (decision-read.sh). Where it is not set, as in a pr-body.sh run
+# by hand, the text is read for its form alone.
+# A phrase in quotes or in code is one talked about, but in a reason, where it is a word that can name what an
+# option adds. A decision reported as taken, `foi decisão sua`, or said to be none hands nothing over. The
+# readings err to passing: a tie or a word of no gain in words they do not know reads as a gain, and an option
+# worded as keeping what stands does not read as documenting. The kind and the answers of the 🔎 line are the
+# session's word: the check reads that they are given and not that they are true.
 #
 # Usage: bash tools/checks/decision.sh <file>...
 

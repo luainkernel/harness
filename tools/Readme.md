@@ -266,7 +266,7 @@ bash tools/decisions-render.sh /tmp/session-harness    # writes /tmp/session-har
 Gathers what the reader of a decision reads before the decision reaches the maintainer: the item of
 `decisions-items.txt` as it stands and what GitHub says of it, in `read/` under the session's directory, and
 prints the launch of `decision-read.js`, which runs one `harness-decision-reader` agent a decision. The script
-runs `gh`, so it wants the session's token; `tools/checks.md` says what `decision-read.sh` reads of the answer.
+runs `gh`, so it wants the session's token; the header of `decision-read.sh` says what it reads of the answer.
 
 ```sh
 GH_TOKEN=... bash tools/decision-packet.sh /tmp/session-harness D19 ~/lunatik    # prints the Workflow launch

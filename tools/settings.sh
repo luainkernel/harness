@@ -20,12 +20,13 @@
 # call back in the directory the session works in, the project's root or the worktree it entered with
 # EnterWorktree: a cd that outlived its call left the session in a scratch worktree, which Claude Code then
 # refuses to remove. worktree-guard.sh refuses that entry while a run is in flight. The other keys stay as they
-# are. Run from the root of the project, the settings its first argument, default .claude/settings.json, and
-# the mount its second, the path project_mount gives where none is named, as wired.sh reads them; the bump of
-# the mount runs it, and pre-commit runs it with --check, which
-# names a settings file that differs from what it writes and exits 1, and compares nothing where the checkout
-# holds no settings, as a project of a workspace does, whose list is the workspace's. An omits key that names
-# a script it may not leave out writes and compares nothing: it names each and exits 1 (hook_refused).
+# are, and a hook of the settings that no header and no .agents/hooks.json declares is dropped with no word.
+# Run from the root of the project, the settings its first argument, default .claude/settings.json, and the
+# mount its second, the path project_mount gives where none is named, as wired.sh reads them; the bump of the
+# mount runs it, and pre-commit runs it with --check, which names a settings file that differs from what it
+# writes and exits 1, and compares nothing where the checkout holds no settings, as a project of a workspace
+# does, whose list is the workspace's. An omits key that names a script it may not leave out writes and compares
+# nothing: it names each and exits 1 (hook_refused).
 #
 # Usage: bash <mount>/tools/settings.sh [--check] [<settings> [<mount>]]
 

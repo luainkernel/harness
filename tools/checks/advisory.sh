@@ -9,7 +9,7 @@
 # and those the advisory and commit keys of the project's .agents/harness.conf name under its tools/checks
 # (project.sh). Prints each check's lines under its name; --github prints them as the Checks workflow's
 # annotations instead. Where the project's conf names no code key, a change of C or Lua is told that the checks that
-# read the project's own code read none of it.
+# read the project's own code read none of it. tools/review-packet.sh hands a review the same lines.
 #
 # Usage: bash tools/checks/advisory.sh [--github] <base> <head>
 

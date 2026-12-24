@@ -6,6 +6,7 @@
 # Commit-msg hook: reject a subject title.sh names (the pr-prep skill's conventions.md). Git hands the
 # message before it cleans it, so the subject is its first line neither blank nor a comment; title.sh
 # is read beside this hook, so a worktree on a base older than it commits under the same rule.
+# git runs it on a commit, an amend and a merge, and not on the picks of a rebase or a cherry-pick.
 # Install with: ln -s ../../tools/checks/commit-msg .git/hooks/commit-msg
 
 subject=$(grep -v '^#' "$1" | grep -m 1 -v '^[[:space:]]*$')
