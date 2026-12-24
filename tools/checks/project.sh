@@ -121,6 +121,17 @@ harness_gates() {
 		tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh
 }
 
+# the path at which a .gitmodules mounts the repository <owner>/<name>, by the URL of its submodule, read by
+# git config with <source>, -f <file> or --blob <revision>:.gitmodules; fails where it mounts none
+gitmodules_path() {
+	local repo=$1 name
+	shift
+	name=$(git config "$@" --get-regexp '^submodule\..*\.url$' 2> /dev/null |
+		awk -v repo="$repo" '{ url = tolower($2); sub(/\.git$/, "", url) }
+		url ~ "[/:]" tolower(repo) "$" { sub(/\.url$/, "", $1); print $1; exit }')
+	[ -n "$name" ] && git config "$@" "$name.path"
+}
+
 # the checkout of the harness this file is in, through any link to it
 harness_root() {
 	(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)
