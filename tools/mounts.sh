@@ -34,15 +34,12 @@ tip=$(gh api "repos/$harness/commits/$release" --jq .sha) || exit 1
 past=$(gh api "repos/$harness/compare/$tip...$trunk" --jq .ahead_by) || exit 1
 [ "$past" -eq 0 ] || echo "mounts: $harness's $trunk is ahead of $release by $past, which the next release carries"
 
-# the path at which the .gitmodules of <repo> at <branch> mounts the harness, by the URL it names
+# the path at which the .gitmodules of <repo> at <branch> mounts the harness
 mounted() {
-	local modules name
+	local modules
 	modules=$(mktemp)
 	gh api "repos/$1/contents/.gitmodules?ref=$2" --jq .content 2> /dev/null | base64 -d > "$modules" 2> /dev/null
-	name=$(git config -f "$modules" --get-regexp '^submodule\..*\.url$' 2> /dev/null |
-		awk -v harness="$harness" '{ url = tolower($2); sub(/\.git$/, "", url) }
-		url ~ "[/:]" tolower(harness) "$" { sub(/^submodule\./, "", $1); sub(/\.url$/, "", $1); print $1; exit }')
-	[ -n "$name" ] && git config -f "$modules" "submodule.$name.path"
+	gitmodules_path "$harness" -f "$modules"
 	rm -f "$modules"
 }
 
