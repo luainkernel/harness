@@ -47,7 +47,7 @@ Prints the `complexity:` label each pull request carries, by the lines it adds: 
 150 `medium`, past that `large`. The maintainer picks what he reviews by it, the small first. With `--set`
 it writes that label in place of each other `complexity:` one and names what it replaced, writes nothing
 where the pull request carries that one alone, and exits 1 where GitHub does not answer a read or the labels
-read back are not that one alone. `tools/checks.md` says what it reads, writes and refuses.
+read back are not that one alone.
 
 ```sh
 GH_TOKEN=... bash tools/complexity.sh 2340          # complexity: medium
@@ -142,7 +142,7 @@ The steps of the release of a harness, which `.github/workflows/release-call.yml
 `gate` passes the version next after the newest release on a commit of master past it, whose newest Checks run and
 `agent-review` status passed,
 `facts` prints as JSON what the notes take from GitHub and `notes` renders them with git-cliff and `cliff.toml`.
-`tools/checks.md` says what each reads and refuses.
+Its header says what each reads and refuses.
 
 ```sh
 bash tools/release.sh gate v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c
@@ -156,7 +156,7 @@ bash tools/release.sh notes v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c fac
 Makes the reads a release takes before its draft, in one call, writing nothing to GitHub: the previous release's
 tag, the CI of the cut as `ci-wait.sh --once` reads it, the commits of the range with their pull requests, their
 authors and the `Full Changelog` line. It refuses a tag a release or a ref carries. Given the notes, it writes the
-JSON of the draft beside them and prints its path. `tools/checks.md` says what it reads and refuses.
+JSON of the draft beside them and prints its path. Its header says what it reads and refuses.
 
 ```sh
 bash tools/release-packet.sh luainkernel/harness v0.2.32 3011f076509cb109a0abb24dfe38b0c6fa00e30a <token file> notes.md
@@ -190,7 +190,7 @@ bash tools/resume-run.sh wf_fe988b09-8b6    # resume-run: wf_fe988b09-8b6 copied
 Moves an open pull request, and each one stacked on it, onto the present head of its base, in a worktree of
 its own, each branch keeping the commits above the old head of its base. It prints the chain, whether each
 patch is the same, the local branches that keep a commit the pushes drop and the pushes, which it does not
-make. A conflict stops it and the next run goes on from it. `tools/checks.md` says what it reads and refuses.
+make. A conflict stops it and the next run goes on from it. Its header says what it reads and refuses.
 
 ```sh
 bash tools/restack.sh luainkernel/lunatik 2906
@@ -231,7 +231,7 @@ Lists the branches a merge left on GitHub, in one call, writing nothing: a line 
 delete-branch` would take, with the number of its pull request and whether it merged or closed, then, as
 kept, a branch pushed past the head of its last pull request, one with none, with the date of its last commit, one whose
 closed pull request another account opened and one whose name the route does not take. The default branch and
-the head or base of an open pull request are left out. `tools/checks.md` says what it reads.
+the head or base of an open pull request are left out. Its header says what it reads.
 
 ```sh
 bash tools/stale-branches.sh luainkernel/lunatik luainkernel/luaebpf
@@ -320,7 +320,7 @@ sudo bash tools/watchdog.sh examples/echod/daemon spawn  # a script that returns
 Makes a worktree with its submodules filled, or removes one, each in one call. A name with no slash is
 `scratch/wt/<name>` of the main checkout; a path is absolute. `add` prints the path alone, detached at the
 ref or on the new branch it is given; `rm` refuses a worktree that holds uncommitted work unless `--force`
-follows the name. `tools/checks.md` says what it reads and refuses.
+follows the name. Its header says what it reads and refuses.
 
 ```sh
 bash tools/worktree.sh add w2440 origin/master               # <main checkout>/scratch/wt/w2440

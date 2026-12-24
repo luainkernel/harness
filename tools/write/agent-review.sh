@@ -8,11 +8,11 @@
 # newest reviewer at high effort or above, the agent a workflow labels review:<pr or branch> as review.js
 # labels its Review phase, alone or nested in implement-issue, of a tip whose tree is the head's returned
 # ready, with one shape holding the rule its fit names and no mechanism kept without a source unless
-# its run's replaces names smallest (review.js). Where no such reviewer read the head's tree, the head of
-# a pull request passes on the newest such reviewer of that pull request the ceiling did not stop,
-# whatever it returned, when the head changes at most 20 lines of its tip and a comment of the
-# posting account on it names the head: the fix of what that review found, which the session proves,
-# merges without a second review.
+# its run's replaces names smallest (review.js). A run is of the repository its record names in args.github.
+# Where no such reviewer read the head's tree, the head of a pull request passes on the newest such reviewer
+# of that pull request the ceiling did not stop, whatever it returned, when the head changes at most 20 lines
+# of its tip and a comment of the posting account on it names the head: the fix of what that review found,
+# which the session proves, merges without a second review.
 # Its answer is read in its run's journal, before a reader of the body sets the run's ready to false,
 # since the body is held to its reader as it opens, and its effort in its transcript, both under Claude
 # Code's projects directory. The commit a rebase merge put

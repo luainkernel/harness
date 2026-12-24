@@ -12,14 +12,16 @@
 # branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged key (gh_judged), which the
 # route below does not serve, passes under RELEASE_OK=1, an assignment before the write (marked,
 # commands.sh), set when the maintainer ordered that release; silent (exit 0) on every other command.
+# A write spelled by curl, a GraphQL mutation, a repository's id, GH_REPO or a word the shell expands that
+# the command does not itself assign is pr-body-guard.sh's to refuse.
 #
 # Read too by tools/write/release-publish.sh, which hands it the gh write that publishes a draft release
 # as an input that names no hook event, and runs that write only where this exits 0: the session publishes
 # a release of a judged repository that is no harness, only when the draft carries the tag the write names,
 # a v<major>.<minor>.<patch> no ref of the repository holds yet, and is cut on a full SHA of the
 # repository's default branch whose workflow runs did not fail, a repository with none passing (the release
-# skill, step 5). Blocks (exit 2) such a write otherwise, or where GitHub, asked with the credential the
-# command carries, does not answer.
+# skill, step 5). It asks for no agent-review status. Blocks (exit 2) such a write otherwise, or where GitHub,
+# asked with the credential the command carries, does not answer.
 
 input=$(cat)
 

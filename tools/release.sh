@@ -13,10 +13,11 @@
 #                              status agent-review is success. The run is read by the path of its workflow, since
 #                              a name can repeat, and by its commit, since it may start on a branch of any name
 #   facts <commit>             prints, as JSON, what the notes take from outside the commits: the repository; the
-#                              previous release, the newest published, empty for a first release; the release of
-#                              luainkernel/harness that <commit> mounts where its .gitmodules names it, empty
-#                              where it mounts none; the authors of the commits since the previous release, with
-#                              the GitHub login of each; and the open issues labelled `severity: high`
+#                              previous release, the newest published and not the nearest tag, which gate may have
+#                              refused, empty for a first release; the release of luainkernel/harness that <commit>
+#                              mounts where its .gitmodules names it, empty where it mounts none; the authors of
+#                              the commits since the previous release, with the GitHub login of each; and the open
+#                              issues labelled `severity: high`
 #   notes <version> <commit> <facts file>
 #                              prints the notes, which git-cliff renders with the cliff.toml of the tree that
 #                              holds this script, never one of the checkout
