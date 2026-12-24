@@ -5,7 +5,8 @@
 #
 # Names a message to the session that asks rather than directs: one with a question mark, or one
 # that opens with an interrogative, in Portuguese or English. A question about state ("what is
-# left?", "is it ready?") is answered, and what the answer recommends is proposed and not done.
+# left?", "is it ready?") is answered, and what the answer recommends is proposed and not done. An order closed
+# by a tag, "...; entendido?", is one too, since the tag asks whether the order was understood.
 # Prints "question" for such a message, nothing otherwise.
 #
 # Usage: bash tools/checks/question.sh <file>

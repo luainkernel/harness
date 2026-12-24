@@ -14,6 +14,9 @@
 # resolution and a next run goes on from, and says of each branch whether its patch is the same. It pushes
 # nothing and writes nothing to GitHub: it moves each local branch of the chain that holds nothing past its
 # old head and that no worktree has checked out, and prints the pushes, each to run as a command of its own.
+# It names each other local branch that keeps a commit a push drops, since rewrite-guard.sh refuses that push,
+# a pull request from a fork, which is left to its author, and one whose patch its base took whole, which gets
+# no push, since that would leave it empty.
 #
 # Usage: bash tools/restack.sh <owner>/<repo> <N> [<pr>=<old head>]...
 

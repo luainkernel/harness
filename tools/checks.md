@@ -862,71 +862,6 @@ a branch already gone passes. The classifier refused, on 2026-11-29, the session
 branch of a pull request another had replaced, after the maintainer had asked that a refused step take
 a route and never reach him. Its arguments are held to a repository's name and a branch's.
 
-`tools/stale-branches.sh` names the branches that route would take, over each `<owner>/<name>` it is
-given: the route deletes the one branch it is handed, and a merge whose session skipped the delete left a
-branch nobody listed again (luainkernel/harness#809). Its predicate is the route's, a name the route's
-pattern takes and a tip that is the head of a closed pull request of the repository's own branch that
-merged or that the account gh is authenticated as opened, the newest such one named, even where a later
-pull request does not qualify. It adds what the route does not read and the merged skill asks, that no open
-pull request has the branch as its head or base, and leaves the default branch out. A fork's pull request
-names no branch of the repository. It reads the branches with their last commit dates by GraphQL and every
-pull request by REST, a hundred a page, so it makes no request a branch: a run over luainkernel/lunatik
-took 21 s on 2026-12-23. A page GitHub does not answer names the repository, and no list of it is printed. `tools/checks/cases/stale-branches.cases` holds each row over a gh
-its fixture writes, which answers no other call.
-
-`tools/restack.sh` moves an open pull request, and each open one stacked on it, onto the present head of
-its base: the `merged` skill, section 3, spelled it as commands a session composed, and a stack cost a call
-and a refusal for each branch it forgot (luainkernel/harness#827). The chain is read by GraphQL from the
-bases of the open pull requests, one from a fork named and left to its author. The old head of a base is
-the highest commit the branch holds of a head GitHub records for it: its present one, those the pull
-requests of that branch merged with or had before a force push, and the same of each base the pull request
-had before, a retarget by hand or by the deletion of the merged branch. A merge base on the default branch
-is none, but for a pull request there that had no other base or holds the commit the merge of one put
-there, so it stops, before it moves anything, rather than replay the commits of the old base, and takes
-`<pr>=<old head>`, a commit the branch holds. It rebases in `scratch/wt/restack-<N>`, whose git directory
-keeps the head the chain's base had and each new head, so the run after a conflict rebases no branch a
-second time, and makes again a rebase git refused to start. A branch whose patch its base took whole gets
-no push, which would leave its pull request empty. It moves each local branch of the chain that holds
-nothing past its old head and that no worktree has checked out, since no order of the pushes passes
-`rewrite-guard.sh` while one keeps a dropped commit, and names each other local branch that does. It reads
-GitHub and pushes nothing. `tools/checks/cases/restack.cases` runs it over repositories its fixture builds,
-with a gh that answers the two queries, and hands the printed pushes to `rewrite-guard.sh`.
-
-`tools/ci-wait.sh` is how the session waits for a CI: it returns once every workflow run of the commit
-and every check run, at least one, completed, prints the check runs with their conclusions, and exits 0
-where each passed as `merge-guard.sh` reads a pass, and 1 at once on a request GitHub does not answer. A
-workflow run that ends with no job, a startup failure or a run that waits on approval, creates no check
-run: where the commit has none, the runs that did not pass are printed in their place, exit 1. A commit with
-neither a workflow run nor a check run at six polls, 20 seconds apart, is one no workflow runs on, as where
-each starts only by hand or is filtered by paths: it exits 3 and leaves the merge to `merge-guard.sh`. Until
-luainkernel/harness#555 it waited for either commit with no end, and the lander of `land.js` with it: the
-three runs of luainkernel/lunatik at c11c0f9d4 ended `action_required` with no check run. GitHub created the
-first run of a head 4 to 14 seconds after its push, over the 131 pushes to an open pull request of
-luainkernel/harness that got one, read on 2026-12-22, so the 100 seconds from the first poll to the sixth
-outlast that start; a run GitHub creates later is `merge-guard.sh`'s to read at the merge, but where
-it reads no CI, in a judged repository or for a merge it leaves to the project's own rule.
-On 2026-11-28 three waits spelled by hand read their count through a jq filter that failed on every poll,
-`[...] | length, (.check_runs | length)`, which hands the second term the array, and two bumps whose CI
-had passed sat unmerged until the maintainer asked "nao eh vc quem mergeia?". It runs in the background,
-and its exit 0, or 3, makes the merge the next call. With `--once` it reads the CI once and waits for nothing: a run
-not ended prints as pending and exits 1, and so does a passed workflow run with no check run yet, while a commit with
-neither run exits 3 at once.
-
-`tools/worktree.sh` makes and removes a worktree of the repository it runs in, one call each, where by
-hand they were `git worktree add`, `git submodule update --init`, `rm -rf` and `git worktree prune`, each
-a request that carries the session's whole context (luainkernel/harness#771). It reads
-`git worktree list --porcelain`, whose first entry is the main checkout: a name with no slash is
-`scratch/wt/<name>` there, and a path with one is absolute. `add` makes the worktree detached at a ref,
-or on a new branch created there, fills its submodules and prints its path alone on its standard output;
-`rm` drops it with `git worktree remove --force`, which takes one with submodules, and prunes. Exit 1
-where it refuses: to `add` a path that exists, an empty directory among them, and a new branch a worktree
-has checked out, naming that worktree; to `rm` what git refuses there, the main checkout, a directory
-that is no worktree and a locked one, and a worktree that holds a modified, a staged or an untracked file,
-in a submodule too and whatever the configuration hides from `git status`, printing that status, unless
-`--force` follows the name; and a name where the first entry is no checkout, as in a submodule. A
-submodule that does not fill leaves the worktree there, exit 1. A commit made in a worktree's submodule
-and pushed nowhere goes with the worktree, whose git directory holds it, as with `rm -rf`.
-
 `tools/release-packet.sh` makes the reads of a release before its draft, the release skill's steps 3 to 5, in one call,
 where by hand each was a request that carried the session's whole context (luainkernel/harness#773). Run in a checkout of
 the repository, it writes nothing to GitHub. It lists the releases rather than asking `releases/tags/<tag>`, which answers
@@ -939,15 +874,6 @@ range and the `Full Changelog` line, `commits/<tag>` where there is no previous 
 checkout, a tag a release or a ref carries and a request GitHub does not answer exit 1. Given the notes, it writes
 `<notes>.json`, the JSON the POST sends, named `<the repository's name> <tag>`, a harness release's name.
 `tools/checks/cases/release-packet.cases` holds what it prints and refuses, over a checkout and a gh its fixture writes.
-
-`tools/complexity.sh` prints the `complexity:` label of a pull request from `.additions`, the lines it adds as
-GitHub counts them, and with `--set` writes it, where the session wrote it in calls of its own: 240 requests
-past the first of an occasion over the 30 days to 2026-12-22 (luainkernel/harness#759). `--set` reads the
-`complexity:` labels the pull request carries and, unless the computed one is the only one, removes each other,
-adds it and reads them back, and it touches no other label. It refuses, exit 1, a read GitHub
-does not answer, with nothing written where that read comes before the write, and labels read back that are not
-that one alone, a write GitHub refused among the causes, and it says which; a usage error exits 2.
-`tools/checks/cases/complexity.cases` holds what it prints and writes, over a gh its fixture writes.
 
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
 with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first
@@ -1069,33 +995,6 @@ a whole memory that names one passes whatever else it adds. Its cases give Write
 input as JSON, beside a fixture that holds the memories an edit and an append read, and two
 indexes, one 75 bytes under the ceiling and one past it.
 
-`question.sh` reads a message the maintainer sends for a question, a question mark or an opening
-interrogative, and `.claude/hooks/on-prompt.sh`, run as the message arrives (`UserPromptSubmit`), tells
-the turn that the reply opens on the answer to the question as he asked it, a "why" answered by the
-cause, and that it takes no step the question opens, and reads no background task's notification, no
-subagent's hand-back, `<agent-message from=...>`, and no other session's message,
-`<cross-session-message from=...>`, which reach the turn as prompts the maintainer did not write:
-"what is left?" drew seven implement-issue workflows that
-had to be stopped, when it asked for the list. On 2026-11-27 another session's report on #2729, whose
-line "O que a revisão do workflow deixou passar" opens with an interrogative, held the turn that took
-it to answering. An order closed by a confirmation tag, "...; entendido?", is a
-question too, and the check reads it as one: #1865 asked it to read such a message as an order, and the
-maintainer closed it, since the tag asks whether the order was understood. Work an earlier order or a
-convention gives the session goes on through a question about it, and the reminder says so: on
-2026-11-28 a session read on "status" that the CI of two bumps of the mount had passed, reported it, and
-on "nao eh vc quem mergeia?" waited for a go to merge what the conventions had it merge, and the
-maintainer answered "nao tinha pq aguardar o meu 'vai' apos identificar o erro". The step comes after
-the answer: on 2026-11-29 a turn met "pq ta parado?" with "falha minha, devia ter lançado" and went to
-the launch, a reminder that named what not to do and which step to take having said nothing of how to
-answer, and the maintainer wrote "vc nao respondeu a minha pergunta e isso tem sido um problema
-recorrente; deve ser corrigido".
-
-`table.sh` reads the same message for a request for a table, "tabela" or "table", and `on-prompt.sh`
-tells the turn how much a cell holds: Claude Code wraps each cell to the width its column gets and, when
-one runs past four lines or the table past the terminal, prints every row as `Header: value` lines. A
-reply that answered "numa tabela" with a paragraph in each cell reached the maintainer as no table at
-all, in four sessions.
-
 `context.sh` reads a session's transcript, the hook input's `transcript_path`, for the context its last
 request carried, what it read from the cache, wrote to it and sent uncached, and `on-prompt.sh` tells a
 turn at 300k tokens or more to write a hand-off at the next boundary, a run returned or a pull request merged,
@@ -1203,35 +1102,6 @@ most, for an agent that reads the checkpoint first. A call of a
 session's own thread, of an agent whose prompt sets no ceiling and below it passes. Its cases run
 over a fixture of three agents' transcripts, past the ceiling, under it and with none.
 
-`usage-cases.sh`, which the `Checks` workflow runs, holds `tools/usage.sh` to the tables it prints over
-the transcripts `cases/usage.fixture.sh` writes, which `cases/usage.tables` keeps under the arguments
-that print each: what it counts rests on what Claude Code writes in a transcript, a request's usage on
-each line of its answer, a record with no newline at its end and the `derived-from` record that names the
-session a `/clear` ended, the `nested_memory` attachment of a rule a path match loaded, the `instructions`
-attachment of the files of the start and the snapshot of the system prompt and the tools that
-`--context` reads, and the transcripts it was proved on
-are deleted 30 days after their session's last use (luainkernel/harness#18). A verdict of `cases.sh`
-reads no table.
-
-`decisions-render-cases.sh`, which the `Checks` workflow runs, holds `tools/decisions-render.sh` to what
-it prints and to the `decisions.txt`, `decisions-respondidas.txt`, `decisions-items.txt` and `decisions.sum` it
-leaves, kept in `cases/decisions-render.txt`, over the items of a session it writes, at a first render, after an
-answer, after a decision written under the others, over an item whose recommendation rests on keeping an API,
-over an item that breaks the layout, one with no `🔎` line or whose line leaves a question unanswered, and with nothing open:
-the maintainer's layout of 2026-12-10, the rule above and under each question, the body at three spaces, the
-recommendation that names every other option and an option never relettered once shown, is the script's and no
-session's memory (luainkernel/harness#385), and so is the place a new decision takes, at the top of the items
-and of the file, where a session that appended three under six older ones left them for him to find at the end.
-Its last runs are a session's, over one item: unread, read, edited after the read, refuted and answered
-(luainkernel/harness#730).
-
-`session-files.sh` reads the directory of a session, `/tmp/session-<name>` as `session-dir.sh` names it from the last
-title of its transcript, for the `decisions.txt` it keeps for the maintainer, and names one the render did not
-write: one with no `decisions.sum` beside it, which is a file written by hand, one that no longer matches its
-sums, and the items edited since the render. `.claude/hooks/on-stop.sh` runs it when a turn ends and sends the
-finding back once. Sessions rebuilt the file by hand and lost, each time, the layout the maintainer had corrected:
-the check is the machine's (luainkernel/harness#385).
-
 `orders.sh` keeps what the maintainer says and holds the turn to a verdict on each message. A session was
 given a rule, answered with a paragraph of a card and a note, and the next one did the opposite, and the
 maintainer asked for "algum mecanismo que enforce", to guard against "vc não ter levado isso para base,
@@ -1263,14 +1133,6 @@ a case alone passes, and words of his that reach a turn as a tool's result, an a
 or the reason of a refused call, run no prompt hook and are not recorded. Its cases run over a session's
 directory for each verdict and refusal, the two messages above among them, and a gh that answers as
 GitHub would, answers nothing or answers 404.
-
-`commands-test.sh`, which the `Checks` workflow runs, holds what no case of `cases.sh` can build, since
-a case runs the awk of the host: each guard that sources `commands.sh` refuses the call where its awk
-fails to parse the program or writes a warning, and passes it under mawk too, which reads no newline
-after a `:` of gawk's; the end `commands.sh` gives a substitution, a heredoc or a case in it
-among them, is the end the bash of the host gives it; and the place `shell_commands` prints under its
-fourth argument, the directory of each command, exact or empty, and its `GH_REPO` and `GIT_DIR`, exact or
-`?`, against a table, since no check of this repository reads it and a project that mounts the harness does.
 
 A check ships proved, the way a test does: run it against the mistake it is for, and against a case
 it must pass. A condition that cannot fire reads as protection and is none, and nothing downstream
@@ -1365,24 +1227,6 @@ where a checker spells it differently, and `guardwild`, the identifier a checker
 (`project.sh`). The marker forces the ask: it cannot check that the answer was yes, only that it was set on
 purpose.
 
-`functional.sh` takes a base and a head, reads the base from where the head forked from it, so a base that
-moved past the fork point does not lend the change its later commits, and names the files of the change
-that the host cycle reads, a moved one by its old path and its new one: a C
-file whose tokens differ once the comments are gone, a Lua file whose stripped bytecode's listing does, read
-without the lines its functions span, a shell script with a line other than a comment changed, a submodule
-whose commit moved, and any other file whose bytes or mode moved, past the documents, the harness, its
-mount and the scripts under `tools/` but what the `tools` key of the project's `.agents/harness.conf`
-names, the `.gitignore` files and what its `unread` key names, which nothing the host runs reads. When it
-names none the change is not run, and the review's build phase skips a head that moved only that way past
-the validated head, or past the base on a first build, which has none: a comment shortened on #1903 went
-through install, reload and two suites, which measured the module they had measured before, and a sentence
-of a guide page on #2231 through a whole suite, its first build having no validated head to read past.
-
-`tools/watchdog.sh` runs a script and stops it when the host loses the connectivity it had before the
-run, comparing against the loopback and the default route's gateway and holding nothing against the
-script that was already unreachable; a stop that does not return is a wedged device, which it reports
-and only a reboot clears.
-
 `machine-leak.sh` reads a tracked file for what belongs to the machine it was written on: an absolute
 path in a home directory, a password handed to sudo, a credential read out of a file or carried inside a
 URL, a literal shaped like a token of GitHub, AWS, Anthropic or Slack, or like a PEM private key, a
@@ -1406,25 +1250,6 @@ wired before a shell call, reads with it what a push publishes besides the files
 commits past `origin`'s trunk and the names its refspec carries, word by word, and refuses the push
 that leaks; a branch pushed with a private clone's name in its messages and in its own name was read by
 nothing until it was public.
-
-`tools/pr-status.sh` prints the open pull requests as GitHub has them: base and whether it still merges,
-commits and how many are unsquashed fixups, the size, the CI conclusion, and the labels; `--ready` keeps
-the ones a maintainer can pick up. What GitHub cannot see is whether anyone read one, so the review
-workflow labels what it finished with `workflow-reviewed`, and a pull request without that label has
-had no second reader. Which pull requests are open, reviewed or ready is read from it, not from memory.
-
-`tools/issues.sh <epic>` prints the issues an epic tracks as GitHub has them: the epic and each issue
-whose body says it is part of it or that the epic's task list names, its state, and the pull
-requests whose body names it with what each does to it, flagging an open issue a merged pull
-request names and a merged pull request that closes none. An issue closes, and its card on the
-project board moves to Done, only when a merged pull request
-says `Closes #N` or someone closes it by hand. A pull request that finishes a phase carries `Closes #<phase
-issue>`, one that finishes none says `#<epic>, which it does not close`, and `pr-body.sh` fails a body
-that says Part of, Top of, Bottom of, Answers or reported as and does neither. After the maintainer
-reports a merge, the session runs `tools/issues.sh` over the epic, closes what the merge finished and
-GitHub left open, an issue the pull request only named or an epic whose issues are all closed, and
-hands him in the same message what closed and what stays open; the board moves a card with its issue.
-What a release still lacks is read from the same report, the epic's task list included.
 
 `review-post-guard.sh` reads the tool command on stdin instead of a file, for an assistant wired
 to run it before a shell call (`PreToolUse`): it blocks a `gh` write to reviews or comments on a
@@ -1479,12 +1304,6 @@ whose number is not the word after `review`, are refused. It reads a finding by 
 with no fixup linked passes, as does a link to a commit neither on the head nor in it, a file GitHub
 sends no patch for, and a `PUT` of a posted review's body, which takes no comment. A comment posted
 before the review is not read: the body drops the link it already carries.
-
-`untraced.sh` reads a text about to be published, a review, a comment, a pull request body, for the
-word that names a failure nobody read: a failure that comes and goes is read in the journal around the
-failing run, `tools/journal.sh` prints every unit's lines in that window, and the text names the
-mechanism or carries a hypothesis with what was not captured. `pr-body.sh`, `review-post-guard.sh`
-and, on an issue body, `pr-body-guard.sh` run it.
 
 `decision.sh` reads the same texts, where the same three run it, for a decision handed to the
 maintainer without the question, two options and a recommendation (CONVENTIONS.md, *Deciding what to change*): it
@@ -1602,48 +1421,6 @@ it, and a run that spends them answers nothing, so the item stays unread. A chan
 the definition at the change, as the body reader's cases run: `D19`, `D18` and `D9` of `items.md` are refuted and
 `control.md` holds, its packet without the line that names what GitHub says, where its question is answered now.
 
-`questions-file.sh` reads the same reply in the same hook, with the session's transcript, for the file of
-the decisions CONVENTIONS.md, *Deciding what to change*, places under `/tmp`: several sessions run at
-once, and a decision laid out in a reply scrolls away in the terminal of each. It reads the turn the
-reply ends, from the transcript's end back to its last prompt, an entry the maintainer typed and not a
-tool's result, a note of Claude Code's, a compaction's summary or a subagent's prompt, for each write of
-`/tmp/session-<name>/decisions.txt`, a Write, an Edit or a MultiEdit of it, or a shell call that names it
-after a redirection, `tee`, `sed -i`, `mv` or `cp`, and for each run of `tools/decisions-render.sh`, which
-writes it from the `decisions-items.txt` beside it, by `bash`, `sh` or as the command, and not a read of
-it; an item written and not rendered reaches no file. It names a reply that lays out a decision, a
-recommendation as `decision.sh` reads one beside two lettered options, in a turn that did none of these,
-and a write of `decisions.txt` whose options follow a line that opens with no ID, `D<number>.`, the text
-of its call being what it wrote; the layout of the items is the render's, which names an item with no
-question. A reply already shown is not taken back, so a turn that wrote the file passes, and
-`session-files.sh` names a `decisions.txt` the render did not write (luainkernel/harness#372). A write by
-another route,
-a script or an interpreter, is not read: the reply it ends is named once, and the IDs of what it wrote
-are not. It is silent where the transcript cannot be read, and where the project replaces `decision`.
-
-`long-answer.sh` reads the same reply in the same hook, with the session's transcript, for an answer the
-terminal scrolls away: past 30 lines that are not blank, CONVENTIONS.md, *Deciding what to change*,
-sends it to a txt of the session beside its file of the decisions, "jogue as respostas no txt para
-evitar a rolagem aqui" (2026-12-13), in the maintainer's language, its lines of 78 columns at most, a
-section for each question under a banner of `=` lines and each command he copies alone on its line, as
-the check's message says. It names such a reply unless the reply names a
-`/tmp/session-<name>/<subject>.txt` that the turn wrote, read back to the last prompt as
-`questions-file.sh` reads it: a Write, an Edit or a MultiEdit of it, or a shell call that names it after
-a redirection, `tee`, `sed -i`, `mv` or `cp`. A path that runs on past `.txt`, as `respostas.txt.bak`,
-is not that txt, and a full stop after it ends the path. The reply is the turn's last message, so the
-text between its calls, already shown, is not counted. It is silent where the transcript cannot be read,
-and where the project replaces `decision`.
-
-`reboot-capture.sh` reads the same reply in the same hook, for a request for a reboot the checkout
-holds no capture for: the host is the one both projects run their suites on. `tools/prereboot.sh` saves what a reboot erases for every session on the host,
-and the others learn of the reboot when it is done, so the session that asks runs it. It
-keys on the phrase that asks, "preciso que você reinicie", "can you reboot"; one that says what only a
-reboot clears, "só um reboot resolve", "needs a reboot", counts only while the host is stuck, a module
-`pinned.sh` names or a `lunatik` process in D state, since on a sound host it describes what a bug
-would leave. It passes when `scratch/reboot-*` holds a capture taken in the last hour. A restart of
-Claude Code, of its process or of the session, "pode reiniciar o Claude Code", clears nothing of the
-host and asks for no capture: on 2026-12-20 the reply that asked the maintainer to close and open
-Claude Code again, so a process would read the settings it started before, was held twice for one.
-
 `handoff.sh` reads the same reply in the same hook, for a command handed to the maintainer to copy: a
 line opening with `! `, Claude Code's prefix for a command he runs in the session, longer than 60
 characters or continued on the next. A step only he can take reaches him as a script under `/tmp` and
@@ -1735,15 +1512,6 @@ land script". So the hook hands one such reply back a session, 123 at most in th
 session at its start, and a later one passes: he chose it on 2026-12-22 over a reply rewritten each time, whose
 cost is the whole context read again.
 
-`handoff-wait.sh` reads, in the same hook, the hand-off the session wrote, for a line that holds a step for the
-maintainer's word, "com o OK dele", "espera o OK dele", "awaiting his go", with no `D<number>` on it: the question
-above went into the hand-off as "Próximo passo, com o OK dele", beside a limit on the week's pull requests he had
-lifted that evening, and the session the clear started obeyed both and launched nothing. What waits on him is a
-decision the file of the decisions holds by its ID, and the rest is written as what the next session launches
-first, which `handoff-ask.sh` asks a hand-off to carry, with each hold still in force in his words and what ends it.
-Of the 110 hand-offs that host kept, it names four. It reads no limit written with no word of his, "teto semanal",
-which only that text asks for. It passes silent where the project replaces the decision convention.
-
 `clear-notice.sh` reads the same reply in the same hook, with the session's hand-off, the path
 `on-prompt.sh` names for its process and its session, and its transcript: a reply that says the
 session can be cleared, "a sessão pode ser limpa", "can be cleared", or that ends the turn which wrote
@@ -1790,13 +1558,6 @@ session answered a status question, named the update of its guides as its next t
 waiting, and stopped, and the maintainer asked "pq nao disparou a continuacao do trabalho?": a
 question about the work stops no work an earlier order gave the session, and the stop that names such
 an item is the one that left it.
-
-`no-decision-claim.sh` reads the same reply in the same hook for a line that tells the maintainer no
-decision of his is open, "não há decisão nova para você", "no decision is open", beside a line that
-says an item waits for his agreement, approval or decision with no ID: a wait on him is a decision
-the file of the decisions holds by its ID, and a reply that said none was open and then listed a
-design pull request as waiting for his agreement drew "vc disse que nao tinha mais decisao aberta
-para mim". It passes silent where the project replaces the decision convention.
 
 `own-access.sh` reads the texts `decision.sh` reads where a session writes one, the reply in the Stop hook, a
 pull request body, an issue's body, a review or a comment, and the `decisions-items.txt`

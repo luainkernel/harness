@@ -7,7 +7,8 @@
 # until he asks, the next item of a queue he already ordered among it. A wait on him
 # is a decision the file of the decisions holds by its ID (CONVENTIONS.md, *Deciding what to change*).
 # Reads the hand-off, a phrase quoted or code left out, for a line that says a step waits for his OK
-# or his go with no ID `D<number>` on it, names each, and exits 1.
+# or his go with no ID `D<number>` on it, names each, and exits 1. It reads no limit written with no word of
+# his, and is silent in a project that replaces the decision convention (project.sh).
 #
 # Usage: bash tools/checks/handoff-wait.sh <hand-off>
 

@@ -7,7 +7,9 @@
 # rather than remembered: base, mergeability, commit count and how many of those
 # are unsquashed fixups, the size, the CI conclusion, the labels the review
 # workflows leave behind, and the merged pull request that names it as the one
-# it replaced ("Alternative to #N" in the body), which is one to close.
+# it replaced ("Alternative to #N" in the body), which is one to close. GitHub does
+# not say whether anyone read a pull request, so the review workflow labels what it
+# finished workflow-reviewed, and one without that label had no second reader.
 #
 # A pull request based on another branch names the pull request of that base:
 # after:#N while it is open, base-merged:#N once it merged, which means the

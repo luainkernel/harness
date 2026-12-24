@@ -10,7 +10,9 @@
 # moves with it, only when a merged pull request closes it with a keyword or someone closes it
 # by hand, so this flags an open issue a merged pull request names, and a merged pull request
 # tied to an issue in the words pr-body.sh reads that closes none and does not say which it
-# leaves open (tools/checks/closing.sh has the forms).
+# leaves open (tools/checks/closing.sh has the forms). After a merge the session runs it over the epic, closes
+# what the merge finished and GitHub left open, and tells the maintainer what closed and what stays open. What a
+# release still lacks is read here too.
 #
 # Usage: GH_TOKEN=... bash tools/issues.sh <epic number>
 

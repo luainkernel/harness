@@ -10,7 +10,8 @@
 # that the turn wrote, read from the end of <transcript> to its last prompt: a Write, an Edit or a
 # MultiEdit of it, or a Bash call that names it after a redirection, tee, sed -i, mv or cp. Exits 1 when
 # it names one; silent where the transcript cannot be read and in a project that replaces the decision
-# convention (project.sh). The text between the turn's calls is no answer and is not read.
+# convention (project.sh). A path that runs on past .txt, as respostas.txt.bak, is not that txt. The text
+# between the turn's calls is no answer and is not read.
 #
 # Usage: bash tools/checks/long-answer.sh <reply> <transcript>
 
