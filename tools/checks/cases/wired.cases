@@ -72,6 +72,25 @@ fails	none.json
 # env: FOUND= cannot be held to mount/.claude/hooks/on-r.sh, whose header declares no event: write "# <event> (<tools>) hook:" in that header
 fails	none.json mount
 # env: BASH_ENV=
+# a script of tools/checks whose header opens a line with an event and declares none is named, and one whose
+# sentence starts with the word is a plain check
+# cwd: opens
+# env: BASH_ENV=../named.sh
+# env: ONLY=wired: none.json cannot be held to tools/checks/o-gate.sh, whose header declares no event: write "# <event> (<tools>) hook:" in that header
+fails	none.json
+# env:
+# a script the settings run at an event its header does not declare, a plain check's or a hook's second, the
+# project's or the mount's, is named with the event, and a command of a script the tree does not hold is not
+# cwd: runs
+# env: BASH_ENV=../named.sh
+# env: ONLY=wired: check.json runs tools/checks/plain.sh at PreToolUse, which its header does not declare: write "# PreToolUse (<tools>) hook:" in that header
+fails	check.json
+# env: ONLY=wired: second.json runs .claude/hooks/on-s.sh at SubagentStop, which its header does not declare: write "# SubagentStop (<tools>) hook:" in that header
+fails	second.json
+# env: ONLY=wired: mounted.json runs mount/tools/checks/plain.sh at PreToolUse, which its header does not declare: write "# PreToolUse (<tools>) hook:" in that header
+fails	mounted.json mount
+# env:
+silent	absent.json
 # a check of tools/checks that declares none passes
 # cwd: checkonly
 silent	none.json

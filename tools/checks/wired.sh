@@ -12,8 +12,10 @@
 # a script of tools/checks or .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter",
 # that no hook of that event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
 # matchers that take each tool, or each source of a session's start, it names, or every one where it
-# names none, a header that declares more than one held at each, and each script of .claude/hooks whose
-# header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh). Run
+# names none, a header that declares more than one held at each, each script of .claude/hooks whose
+# header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh), each
+# of tools/checks whose header opens a line with an event, "# Stop:", and declares none, and each event the
+# settings run one of these scripts at that its header does not declare. Run
 # from the root of a project that mounts the harness, it reads the scripts of the mount too, the second
 # argument, default the path project_mount gives, and, where that is a layer, those of the harness under it
 # (project_chain), a script a layer's copy stands for, aside at the events it declares, or the project's omits
@@ -33,10 +35,16 @@ named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns
 	if has("env") and .env != {CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: "1"} then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
 	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
 
+# whether a line of the header of <script> opens with an event as a declaration does, "# Stop:" or
+# "# PreToolUse (Bash) gate:", so that the header reads as a hook's and declares none
+opens_with_event() {
+	awk 'NR > 1 && !/^#/ { exit } { print }' "$1" | grep -qE "^# (${hook_events//[[:space:]]/|})( \([^)]*\))?( [a-z]+)?:"
+}
+
 while IFS=$'\t' read -r script copy; do
 	declared=$(hook_declared "$script" "$copy")
 	if [ -z "$declared" ]; then
-		[[ $script != *.claude/hooks/* ]] ||
+		[[ $script != *.claude/hooks/* ]] && ! opens_with_event "$script" ||
 			named="$named${named:+$'\n'}cannot be held to $script, whose header declares no event: write \"# <event> (<tools>) hook:\" in that header"
 		continue
 	fi
@@ -56,6 +64,13 @@ while IFS=$'\t' read -r script copy; do
 			named="$named${named:+$'\n'}does not run $script at $event${tools:+ on $tools}, as its header declares"
 	done <<< "$declared"
 done < <(hook_scripts "$mount")
+
+while IFS=$'\t' read -r event script; do
+	[ ! -f "$script" ] || hook_declared "$script" | cut -f 1 | grep -qxF -- "$event" ||
+		named="$named${named:+$'\n'}runs $script at $event, which its header does not declare: write \"# $event (<tools>) hook:\" in that header"
+done < <(jq -r '.hooks // {} | to_entries[] | .key as $event | .value[]?.hooks[]?.command // empty |
+	capture("\\$CLAUDE_PROJECT_DIR\"?/(?<script>([^\"]*/)?(tools/checks|[.]claude/hooks)/[^/\"]+[.]sh)") |
+	"\($event)\t\(.script)"' "$settings" | sort -u)
 
 [ -n "$named" ] || exit 0
 printf '%s\n' "$named" | at="wired: $settings " awk '{ print ENVIRON["at"] $0 }'
