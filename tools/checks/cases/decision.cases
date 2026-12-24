@@ -112,6 +112,16 @@ silent	Recommendation: A, because over B and over C it never sleeps, in 40 lines
 # a size puts an option ahead in words no recommendation opens with (luainkernel/harness#801): a line with a
 # verb of choosing, or one that opens with an option's letter, in Portuguese and in English
 fails	Escolho (b), é a menor mudança.
+# the words that name the option, ahead of its reason, are no gain of it
+fails	Recomendo consertar no parser, que é a menor mudança.
+fails	Prefiro consertar no parser: uma linha só.
+fails	Depois de ler o código, recomendo (a) por ser a menor mudança.
+fails	I recommend fixing the parser, since it is the smallest change.
+fails	The recommended option is (a), a minimal change.
+fails	Prefer the smallest change here.
+silent	Recomendo consertar no parser, que fecha a corrida com menos linhas.
+silent	Recomendo a menor mudança que torna o defeito inalcançável.
+silent	I recommend the parser fix, a smaller change that closes the race.
 fails	Prefiro (b): uma linha só no Makefile.
 fails	Prefiro (b), é uma linha no `Makefile`.
 fails	Recomendo (b), é menos código que as outras.
