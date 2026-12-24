@@ -823,16 +823,13 @@ repository whose default branch on GitHub names it too, the merge is the project
 here and past the classifier by the rule that allows the route. Every other merge is judged, one into the
 harness from such a project among them.
 
-Its `release-publish` route is how the session publishes a release of the harness: the classifier
-refused its publish of luainkernel/harness v0.1.1 twice on 2026-12-03, as "Destructive or Unwanted
-Actions" and then "Undermining Oversight", where the maintainer had answered on 2026-11-22 "correcao, vc
-que publica, nao eu", and the publish waited on his "publica a v0.1.1". It hands `release-guard.sh`, as
-a hook input, the write that publishes the draft, and runs it only where the guard exits 0: a draft of
-the harness's own repository, or of a judged one, whose tag is `v<major>.<minor>.<patch>`
+Its `release-publish` route is how the session publishes a release of a judged repository, which the
+classifier refuses where the session runs the write itself. It hands `release-guard.sh`, as a hook input, the write that publishes the draft, and runs it only where the guard exits 0: a draft of
+a judged repository that is no harness, whose tag is `v<major>.<minor>.<patch>`
 and held by no ref yet, cut on a full SHA of the default branch, since GitHub reads a branch's name at
-the publish, whose workflow runs all passed and which carries the `agent-review` status `merge-guard.sh`
-asks of the pin of a bump; a judged repository takes neither the status nor a workflow run,
-since its merges took neither, but one whose CI failed stays refused. Both guards read the workflow
+the publish; it takes neither the `agent-review` status nor a workflow run, since its merges took neither,
+but one whose CI failed stays refused. A harness's draft it refuses, since a harness releases by the push of
+its tag. It and `merge-guard.sh` read the workflow
 runs and not the check runs, which GitHub gives a fine-grained token no permission for, and
 `release-guard.sh` names in its refusal a lookup GitHub did not answer. Its arguments are held to a
 repository's name, a number and a tag.
@@ -846,8 +843,8 @@ again, which a tag pushed by hand passes too.
 `release-guard.sh`, wired before a shell call, refuses a command of the session's own that publishes a
 release: `gh release create` or `new` with no `--draft`, `gh release edit --draft=false`, a `gh api` POST
 to `releases` that does not say `draft` true, in a field or in the JSON of `--input`, and a write to
-`releases/<id>` that says a draft other than true, so the route above is the one way a release of the
-harness, or of a judged repository, is published. It was read by that route alone until
+`releases/<id>` that says a draft other than true, so a judged repository's release is published by
+`release-publish` and a harness's by the push of its tag. It was read by that route alone until
 luainkernel/harness#331, and a `gh release create` published at once, on any commit. The route's input
 names no hook event, which is how the guard tells it from a session's command. Another repository's
 release, which the route does not serve, takes `RELEASE_OK=1` as a prefix of the write. A draft passes, so
@@ -894,7 +891,8 @@ or not, leaving the card's rule on waiting to the session. Each commit since the
 cut reaches where there is none, is printed with every pull request GitHub names for it, then `git shortlog -sn` of the
 range and the `Full Changelog` line, `commits/<tag>` where there is no previous tag. A `<sha>` that is no commit of the
 checkout, a tag a release or a ref carries and a request GitHub does not answer exit 1. Given the notes, it writes
-`<notes>.json`, the JSON the POST sends, named `<the repository's name> <tag>`, a harness release's name.
+`<notes>.json`, the JSON the POST sends, named `<the repository's name> <tag>`. It is a project's release
+that takes it, a harness's being the push of its tag.
 `tools/checks/cases/release-packet.cases` holds what it prints and refuses, over a checkout and a gh its fixture writes.
 
 `fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
