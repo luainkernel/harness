@@ -28,8 +28,8 @@ for file in "$@"; do
 	[ -f "$file" ] || continue
 	before=$(atbase "$file" | typedefs)
 	after=$(typedefs < "$file")
-	removed=$(comm -23 <(echo "$before" | sort) <(echo "$after" | sort))
-	added=$(comm -13 <(echo "$before" | sort) <(echo "$after" | sort))
+	removed=$(LC_ALL=C comm -23 <(echo "$before" | LC_ALL=C sort) <(echo "$after" | LC_ALL=C sort))
+	added=$(LC_ALL=C comm -13 <(echo "$before" | LC_ALL=C sort) <(echo "$after" | LC_ALL=C sort))
 	[ -n "$removed" ] && [ -n "$added" ] || continue
 	[ "$(echo "$after" | grep -c .)" -eq 1 ] || continue
 	for new in $added; do
