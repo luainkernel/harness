@@ -1035,7 +1035,10 @@ take every tool, or source of a session's start, it names. A header with more th
 a hook at each, and each is held (luainkernel/harness#438). It names too each script of `.claude/hooks`
 whose header declares none, and the line to write: a hook whose header holds no line in that form is wired
 nowhere and looks like one that found nothing, while a script of `tools/checks` with none is a plain check
-(luainkernel/harness#810). The word that opens the line is the event, and one Claude Code runs no hook at,
+unless a line of its header opens with an event as a declaration does, `# Stop:` or
+`# PreToolUse (Bash) gate:`. An event at which the settings run one of these scripts and its
+header does not declare it is named too, since a later edit that drops that run would pass. The word that
+opens the line is the event, and one Claude Code runs no hook at,
 by the list `hooks.sh` takes from its hooks reference, is named with the word, since a hook under a
 misspelled event runs never and its settings looked whole (luainkernel/harness#816). It reads the scripts
 and their headers through `hooks.sh`, which it sources.

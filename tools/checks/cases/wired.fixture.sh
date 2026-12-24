@@ -8,7 +8,8 @@
 # start of a session, plain.sh, a check no hook runs, .claude/hooks/on-x.sh, an adapter at Stop, and
 # .claude/hooks/on-y.sh, one at a start and after a clear, and under converging/ the layers of
 # converging-hooks.sh, and spaced/, a hook script whose name holds a space, undeclared/, hooks of
-# .claude/hooks that declare no event, checkonly/, a check that declares none, and twice/, a hook that
+# .claude/hooks that declare no event, checkonly/, a check that declares none, opens/, one whose header opens a line with an event, runs/, scripts
+# the settings run at an event no header declares, and twice/, a hook that
 # declares two events, under omits/ the projects of omits-hooks.sh, events/, a hook at each event the
 # harness's scripts declare, and misspelled/, hooks of tools/checks and .claude/hooks at a word that is no
 # event. Under hooked/ are the checkouts of hook.sh, and in hooked/layered/ unwired.json, its settings without
@@ -48,6 +49,26 @@ mkdir -p undeclared/.claude/hooks undeclared/mount/.claude/hooks &&
 	echo '{"hooks":{}}' > undeclared/none.json || exit 1
 mkdir -p checkonly/tools/checks && header '# A check no hook runs.' > checkonly/tools/checks/plain.sh &&
 	echo '{"hooks":{}}' > checkonly/none.json || exit 1
+
+# opens/, a check whose header opens a line with an event and declares none, and one whose sentence starts so
+mkdir -p opens/tools/checks && header '# PreToolUse (Bash) gate: a guard of a shell call.' > opens/tools/checks/o-gate.sh &&
+	header '# Stop reads no event here: a check no hook runs.' > opens/tools/checks/plain.sh &&
+	echo '{"hooks":{}}' > opens/none.json || exit 1
+
+# runs/, a hook at Stop and a check that is none, the project's and the mount's, and settings that run at an
+# event no header declares the check, the hook, the mount's check and a script the tree does not hold
+mkdir -p runs/tools/checks runs/.claude/hooks runs/mount/tools/checks &&
+	header '# Stop adapter: reads the reply a turn ends on.' > runs/.claude/hooks/on-s.sh &&
+	header '# A check no hook runs.' | tee runs/tools/checks/plain.sh > runs/mount/tools/checks/plain.sh || exit 1
+# the settings that run on-s.sh at Stop and <script> at <event>
+also() {
+	jq -nc --arg event "$1" --arg script "$2" 'def run($s): [{hooks: [{type: "command", command: "bash \"$CLAUDE_PROJECT_DIR/\($s)\""}]}];
+		{hooks: {Stop: run(".claude/hooks/on-s.sh"), ($event): run($script)}}'
+}
+also PreToolUse tools/checks/plain.sh > runs/check.json
+also SubagentStop .claude/hooks/on-s.sh > runs/second.json
+also PreToolUse mount/tools/checks/plain.sh > runs/mounted.json
+also PreToolUse tools/checks/gone.sh > runs/absent.json
 
 # twice/, one hook at two events, and settings that run the first, the second, both and the second on fewer tools
 mkdir -p twice/tools/checks && header '# PreToolUse (Bash) hook: a guard of a shell call.
