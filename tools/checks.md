@@ -484,78 +484,6 @@ branch. The title of every pull request and issue write goes through `machine-le
 whichever repository it goes, and a write that opens a pull request with no body, `gh pr create` or gh api's
 POST to the collection, is refused as one whose body no reader passed.
 
-`rewrite-guard.sh`, wired before a shell call, refuses a forced push that drops a commit another local
-branch holds, naming each: it keeps what the push drops, which surfaces later as a duplicate
-of a commit that no longer exists, in a pull request nobody edited. It reads the push through
-`commands.sh`, since the raw text read an `rm -f` beside a quoted push as one, and the head it replaces,
-the one its lease names, else the remote-tracking ref, else the local branch, and under `-f` or `+` the one
-the remote holds: a branch holding any commit of it that neither the pushed head nor, where the push writes
-another branch, the trunk of origin holds is named, one started below that head too, and one rebased
-already is not. A forced push that names no refspec, the remote alone or nothing
-past its options, is refused and asked to name the branch: git pushes what `push.default`, `--all` or
-`--mirror` resolves, which its words do not carry, and the guard passed every such push
-(luainkernel/harness#148), as it passed `:` and a pattern, which write every branch they match, and a
-push that carries a long option it does not know, which may take the next word. A forced push with `--tags`
-is refused too, whatever its refspecs: `git push -f --tags origin a` moved every tag beside the one branch the
-guard read (luainkernel/harness#665). It reads the push as
-`git push` does, as `push-guard.sh` does: `commands.sh` `push_read` takes the options as parse-options
-does, a cluster of short flags up to the one that takes a value and a long option by the prefix that
-names one, and skips the value of `-o`, `--push-option`, `--repo`, `--recurse-submodules`,
-`--receive-pack` and `--exec`, and the repository `--git-dir`, `GIT_DIR`, a `cd` or a `pushd` names is the one
-it reads, as `push-guard.sh` reads them. A push the configuration of the remotes it writes forces is read
-as forced:
-`remote.<name>.mirror` where it names no refspec, and a `remote.<name>.push` opening with `+`, which forces
-too a source alone it maps: `git push origin` passed under either, and `git push origin feature` under the
-second (luainkernel/harness#192). It reads that configuration with the command's `-c`, of the remote the push
-names, each of a group it names or every one where it names none, and the `Push:` lines of a remote
-`$GIT_DIR/remotes` defines; a forced push of a source alone that a push refspec, or `push.default=upstream`
-through its `branch.<name>.merge`, maps onto a branch it does not read is refused, as `git push -f origin
-feature` passed where git wrote its upstream (luainkernel/harness#239), and so is a push whose configuration
-a variable, `GIT_CONFIG_*`, `HOME`, `XDG_CONFIG_HOME` or `GIT_COMMON_DIR`, or `--config-env` moves.
-It refuses too a forced push that drops a commit whose author or committer is not the user of the push, as
-`git config user.name` and `user.email` give them: a lease taken from a head another account had pushed to,
-its amend of the session's commit or its merge of the trunk with a file added, let the push drop it
-(luainkernel/harness#484). A commit on the trunk of `origin` is not dropped, nor one whose author, message and
-patch the pushed head holds again, white space and all, which `git patch-id` and `git log --cherry-pick` leave
-out, and a merge counts only where git's own merge of its first two parents, redone in an index and a work tree
-of its own, writes another tree, a conflict it resolved by taking one side among them. The head it reads is the
-one the push replaces: what a lease names or the remote-tracking ref holds, which git checks on the remote, and
-under `-f` or `+`, which read no lease, what `git ls-remote` reads at the URL the push writes, its `pushurl`
-where it has one, with the configuration of the checkout alone. A head the lease or the remote names that the checkout lacks is refused, to be fetched, and so is a push
-under `-f` or `+` to a remote that does not answer there, as one with several push URLs or a URL that reads its
-token with `$(cat <file>)`,
-to be run with a lease.
-`REWRITE_OK=1` runs a push once what its refusal lists is checked.
-A push with a word the shell may write over is refused, forced or not, since the word may be the force, the
-remote or the branch: `commands.sh`'s `unread_push` reads the marks the reader puts on a word that holds a
-variable, a substitution, a brace, a glob or a `~` bare, and on the program of a command that names a push
-past an option of a lead word or of a shell that the reader cannot read, `nice "-$X" git push ...` or `bash -P
--c 'git push ...'`, as `git push -f origin HEAD:{a,b}`, `git push $F origin a` and `git push -f "$R" a` passed
-(luainkernel/harness#145). A quote keeps a word, a variable the shell surely gives a value is that value, the
-tree a `-C`, `--git-dir` or `--work-tree` names is read as luainkernel/harness#150 says, and the word `push`
-stands in a field of its own: a commit message that names a push is no push. `REWRITE_OK=1` does not lift it.
-A remote whose user part alone reads a token file, `https://x-access-token:$(cat <file>)@github.com/<repo>.git`,
-names its host and repository as written, since a session that holds no git credential pushes through one.
-A program a variable names, `"$t"`, and a verb it writes, `git $V origin`, are read as no push, since nothing
-in their words names one.
-
-`stacked-guard.sh`, wired before a shell call, refuses opening a pull request on a base other than
-the trunk, unless it opens as a draft: the branch `origin`'s HEAD names, else `master` or `main` as
-`origin` carries it, in the checkout's repository, and the default branch GitHub answers for another the
-write names, as a bump opened from the mount names the project's. GitHub does not merge a draft, and
-nothing else stops a stacked pull request merged before its base from going into the base's branch. A pull request moved onto such a
-base is made a draft first, `gh pr ready --undo <n>`, which the guard asks GitHub.
-It reads a write's flags and fields as gh does, one shell word each, so the text of a title or a body
-is none, and neither is the word gh takes as an option's value, a `--field=draft=true` after `-q`
-among them. Of a `--base` or a `--draft` given twice it reads the last, as gh keeps it, and of
-`--draft=<bool>` and `-d=<bool>` the value gh reads.
-A write whose `--input` is no JSON object it reads, `-`, a process substitution, a missing or empty file,
-one the call writes or a path that opens with `~`, has an unknown base and is refused like one on another:
-write the JSON to a file in a call of its own and pass its path.
-The trunk of a write that names no repository is the one of the directory it runs in, past each `cd`, `pushd`,
-`popd` and bash 5.3 `${ cd x; }` of its shell, as `commands.sh` places it, since `gh` takes the repository from
-the checkout it runs in, a variable's directory read as `push-guard.sh` reads one.
-
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
 harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
@@ -639,35 +567,6 @@ the shell does, so a redirection, a variable that names the endpoint and a quote
 (luainkernel/harness#682). A spelling none of this names passes it: an alias gh's configuration already
 holds, a `gs merge` of `gh stack alias`, `gh repo sync`, `gh pr update-branch` on a pull request whose head is the
 trunk, and a client other than `gh` and `curl`, whose writes `pr-body-guard.sh` refuses.
-
-`wired.sh`, which the harness's `Checks` workflow runs, holds its `.claude/settings.json` in place of
-`gh_proved`, which listed it, so that a port's wiring of the guard it brings merges on its proof: no
-reading by file name tells that wiring from an unhook, and an edit that adds lines alone can unhook every
-guard (luainkernel/harness#122). A project's settings stay in `gh_proved`, since no project's `Checks`
-workflow runs it yet (luainkernel/harness#1). Run from a project's root, it reads the scripts of the mount
-as it reads the project's own, its second argument naming the mount, the path `project_mount` gives where
-it names none, and where the project mounts the harness through a layer it reads the layer's scripts and
-those of the harness under it (`project_chain` of `project.sh`), and a hook of either that the project's
-settings leave out is named as `<mount>/<script>` (luainkernel/harness#406, luainkernel/harness#418), one a
-layer's copy stands for or the `omits` key names aside, as `settings.sh` leaves them out, and it
-refuses the names of that key `settings.sh` refuses. It names a file that does not parse, one that sets
-`disableAllHooks` or an `env` other than the one `settings.sh` writes, a hook that carries a key but `type`
-and `command`, as `async` and `timeout` keep it from blocking, and each
-script of `tools/checks` or `.claude/hooks` whose header declares a hook, `# <event> (<tools>) hook:` or
-`adapter`, that no hook of that event runs as `bash "$CLAUDE_PROJECT_DIR/<script>"` under matchers that
-take every tool, or source of a session's start, it names. A header with more than one such line declares
-a hook at each, and each is held (luainkernel/harness#438). It names too each script of `.claude/hooks`
-whose header declares none, and the line to write: a hook whose header holds no line in that form is wired
-nowhere and looks like one that found nothing, while a script of `tools/checks` with none is a plain check
-unless a line of its header opens with an event as a declaration does, `# Stop:` or
-`# PreToolUse (Bash) gate:`. An event at which the settings run one of these scripts and its
-header does not declare it is named too, since a later edit that drops that run would pass. The word that
-opens the line is the event, and one Claude Code runs no hook at,
-by the list `hooks.sh` takes from its hooks reference, is named with the word, since a hook under a
-misspelled event runs never and its settings looked whole (luainkernel/harness#816). It reads the scripts
-and their headers through `hooks.sh`, which it sources.
-`gh_proved` lists `wired.sh`, the workflow and its action there instead, and
-`.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
@@ -791,13 +690,6 @@ checkout, a tag a release or a ref carries and a request GitHub does not answer 
 `<notes>.json`, the JSON the POST sends, named `<the repository's name> <tag>`. It is a project's release
 that takes it, a harness's being the push of its tag.
 `tools/checks/cases/release-packet.cases` holds what it prints and refuses, over a checkout and a gh its fixture writes.
-
-`fixup-guard.sh`, wired before a shell call, refuses opening a pull request whose head, compared on GitHub
-with its base, carries a `fixup!`, `amend!` or `squash!` commit: a pull request reaches the maintainer's first
-review squashed, and a fixup is how he reads what changed after it. `FIXUPS_OK=1` opens one that is not the
-first he reads. It and `stacked-guard.sh` read the refs a write names in every spelling
-`pr-body-guard.sh` reads, the JSON `gh api --input` sends included; beside `--input`, gh sends the fields in
-the query string, so the draft stacked-guard counts there is the JSON's.
 
 A check ships proved, the way a test does: run it against the mistake it is for, and against a case
 it must pass. A condition that cannot fire reads as protection and is none, and nothing downstream
@@ -941,94 +833,6 @@ whose number is not the word after `review`, are refused. It reads a finding by 
 with no fixup linked passes, as does a link to a commit neither on the head nor in it, a file GitHub
 sends no patch for, and a `PUT` of a posted review's body, which takes no comment. A comment posted
 before the review is not read: the body drops the link it already carries.
-
-`push-guard.sh`, wired before a shell call, refuses a `git push` in a command that also runs a
-rebase, a merge, a cherry-pick, an am, a revert or a pull, which runs a merge or a rebase, and one
-from a tree with any of those in progress:
-the one that stops on a conflict leaves HEAD on the base with the branch's commits still to apply,
-and a push chained after it publishes that base as the branch. The push is a command of its own, after `git status` has
-been read; `PUSH_OK=1` overrides the guard for a push meant while a rebase stays paused in another
-tree. It refuses too a push that follows a `git commit` of the command unless `&&` alone joins every
-command between them, `commands.sh`'s `joined` reading the join of each: a commit the pre-commit gate
-refuses leaves HEAD where it was, and a push joined to it by `;`, a newline, `||`, `|` or `&`, which run
-it whatever the commit returned, publishes the branch without it and reports it pushed, as
-`git commit -m x; git push` did (luainkernel/harness#149). `git commit -m x && git log -1 && git push`
-passes, and so does `git commit -m x && git log -1 | cat && git push`, since a pipe drops the status of the
-command before it alone and only one right after the commit loosens the chain; a group, an `if` or a subshell between them is read by its own joins, so the push in it is
-refused, and an alias, looked up as the one that runs push is, that runs commit is a commit. No
-marker lifts it, `PUSH_OK=1` included. It also refuses a lease whose expected value is a full hash the
-push's tree resolves to no commit, `git rev-parse --verify` read in that tree: git sends a full hash it
-does not hold, and the remote refuses it as stale info, "failed to push some refs", with no word of the lease. On 2026-11-06
-and 2026-11-10 a session completed a branch's head from the nine characters it had seen, twice a hash
-that does not exist; the value is read from the checkout, `git rev-parse origin/<branch>`, and written out
-in the lease, which the refusal spells. A lease with no value, or one spelled as a ref or an
-abbreviated hash, git resolves before it sends, and refuses there when it cannot, and the guard leaves
-it to git; `PUSH_OK=1` does not pass a lease it refuses.
-
-It refuses too a push that writes the trunk, master or main, since `AGENTS.md` says "Do not commit
-directly to `master`" and a change reaches it through the merge of a pull request, and no marker lets
-one through, `PUSH_OK=1` included. It reads each refspec as git push maps it: the destination is what
-follows the last colon, a `+` and the `heads/` or `refs/heads/` of a branch's full name taken off, and
-`--all`, `--mirror`, `--branches` and the prefixes git takes of them, `:` and a pattern, which write every
-branch the remote shares, are refused whatever they name. A destination under `refs/tags/` is no
-branch, so `git push origin 'refs/tags/*:refs/tags/*'` passes, and so does `git push origin tag master`,
-which git reads as `refs/tags/master`; `master` alone stays a branch, a word git resolves
-(luainkernel/harness#664). A push with no refspec, or with `HEAD`,
-writes the branch of its tree, read where the command names the tree with a `cd`, `pushd`, `-C`,
-`--git-dir` or `GIT_DIR`, a `cd`, a `pushd` or an export of `GIT_DIR` moving the commands of its own shell
-alone, as `commands.sh` places them: not those past a subshell, a pipe, a list a `&` ends or a `-c` string it
-runs in, nor past one to no directory that no command before may have made, and an `env -C` or `--chdir`
-moving the command it runs. `GIT_DIR` stands for the repository it names, `export GIT_DIR=` included and an
-`export GIT_DIR` after an assignment of its own, which `commands.sh` reads as one written with the value
-(luainkernel/harness#211), its path
-literal or a variable an earlier command of the same shell surely gives a literal value, by an
-assignment alone or an `export`, and no other word names, as `commands.sh` expands it; a tree named by
-another variable, unset, given by a substitution or by a command the shell may not run before the push
-or in its shell, is read as the directory the command runs from or not at all
-(luainkernel/harness#150). A push with no refspec, or with a source and no destination, goes where the
-tree's configuration maps it, as `builtin/push.c` reads it: the push refspecs of a remote, read over every
-remote so that a group, `remote.pushDefault` and `branch.<name>.pushRemote` need no reading, its
-`mirror` flag and `push.default=matching`, refused as `--mirror` and `:` are, and under
-`push.default=upstream` or `tracking` the branch's `branch.<name>.merge`; `HEAD` git maps through none
-of them. A pattern among a remote's push refspecs refuses a branch named alone, which it may map onto
-the trunk. What the guard reads in no tree is refused: a `-c` or `--config-env` of a key under `push`,
-`remote`, `remotes` or `branch` given to a push, one under `alias` or `include` and a `GIT_CONFIG`
-variable given to any git, which an alias makes a push, and an alias, looked up in the tree git runs it
-in, that runs push, itself or through another alias (luainkernel/harness#208). An alias the same call
-writes is in no tree when the hook runs, so `git config alias.p push && git p origin HEAD:master` passed
-(luainkernel/harness#687): what a `git config` or a `git clone -c` of the call gives a key `alias.<name>`
-is read beside the tree's values, handed to the lookup as `-c`, and every value is read and followed through
-the aliases it names, so a later write in the call hides none. A call that writes an alias and runs no push through it passes. An alias the
-lookup cannot be handed is read nowhere: that of the file an `include` or `includeIf` key names, of a
-section `git config --rename-section` turns into `alias` or `include`, under a key of another form, as
-`alias.<name>.command`, or with a value the shell writes. A call that makes one is refused where it also
-runs a word git has no command of, `git --list-cmds=main`, which that alias may define. A tree that does
-not exist yet is looked up from `/`.
-A push with a word the shell may write over, or whose program the reader leaves unknown, is refused as
-`rewrite-guard.sh` refuses it, and no marker lifts it: the destination or the option the word becomes is
-not the one the guard read (luainkernel/harness#145).
-
-The hook runs before the command, so the branch and the configuration it reads are not those a push finds
-after a command of the same call changed them: `git checkout master && git push origin HEAD` on a feature
-branch, `git worktree add <dir> master` or `git clone` before a push from the new directory, which is no
-repository yet, and `git config push.default upstream && git push origin a` passed, each writing the trunk
-(luainkernel/harness#663). The guard reads each git command before the push, and `gh pr checkout` and
-`gh repo clone`, `create` or `fork`, one in a substitution, a loop or a function among them wherever it
-is written. A push of `HEAD`, `@` or no refspec is judged by the branch of its tree and by every branch
-those commands name,
-`checkout`, `switch`, `branch -m`, `symbolic-ref`, `stash branch` and `bisect reset`, and, where its tree
-is no repository yet, `worktree add`, `clone` and `init`, so it is refused where one of them is the trunk or
-where the guard cannot read it, as after `checkout -`, `--track`, `gh pr checkout`, a `clone` or an `init`
-with no `-b`, or a name the shell writes. A push of no refspec or of a source alone is refused after a
-`git config` that sets or removes a key under `push`, `remote`, `remotes`, `branch` or `include`, after
-`git remote add --mirror`, and, under `push.default=upstream` or `tracking`, after a `checkout`, `switch`,
-`branch` or `worktree add`, which may set an upstream. A push that names its destination,
-`<src>:<dst>`, passes each of them, as do a source alone after a branch change under another
-`push.default` and a push after a command that names a branch that is not the trunk,
-`git checkout -b claude_x && git push -u origin claude_x`. The guard does not tell one tree from another,
-so `git -C <other> checkout master` refuses a push of `HEAD` beside it, and it reads no `&&`: a branch a
-command names stands beside the one its tree has when the hook runs, so a push of `HEAD` from a tree on
-the trunk is refused however the call leaves it.
 
 ## Claude Code's wiring
 

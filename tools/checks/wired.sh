@@ -21,7 +21,10 @@
 # (project_chain), a script a layer's copy stands for, aside at the events it declares, or the project's omits
 # key names (hook_scripts), and each is run as bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's
 # settings leave out of what its mounts declare is named there. An omits key that names a script it may not
-# leave out is named alone (hook_refused). Exits 1 when it names one, silent otherwise.
+# leave out is named alone (hook_refused). Exits 1 when it names one, silent otherwise. In the harness's own
+# repository gh_proved lists this script, the Checks workflow, its action and the two release workflows in place
+# of the settings, which it still lists for a project; .claude/settings.local.json, which nothing checks, it
+# lists for both.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/hooks.sh"

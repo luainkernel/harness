@@ -9,10 +9,12 @@
 # goes into the base's branch and not into the trunk. This blocks
 # (exit 2) a gh write that creates a pull request on another base without asking for a draft, or
 # moves one there that GitHub, asked with the credential the command carries, does not answer is a
-# draft; silent (exit 0) on everything else. Reads the command field of the raw hook input through
-# commands.sh, as pr-body-guard.sh does, each flag and field as a word of its own and the word an option
-# takes as its value none, in the directory the write runs in; a base the --input JSON gives where this
-# cannot read it is unknown, and read as another.
+# draft, which gh pr ready --undo <number> makes it; silent (exit 0) on everything else. Reads the command
+# field of the raw hook input through commands.sh, as pr-body-guard.sh does, each flag and field as a word of
+# its own and the word an option takes as its value none, in the directory the write runs in; a base the
+# --input JSON gives where this cannot read it is unknown, and read as another: write the JSON to a file in a
+# call of its own and pass its path. Of a --base or a --draft given twice the last counts, as gh keeps it, and
+# beside --input the draft is the JSON's, since gh sends the fields in the query string.
 
 input=$(cat)
 

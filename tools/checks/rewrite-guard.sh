@@ -26,19 +26,25 @@
 # and its words do not name, as a refspec of ':' or a pattern does, so is one that carries --tags, which
 # adds every tag of the repository to the refspecs named, and so is one that carries an option it does
 # not know, which may take the next word. Reads the push as git does, its options as commands.sh push_read
-# takes them and its tree as push-guard.sh does, where the command names it with a literal cd, pushd, -C,
-# --git-dir or GIT_DIR; a tree a variable names, or a -C or a --git-dir with a ~, is read as the directory
-# the command runs from or not at all. Reads the command field of
-# the raw hook input through commands.sh, so a command that only mentions a push passes. A push is forced
-# too by the configuration of the remotes it writes, remote.<name>.mirror where it names no refspec and a
-# remote.<name>.push opening with +, which also maps a refspec that names a source alone onto a destination,
-# as push.default=upstream does onto its upstream: for such a push it reads the configuration of the remote
-# it names, each of a group it names or every one where it names none, with the command's -c, and refuses a
-# forced push of a source alone that a push refspec or push.default=upstream maps, and one under a variable
-# or --config-env that moves the configuration git reads. A push with a word the shell may write over, which
-# commands.sh marks, or one whose program the reader leaves unknown, is refused, forced or not, since the
-# word may be the force or the branch, and no marker lifts it. REWRITE_OK=1, an assignment before each push
-# (marked, commands.sh), runs it once what the refusal lists is checked.
+# takes them and its tree as push-guard.sh does, where the command names it with a cd, pushd, -C, --git-dir or
+# GIT_DIR, its path literal or a variable the shell surely gives a literal value and no other word names; one
+# named by another variable, or with a ~, is read as the directory the command runs from or not at all. Reads
+# the command field of the raw hook input through commands.sh, so a command that only mentions a push passes. A
+# push is forced too by the configuration of the remotes it writes, remote.<name>.mirror where it names no
+# refspec and a remote.<name>.push opening with +, which also maps a refspec that names a source alone onto a
+# destination, as push.default=upstream does onto its upstream: for such a push it reads the configuration of
+# the remote it names, each of a group it names or every one where it names none, with the command's -c, and
+# refuses a forced push of a source alone that a push refspec or push.default=upstream maps. It refuses too,
+# forced or not, a push that names no refspec, or a source alone, under a variable or --config-env that moves
+# the configuration git reads. A push with a word the shell may write over, which commands.sh marks, or one
+# whose program the reader leaves unknown, is refused, forced or not, since the word may be the force or the
+# branch, and no marker lifts it. REWRITE_OK=1, an assignment before each push (marked, commands.sh), runs it
+# once what the refusal lists is checked.
+# A URL whose user part alone reads a token file, https://x-access-token:$(cat <file>)@github.com/<repo>.git,
+# is not refused as a word the shell may write over: its host and repository are read as written. Under -f
+# or +, git ls-remote does not answer for it, nor for a remote with several push URLs, and the push is refused:
+# name the head in a lease there. A command whose verb a variable names, git $V origin, reads as no push, since
+# no word of it says one.
 
 input=$(cat)
 
