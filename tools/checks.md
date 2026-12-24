@@ -206,15 +206,6 @@ where the `replaces` key of the project's `.agents/harness.conf` names it, `titl
 project whose mount moved here without the key keeps the checks it had. A project whose subjects open with a type, `feat(scope):`, and whose sources carry no
 license line fails every subject and every file otherwise.
 
-`advisory.sh` runs the heuristic checks over a change, the file checks over the files it adds,
-modifies, renames or changes the type of, links and submodules aside, and the commit checks over its
-commits, the harness's and the project's own its `.agents/harness.conf` names under `advisory` and
-`commit`: the list the `Checks` workflow annotates a pull request with, and the one
-`tools/review-packet.sh` hands a review. `kthread.sh`, `copied.sh`, `deferral.sh` and `core-helper.sh` read the
-project's own code, which its `code` key names, and a project with no such key passed each of them with nothing read
-and nothing said: over a change of C or Lua there, `advisory.sh` says so. At edit time `on-edit.sh` does not,
-since the line would come back at each edit.
-
 A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
 `luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
 blank line's and the header's, hold it as they hold a modified one. What the change adds to it is what it
@@ -476,73 +467,22 @@ problem the reader names in a line the issue already carried is answered and pos
 of an issue's endpoint that GitHub answers is a pull request's gives no issue body and takes the pull
 request's pass alone; one GitHub cannot tell needs a pass of each kind, as it answers to both kinds' checks.
 
-`review-body-guard.sh`, wired before the Workflow tool, refuses a launch of `review.js` whose `body` or
-`title` argument `pr-body.sh` or `title.sh` fails, with what they name: the reader passes a text those
-checks fail, as it did the body of luainkernel/luaebpf#179 with six paragraphs and an assistant footer, and
-`pr-body-guard.sh` then refuses the post, so the session rewrites the body and the reader runs again
-(luainkernel/harness#560). The body is read against the files `git diff --name-only --no-renames <base>...<head>`
-names, a renamed one by both its paths, in the checkout `repo` gives, `repo/project` where `project` is given
-and the hook's cwd's top where `repo` is not, as `review.js` takes its checkout, and against none where that
-checkout cannot read the change, as `pr-body-guard.sh` reads a post. A launch of another script, one with
-neither argument, an empty one and one of an issue's body, which `args.issues` marks, pass: both checks hold
-the form of a pull request. The text of a case of the reader, a body or a title under `.agents/agents/cases/harness-body-reader/`,
-passes as it stands: those cases are texts the maintainer refused, and each runs through `review.js` as the
-paragraph above says. A body or a title the reviewer or the writer of the run returns is not read, since their
-prompts hold them to the checks. A launch carries its input as `{scriptPath, args}`, which `cases.sh` reads
-as a Workflow case that opens with `{`.
-
-`workflow-effort-guard.sh`, wired there too, also refuses a launch whose script names `review-pr/review.js`
-and whose call's `args` carry no `github`: `tools/write.sh agent-review` finds a run by the `args.github` of
-its record, the outer call's where a script nests the review, so a review whose arguments are written inside
-the script alone is spent whole and counts for no merge. The refusal asks for the three the route reads of
-the record, `github`, `repo` and `replaces`. The script is the one at `scriptPath`, else the call's own, so
-a launch by `name` is not read, and `review.js` itself by `scriptPath` passes, since it refuses the lack on
-its own. The guard does not evaluate the script: a nested launch of the reader alone, `reviewer: false`, is
-refused as well, and passes with the same arguments.
-
-`title.sh` holds a pull request title or a commit subject to the shape the pr-prep skill's `conventions.md`
-gives a subject, `<area>: <what changes for whoever uses it>` in one plain clause, which the
-maintainer asked for after #2541: "precisamos alem dessa melhoria no corpo, melhoria no titulo tb.. os
-titulos tao ruins e incompreensiveis.. o corpo melhorou"; #2484 had reached him as `skb: data() views a
-copy of a tc callback's non-linear skb, where it raised`, and he took `skb: data() reads a non-linear
-skb in a tc callback` in its place. It names a title with no area before its
-colon, one past 60 characters and one that carries a word opening a subordinate clause, his "where",
-"so", "whose" and "as ...", and their kin, which, since, because, unless, when, while, whereas, though,
-although and if, its code spans left out, and a name that holds one, `socket.so`, is none; a relative
-"that", as in #2223's `luaebpf: refuse a verdict that is not an action of its type`, is part of a plain
-clause. A `fixup!`, `amend!` or `squash!` subject, a revert, the `Reapply` of one and a merge pass as
-git writes them. The seven titles he took on 2026-11-15 for #2202, #2222, #2223, #2235, #2484, #2485
-and #2545 pass, and the seven they replaced fail, two on the length alone; of the 265 titles merged
-from 2026-10-17 to 2026-11-14 it names 233, 231 of them past the length, and of the 355 subjects master
-took in that time, 322. `pr-body-guard.sh` refuses a write that gives a pull request of the family
-a title it names, where the repository the write publishes to keeps the title convention, which that
-repository's `replaces` key says (`gh_keeps`): read in the checkout the write runs in where its origin is that
-repository, else in the `.agents/harness.conf` its default branch holds as GitHub answers, kept where GitHub answers
-none, so a session of a project that keeps the convention opens a pull request on a layer that replaces it under
-that layer's titles, and a session of a project that replaces it is held to the convention where it writes to one
-that keeps it, which it tells `title.sh` by `TITLE_KEPT=1`, which `title.cases` runs in a project that replaces the
-convention (luainkernel/harness#558). It reads the title given as
-`--title` or `-t` of `gh pr create`, `new` or `edit`, gh api's `title` field, read
-from the file `-F title=@` names, and the JSON `--input` sends. Of a title an option names twice it reads
-the last, as gh keeps it, past a word another option takes as its value, and of gh api's fields the one the
-endpoint's resource takes, `name` for a release and `title` for the rest. It refuses too a title it cannot read,
-one the shell expands where `commands.sh` does not, a file the same command writes or gh's stdin holds,
-and a `gh pr create` given none, which opens under a commit's subject or the name of the branch.
-The title of every pull request
-and issue write goes through `machine-leak.sh` as its body does, to whichever repository it goes
-(luainkernel/harness#164), and a write that opens a pull request with no body, `gh pr create` or gh
-api's POST to the collection, is refused as one whose body no reader passed (luainkernel/harness#168).
-`commit-msg` refuses a commit whose subject it names, reading the `title.sh` beside the hook, so a
-worktree on a base older than the check commits under it too; it is installed as `pre-commit` is:
-
-    ln -s ../../tools/checks/commit-msg .git/hooks/commit-msg
-
-git runs it on a commit, an amend and a merge, and not on the picks of a rebase or a cherry-pick, so a
-branch written before the rule restacks. `advisory.sh` runs the check over a change's subjects, which the
-`Checks` workflow annotates and a review's packet carries; the implement-issue workflow's implementer
-runs it over its title and its subjects, `review.js`'s reviewer over the title it is handed, which it
-returns corrected, and the `harness-body-reader` agent restates the title from the title alone before it
-reads the body.
+`pr-body-guard.sh` refuses a write that gives a pull request of the family a title it names, where the
+repository the write publishes to keeps the title convention, which that repository's `replaces` key says
+(`gh_keeps`): read in the checkout the write runs in where its origin is that repository, else in the
+`.agents/harness.conf` its default branch holds as GitHub answers, kept where GitHub answers none, so a
+session of a project that keeps the convention opens a pull request on a layer that replaces it under that
+layer's titles, and a session of a project that replaces it is held to the convention where it writes to one
+that keeps it, which it tells `title.sh` by `TITLE_KEPT=1`, which `title.cases` runs in a project that
+replaces the convention. It reads the title given as `--title` or `-t` of `gh pr create`, `new` or `edit`, gh
+api's `title` field, read from the file `-F title=@` names, and the JSON `--input` sends. Of a title an option
+names twice it reads the last, as gh keeps it, past a word another option takes as its value, and of gh api's
+fields the one the endpoint's resource takes, `name` for a release and `title` for the rest. It refuses too a
+title it cannot read, one the shell expands where `commands.sh` does not, a file the same command writes or
+gh's stdin holds, and a `gh pr create` given none, which opens under a commit's subject or the name of the
+branch. The title of every pull request and issue write goes through `machine-leak.sh` as its body does, to
+whichever repository it goes, and a write that opens a pull request with no body, `gh pr create` or gh api's
+POST to the collection, is refused as one whose body no reader passed.
 
 `rewrite-guard.sh`, wired before a shell call, refuses a forced push that drops a commit another local
 branch holds, naming each: it keeps what the push drops, which surfaces later as a duplicate
@@ -709,7 +649,7 @@ as it reads the project's own, its second argument naming the mount, the path `p
 it names none, and where the project mounts the harness through a layer it reads the layer's scripts and
 those of the harness under it (`project_chain` of `project.sh`), and a hook of either that the project's
 settings leave out is named as `<mount>/<script>` (luainkernel/harness#406, luainkernel/harness#418), one a
-layer's copy stands for or the `omits` key names aside, as `settings.sh` leaves them out below, and it
+layer's copy stands for or the `omits` key names aside, as `settings.sh` leaves them out, and it
 refuses the names of that key `settings.sh` refuses. It names a file that does not parse, one that sets
 `disableAllHooks` or an `env` other than the one `settings.sh` writes, a hook that carries a key but `type`
 and `command`, as `async` and `timeout` keep it from blocking, and each
@@ -728,49 +668,6 @@ misspelled event runs never and its settings looked whole (luainkernel/harness#8
 and their headers through `hooks.sh`, which it sources.
 `gh_proved` lists `wired.sh`, the workflow and its action there instead, and
 `.claude/settings.local.json`, which Claude Code reads over the settings and nothing checks.
-
-`tools/settings.sh` writes the hooks of a project's `.claude/settings.json` from those headers. Every project
-that mounts the harness wrote that list by hand, and a guard the harness adds reached a project only when
-someone edited its list: `review-body-guard.sh` came in v0.2.26 and each project wired it in a commit of
-its own, where `wired.sh` named the omission and a project whose `Checks` did not run it saw none
-(luainkernel/harness#550). The script writes, for each hook a script of the project's `tools/checks` and
-`.claude/hooks` and of its mount's declares, one a line of its header, `bash "$CLAUDE_PROJECT_DIR/<script>"`
-under the matcher that joins the tools that line names with a `|`, none where it names none, handed
-`"$CLAUDE_PROJECT_DIR"` where the `Usage:` line of the header ends in `[<checkout>]`, as
-`checkout-behind.sh`'s does. A project that mounts the harness through a layer gets the hooks of the layer's
-scripts and of those of the harness under it, each under its path (luainkernel/harness#841). A group is one
-event and one matcher, and the groups are ordered by them, since Claude Code runs the hooks of an event in
-parallel and an order carries nothing. A command no script declares is a group of a `.agents/hooks.json`, a
-`hooks` object of the settings' own shape, appended to the groups of its event: the project's, then the
-layer's and the harness's, a command of a mount's naming its script as `"$CLAUDE_PROJECT_DIR/<path>"` or
-`"$CLAUDE_PROJECT_DIR"/<path>`, which is written under the mount's path. A command of a mount's that names no
-script so is the mount's own and is not written: a layer's inline check of what it mounts read, from the root
-of a project behind it, a path the project does not hold, and refused every tool call there. A script of a
-mount whose path the `converging` key of the layer above it lists, a file or the directory that holds it, the
-project's own tree where it is that layer, is left to the layer's copy at that path for the events the copy declares, which
-`hooks.sh` decides for `wired.sh` too: with both wired each call was held to the copy and to the mount's, and
-settings that wired the copy's alone failed `--check` (luainkernel/harness#662). The events the copy does not
-declare are wired from the mount's script (luainkernel/harness#817), and a listed path with no copy, or with
-one older than its header, gets the mount's whole, so that no guard is left wired nowhere; a project that is
-no layer keeps every hook of the mount whatever its key says. A script of a mount that the `omits` key of the
-project's `.agents/harness.conf` names, as `checkout-behind.sh`, is left out too, for a project that does not
-run it: a layer whose own `SessionStart` hook levels a checkout on its trunk alone got the mount's line beside
-it, asking a worktree of a feature branch for a merge of the trunk (luainkernel/harness#855). A layer's own
-`omits` key is read in the layer's checkout alone. `settings.sh` and `wired.sh` refuse two kinds of name that
-ends in `.sh`: one that no hook of a mount has, so an entry goes once the hook does, and one of
-`harness_gates` (`project.sh`), the list `gh_proved` reads, since a guard that decides a post, a push, a merge
-or a rewrite stays wired. `luals-guard.sh`, which refuses a push over a slip of the Lua it adds, is not on
-that list, so a project may leave it out. Beside the hooks it sets
-the variable of `env` its header names. The other keys of the settings stay, which `wired.sh` still holds. With `--check` it names
-settings that differ from what it writes and exits 1, and `pre-commit` runs it so, which fails the commit and
-the `Checks` run of every project that runs the mount's gate, `wired.sh` or not, and the commit of a bump that leaves out what the release adds
-until the script has run. It compares nothing where the checkout holds no settings, as a project of a
-workspace does, whose list is the workspace's. Its cases run over a fixture of a project with a hook of each
-shape and a mount, a project with a file of hooks of its own, one whose written bytes are compared, a project
-with no hook, a project behind a layer over three repositories, and, as `wired.sh`'s do, over the layers of
-`cases/converging-hooks.sh`, one for each state of the key and the copy, and the projects of
-`cases/omits-hooks.sh`, whose `omits` key names hooks it may leave out, a gate, a hook the mount lacks and a
-path to one.
 
 `tools/write.sh` runs each write to GitHub the auto mode classifier refuses where the conversation holds
 no order of the maintainer's, as after a `/clear`, as a route of its own: `agent-review`, `merge`,
@@ -1036,122 +933,6 @@ whose number is not the word after `review`, are refused. It reads a finding by 
 with no fixup linked passes, as does a link to a commit neither on the head nor in it, a file GitHub
 sends no patch for, and a `PUT` of a posted review's body, which takes no comment. A comment posted
 before the review is not read: the body drops the link it already carries.
-
-`decision.sh` reads the same texts, where the same three run it, for a decision handed to the
-maintainer without the question, two options and a recommendation (CONVENTIONS.md, *Deciding what to change*): it
-keys on the phrase that hands one over, "the maintainer's call", "é decisão sua", "levo isso a
-você", and asks the text around it for the three, the recommendation in the form read below and
-not the verb in passing. A reply in the session is where the maintainer
-read "é decisão sua", so `.claude/hooks/on-stop.sh`, the Stop hook, runs it over the reply a turn
-ends on and sends one that fails back once, passing the stop after it (`stop_hook_active`). What it sends
-back asks for the reply again whole: the screen may keep the last reply alone, and a correction sent by itself
-lost the answer before it, "vc apagou as outras explicacoes" (2026-11-26). A decision reported as taken, "foi decisão sua", "por decisão sua", or said to be none, "não pede decisão sua", "nenhuma decisão sua", hands nothing over and passes.
-It also reads every recommendation, from the line that opens with one, `Recommendation:`, `Recomendação:`
-or `Recomendo`, to the end of its paragraph read as one line, for a reason that rests on keeping an API, "the
-existing contract", "não muda a API", "não mexe no contrato", "preserva o contrato", "o contrato fica como
-está": that is a cost the other options pay, not what the recommended one buys (CONVENTIONS.md, *Deciding what to
-change*), and #1965's recommendation of a positional read rested on it, as the luaebpf session's D715 for
-luainkernel/luaebpf#164 did in words the check did not list, "o contrato da #78 e os casos do scripts.sh ficam como estão" (luainkernel/harness#552). One that
-spells the break as the cost of the option that makes it, "B breaks `bpf.map`'s API, which one test
-uses", passes. It also names a recommendation that leaves unnamed an option offered above it, by its letter in a
-comparison, "over A", "sobre A": the reason is what the option buys over each other, and #2202's D19
-recommended one function under two names, the maintainer then asking what it bought over one name.
-Where no option is lettered above it, one other named is enough.
-It names too a recommendation that rests on what its option leaves undone or a path nothing uses,
-whatever stands beside it: "adds nothing", "changes nothing", "não muda nada", "nothing in the tree runs
-it", "ninguém usa", "leaves the root as it stands", "fica como está". Each holds for every option, so it buys none (luainkernel/harness#626, #393): the first body of
-luainkernel/lunatik#2879 recommended documenting a limit because over B it "adds nothing to the root for
-two sequences nothing in the tree runs", and one of those sequences was a package upgrade that removes a
-kernel script while it runs, which the option left to a stop that exits 0 with the runtime registered.
-The maintainer asked "o merito eh soh nao mudar o cli?", then "deveria ter um hook para questionar o
-merito sempre". The check is that hook where each path already runs it, the reply `on-stop.sh` reads, the
-options and the recommendation `decisions-render.sh` hands it from each item, and a body, a review or a
-comment, a run's returns posted among them, and its message carries the three questions of the merit: what
-reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path,
-in the tree and in the known consumers; and what the option buys over each other, beside what each costs.
-The rows of the phrases are a table in the script, a family a row, and a reason that says what the option
-does, "the stop takes down the runtime the run started", passes.
-A tie and a size buy none either, and no list of phrases holds their words: "catches the same defect with
-no new file, in 26 lines" passed the check, and the maintainer asked whether a new file was all the merit
-(luainkernel/harness#719). So the reason is read for what is left once both are taken out: a tie, "buys
-the same", "pega o mesmo defeito", and a size, a count of lines, files, scripts, functions, commits or
-calls, or a comparison of one, "one file fewer", "tem 26 linhas contra 60", "the smallest change". Where
-one was taken out and only words that say no gain are left, articles, prepositions, "it needs", "custa",
-the recommendation is named; where any other word is left, "catches the deadlock B misses, in 26 lines",
-it passes, whatever size it states. The reason over each rival, from its "over A" or "sobre A", is read
-apart, the first with what stands before it, so a merit over one rival does not carry a size over another.
-A span quoted counts there as a word, "adds `RCU_LOCKDEP_WARN` in one line" naming what it adds. The
-reading errs to passing: a wording of the tie or a word of no gain it does not know is read as a gain.
-That the option meets the need, keeps a contract or leaves the tests as they are ties it too.
-An option is put ahead in words no recommendation opens with, "escolho (b), é a menor mudança", "I'd pick
-(b), the minimal change", "(b) The one-line fix.", so the size is also read on three more lines
-(luainkernel/harness#801): one with a verb of choosing, "recomendo", "escolho", "prefiro", "recommend",
-"prefer", "choose", "I'd pick", from that line to the end of its paragraph; one that opens with an option's
-letter, to the next such line; and the line of a merit, which ends an option's. The other readings of a
-recommendation, the ID and the `🔎` line among them, are not asked of these. A line with no verb names its
-option ahead only by a size that praises it, the smallest, the minimal, less, fewer, half, one line:
-"(a) Two functions." describes, and "(a) Custa uma linha no Makefile." states a cost and passes, as does any
-such line that says an option costs, needs, takes or adds. A label with such a size and nothing else,
-"(a), the smallest change.", is named, since it says nothing of what the option changes; one that says it
-is the smallest change that makes the defect unreachable, with what it changes, passes.
-No phrase shows the incidence and the users, so the first two are asked of every decision, whatever its
-words: a line above its recommendation that opens with `🔎` answers each question
-of a row of a second table, whether a run reproduced it or only a reading found it, and who uses the path in
-the tree and in the known consumers, by the words that say it, "ran", "a reading", "the tree", "consumers".
-The line opens with the decision's kind, `defect:`, `limit:`, `need:`, `process:` or `text:`, or their
-Portuguese words, which is one more row of that table, the word and its colon right after the mark: a
-word further along, "the limit is", mentions a kind and declares none. A recommendation that documented a
-defect a script run twice reaches passed, its line saying who reached it and no word saying it was no
-limit (luainkernel/harness#748), so one of the kind defect is refused where the option its letter names
-only documents it: the option opens with the act of documenting, "document it", "a clause", "a note", "a
-sentence", "documentar", "uma cláusula", "uma nota", "registrar no", and joins no other act to it, "and
-refuse the call", "e corrigir". An act said not to be done, "nothing changes in the code", and one whose
-object is a piece of writing, "and add a note", join nothing. A limit nobody reaches passes with the
-clause, and a defect of a page or of a doc block, which writing it fixes, is of the kind `text:`. The
-reading errs to passing: an option worded as keeping what stands and saying so, or with the page as its
-subject, is not read as documenting, and the kind is the session's word, which the check does not verify.
-A decision without the line, or whose line leaves a question unanswered, is named with the question, and
-each decision of a text carries its own, so a second decision does not borrow the first's. The check reads
-that the answers are given, not that they are true: the line says what the session found, and the maintainer
-reads it. A decision of `decisions-items.txt` carries it as a line beside `📌` and `❗`, which
-`decisions-render.sh` lays out in `decisions.txt` under the legend "🔎 alcance e uso".
-A decision, two lettered options and a recommendation, that carries no ID `D1` is named,
-and so are two or more brought without a table whose rows open with their IDs: the maintainer answers
-by the ID, `D3 B`, and asked for both after a reply that made him spell out which decision he meant.
-In a text that carries an ID, a recommendation that does not open with its decision's ID and the
-letter, `Recommendation: D3 B, because over A it ...`, is named too, since the answer he copies is the
-ID with the letter (luainkernel/harness#348).
-
-The form is read there, and whether a reason is true is not: two decisions of one day passed it with a `🔎` line
-and a reason over each rival, and the maintainer found each reason false by asking who used what the option kept
-and what already gave what it bought (luainkernel/harness#730). So where `DECISION_TRANSCRIPT` names the
-session's transcript, as `on-stop.sh`, `review-post-guard.sh`, `pr-body-guard.sh` and `decisions-render.sh` export
-it, `decision.sh` asks `decision-read.sh` for a pass of the item of each ID a text decides. The pass is of the
-`harness-decision-reader` agent, a reader with none of the session's history that looks in the tree, in the open
-pull requests and in the answers already given for what refutes each reason (the maintainer's D727 A).
-`tools/decision-packet.sh` writes what it reads, the item of `decisions-items.txt` as it stands and, gathered with
-`gh` at no token, what GitHub says: the threads the item names, the issues and pull requests that name the files
-it names, the open pull requests with their files and the comments that answer a decision; it prints the launch
-of `tools/decision-read.js`, one agent a decision. `decision-packet.cases` holds it to a diff larger than a pipe
-holds, to one past the size GitHub gives a diff at, said so in the packet, and to a thread GitHub does not answer
-for, which leaves no packet. `decision-read.sh` reads the pass from the reader's own run, as
-`body-read.sh` reads the body reader's, through `reader-runs.sh`: the run read the packet named for the sum of the
-item's lines, so an item edited after it is one nobody read, one unchanged is not read again, and a render or a
-reply that names a decision of the file waits on no agent. The answer is read reason by reason, never for a last
-word, since a reader measured on the issue answered that a decision held whose lines left it no gain over one
-option. A decision is refuted where an earlier answer or a rule settles it, a claim of the `❗` line is false, or
-an option other than A keeps no gain that holds. The session then changes the item, or answers under it, in a
-`checked <letter or ❗>:` line, what it checked, which stays in the items file and, the item being another, is read
-with the rest: no line of the session's passes an item. A refuted read of an item stands whatever another says of
-the same lines. A render of an item with no pass writes nothing, as for any item it refuses; the Stop hook sends a
-reply back once, so a decision an outage cannot wait for reaches the maintainer in the reply, said unread. A
-project that keeps its own `decision` convention runs none of this, and a text no session posts, a `pr-body.sh`
-run by hand, is read for its form alone. On the cases of `cases/decision-read/` a packet took 15 to 26 s and a
-read 58 to 165 s and 0.3 to 1.0 M input tokens, cache reads included (2026-12-22); the agent's `maxTurns` bounds
-it, and a run that spends them answers nothing, so the item stays unread. A change to
-`harness-decision-reader.md` runs the reader again over those items before it merges, from a session that holds
-the definition at the change, as the body reader's cases run: `D19`, `D18` and `D9` of `items.md` are refuted and
-`control.md` holds, its packet without the line that names what GitHub says, where its question is answered now.
 
 `push-guard.sh`, wired before a shell call, refuses a `git push` in a command that also runs a
 rebase, a merge, a cherry-pick, an am, a revert or a pull, which runs a merge or a rebase, and one

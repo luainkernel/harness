@@ -6,8 +6,9 @@
 # Checks a pull request title or a commit subject against the pr-prep skill's conventions.md: its area,
 # a colon and what changes for whoever uses it, in one plain clause of 60 characters at most, with
 # none of the words that open a subordinate clause, where, whose, which, so, as and their kin; a
-# relative "that" is part of a plain clause. The why goes in the body. A fixup!, amend! or squash!
-# subject, a revert, the Reapply git writes for the revert of one, and a merge pass. Takes each title
+# relative "that" is part of a plain clause, and a word in a code span or in a name, socket.so, is none of them.
+# The why goes in the body. A fixup!, amend! or squash! subject, a revert, the Reapply git writes for the
+# revert of one, and a merge pass. Takes each title
 # as an argument, or one a line on stdin; prints what fails and exits 1, silent otherwise, as it is in a
 # project that replaces the title convention (project.sh), unless TITLE_KEPT is set, which pr-body-guard.sh
 # sets where the repository the title is written to keeps it, whatever the checkout it runs in does.

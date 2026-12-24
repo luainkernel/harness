@@ -15,6 +15,13 @@
 # already given, one that only keeps a use and a false one holding none. One refuted run of an item
 # refutes it: the session answers a reader it finds wrong with a `checked` line in the item, which the
 # next one reads with the rest. Prints why each decision does not pass and exits 1; silent otherwise.
+# tools/decisions-render.sh writes nothing of an item with no pass, and the Stop hook sends a reply back once, so
+# a decision an outage cannot wait for reaches the maintainer in the reply, said unread. A run that spends the
+# agent's maxTurns answers nothing, and its item stays unread.
+# A change to harness-decision-reader.md runs the reader again over the items of cases/decision-read/ before it
+# merges, from a session that holds the definition at the change: every item of items.md is refuted, and the one
+# of control.md holds, its packet without the line that names what GitHub says, where its question is answered
+# now.
 #
 # Usage: bash tools/checks/decision-read.sh <items> <session transcript> <ID>...   an empty <items> is the
 #        decisions-items.txt of the session's directory (session-dir.sh)

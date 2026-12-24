@@ -8,7 +8,9 @@
 # tools/write.sh agent-review does not count. Blocks (exit 2) a workflow script, inline or by scriptPath,
 # that calls agent() and never says effort; a script that names it once, in a wrapper or in a shorthand
 # property, passes. Blocks too one that names review-pr/review.js while the call's args carry no github,
-# review.js itself by scriptPath aside, which refuses the lack on its own. Reads the tool call on stdin.
+# review.js itself by scriptPath aside, which refuses the lack on its own. The script is read as text and not
+# run: one that nests the reader alone, reviewer: false, is refused too, and passes with the same args, and a
+# launch by name is not read. Reads the tool call on stdin.
 
 input=$(cat)
 
