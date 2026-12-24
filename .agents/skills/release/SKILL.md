@@ -18,11 +18,17 @@ versions of its own, from `v0.1.0`, each tag named `v<major>.<minor>.<patch>`. T
 the release `<the repository's name> <tag>` of the commit that the tag names: the Release workflow, which calls
 `.github/workflows/release-call.yml`, writes its notes from the commits, those whose body says
 `BREAKING CHANGE:` first, then the open `severity: high` issues, the contributors and the full changelog, and,
-of a private one, the release of the public one it holds. A patch release ends each batch of merges, or goes out at once when a merge
-must reach the sessions, as one that closes an issue labelled `severity: high` always must, and every
-project's mount moves to its tag (the merged skill, section 5): its cut is the trunk's tip, the commit the
-last merge put there. A minor release closes the milestone of the planned work it carries, steps 1 and 7.
-A private one may ask for more before its tag, as its own skill says.
+of a private one, the release of the public one it holds.
+
+A person starts it: a maintainer of the repository asks for the release or for the bump that needs it, in
+his own words, and that order covers one release. The session never starts one itself, not for the end of a
+batch of merges, nor for a merge that unblocks work, nor for one that closes an issue labelled
+`severity: high`: it says that a release is ready, what it would carry and which `severity: high` issues it
+closes, at once for one of those, and waits.
+
+A patch release's cut is the trunk's tip, the commit the last merge put there, and every project's mount
+moves to its tag (the merged skill, section 5). A minor release closes the milestone of the planned work it
+carries, steps 1 and 7. A private one may ask for more before its tag, as its own skill says.
 
 The workflow publishes only a commit of `master` past the newest release, whose newest Checks run succeeded and
 whose `agent-review` status is success, under the next patch, minor or major version. The session pushes the
