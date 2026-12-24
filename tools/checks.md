@@ -198,14 +198,6 @@ its hooks too, from the workspace's top:
 
 ## What each one reads
 
-`provenance.sh` names, in the harness's own Markdown and in the comment lines of its scripts and workflows,
-what says where a passage came from in place of what to do: an issue or a pull request, a decision by its
-number, a date and words in Portuguese. A reference after `waits for`, `waits on`, `until` or `blocked by`
-passes, as do a code span, a fenced block and the cases of a check. `pre-commit` refuses the lines a commit
-adds, and `on-edit.sh` hands back the ones an edit adds, so a line already there fails nothing until it is
-edited, while a run over a file by hand names every one it holds. The text of any other repository is not
-read. It reads words, so it does not see a story told with none of these.
-
 `title.sh`, `decision.sh`, `merge-guard.sh`, the header and trailing blank line checks of `pre-commit`
 and what `pr-body.sh` reads under the words `footer` and `body` hold conventions of CONVENTIONS.md, which a
 project imports beside AGENTS.md or keeps its own in place of, so each passes silent, its callers with it,
@@ -279,16 +271,6 @@ writes, but a few that write nothing, would read those too and refuse more calls
 calls the sessions of one project made that sent a file by a gh write, the reader refuses about 270, nearly all of
 which write the file by name, where the wider rule refuses over twice as many, a chain of `gh api` writes and
 `GH_TOKEN=$(cat <file>)` passing under both.
-
-`body-identifiers.sh` reads commits rather than files, commits or a rev-range, and names the
-identifiers a body carries that appear neither in the commit's diff nor in the code at that commit: what a folded fixup removed, the body
-written before the squash still explains. A kernel symbol a body cites
-for what the code does not do is named too, so the report is read, not obeyed.
-
-`terminator.sh` reads a C file for a store that terminates an array, `x[n] = '\0'`, and names it when
-no call in the file that reads a C string takes that array: a byte written for one reader stays
-written after the reader goes. It annotates, since the reader
-can sit in another file behind a pointer the array is handed to.
 
 `function-shape.sh` reads a C or a Lua file for the shapes of a function that is more than one job, in the functions the diff against `CHECK_BASE` touches: a lock taken at
 more than one site of one function, where the section between is a helper of its own; an allocation
@@ -382,37 +364,6 @@ regras contra isso no harness.. claro que tem que ir prum arquivo proprio"; awk 
 It runs at edit time and over a pull request's diff and annotates, since it reads lines and not the
 shell's grammar: a `|` inside a quoted message opens a command there that the shell never runs.
 
-`shadowed-readers.sh` reads a C file for a struct field a change adds to keep its own copy of a value another
-field carries, whose trailing comment names that field (`kp.addr`, `hook->nfops`), and lists the readers of the
-other field the file still has, since a copy has decided that the two can differ and each reader then has to say
-which of the two it wants. On luainkernel/lunatik#795 the copy was justified to the kernel line and the handler four lines above kept
-reading the original. It runs at edit time and over a pull request's diff, against `CHECK_BASE`, and annotates:
-it prints the readers and does not judge them. A file that is no C source or has no diff is skipped.
-
-`cppcheck-tests.sh` runs `cppcheck` over a userspace test C file under `tests/`, `*.bpf.c` and the code of
-the kernel left out, for the resource leaks, uninitialized variables and bounds that `-Wall` and a green test
-miss, and prints what it finds, whose paths are read before they are trusted. It runs at edit time and over a pull
-request's diff and says nothing where `cppcheck` is not installed.
-
-`kernel-answer.sh` reads commits rather than files, commits or a rev-range, and names one that builds a mechanism
-over a kernel primitive, RCU, a lock, a reference count, a module reference or deferred work, with a new function
-or field, in a body that cites neither a `Documentation/` page nor one of that family's own facilities: the
-kernel has usually answered the problem already, and the comparison belongs in the body where the reviewer
-reads it. `Documentation/RCU/whatisRCU.rst` says "Will readers need to block? If so, you need SRCU", and
-luainkernel/lunatik#1158 spent four review rounds and a crashed host on a snapshot and a deferred-free list
-for it. It names too a field added beside an embedded kernel object that records the same fact itself, a
-`bool` beside the `hlist_node` whose unlink already leaves `pprev` NULL, with what the object says. It
-annotates, since a body can cite the page and still not read it; `advisory.sh` runs it over each commit of a
-change.
-
-`empty-units.sh` reads a built tree for an object of its own C that defines no symbol, `nm --defined-only` of
-the `.o` beside each tracked `.c` the `code` key of the project's `.agents/harness.conf` names, less
-`generated` and `vendored`, and fails naming it: a unit wholly under a guard the kernel it built against leaves
-unset, `IS_REACHABLE(CONFIG_CRYPTO_ECDH)`, compiles to nothing and the build passes without it, so
-luainkernel/lunatik#2360's `crypto.kpp` was compiled on no kernel the CI built until the job set the option. A
-project's build runs it after the build, as `bash harness/tools/checks/empty-units.sh`; it takes the tree as its
-argument, the current one by default, and reads a source whose object was not built as nothing.
-
 `test-harness.sh` reads a test of the project's suite, a path the `tests` key of its `.agents/harness.conf` names,
 for what the test cannot detect: a script that runs `lunatik run` and reads neither the exit status nor the
 output, so a broken `require` reports as a pass, a dmesg check alone included; a skip on `srcversion` alone,
@@ -423,60 +374,6 @@ condition is false while the script's one KTAP line counts it as passed, and a c
 other than `tests.lib`. It runs at edit time and over a pull request's diff and annotates, since it reads lines:
 luainkernel/lunatik's `tests/runtime/percpu_object` ran its failing case only on more than one CPU, and
 `tests/linux/errname` took `test` from a module that no longer held it, in a merge that did not conflict.
-
-`kthread.sh` reads the Lua of the project's own tree, the paths its `code` key names less `generated` and
-`vendored`, for a loop that polls `thread.shouldstop()` and gives the CPU up nowhere in its body: through
-`linux.schedule()`, a function of the file that calls it, or a receive, an accept, a wait or a sleep with a
-bound (`kernel.md`, *Execution contexts*). A thread that polls and spins never lets the runtime stop it: the
-reader and writer bodies of luainkernel/lunatik's `tests/rcu/object_grace` and `map_sync` looped on
-`shouldstop()` and a deadline with no pause of their own until luainkernel/lunatik#1167. It runs at edit time and over a pull
-request's diff and annotates, since it knows a pause by its name.
-
-`copied.sh` reads the functions a change adds or edits in the C of the project's own tree, the files its `code`
-key names less `tests`, for a run of 16 tokens that a function of the C its `vendored` key names spells too, in
-sequences of eight no other C file of the tree spells: code another project wrote is reused, not copied
-(`code.md`). A function under a
-`based on <function>() @ <path>` note follows that method on purpose and is not named. It annotates, since a
-run can be the one way to write a loop, and reads nothing where the project names no vendored code or the
-submodules are not checked out.
-
-`hardcoded.sh` reads the lines a change adds to the library Lua of the project, the files its `api` key names less
-`generated` and `vendored`, for a value spelled by hand beside a comment that names where the kernel defines it, a
-number beside a kernel symbol or a C source, or constants picked by name beside the C source that defines their set:
-a kernel constant is read from the `linux.*` table the build generates (`lua.md`). On luainkernel/lunatik#2235
-`local SKB_LOAD_BYTES <const> = 26 -- BPF_FUNC_skb_load_bytes` and on #2202 `MAXSTACK = 512 -- MAX_BPF_STACK`
-drew "why hardcoded?" from the maintainer. It runs at edit time and over a pull request's diff and annotates,
-since a comment can name the symbol a value was checked against.
-
-`deferral.sh` reads the lines a change adds to the C of the project's own tree, the files its `code` key names less
-`generated`, `vendored` and `tests`, for a deferral: a work, a delayed work, an irq_work or a tasklet, and a call of the
-project's own that defers, the names its `deferral` key holds. A hazard is refused in its context before it is
-engineered around (`kernel.md`, *Hazards and refusals*), and luainkernel/lunatik#1622 carried a thread's stop handed
-to its deferral, a back reference and a flush at its module's exit until the maintainer asked why the flush was
-needed. It runs at edit time and over a pull request's diff and annotates, since a deferral can be the kernel's
-answer to a release in atomic context; the commit body names the refusal each line it prints was weighed against.
-
-`core-helper.sh` reads the lines a change adds to the C and the Lua of the project's own tree, the files its `code` key
-names less `generated`, `vendored` and `tests`, for three in a row inside a function, 30 characters or more and two of
-them calls, that the same file, another of its language or one of a repository beside the tree already spells in the
-same order, read with the arguments left out, but the constants a Lua call names, which say what the step does; the line that names a Lua
-function counts as one of the three. A field of a table constructor is a value and no step, so its lines are passed over,
-but for those of a function the table holds: two constructors that fill their fields by the same calls repeat
-no step. The sequence is one helper, in C in the header its `helper` key names when its calls are the core's, as `lunatik_pushfail`
-spells `lua_pushnil`, `lunatik_pusherrname` and `return 2` in luainkernel/lunatik, where three bindings
-wrote them each on its own. In Lua, three handlers of luaebpf's compiler spelled a jump and the state it carries, which
-one helper now holds. The repositories beside a tree are its submodules and,
-in a session, the project that mounts the harness with its own submodules and projects: luainkernel/luaebpf's command
-repeated `bin/lunatik`, of the repository that mounts it, which a CI that checks luaebpf out alone does not hold. It runs
-at edit time and over a pull request's diff and annotates, since two encryptions that set up one request each are two
-callers of the kernel's API and not a helper missing; the review answers each line it prints with the helper or the reason
-the calls are the API's sequence. A file the change creates and has not staged is read beside the others it is handed
-with.
-
-`author-email.sh` reads a rev-range and names a commit whose author email is not the one the base
-uses most for that author's name: a rebase or a squash done from another checkout signs the result
-with that checkout's identity. A review and a pull request's preparation run it over
-`origin/master..HEAD` before anything is pushed.
 
 A rule is what remains when nothing else can catch the mistake. Where the error is mechanical, the gate
 is the answer and the rule is that gate's documentation: a pull request that only writes down what went

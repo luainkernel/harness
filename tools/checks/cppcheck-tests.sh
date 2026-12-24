@@ -7,7 +7,8 @@
 # wire data; cppcheck catches the resource-leak / uninitialized / some-bounds classes that
 # -Wall/-Wextra and green tests miss. It is a net, not a substitute for reading every path.
 # Scoped to tests/*.c only: cppcheck runs cleanly on userspace C, and a kernel module would need the
-# kernel's include paths and produce noise, so it is excluded.
+# kernel's include paths and produce noise, so it is excluded, and so is a *.bpf.c. It says nothing where
+# cppcheck is not installed.
 # Usage: bash tools/checks/cppcheck-tests.sh <file>...
 # Prints the findings; exits 1 when there are any. Files outside its scope
 # are skipped silently, so callers can pass any path.

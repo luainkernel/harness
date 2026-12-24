@@ -7,7 +7,8 @@
 # name: a rebase or a squash done from another checkout signs the result with that
 # checkout's git identity, an address the history of the project barely knows. Takes a
 # rev-range whose left side is the base (origin/master..HEAD); silent when every commit
-# matches, and on an author the base has never seen.
+# matches, and on an author the base has never seen. A review and a pull request's preparation run it before
+# anything is pushed.
 
 range=${1:?usage: $0 <base>..<head>}
 base=${range%%..*}

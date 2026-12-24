@@ -8,7 +8,7 @@
 # build passes without it. A file under IS_REACHABLE() of a config that no defconfig the CI builds sets is
 # compiled on no kernel, and its job is green. The sources are the tracked C of the tree that the code key of
 # the .agents/harness.conf names (project.sh), less the generated and the vendored, and the object each is
-# built into is the one beside it.
+# built into is the one beside it; a source whose object was not built is not read.
 #
 # Usage: bash tools/checks/empty-units.sh [tree], after the build in that tree
 

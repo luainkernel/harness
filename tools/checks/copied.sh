@@ -13,7 +13,8 @@
 # method on purpose and is not named for it. The files read are those the code key names (project.sh),
 # less the tests key's.
 #
-# Heuristic: it annotates. Reads the functions whose lines the diff against CHECK_BASE (default HEAD)
+# Heuristic: it annotates, since a run can be the one way to write a loop. Reads the functions whose lines
+# the diff against CHECK_BASE (default HEAD)
 # adds, every function of a file the repository does not track; reads nothing where the submodules
 # are not checked out or the project names no vendored code. Files outside its scope are skipped silently,
 # so callers can pass any path.

@@ -17,7 +17,8 @@
 # Documentation/ path nor one of the family's own facilities. A field added beside an
 # embedded kernel object, a bool unlinked beside the hlist_node whose unlink
 # already leaves pprev NULL for hlist_unhashed_lockless, is named with what the
-# object records. Heuristic: it nudges a review, it does not rewrite.
+# object records. Heuristic: it nudges a review, it does not rewrite, and a body
+# can cite the page and still not read it.
 #
 # Usage: bash tools/checks/kernel-answer.sh <commit or range>...   (default HEAD)
 
