@@ -12,6 +12,10 @@ named	tools/checks/cases/stdin-ok.cases
 fails	tools/checks/cases/slow.cases
 # env: CASES_LIMIT=5
 named	tools/checks/cases/slow.cases
+# a hook a project keeps under its .claude/hooks, and the verdict it gives held to the case
+# args
+named	tools/checks/cases/own.cases
+fails	tools/checks/wrong/own.cases
 # a turn, one entry of each kind, and what a call printed; and each row that cannot be read, said so
 # args
 named	tools/checks/cases/holds.cases

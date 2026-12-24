@@ -64,8 +64,8 @@
 # scratch directory the cases run in, and beside one that reads the process table, starts there a
 # process that ends with the directory.
 # A cases file runs the guard of its name beside the directory that holds it, a project's own guard
-# under the project's tools/checks, or the harness's where that directory holds none, a hook of its
-# .claude/hooks, a script of its tools/ or a file of tools/checks that carries no .sh, as pre-commit.
+# under the project's tools/checks or its .claude/hooks, or the harness's where neither holds one, a hook
+# of its .claude/hooks, a script of its tools/ or a file of tools/checks that carries no .sh, as pre-commit.
 # A case runs for ten seconds at most, or the seconds CASES_LIMIT names, as local-gate.sh names more for
 # a machine its own runs load, and once more where it reached them, so a guard that never returns is a
 # wrong verdict, no verdict in that time twice, one that exits neither 0 nor 2 is one too, its status, and
@@ -145,6 +145,7 @@ wrong=0
 total=0
 for cases in "$@"; do
 	guard="$(cd "$(dirname "$cases")/.." && pwd)/$(basename "$cases" .cases).sh"
+	[ -f "$guard" ] || guard="${guard%/*}/../../.claude/hooks/${guard##*/}"
 	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/../../.claude/hooks/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="$dir/../$(basename "$cases" .cases).sh"

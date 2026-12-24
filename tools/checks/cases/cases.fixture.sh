@@ -8,7 +8,8 @@
 # `# file:` line, under an `# args` line, and under an `# args` line again with every verdict right.
 # The first two hold the same three cases, whose second one is wrong, so a script that read the cases
 # after its own would leave the run counting one case and no wrong verdict. And slow.sh, whose one case
-# returns after two seconds. And holds.sh, which prints what the jq of SAYS makes of its input, $turn
+# returns after two seconds. And own.sh, a hook under .claude/hooks that blocks, with its cases right, and
+# wrong in a directory of their own. And holds.sh, which prints what the jq of SAYS makes of its input, $turn
 # the entries of its transcript, over a case for each entry of a turn and for what a call printed; a
 # holds.cases for each row that cannot be read, under a directory of its own, whose one case would be
 # right if the hook ran; and said.sh, which finds in a run of one the line that says it cannot be read.
@@ -26,6 +27,10 @@ printf '# args\nsilent\tone\nnamed\ttwo\nsilent\tthree\n' > tools/checks/cases/s
 printf '# args\nsilent\tone\nsilent\ttwo\nsilent\tthree\n' > tools/checks/cases/stdin-ok.cases
 printf '#!/bin/bash\nsleep 2\n' > tools/checks/slow.sh
 printf '# args\nsilent\tone\n' > tools/checks/cases/slow.cases
+mkdir -p .claude/hooks tools/checks/wrong
+printf '#!/bin/bash\nexit 2\n' > .claude/hooks/own.sh
+printf '# event: Stop\nblock\tdone\n' > tools/checks/cases/own.cases
+printf '# event: Stop\nsilent\tdone\n' > tools/checks/wrong/own.cases
 
 # the rows cases.sh builds into what a hook reads
 cat > tools/checks/holds.sh <<'EOF'
