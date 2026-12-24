@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # file:
-# run in the directory runs.fixture.sh builds, where the transcripts of a session that launched the workflow wa1 and the command bb1 are
+# run in the directory runs.fixture.sh builds, where the transcripts of a session that launched the workflow wa1, the command bb1 and the agent a1 are
 # args
 # a workflow or a command launched and not ended is named
 named	flight
@@ -15,3 +15,9 @@ silent	none
 silent	monitor
 silent	unstarted
 silent	absent
+# a background subagent is named with --agents alone, so what the clear notice reads holds none; --agents names
+# the workflow of a command and a workflow in flight, and no command
+silent	agent
+named	--agents agent
+named	--agents flight
+silent	--agents workflow

@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory worktree-guard.fixture.sh builds
+# tool: EnterWorktree
+# a workflow or a background agent in flight stops the entry, by a name or by a path
+# transcript: workflow.jsonl
+block	{"name": "w1"}
+block	{"path": "/work/checkout/.claude/worktrees/w1"}
+# transcript: agent.jsonl
+block	{"name": "w1"}
+# a forked skill that runs in the background and an agent a message resumed are background agents
+# transcript: skill.jsonl
+block	{"name": "w1"}
+# transcript: resumed.jsonl
+block	{"name": "w1"}
+# a /clear leaves a run going, launched in the transcript of the session it ended
+# transcript: cleared.jsonl
+block	{"name": "w1"}
+# transcript: twice.jsonl
+block	{"name": "w1"}
+# nothing in flight: no run, a background command, which has no agent, a run that ended or was stopped, and a
+# forked skill the call waited for
+# transcript: none.jsonl
+pass	{"name": "w1"}
+# transcript: command.jsonl
+pass	{"name": "w1"}
+# transcript: ended.jsonl
+pass	{"name": "w1"}
+# transcript: returned.jsonl
+pass	{"name": "w1"}
+# transcript: stopped.jsonl
+pass	{"name": "w1"}
+# transcript: waited.jsonl
+pass	{"name": "w1"}
+# transcript: late.jsonl
+pass	{"name": "w1"}
+# a subagent's call, and a transcript that cannot be read
+# transcript: missing.jsonl
+pass	{"name": "w1"}
+# transcript: agent.jsonl
+# agent: sub
+pass	{"path": "/work/checkout/.claude/worktrees/w1"}

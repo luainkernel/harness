@@ -93,6 +93,7 @@ its hooks too, from the workspace's top:
 - `stage-guard.sh`: a commit is staged by purpose, never by working tree
 - `stop-guard.sh`: a session stops what runs only after it asked the maintainer and he answered
 - `workflow-effort-guard.sh`: a script whose agent() calls name no effort runs every agent at the session's default, the mistake agent-guard.sh exists for, and a review nested in a call without args.github is one tools/write.sh agent-review does not count
+- `worktree-guard.sh`: a session enters a worktree only with no workflow and no background agent of its own in flight, since Claude Code holds every subagent of a session that enters one to its isolation, those already running among them, which lose their shell
 
 ### PostToolUse
 
@@ -1400,6 +1401,24 @@ what he answered, which is the rule's and his. It sees no kill a script runs, no
 variable names, which no question can name and which is refused, so a kill is by the pid or the name.
 A call of a subagent, which has no one to ask, and a transcript that cannot be read pass. Its cases run
 over the transcripts `cases/stop-guard.fixture.sh` writes.
+
+`worktree-guard.sh`, wired before an EnterWorktree, refuses one in the session's own thread while a workflow
+or a background agent of the session is in flight, naming each run. Claude Code holds every subagent of a
+session that entered a worktree to its isolation, those already running among them
+(code.claude.com/docs/en/worktrees, *How Claude Code enforces isolation*): an agent at work in the checkout
+the session left has its next shell call refused, and its run ends with the work unfinished. It reads the
+runs through `runs.sh --agents`: a workflow by the result of its call; a subagent by the fields Claude Code
+keeps beside a result, `async_launched` for one the Agent tool launched, `background` for a forked skill
+that runs in the background and `resumedAgentId` for one a SendMessage resumed, each ended by the
+notification that carries a status or by a stop; and all of them over the transcripts a /clear or a
+compaction ended (`session_chain` of `reader-runs.sh`), since the runs go on. A background command holds no
+agent and passes. A call of a subagent passes: Claude Code 2.1.358 refused an EnterWorktree, by a name or by
+a path, to a subagent started in the repository's checkout, and one pinned to a worktree switches alone, as
+the tool says; a workflow's agent was not tried. It does not read a teammate of an agent team, an agent the
+user resumed from its view, a run a subagent launched, whose record is in the subagent's own transcript, or
+a transcript a /clear ended that stayed in another directory, the session having moved since. A run whose
+end never reaches the transcript, its process gone, stays named, and `git -C` still works on the other tree.
+Its cases run over the transcripts `cases/worktree-guard.fixture.sh` writes.
 
 `implement-guard.sh`, wired before a shell call, refuses a commit in the session's own thread that
 carries code, a path the `code` key of the tree's `.agents/harness.conf` matches, staged before the

@@ -6,7 +6,7 @@
 # Sourced by the scripts that read the pass of a reader from its own run, in the transcript Claude Code
 # keeps beside the session's, <session>/subagents/workflows/<run>/agent-<id>.jsonl, with
 # agent-<id>.meta.json naming the agent's type, so no agent records a pass: body-read.sh and
-# decision-read.sh.
+# decision-read.sh. runs.sh sources it too, for session_chain.
 #
 # reader_runs <session transcript> <agent type> [<hours>] prints each run of an agent of that type, its
 # agent-<id>.jsonl, a tab and the bound the run's last entry is read against, a line each. With <hours>,
@@ -20,17 +20,26 @@ reader_typed() {
 		sed "s/\.meta\.json\$/.jsonl\t$2/"
 }
 
-reader_runs() {
-	local transcript=$1 type=$2 hours=$3 since= recent=()
+# the transcripts of the session of <transcript>, its own path first and then that of each session a /clear or
+# a compaction ended, which the next one's transcript names, a line each
+session_chain() {
+	local transcript=$1
 	local -A walked
-	# the transcript of a session resumed, or compacted before any /clear, names that session: its runs are read once
-	while [ -n "$hours" ] && [ -n "$transcript" ] && [ -z "${walked[${transcript##*/}]}" ]; do
+	# the transcript of a session resumed, or compacted before any /clear, names that session: it is read once
+	while [ -n "$transcript" ] && [ -z "${walked[${transcript##*/}]}" ]; do
 		walked[${transcript##*/}]=1
-		printf '%s\n' "${transcript%.jsonl}"/subagents/workflows/*/agent-*.meta.json | reader_typed "$type" ""
-		# the session the clear ended, which the next one's transcript names and whose runs stay under it
+		printf '%s\n' "$transcript"
 		transcript=$(grep -F '"derived-from"' "$transcript" 2> /dev/null | jq -r 'select(.type == "derived-from") | .sessions[0].id // empty' 2> /dev/null | head -n 1)
 		[ -z "$transcript" ] || transcript=$(dirname "$1")/$transcript.jsonl
 	done
+}
+
+reader_runs() {
+	local transcript type=$2 hours=$3 since= recent=()
+	# the runs of a session a /clear ended stay under its own transcript
+	[ -z "$hours" ] || while IFS= read -r transcript; do
+		printf '%s\n' "${transcript%.jsonl}"/subagents/workflows/*/agent-*.meta.json | reader_typed "$type" ""
+	done < <(session_chain "$1")
 	# the other sessions of the checkout; none where no transcript is named. A run last written before the bound
 	# has no entry after it, so the mtime spares the read of every older run
 	[ -n "$1" ] || return 0
