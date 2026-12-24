@@ -6,3 +6,15 @@ pass	const effort = 'high'; return await agent('x', {effort})
 pass	log('no agent here')
 block	return await agent('x', {model: 'sonnet'})
 block	return await agent('x')
+# a review nested in a script counts for a merge only where the call's args carry github
+block	return await workflow({scriptPath: '/h/.agents/skills/review-pr/review.js'}, {github: 'o/r'})
+block	{"script":"return await workflow({scriptPath: '/h/.agents/skills/review-pr/review.js'}, args)","args":{"reviewer":false,"github":""}}
+pass	{"script":"return await workflow({scriptPath: '/h/.agents/skills/review-pr/review.js'}, args)","args":{"github":"o/r","repo":"/h"}}
+block	{"scriptPath":"wrapper.js"}
+block	{"script":"return await workflow({scriptPath: args.scriptPath}, args) // review-pr/review.js","args":{"scriptPath":"review-pr/review.js"}}
+pass	{"scriptPath":"wrapper.js","args":{"github":"o/r","repo":"/h","replaces":"smallest"}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r"}}
+pass	{"scriptPath":"review-pr/review.js","args":{"pr":7}}
+# a launch by name hands the hook no script, and a file the args name is no script
+pass	{"name":"review-pr","args":{"pr":7}}
+pass	{"script":"return args.files","args":{"files":[".agents/skills/review-pr/review.js"]}}

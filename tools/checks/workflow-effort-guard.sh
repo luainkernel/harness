@@ -3,18 +3,26 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# PreToolUse (Workflow) hook: the effort is why an agent runs through a workflow here, so a script
-# whose agent() calls name none runs every agent at the session's default, the mistake agent-guard.sh
-# exists for. Blocks (exit 2) a workflow script, inline or by scriptPath, that calls agent() and never
-# says effort; a script that names it once, in a wrapper or in a shorthand property, passes. Reads the
-# tool call on stdin.
+# PreToolUse (Workflow) hook: a script whose agent() calls name no effort runs every agent at the session's
+# default, the mistake agent-guard.sh exists for, and a review nested in a call without args.github is one
+# tools/write.sh agent-review does not count. Blocks (exit 2) a workflow script, inline or by scriptPath,
+# that calls agent() and never says effort; a script that names it once, in a wrapper or in a shorthand
+# property, passes. Blocks too one that names review-pr/review.js while the call's args carry no github,
+# review.js itself by scriptPath aside, which refuses the lack on its own. Reads the tool call on stdin.
 
 input=$(cat)
 
 script=$input
-path=$(printf '%s' "$input" | grep -oE '"scriptPath"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 |
-	sed -E 's/.*"([^"]*)"$/\1/')
-[ -n "$path" ] && [ -r "$path" ] && script=$(cat "$path")
+code=$(printf '%s' "$input" | jq -r '.tool_input.script // ""' 2> /dev/null)
+path=$(printf '%s' "$input" | jq -r '.tool_input.scriptPath // ""' 2> /dev/null)
+[ -n "$path" ] && [ -r "$path" ] && script=$(cat "$path") && code=$script
+
+# tools/write.sh agent-review finds a run by the args.github of its launch, not by what its script spells
+if ! [[ $path =~ (^|/)review-pr/review\.js$ ]] && printf '%s' "$code" | grep -qF review-pr/review.js &&
+	! printf '%s' "$input" | jq -e '(.tool_input.args.github? // "") != ""' > /dev/null 2>&1; then
+	echo "workflow-effort-guard: this script names review-pr/review.js and the call's args carry no github, so the merge counts no review it nests. Add to args github (owner/name), repo (the checkout) and, where the project's .agents/harness.conf has the key, replaces: tools/write.sh agent-review reads the three from the run's record." >&2
+	exit 2
+fi
 
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_.])agent\(' || exit 0
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_])effort([^[:alnum:]_]|$)' && exit 0

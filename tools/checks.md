@@ -92,7 +92,7 @@ its hooks too, from the workspace's top:
 - `stacked-guard.sh`: a pull request opened on a base other than the trunk, the branch its repository merges into (gh_trunk), opens as a draft, and one moved onto such a base is a draft already
 - `stage-guard.sh`: a commit is staged by purpose, never by working tree
 - `stop-guard.sh`: a session stops what runs only after it asked the maintainer and he answered
-- `workflow-effort-guard.sh`: the effort is why an agent runs through a workflow here, so a script whose agent() calls name none runs every agent at the session's default, the mistake agent-guard.sh exists for
+- `workflow-effort-guard.sh`: a script whose agent() calls name no effort runs every agent at the session's default, the mistake agent-guard.sh exists for, and a review nested in a call without args.github is one tools/write.sh agent-review does not count
 
 ### PostToolUse
 
@@ -791,6 +791,15 @@ passes as it stands: those cases are texts the maintainer refused, and each runs
 paragraph above says. A body or a title the reviewer or the writer of the run returns is not read, since their
 prompts hold them to the checks. A launch carries its input as `{scriptPath, args}`, which `cases.sh` reads
 as a Workflow case that opens with `{`.
+
+`workflow-effort-guard.sh`, wired there too, also refuses a launch whose script names `review-pr/review.js`
+and whose call's `args` carry no `github`: `tools/write.sh agent-review` finds a run by the `args.github` of
+its record, the outer call's where a script nests the review, so a review whose arguments are written inside
+the script alone is spent whole and counts for no merge. The refusal asks for the three the route reads of
+the record, `github`, `repo` and `replaces`. The script is the one at `scriptPath`, else the call's own, so
+a launch by `name` is not read, and `review.js` itself by `scriptPath` passes, since it refuses the lack on
+its own. The guard does not evaluate the script: a nested launch of the reader alone, `reviewer: false`, is
+refused as well, and passes with the same arguments.
 
 `title.sh` holds a pull request title or a commit subject to the shape the pr-prep skill's `conventions.md`
 gives a subject, `<area>: <what changes for whoever uses it>` in one plain clause, which the
