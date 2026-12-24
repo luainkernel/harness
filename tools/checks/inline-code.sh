@@ -9,7 +9,9 @@
 # .c. Such code is a file of its own beside the script, which its own tools read and check; awk and sed
 # one-liners stay.
 #
-# Heuristic: it nudges at edit time and in review, it does not rewrite. Reads the lines the
+# Heuristic: it nudges at edit time and in review, it does not rewrite, and it reads lines and not the
+# shell's grammar: a | inside a quoted message opens a command there that the shell never runs. Reads
+# the lines the
 # diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not
 # track, a line a backslash continues read with the next; prints one finding per line and exits 1
 # when there are any. Files outside its scope are skipped silently, so callers can pass any path.

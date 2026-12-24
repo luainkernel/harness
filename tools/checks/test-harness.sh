@@ -10,7 +10,7 @@
 # a skip on srcversion alone, which proves the loaded
 # module is the installed file and not that the file carries the fix, the way
 # tests/runtime/self_stop first skipped; and a message the header says
-# check_dmesg reads that tests/lib.sh's KTAP_ERRORS does not match, the BUG line
+# check_dmesg reads that the KTAP_ERRORS of the first lib.sh up from the test does not match, the BUG line
 # tests/rcu/entry_release first claimed, before the pattern read it. In a test's Lua
 # script, it names a case
 # run under a condition, which reports nothing when the condition is false while
