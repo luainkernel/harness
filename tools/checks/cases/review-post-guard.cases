@@ -223,6 +223,10 @@ block	bash post.sh
 block	GH_TOKEN=x sh post.sh
 pass	bash read.sh
 pass	. missing.sh
+# a push to another host or to a path is no write to GitHub, one to a remote is
+pass	bash ship.sh me@host
+pass	bash local.sh
+block	bash push.sh
 # ~ is the home directory as it is named, a backslash in it and all
 # env: HOME=ho\tme
 block	cd ~/d && bash post.sh

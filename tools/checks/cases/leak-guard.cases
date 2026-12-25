@@ -42,6 +42,28 @@ block	bash mutation.sh
 block	bash comment.sh
 block	bash curl.sh
 block	bash push.sh
+# a push to a path or to a host that is not GitHub, the host a variable's too, is no write to GitHub
+pass	bash ship.sh me@host
+pass	bash local.sh
+pass	bash runner.sh HEAD
+pass	bash ssh.sh
+pass	bash reach.sh .
+# one to GitHub by its URL, by a host the script or the call names, or to what may be a remote, is
+block	bash forge.sh
+block	bash url.sh
+block	bash host.sh
+block	bash ship.sh git@github.com
+block	bash token.sh
+block	bash remote.sh /srv/mirror.git
+block	bash default.sh
+block	bash bare.sh
+# nor does a push elsewhere hide the write beside it or the submodules pushed to their own remotes, nor the
+# value of an option stand for the repository
+block	bash both.sh
+block	bash submodules.sh
+block	bash pack.sh
+block	bash joined.sh
+block	bash after.sh
 # a script that only reads, a comment that names a write, a GET with a field, a graphql query and a curl
 # that reads
 pass	bash read.sh

@@ -105,6 +105,9 @@ sed 's,luainkernel/lunatik/commit,acme/brochure/commit,' u-body.md > u-elsewhere
 
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
+printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
+printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
+printf 'git push origin HEAD\n' > push.sh
 # ho\tme/, a home directory whose name holds a backslash, with post.sh and read.sh under d/
 mkdir -p 'ho\tme/d' && cp post.sh read.sh 'ho\tme/d/' || exit 1
 

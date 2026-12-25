@@ -738,6 +738,10 @@ block	bash post.sh
 block	GH_TOKEN=x . ./post.sh
 pass	bash read.sh
 pass	sh missing.sh
+# a push to another host or to a path is no write to GitHub, one to a remote is
+pass	bash ship.sh me@host
+pass	bash local.sh
+block	bash push.sh
 block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\nEOF\nsh new.sh
 # gh pr revert opens a pull request under the title and the body it is given, which no guard reads there: bare,
 # GitHub writes both

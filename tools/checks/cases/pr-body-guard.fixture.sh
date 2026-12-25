@@ -404,6 +404,9 @@ for dir in mounted layered; do
 done
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@named.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
+printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
+printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
+printf 'git push origin HEAD\n' > push.sh
 
 # the decision an issue body posts, the reader's run that passed its item, and the item edited after it
 printf '%s\n\n' 'Decision D733: whether a stop holds.' >decided.md || exit 1
