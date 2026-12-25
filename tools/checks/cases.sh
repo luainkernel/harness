@@ -65,7 +65,7 @@
 # `# env: PATH=` line puts a gh the fixture writes before it; <guard>.fixture.sh, beside the cases of one that reads the repository, builds it in a
 # scratch directory the cases run in, and beside one that reads the process table, starts there a
 # process that ends with the directory.
-# A cases file runs the guard of its name beside the directory that holds it, a project's own guard
+# A cases file runs the guard of its name in its own directory or beside it, a project's own guard
 # under the project's tools/checks, where its name may carry no .sh, as pre-commit, or its .claude/hooks, or
 # the harness's where neither holds one, a hook of its .claude/hooks, a script of its tools/ or a file of
 # tools/checks that carries no .sh.
@@ -153,7 +153,8 @@ export GH_ANSWERS=$answers PATH=$dir/cases/stub:$PATH
 wrong=0
 total=0
 for cases in "$@"; do
-	guard="$(cd "$(dirname "$cases")/.." && pwd)/$(basename "$cases" .cases).sh"
+	guard="$(cd "$(dirname "$cases")" && pwd)/$(basename "$cases" .cases).sh"
+	[ -f "$guard" ] || guard="$(cd "$(dirname "$cases")/.." && pwd)/$(basename "$cases" .cases).sh"
 	[ -f "$guard" ] || guard="${guard%/*}/../../.claude/hooks/${guard##*/}"
 	[ -f "$guard" ] || guard="$(cd "$(dirname "$cases")/.." && pwd)/$(basename "$cases" .cases)"
 	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases).sh"
