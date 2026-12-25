@@ -1,0 +1,190 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# each row is a turn, silent where the part $PART that cases/turn.sh reads of it is $WANT
+# event: Stop
+# a turn opens at the last prompt
+# env:
+# env: PART=reply
+# env: WANT=second
+silent	prompt: one\ntool: true\nresult: ok\nreply: first\nended: stop_hook_summary turn_duration\nprompt: two\nreply: second
+# a part that is not the one wanted is printed
+# env:
+# env: PART=reply
+# env: WANT=first
+inject	prompt: one\ntool: true\nresult: ok\nreply: first\nended: stop_hook_summary turn_duration\nprompt: two\nreply: second
+# a turn another session opens starts where the turn before it ended
+# env:
+# env: PART=reply
+# env: WANT=second
+silent	prompt: one\ntool: true\nresult: ok\nreply: first\nended: stop_hook_summary turn_duration\npeer: two\nreply: second
+# and has no prompt
+# env:
+# env: PART=prompt
+# env: WANT=
+silent	prompt: one\ntool: true\nresult: ok\nreply: first\nended: stop_hook_summary turn_duration\npeer: two\nreply: second
+# from the last prompt, whatever opened the turn
+# env:
+# env: FROM=prompt
+# env: PART=reply
+# env: WANT=first\n\nsecond
+silent	prompt: one\ntool: true\nresult: ok\nreply: first\nended: stop_hook_summary turn_duration\npeer: two\nreply: second
+# a turn a Stop hook refused goes on
+# env:
+# env: PART=reply
+# env: WANT=first\n\nsecond
+silent	prompt: one\nreply: first\nended: stop_hook_summary\npeer: Stop hook feedback\nreply: second
+# one no Stop hook ran at goes on
+# env:
+# env: PART=reply
+# env: WANT=first\n\nsecond
+silent	prompt: one\nreply: first\nended: turn_duration\npeer: two\nreply: second
+# one whose Stop hook did not run goes on
+# env:
+# env: PART=reply
+# env: WANT=first\n\nsecond
+silent	prompt: one\nreply: first\nended: stop_hook_summary+error turn_duration\npeer: two\nreply: second
+# a compaction's summary opens no turn and is no prompt
+# env:
+# env: PART=prompts
+# env: WANT=one\ntwo
+silent	prompt: one\nreply: first\nsummary: so far\nprompt: two\nreply: second
+# and the turn holds what stands before it
+# env:
+# env: PART=reply
+# env: WANT=first\n\nsecond
+silent	prompt: one\nreply: first\nsummary: so far\nreply: second
+# each call in its order, with what it printed and whether it failed, was cut short or read an issue
+# env:
+# env: PART=calls
+# env: WANT={"name":"Bash","input":{"command":"ls"},"result":"a.md","error":false,"partial":false,"issue":false}\n{"name":"Read","input":{"file_path":"a.md"},"result":"1 a","error":false,"partial":true,"issue":false}\n{"name":"Read","input":{"file_path":"b.md"},"result":"no file","error":true,"partial":false,"issue":false}\n{"name":"Bash","input":{"command":"gh pr view 2"},"result":"open","error":false,"partial":false,"issue":true}
+silent	prompt: go\ntool: ls\nresult: a.md\ncall: Read {"file_path":"a.md"}\nresult: 1 a\npartial: PARTIAL view\ncall: Read {"file_path":"b.md"}\nfailed: no file\ntool: gh pr view 2\nresult: open\nreply: done
+# the inputs alone
+# env:
+# env: PART=inputs
+# env: WANT={"command":"ls"}\n{"file_path":"a.md"}\n{"file_path":"b.md"}\n{"command":"gh pr view 2"}
+silent	prompt: go\ntool: ls\nresult: a.md\ncall: Read {"file_path":"a.md"}\nresult: 1 a\npartial: PARTIAL view\ncall: Read {"file_path":"b.md"}\nfailed: no file\ntool: gh pr view 2\nresult: open\nreply: done
+# the results leave out the call that reads a pull request
+# env:
+# env: PART=results
+# env: WANT=a.md\n1 a\nno file
+silent	prompt: go\ntool: ls\nresult: a.md\ncall: Read {"file_path":"a.md"}\nresult: 1 a\npartial: PARTIAL view\ncall: Read {"file_path":"b.md"}\nfailed: no file\ntool: gh pr view 2\nresult: open\nreply: done
+# which the issues hold alone
+# env:
+# env: PART=issues
+# env: WANT=open
+silent	prompt: go\ntool: ls\nresult: a.md\ncall: Read {"file_path":"a.md"}\nresult: 1 a\npartial: PARTIAL view\ncall: Read {"file_path":"b.md"}\nfailed: no file\ntool: gh pr view 2\nresult: open\nreply: done
+# a call with no id is read, with nothing printed
+# env:
+# transcript: bare.jsonl
+# env: PART=calls
+# env: WANT={"name":"Bash","input":{"command":"ls"},"result":"","error":false,"partial":false,"issue":false}
+silent	done
+# a last message the transcript has not written yet ends the reply
+# env:
+# transcript: queued.jsonl
+# env: PART=reply
+# env: WANT=done\n\nlast
+silent	last
+# one it has written stands once
+# env:
+# transcript: queued.jsonl
+# env: PART=reply
+# env: WANT=done
+silent	done
+# a prompt typed while the turn ran is the turn's, and a notification and a note are none
+# env:
+# transcript: queued.jsonl
+# env: PART=prompt
+# env: WANT=first\ntyped later
+silent	done
+# and is a prompt of the session, its text as written
+# env:
+# transcript: queued.jsonl
+# env: PART=prompts
+# env: WANT=first\ntyped <task-notification>a\nb</task-notification>later
+silent	done
+# half of a surrogate pair reads as U+FFFD and a NUL as nothing: prompt
+# env:
+# transcript: escaped.jsonl
+# env: PART=prompt
+# env: WANT=prompt a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	reply
+# half of a surrogate pair reads as U+FFFD and a NUL as nothing: prompts
+# env:
+# transcript: escaped.jsonl
+# env: PART=prompts
+# env: WANT=prompt a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	reply
+# half of a surrogate pair reads as U+FFFD and a NUL as nothing: inputs
+# env:
+# transcript: escaped.jsonl
+# env: PART=inputs
+# env: WANT={"command":"command a�b�c😀😀d�e\\ud800f\\�gh😀i\\u0000j"}
+silent	reply
+# half of a surrogate pair reads as U+FFFD and a NUL as nothing: results
+# env:
+# transcript: escaped.jsonl
+# env: PART=results
+# env: WANT=result a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	reply
+# and in what a call that reads an issue printed
+# env:
+# transcript: issue.jsonl
+# env: PART=issues
+# env: WANT=result a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	reply
+# a raw NUL byte is left out
+# env:
+# transcript: raw.jsonl
+# env: PART=results
+# env: WANT=result a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	reply
+# and a line that is no UTF-8 hides no prompt
+# env:
+# transcript: raw.jsonl
+# env: PART=prompts
+# env: WANT=byte �\nprompt a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	reply
+# such a text in the Stop input is the one the transcript holds
+# env:
+# transcript:
+# env: INPUT=escaped.json
+# env: PART=reply
+# env: WANT=reply a�b�c😀😀d�e\ud800f\�gh😀i\u0000j
+silent	read from $INPUT
+# a last line half written is skipped, and the one before it is read
+# env:
+# env: INPUT=cut.json
+# env: PART=reply
+# env: WANT=done
+silent	read from $INPUT
+# and is read where the transcript lacks it
+# env:
+# env: INPUT=half.json
+# env: PART=reply
+# env: WANT=done\n\nhalf �.
+silent	read from $INPUT
+# a last message past the 128 KiB of an argument
+# env:
+# env: INPUT=long.json
+# env: PART=prompt
+# env: WANT=first\ntyped later
+silent	read from $INPUT
+# the stop that continues a refusal opens no turn
+# env:
+# env: INPUT=second.json
+# env: PART=reply
+# env: WANT=closed
+silent	read from $INPUT
+# nor does a transcript that is not there
+# env:
+# env: INPUT=none.json
+# env: PART=reply
+# env: WANT=closed
+silent	read from $INPUT
+# nor an input that names none
+# env:
+# env: PART=reply
+# env: WANT=closed
+silent	last
+
