@@ -53,6 +53,16 @@ or, for text no command reads, the passage it replaces beside the new one. What 
 filed before the merge, as the implement-issue skill files the `writes` of a run. The steps below follow
 either merge.
 
+Where the repository's `.agents/harness.conf` says `newfiles=yes`, a pull request that adds a file under
+`tools/`, `.claude/hooks/` or `.agents/`, cases, fixtures and test suites aside, merges only with the
+`new-files` status on its head, however it merges otherwise:
+
+    bash <write.sh> new-files <owner>/<repo> <N> <file that holds the token>
+
+Run from a checkout of the repository that holds the head and the mount, it prints the Workflow call that
+reads each added file, one reader a file, and, run again once that run returned, sets the status where it
+refused none. A file it refuses changes, or is dropped, and the route is run again.
+
 A pull request of tests and documentation alone, every file it changes or moves under `tests/` or `doc/` or a
 Markdown file at the root, merges without the maintainer (`CONVENTIONS.md`, *Patches and commits*). The
 session that reviewed it, its own or a contributor's, merges it once nothing that review asked is open, its

@@ -216,6 +216,10 @@ and the merge, and GitHub then merges a head no review read, so the call is held
 `--subject` or a header, or one that a second writes over. With no status, only a pull request of the
 posting account that changes the harness alone merges: on a comment of that account that names the head, the proof it merges on (CONVENTIONS.md, *Patches and commits*), where it changes none of
 the files `gh_proved` names but as a port or a fix with its cases, or as a bump its pin covers, below.
+Where a repository's harness.conf says `newfiles=yes`, a pull request that adds a file under `tools/`,
+`.claude/hooks/` or `.agents/`, cases, fixtures and test suites aside, merges only with the `new-files`
+status on its head, whatever else it merges on, a judged repository's comment and the project's own merge
+rule among them; an edit of such a file, or a rename within those directories, asks none.
 The `tests` key of a project is not what the guard reads its tests by, since it names the scripts of the
 suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
 A repository whose CI runs no job, its workflows suspended,

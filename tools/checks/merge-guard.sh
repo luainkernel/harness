@@ -31,7 +31,9 @@
 # are what the scripts of the pinned commit write over the project, the settings over those of the
 # base; a bump that changes them otherwise, or another file, wants its head's too, as any pull request.
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
-# harness whole. This blocks
+# harness whole. A repository whose harness.conf says newfiles=yes merges a pull request that adds a file under
+# tools/, .claude/hooks/ or .agents/ (gh_added) only where its head carries the new-files status, which
+# tools/write.sh new-files sets, the judged and the replaced merges below among them. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
 # the credential the command carries, does not answer is such a pull request. It blocks too a branch merge, a gh
 # api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is the
@@ -42,7 +44,9 @@
 # runs under MERGE_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered that merge
 # in his own words; silent (exit 0) on everything else, and, in a project that replaces the merge convention
 # (project.sh), on a write into a repository that declares it replaces it too, but for a GraphQL call, which names
-# no repository. Reads the command field of the raw hook input through commands.sh, as stacked-guard.sh does.
+# no repository, and one into a repository that says newfiles=yes, where a pull request merge is judged for its
+# new-files status alone and a branch merge and any other spelling as where the convention is kept. Reads the
+# command field of the raw hook input through commands.sh, as stacked-guard.sh does.
 
 input=$(cat)
 
@@ -117,14 +121,16 @@ others=$(
 token=$(gh_token "$input")
 # of the writes <writes>, a line each, those a session whose project replaces the merge convention is judged on:
 # into a repository that keeps it on its default branch, or that GitHub does not answer for, so a head that adds
-# the key to a checkout lifts nothing, and each GraphQL call, whose IDs may be another repository's
+# the key to a checkout lifts nothing, one into a repository that says newfiles=yes, and each GraphQL call, whose
+# IDs may be another repository's
 unreplaced() {
 	local write declared
 	while IFS= read -r write; do
 		[ -n "$write" ] || continue
 		! grep -qE '^([^ ]*/)?gh api (.* )?([^ ]*/)?graphql( |$)' <<< "$write" &&
 			declared=$(GH_TOKEN=$token gh_declared "$(gh_target "$write" "$input")") &&
-			project_value replaces <<< "$declared" | project_replaced merge ||
+			project_value replaces <<< "$declared" | project_replaced merge &&
+			[ "$(project_value newfiles <<< "$declared")" != yes ] ||
 			printf '%s\n' "$write"
 	done <<< "$1"
 }
@@ -268,20 +274,28 @@ done <<< "$branches"
 checks=$(cd "$(dirname "$0")" && pwd)
 
 while IFS= read -r merge; do
-	if [ "$(printf '%s' "$merge" | awk '{ print $2 }')" = pr ]; then
-		printf '%s\n' "$merge" | grep -Eq -- ' (--rebase|-r)( |$)'
-	else
-		printf '%s\n' "$merge" | grep -Eq -- ' merge_method=rebase( |$)'
-	fi || refuse "a pull request merges by rebase, as the maintainer's do and the merged skill reads them"
-
 	repo=$(gh_repo "$merge")
 	repo=${repo:-{owner\}/{repo\}}
 	number=$(gh_number "$merge")
 	read -r state base author head <<< "$(github "repos/$repo/pulls/$number" --jq '[.state, .base.ref, .user.login, .head.sha] | @tsv')"
 	[ -n "$head" ] || refuse "the lookup of #$number failed"
+	declared=$(GH_TOKEN=$token gh_declared "$repo") || refuse "the lookup of the harness.conf $repo declares by failed"
+	if [ "$(project_value newfiles <<< "$declared")" = yes ]; then
+		added=$(GH_TOKEN=$token gh_added "$repo" "$number") || refuse "the lookup of the files #$number adds failed"
+		[ -z "$added" ] || GH_TOKEN=$token gh_reviewed "$repo" "$head" new-files ||
+			refuse "#$number adds $(echo $(cut -d' ' -f2- <<< "$added")), and its head, ${head:0:9}, carries no new-files status, which tools/write.sh new-files $(gh_target "$merge" "$input") $number <token file> sets once a reader passed each file"
+	fi
+	# the merge of a project that replaces the convention, into a repository that replaces it too, is its own
+	# rule's past the status above
+	[ -z "$replacing" ] || ! project_value replaces <<< "$declared" | project_replaced merge || continue
+
+	if [ "$(printf '%s' "$merge" | awk '{ print $2 }')" = pr ]; then
+		printf '%s\n' "$merge" | grep -Eq -- ' (--rebase|-r)( |$)'
+	else
+		printf '%s\n' "$merge" | grep -Eq -- ' merge_method=rebase( |$)'
+	fi || refuse "a pull request merges by rebase, as the maintainer's do and the merged skill reads them"
 	trunk=$(github "repos/$repo" --jq .default_branch)
 	[ "$state" = open ] && [ -n "$trunk" ] && [ "$base" = "$trunk" ] || refuse "#$number is not open on the default branch, ${trunk:-whose lookup failed}"
-	declared=$(GH_TOKEN=$token gh_declared "$repo") || refuse "the lookup of the harness.conf $repo declares by failed"
 	login=$(github user --jq .login)
 	subjects=$(github "repos/$repo/pulls/$number/commits?per_page=100" --paginate --jq '.[].commit.message | split("\n")[0]')
 	[ -n "$subjects" ] || refuse "the lookup of the commits of #$number failed"
