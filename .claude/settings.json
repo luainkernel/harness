@@ -56,7 +56,8 @@
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/fixup-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/fixup-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
@@ -64,7 +65,8 @@
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/leak-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/leak-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
@@ -76,7 +78,8 @@
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/merge-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/merge-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
@@ -84,23 +87,28 @@
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/pr-body-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/pr-body-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/push-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/push-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/release-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/release-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/review-post-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/review-post-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
@@ -108,11 +116,13 @@
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/stacked-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/stacked-guard.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/stage-guard.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/checks/stage-guard.sh\"",
+            "onFailure": "block"
           }
         ]
       },

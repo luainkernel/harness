@@ -42,6 +42,10 @@ silent	settings.json mount
 # no script and no settings
 # cwd: bare
 silent	--check
+# in the settings of this checkout each command guard of harness_gates, and stage-guard.sh, blocks on failure with
+# no time limit, and no other hook, a guard of a write among them, carries either key
+# env: BASH_ENV=../gates.sh
+silent	--check
 # settings that do not parse, and a file of hooks that does not, fail the check and the write, with what jq says
 # env: BASH_ENV=../err.sh
 # cwd: project
@@ -141,7 +145,7 @@ silent	--check full.json mount
 # env: COPY=layer/harness/tools/settings.sh
 # env: SHOW=out.json
 # env: ONLY=layer-guard|push-guard|rewrite-guard|layered-guard|live\.sh|harness/tools \]|no hook
-# env: EXPECT=PreToolUse Bash bash "$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/layer-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/push-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh"\nStop * bash "$CLAUDE_PROJECT_DIR/tools/checks/layered-guard.sh"\nUserPromptSubmit * bash "$CLAUDE_PROJECT_DIR"/layer/tools/live.sh hook
+# env: EXPECT=PreToolUse Bash bash "$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/layer-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/push-guard.sh"\nPreToolUse Bash [ ! -f "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh" ] || bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh"\nStop * bash "$CLAUDE_PROJECT_DIR/tools/checks/layered-guard.sh"\nUserPromptSubmit * bash "$CLAUDE_PROJECT_DIR"/layer/tools/live.sh hook
 silent	out.json
 # a second run changes nothing, and the check passes what it wrote and fails a list that lacks a hook
 # env: SHOW=
@@ -153,7 +157,7 @@ fails	--check stale.json
 # cwd: hooked/nokey
 # env: BASH_ENV=../../copy.sh
 # env: SHOW=out.json
-# env: EXPECT=PreToolUse Bash bash "$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/layer-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/push-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh"\nStop * bash "$CLAUDE_PROJECT_DIR/tools/checks/layered-guard.sh"\nUserPromptSubmit * bash "$CLAUDE_PROJECT_DIR"/layer/tools/live.sh hook
+# env: EXPECT=PreToolUse Bash bash "$CLAUDE_PROJECT_DIR/tools/checks/rewrite-guard.sh"\nPreToolUse Bash bash "$CLAUDE_PROJECT_DIR/layer/tools/checks/layer-guard.sh"\nPreToolUse Bash [ ! -f "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/push-guard.sh" ] || bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/push-guard.sh"\nPreToolUse Bash [ ! -f "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh" ] || bash "$CLAUDE_PROJECT_DIR/layer/harness/tools/checks/rewrite-guard.sh"\nStop * bash "$CLAUDE_PROJECT_DIR/tools/checks/layered-guard.sh"\nUserPromptSubmit * bash "$CLAUDE_PROJECT_DIR"/layer/tools/live.sh hook
 silent	out.json
 # the omits key of a project behind a layer leaves out a hook of the layer and one of the harness under it, and
 # a gate that the harness alone holds, or a name that neither holds, is refused

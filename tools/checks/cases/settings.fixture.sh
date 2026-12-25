@@ -5,8 +5,9 @@
 #
 # Builds, in the empty directory <dir>, the projects settings.cases writes the settings of, and beside them
 # show.sh, which a case names as its BASH_ENV: as the script ends, it prints the difference between the
-# file the case's SHOW names and the one its EXPECT names, as jq reads them, and err.sh, the BASH_ENV of a case
-# that reads what jq prints on stderr:
+# file the case's SHOW names and the one its EXPECT names, as jq reads them, gates.sh, the BASH_ENV of the case that
+# reads the settings and the gates of this checkout, and err.sh, the BASH_ENV of a case that reads what jq prints
+# on stderr:
 #   project  the scripts of a project, one hook of each shape in tools/checks and .claude/hooks, a check no
 #            hook runs, and of its mount, mount/, one before Write and Edit and one adapter, with the files
 #            expected.json, the settings written for them, full.json, expected.json beside a key of the
@@ -43,6 +44,7 @@
 # Usage: bash tools/checks/cases/settings.fixture.sh <dir>
 
 dir=$1
+checkout=$(cd "$(dirname "$0")/../../.." && pwd)
 . "$(dirname "$0")/header.sh"
 bash "$(dirname "$0")/converging-hooks.sh" "$dir/converging" || exit 1
 bash "$(dirname "$0")/omits-hooks.sh" "$dir/omits" || exit 1
@@ -234,4 +236,15 @@ echo 'trap "diff expected.json settings.json" EXIT' > "$dir/bytes.sh"
 cat > "$dir/show.sh" <<'SHOW'
 trap 'diff <(jq -S . "$EXPECT") <(jq -S . "$SHOW")' EXIT
 SHOW
+printf 'checkout=%q\n' "$checkout" > "$dir/gates.sh"
+cat >> "$dir/gates.sh" <<'GATES'
+unset BASH_ENV
+held() {
+	. "$checkout/tools/checks/project.sh"
+	diff <({ harness_gates | grep -- '-guard[.]sh$'; echo tools/checks/stage-guard.sh; } | sed 's|.*/||; s|$| block null|' | LC_ALL=C sort) \
+		<(jq -r '.hooks[][].hooks[] | select(has("onFailure") or has("timeout")) |
+			"\(.command | [scan("[^/\"]+[.]sh")] | last) \(.onFailure) \(.timeout)"' "$checkout/.claude/settings.json" | LC_ALL=C sort)
+}
+trap held EXIT
+GATES
 

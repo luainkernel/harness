@@ -38,6 +38,8 @@
 # by a process substitution, is refused rather than skipped, and so is a comment
 # given to gh's close or reopen, which no file carries. Every body flag of a
 # write is read, since gh posts the last.
+#
+# On failure: block
 
 input=$(cat)
 

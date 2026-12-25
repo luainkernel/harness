@@ -15,6 +15,8 @@
 # --input JSON gives where this cannot read it is unknown, and read as another: write the JSON to a file in a
 # call of its own and pass its path. Of a --base or a --draft given twice the last counts, as gh keeps it, and
 # beside --input the draft is the JSON's, since gh sends the fields in the query string.
+#
+# On failure: block
 
 input=$(cat)
 
