@@ -51,6 +51,8 @@
 #   cap        the ceiling of a week, in millions of tokens, the header's share is of (usage.sh --session)
 #   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
 #              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key
+#   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its
+#              commit, a failure of which fails the move; with no key the gate is the checks of the pull request
 #   judged     yes where the maintainer ordered the session's harness pull requests of the repository merged, and its
 #              releases published, on its own evaluation (merge-guard.sh, release-guard.sh)
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and

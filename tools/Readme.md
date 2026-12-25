@@ -16,6 +16,21 @@ bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12
 bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>
 ```
 
+## bump.sh
+
+Moves the mount of the checkout it runs in, the harness's or a layer's, to the latest release of what it
+mounts, in a worktree of its own, as far as a commit on the branch `bump_<mount>_<tag>` that passed the
+project's gate of a move, and prints the push; on a failure it keeps the log and prints the write of the
+project's issue. It writes nothing to GitHub. Its header says what it reads and refuses.
+
+```sh
+bash harness/tools/bump.sh <token file>
+# bump: example/project moves harness from bef08be49 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:
+# git -C <checkout> push origin bump_harness_v0.2.0
+bash layer/harness/tools/bump.sh <token file>    # behind a layer: moves layer/
+bash harness/tools/bump.sh --keep <token file>   # keeps the worktree of a failed move, to fix it by hand
+```
+
 ## checks-index.sh
 
 Writes the index of `tools/checks.md`: a line for each script of `tools/checks/` and `.claude/hooks/`, under the
