@@ -11,6 +11,17 @@ silent	. mount
 silent	. mount
 # cwd: omits
 silent	. mount
+# every agent linked, one linked and the other named under omits, and a .claude/agents that is itself a link to
+# the project's own .agents/agents, whose files are the links
+# cwd: agentlinked
+silent	. mount
+# cwd: agentomits
+silent	. mount
+# cwd: agentdir
+silent	. mount
+# a project that tracks an agent under .claude/agents and no rule or skill is asked nothing
+# cwd: agentsonly
+silent	. mount
 # no .claude, a harness's own checkout, and a link no index tracks
 # cwd: none
 silent	. mount
@@ -18,38 +29,42 @@ silent	. mount
 silent	. .
 # the rule or the skill with no link is named by its path, and the line after it says what to do
 # env: BASH_ENV=../lines.sh
-# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: rule
 status 1	. mount
-# env: EXPECT=unlinked: .claude/skills/t\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/skills/t\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: skill
 status 1	. mount
-# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: untracked
 status 1	. mount
 # a file of its own under the name of a rule, and a copy of the skills, are no link to the harness's
-# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: own
 status 1	. mount
-# env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: dirs
 status 1	. mount
-# env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: rulesonly
+status 1	. mount
+# an agent with no link beside one that is linked
+# env: EXPECT=unlinked: .claude/agents/y.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# cwd: agent
 status 1	. mount
 # a layer's own rule linked from its own tree is no link to the mount's, and the mount's rule it omits is not named
 # env: BASH_ENV=
 # cwd: layer
 silent	. mount
 # env: BASH_ENV=../lines.sh
-# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: layerbare
 status 1	. mount
 # a project of a workspace reads the omits key of its own .agents/harness.conf, a worktree of it that holds none
 # the key of the workspace's checkout of it, and one whose tree holds no file of the harness the workspace's
 # .agents/projects/<path>/harness.conf: project names b.md and s and not t
 # env: BASH_ENV=../../lines.sh
-# env: EXPECT=unlinked: .claude/skills/t\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/skills/t\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 # cwd: ws/workspace/project
 status 1	. ../../mount
 # env: BASH_ENV=../lines.sh
@@ -65,7 +80,7 @@ silent	. ../../mount
 # env: COPY=proj/harness/tools/checks/unlinked.sh
 # env: EXPECT=
 silent	proj
-# env: EXPECT=unlinked: .claude/rules/c.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/c.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 status 1	wtbumped
 # a worktree whose mount is not checked out, and one of a branch from before the mount, compare nothing
 # env: EXPECT=unlinked: harness holds no checkout of the harness, so nothing was compared
@@ -100,19 +115,26 @@ silent	--write wtfresh
 # the check names the link of a layer's rule or of the project's own that is gone, dangles or reaches the
 # harness's copy of what the layer holds
 # env: BASH_ENV=copy.sh
-# env: EXPECT=unlinked: .claude/rules/mine.md\nunlinked: .claude/rules/a.md\nunlinked: .claude/rules/own.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/mine.md\nunlinked: .claude/rules/a.md\nunlinked: .claude/rules/own.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 status 1	wtmixed
 # --write writes over a link into another mount and a dangling one, and names the copy it leaves
 # env: BASH_ENV=write.sh
-# env: EXPECT=unlinked: .claude/rules/mine.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.\n.claude/rules/a.md ../../layer/.agents/rules/a.md\n.claude/rules/b.md ../../layer/harness/.agents/rules/b.md\n.claude/rules/own.md ../../layer/.agents/rules/own.md\n.claude/skills/s ../../layer/harness/.agents/skills/s\n.claude/skills/t ../../layer/harness/.agents/skills/t\n M .claude/rules/a.md\n M .claude/rules/own.md
+# env: EXPECT=unlinked: .claude/rules/mine.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.\n.claude/rules/a.md ../../layer/.agents/rules/a.md\n.claude/rules/b.md ../../layer/harness/.agents/rules/b.md\n.claude/rules/own.md ../../layer/.agents/rules/own.md\n.claude/skills/s ../../layer/harness/.agents/skills/s\n.claude/skills/t ../../layer/harness/.agents/skills/t\n M .claude/rules/a.md\n M .claude/rules/own.md
 status 1	--write wtmixed
 # a .claude/rules that is a link to another directory is written through by no --write, which names what it
 # left, and the check counts what that tracked link holds
-# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/own.md\nunlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.\n.claude/rules ../.agents/rules\n.claude/skills/s ../../layer/harness/.agents/skills/s\n.claude/skills/t ../../layer/harness/.agents/skills/t
+# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/own.md\nunlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.\n.claude/rules ../.agents/rules\n.claude/skills/s ../../layer/harness/.agents/skills/s\n.claude/skills/t ../../layer/harness/.agents/skills/t
 status 1	--write wtdir
 # env: BASH_ENV=copy.sh
-# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/own.md\nunlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/own.md\nunlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 status 1	wtdir
+# an agent of the project's own, one of its layer and one of the harness, none linked, and --write links the three
+# env: EXPECT=unlinked: .claude/agents/mine.md\nunlinked: .claude/agents/l.md\nunlinked: .claude/agents/h.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+status 1	wtagents
+# env: BASH_ENV=write.sh
+# env: EXPECT=.claude/agents/h.md ../../layer/harness/.agents/agents/h.md\n.claude/agents/l.md ../../layer/.agents/agents/l.md\n.claude/agents/mine.md ../../.agents/agents/mine.md\n.claude/rules/a.md ../../layer/.agents/rules/a.md\n.claude/rules/b.md ../../layer/harness/.agents/rules/b.md\n.claude/rules/mine.md ../../.agents/rules/mine.md\n.claude/rules/own.md ../../layer/.agents/rules/own.md\n.claude/skills/s ../../layer/harness/.agents/skills/s\n.claude/skills/t ../../layer/harness/.agents/skills/t\n?? .claude/agents/h.md\n?? .claude/agents/l.md\n?? .claude/agents/mine.md
+silent	--write wtagents
+silent	--write wtagents
 # env: BASH_ENV=copy.sh
 # env: EXPECT=
 # the hook of a worktree exports its GIT_DIR: the worktree passes, one link removed fails on that link alone, and
@@ -124,9 +146,9 @@ status 1	wtdir
 silent	../wt
 # cwd: wtrule
 # env: GIT_DIR=../proj/.git/worktrees/wtrule
-# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/b.md\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 status 1	../wtrule
 # cwd: other
 # env: GIT_DIR=../other/.git
-# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/b.md\nunlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule or a skill only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
+# env: EXPECT=unlinked: .claude/rules/a.md\nunlinked: .claude/rules/b.md\nunlinked: .claude/skills/s\nunlinked: .claude/skills/t\nClaude Code loads a rule, a skill or an agent only through a link under .claude/: <mount>/tools/checks/unlinked.sh --write makes the links it can; one of a mount that a file of the project's own stands in place of is named under the omits key of .agents/harness.conf.
 status 1	../other

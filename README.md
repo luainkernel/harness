@@ -11,13 +11,12 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
 
 - writes its wiring with the three commands below, which the commit that moves the mount runs again and
   `pre-commit` holds it to: the imports of its `CLAUDE.md`, the hooks of its `.claude/settings.json`, and the
-  links of its `.claude/rules/` and `.claude/skills/`;
+  links of its `.claude/rules/`, `.claude/skills/` and `.claude/agents/`;
 
       bash <mount>/tools/claude-md.sh
       bash <mount>/tools/settings.sh
       bash <mount>/tools/checks/unlinked.sh --write
 
-- links its `.claude/agents/` into `<mount>/.agents/`;
 - states in its own `AGENTS.md` its build, its suite, its kernel readings, its contract and its host cycle,
   which the prompts of the shared workflows and the `harness-host` agent read there;
 - gives in its `.agents/harness.conf` what the shared scripts read of it, under the keys the header of

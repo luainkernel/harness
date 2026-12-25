@@ -15,6 +15,10 @@
 #   dirs       the two rules and the skills as directories of files, as a project that copies them has
 #   untracked  the two skills and a.md of the rules, and b.md a link no index tracks
 #   rulesonly  the two rules and no skill
+#   agentsonly an agent of its own under .claude/agents and no rule or skill, its mount's agent x.md unlinked
+#   agent      the four of them, and x.md of the agents x.md and y.md its mount holds: agentlinked links both,
+#              agentomits names y.md under omits, and agentdir links .claude/agents to its own .agents/agents,
+#              which links both
 #   none       no .claude
 #   self       a checkout of the harness: its own .agents/rules link nothing, and the case hands it as the harness
 #   layer, layerbare  a layer, whose rule own.md is linked from its own tree beside a.md and the two skills, b.md
@@ -38,7 +42,7 @@
 # that tracks nothing under .claude, and wtmixed, a layered whose link to a.md reaches the harness's, whose
 # link to own.md is dangling and whose mine.md is a copy of the rule, and wtdir, a layered whose
 # .claude/rules is a link to its own .agents/rules, and wtrenamed, one that links its own rule under another
-# name.
+# name, and wtagents, one that links none of the agents mine.md, its own, l.md, its layer's, and h.md, the harness's.
 # Beside them write.sh, which a case names as its BASH_ENV to run the copy in the mount that COPY names and
 # compare with EXPECT what it prints and then each link of the checkout it names, a line "<link> <target>", and
 # what git status reports changed, and copy.sh, which a case names as its BASH_ENV to run the copy in the mount that COPY names,
@@ -52,8 +56,9 @@ dir=$1
 checks=$(cd "$(dirname "$0")/.." && pwd)
 cases=$checks/cases
 rule() { ln -s "../../mount/.agents/rules/$1.md" ".claude/rules/$1.md"; }
+agent() { ln -s "../../mount/.agents/agents/$1.md" "${2:-.claude/agents}/$1.md"; }
 skill() { ln -s "../../mount/.agents/skills/$1" ".claude/skills/$1"; }
-for name in linked rule skill own ownomits omits dirs untracked rulesonly none self; do
+for name in linked rule skill own ownomits omits dirs untracked rulesonly agentsonly agent agentlinked agentomits agentdir none self; do
 	git init -q "$dir/$name" && cd "$dir/$name" || exit 1
 	mkdir -p mount/.agents/rules mount/.agents/skills/s mount/.agents/skills/t .claude/rules .claude/skills
 	: > mount/.agents/rules/a.md
@@ -69,6 +74,22 @@ for name in linked rule skill own ownomits omits dirs untracked rulesonly none s
 	dirs) rule a; rule b; mkdir .claude/skills/s .claude/skills/t; : > .claude/skills/s/SKILL.md; : > .claude/skills/t/SKILL.md ;;
 	untracked) rule a; skill s; skill t ;;
 	rulesonly) rule a; rule b ;;
+	agentsonly) mkdir -p mount/.agents/agents .claude/agents; : > mount/.agents/agents/x.md; : > .claude/agents/mine.md ;;
+	agent*)
+		rule a; rule b; skill s; skill t
+		mkdir -p mount/.agents/agents .agents/agents
+		: > mount/.agents/agents/x.md
+		: > mount/.agents/agents/y.md
+		if [ $name = agentdir ]; then
+			ln -s ../.agents/agents .claude/agents
+			agent x .agents/agents; agent y .agents/agents
+		else
+			mkdir .claude/agents
+			agent x
+		fi
+		[ $name != agentlinked ] || agent y
+		[ $name != agentomits ] || printf 'omits=y.md\n' > .agents/harness.conf
+		;;
 	self) mkdir -p .agents/rules; : > .agents/rules/c.md; ln -s ../../.agents/rules/c.md .claude/rules/a.md ;;
 	esac
 	[ $name != ownomits ] || { mkdir .agents; printf 'omits=b.md\n' > .agents/harness.conf; }
@@ -115,7 +136,12 @@ git init -q layered && g -C layered submodule add -q "$dir/src/layer" layer &&
 	worktree layered wtdir && (cd wtdir && rm -r .claude/rules && ln -s ../.agents/rules .claude/rules &&
 		git add -A . && git commit -q -m dir) &&
 	worktree layered wtrenamed && git -C wtrenamed mv .claude/rules/mine.md .claude/rules/renamed.md &&
-	git -C wtrenamed commit -q -m renamed || exit 1
+	git -C wtrenamed commit -q -m renamed &&
+	worktree layered wtagents && mkdir -p wtagents/.agents/agents wtagents/layer/.agents/agents wtagents/layer/harness/.agents/agents &&
+	touch wtagents/.agents/agents/mine.md wtagents/layer/.agents/agents/l.md wtagents/layer/harness/.agents/agents/h.md || exit 1
+for tree in wtagents/layer/harness wtagents/layer wtagents; do
+	git -C "$tree" add -A . && git -C "$tree" commit -q -m agents || exit 1
+done
 worktree proj wtadds && git -C wtadds rm -q .claude/rules/b.md && git -C wtadds commit -q -m unlinked || exit 1
 git init -q super && g -C super submodule add -q "$dir/proj" proj && g -C super submodule update -q --init --recursive &&
 	worktree super/proj wtsub || exit 1

@@ -49,7 +49,7 @@ hook_scripts() {
 # a line, after "<caller>: ", for each script the omits key names that hook_scripts may not leave out, one that
 # is no hook of the mount <mount> or of the harness under it (project_chain), a path to one among them, so that
 # an entry goes once the hook does, or a hook of the name of one of harness_gates, in either directory; status 1
-# where it names one. A name that does not end in .sh is a rule's or a skill's (unlinked.sh)
+# where it names one. A name that does not end in .sh is a rule's, a skill's or an agent's (unlinked.sh)
 hook_refused() {
 	local name level script why status=0
 	local -a names
