@@ -14,6 +14,8 @@
 #
 # Usage: bash tools/checks/idle.sh <reply> [<transcript>]
 
+. "$(dirname "$(readlink -f "$0")")/decision-lines.sh"
+
 reply=$1 transcript=$2
 [ -s "$reply" ] || exit 0
 
@@ -21,10 +23,8 @@ flight='\b(rodando|em (andamento|execução|voo|curso)|running|in (flight|progre
 wait='\b(aguard|esper|wait|await)[a-z]* .*\b(suite|ci|run|workflow|build|review|revisão|agente?|notifica|task|tarefa|ciclo|cycle|teste?s?)'
 wake='\b(quando|assim que|when|once)\b.*\b(termin|volt|retorn|acab|pass|return|finish|complet)'
 decision='\bD[0-9]+\b|\b(sua|your|his) (decis|call)|decis(ã|a)o (é |e )?sua'
-# a line that opens a recommendation, as decision.sh reads one, ends a decision brought to him
-recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 
-# the last paragraph: a wait quoted, or in code, is one talked about, not one the turn ends on
+# the last paragraph, where the line that opens a recommendation ends a decision brought to him: a wait quoted, or in code, is one talked about, not one the turn ends on
 last=$(awk '/^[[:space:]]*$/ { gap = 1; next } gap { para = ""; gap = 0 } { para = para $0 "\n" } END { printf "%s", para }' < "$reply" |
 	sed -E 's/`[^`]*`//g; s/"[^"]*"//g')
 # a decision answered, `D1 B`, reported taken or said to be none waits on nothing of his
