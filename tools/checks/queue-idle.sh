@@ -14,12 +14,13 @@
 #
 # Usage: bash tools/checks/queue-idle.sh <reply> <transcript>
 
+. "$(dirname "$(readlink -f "$0")")/flight.sh"
+
 reply=$1 transcript=$2
 [ -s "$reply" ] && [ -f "$transcript" ] || exit 0
 
 # the clear notice names the runs in flight under `THE SESSION CAN BE CLEARED`
-flight='THE SESSION CAN BE CLEARED|\b(rodando|em (andamento|execução|voo|curso)|running|in (flight|progress))\b'
-! grep -qiE "$flight" < "$reply" || exit 0
+! grep -qiE "THE SESSION CAN BE CLEARED|$flight" < "$reply" || exit 0
 
 handoff=$(grep -m 1 -oE 'continues [^ "\\]*/handoff/[^ "\\]*\.md' < "$transcript" | head -n 1 | cut -d ' ' -f 2-)
 [ -s "$handoff" ] || exit 0
