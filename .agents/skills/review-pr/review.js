@@ -493,6 +493,7 @@ const BUILD_OUT = {
   type: 'object',
   properties: {
     totals: { type: 'string' }, core: { type: 'string' }, head: { type: 'string' },
+    fail: { type: 'integer', description: `how many cases the totals count as failed, 0 where nothing ran${typeof a.build === 'string' ? '; absent where the run prints no count' : ''}` },
     skipped: { type: 'boolean', description: 'true when functional.sh named nothing past the validated head, or past the base where none was' },
     examples: { type: 'array', items: { type: 'string' } }, clean: { type: 'boolean' }, notes: { type: 'string' },
     failed: { type: 'array', items: { type: 'string' }, description: 'each failure of the run at the tip, as it printed it' },
@@ -515,7 +516,8 @@ const BUILD_OUT = {
     }, required: ['patch', 'applied', 'failed'] } },
     findings_left: LEFT,
   },
-  required: ['totals', 'core', 'head', 'clean', 'findings_left'],
+  // a run a.build spells may print no count
+  required: ['totals', 'core', 'head', 'clean', 'findings_left', ...(typeof a.build === 'string' ? [] : ['fail'])],
 }
 
 let reviewer = null, waits = false
