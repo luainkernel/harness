@@ -8,7 +8,7 @@
 # tools/checks/own-access.sh, tools/checks/reboot-capture.sh, tools/checks/handoff.sh,
 # tools/checks/citation.sh, tools/checks/tldr.sh, tools/checks/settled.sh, tools/checks/bare-codes.sh,
 # tools/checks/no-decision-claim.sh, tools/checks/questions-file.sh, tools/checks/long-answer.sh,
-# tools/checks/session-prs.sh,
+# tools/checks/session-prs.sh, tools/checks/merge-idle.sh,
 # tools/checks/clear-notice.sh, tools/checks/next-idle.sh and tools/checks/queue-idle.sh, or
 # tools/checks/idle.sh in place of the last three while the maintainer is away, tools/checks/session-files.sh over the directory
 # tools/checks/session-dir.sh names for the session, and tools/checks/handoff-wait.sh over its
@@ -25,7 +25,8 @@
 # the turn that wrote its hand-off, or one a run's return woke after the notice, without the clear
 # notice, or ends on more than a wait on his decision while he is away, says no decision of his is
 # open beside a wait on him with no ID, names its next item as ready in a turn that took no step of
-# it, ends idle with an item of the hand-off it continued neither taken nor named, or leaves a decisions.txt of the session's directory that the render did not
+# it, ends idle with an item of the hand-off it continued neither taken nor named, merged a pull request and
+# launched nothing with no reason, or leaves a decisions.txt of the session's directory that the render did not
 # write, or a hand-off that holds a step for his word with no ID, or leaves a message of his with no
 # verdict, or a rule of his with no change of the harness behind it (tools/checks/orders.sh); the checks
 # are plain path-taking scripts (tools/checks.md), this only translates.
@@ -61,6 +62,7 @@ findings=$(for check in decision own-access reboot-capture handoff citation tldr
 	bash "$checks/questions-file.sh" "$reply" "$transcript"
 	bash "$checks/long-answer.sh" "$reply" "$transcript"
 	bash "$checks/session-prs.sh" "$reply"
+	bash "$checks/merge-idle.sh" "$reply" "$transcript"
 	if [ -e "$away" ]; then
 		bash "$checks/idle.sh" "$reply" "$transcript"
 	else

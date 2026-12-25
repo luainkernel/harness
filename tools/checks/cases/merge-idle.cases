@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# event: Stop
+# a turn that merges and launches nothing, on a reply that says no reason
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+# each spelling of a merge, read by what the call runs
+block	prompt: go\ntool: bash /w/harness/tools/write.sh merge o/r 7 76d57b68 /w/token\nresult: {"sha":"ab","merged":true}\nreply: Merged.
+block	prompt: go\ntool: bash tools/write/merge.sh o/r 7 76d57b68 /w/token\nresult: {"sha":"ab","merged":true}\nreply: Merged.
+block	prompt: go\ntool: gh api -X PUT repos/o/r/pulls/7/merge -f merge_method=rebase\nresult: {"merged":true}\nreply: Merged.
+block	prompt: go\ntool: gh api repos/o/r/pulls/7/merge-async --method PUT -f merge_method=rebase\nresult: {"status":"pending"}\nreply: Merged.
+block	prompt: go\ntool: gh api graphql -f query='mutation {\n  mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId }\n}'\nresult: {}\nreply: Merged.
+block	prompt: go\ntool: cd /w && MERGE_OK=1 gh -R o/r pr merge 7 --rebase\nresult: \nreply: Merged.
+block	prompt: go\ntool: tok=$(\x63at /w/token); GH_TOKEN=$tok gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+block	prompt: go\ntool: for n in 7 8; do gh api -X PUT "repos/o/r/pulls/$n/merge"; done\nresult: {"merged":true}\nreply: Merged.
+block	prompt: go\ntool: bash -c "bash /w/harness/tools/write.sh merge o/r 7 76d57b68 /w/token"\nresult: {"merged":true}\nreply: Merged.
+block	prompt: go\ntool: grep merge a\nresult: \ntool: grep merge b\nresult: \ntool: grep merge c\nresult: \ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+# a command that only holds the text of a merge, or merges nothing by its own words, is none
+silent	prompt: go\ntool: grep -n 'gh pr merge' AGENTS.md\nresult: 3:gh pr merge\nreply: Merged.
+silent	prompt: go\ntool: echo "bash tools/write.sh merge o/r 7"\nresult: bash tools/write.sh merge o/r 7\nreply: Merged.
+silent	prompt: go\ncall: Write {"file_path": "/w/a.sh", "content": "gh pr merge 7"}\nresult: ok\nreply: Merged.
+silent	prompt: go\ntool: gh api repos/o/r/pulls/7/merge\nresult: gh: Not Found (HTTP 404)\nreply: Merged.
+silent	prompt: go\ntool: gh api repos/o/r/pulls/7 --jq .mergeable\nresult: true\nreply: Merged.
+silent	prompt: go\ntool: gh api graphql -f query='{ repository { mergeCommitAllowed } }'\nresult: {}\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge --help\nresult: Merge a pull request\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --auto --rebase\nresult: \nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --disable-auto\nresult: \nreply: Merged.
+silent	prompt: go\ntool: bash tools/write.sh delete-branch o/r claude_merge /w/token\nresult: \nreply: Merged.
+# a call that never ran, refused by a hook, the permission mode or the person, is none
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: PreToolUse:Bash hook error: [bash merge-guard.sh]: merge-guard: refused.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Permission for this action was denied by the Claude Code auto mode classifier.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: The user doesn't want to proceed with this tool use. The tool use was rejected.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Permission to use Bash with command gh pr merge 7 --rebase has been denied.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: This command requires approval\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: This session is isolated in the worktree /w but this command is too complex to verify.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: The server-side auto mode classifier gave no verdict for Bash.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: <tool_use_error>Blocked: sleep 9 followed by: gh pr merge 7 --rebase.</tool_use_error>\nreply: Merged.
+# but one stopped while it ran may have merged, and so may a call the output of which holds those words
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: The user doesn't want to proceed with this tool use. Correction to the text above: this call was stopped while running, not refused before it ran.\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Command timed out after 2m 0s\nreply: Merged.
+block	prompt: go\ntool: tail -1 hook.log; gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: PreToolUse:Bash hook error: refused.\nreply: Merged.
+# a merge GitHub refused is none, in each spelling
+silent	prompt: go\ntool: gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'\nfailed: Exit code 1\n{"data":{"mergePullRequest":null},"errors":[{"type":"UNPROCESSABLE","path":["mergePullRequest"],"message":"Head branch was modified."}]}gh: Head branch was modified.\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Exit code 1\nGraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68 2>&1 | tail -1; gh pr view 7 --json state\nresult: GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nOPEN\nreply: Merged.
+silent	prompt: go\ntool: cd /w && git fetch -q; printf x; gh pr merge 7 --rebase 2>&1 | head -3 || true; sleep 2; echo $?\nresult: GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+silent	prompt: go\ntool: tok=$(\x63at /w/token); GH_TOKEN=$tok gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Exit code 1\nGraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Exit code 1\nGraphQL: Variable $input of type MergePullRequestInput! was provided invalid value for expectedHeadOid\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Exit code 1\nX Pull request o/r#7 is not mergeable: the head branch is not up to date.\nreply: Merged.
+silent	prompt: go\ntool: gh api -X PUT repos/o/r/pulls/7/merge -f merge_method=rebase\nfailed: Exit code 1\n{"message":"Not supported","status":"403"}gh: Not supported (HTTP 403)\nreply: Merged.
+silent	prompt: go\ntool: gh api -X PUT repos/o/r/pulls/7/merge-async\nfailed: Exit code 1\n{"status":"failed"}gh: HTTP 400\nreply: Merged.
+silent	prompt: go\ntool: bash /w/harness/tools/write.sh merge o/r 7 76d57b68 /w/token\nfailed: Exit code 1\n{"message":"Head branch was modified.","status":"409"}gh: Head branch was modified. (HTTP 409)\nreply: Merged.
+silent	prompt: go\ntool: bash /w/harness/tools/write.sh merge o/r 7 76d57b68 /w/token\nfailed: Exit code 2\nmerge-guard: #7 carries no agent-review status.\nreply: Merged.
+silent	prompt: go\ntool: bash /w/harness/tools/write.sh merge o/r 7 76d57b68 /w/token 2>&1 | jq -r '.sha + " ok"'\nresult: merge-guard: #7 carries no agent-review status.\nreply: Merged.
+# a refusal before a merge that landed, a refusal in a call that runs two merges or a loop, and one a command beside the merge printed
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Exit code 1\nGraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68 || gh pr merge 8 --rebase\nresult: GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+block	prompt: go\ntool: until gh pr merge 7 --rebase; do sleep 5; done\nresult: GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+block	prompt: go\ntool: echo 7 8 | xargs -n1 gh pr merge --rebase\nresult: GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68; tail -2 old.log\nresult: X Pull request o/r#2 is not mergeable: x\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68; gh pr view 7 --json body --jq .body\nresult: a (mergePullRequest)\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68; gh workflow run merge.yml\nresult: GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+block	prompt: go\ntool: bash /w/harness/tools/write.sh merge o/r 7 76d57b68 /w/token && bash tools/write.sh delete-branch o/r b /w/token\nfailed: Exit code 1\n{"merged":true}gh: Reference does not exist (HTTP 422)\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68; gh api repos/o/r/branches/x\nfailed: Exit code 1\ngh: Branch not found (HTTP 404)\nreply: Merged.
+# a result that does not say what came of the merge counts
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68 && false\nfailed: Exit code 1\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nfailed: Exit code 1\nGraphQL: Merge already in progress (mergePullRequest)\nreply: Merged.
+block	prompt: go\ntool: gh api -X PUT repos/o/r/pulls/7/merge -f merge_method=rebase\nfailed: Exit code 1\ngh: HTTP 504\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: Command running in background with ID: b772\nreply: Merged.
+# a launch that ran passes it, and one that did not ran launched nothing
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \ncall: Workflow {"scriptPath": "/w/implement.js"}\nresult: Workflow launched in background. Task ID: w1\nreply: Merged.
+silent	prompt: go\ncall: Agent {"prompt": "x", "run_in_background": true}\nresult: Async agent launched successfully.\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \ncall: Workflow {"scriptPath": "/w/implement.js"}\nfailed: Permission for this action was denied by the Claude Code auto mode classifier.\nreply: Merged.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \ncall: Bash {"command": "bash tools/ci-wait.sh", "run_in_background": true}\nresult: Command running in background with ID: b1\nreply: Merged.
+# the three reasons, in Portuguese and in English
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR; a suite segue rodando.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR, e o workflow da próxima issue está em andamento.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; the next run is in flight.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Não há vaga para outra run na máquina.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei; sem vaga no host.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR, e as vagas estão ocupadas.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei; a máquina está carregada e nada foi lançado.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR; a carga está acima das CPUs.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; there is no room for another run on this machine.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; the host is busy, so nothing was launched.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; both slots are taken.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Nada ficou pronto para lançar.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei; nenhum item está livre.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Tudo o que resta espera a sua resposta.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR; o resto depende da release.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei; todos os outros itens aguardam a CI.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged. No other issue is ready.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; everything left waits on your review.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; the rest is blocked on the release.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR; as duas vagas estão com a #706 e a #690.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Nenhum item tem a espera cumprida.
+# and replies that give no reason
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Nenhuma decisão espera você.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR; nada espera por você agora.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR #7.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged #7. The next step is the release.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Nada mais a dizer sobre ela.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; the branch is deleted and the checkout is clean.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. A máquina é aarch64.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR. Nada está rodando agora.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing is running.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei a PR; nada mudou desde ontem e a suite segue rodando.
+# and a reason the reply only quotes, or holds in code, is none
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; the hook asks for "a run in flight".
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Mergeei; o hook pede `nenhum item pronto` na resposta.
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.\n```\nnothing left waits on nobody\n```\n> a suite segue rodando.
+# a turn that merged nothing, and a merge of the turn before where the message of another session opens this one
+silent	prompt: go\ntool: gh pr view 7\nresult: MERGED\nreply: Merged.
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: ok\nended: stop_hook_summary turn_duration\npeer: merged?\nreply: Yes.
+block	prompt: go\nreply: waiting\nended: stop_hook_summary turn_duration\npeer: merge it\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+# where the project names a queue, a reason passes only in a turn that read that file
+# a refused merge whose repository option stands ahead of its noun
+silent	prompt: go\ntool: gh -R o/r pr merge 7 --rebase\nfailed: Exit code 1\nGraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)\nreply: Merged.
+# cwd: queued
+block	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+block	prompt: go\ncall: Write {"file_path": "/w/QUEUE.md", "content": "x"}\nresult: ok\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+block	prompt: go\ntool: cat /w/OLD_QUEUE.md\nresult: x\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+block	prompt: go\ncall: Read {"file_path": "/w/QUEUE.md"}\nfailed: File does not exist.\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+block	prompt: go\ntool: git status\nresult: \ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+silent	prompt: go\ncall: Read {"file_path": "/w/QUEUE.md"}\nresult: 1\ta\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+silent	prompt: go\ntool: cat QUEUE.md\nresult: a\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+silent	prompt: go\ntool: grep -n '^1' /w/QUEUE.md\nresult: 1. a\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+silent	prompt: go\ncall: Grep {"pattern": ".", "path": "QUEUE.md"}\nresult: a\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged; nothing left waits on nobody.
+# and reading it gives no reason
+block	prompt: go\ntool: cat QUEUE.md\nresult: a\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \nreply: Merged.
+# a launch passes with no queue read
+silent	prompt: go\ntool: gh pr merge 7 --rebase --match-head-commit 76d57b68\nresult: \ncall: Workflow {"scriptPath": "/w/implement.js"}\nresult: Workflow launched in background.\nreply: Merged.
+# cwd:
+
