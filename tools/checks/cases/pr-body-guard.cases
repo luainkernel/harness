@@ -685,8 +685,7 @@ pass	gh api repos/luainkernel/lunatik/git/refs -f ref=refs/heads/fifo -f sha=012
 pass	gh api gists --input gist.json
 pass	gh api -X POST repos/luainkernel/lunatik/check-runs/1/rerequest
 pass	gh api -X PUT repos/luainkernel/lunatik/contents/fifo.md -f message=fifo -f content=ZmlmbwA= -f sha=0123abc
-# where another guard reads the text, or the field is a name or the upload's file
-pass	gh api repos/luainkernel/lunatik/milestones -f title=5.3
+# where another guard reads the text, or the field is the upload's file
 pass	gh api -X POST https://uploads.github.com/repos/luainkernel/lunatik/releases/1/assets -f name=fifo.txt --input fifo.md
 pass	gh api repos/luainkernel/lunatik/pulls/5/reviews -f event=COMMENT -F body=@new.md
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/comments/5 -F body=@new.md
@@ -1030,3 +1029,13 @@ block	gh api repos/luainkernel/lunatik/topics -X PUT -f 'names[]=vault'
 block	gh api user/repos -f name=fifo -f description=vault
 block	gh api orgs/luainkernel/repos -f name=fifo -f description=vault
 block	bash gist.sh
+# a milestone's title and description (luainkernel/harness#883)
+pass	gh api repos/luainkernel/lunatik/milestones -f title=5.3
+pass	gh api -X PATCH repos/luainkernel/lunatik/milestones/1 -f description='A fifo.'
+pass	gh api repos/luainkernel/lunatik/milestones
+block	gh api repos/luainkernel/lunatik/milestones -f title=v1 -f description=$'/\x5cx68ome/u/notes'
+block	gh api -X PATCH repos/luainkernel/lunatik/milestones/1 -f title=vault
+block	gh api repos/luainkernel/lunatik/milestones -f title=v1 -F description=@leak.title
+pass	gh api repos/luainkernel/lunatik/milestones --input gist.json
+block	gh api repos/luainkernel/lunatik/milestones --input leak-gist.json
+block	gh api repos/luainkernel/lunatik/milestones --input -
