@@ -198,79 +198,6 @@ its hooks too, from the workspace's top:
 
 ## What each one reads
 
-`title.sh`, `decision.sh`, `merge-guard.sh`, the header and trailing blank line checks of `pre-commit`
-and what `pr-body.sh` reads under the words `footer` and `body` hold conventions of CONVENTIONS.md, which a
-project imports beside AGENTS.md or keeps its own in place of, so each passes silent, its callers with it,
-where the `replaces` key of the project's `.agents/harness.conf` names it, `title`, `decision`, `merge`,
-`license`, `blank`, `footer` or `body` (`project_replaced`, `project.sh`), and runs everywhere else: a
-project whose mount moved here without the key keeps the checks it had. A project whose subjects open with a type, `feat(scope):`, and whose sources carry no
-license line fails every subject and every file otherwise.
-
-A renamed file is one the change writes: the staged lists of `pre-commit` and the files `advisory.sh` and
-`luals-guard.sh` take hold it, so the gates that read a file whole, `machine-leak.sh`'s, the trailing
-blank line's and the header's, hold it as they hold a modified one. What the change adds to it is what it
-edits: git detects no rename under a pathspec of the new name alone and prints the whole file as added, so
-a check that reads one file's change, or what the file held at the base, names the old path too, through
-`filediff` and `atbase` of `added.sh`. Under an `ACM` filter a file renamed and edited passed every one of
-them, a home directory added to it among what did (luainkernel/harness#622). A rename that keeps less than
-half of the file is to git a deletion and an addition, read whole. At edit time `on-edit.sh` and
-`guard-removed.sh` read one so too: read under its new name alone, a renamed file handed every finding it
-already held back to the edit, and showed no guard it dropped.
-
-A path whose type changes, a link replaced by a file, is in those lists too, and is read whole. The gates
-that read a file's text, the conflict marker, trailing blank line and header ones of `pre-commit`,
-`advisory.sh` and `luals-guard.sh`, leave out a link, whose blob is the path it points at, and a submodule,
-whose entry is a commit (`regular`, `added.sh`). `machine-leak.sh` reads a staged link, since that path can
-name a home directory. A list without the type change passed a file that named one in place of a link
-(luainkernel/harness#671). These lists, `pre-commit`'s licences and the two the `Checks` action hands
-`machine-leak.sh` are read `-z` into an array, so each gate takes the path git holds, whole: split at blanks,
-expanded as a glob or quoted by git, a path passed them unread (luainkernel/harness#735). A path a check or a
-hook hands back to git is spelt `:(literal)`, so one that holds `*`, `?` or `[` names its own file and not one
-it matches, and `former` reads the renames `-z`, where git quotes no name. The blob of a staged path is
-`:0:<path>`, since `:<path>` reads a file named `0:x` as the stage 0 of `x`, and `regular` hands a name that
-opens with a hyphen under `./`, as `machine-leak.sh` reads one, so that no tool takes it for an option. A
-check that lists files itself reads them `-z` too, and `copies.sh` and `converging.sh`, which print the path,
-with `core.quotePath=false`: read a line each, a name git quotes matched no key and was left unread. A guard
-takes the directory of a call, the hook input's `cwd`, from `input_cwd` (`commands.sh`), which reads it with
-jq, and hands it to awk through the environment, since `-v` decodes a backslash: cut at its first double
-quote, it named no directory, and the guard judged nothing. Where jq is absent it is still cut there. A command
-a `cd` or a `pushd` moves carries its directory in the words the readers print, a `-C` of git and make and a
-`--cwd=` of `gh` and of the `cd`, so no reader follows them again: a walk over the printed words moved past a
-subshell's `cd`, a pipe's and a `-c` string's, which move no shell that runs a later push. With a fourth
-argument, `shell_commands` prints the place beside each command in their place, for a project that mounts
-the harness. A path a
-command names is read from `git_words` or `fields`, which keep a word that holds a space one field, and the
-space is turned back once the words are apart: split at it, the path named no file, and the guard passed the
-call. `git_words` reads an empty word as a field too, as the `''` of `git -C ''`, which git reads as the
-current directory: with the empty word dropped, `-C` takes the verb for its value and the guard passes the
-call. A check puts a file's name ahead of a finding through the environment too: in a `sed` replacement a
-`|` dropped the line and a `&` garbled it.
-
-A guard reads a file before the command runs, so what it reads of a file that the call itself writes is not
-what gh sends. `gh_commands` (`commands.sh`), which hands every guard of a gh write the files that write
-sends, spells such a file after `/dev/null/written-by-this-call`, where no file can be, and each guard gives the
-verdict it gives a file it cannot read (luainkernel/harness#745, luainkernel/harness#642). `call_writes`
-reads the writes the call names, in any of its commands, before the gh write or after it: the word of a
-redirection that opens a file for writing, the last operand of a `cp`, `mv`, `ln` or `install` or the directory its
-`-t` names, each word of a `tee`, a `truncate` or a `sed -i`, and the `of=` of a `dd`. A directory written into
-holds every file under it, a symbolic link and the file it names are one, so a write to either is a write to
-both, while a link the call does not write is read as it stands, and a job sent to the background may write any
-file while gh runs, so a call with one reads none. The writes a program makes of its own, a script, `python`,
-`git checkout`, `patch` and `curl -o` among them, one to a name the shell writes from a variable the command
-does not assign, and the one operand of an `ln` are not read. Taking any command beside the write for one that
-writes, but a few that write nothing, would read those too and refuse more calls that write no file: of some 3600
-calls the sessions of one project made that sent a file by a gh write, the reader refuses about 270, nearly all of
-which write the file by name, where the wider rule refuses over twice as many, a chain of `gh api` writes and
-`GH_TOKEN=$(cat <file>)` passing under both.
-
-A rule is what remains when nothing else can catch the mistake. Where the error is mechanical, the gate
-is the answer and the rule is that gate's documentation: a pull request that only writes down what went
-wrong, over rules that were already written and already broken, adds a paragraph and changes nothing.
-What an investigation teaches lands here, in a skill or in a check, in the same breath as the work that
-taught it; a lesson kept in one assistant's notes is one the next contributor pays for again. A rule or
-a check that lands is run that day over the open pull requests it reaches, and each one it names gets
-a fixup or a reason.
-
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
 harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
@@ -354,45 +281,6 @@ the shell does, so a redirection, a variable that names the endpoint and a quote
 (luainkernel/harness#682). A spelling none of this names passes it: an alias gh's configuration already
 holds, a `gs merge` of `gh stack alias`, `gh repo sync`, `gh pr update-branch` on a pull request whose head is the
 trunk, and a client other than `gh` and `curl`, whose writes `pr-body-guard.sh` refuses.
-
-A check ships proved, the way a test does: run it against the mistake it is for, and against a case
-it must pass. A condition that cannot fire reads as protection and is none, and nothing downstream
-catches it. A command guard whose verdict the command alone decides keeps those cases in
-`tools/checks/cases/<guard>.cases`, which `cases.sh` runs and the Checks workflow runs on every pull
-request, so a change to the guard or to `commands.sh` beneath it is read against them again: the
-`git -c` whose value held a space passed push-guard.sh for as long as nothing ran its cases a second time.
-A command guard whose verdict also reads the repository the command runs in keeps its cases there
-too, beside `<guard>.fixture.sh`, which builds that repository in a scratch directory the cases run
-in: `rewrite-guard.sh` refused a restack's push naming the branches already rebased onto it, and
-another naming a detached HEAD as four branches, with no case to read either against. One whose
-verdict reads the process table keeps them too, and its fixture starts the process it reads, which ends
-with the directory: `lunatik-lock.sh` had none, its verdict waiting on a busy device, and passed the
-marker a call's description carried. While they run, every session on the machine reads the device as
-busy. A hook `.claude/settings.json` wires at another event keeps its cases there too, under a
-`# event:` line that hands it the input Claude Code sends at that event, and its verdict is what it
-does with the turn: blocks it, adds to it or stays silent, and one under `# event: none` the input a
-write route hands its guard, which names no hook event; `on-edit.sh` and `checkout-behind.sh` had
-none, and luainkernel/harness#113 listed the five hooks among what nothing exercised. A check
-that takes paths keeps them under a `# file:` line, which writes each case to the file the check is
-handed, as `question.sh`, `table.sh` and `context.sh` do, whose fixtures were scratch files nobody ran
-again (luainkernel/harness#10), and one CI runs, which exits 1 where it names, reads `fails` there, as
-`wired.sh` does. A script of `tools/` keeps its cases under an `# args` line, which hands each to it
-as its arguments, its verdict read as a check's: `ci-wait.sh` keeps its exits and its waits there, over
-a gh its fixture writes that answers a run pending at the first poll and completed at the next, where
-its review had run them once by hand (luainkernel/harness#86), and `resume-run.sh` its copy, read from the
-second run of a case that prints nothing, over the project directories its fixture writes, one of them
-another checkout's (luainkernel/harness#466).
-
-Two forms of a row under `# event:` hold what a hook reads beyond the text of its input, so the case is
-beside its verdict and takes no fixture. Under `# event: Stop` a row that opens with `prompt: ` is a whole
-turn, one entry a line, each opening with its kind, which the header of `cases.sh` lists: a message typed or
-sent by another session, a call, what it printed or how it was refused, the records Claude Code writes beside
-them, and the reply. The hook gets the transcript Claude Code writes of it, and the text of its last
-assistant entry as `last_assistant_message`. A row that opens with `result: ` under `# event: PostToolUse`,
-or with `failed: ` under `# event: PostToolUseFailure`, is what a Bash call printed, and the hook gets it as
-the `stdout` of the `tool_response` or as the `error`; its verdict is `redact` where the hook replaces that
-`stdout` with another, and Claude Code takes no replacement of the output of a call that failed. A row of
-either form that cannot be read is a wrong verdict that says so.
 
 ## Claude Code's wiring
 
