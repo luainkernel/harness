@@ -27,3 +27,27 @@ What a project adds, the files it keeps them in, their formats and its checks, i
   parties and their channels are blocks and lines, a path through stages is the stages in order, and who
   moves what is a block for each owner with the flows between them. No box holds a list of numbered
   steps, which shows no order between the participants.
+
+## Where a design lives
+
+Git holds the versions of a design, and the design of a release is read at its tag: no directory is named
+for a version (`tools/checks/design-version.sh`). The path of a clause under `doc/design/` says its state:
+
+| Path | State | What it holds |
+|---|---|---|
+| `<subject>.md` | in force | How the project works at this commit |
+| `<subject>/` | in force | The same, where one file does not hold it: `README.md` opens it and names the others |
+| `testing.md`, the project's or in a subject's directory | in force | The cases, no number used twice in the project |
+| `decisions/<number>-<name>.md` | decided | One decision, its options and its reason |
+| `proposals/<number>-<name>.md`, or a directory of that name | proposed | A design not built yet, the order of its phases and its milestone |
+
+* A file is written once it has something to hold: a small project keeps one for each subject and no more.
+* The number is that of the issue or the pull request the text belongs to, which no other branch takes.
+* The change that builds a part of a proposal moves that part into its subject, and the one that builds the
+  last part removes the proposal, with no archive: git keeps it, and a search finds an archive as if in force.
+* A verified fact sits beside the clause that rests on it, with its source and the tree it was read at. One
+  that supports nothing in force leaves with its proposal.
+* A decision has a file where a later change could undo it without knowing the reason. It is not edited, but
+  for the line that names the decision that supersedes it.
+* The state of a phase, open or done, is on GitHub, in its milestone and its issues, and in no document.
+* A project laid out otherwise moves in an issue of its own, and until then writes a new design as a proposal.

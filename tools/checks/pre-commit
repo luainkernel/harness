@@ -11,7 +11,8 @@
 # project's .claude/ names (unlinked.sh), a .claude/settings.json other than the one tools/settings.sh
 # writes (settings.sh --check), a CLAUDE.md other than the imports tools/claude-md.sh writes
 # (claude-md.sh --check), an index of tools/checks.md other than the one tools/checks-index.sh writes
-# (checks-index.sh --check), a passage a commit adds to the project's own rules, skills,
+# (checks-index.sh --check), a directory a commit adds under doc/design for a version of the design
+# (design-version.sh), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
 # own text that says where it came from (provenance.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
@@ -131,6 +132,8 @@ bash "$(dirname "$(readlink -f "$0")")/../settings.sh" --check || exit 1
 bash "$(dirname "$(readlink -f "$0")")/../claude-md.sh" --check || exit 1
 
 bash "$(dirname "$(readlink -f "$0")")/../checks-index.sh" --check || exit 1
+
+bash "$(dirname "$(readlink -f "$0")")/design-version.sh" || exit 1
 
 if [ ${#staged[@]} -gt 0 ] && ! unmarked=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/unmarked.sh" "${staged[@]}"); then
 	echo "ERROR: Staged passages that name nothing of the project:"

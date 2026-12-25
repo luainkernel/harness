@@ -15,6 +15,9 @@ silent
 # a file the check reads and finds a home directory in
 # cwd: leaky
 fails
+# a directory of doc/design named for a version
+# cwd: versioned
+fails
 # a staged passage that names nothing of the project, and a project that links no rule of the harness
 # cwd: unmarked
 fails

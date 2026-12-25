@@ -161,8 +161,8 @@ that "already reviewed it" — is reviewed against the code, not against the rat
   per target commit: a comment pointing at a commit that does three unrelated things cannot be accepted
   in parts, and the author is the one who autosquashes what they accept. A fixup touches only what the
   pull request introduced; check the symbol's provenance first, since one already on `master` is a
-  separate change on its own branch, and a design note under `doc/design/` that mentions the old
-  shape is a snapshot of a plan, not the API's documentation, and stays out. A fixup is the
+  separate change on its own branch, and a decision or a proposal under `doc/design/` that mentions the
+  old shape is not the API's documentation, and stays out (`.agents/rules/docs.md`). A fixup is the
   reviewer's code with no reviewer, so it gets the pass the author's code got. A consistency fix on
   the branch's own code is done now, not deferred.
 * A fixup reaches the pull request's branch only where the posting account opened it. On one another
