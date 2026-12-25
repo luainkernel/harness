@@ -11,6 +11,8 @@
 # at v0.1.0 writes them:
 #   project   mounts the harness, its movegate key a gate that passes
 #   plain     the same with no movegate key
+#   bare      plain, a layer that tracks no CLAUDE.md
+#   stale     plain, its CLAUDE.md short of an import
 #   gate      the same, its gate failing with a line of its own and a line of a Markdown fence
 #   drop      settings.json holds, beside what settings.sh writes, a hook at tools/live.sh with an argument at two
 #             events, an inline command, the harness's kept.sh under one tool more than its header names and its
@@ -100,6 +102,10 @@ clone() {
 
 project project "$harness" harness v0.1.0 harness 'movegate=git log -1 --format=%%s\n' && clone project harness || exit 1
 project plain "$harness" harness v0.1.0 harness '' && clone plain harness || exit 1
+project bare "$harness" harness v0.1.0 harness 'layer=yes\n' && git -C src/bare rm -q CLAUDE.md && commit src/bare &&
+	clone bare harness || exit 1
+project stale "$harness" harness v0.1.0 harness '' && file src/stale/CLAUDE.md '@AGENTS.md\n' && commit src/stale &&
+	clone stale harness || exit 1
 project gate "$harness" harness v0.1.0 harness 'movegate=bash tools/gate.sh\n' &&
 	file src/gate/tools/gate.sh 'echo the gate says no\nprintf "\\140\\140\\140\\n"\nexit 1\n' && commit src/gate && clone gate harness || exit 1
 
@@ -190,7 +196,7 @@ esac
 jq -r "$filter" <<< "$json"
 STUB
 chmod +x stub/gh
-for case in ssh unreviewed green again origin pull current aside plain gate gate-again hooks keep kept own refused layered layergate past; do
+for case in ssh unreviewed green again origin pull current aside plain bare stale gate gate-again hooks keep kept own refused layered layergate past; do
 	printf 'token\n' > "token.$case"
 done
 

@@ -153,14 +153,16 @@ move() {
 
 	step "the files the harness writes"
 	bash "$harness/tools/settings.sh"
-	bash "$harness/tools/claude-md.sh"
+	# a tree with no CLAUDE.md, as a layer, has none written
+	[ ! -f CLAUDE.md ] || bash "$harness/tools/claude-md.sh"
 	bash "$harness/tools/checks/unlinked.sh" --write
 
 	step "the hooks"
 	dropped "$before"
 
 	step "the commit"
-	git add -- .claude CLAUDE.md
+	git add -- .claude
+	[ ! -f CLAUDE.md ] || git add -- CLAUDE.md
 	git commit -q -m "${mount##*/}: the mount pins the release $tag"
 
 	gate=$(project_conf movegate "$tree")
