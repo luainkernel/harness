@@ -22,3 +22,5 @@ named	tools/checks/cases/holds.cases
 named	tools/checks/cases/said.cases
 # what gh answers a call: the word's answer, or the one of any call, until the line that takes them away
 named	tools/checks/cases/asks.cases
+# a signal to the group of a run ends it after its case in flight, with no guard left and no directory
+named	tools/checks/cases/signal.cases
