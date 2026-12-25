@@ -9,7 +9,8 @@
 # The first two hold the same three cases, whose second one is wrong, so a script that read the cases
 # after its own would leave the run counting one case and no wrong verdict. And slow.sh, whose one case
 # returns after two seconds. And own.sh, a hook under .claude/hooks that blocks, with its cases right, and
-# wrong in a directory of their own. And holds.sh, which prints what the jq of SAYS makes of its input, $turn
+# wrong in a directory of their own. And pre-commit, a gate with no .sh whose name the harness's own gate
+# has too, which fails at each file. And holds.sh, which prints what the jq of SAYS makes of its input, $turn
 # the entries of its transcript, over a case for each entry of a turn and for what a call printed; a
 # holds.cases for each row that cannot be read, under a directory of its own, whose one case would be
 # right if the hook ran; and said.sh, which finds in a run of one the line that says it cannot be read.
@@ -34,6 +35,8 @@ mkdir -p .claude/hooks tools/checks/wrong
 printf '#!/bin/bash\nexit 2\n' > .claude/hooks/own.sh
 printf '# event: Stop\nblock\tdone\n' > tools/checks/cases/own.cases
 printf '# event: Stop\nsilent\tdone\n' > tools/checks/wrong/own.cases
+printf '#!/bin/bash\necho refused\nexit 1\n' > tools/checks/pre-commit
+printf '# file: x\nfails\tone\n' > tools/checks/cases/pre-commit.cases
 
 # the rows cases.sh builds into what a hook reads
 cat > tools/checks/holds.sh <<'EOF'

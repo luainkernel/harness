@@ -16,6 +16,8 @@ named	tools/checks/cases/slow.cases
 # args
 named	tools/checks/cases/own.cases
 fails	tools/checks/wrong/own.cases
+# a gate of the project with no .sh runs, and not the one of its name in the harness
+named	tools/checks/cases/pre-commit.cases
 # a turn, one entry of each kind, and what a call printed; and each row that cannot be read, said so
 # args
 named	tools/checks/cases/holds.cases
