@@ -32,8 +32,19 @@ of `tools/checks.md`, and says the rest in that header.
 * The change is read from `CHECK_BASE`, `HEAD` by default and the pull request's base once its diff is
   staged, in the working tree, or, where `CHECK_HEAD` is set, at that commit through git: a hook runs in a
   checkout that holds another branch, whose working tree reads what the head changes as unchanged.
+* A check that lists the files a change writes takes a renamed one and one whose type changed too, as the lists
+  of `pre-commit` do, through `regular` of `added.sh` where it reads their text. What the change adds to one
+  file, or what the file held at the base, it reads through `filediff` and `atbase` there, since under its new
+  name alone a renamed file reads as added whole.
+* A path is read as git holds it: a list of files with `-z`, a path handed back to git as `:(literal)<path>`, a
+  staged blob as `:0:<path>`, and a name that is only printed with `core.quotePath=false`. A path or a name goes
+  to awk through the environment, since `-v` decodes a backslash, and never into a `sed` replacement, where `|`
+  and `&` change the line. A guard takes the directory of a call from `input_cwd`, and the words of a command
+  from the readers of `commands.sh`, which keep a word that holds a space, or an empty one, a field.
 * A check ships with its cases, written from the mistake it is for and proved in both directions, a case it
   names and a case it passes (`tools/checks/cases.sh`), and its commit names the pull request or the commit
   whose review it came from.
 * The agent that reads a body, `harness-body-reader`, is proved as a check is: a change to its definition or to
   the pr-prep skill runs its cases again before it merges, as the header of `body-read.sh` says.
+* A check or a rule that lands is run that day over the open pull requests it reaches, and each one it names
+  gets a fixup or a reason.
