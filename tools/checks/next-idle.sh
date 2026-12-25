@@ -19,6 +19,8 @@
 #
 # Usage: bash tools/checks/next-idle.sh <reply> [<transcript>]
 
+. "$(dirname "$(readlink -f "$0")")/unquoted.sh"
+
 reply=$1 transcript=$2
 [ -s "$reply" ] || exit 0
 
@@ -28,16 +30,14 @@ blocked='\bD[0-9]+\b|\b(esper|aguard|a?wait|blocked\b|bloquead|depend)|\b(quando
 resumes='\b(sigo|continuo|retomo|prossigo|(go|going|carry|keep) on|continue|resume|proceed)\b'
 answered='\b(depois|ap(ó|o)s|assim que|quando|after|once|when)\b.*\b(sua (resposta|confirma(ç|c)(ã|a)o|palavra)|voc(ê|e) (responde|confirma)r?|your (answer|reply|word|confirmation)|you (answer|reply|confirm))\b'
 
-# each sentence, a tab and the one after it on its line; what is quoted, or in code, is talked about
-sentences=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next }
-	!fenced && !/^[[:space:]]*>/ {
+# each sentence, a tab and the one after it on its line
+sentences=$(unquoted "$reply" | awk '{
 		gsub(/\t/, " ")
-		gsub(/`[^`]*`|"[^"]*"/, "")
 		gsub(/[.!?][*_)]*[[:space:]]+/, "&\n")
 		n = split($0, part, "\n")
 		for (i = 1; i <= n; i++)
 			print part[i] "\t" part[i + 1]
-	}' < "$reply")
+	}')
 put_off=$(cut -f 1 <<< "$sentences" | grep -iE "$resumes.*$answered|$answered.*$resumes" | grep -vE '\bD[0-9]+\b')
 if [ -n "$put_off" ]; then
 	printf '%s\n' "$put_off" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
