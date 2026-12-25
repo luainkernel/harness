@@ -66,9 +66,14 @@
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)
+#   types      the types the project admits, split at blanks, as feat fix docs, where its titles and commit
+#              subjects are <type>(<scope>)!: <subject> in place of <area>: <what changes> (title.sh, and for the
+#              title of a pull request written to another repository that repository's key, gh_conf in
+#              commands.sh); a project that sets it has them read whatever its replaces key says
 #   replaces   the conventions of CONVENTIONS.md the project keeps its own in place of, by the check that
-#              holds each: title (title.sh, and for the title of a pull request written to another repository
-#              that repository's key, gh_keeps in commands.sh), decision (decision.sh), merge (merge-guard.sh), license
+#              holds each: title (title.sh, where the types key is unset, and for the title of a pull request
+#              written to another repository that repository's key, gh_keeps in commands.sh), decision
+#              (decision.sh), merge (merge-guard.sh), license
 #              and blank (the header and the trailing blank line pre-commit reads), footer and body (the footer and
 #              the form of a pull request body, pr-body.sh, for a body written to another repository that
 #              repository's key, gh_replaces in commands.sh), or by the step the

@@ -42,7 +42,9 @@
 # GitHub answers is a pull request's takes the pull request's pass alone, and one GitHub cannot tell takes both.
 # A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, unless that repository
-# replaces the title convention, and a new issue there
+# replaces the title convention and lists no types, the rules of one that lists them read against the commits
+# GitHub compares for the pull request, so an edit of such a title writes the pull request's number after edit,
+# and a new issue there
 # carries its severity label and, where its body names a file under the mount the project carries the harness
 # through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
 # where the issue is about the project and names such a file only as context. An issue a write opens or renames
@@ -491,12 +493,12 @@ taken() {
 
 # the title each write of <writes>, as words prints them, gives a pull request, an issue or a release goes through machine-leak.sh,
 # and one a pull request of <bound>, the writes of the family, is given passes title.sh too where the repository it
-# is written to keeps the title convention (gh_keeps): given to gh pr or gh
-# issue or as gh api's field, read from the file -F title=@ names, or in the JSON gh api sends; gh pr create is given
-# one, and one the guard cannot read, which the shell expands, the same command writes or gh reads from its stdin, is
-# refused
+# is written to keeps the title convention (gh_keeps) or lists its types (gh_conf), then with the subjects of its
+# commits (subjects): given to gh pr or gh issue or as gh api's field, read from the file -F title=@ names, or in the
+# JSON gh api sends; gh pr create is given one, and one the guard cannot read, which the shell expands, the same
+# command writes or gh reads from its stdin, is refused
 titles() {
-	local post body title findings leaked bound private
+	local post body title findings leaked bound private types commits
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
 		bound=
@@ -539,11 +541,37 @@ titles() {
 		fi
 		hidden "$post" "$tmp/title" "the title"
 		taken "$post" "$title"
-		[ -n "$bound" ] && gh_keeps "$input" "$post" title || continue
-		findings=$(TITLE_KEPT=1 bash "$(dirname "$0")/title.sh" "$title") && continue
+		[ -n "$bound" ] || continue
+		gh_conf "$input" "$post" types
+		types=$GH_CONF
+		[ -n "$types" ] || gh_keeps "$input" "$post" title || continue
+		commits=
+		if [ -n "$types" ]; then
+			# gh takes an edit's pull request by a branch or a URL too, and subjects reads no commit of those
+			if [ "$(printf '%s' "$post" | awk '{ print $2, $3 }')" = "pr edit" ] && [ -z "$(gh_number "$post")" ]; then
+				echo "pr-body-guard: the edit writes no number of its pull request after edit, so title.sh cannot read the title against its commits: write the number there, as gh pr edit <number> --title <title>." >&2
+				exit 2
+			fi
+			commits=$(subjects "$post")
+		fi
+		findings=$(TITLE_KEPT=1 TITLE_TYPES=$types TITLE_COMMITS=$commits bash "$(dirname "$0")/title.sh" "$title") && continue
 		echo "pr-body-guard: the title $findings" >&2
 		exit 2
 	done <<< "$1"
+}
+
+# the subjects of the commits of the pull request the write <post> opens or edits, a line each, as GitHub compares
+# its base and its head, a create that names no head taking the branch checked out where it runs, as gh does; none
+# where the write leaves no head to compare or GitHub does not answer
+subjects() {
+	local base head answer
+	read -r base head <<< "$(gh_refs "$input" "$1")"
+	case $(printf '%s' "$1" | awk '{ print $2, $3 }') in
+	"pr create"|"pr new") head=${head:-$(git -C "$(gh_cwd "$input" "$1")" branch --show-current 2> /dev/null)} ;;
+	esac
+	[ -n "$head" ] || return 0
+	answer=$(asked "$1" "compare/$base...$head" --paginate --jq '.commits[].commit.message | split("\n")[0]') &&
+		printf '%s\n' "$answer"
 }
 
 # a gh api write to an endpoint that matches the extended regex <path>, where no guard reads it, is refused with

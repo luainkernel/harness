@@ -7,6 +7,11 @@ says what and why, nothing the commits already say, with no "Test plan" section 
   of a body's paragraphs, first sentence and fenced block, of the commits' words in it, of em dashes and
   of a "Test plan" section does not bind it, and the rest does. One that names `footer` keeps the footer
   its tool writes in a body, which is no paragraph.
+- A project whose `.agents/harness.conf` lists the types it admits under `types` writes its titles and commit
+  subjects `<type>(<scope>)!: <subject>` in place of `<area>: ...`, the scope and the `!` optional, and no rule
+  of this card on the length or the clauses of a title or a subject binds it. A pull request of one commit, its
+  `fixup!`, `amend!` and `squash!` commits set aside, takes that commit's subject as its title, one with a commit
+  marked `!` carries the `!` in its title, and a title may open with `[do-not-merge: fixup pending] `.
 - The body explains the change to a reviewer who has not read its issue, in four short paragraphs
   at most: the failure or the need in one plain sentence, what a script can do today and what
   breaks; what the change lets a script or a user do, shown, where it reaches one, by the code they

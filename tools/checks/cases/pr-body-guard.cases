@@ -896,3 +896,40 @@ block	printf '{"query": "query { viewer { login } }"}' > q.json; gh api graphql 
 pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@sub/body.md
 pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@sub/body.md; gh api -X PATCH repos/luainkernel/lua/pulls/4 -F body=@named.md
 pass	cd sub && gh api -X PATCH repos/luainkernel/lua/pulls/3 -F body=@body.md
+# a title written to a repository whose types key lists its types is read in that form, whatever its replaces key
+# says, and one of a pull request against the commits GitHub compares: it is the subject of the one commit, fixup!,
+# amend! and squash! set aside, and carries the ! of a marked one (luainkernel/harness#1029)
+# env:
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# cwd:
+pass	gh pr edit 5 -R example/typed --title 'docs(cli): name where a buffer of a megabyte is held, as the loader reads it'
+block	gh pr edit 5 -R example/typed --title 'fifo: a megabyte buffer loads'
+pass	gh pr edit 6 -R example/typed --title 'feat: a ring wakes'
+pass	gh api -X PATCH repos/example/typed/pulls/6 -F title=@pending.title
+block	gh api -X PATCH repos/example/typed/pulls/6 -F title=@pending-other.title
+block	gh pr edit 6 -R example/typed --title 'feat: a buffer wakes'
+pass	gh pr edit 7 -R example/typed --title 'feat!: a ring wakes and a buffer is held'
+block	gh pr edit 7 -R example/typed --title 'feat: a ring wakes and a buffer is held'
+# an edit of such a title writes the number of its pull request after edit, from which its commits are read
+block	gh pr edit one -R example/typed --title 'feat: a ring wakes'
+block	gh pr edit -R example/typed --title 'feat: a ring wakes'
+block	gh pr edit --title 'feat: a ring wakes' 6 -R example/typed
+pass	gh pr edit --title 'fifo: a megabyte buffer loads' -R luainkernel/harness
+# a comparison GitHub does not answer leaves the form alone to read
+pass	gh pr edit 8 -R example/typed --title 'feat: a buffer wakes'
+block	gh pr edit 8 -R example/typed --title 'fifo: a megabyte buffer loads'
+# a create names its head, or takes the branch checked out where it runs
+pass	BODY_OK=1 gh pr create -R example/typed --title 'feat: a ring wakes' --head one --base master --body-file named.md
+block	BODY_OK=1 gh pr create -R example/typed --title 'feat: a buffer wakes' --head one --base master --body-file named.md
+block	BODY_OK=1 gh api repos/example/typed/pulls -f head=one -f base=master -f title='feat: a buffer wakes' -F body=@named.md
+# cwd: typed
+pass	BODY_OK=1 gh pr create --title 'feat: a ring wakes' --base master --body-file ../named.md
+block	BODY_OK=1 gh pr create --title 'feat: a buffer wakes' --base master --body-file ../named.md
+# cwd:
+# an edit that names no repository is of the one of the checkout a cd moved to
+pass	cd typed && gh pr edit 6 --title 'feat: a ring wakes'
+block	cd typed && gh pr edit 6 --title 'feat: a buffer wakes'
+# cwd: typed
+# the types are the target's: a repository with no key, written to from a typed checkout, keeps its form
+block	gh pr edit 5 -R luainkernel/harness --title 'feat(cli): a ring wakes'
+# cwd:

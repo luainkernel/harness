@@ -2844,22 +2844,28 @@ gh_target() {
 	printf '%s\n' "$target"
 }
 
-# sets REPLACED to the replaces key of the repository the gh write <post> publishes to, as its
-# .agents/harness.conf says: read in the checkout the write runs in (gh_cwd) where its origin is that
-# repository (gh_target), else in the file its default branch holds as GitHub answers, asked with the
-# credential the hook input <input> carries, once a repository; empty where GitHub answers none
+# sets GH_CONF to the value of <key> in the .agents/harness.conf of the repository the gh write <post>
+# publishes to: read in the checkout the write runs in (gh_cwd) where its origin is that repository
+# (gh_target), else in the file its default branch holds as GitHub answers, asked with the credential
+# the hook input <input> carries, once a repository; empty where GitHub answers none
 declare -A gh_asked
-gh_replaces() {
+gh_conf() {
 	local target dir
 	target=$(gh_target "$2" "$1")
 	dir=$(gh_cwd "$1" "$2")
 	if [ "$(project_repo "$dir" | tr '[:upper:]' '[:lower:]')" = "$target" ]; then
-		REPLACED=$(project_conf replaces "$dir")
+		GH_CONF=$(project_conf "$3" "$dir")
 		return
 	fi
 	[ -n "${gh_asked[$target]+answered}" ] ||
-		gh_asked[$target]=$(GH_TOKEN=$(gh_token "$1") gh_declared "$target" | project_value replaces)
-	REPLACED=${gh_asked[$target]}
+		gh_asked[$target]=$(GH_TOKEN=$(gh_token "$1") gh_declared "$target")
+	GH_CONF=$(project_value "$3" <<< "${gh_asked[$target]}")
+}
+
+# sets REPLACED to the replaces key of that repository
+gh_replaces() {
+	gh_conf "$1" "$2" replaces
+	REPLACED=$GH_CONF
 }
 
 # whether that repository keeps the convention <name> of CONVENTIONS.md, kept where GitHub answers none
@@ -3070,16 +3076,17 @@ gh_named() {
 }
 
 # the base and the head, "<base> <head>", of the pull request the gh write <post> opens or edits: a
-# create's those it names; an edit's from GitHub's pulls/<N>, asked with the credential the hook input
+# create's those it names; an edit's from GitHub's pulls/<N>, asked in gh_cwd with the credential the hook input
 # <input> carries, the base too, since a retarget moves none of its commits, and one onto master after
 # its base merged by rebase would read that base's commits, under their old SHAs, as its own; none from
 # a lookup that fails, whose error body gh prints where the answer would be
 gh_refs() {
-	local base head repo number answer
+	local base head repo number answer gh
 	number=$(gh_number "$2")
 	if [ -n "$number" ]; then
-		repo=$(gh_repo "$2")
-		answer=$(GH_TOKEN=$(gh_token "$1") gh api "repos/${repo:-{owner\}/{repo\}}/pulls/$number" \
+		repo=$(gh_repo "$2") gh=$(readlink -f "$(command -v gh)")
+		answer=$(cd "$(gh_cwd "$1" "$2")" &&
+			GH_TOKEN=$(gh_token "$1") "$gh" api "repos/${repo:-{owner\}/{repo\}}/pulls/$number" \
 			--jq '.head.sha + " " + .base.ref' 2> /dev/null) || answer=
 		read -r head base <<< "$answer"
 	else

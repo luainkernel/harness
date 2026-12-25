@@ -33,3 +33,8 @@ pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"body":"In a 
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"issues":"doc/issues.md","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.","title":"no area"}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"issues":"","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive."}}
 
+# a title is read under the types key of the checkout, against the subjects of base..head, and against none with
+# no base and head (luainkernel/harness#1029)
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed","base":"master","head":"one","title":"feat: a ring wakes"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed","base":"master","head":"one","title":"feat: a buffer wakes"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed","title":"feat: a buffer wakes"}}

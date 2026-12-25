@@ -6,8 +6,9 @@
 # Builds, in the empty directory <dir>, the repository review-body-guard.cases reads: master, and the
 # branches harness, which changes a file of tools, and code, which changes one of src, moved, which
 # moves one of src into tools, and accented, which changes one of tools whose name git quotes, and in
-# the repository sub, the project the cases name, a harness branch that changes a file of src, and
-# formed, a checkout whose .agents/harness.conf replaces body.
+# the repository sub, the project the cases name, a harness branch that changes a file of src,
+# formed, a checkout whose .agents/harness.conf replaces body, and typed, one whose lists types, with a
+# branch one of one commit, feat: a ring wakes.
 #
 # Usage: bash tools/checks/cases/review-body-guard.fixture.sh <dir>
 
@@ -32,5 +33,8 @@ build() {
 
 build tools/x.sh || exit 1
 git init -q -b master formed && mkdir formed/.agents && printf 'replaces=body\n' > formed/.agents/harness.conf || exit 1
+git init -q -b master typed && mkdir typed/.agents && printf 'types=feat fix\n' > typed/.agents/harness.conf &&
+	git -C typed add .agents && git -C typed commit -q -m base && git -C typed checkout -q -b one &&
+	git -C typed commit -q --allow-empty -m 'feat: a ring wakes' || exit 1
 mkdir sub && cd sub && build src/a.c || exit 1
 
