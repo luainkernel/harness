@@ -41,7 +41,7 @@ fi
 # the status is that of the release against the pin: ahead or diverged, it holds commits the pin lacks
 case $status in
 ahead | diverged)
-	echo "mount-behind: origin/$trunk pins $mount at $version, and the newest release of $repo is $release; the merged skill, section 5, moves the mount" ;;
+	echo "mount-behind: origin/$trunk pins $mount at $version, and the newest release of $repo is $release; the propagate skill moves the mount" ;;
 esac
 exit 0
 

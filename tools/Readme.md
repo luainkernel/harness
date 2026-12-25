@@ -93,7 +93,7 @@ Lists each repository that mounts the harness or a layer of it, the checkout's o
 the project mounts the harness through one, those the `repos` key of its `.agents/harness.conf` names and
 those a line of `HARNESS_MOUNTS` names, an owner alone standing for each repository of it that mounts the
 harness or a layer, with the commit its mount points at and how far behind the latest release of what it
-mounts it is, and names one that carries no mount: the bumps the merged skill opens, section 5.
+mounts it is, and names one that carries no mount: the bumps the propagate skill opens.
 It counts the commits of the trunk past that release too, which the next release carries.
 
 ```sh

@@ -6,7 +6,7 @@
 # Prints, for each repository that mounts the harness or a layer of it, the commit its mount points at on
 # its default branch and how many commits of the latest release of what it mounts that commit lacks, and
 # names one that carries no mount of the harness there: each one behind takes a bump to that release (the
-# merged skill, section 5), and a repository that carries the harness otherwise holds a copy, which no
+# propagate skill), and a repository that carries the harness otherwise holds a copy, which no
 # bump moves. The repositories are the one whose checkout mounts the harness, a layer's where the project
 # mounts the harness through one, those the repos key of its .agents/harness.conf names and those a line
 # of HARNESS_MOUNTS in the machine's environment names, the private ones the public tree cannot name. An
