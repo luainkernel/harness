@@ -63,11 +63,11 @@
 # GitHub, which no guard would read there, is refused too (script_guard of commands.sh).
 # A text a write publishes that is no body and no title, of a gist, a board, a repository or a label, by gh
 # gist, gh project, gh repo and gh label or by gh api on gists, on user/repos and orgs/<org>/repos, and on a
-# repository, its generate, its topics, its labels and its milestones, goes through machine-leak.sh and the check of private
-# repositories too, from an option, a positional, a field, a file or an --input, and through nothing else. One
-# the guard cannot read, from stdin, from a file that is not there or from a word the shell expands where it may
-# become an option or is such a text, is refused. A gist, a board and a new repository belong to no repository,
-# so none of those texts may name a private one.
+# repository, its generate, its merges, its topics, its labels and its milestones, goes through
+# machine-leak.sh and the check of private repositories too, from an option, a positional, a field, a file or
+# an --input, and through nothing else. One the guard cannot read, from stdin, from a file that is not there
+# or from a word the shell expands where it may become an option or is such a text, is refused. A gist, a
+# board and a new repository belong to no repository, so none of those texts may name a private one.
 
 input=$(cat)
 
@@ -112,7 +112,7 @@ repo edit\t-d|--description|-h|--homepage|--add-topic\t\t1=repo
 label create\t-d|--description\t\t1=text
 label edit\t-d|--description|-n|--name'
 # the endpoints of gh api that publish such a text in a field or in the JSON of --input, as route reads them
-apis='gists(/[^/ ]+)?|user/repos|orgs/[^/ ]+/repos|repos/[^/ ]+/[^/ ]+(/(generate|topics|labels(/[^ ]+)?|milestones(/[0-9]+)?))?'
+apis='gists(/[^/ ]+)?|user/repos|orgs/[^/ ]+/repos|repos/[^/ ]+/[^/ ]+(/(generate|merges|topics|labels(/[^ ]+)?|milestones(/[0-9]+)?))?'
 
 # the endpoints a gh api write may give a body, a title or an --input of any content to, spelled as route reads
 # them: where this guard reads the text, where review-post-guard does, unread's graphql, a milestone, whose fields

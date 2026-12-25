@@ -1039,3 +1039,11 @@ block	gh api repos/luainkernel/lunatik/milestones -f title=v1 -F description=@le
 pass	gh api repos/luainkernel/lunatik/milestones --input gist.json
 block	gh api repos/luainkernel/lunatik/milestones --input leak-gist.json
 block	gh api repos/luainkernel/lunatik/milestones --input -
+# the message of a branch merge (luainkernel/harness#746)
+pass	gh api repos/luainkernel/lunatik/merges -f base=fifo -f head=local-base
+pass	gh api repos/luainkernel/lunatik/merges -f base=fifo -f head=local-base -f commit_message='A fifo.'
+block	gh api repos/luainkernel/lunatik/merges -f base=fifo -f head=local-base -f commit_message=$'/\x5cx68ome/u/notes'
+block	gh api repos/luainkernel/lunatik/merges -f base=fifo -f head=local-base -f commit_message=vault
+block	gh api repos/luainkernel/lunatik/merges -f base=fifo -f head=local-base -F commit_message=@leak.title
+pass	gh api repos/luainkernel/lunatik/merges --input message.json
+block	gh api repos/luainkernel/lunatik/merges --input leak-gist.json
