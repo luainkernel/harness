@@ -10,7 +10,9 @@
 # Beside them named.sh, which a case names as its BASH_ENV; scripts that write what a refused call named or
 # did not, handoff-cases-settings.sh, -rule.sh, -env.sh, -comment.sh and -log.sh; and refused.jsonl, the
 # transcript of a session whose calls were refused, each in one of the words Claude Code or sudo writes, or
-# were not.
+# were not. repair.jsonl, blocks.jsonl, repaired.jsonl, echoed.jsonl and printed.jsonl are those of a session
+# that read a guard's command for the person: with other refusals after it, in blocks, with a call that ran after
+# it, repeated from the refused call, and printed by a command that failed.
 #
 # Usage: bash tools/checks/cases/handoff.fixture.sh <dir>
 
@@ -59,4 +61,16 @@ user="The user doesn't want to proceed with this tool use. The tool use was reje
 	call Bash "$(shell 'git worktree prune')" "PreToolUse:Bash hook error: [bash tools/checks/prune-guard.sh]: prune-guard: refused"
 	call Bash "$(shell 'git worktree prune')" "$classifier"
 } > refused.jsonl
+
+mount='sub lost its files. Every tool call is refused until the person runs ! git -C . submodule update --init --force sub && git submodule update --init --recursive in Claude Code, or the command without the ! in a terminal.'
+named="PreToolUse:Bash hook error: [command hook 1]: $mount"
+{
+	call Bash "$(shell ls)" "PreToolUse:Bash hook error: [how=\"runs ! \$2 in Claude Code\"]: $mount"
+	call Bash "$(shell 'git stash')" "PreToolUse:Bash hook error: [command hook 2]: stash-guard: refused"
+	call Bash "$(shell 'cat x')" "$classifier"
+} > repair.jsonl
+call Bash "$(shell ls)" "$named" true blocks > blocks.jsonl
+{ call Bash "$(shell ls)" "$named"; call Bash "$(shell ls)" ok false; } > repaired.jsonl
+call Bash "$(shell "echo '$mount'")" "$named" > echoed.jsonl
+call Bash "$(shell 'cat log')" $'Exit code 1\n'"$named" > printed.jsonl
 

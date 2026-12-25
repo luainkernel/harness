@@ -27,6 +27,10 @@
 # command he runs with "! " runs outside every hook. The refusal is read by the words Claude Code and sudo open
 # it with, over the calls of the whole session and not a subagent's; a file the step shares with a refused call
 # passes it, one under /tmp or /dev aside, and so does a step written with a `<name>` placeholder.
+# The command a guard's own refusal has the person run, in the words "! <command> in Claude Code", passes whatever
+# its length, as that command alone in a fenced block, until a call of the session runs: a guard that refuses
+# every call, as one does over an empty mount, leaves the session no other way out. A refusal that repeats
+# those words from the call it refused names no command.
 #
 # Usage: bash tools/checks/handoff.sh <file>...
 
@@ -105,13 +109,48 @@ step() {
 	status=1
 }
 
+# the command the last refusal of a guard has the person run, none once a call ran after it
+repair() {
+	local found id command
+	[ -f "$DECISION_TRANSCRIPT" ] || return
+	found=$(grep -aF '"tool_result"' "$DECISION_TRANSCRIPT" | jq -Rnr --arg guard "$guard" '
+		reduce (inputs | fromjson? | .message.content[]? | select(.type? == "tool_result")) as $result (null;
+			if $result.is_error != true then null
+			else ($result.content | if type == "array" then map(.text? // "") | join("") else tostring end) as $text |
+				([$text | select(test($guard)) | match("! ([^!\n]+) in Claude Code"; "g").captures[0].string] | last) as $command |
+				if $command then "\($result.tool_use_id) \($command)" else . end end) // empty')
+	[ -n "$found" ] || return
+	id=${found%% *} command=${found#* }
+	grep -aF "\"$id\"" "$DECISION_TRANSCRIPT" | jq -Rr 'fromjson? | select(.type == "assistant") | .message.content[]? |
+		select(.type? == "tool_use") | .input | .. | strings' | grep -qF "! $command in Claude Code" ||
+		printf '%s\n' "$command"
+}
+
+# stdin with the line "! <command>" emptied where it is alone in a fenced block, each other line at its number
+without() {
+	command=$1 awk '
+		{ line[NR] = $0 }
+		/^[[:space:]]*(```[^`]*$|~~~)/ {
+			if (filled == 1 && lone) line[lone] = ""
+			fenced = !fenced; filled = lone = 0
+			next
+		}
+		fenced && NF {
+			filled++
+			gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+			if ($0 == "! " ENVIRON["command"]) lone = NR
+		}
+		END { for (i = 1; i <= NR; i++) print line[i] }'
+}
+
 for file in "$@"; do
 	[ -f "$file" ] || continue
+	text=$(without "$(repair)" < "$file")
 	long=$(awk '/^[[:space:]]*! / {
 		cmd = $0; sub(/^[[:space:]]+/, "", cmd); sub(/[[:space:]]+$/, "", cmd)
 		if (length(cmd) > 60 || cmd ~ /\\$/)
 			printf "%d: %s...\n", NR, substr(cmd, 1, 40)
-	}' < "$file")
+	}' <<< "$text")
 	if [ -n "$long" ]; then
 		printf '%s\n' "$long" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 		echo "$file: hands the maintainer a command to copy; write it to a script under /tmp and give him the line that runs it, ! bash /tmp/<name>.sh"
@@ -144,16 +183,16 @@ for file in "$@"; do
 				}
 			}
 		}
-		END { block_end() }' < "$file")
+		END { block_end() }' <<< "$text")
 	if [ -n "$copied" ]; then
 		printf '%s\n' "$copied"
 		status=1
 	fi
 	while IFS= read -r command; do
 		step "$command" <<< "$command"
-	done < <(sed -nE 's/^([[:space:]>*+-]|[0-9]+[.)])*! //p' "$file" | awk 1
-		grep -ohE '`! [^`]+`' "$file" | sed -E 's/^`! //; s/`$//')
-	for script in $(grep -oE '! bash /tmp/[^[:space:]`]+\.sh|(^|[^[:alnum:]_.~/-])/tmp/[^/[:space:]`"'\'')]+\.sh' "$file" | sed 's|^[^/]*||' | sort -u); do
+	done < <(sed -nE 's/^([[:space:]>*+-]|[0-9]+[.)])*! //p' <<< "$text"
+		grep -oE '`! [^`]+`' <<< "$text" | sed -E 's/^`! //; s/`$//')
+	for script in $(grep -oE '! bash /tmp/[^[:space:]`]+\.sh|(^|[^[:alnum:]_.~/-])/tmp/[^/[:space:]`"'\'')]+\.sh' <<< "$text" | sed 's|^[^/]*||' | sort -u); do
 		[ -f "$script" ] || continue
 		step "$script" < "$script"
 	done

@@ -84,6 +84,32 @@ silent	! sudo shutdown -r now
 silent	Run it:\n\n```\n! bash /tmp/handoff-cases-reboot.sh\n```
 silent	A step of yours reaches you as `! bash /tmp/<name>.sh`, alone in its block.
 silent	I restarted the service and it came up.
+# the command a guard's refusal has the person run passes alone in its fenced block, past 60 characters too, with
+# the refusals after it, and nothing else does: more in its line or its block, a part of it, another form, or
+# another command of the reply
+# env: DECISION_TRANSCRIPT=repair.jsonl
+silent	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
+silent	1. Restore it:\n\n   ```sh\n   ! git -C . submodule update --init --force sub && git submodule update --init --recursive\n   ```\n2. Tell me when it ends.
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive; make\n```
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\nmake\n```
+fails	The mount is broken:\n\n```\n! git submodule update --init --recursive\n```
+fails	The mount is broken:\n\n! git -C . submodule update --init --force sub && git submodule update --init --recursive
+fails	Run `! git -C . submodule update --init --force sub && git submodule update --init --recursive` yourself.
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```\n\nThen:\n\n```\n! make\n```
+# env: DECISION_TRANSCRIPT=blocks.jsonl
+silent	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
+# a call that ran since leaves no guard refusing each one, and words the refused call held or a
+# failed command printed are no guard's
+# env: DECISION_TRANSCRIPT=repaired.jsonl
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
+# env: DECISION_TRANSCRIPT=echoed.jsonl
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
+# env: DECISION_TRANSCRIPT=printed.jsonl
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
+# a refusal that names no command passes none
+# env: DECISION_TRANSCRIPT=refused.jsonl
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
 # a transcript that is not there holds no call to read
 # env: DECISION_TRANSCRIPT=none.jsonl
 silent	! sudo systemctl restart handoff-cases
