@@ -298,7 +298,38 @@ wf_8888cccc-008 - running: 1 agents, 1 requests, input 10, cache write 1000, cac
 attempt  agent                          agent type           model      effort  requests     input  cache write     cache read      output weighed US$
 ran      vehicle:7                      harness-reader       sonnet-5-5 high           1        10         1000           2000         100        0.00
 unpriced, weighed as nothing: claude-haiku-5-5 (1 requests, 0.0 M tokens)
+$ usage.sh@attempts --reviews
+from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC
+run                  kind             repository                     ready findings fixups
+wf_6666aaaa-006      implement-issue  example/widget                 true         2      1
+wf_aaaa0000-010      review-pr        example/gadget                 -            -      -
+wf_bbbb1111-011      review-pr        example/gadget                 false        3      0
+
+repository                     role         runs      ready findings fixups
+example/gadget                 read            1     0 of 1        3      0
+example/gadget                 review          2     0 of 1        3      0
+example/widget                 build           1     1 of 1        2      1
+example/widget                 implement       1     1 of 1        2      1
+example/widget                 review          1     1 of 1        2      1
+$ usage.sh@attempts --reviews --since 2026-11-02T11:30:00 --until 2026-11-02T11:45:00
+from 2026-11-02T11:30:00 to 2026-11-02T11:45:00 UTC
+run                  kind             repository                     ready findings fixups
+wf_aaaa0000-010      review-pr        example/gadget                 -            -      -
+
+repository                     role         runs      ready findings fixups
+example/gadget                 review          1          -        -      -
+$ usage.sh@attempts --reviews wf_6666aaaa-006
+from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC
+run                  kind             repository                     ready findings fixups
+wf_6666aaaa-006      implement-issue  example/widget                 true         2      1
+
+repository                     role         runs      ready findings fixups
+example/widget                 build           1     1 of 1        2      1
+example/widget                 implement       1     1 of 1        2      1
+example/widget                 review          1     1 of 1        2      1
 $ usage.sh@attempts --agents
 usage.sh: --agents takes a run
 $ usage.sh@attempts --agents --ceiling 3 40 wf_6666aaaa-006
 usage.sh: --agents takes no --ceiling, --session or --context
+$ usage.sh@attempts --reviews --session c
+usage.sh: --reviews takes no --ceiling, --session or --context

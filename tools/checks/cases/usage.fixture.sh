@@ -20,12 +20,13 @@
 # definitions arrive in a snapshot after its first request, and a rule a path match loaded after it.
 # The project limit beside it sets limit and holds the session w of the priced models, the projects zero and
 # word a limit of 0 and one that is no number, and the project dateless a limit with no limit_date.
-# The project attempts holds what --agents reads, over the sessions s and t: wf_6666aaaa-006, an
+# The project attempts holds what --agents and --reviews read, over the sessions s and t: wf_6666aaaa-006, an
 # implement-issue run resumed twice, whose record in s is of its last attempt, at 1000, and the older one in t
 # of its first; its implementer of the second attempt left no result, its reviewer left one, and the last ran
 # an implementer whose transcript continues in t with no meta file, and a build on two models, one unpriced;
-# wf_7777bbbb-007, whose second attempt still runs, its last agent with no answer yet; and wf_8888cccc-008, a
-# run with no record.
+# wf_7777bbbb-007, whose second attempt still runs, its last agent with no answer yet; wf_8888cccc-008, a run
+# with no record; and review-pr runs, one launched with no reviewer, one killed with no result and one that
+# did not return ready.
 #
 # Usage: bash tools/checks/cases/usage.fixture.sh <dir>
 
@@ -323,4 +324,15 @@ user 4000 prompt | workflow wf_7777bbbb-007 m3 harness-implementer implement:6
 journal wf_7777bbbb-007 m1
 
 agent wf_8888cccc-008 n1 harness-reader vehicle:7 4500 n1a claude-sonnet-5-5 100
+
+ran s wf_9999dddd-009 review-pr completed 5000 5100 '{"github": "example/widget", "reviewer": false}' '{"reviewer": null}'
+agent wf_9999dddd-009 o1 harness-body-reader read:claude_y 5000 o1a claude-opus-5-5 100
+
+ran s wf_aaaa0000-010 review-pr killed 6000 6100 '{"github": "example/gadget"}' null
+agent wf_aaaa0000-010 q1 harness-reviewer review:claude_z 6000 q1a claude-sonnet-5-5 100
+
+ran s wf_bbbb1111-011 review-pr completed 7000 7200 '{"github": "example/gadget"}' \
+	'{"reviewer": {"ready": false, "findings": [{}, {}, {}], "fixups": []}}'
+agent wf_bbbb1111-011 r1 harness-reviewer review:claude_w 7000 r1a claude-sonnet-5-5 100
+agent wf_bbbb1111-011 r2 harness-body-reader read:claude_w 7100 r2a claude-opus-5-5 100
 

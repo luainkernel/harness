@@ -302,7 +302,8 @@ prints a line for each first, the one an implement-issue run's hand-back carries
 runs, it prints under each run's line a row for each of its agents, with its label, type, models and effort,
 requests, tokens by kind and their weight, and whether the last attempt of the run ran it, took its result
 from the journal (`replayed`) or paid it again (`lost`), with a total of each where a run holds more than one.
-Given `--session`, it
+Given `--reviews`, it prints instead the outcome of each review run of the window, whether it returned ready
+and how many findings and fixups it had, and their sums by repository and role. Given `--session`, it
 prints instead the header of a session's spend: its tokens since the start of the project's week,
 its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
 the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
@@ -330,6 +331,7 @@ holds what it prints over a fixture of transcripts to the tables it was proved o
 bash tools/usage.sh --since 2026-11-27    # every run and session since that day
 bash tools/usage.sh wf_fe988b09-8b6       # a run, its line first
 bash tools/usage.sh --agents wf_fe988b09-8b6              # what each agent of the run cost, and in which attempt
+bash tools/usage.sh --reviews --since 2026-12-11          # how the reviews of the window went
 bash tools/usage.sh --session "$id"       # the session's spend this week, against the ceiling
 bash tools/usage.sh --context --session "$id" --since 2026-12-11   # what its requests read since that day
 ```

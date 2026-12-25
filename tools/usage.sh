@@ -61,9 +61,15 @@
 # or, with none yet, at its last message. Where a run holds more than one of the three, a total of each follows
 # its rows.
 #
+# --reviews prints in their place the outcome of each review run of the window, a run whose record holds a
+# review or a review-pr run launched with a reviewer: whether it returned ready, and the count of its findings
+# and of its fixups, a dash where the record holds none. A second table sums them by repository and role, a run
+# counting once for each role that took part in it, its ready out of the runs that hold an outcome.
+#
 # Usage: bash tools/usage.sh [--since <date>] [--until <date>]   (a window, default all it keeps)
 #        bash tools/usage.sh <run id>...                          (these runs, a line each first)
 #        bash tools/usage.sh --agents <run id>... [--since <date>] [--until <date>]
+#        bash tools/usage.sh --reviews [<run id>...] [--since <date>] [--until <date>]
 #        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
 #        bash tools/usage.sh --session <id> [--until <date>]
 #        bash tools/usage.sh --context [--session <id>] [--since <date>] [--until <date>]
@@ -95,9 +101,9 @@ while [ $# -gt 0 ]; do
 			[[ ${2-} =~ ^[A-Za-z0-9_-]+$ ]] || { echo "usage.sh: --session takes a session id" >&2; exit 2; }
 			session=$2; shift 2 ;;
 		--context) context=1; shift ;;
-		--agents) report=${1#--}; shift ;;
+		--agents|--reviews) report=${1#--}; shift ;;
 		wf_*) runs+=("$1"); shift ;;
-		*) echo "usage: $0 [--ceiling <K> <R%> | --agents] [--since <date>] [--until <date>] [<run id>...]" \
+		*) echo "usage: $0 [--ceiling <K> <R%> | --agents | --reviews] [--since <date>] [--until <date>] [<run id>...]" \
 			"| --session <id> [--until <date>] | --context [--session <id>] [--since <date>] [--until <date>]" >&2
 			exit 2 ;;
 	esac
@@ -170,8 +176,14 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 	else fromjson? |
 		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
 		elif .type == null and .runId then
+			# the outcome of its review, which an implement-issue run nests
+			((.result | objects | (.review | objects) // . | .reviewer | objects) // {}) as $o |
+			# a run launched with no reviewer is no review run
+			(if [.args.reviewer?] == [false] then "" else "-" end) as $none |
 			["R", .runId, (.workflowName // "-"), (.status // "-"),
-			 (.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0), (.timestamp // "")]
+			 (.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0), (.timestamp // ""),
+			 ($o.ready | if . == null then $none else . end), ($o.findings | arrays | length) // "-",
+			 ($o.fixups | arrays | length) // "-"]
 		elif .type == "result" and .agentId then ["J", .agentId]
 		elif .timestamp == null then empty
 		elif .type == "assistant" then
@@ -397,6 +409,30 @@ function agents(q,  a, at, latest, end, start, c, class, held, sum, i, order) {
 		attemptrow(c, "total", "", "", "", sum[c, 1], sum[c, 2], sum[c, 3], sum[c, 4], sum[c, 5], sum[c, 6])
 }
 
+# the review runs of REV, then by repository and role, a run counting once for each role that took part in it
+function reviews(  q, f, p, n, k, z, took, runs, judged, yes, findings, fixups) {
+	PROCINFO["sorted_in"] = "@val_num_asc"
+	printf "from %s to %s UTC\n%-20s %-16s %-30s %-5s %8s %6s\n", since, until, "run", "kind", "repository", "ready",
+		"findings", "fixups"
+	for (q in REV) printf "%-20s %-16s %-30s %-5s %8s %6s\n", q, workflow[q], repo[q], ready[q], found[q], fixed[q]
+	for (f in role) {
+		n = split(f, p, "/"); q = p[n - 1]
+		if (p[n - 2] != "workflows" || !(q in REV)) continue
+		k = repo[q] "\t" role[f]
+		if ((k, q) in took) continue
+		took[k, q]; runs[k]++
+		if (ready[q] == "-") continue
+		judged[k]++; yes[k] += ready[q] == "true"; findings[k] += found[q]; fixups[k] += fixed[q]
+	}
+	PROCINFO["sorted_in"] = "@ind_str_asc"
+	printf "\n%-30s %-10s %6s %10s %8s %6s\n", "repository", "role", "runs", "ready", "findings", "fixups"
+	for (k in runs) {
+		split(k, z, "\t")
+		printf "%-30s %-10s %6d %10s %8s %6s\n", z[1], z[2], runs[k], k in judged ? yes[k] " of " judged[k] : "-",
+			k in judged ? findings[k] : "-", k in judged ? fixups[k] : "-"
+	}
+}
+
 # a spend figure in the unit cap is read in: millions of tokens, or percent of the weekly limit where the project
 # calibrated it
 function amount(x) {
@@ -449,11 +485,11 @@ $1 == "M" {
 	sub(/\.meta\.json$/, ".jsonl", path); type[path] = $2; label[path] = $3; role[path] = $3; sub(/:.*/, "", role[path])
 	n = split(path, p, "/"); labels[p[n - 1], $3]; next
 }
-# --agents reads the newest record, where two sessions hold one of a run
+# --agents and --reviews read the newest record, where two sessions hold one of a run
 $1 == "R" && report != "" && $8 < ended[$2] { next }
 $1 == "R" {
 	workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7
-	ended[$2] = $8; next
+	ended[$2] = $8; ready[$2] = $9; found[$2] = $10; fixed[$2] = $11; next
 }
 $1 == "J" { KEPT[run, $2]; next }
 $1 == "U" { if (agent != "") SEEN[agent] = $2; lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
@@ -480,7 +516,9 @@ END {
 			continue
 		k = kindof(q); RUNS[k]++; DONE[k] += status[q] == "completed"
 		if (pr[q] > 0) { OPENED[k]++; PRS[repo[q]] = PRS[repo[q]] " #" pr[q] }
+		if (ready[q] ~ /^(true|false)$/ || workflow[q] == "review-pr" && ready[q] == "-") REV[q] = started[q]
 	}
+	if (report == "reviews") { reviews(); exit }
 	n = split(only, list, " ")
 	for (i = 1; i <= n; i++) {
 		q = list[i]
