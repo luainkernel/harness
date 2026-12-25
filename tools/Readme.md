@@ -230,6 +230,8 @@ mounts the harness through one, a layer's converging copy in place of the harnes
 the `omits` key names left out, each `# <event> (<tools>) hook:` or `adapter`, and then the hooks of each
 `.agents/hooks.json` of those trees, a `hooks` object of the settings' own shape for a command no script
 declares, one of a mount's that names no script under `"$CLAUDE_PROJECT_DIR"` left to the mount's own checkout.
+A header line `# On failure: block` gives the hooks of its script `"onFailure": "block"`, those of a script of a
+mount run as `[ ! -f <script> ] || bash <script>`, and `# Time limit: <seconds>` gives them `timeout`.
 It sets `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` in `env` too, so that a `cd` ends with its shell call. The
 other keys of the settings stay. Run from the project's root by the bump of the mount, which stages the settings
 with it; with `--check`, which `pre-commit` runs, it names settings that differ and exits 1.

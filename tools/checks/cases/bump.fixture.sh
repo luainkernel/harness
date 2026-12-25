@@ -5,10 +5,10 @@
 #
 # Writes, in the empty directory <dir>, what bump.cases reads: under remote/, the repositories GitHub holds, a
 # harness of the name this checkout's origin gives, whose release v0.1.0 has a hook of old.sh and whose v0.2.0
-# drops it, adds the rule b.md and the hook of new.sh, and has beside them a branch no release holds; a layer
-# over it, example/layer, whose release v0.1.0 mounts the harness at v0.1.0 and whose v0.2.0 at v0.2.0; and the
-# projects, each a checkout <dir>/<name> of a remote example/<name> with its hooks linked and wired as the mount
-# at v0.1.0 writes them:
+# drops it, adds the rule b.md and the hook of new.sh, makes the hook of kept.sh block on failure, and has beside
+# them a branch no release holds; a layer over it, example/layer, whose release v0.1.0 mounts the harness at
+# v0.1.0 and whose v0.2.0 at v0.2.0; and the projects, each a checkout <dir>/<name> of a remote example/<name>
+# with its hooks linked and wired as the mount at v0.1.0 writes them:
 #   project   mounts the harness, its movegate key a gate that passes
 #   plain     the same with no movegate key
 #   bare      plain, a layer that tracks no CLAUDE.md
@@ -67,6 +67,7 @@ commit src/harness v0.1.0 || exit 1
 git -C src/harness checkout -q -b side && file src/harness/side.md 'side\n' && commit src/harness &&
 	git -C src/harness checkout -q master || exit 1
 file src/harness/.agents/rules/b.md 'another rule\n'
+script src/harness/tools/checks/kept.sh '# PreToolUse (Bash) hook: a hook of both releases.\n# On failure: block\nexit 0'
 git -C src/harness rm -q tools/checks/old.sh || exit 1
 script src/harness/tools/checks/new.sh '# Stop hook: the hook of v0.2.0.\nexit 0'
 commit src/harness v0.2.0 && publish src/harness "$name" && git -C src/harness push -q origin side || exit 1

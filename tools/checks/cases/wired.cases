@@ -36,6 +36,56 @@ fails	widened.json mount
 fails	off.json mount
 # a run that names no mount reads the one project_mount gives, no directory of the fixture's, and not the mount beside it
 silent	no-guard.json
+# a hook whose header says what a failure and a wait do is held to the form and the keys settings.sh writes, a hook
+# of a mount that blocks on failure behind the test of its file, and a hook no header declares may carry
+# onFailure block and a positive timeout
+# cwd: keyed
+silent	good.json mount
+silent	dirarg.json mount
+silent	own.json mount
+# any other test, what follows the script, no test where there is to be one and a test where there is to be none
+# env: BASH_ENV=../named.sh
+# env: ONLY=wired: plain.json does not run mount/tools/checks/e-guard.sh at PreToolUse on Write Edit, as its header declares
+fails	plain.json mount
+# env: ONLY=wired: tested.json does not run mount/tools/checks/e-guard.sh at PreToolUse on Write Edit, as its header declares
+fails	tested.json mount
+# env: ONLY=wired: true.json does not run mount/tools/checks/e-guard.sh at PreToolUse on Write Edit, as its header declares
+fails	true.json mount
+# env: ONLY=wired: unnegated.json does not run mount/tools/checks/e-guard.sh at PreToolUse on Write Edit, as its header declares
+fails	unnegated.json mount
+# env: ONLY=wired: behind.json does not run mount/tools/checks/f-guard.sh at PreToolUse on Agent, as its header declares
+fails	behind.json mount
+# a key the header declares left out, or at another value
+# env: ONLY=wired: unfailed.json runs tools/checks/a-guard.sh at PreToolUse with {"timeout":30}, and its header declares {"onFailure":"block","timeout":30}
+fails	unfailed.json mount
+# env: ONLY=wired: unlimited.json runs tools/checks/a-guard.sh at PreToolUse with {"onFailure":"block"}, and its header declares {"onFailure":"block","timeout":30}
+fails	unlimited.json mount
+# env: ONLY=wired: longer.json runs tools/checks/a-guard.sh at PreToolUse with {"onFailure":"block","timeout":31}, and its header declares {"onFailure":"block","timeout":30}
+fails	longer.json mount
+# each hook that runs a script is held, a second copy of one that lacks a key among them
+# env: ONLY=wired: doubled.json runs tools/checks/a-guard.sh at PreToolUse with {"timeout":30}, and its header declares {"onFailure":"block","timeout":30}
+fails	doubled.json mount
+# env: ONLY=wired: allow.json carries onFailure "allow" on a hook, and block is the one value accepted\nwired: allow.json runs mount/tools/checks/e-guard.sh at PreToolUse with {"onFailure":"allow"}, and its header declares {"onFailure":"block"}
+fails	allow.json mount
+# a key that runs a hook in the background, a value no key takes and a key no header declares, on any hook
+# env: ONLY=wired: rewake.json carries asyncRewake on a hook, the key that runs one in the background, where it refuses no call
+fails	rewake.json mount
+# env: ONLY=wired: ownfailure.json carries onFailure "allow" on a hook, and block is the one value accepted
+fails	ownfailure.json mount
+# env: ONLY=wired: ownzero.json carries timeout 0 on a hook, and a positive number of seconds is the value it takes
+fails	ownzero.json mount
+# env: ONLY=wired: owntext.json carries timeout "5" on a hook, and a positive number of seconds is the value it takes
+fails	owntext.json mount
+# env: ONLY=wired: ownonce.json carries once on a hook, a key that no header declares
+fails	ownonce.json mount
+# a guarded hook run at an event its header does not declare is read as the script it runs
+# env: ONLY=wired: moved.json runs mount/tools/checks/e-guard.sh at Stop, which its header does not declare: write "# Stop (<tools>) hook:" in that header
+fails	moved.json mount
+# a value that the line of a header does not take is named, and nothing beside it
+# cwd: badvalue
+# env: ONLY=wired: the header of tools/checks/a-guard.sh says "# On failure: allow", and "# On failure:" takes block\nwired: the header of tools/checks/b-guard.sh says "# Time limit: 0", and "# Time limit:" takes a positive whole number of seconds\nwired: the header of tools/checks/c-guard.sh says "# Time limit: 1.5", and "# Time limit:" takes a positive whole number of seconds
+fails	none.json
+# env:
 # a layer's copy of a hook of the mount that its converging key lists stands for the mount's, which is not held
 # cwd: converging/listed
 silent	listed.json mount

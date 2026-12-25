@@ -12,7 +12,9 @@
 # the settings run at an event no header declares, and twice/, a hook that
 # declares two events, under omits/ the projects of omits-hooks.sh, events/, a hook at each event the
 # harness's scripts declare, and misspelled/, hooks of tools/checks and .claude/hooks at a word that is no
-# event. Under hooked/ are the checkouts of hook.sh, and in hooked/layered/ unwired.json, its settings without
+# event, keyed/, hooks that say what a failure and a wait do, with the settings that run them as settings.sh writes
+# them and, for each of its other files, those settings with one thing changed, and badvalue/, hooks whose two
+# lines hold a value they do not take. Under hooked/ are the checkouts of hook.sh, and in hooked/layered/ unwired.json, its settings without
 # stage-guard.sh, a hook of the harness under the layer, and copy.sh, which a case names as its BASH_ENV to
 # run the copy of the check that COPY names.
 # Beside them a|&.json, a settings file that sets env, and named.sh, which a case names as its BASH_ENV.
@@ -82,6 +84,60 @@ jq -nc --argjson a "$(at PreToolUse Bash)" '{hooks: $a}' > twice/first.json
 jq -nc --argjson b "$(at PostToolUse 'Write|Edit')" '{hooks: $b}' > twice/second.json
 jq -nc --argjson a "$(at PreToolUse Bash)" --argjson b "$(at PostToolUse 'Write|Edit')" '{hooks: ($a + $b)}' > twice/both.json
 jq -nc --argjson a "$(at PreToolUse Bash)" --argjson b "$(at PostToolUse Write)" '{hooks: ($a + $b)}' > twice/narrow.json
+
+# keyed/, a-guard.sh, the project's, which blocks on failure and has a limit, and of its mount e-guard.sh, which
+# blocks on failure, and f-guard.sh, which has a limit alone
+mkdir keyed && cd keyed || exit 1
+script tools/checks/a-guard.sh '# PreToolUse (Bash) hook: a guard of a shell call.
+# On failure: block
+# Time limit: 30'
+script mount/tools/checks/e-guard.sh '# PreToolUse (Write and Edit) hook: a guard of a write.
+# On failure: block'
+script mount/tools/checks/f-guard.sh '# PreToolUse (Agent) hook: a guard of an agent.
+# Time limit: 5'
+jq -n 'def under: "\"$CLAUDE_PROJECT_DIR/\(.)\"";
+	def group($matcher; $hook): {matcher: $matcher, hooks: [{type: "command"} + $hook]};
+	"mount/tools/checks/e-guard.sh" as $e |
+	{hooks: {PreToolUse: [
+		group("Bash"; {command: ("bash " + ("tools/checks/a-guard.sh" | under)), onFailure: "block", timeout: 30}),
+		group("Write|Edit"; {command: ("[ ! -f " + ($e | under) + " ] || bash " + ($e | under)), onFailure: "block"}),
+		group("Agent"; {command: ("bash " + ("mount/tools/checks/f-guard.sh" | under)), timeout: 5})]}}' > good.json || exit 1
+# <file>.json is good.json changed by <filter>, where a, e and f are the hooks of the three scripts and own a hook
+# no header declares, at an event of its own
+while IFS=$'\t' read -r file filter; do
+	jq "def a: .hooks.PreToolUse[0].hooks[0]; def e: .hooks.PreToolUse[1].hooks[0]; def f: .hooks.PreToolUse[2].hooks[0];
+		def own(keys): .hooks.PostToolUse = [{hooks: [{type: \"command\", command: \"echo own\"} + keys]}];
+		$filter" good.json > "$file.json" || exit 1
+done <<'CHANGES'
+dirarg	e.command += " \"$CLAUDE_PROJECT_DIR\""
+plain	e.command |= sub("^\\[.*\\|\\| "; "")
+tested	e.command |= sub("e-guard[.]sh\" \\]"; "gone.sh\" ]")
+true	e.command += " || true"
+unnegated	e.command |= sub("\\[ ! -f"; "[ -f")
+unfailed	del(a.onFailure)
+unlimited	del(a.timeout)
+longer	a.timeout = 31
+doubled	.hooks.PreToolUse += [{matcher: "Bash", hooks: [a | del(.onFailure)]}]
+allow	e.onFailure = "allow"
+rewake	a.asyncRewake = true
+behind	f.command = "[ ! -f \"$CLAUDE_PROJECT_DIR/mount/tools/checks/f-guard.sh\" ] || " + f.command
+moved	.hooks.Stop = [{hooks: [e]}]
+own	own({onFailure: "block", timeout: 0.5})
+ownfailure	own({onFailure: "allow"})
+ownzero	own({timeout: 0})
+owntext	own({timeout: "5"})
+ownonce	own({once: true})
+CHANGES
+cd .. || exit 1
+
+mkdir badvalue && cd badvalue || exit 1
+script tools/checks/a-guard.sh '# PreToolUse (Bash) hook: a guard of a shell call.
+# On failure: allow'
+script tools/checks/b-guard.sh '# PreToolUse (Write) hook: a guard of a write.
+# Time limit: 0'
+script tools/checks/c-guard.sh '# PreToolUse (Agent) hook: a guard of an agent.
+# Time limit: 1.5'
+echo '{"hooks":{}}' > none.json && cd .. || exit 1
 
 # an event, a matcher, a script and whether the hook is handed "$CLAUDE_PROJECT_DIR", a tab apart
 entries=$(printf '%s\t%s\t%s\t%s\n' \

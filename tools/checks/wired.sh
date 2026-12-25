@@ -8,20 +8,24 @@
 # edit that adds lines alone, "disableAllHooks", a matcher or "async", turns every guard off. Takes the
 # settings, default .claude/settings.json, read from the top of the checkout, and names a file that
 # does not parse as a JSON object, one that sets disableAllHooks or an env other than the one settings.sh
-# writes, a hook that carries a key but type and command, as async and timeout keep it from blocking, each hook
-# a script of tools/checks or .claude/hooks declares in its header, "# <event> (<tools>) hook:" or "adapter",
-# that no hook of that event runs as bash "$CLAUDE_PROJECT_DIR/<script>", with no argument but "$CLAUDE_PROJECT_DIR", under
-# matchers that take each tool, or each source of a session's start, it names, or every one where it
-# names none, a header that declares more than one held at each, each script of .claude/hooks whose
+# writes, a hook that carries a key but type, command, onFailure and timeout, async among them, which runs it in
+# the background, where it refuses no call, an onFailure but block, a timeout that is no positive number, each
+# hook a script of tools/checks or .claude/hooks declares in its header, "# <event> (<tools>) hook:" or
+# "adapter", that no hook of that event runs as settings.sh writes it (hook_entry), with no argument but
+# "$CLAUDE_PROJECT_DIR", under matchers that take each tool, or each source of a session's start, it names, or
+# every one where it names none, a header that declares more than one held at each, each such hook whose
+# onFailure or timeout is not what the header declares, each script of .claude/hooks whose
 # header declares none, or that declares a word that is no event Claude Code runs a hook at (hooks.sh), each
 # of tools/checks whose header opens a line with an event, "# Stop:", and declares none, and each event the
 # settings run one of these scripts at that its header does not declare. Run
 # from the root of a project that mounts the harness, it reads the scripts of the mount too, the second
 # argument, default the path project_mount gives, and, where that is a layer, those of the harness under it
 # (project_chain), a script a layer's copy stands for, aside at the events it declares, or the project's omits
-# key names (hook_scripts), and each is run as bash "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's
-# settings leave out of what its mounts declare is named there. An omits key that names a script it may not
-# leave out is named alone (hook_refused). Exits 1 when it names one, silent otherwise. In the harness's own
+# key names (hook_scripts), and each is run from "$CLAUDE_PROJECT_DIR/<mount>/<script>": a hook a project's
+# settings leave out of what its mounts declare is named there. A hook no header declares, one of the project's
+# .agents/hooks.json, may carry onFailure block and a positive timeout. An omits key that names a script it may
+# not leave out, and a header value that "# On failure:" or "# Time limit:" does not take, are named alone
+# (hook_refused). Exits 1 when it names one, silent otherwise. In the harness's own
 # repository gh_proved lists this script, the Checks workflow, its action and the two release workflows in place
 # of the settings, which it still lists for a project; .claude/settings.local.json, which nothing checks, it
 # lists for both.
@@ -36,7 +40,15 @@ hook_refused wired "$mount" || exit 1
 
 named=$(jq -r 'if has("disableAllHooks") then "sets disableAllHooks, which turns every hook off" else empty end,
 	if has("env") and .env != {CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: "1"} then "sets env, which reaches the variables a guard reads, HARNESS_JUDGED among them" else empty end,
-	(.hooks[]?[]?.hooks[]? | keys - ["type", "command"] | .[] | "carries \(.) on a hook, which keeps it from blocking")' "$settings")
+	(.hooks[]?[]?.hooks[]? | to_entries[] | .key as $key | .value as $value |
+		if $key == "type" or $key == "command" then empty
+		elif $key == "onFailure" then select($value != "block") |
+			"carries onFailure \($value | tojson) on a hook, and block is the one value accepted"
+		elif $key == "timeout" then select($value | type != "number" or . <= 0) |
+			"carries timeout \($value | tojson) on a hook, and a positive number of seconds is the value it takes"
+		elif $key == "async" or $key == "asyncRewake" then
+			"carries \($key) on a hook, the key that runs one in the background, where it refuses no call"
+		else "carries \($key) on a hook, a key that no header declares" end)' "$settings")
 
 # whether a line of the header of <script> opens with an event as a declaration does, "# Stop:" or
 # "# PreToolUse (Bash) gate:", so that the header reads as a hook's and declares none
@@ -56,15 +68,22 @@ while IFS=$'\t' read -r script copy; do
 			named="$named${named:+$'\n'}cannot run $script at $event, which its header declares and Claude Code runs no hook at"
 			continue
 		fi
-		jq -e --arg event "$event" --arg command "bash \"\$CLAUDE_PROJECT_DIR/$script\"" --arg tools "$tools" '
+		unrun="does not run $script at $event${tools:+ on $tools}, as its header declares"
+		found=$(jq -r --arg event "$event" --arg script "$script" --argjson want "$(hook_entry "$script" -)" \
+			--arg tools "$tools" --arg unrun "$unrun" '
 			def takes($t): (.matcher // "") as $m | $m == "" or $m == "*" or
 				($t != "*" and (try ($t | test("^(" + $m + ")$")) catch false));
-			[.hooks[$event][]? | select(any(.hooks[]?; .type == "command" and
-				(.command == $command or .command == $command + " \"$CLAUDE_PROJECT_DIR\"")))] as $runs
+			def runs: .type == "command" and
+				(.command == $want.command or .command == $want.command + " \"$CLAUDE_PROJECT_DIR\"");
+			def held: {onFailure, timeout} | with_entries(select(.value != null));
+			[.hooks[$event][]? | select(any(.hooks[]?; runs))] as $runs
 			| ($tools | split(" ") | map(select(. != ""))) as $named
 			| (if $named == [] then ["*"] else $named end) as $taken
-			| ($runs != []) and all($taken[]; . as $t | any($runs[]; takes($t)))' "$settings" > /dev/null ||
-			named="$named${named:+$'\n'}does not run $script at $event${tools:+ on $tools}, as its header declares"
+			| (if ($runs != []) and all($taken[]; . as $t | any($runs[]; takes($t))) then empty else $unrun end),
+				($runs[].hooks[] | select(runs and held != ($want | held)) |
+					"runs \($script) at \($event) with \(held | tojson), and its header declares \($want | held | tojson)")' \
+			"$settings") || found=$unrun
+		[ -z "$found" ] || named="$named${named:+$'\n'}$found"
 	done <<< "$declared"
 done < <(hook_scripts "$mount")
 

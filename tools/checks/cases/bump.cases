@@ -30,8 +30,8 @@ status 1	../token.unreviewed
 # env: STUB_REVIEW=success
 # the green path: a commit of the mount and what the harness writes on a branch, the checkout left as it was, the
 # worktree gone and the push for the session to run
-# env: AFTER=git log -1 --format=%s bump_harness_v0.2.0; git diff --name-only master bump_harness_v0.2.0; git status --porcelain; git worktree list | wc -l; git ls-remote --heads origin | grep -c bump
-# env: EXPECT=bump: the gate of a move passed: git log -1 --format=%s\nbump: example/project moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./project push origin bump_harness_v0.2.0\nharness: the mount pins the release v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nharness\n1\n0
+# env: AFTER=git log -1 --format=%s bump_harness_v0.2.0; git diff --name-only master bump_harness_v0.2.0; git status --porcelain; git worktree list | wc -l; git ls-remote --heads origin | grep -c bump; git show bump_harness_v0.2.0:.claude/settings.json | jq -r '.hooks.PreToolUse[].hooks[] | select(.command | endswith("kept.sh\"")) | .onFailure, .command'
+# env: EXPECT=bump: the gate of a move passed: git log -1 --format=%s\nbump: example/project moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./project push origin bump_harness_v0.2.0\nharness: the mount pins the release v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nharness\n1\n0\nblock\n[ ! -f "$CLAUDE_PROJECT_DIR/harness/tools/checks/kept.sh" ] || bash "$CLAUDE_PROJECT_DIR/harness/tools/checks/kept.sh"
 silent	../token.green
 # a second run for the same release finds the branch, pushed or not, and the open pull request
 # env: AFTER=git worktree list | wc -l

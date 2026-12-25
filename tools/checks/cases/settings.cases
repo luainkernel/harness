@@ -86,6 +86,19 @@ silent	--check expected.json
 # cwd: twice
 silent	--check expected.json
 fails	--check first.json
+# a header that says what a failure and a wait do gives its hooks onFailure and timeout: a script of a mount that
+# blocks on failure runs behind the test of its file, one of the project and a limit alone run plain, and the copy
+# a converging key lists gives the keys of its own header
+# cwd: keyed
+silent	--check expected.json mount
+# env: BASH_ENV=../show.sh
+# env: EXPECT=expected.json
+# env: SHOW=fresh.json
+silent	fresh.json mount
+# env: BASH_ENV=
+# a value that neither line takes writes nothing
+# cwd: badvalue
+fails	out.json
 # a hook of the mount the omits key names, under tools/checks or .claude/hooks, is left out of the list, the
 # project's own script of that name kept and a rule's and a skill's name read as no hook's, and a list that lacks
 # a hook the key does not name is still refused

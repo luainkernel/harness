@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of
-# Claude Code, which the settings of the project must run.
+# Sourced by wired.sh and settings.sh, after project.sh, and by bump.sh: what a script declares in its header as
+# a hook of Claude Code, which the settings of the project must run.
 
 # the events Claude Code runs a hook at, as its hooks reference lists them (code.claude.com/docs/en/hooks): a
 # header that opens with another word declares a hook that nothing runs
@@ -12,6 +12,10 @@ PermissionRequest PermissionDenied PostToolUse PostToolUseFailure PostToolBatch 
 SubagentStart SubagentStop TaskCreated TaskCompleted Stop StopFailure Interrupt TeammateIdle
 InstructionsLoaded ConfigChange CwdChanged DirectoryAdded FileChanged WorktreeCreate WorktreeRemove
 PreCompact PostCompact PreModelSwitch PostModelSwitch Elicitation ElicitationResult SessionEnd'
+
+# a jq filter from the command of a hook to what that command runs: the test hook_entry puts ahead of a
+# script of a mount taken off
+hook_run='sub("^\\[ ! -f \"[^\"]*\" \\] \\|\\| "; "")'
 
 # the scripts of a project that may declare a hook, those of tools/checks and .claude/hooks, a line
 # "<script><tab><copy>" each: the project's own and then those of each mount it loads (project_chain),
@@ -48,10 +52,12 @@ hook_scripts() {
 
 # a line, after "<caller>: ", for each script the omits key names that hook_scripts may not leave out, one that
 # is no hook of the mount <mount> or of the harness under it (project_chain), a path to one among them, so that
-# an entry goes once the hook does, or a hook of the name of one of harness_gates, in either directory; status 1
-# where it names one. A name that does not end in .sh is a rule's, a skill's or an agent's (unlinked.sh)
+# an entry goes once the hook does, or a hook of the name of one of harness_gates, in either directory, and for
+# each hook whose header gives "# On failure:" a value other than block, or "# Time limit:" one that is no
+# positive whole number; status 1 where it names one. A name that does not end in .sh is a rule's, a skill's or
+# an agent's (unlinked.sh)
 hook_refused() {
-	local name level script why status=0
+	local name level script why key value takes line status=0
 	local -a names
 	read -ra names <<< "$(project_conf omits)"
 	for name in "${names[@]}"; do
@@ -67,7 +73,42 @@ hook_refused() {
 		echo "$1: the omits key of .agents/harness.conf names $name, $why"
 		status=1
 	done
+	while IFS=$'\t' read -r script _; do
+		[ -n "$(hook_declared "$script")" ] || continue
+		for key in 'On failure=block=block' 'Time limit=[1-9][0-9]*=a positive whole number of seconds'; do
+			IFS='=' read -r name value takes <<< "$key"
+			line=$(hook_line "$script" "$name")
+			[[ -z $line || $line =~ ^"# $name: "$value$ ]] && continue
+			echo "$1: the header of $script says \"$line\", and \"# $name:\" takes $takes"
+			status=1
+		done
+	done < <(hook_scripts "$2")
 	return $status
+}
+
+# the lines of the header of the script <script> that open with "# <name>:", nothing where it holds none
+hook_line() {
+	awk -v opening="# $2:" 'NR > 1 && !/^#/ { exit } index($0, opening) == 1' "$1"
+}
+
+# the hook the settings run the script <script> as, a JSON object: bash "$CLAUDE_PROJECT_DIR/<script>", handed
+# "$CLAUDE_PROJECT_DIR" where <dir> is dir, with onFailure where its header says "# On failure: block" and the
+# timeout its "# Time limit: <seconds>" gives, both as hook_refused holds them. A script of a mount that blocks
+# on failure runs only where its file is, [ ! -f <script> ] || bash <script>: over an empty mount, or one older
+# than the settings, the hook would else refuse each call, the one that fills the mount among them
+hook_entry() {
+	local command="bash \"\$CLAUDE_PROJECT_DIR/$1\"" failure limit
+	[ "$2" != dir ] || command+=' "$CLAUDE_PROJECT_DIR"'
+	failure=$(hook_line "$1" 'On failure')
+	limit=$(hook_line "$1" 'Time limit')
+	[ -z "$failure" ] || case $1 in
+		tools/checks/*|.claude/hooks/*) ;;
+		*) command="[ ! -f \"\$CLAUDE_PROJECT_DIR/$1\" ] || $command" ;;
+	esac
+	jq -nc --arg command "$command" --arg failure "${failure##* }" --arg limit "${limit##* }" \
+		'{type: "command", command: $command}
+		+ if $failure == "" then {} else {onFailure: $failure} end
+		+ if $limit == "" then {} else {timeout: ($limit | tonumber)} end'
 }
 
 # the events the header of the script <script> declares, a line for each "# <event> (<tools>) hook:" or
