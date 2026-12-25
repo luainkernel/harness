@@ -14,6 +14,7 @@ status 1	delete-branch luainkernel/harness b key
 status 1	release-publish luainkernel/harness 1 v0.1.0 key
 status 1	release-tag luainkernel/harness v0.1.0 4444444444444444444444444444444444444444 key
 status 1	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key
+status 1	new-files luainkernel/harness 1 key
 # each argument a route refuses before any lookup, its usage, exit 2: a count other than its own, a
 # repository with no owner, a number, a head, a branch or a tag of another form
 status 2	merge luainkernel/harness 1 4444444444444444444444444444444444444444
@@ -32,6 +33,9 @@ status 2	release-tag luainkernel v0.1.0 4444444444444444444444444444444444444444
 status 2	release-tag luainkernel/harness v0.1.0 master key
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444
 status 2	agent-review luainkernel/harness 4444444444444444444444444444444444444444 key key
+status 2	new-files luainkernel/harness 1
+status 2	new-files luainkernel 1 key
+status 2	new-files luainkernel/harness x key
 # under a gh that sends a merge and answers no lookup but of the harness.conf of example/replaced, which
 # replaces the merge convention, and of example/kept, which holds none, a merge the guard does not judge goes
 # through: from a project that keeps the convention the guard judges each, and from one that replaces it each
@@ -51,4 +55,38 @@ named	release-tag example/harness v0.2.0 444444444444444444444444444444444444444
 status 1	release-tag example/harness v0.2.0 5555555555555555555555555555555555555555 key
 status 1	release-tag example/harness v0.2.0 6666666666666666666666666666666666666666 key
 status 1	release-tag example/project v0.2.0 4444444444444444444444444444444444444444 key
-
+# new-files sets the status where one run of the repository read every file the pull request adds, each at its
+# blob, and refused none, the newest such run deciding: a head that adds a part of what a run read takes it, and
+# one that adds no file takes none, both exit 0
+# env: CLAUDE_CONFIG_DIR=../claude
+# cwd: mounted
+named	new-files example/new 1 key
+named	new-files example/new 8 key
+named	new-files example/new 9 key
+named	new-files example/new 5 key
+status 1	new-files example/new 4 key
+status 1	new-files example/new 6 key
+# with no such run it prints the call that reads them and exits 1: a file no run read, one read at another blob,
+# one only a run of another repository read and one whose reader answered nothing
+fails	new-files example/new 2 key
+fails	new-files example/new 3 key
+fails	new-files example/new 7 key
+fails	new-files example/new 10 key
+# env: BASH_ENV=../printed.sh
+# env: EXPECT=/tools/new-files.js", args: {"github":"example/new","checkout":"
+fails	new-files example/new 2 key
+# env: EXPECT=","mount":"harness","files":[{"blob":"78981922613b2afb6025042ff6bd878ac1994e85","path":"tools/a.sh"},{"blob":"f2ad6c76f0115a6ba5b00456a849810e7ec0af20","path":"tools/c.sh"}]}})
+fails	new-files example/new 2 key
+# env: BASH_ENV=
+# env: EXPECT=
+# and prints none from a checkout that holds no harness for a reader to read
+# cwd: kept
+status 1	new-files example/new 2 key
+# or that holds none of the files, which each reader would refuse
+# cwd: unfetched
+status 1	new-files example/new 2 key
+# a mount through a layer is the layer's, whose files a reader reads too
+# cwd: layered
+# env: BASH_ENV=../printed.sh
+# env: EXPECT=,"mount":"harness",
+fails	new-files example/new 2 key

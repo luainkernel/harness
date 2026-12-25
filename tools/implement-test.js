@@ -3,7 +3,7 @@
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
-// Runs implement.js, land.js or review.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
+// Runs implement.js, land.js, review.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
 const fs = require('fs')
 const path = require('path')
@@ -14,11 +14,12 @@ const workflows = {
   implement: ['implement-issue/implement.js', { issue: 1, effort: 'low' }],
   land: ['implement-issue/land.js', { pr: 1, permission: 'p' }],
   review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0' }],
+  'new-files': ['../../tools/new-files.js', { checkout: '/repo', mount: 'harness', files: [{ blob: 'b1', path: 'tools/a.sh' }] }],
 }
 const [script, named] = workflows[answers.workflow || 'implement']
 // the Workflow tool runs a script as the body of an async function, so it may return and await at its top
 const compile = file => new (Object.getPrototypeOf(async function () {}).constructor)(
-  'args', 'agent', 'workflow', 'log', 'phase', fs.readFileSync(file, 'utf8').replace(/^export /m, ''))
+  'args', 'agent', 'workflow', 'log', 'phase', 'parallel', fs.readFileSync(file, 'utf8').replace(/^export /m, ''))
 const run = compile(path.join(skills, script))
 const args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...named, ...answers.args }
 // what the run hands an agent, its prompt, or a nested review, its arguments as JSON, lacks of the strings
@@ -61,7 +62,8 @@ const workflow = async (options, reviewArgs) => {
   return review
 }
 // a run that throws, a launch the script refuses among them, has its message for its why
-run(args, agent, workflow, () => {}, () => {}).catch(e => ({ why: e.message })).then(result => {
+const parallel = thunks => Promise.all(thunks.map(thunk => thunk()))
+run(args, agent, workflow, () => {}, () => {}, parallel).catch(e => ({ why: e.message })).then(result => {
   const why = result.why || '', want = answers.why || ''
   if (want ? !why.startsWith(want) : why) {
     console.log(why || 'no why')
