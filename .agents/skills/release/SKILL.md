@@ -20,11 +20,15 @@ the release `<the repository's name> <tag>` of the commit that the tag names: th
 `BREAKING CHANGE:` first, then the open `severity: high` issues, the contributors and the full changelog, and,
 of a private one, the release of the public one it holds.
 
-A person starts it: a maintainer of the repository asks for the release or for the bump that needs it, in
-his own words, and that order covers one release. The session never starts one itself, not for the end of a
-batch of merges, nor for a merge that unblocks work, nor for one that closes an issue labelled
-`severity: high`: it says that a release is ready, what it would carry and which `severity: high` issues it
-closes, at once for one of those, and waits.
+A session starts it itself, with no order asked, where merged work that no release holds yet stops work of
+its own or of another session or project: a branch whose merge needs the mount moved to it, a fix that a
+project waits for. Its report names what was stopped.
+
+Where nothing is stopped, a person starts it: a maintainer of the repository asks for the release or for the
+bump that needs it, in his own words, and that order covers one release. The session starts none for the end of
+a batch of merges, nor for a merge that closes an issue labelled `severity: high` and stops no work: it says
+that a release is ready, what it would carry and which `severity: high` issues it closes, at once for one of
+those, and goes on with its work.
 
 A patch release's cut is the trunk's tip, the commit the last merge put there, and every project's mount
 moves to its tag. A minor release closes the milestone of the planned work it
@@ -51,7 +55,7 @@ run by hand that failed is started again, and passes, or is deleted, before the 
 version once it is released.
 
 The release ends with the propagate skill, which the session that pushed the tag runs in the same turn that
-finds the release published: the order for the release covers the bumps to it. The report carries the notes
+finds the release published: what started the release covers the bumps to it. The report carries the notes
 whole, as the release holds them, and what that skill reports.
 
 # 1. The milestone
