@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the projects bump.fixture.sh writes, each case the arguments bump.sh runs with, the token file named for
+# the case, which is what a failure prints, and BASH_ENV=lines.sh
+# holding the lines it says what it did and the writes it asks for to EXPECT, after what BEFORE does and with what
+# AFTER prints: it reads `silent` where they are the lines and the exit 0, `status 1` where they are and the
+# exit 1, `named` or `fails` where they differ
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=../lines.sh
+# env: GIT_CONFIG_GLOBAL=/dev/null
+# env: GIT_ALLOW_PROTOCOL=file
+# env: GIT_AUTHOR_NAME=cases
+# env: GIT_AUTHOR_EMAIL=cases@example.invalid
+# env: GIT_COMMITTER_NAME=cases
+# env: GIT_COMMITTER_EMAIL=cases@example.invalid
+# args
+
+# cwd: project
+# a remote spelled for SSH is read over HTTPS with the token, here where neither is allowed
+# env: BEFORE=git remote set-url origin git@github.com:example/project.git
+# env: AFTER=git remote set-url origin ../remote/example/project.git
+# env: EXPECT=fatal: transport 'https' not allowed\nbump: cannot fetch master
+status 1	../token.ssh
+# env: BEFORE=
+# a release that carries no agent-review status starts nothing
+# env: STUB_REVIEW=failure
+# env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l
+# env: EXPECT=bump: v0.2.0, which v0.2.0 of example/harness names, carries no agent-review status\nmaster\n1
+status 1	../token.unreviewed
+# env: STUB_REVIEW=success
+# the green path: a commit of the mount and what the harness writes on a branch, the checkout left as it was, the
+# worktree gone and the push for the session to run
+# env: AFTER=git log -1 --format=%s bump_harness_v0.2.0; git diff --name-only master bump_harness_v0.2.0; git status --porcelain; git worktree list | wc -l; git ls-remote --heads origin | grep -c bump
+# env: EXPECT=bump: the gate of a move passed: git log -1 --format=%s\nbump: example/project moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./project push origin bump_harness_v0.2.0\nharness: the mount pins the release v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nharness\n1\n0
+silent	../token.green
+# a second run for the same release finds the branch, pushed or not, and the open pull request
+# env: AFTER=git worktree list | wc -l
+# env: EXPECT=bump: the branch bump_harness_v0.2.0 is here already, so nothing starts\n1
+silent	../token.again
+# env: BEFORE=git push -q origin bump_harness_v0.2.0; git branch -qD bump_harness_v0.2.0
+# env: EXPECT=bump: the branch bump_harness_v0.2.0 is on origin already, so nothing starts\n1
+silent	../token.origin
+# env: BEFORE=printf '[{"html_url": "https://github.com/example/project/pull/1"}]' > ../data/example/project/pulls
+# env: EXPECT=bump: https://github.com/example/project/pull/1 is open from bump_harness_v0.2.0, so nothing starts\n1
+silent	../token.pull
+# env: BEFORE=
+
+# cwd: current
+# a trunk that pins the release has nothing to move
+# env: EXPECT=bump: origin/master pins harness at v0.2.0 or past it, so nothing moves\n1
+silent	../token.current
+
+# cwd: past
+# a trunk that pins past the release has nothing to move
+# env: EXPECT=bump: origin/master pins harness at v0.2.0 or past it, so nothing moves\n1
+silent	../token.past
+
+# cwd: aside
+# a pin the release does not hold would lose commits
+# env: EXPECT=bump: v0.2.0 of example/harness does not hold side, which origin/master pins at harness\n1
+status 1	../token.aside
+
+# cwd: plain
+# a project that names no gate of a move leaves it to the checks of the pull request
+# env: AFTER=git worktree list | wc -l
+# env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/plain moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./plain push origin bump_harness_v0.2.0\n1
+silent	../token.plain
+
+# cwd: gate
+# a gate that fails leaves its log, no branch nor worktree, and the write of the issue, which names the step
+# env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l; grep 'the gate says' .git/bump/bump_harness_v0.2.0.log; head -n 2 .git/bump/bump_harness_v0.2.0.md; grep -c "$here" .git/bump/bump_harness_v0.2.0.md; grep -c '^    ```' .git/bump/bump_harness_v0.2.0.md
+# env: EXPECT=the gate says no\nbump: the move of harness to v0.2.0 failed at the gate, bash tools/gate.sh; its log is ./gate/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/gate/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./gate/.git/bump/bump_harness_v0.2.0.md\nmaster\n1\nthe gate says no\n> [!NOTE]\n> This issue was written by an LLM, not a human.\n0\n1
+status 1	../token.gate
+# a second failure of the move adds its log to the issue that is open under its title, not to a pull request
+# env: BEFORE=printf '[{"number": 6, "title": "bump: harness to v0.2.0 fails", "pull_request": {}}, {"number": 7, "title": "bump: harness to v0.2.0 fails"}]' > ../data/example/gate/issues
+# env: AFTER=head -n 2 .git/bump/bump_harness_v0.2.0.md
+# env: EXPECT=the gate says no\nbump: the move of harness to v0.2.0 failed at the gate, bash tools/gate.sh; its log is ./gate/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\ngh api repos/example/gate/issues/7/comments -F body=@./gate/.git/bump/bump_harness_v0.2.0.md\n> [!NOTE]\n> This comment was written by an LLM, not a human.
+status 1	../token.gate-again
+# env: BEFORE=
+
+# cwd: drop
+# a hook wired by hand, at two events, a tool added to a matcher and an inline command are named and fail the move;
+# the hook of a script the release removed goes with no word
+# env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l
+# env: EXPECT=bump: the hook of PreToolUse on Bash that the settings at v0.2.0 drop: bash "$CLAUDE_PROJECT_DIR"/tools/live.sh hook\nbump: the hook of PreToolUse on Read that the settings at v0.2.0 drop: bash "$CLAUDE_PROJECT_DIR/harness/tools/checks/kept.sh"\nbump: the hook of Stop that the settings at v0.2.0 drop: bash "$CLAUDE_PROJECT_DIR"/tools/live.sh hook\nbump: the hook of Stop that the settings at v0.2.0 drop: cd "$CLAUDE_PROJECT_DIR" && [ -d harness ]\nbump: the move of harness to v0.2.0 failed at the hooks; its log is ./drop/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/drop/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./drop/.git/bump/bump_harness_v0.2.0.md\nmaster\n1
+status 1	../token.hooks
+# --keep leaves the worktree and the branch for the fix by hand, and a next run finds them
+# env: AFTER=git -C scratch/wt/bump_harness_v0.2.0 status --porcelain | wc -l
+# env: EXPECT=bump: the hook of PreToolUse on Bash that the settings at v0.2.0 drop: bash "$CLAUDE_PROJECT_DIR"/tools/live.sh hook\nbump: the hook of PreToolUse on Read that the settings at v0.2.0 drop: bash "$CLAUDE_PROJECT_DIR/harness/tools/checks/kept.sh"\nbump: the hook of Stop that the settings at v0.2.0 drop: bash "$CLAUDE_PROJECT_DIR"/tools/live.sh hook\nbump: the hook of Stop that the settings at v0.2.0 drop: cd "$CLAUDE_PROJECT_DIR" && [ -d harness ]\nbump: the worktree of bump_harness_v0.2.0 is kept at ./drop/scratch/wt/bump_harness_v0.2.0; remove it and the branch to run the move again\nbump: the move of harness to v0.2.0 failed at the hooks; its log is ./drop/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/drop/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./drop/.git/bump/bump_harness_v0.2.0.md\n3
+status 1	--keep ../token.keep
+# env: AFTER=
+# env: EXPECT=bump: the branch bump_harness_v0.2.0 in ./drop/scratch/wt/bump_harness_v0.2.0 is here already, so nothing starts
+silent	../token.kept
+
+# cwd: own
+# a writer of the harness that names what it leaves fails the move at its step
+# env: EXPECT=bump: the move of harness to v0.2.0 failed at the files the harness writes; its log is ./own/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/own/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./own/.git/bump/bump_harness_v0.2.0.md
+status 1	../token.own
+
+# cwd: refused
+# a commit the hooks of the project refuse fails the move
+# env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l
+# env: EXPECT=the commit hook refuses\nbump: the move of harness to v0.2.0 failed at the commit; its log is ./refused/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/refused/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./refused/.git/bump/bump_harness_v0.2.0.md\nmaster\n1
+status 1	../token.refused
+
+# cwd: layered
+# behind a layer the run moves the layer, its harness with it, and says which release of the harness that holds;
+# the settings are what that harness writes
+# env: AFTER=git diff --name-only master bump_layer_v0.2.0; git show bump_layer_v0.2.0:.claude/settings.json | grep -c layer/harness/tools/checks/new.sh
+# env: EXPECT=bump: example/layer's release v0.2.0 holds example/harness at v0.2.0\nbump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/layered moves layer from layer-v0.1.0 to v0.2.0 on bump_layer_v0.2.0; push it, as a command of its own:\ngit -C ./layered push origin bump_layer_v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nlayer\n1
+silent	../token.layered
+
+# cwd: layergate
+# a gate that fails behind a layer names the layer's mount in the branch, the title and the log
+# env: EXPECT=bump: example/layer's release v0.2.0 holds example/harness at v0.2.0\nthe gate says no\nbump: the move of layer to v0.2.0 failed at the gate, bash tools/gate.sh; its log is ./layergate/.git/bump/bump_layer_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/layergate/issues -f title='bump: layer to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./layergate/.git/bump/bump_layer_v0.2.0.md\nmaster\n1
+# env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l
+status 1	../token.layergate
+

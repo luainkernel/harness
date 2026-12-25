@@ -24,41 +24,31 @@ one too. The session says that the layer's release is ready, names each project 
 with the others.
 
 A bump already open in a project is moved to the new release, its branch, title and body with it, and no
-second one opens beside it.
+second one opens beside it: the command of section 2 is not run over that project.
 
 # 2. The bump
 
-Each bump is a harness pull request of its project, made in a worktree created for it from the project's
-default branch. It carries the mount at the release's tag, the files the scripts below write from it, and
-what section 3 has it fix:
+Each bump is a harness pull request of its project, started by one command from a checkout of the project:
 
-    git -C <worktree>/<mount> fetch origin --tags && git -C <worktree>/<mount> checkout <tag>
-    git -C <worktree>/<mount> submodule update --init
-    git -C <worktree> add <mount>
-    (cd <worktree> && bash <harness>/tools/settings.sh && bash <harness>/tools/claude-md.sh && bash <harness>/tools/checks/unlinked.sh --write) && git -C <worktree> add .claude CLAUDE.md
+    (cd <project checkout> && bash <checkout>/<mount>/tools/bump.sh <file that holds the token>)
 
-`<harness>` is `<mount>` in a project that mounts the harness itself. In one that mounts a layer, `<mount>` is
-the layer's path and `<harness>` the harness's path under it, and the second line moves that one, which would
-otherwise stay at the old release. `git -C <worktree> submodule status --recursive` shows both at the
-commits the release pins.
-
-The last line writes the project's hooks from the headers of the mount at the release, so the bump carries
-the guards the release adds, the imports of its `CLAUDE.md` and the links to the rules and skills it adds,
-and `pre-commit` fails the commit of a bump that leaves them out. A project's `Checks` workflow takes the
-steps the release adds through the mount's `.github/actions/checks`, which the bump moves with it.
+The header of `tools/bump.sh` says what it moves, carries, refuses and names. The session runs the write it
+prints, the push of the branch or the project's issue of a failed move. A gate the project's AGENTS.md names
+for a bump is named in the `movegate` key of its `.agents/harness.conf`, which the command runs.
 
 # 3. What a bump breaks
 
-Read before the commit, each fixed in the bump itself:
+A move the release breaks fails, and its issue is what the session starts from:
 
-* A hook wired by hand. `settings.sh` drops, with no word, a hook that no script's header and no
-  `.agents/hooks.json` declares. `git -C <worktree> diff --cached .claude/settings.json` shows each command
-  that goes: one whose script the release removed is expected, and any other is declared in the project's
-  `.agents/hooks.json`, and `settings.sh` runs again.
+* A hook the run names. One the project wired by hand is declared in its `.agents/hooks.json`.
 * A test of the project that copies scripts of the mount by a list of its own, which lacks a script the
-  release adds. The gates the project's AGENTS.md names run before the push, and the list takes the script.
+  release adds. The list takes the script.
 * A check the release adds that refuses the project's tree. What it names is fixed, never the check turned
   off; a fix that needs a decision of the project's goes to who merges there, with the bump open as a draft.
+
+A fix that holds at the old release goes to the default branch first, and the command runs again. One that
+holds only with the new release goes in the bump: `bump.sh --keep` leaves the worktree of the failed move,
+where the session fixes it, runs `settings.sh` again where a hook was declared, commits and pushes the branch.
 
 # 4. The pull request
 
