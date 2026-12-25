@@ -139,8 +139,14 @@ unset $(git rev-parse --local-env-vars)
 unset CLAUDE_CODE_SESSION_ID
 
 limit=${CASES_LIMIT:-10}
+cwd=
 scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
+trap 'rm -rf "$scratch" ${cwd:+"$cwd"}' EXIT
+# a guard is in the group of its timeout, which a signal to the run's group does not reach, and holds the pipe
+# its verdict is read from: bash runs a trap only once that read ends, so the run ends after its case in flight
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 answers=$scratch/gh.answers
 export GH_ANSWERS=$answers PATH=$dir/cases/stub:$PATH
 wrong=0

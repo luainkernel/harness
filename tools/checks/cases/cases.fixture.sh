@@ -14,6 +14,8 @@
 # holds.cases for each row that cannot be read, under a directory of its own, whose one case would be
 # right if the hook ran; and said.sh, which finds in a run of one the line that says it cannot be read.
 # And asks.sh, which prints where gh answers its arguments with $SAYS, the body where the answer is JSON.
+# And signal.sh, which sends the signal <name> to the group of a run whose one case is in flight, and prints
+# where the run ends with <status>, its guard ended before it and its two directories gone.
 #
 # Usage: bash tools/checks/cases/cases.fixture.sh <dir>
 
@@ -121,4 +123,29 @@ named	api repos/a
 status 3	api repos/a
 status 3	api repos/b
 EOF
+
+mkdir tools/checks/flight tools/checks/flight/cases
+printf '#!/bin/bash\necho $$ > "$FLIGHT/guard"\nsleep 1\n' > tools/checks/flight/lag.sh
+printf '# args\nsilent\tone\nsilent\ttwo\n' > tools/checks/flight/cases/lag.cases
+printf '#!/bin/bash\ntouch "$1/built"\n' > tools/checks/flight/cases/lag.fixture.sh
+{
+	printf '#!/bin/bash\nrunner=%q\n' "$checks/cases.sh"
+	cat <<'EOF'
+export FLIGHT=$PWD/flight.$1
+rm -rf "$FLIGHT"
+mkdir -p "$FLIGHT/tmp"
+# bash traps no signal it starts with ignored, as a background job starts with INT
+TMPDIR=$FLIGHT/tmp env --default-signal=INT,HUP setsid bash "$runner" "$PWD/tools/checks/flight/cases/lag.cases" > /dev/null 2>&1 &
+run=$!
+for _ in {1..50}; do
+	[ -s "$FLIGHT/guard" ] && break
+	sleep 0.1
+done
+kill -s "$1" -- "-$run"
+wait "$run" 2> /dev/null
+status=$?
+! kill -0 "$(cat "$FLIGHT/guard")" 2> /dev/null && [ "$status" = "$2" ] && [ -z "$(ls "$FLIGHT/tmp")" ] && echo ended
+EOF
+} > tools/checks/signal.sh
+printf '# args\nnamed\tHUP 129\nnamed\tINT 130\nnamed\tTERM 143\n' > tools/checks/cases/signal.cases
 
