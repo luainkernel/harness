@@ -56,6 +56,8 @@
 #   limit_date the day limit was read, which the header names
 #   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
 #              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key
+#   queue      the file that holds the project's queue, a path from its root: where it names one, a reply that
+#              says why a turn that merged launched nothing passes only in a turn that read it (merge-idle.sh)
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its
 #              commit, a failure of which fails the move; with no key the gate is the checks of the pull request
 #   judged     yes where the maintainer ordered the session's harness pull requests of the repository merged, and its

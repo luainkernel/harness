@@ -209,6 +209,9 @@ silent	Recebi o resultado e sigo.
 # env: CLAUDE_PID=4242
 silent	A sessão pode ser limpa.\n\nD3 aguarda a sua decisão.
 block	A ordem dos commits é decisão sua.
+# a merge of a turn of his absence is held to its reason too, whatever the turn ends on
+block	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou. D3 aguarda a sua decisão.
+silent	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou, e nada ficou pronto para lançar. D3 aguarda a sua decisão.
 # a turn of a maintainer away that ends on a run in flight, on what it launched or on nothing ready
 block	Lancei a #124 (o hook de parada).\n\nA suite da #123 (o guard de push) está rodando.
 block	A suite da #123 (o guard de push) está rodando.\n\nMergeei a #122 (o guard de cópia) e lancei a #124 (o hook de parada).
@@ -229,3 +232,7 @@ silent	Commitei e empurrei o branch.
 # transcript:
 # cwd: ordered
 block	Commitei e empurrei o branch.
+# cwd:
+# a turn that merges, launches nothing and says no reason, which merge-idle.sh reads in the turn
+block	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou.
+silent	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou; a suite segue rodando.
