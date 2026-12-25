@@ -17,7 +17,7 @@ while read -r name holds; do
 		echo "machine-env: $name is not set in the env of ~/.claude/settings.json: $holds; set it empty where this machine has none"
 done <<'LIST'
 LUNATIK_CONSUMERS the paths of this machine's clones of the consumers, the private ones among them, split at colons
-HARNESS_MOUNTS the private repositories that mount the harness, owner/name a line
+HARNESS_MOUNTS the private repositories that mount the harness, owner/name a line, or their owners alone
 LIST
 
 IFS=: read -ra clones <<< "$LUNATIK_CONSUMERS"

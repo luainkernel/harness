@@ -58,6 +58,45 @@ status 1	cases, the lines of a mount behind and one at the release
 # env: HARNESS_MOUNTS=example/release\n\nexample/upper\nExample/Release
 # env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/release harness at 2222222, @harness's release v0.1.2\nmounts: example/upper tools/harness at 2222222, @harness's release v0.1.2
 silent	cases, the lines of a repository named twice
+# a name with no slash is an owner, which stands for each repository of it, in every page of its list, that is
+# not archived and mounts the harness: none, other and another owner's are not named
+# env: HARNESS_MOUNTS=example
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/behind harness at 1111111, behind @harness's release v0.1.2 by 2\nmounts: example/release harness at 2222222, @harness's release v0.1.2\nmounts: example/upper tools/harness at 2222222, @harness's release v0.1.2
+status 1	cases, the repositories of an owner
+# one that a name gives keeps its line where it carries no mount, and one an owner and a name give is read once
+# env: HARNESS_MOUNTS=example/other\nExample\nExample/Release
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/other carries no mount of @harness on master\nmounts: example/behind harness at 1111111, behind @harness's release v0.1.2 by 2\nmounts: example/release harness at 2222222, @harness's release v0.1.2\nmounts: example/upper tools/harness at 2222222, @harness's release v0.1.2
+status 1	cases, an owner beside repositories it holds
+# env: HARNESS_MOUNTS=example-current
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/release harness at 2222222, @harness's release v0.1.2
+silent	cases, an owner whose repositories are at the release
+# env: SUPER=keyed
+# env: HARNESS_MOUNTS=
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example/project harness at 2222222, @harness's release v0.1.2\nmounts: example/release harness at 2222222, @harness's release v0.1.2
+silent	cases, an owner the repos key names
+# env: SUPER=
+# an owner GitHub has not, and one whose list it answers in part, are said and exit 1, the repositories it
+# did answer named
+# env: HARNESS_MOUNTS=example-gone\nexample/release
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: the repositories of example-gone are not listed whole\nmounts: example/release harness at 2222222, @harness's release v0.1.2
+status 1	cases, an owner that is none
+# env: HARNESS_MOUNTS=example-part
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: the repositories of example-part are not listed whole\nmounts: example/behind harness at 1111111, behind @harness's release v0.1.2 by 2
+status 1	cases, a list answered in part
+# a layer is a repository an owner lists that mounts the harness and says layer=yes: the repositories of
+# every owner that mount it are compared with its release, one that mounts a repository that says otherwise
+# is not named
+# env: LAYER_RELEASE=v0.9.0
+# env: HARNESS_MOUNTS=example-projects\nexample-layers
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example-projects/over layer at 4444444, example-layers/layer's release v0.9.0\nmounts: example-projects/under layer at 5555555, behind example-layers/layer's release v0.9.0 by 1\nmounts: example-layers/layer harness at 2222222, @harness's release v0.1.2\nmounts: example-layers/plain harness at 2222222, @harness's release v0.1.2
+status 1	cases, a layer and its consumers across owners
+# env: HARNESS_MOUNTS=example-layers\nexample-projects/over
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example-layers/layer harness at 2222222, @harness's release v0.1.2\nmounts: example-layers/plain harness at 2222222, @harness's release v0.1.2\nmounts: example-projects/over layer at 4444444, example-layers/layer's release v0.9.0
+silent	cases, a named repository at its layer's release
+# a layer whose release cannot be read fails its consumers
+# env: LAYER_RELEASE=
+# env: EXPECT=mounts: @harness's master is ahead of v0.1.2 by 3, which the next release carries\nmounts: example-layers/layer harness at 2222222, @harness's release v0.1.2\nmounts: example-layers/plain harness at 2222222, @harness's release v0.1.2\nmounts: example-projects/over layer at 4444444, and the latest release of example-layers/layer is not read
+status 1	cases, a layer with no release
 # the repository of the checkout that mounts the harness comes first, then those its repos key names,
 # each read once whoever names it again
 # env: SUPER=project
