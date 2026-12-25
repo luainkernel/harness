@@ -12,6 +12,7 @@
 #   unmarked an empty commit and a staged AGENTS.md whose one bullet names nothing of the project
 #   taught, untaught  a checkout of luainkernel/harness, a committed rule that names an issue and a staged line of
 #            it that names another in the first and none in the second
+#   versioned  a document staged in a directory of doc/design named for a version
 #   unlinked a staged .claude/rules/own.md, a file of the project's own, and no link to a rule of the harness
 #   settings, settingsok  a hook in tools/checks/a-guard.sh, left unstaged, and the staged settings, which hold
 #            no hook in the first and the one the script declares in the second
@@ -57,11 +58,12 @@
 
 dir=$1
 cases=$(cd "$(dirname "$0")" && pwd)
-for name in gitlink clean leaky none unmarked unlinked settings settingsok; do
+for name in gitlink clean leaky none versioned unmarked unlinked settings settingsok; do
 	git init -q "$dir/$name" && cd "$dir/$name" || exit 1
 done
 cd "$dir/gitlink" && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,mount
 cd "$dir/clean" && echo 'nothing of a machine' > notes.txt && git add notes.txt
+cd "$dir/versioned" && mkdir -p doc/design/v0.1 && echo 'a design' > doc/design/v0.1/spec.md && git add doc
 cd "$dir/leaky" && printf "see /%s/someone/work\n" home > notes.txt && git add notes.txt
 cd "$dir/unmarked" && git -c user.name=cases -c user.email=cases@example.invalid commit -q --allow-empty -m base && printf '* A lesson about the kernel that holds for any project.\n' > AGENTS.md && git add AGENTS.md
 for name in taught untaught; do

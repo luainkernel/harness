@@ -138,6 +138,7 @@ its hooks too, from the workspace's top:
 - `decision.sh`: A decision handed to the maintainer is one he takes in one read: what is to be decided, the options, and the recommendation with its reason
 - `decisions-render-cases.sh`: Runs tools/decisions-render.sh over the items of a session this writes
 - `deferral.sh`: Names a deferral a change adds to the C of the project's own tree: a work, a delayed work, an irq_work or a tasklet, and a call of the project's own that defers, the ones its deferral key names (project.sh)
+- `design-version.sh`: Names each directory under doc/design or docs/design that the index adds under the name of a version, as v1, v0.4.4 or 1.2, as `design-version: <directory>`, and exits 1 when it names one
 - `disk.sh`: A build stops with "No space left on device" halfway through autogen, and the install that follows mixes what the build left with the previous one, unseen when its output is silenced
 - `empty-units.sh`: Names, after a build, an object of the project's own C that defines no symbol, and exits 1 when there is one: a unit wholly under a guard the kernel it built against leaves unset compiles to nothing, and the build passes without it
 - `fixups.sh`: Names the commits of a rev-range that wait for a squash, a fixup!, amend! or squash! subject, and exits 1 when there is one: a pull request merged with one lands it on master

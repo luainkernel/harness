@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the checkouts design-version.fixture.sh builds, whose HEAD holds doc/design/v0.1
+# args
+# a directory of a version the index adds, at the top, under proposals and by a rename, and in a first commit
+# cwd: version
+fails
+# cwd: plural
+fails
+# cwd: bare
+fails
+# cwd: major
+fails
+# cwd: suffix
+fails
+# cwd: below
+fails
+# cwd: moved
+fails
+# cwd: first
+fails
+# a change and a new file in the directory HEAD holds, for a project that has not moved
+# cwd: old
+silent
+# each path of the layout, a file named for a version, a directory of one outside the design, and nothing staged
+# cwd: layout
+silent
+# cwd: file
+silent
+# cwd: elsewhere
+silent
+# cwd: none
+silent
