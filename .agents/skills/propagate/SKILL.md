@@ -5,8 +5,8 @@ description: Move each project that mounts the harness, or a layer of it, to a p
 
 AGENTS.md, *The harness in a project*, and CONVENTIONS.md, *Patches and commits*, are the authority; this
 card orders the steps. The release skill ends a harness's release here, and `mount-behind.sh` names a mount
-that stayed behind one. The skill moves what a release already published and starts none: the order that
-gave the release covers the bumps to it.
+that stayed behind one. The skill moves what a release already published: what started the
+release, an order or the work it stopped, covers the bumps to it.
 
 # 1. The projects
 
@@ -19,9 +19,9 @@ copy, which no bump moves: it takes a pull request that mounts the harness in it
 and alone where it lags the release, so that the mount changes paths alone.
 
 A layer moves before the projects that mount it. Its bump merges, and they wait for a release of the layer
-that holds it, which a person orders as the release skill says, unless the order for this release named that
-one too. The session says that the layer's release is ready, names each project that waits for it, and goes on
-with the others.
+that holds it: the session cuts it where a project's work is stopped for it, as the release skill says, or
+where the order for this release named that one too. Otherwise it says that the layer's release is ready, names
+each project that waits for it, and goes on with the others.
 
 A bump already open in a project is moved to the new release, its branch, title and body with it, and no
 second one opens beside it: the command of section 2 is not run over that project.

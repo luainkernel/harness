@@ -159,10 +159,10 @@ review of its head or the comment that proves it, and refuses a commit that merg
 
     bash <write.sh> agent-review <owner>/<harness> <merged commit> <file that holds the token>
 
-A mount pins a release of the harness and nothing between two, and a person starts each release, as the
-release skill's section on a harness says. Once the session's queue of harness pull requests is empty, or at
-once for a merge that unblocks work in progress or closes an issue labelled `severity: high`, the session
-tells the maintainer that a release is ready and waits for his order, which covers the bumps too. The
+A mount pins a release of the harness and nothing between two. The session cuts one itself where merged work
+that no release holds stops work, as the release skill's section on a harness says. Where nothing is stopped,
+it tells the maintainer that a release is ready once its queue of harness pull requests is empty, or at once
+for a merge that closes an issue labelled `severity: high`, and his order covers the bumps too. The
 propagate skill moves each project to it.
 
 # 6. Retire the memory's notes
