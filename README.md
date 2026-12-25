@@ -21,6 +21,8 @@ A project mounts it as a git submodule, `git submodule add https://github.com/lu
   which the prompts of the shared workflows and the `harness-host` agent read there;
 - gives in its `.agents/harness.conf` what the shared scripts read of it, under the keys the header of
   `tools/checks/project.sh` names;
+- names in that file, under `board=<owner>/<number>`, the GitHub project board of its sprint, where it runs one:
+  `tools/board.sh` checks it, repositories that name one board share the sprint, and there is no default;
 - runs `uses: ./<mount>/.github/actions/checks` in its `.github/workflows/checks.yml`, over a checkout with
   its submodules, beside the steps of its own;
 - keeps its own checks, their cases, its rules and its skills at the same paths of its tree, where
