@@ -15,11 +15,11 @@
 # Usage: bash tools/checks/idle.sh <reply> [<transcript>]
 
 . "$(dirname "$(readlink -f "$0")")/decision-lines.sh"
+. "$(dirname "$(readlink -f "$0")")/flight.sh"
 
 reply=$1 transcript=$2
 [ -s "$reply" ] || exit 0
 
-flight='\b(rodando|em (andamento|execução|voo|curso)|running|in (flight|progress))\b'
 wait='\b(aguard|esper|wait|await)[a-z]* .*\b(suite|ci|run|workflow|build|review|revisão|agente?|notifica|task|tarefa|ciclo|cycle|teste?s?)'
 wake='\b(quando|assim que|when|once)\b.*\b(termin|volt|retorn|acab|pass|return|finish|complet)'
 decision='\bD[0-9]+\b|\b(sua|your|his) (decis|call)|decis(ã|a)o (é |e )?sua'
