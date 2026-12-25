@@ -44,6 +44,9 @@
 #   issues     the file that holds the project's rules for an issue, a path from its root: an issue body posted to
 #              a repository of the family waits for a reader that read it against that file (pr-body-guard.sh,
 #              body-read.sh), which review.js takes as args.issues; none reads no issue body
+#   board      the GitHub project board of the repository's sprint, <owner>/<number>, the owner an organisation or a
+#              user, which board.sh checks; repositories that name one board share its sprint, and the harness
+#              names none
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of
