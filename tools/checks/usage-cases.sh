@@ -5,7 +5,7 @@
 #
 # Runs tools/usage.sh over the transcripts cases/usage.fixture.sh writes and compares what it prints with
 # cases/usage.tables, which holds, under each line `$ [HARNESS_LANG=<value>] usage.sh <arguments>`, what those
-# arguments print:
+# arguments print, in the project of the fixture or, under `usage.sh@<project>`, in the one of that name:
 # what it counts rests on what Claude Code writes in a transcript, and no verdict of cases.sh reads a table.
 # Prints each case whose tables differ, with the diff, and a count, and exits 1 when one differs.
 #
@@ -23,8 +23,10 @@ for args in "$scratch"/*.args; do
 	read -ra words < "$args"
 	case=${args%.args}
 	lang=()
-	[ "${words[1]}" = usage.sh ] || { lang=("${words[1]}"); words=("${words[@]:1}"); }
-	(cd "$scratch/project" && env -u HARNESS_LANG "CLAUDE_CONFIG_DIR=$scratch/config" "${lang[@]}" bash "$dir/../usage.sh" "${words[@]:2}") > "$case.got" 2>&1
+	[[ ${words[1]} == usage.sh* ]] || { lang=("${words[1]}"); words=("${words[@]:1}"); }
+	where=${words[1]#usage.sh}
+	where=${where#@}
+	(cd "$scratch/${where:-project}" && env -u HARNESS_LANG "CLAUDE_CONFIG_DIR=$scratch/config" "${lang[@]}" bash "$dir/../usage.sh" "${words[@]:2}") > "$case.got" 2>&1
 	total=$((total + 1))
 	diff "$case.tables" "$case.got" > "$case.diff" && continue
 	echo "$(< "$args"): wrong tables"

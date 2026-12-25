@@ -18,6 +18,8 @@
 # files of the start, a rule a path match loaded, a system prompt, a meta line, a tool result that holds an
 # image, a thinking block and a compaction after which the start files load again; the agent's tool
 # definitions arrive in a snapshot after its first request, and a rule a path match loaded after it.
+# The project limit beside it sets limit and holds the session w of the priced models, the projects zero and
+# word a limit of 0 and one that is no number, and the project dateless a limit with no limit_date.
 #
 # Usage: bash tools/checks/cases/usage.fixture.sh <dir>
 
@@ -59,15 +61,19 @@ send() {
 	jq -nc --arg t "$(at "$1")" '{type: "api-request", timestamp: $t}'
 }
 
-# answer <second> <request> <model> <input> <cache write> <cache read> <output> [<command> [<thinking bytes>]]
+# answer <second> <request> <model> <input> <cache write> <cache read> <output> [<command> [<thinking bytes> [<1 hour>]]]
+# writes the cache as 5 minutes for all of it, or for <1 hour> of it the hour and the rest 5 minutes, as
+# usage.cache_creation does; "sum" leaves the split out, a request that carries only the sum
 answer() {
 	jq -nc --arg t "$(at "$1")" --arg id "$2" --arg model "$3" --argjson in "$4" --argjson cw "$5" --argjson cr "$6" \
-		--argjson out "$7" --arg command "${8-}" --arg think "$(pad "${9-0}")" '{type: "assistant", timestamp: $t,
+		--argjson out "$7" --arg command "${8-}" --arg think "$(pad "${9-0}")" --arg hour "${10-0}" '{type: "assistant", timestamp: $t,
 		requestId: $id, effort: "high", message: {id: ("msg_" + $id), model: $model,
 		content: ((if $think == "" then [] else [{type: "thinking", thinking: $think, signature: "sig"}] end) +
 			(if $command == "" then [{type: "text", text: "ok"}]
 			else [{type: "tool_use", name: "Bash", input: {command: $command}}] end)),
-		usage: {input_tokens: $in, cache_creation_input_tokens: $cw, cache_read_input_tokens: $cr, output_tokens: $out}}}'
+		usage: ({input_tokens: $in, cache_creation_input_tokens: $cw, cache_read_input_tokens: $cr, output_tokens: $out} +
+			(if $hour == "sum" then {} else {cache_creation: {ephemeral_5m_input_tokens: ($cw - ($hour | tonumber)),
+			ephemeral_1h_input_tokens: ($hour | tonumber)}} end))}}'
 }
 
 # the lines usage.sh --context reads beside the requests: attach <second> <attachment>, the system prompt and
@@ -112,47 +118,47 @@ record() {
 	instructions 0 3000 1000
 	user 0 prompt
 	send 1
-	answer 5 s1 claude-opus 3 30000 0 100
-	answer 8 s1 claude-opus 3 30000 0 400
+	answer 5 s1 claude-opus-5-5 3 30000 0 100
+	answer 8 s1 claude-opus-5-5 3 30000 0 400
 	user 10 result 600
 	answer 20 syn '<synthetic>' 50000 50000 0 9000
 	user 50 other "a hook's text"
 	send 60
-	answer 62 s2 claude-opus 1000 25000 1000 200
+	answer 62 s2 claude-opus-5-5 1000 25000 1000 200
 	rule 900 2000
 	user 950 meta 300
 	user 1000 notification
 	send 1001
-	answer 1003 s3 claude-opus 10 30000 2000 300
+	answer 1003 s3 claude-opus-5-5 10 30000 2000 300
 	user 5000 prompt
 	send 5001
-	answer 5003 s4 claude-opus 10 40000 3000 500
+	answer 5003 s4 claude-opus-5-5 10 40000 3000 500
 	user 5010 image 300 5000
 	send 5400
 	send 5500
-	answer 5502 s5 claude-opus 10 45000 4000 600 "" 100
+	answer 5502 s5 claude-opus-5-5 10 45000 4000 600 "" 100
 	user 5510 result 1000
 	send 5900
-	answer 5902 s6 claude-opus 10 50000 5000 50
-	answer 6300 s6 claude-opus 10 50000 5000 700
+	answer 5902 s6 claude-opus-5-5 10 50000 5000 50
+	answer 6300 s6 claude-opus-5-5 10 50000 5000 700
 	user 6310 result
 	compaction 6315
 	user 6316 summary 700
 	instructions 6317 3000 1000
 	send 6320
-	answer 6322 s7 claude-opus 10 55000 6000 800
+	answer 6322 s7 claude-opus-5-5 10 55000 6000 800
 	user 6800 result
 	send 6810
-	answer 6812 s8 claude-opus 10 60000 50000 900
+	answer 6812 s8 claude-opus-5-5 10 60000 50000 900
 	printf '{"type":"assistant","timestamp":"2026-11-02T1'
 } > "$session.jsonl"
 
 {
 	snapshot 90 200
-	answer 100 a1 claude-sonnet 5 5000 0 40
+	answer 100 a1 claude-sonnet-5-5 5 5000 0 40
 	snapshot 110 200 800
 	rule 120 1000
-	answer 200 a2 claude-sonnet 5 41000 1000 60
+	answer 200 a2 claude-sonnet-5-5 5 41000 1000 60
 } > "$session/subagents/agent-a1.jsonl"
 meta "$session/subagents/agent-a1.jsonl" Explore "find the guard"
 
@@ -167,38 +173,38 @@ record wf_1111aaaa-001 implement-issue completed 300 example/widget 12
 {
 	user 300 other "You implement the issue."
 	send 301
-	answer 305 i1 claude-opus 5 20000 0 1000
+	answer 305 i1 claude-opus-5-5 5 20000 0 1000
 	user 310 result
 	send 320
-	answer 325 i2 claude-opus 5 2000 20000 1500 "git commit -m change"
+	answer 325 i2 claude-opus-5-5 5 2000 20000 1500 "git commit -m change"
 } | workflow wf_1111aaaa-001 i1 implementer implementer
 {
 	user 400 other "You implement the issue. CONTEXT CEILING: 100000 tokens, checkpoint IMPLEMENT.md"
 	send 401
-	answer 405 j1 claude-opus 5 40000 0 2000 "git -c color.ui=never show commit; git log --grep 'git commit'"
+	answer 405 j1 claude-opus-5-5 5 40000 0 2000 "git -c color.ui=never show commit; git log --grep 'git commit'"
 	user 410 result
 	send 420
-	answer 425 j2 claude-opus 5 5000 45000 2500 'git --work-tree "a tree" commit -m change'
+	answer 425 j2 claude-opus-5-5 5 5000 45000 2500 'git --work-tree "a tree" commit -m change'
 	user 430 result
 	send 440
-	answer 445 j3 claude-opus 5 1000 50000 100
+	answer 445 j3 claude-opus-5-5 5 1000 50000 100
 } | workflow wf_1111aaaa-001 i2 implementer implementer:1
 
 record wf_2222bbbb-002 review-pr failed 2000
 {
 	send 2001
-	answer 2005 r1 claude-sonnet 5 15000 0 300
+	answer 2005 r1 claude-sonnet-5-5 5 15000 0 300
 } | workflow wf_2222bbbb-002 r1 reviewer reviewer
 
 record wf_3333cccc-003 release completed 7000 "" 7
 {
 	send 7001
-	answer 7005 e1 claude-sonnet 5 12000 0 200
+	answer 7005 e1 claude-sonnet-5-5 5 12000 0 200
 } | workflow wf_3333cccc-003 e1 releaser releaser
 
 {
 	send 8001
-	answer 8005 n1 claude-opus 5 11000 0 100
+	answer 8005 n1 claude-opus-5-5 5 11000 0 100
 } | workflow wf_4444dddd-004 n1 worker worker
 
 
@@ -214,15 +220,46 @@ elsewhere=$1/config/projects/-elsewhere
 mkdir -p "$elsewhere/p/subagents/workflows/wf_5555eeee-005" "$elsewhere/c" || exit 1
 {
 	user 525000 prompt
-	answer 525600 p1 claude-opus 0 50000000 0 0
-	answer 604800 p2 claude-opus 0 10000000 0 0
+	answer 525600 p1 claude-opus-5-5 0 50000000 0 0
+	answer 604800 p2 claude-opus-5-5 0 10000000 0 0
 } > "$elsewhere/p.jsonl"
-answer 608400 w1 claude-opus 0 20000000 0 0 > "$elsewhere/p/subagents/workflows/wf_5555eeee-005/agent-w1.jsonl"
+answer 608400 w1 claude-opus-5-5 0 20000000 0 0 > "$elsewhere/p/subagents/workflows/wf_5555eeee-005/agent-w1.jsonl"
 {
 	jq -nc '{type: "derived-from", v: 1, sessionId: "c", sessions: [{type: "claude_code_session", id: "c", via: "compact"},
 		{type: "claude_code_session", id: "p", via: "clear"}]}'
 	user 687000 prompt
-	answer 687600 c1 claude-opus 0 30000000 0 1000000
-	answer 687700 c1 claude-opus 0 30000000 0 3000000
+	answer 687600 c1 claude-opus-5-5 0 30000000 0 1000000
+	answer 687700 c1 claude-opus-5-5 0 30000000 0 3000000
 } > "$elsewhere/c.jsonl"
+
+
+# the project limit, whose ceiling and shares read in percent of a weekly limit that weighs US$ 380, calibrated on
+# 2026-11-09, and its session w, whose requests cover each price of the table and each kind of cache write: an Opus
+# request with the hour and the 5 minutes of its write split (US$ 21, its first line carrying less output),
+# a Sonnet one carrying the sum only (US$ 9), a Fable one writing all in the hour (US$ 46), and a Haiku one the
+# table leaves out, which weighs nothing
+mkdir -p "$1/limit/.agents" || exit 1
+git -C "$1/limit" init -q || exit 1
+printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=380\nlimit_date=2026-11-09\n' > "$1/limit/.agents/harness.conf"
+priced=$1/config/projects/$(cd "$1/limit" && pwd -P | sed 's/[^A-Za-z0-9]/-/g')
+mkdir -p "$priced" || exit 1
+{
+	user 700000 prompt
+	answer 700001 w1 claude-opus-5-6 1000000 2000000 10000000 1 "" 0 1000000
+	answer 700002 w1 claude-opus-5-6 1000000 2000000 10000000 100000 "" 0 1000000
+	answer 700100 w2 claude-sonnet-5-6 1000000 2000000 10000000 100000 "" 0 sum
+	answer 700200 w3 claude-fable-5-2 1000000 2000000 10000000 100000 "" 0 2000000
+	answer 700300 w4 claude-haiku-5-5 1000000 1000000 0 500000 "" 0 sum
+} > "$priced/w.jsonl"
+
+# a limit of 0, which divides each share by nothing, in a project that reads none of the transcripts
+mkdir -p "$1/zero/.agents" || exit 1
+git -C "$1/zero" init -q || exit 1
+printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=0.0\n' > "$1/zero/.agents/harness.conf"
+
+# a limit that is no number, and one with no limit_date, which the header then dates nowhere
+mkdir -p "$1/word/.agents" "$1/dateless/.agents" || exit 1
+git -C "$1/word" init -q && git -C "$1/dateless" init -q || exit 1
+printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=abc\n' > "$1/word/.agents/harness.conf"
+printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=380\n' > "$1/dateless/.agents/harness.conf"
 
