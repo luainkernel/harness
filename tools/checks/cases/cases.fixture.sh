@@ -13,6 +13,7 @@
 # the entries of its transcript, over a case for each entry of a turn and for what a call printed; a
 # holds.cases for each row that cannot be read, under a directory of its own, whose one case would be
 # right if the hook ran; and said.sh, which finds in a run of one the line that says it cannot be read.
+# And asks.sh, which prints where gh answers its arguments with $SAYS, the body where the answer is JSON.
 #
 # Usage: bash tools/checks/cases/cases.fixture.sh <dir>
 
@@ -60,6 +61,8 @@ block	prompt: go\ncall: Read {}\nresult: 1\npartial: cut
 block	prompt: go\ntool: ls\nresult: x\nhook: 2 [a guard]: no\nmore
 # env: SAYS=select($turn[1] == {type: "user", message: {role: "user", content: "before"}, isCompactSummary: true}) | {decision: "block"}
 block	prompt: go\nsummary: before
+# env: SAYS=select([$turn[].message.content] == ["before", "go"] and $turn[0].isCompactSummary) | {decision: "block"}
+block	summary: before\nprompt: go
 # env: SAYS=select($turn[2:] == [{type: "system", subtype: "stop_hook_summary", hookErrors: ["missing"]}, {type: "system", subtype: "turn_duration", hookErrors: []}]) | {decision: "block"}
 block	prompt: go\nreply: ok\nended: stop_hook_summary+missing turn_duration
 # a row that is no turn is the reply alone, with the transcript a # transcript: line names
@@ -97,4 +100,25 @@ unread no-failed PostToolUseFailure 'some output'
 unread failed-at-use PostToolUse 'failed: x'
 printf '#!/bin/bash\nbash %q "$1" | grep -F "wants silent, got a row that cannot be read:"\n' "$checks/cases.sh" > tools/checks/said.sh
 { echo '# args'; printf 'named\ttools/checks/%s/holds.cases\n' no-json no-call no-hook no-failed failed-at-use; } > tools/checks/cases/said.cases
+
+cat > tools/checks/asks.sh <<'EOF'
+#!/bin/bash
+got=$(gh "$@") || exit 3
+[ "${got:0:1}" != "{" ] || got=$(jq -r .body <<< "$got")
+[ "$got" != "$SAYS" ] || echo said
+EOF
+cat > tools/checks/cases/asks.cases <<'EOF'
+# args
+status 3	api repos/a
+# gh: any\nanswer
+# env: SAYS=any\nanswer
+named	api repos/a
+# gh repos/a: {"body": "x\ny"}
+named	api repos/b
+# env: SAYS=x\ny
+named	api repos/a
+# gh:
+status 3	api repos/a
+status 3	api repos/b
+EOF
 

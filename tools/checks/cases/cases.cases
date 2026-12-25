@@ -20,3 +20,5 @@ fails	tools/checks/wrong/own.cases
 # args
 named	tools/checks/cases/holds.cases
 named	tools/checks/cases/said.cases
+# what gh answers a call: the word's answer, or the one of any call, until the line that takes them away
+named	tools/checks/cases/asks.cases

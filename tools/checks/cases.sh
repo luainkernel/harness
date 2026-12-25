@@ -30,8 +30,8 @@
 # which Claude Code adds to the turn, or `silent`; it runs, and CLAUDE_PROJECT_DIR names, the
 # directory of the case, its `# cwd:` where one is given, so a hook settings.json hands
 # "$CLAUDE_PROJECT_DIR" as its argument runs with none and reads that directory as `.`.
-# A row under `# event: Stop` that opens with `prompt: ` is a whole turn, one entry a line, `\n` between
-# two: the hook gets the transcript Claude Code writes of it, in place of a `# transcript:`, and as its
+# A row under `# event: Stop` that opens with `prompt: ` or `summary: ` is a whole turn, one entry a
+# line, `\n` between two: the hook gets the transcript Claude Code writes of it, in place of a `# transcript:`, and as its
 # last_assistant_message the text of the last assistant entry, absent where that entry holds none. Each
 # entry opens with its kind, and a line that opens with none continues the entry above it: `prompt: ` a
 # message the person typed, `peer: ` one from another session, `tool: ` a Bash call of that command,
@@ -59,7 +59,9 @@
 # Only a verdict the input decides, alone or with the repository it runs in, the directory the
 # session's cd left or the processes beside it, is a case, and no case asks GitHub: the
 # gh first on PATH, cases/stub/gh, prints <answer> at a call that names <word> among its arguments
-# after a `# gh <word>: <answer>` line of the cases file, and fails at every other, unless an
+# after a `# gh <word>: <answer>` line of the cases file, at any other call the answer of a
+# `# gh: <answer>` line, and fails where neither gives one, until a `# gh:` line takes every answer away; a
+# `\n` in an answer is a newline, but in one that opens with `{` or `[`, whose JSON holds it as an escape. An
 # `# env: PATH=` line puts a gh the fixture writes before it; <guard>.fixture.sh, beside the cases of one that reads the repository, builds it in a
 # scratch directory the cases run in, and beside one that reads the process table, starts there a
 # process that ends with the directory.
@@ -168,11 +170,13 @@ for cases in "$@"; do
 	: > "$answers"
 	while IFS=$'\t' read -r want value description; do
 		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
+		[[ $want == "# gh: "* ]] && { printf '\t%s\n' "${want#\# gh: }" >> "$answers"; continue; }
 		case "$want" in
 			"# event: "none|"# event: "PreToolUse|"# event: "PostToolUse|"# event: "PostToolUseFailure|"# event: "PostToolBatch|"# event: "UserPromptSubmit|"# event: "Stop|"# event: "SessionStart)
 				event=${want#\# event: }; continue ;;
 			"# file:"*) file=${want#\# file:}; file=${file# }; continue ;;
 			"# args") args=1; continue ;;
+			"# gh:") : > "$answers"; continue ;;
 			"# tool: "*) tool=${want#\# tool: }; continue ;;
 			"# agent:"*) agent=${want#\# agent:}; agent=${agent# }; continue ;;
 			"# transcript:"*) transcript=${want#\# transcript:}; transcript=${transcript# }; continue ;;
@@ -195,7 +199,7 @@ for cases in "$@"; do
 		# a row that is a turn or what a call printed, told by the event and how it opens
 		form=
 		[ -n "$file$args" ] || case "$event:$value" in
-			Stop:"prompt: "*) form=turn field=text ;;
+			Stop:"prompt: "*|Stop:"summary: "*) form=turn field=text ;;
 			PostToolUse:"result: "*|PostToolUseFailure:"failed: "*) form=printed field=text ;;
 			PostToolUse:"failed: "*|PostToolUseFailure:*) form=unreadable ;;
 		esac
