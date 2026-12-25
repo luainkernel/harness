@@ -73,7 +73,8 @@
 #              leaves out of the project's CLAUDE.md
 #   omits      what the project leaves out of its mounts, each by name: a rule of the harness, or of a layer over
 #              it, that it does not link under .claude/rules, by its file name, and a skill under .claude/skills,
-#              by its directory, as c.md and review-pr, because a file of its own stands in their place
+#              by its directory, as c.md and review-pr, and an agent under .claude/agents, by its file name,
+#              because a file of its own stands in their place
 #              (unlinked.sh), a hook of either it does not run, by its script, as checkout-behind.sh, which
 #              settings.sh leaves out of the list and wired.sh does not ask of it (hook_scripts, hook_refused),
 #              and AGENTS.md, the harness's, which a project that holds no code does not load (claude-md.sh)

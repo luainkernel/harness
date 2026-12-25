@@ -186,7 +186,7 @@ its hooks too, from the workspace's top:
 - `turn-calls.sh`: Prints each tool call of the turn that ends <transcript>, a JSON object a line, its `name` and its `input`, read from the end of the transcript back to its last prompt: an entry the maintainer typed, and not a tool's result, a note of Claude Code's, a compaction's summary or a subagent's prompt
 - `unanchored.sh`: Names each fixup a review's body links that changes a line of the pull request's diff and that none of its inline comments links: a finding posted away from the line it could be anchored on, which a submitted review cannot take back
 - `unanswered.sh`: Names each comment a person left on a pull request that no reply of the session answers: an inline comment whose thread holds no later reply of the session's, and a comment of the conversation or the body of a review that no later comment of the session quotes by its first line outside a quote
-- `unlinked.sh`: Names each rule of .agents/rules and each skill of .agents/skills that the project loads and no link the index of the checkout <dir> tracks under .claude/rules or .claude/skills reaches, as `unlinked: <path>`, and exits 1 when it names one
+- `unlinked.sh`: Names each rule of .agents/rules, each skill of .agents/skills and each agent of .agents/agents that the project loads and no link the index of the checkout <dir> tracks under .claude/rules, .claude/skills or .claude/agents reaches, as `unlinked: <path>`, and exits 1 when it names one
 - `unmarked.sh`: Names a passage that names nothing of the project, in the project's own AGENTS.md, .agents/rules, .agents/skills or tools/checks, the paths where a lesson a session writes into one project's tree stays there though it binds every project, and the others run without it
 - `untraced.sh`: A failure that comes and goes is read in the journal and named by its mechanism, or carried as a hypothesis
 - `usage-cases.sh`: Runs tools/usage.sh over the transcripts cases/usage.fixture.sh writes and compares what it prints with cases/usage.tables, which holds, under each line `$ [HARNESS_LANG=<value>] usage.sh <arguments>`, what those arguments print: what it counts rests on what Claude Code writes in a transcript, and no verdict of cases.sh reads a table
@@ -294,7 +294,7 @@ For Claude Code, a project's `CLAUDE.md` imports `AGENTS.md`, `CONVENTIONS.md` w
 harness's conventions, and its own AGENTS.md, which `tools/claude-md.sh` writes, its
 `.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
 the mount, which `tools/settings.sh` writes from the headers of the scripts that declare them, and its
-`.claude/rules/` and `.claude/skills/` link to the rules and skills of both, which
+`.claude/rules/`, `.claude/skills/` and `.claude/agents/` link to the rules, skills and agents of both, which
 `tools/checks/unlinked.sh --write` makes; nothing there holds logic of its own. A project that mounts the
 harness through a layer takes all three from what it, the layer and the harness declare, by the same
 commands.

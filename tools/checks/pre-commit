@@ -7,7 +7,7 @@
 # carries the machine it was written on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
-# .claude/ that resolves to no file (links.sh), a rule or a skill of the harness no link of the
+# .claude/ that resolves to no file (links.sh), a rule, a skill or an agent of the harness no link of the
 # project's .claude/ names (unlinked.sh), a .claude/settings.json other than the one tools/settings.sh
 # writes (settings.sh --check), a CLAUDE.md other than the imports tools/claude-md.sh writes
 # (claude-md.sh --check), an index of tools/checks.md other than the one tools/checks-index.sh writes
