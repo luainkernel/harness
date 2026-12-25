@@ -55,6 +55,9 @@
 #              commit, a failure of which fails the move; with no key the gate is the checks of the pull request
 #   judged     yes where the maintainer ordered the session's harness pull requests of the repository merged, and its
 #              releases published, on its own evaluation (merge-guard.sh, release-guard.sh)
+#   newfiles   yes where a pull request of the repository that adds a file under tools/, .claude/hooks/ or .agents/,
+#              cases, fixtures and test suites aside, merges only with the new-files status, which a reader of each
+#              file passes (tools/new-files.js, merge-guard.sh)
 #   layer      yes where the repository is a layer over the harness, one that mounts the harness and
 #              carries checks, rules and skills of its own beside it: a repository that mounts it is the
 #              project, and the layer part of its harness (project_root)
@@ -90,10 +93,10 @@
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
-# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate and judged are
-# read of the repository a write goes into, as GitHub answers its default branch, and not of a checkout
-# (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for one a repository does not
-# declare yet.
+# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate, judged and
+# newfiles are read of the repository a write goes into, as GitHub answers its default branch, and not of a checkout
+# (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a gate or a judged key a
+# repository does not declare yet.
 
 # git hands a hook the repository that commits in its environment, and git -C <other> obeys it over the
 # directory it names: a script that starts with it runs git as handed at the top it started in, elsewhere in

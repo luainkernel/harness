@@ -2725,11 +2725,11 @@ gh_ontrunk() {
 	esac
 }
 
-# whether the commit <sha> of the repository <repo> carries the agent-review status, exiting 2 where
-# GitHub does not answer for its statuses, asked with GH_TOKEN
+# whether the commit <sha> of the repository <repo> carries the status <context>, agent-review where none is
+# given, exiting 2 where GitHub does not answer for its statuses, asked with GH_TOKEN
 gh_reviewed() {
 	local state
-	state=$(gh api "repos/$1/commits/$2/status" --jq '.statuses[] | select(.context == "agent-review") | .state' 2> /dev/null) ||
+	state=$(gh api "repos/$1/commits/$2/status" --jq ".statuses[] | select(.context == \"${3:-agent-review}\") | .state" 2> /dev/null) ||
 		return 2
 	[ "$state" = success ]
 }

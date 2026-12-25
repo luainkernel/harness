@@ -432,6 +432,29 @@ block	gh api -X PUT repos/luainkernel/harness/pulls/211/merge -f merge_method=re
 block	gh api -X PUT repos/luainkernel/harness/pulls/215/merge -f merge_method=rebase -f sha=2152152152152152152152152152152152152152
 block	gh api -X PUT repos/example/harness/pulls/216/merge -f merge_method=rebase -f sha=2162162162162162162162162162162162162162
 pass	gh api -X PUT repos/example/judges/pulls/206/merge -f merge_method=rebase -f sha=2062062062062062062062062062062062062062
+# a repository whose harness.conf says newfiles=yes merges a pull request that adds a file under tools/,
+# .claude/hooks/ or .agents/ only where its head carries the new-files status: #301 carries it, #302 does not, #303
+# edits, renames and adds cases, fixtures and tests alone, #304 to #306 move or add a file into each directory, and
+# #307's repository names no key
+pass	gh api -X PUT repos/example/new/pulls/301/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/new/pulls/302/merge -f merge_method=rebase
+block	gh pr merge 302 --rebase -R example/new
+pass	gh api -X PUT repos/example/new/pulls/303/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/new/pulls/304/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/new/pulls/305/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/new/pulls/306/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/nokey/pulls/307/merge -f merge_method=rebase
+# the comment a judged repository merges on stands for the review and not for the readers
+block	gh api -X PUT repos/example/newjudged/pulls/310/merge -f merge_method=rebase
+# a lookup of the files GitHub does not answer refuses
+block	gh api -X PUT repos/example/new/pulls/311/merge -f merge_method=rebase
+# from a project that replaces the merge convention, into a repository that replaces it too and says newfiles=yes:
+# the status is asked of the pull request and nothing else is, and a branch merge writes its trunk past it
+# cwd: replaced
+block	gh pr merge 308 --squash -R example/replacednew
+pass	gh pr merge 309 --squash -R example/replacednew
+block	gh api repos/example/replacednew/merges -f base=master -f head=b
+# cwd:
 # a harness.conf decides the merges after it, so no proof merges a change to one, and the review of its head does
 block	gh api -X PUT repos/luainkernel/harness/pulls/212/merge -f merge_method=rebase -f sha=2122122122122122122122122122122122122122
 block	gh api -X PUT repos/luainkernel/lunatik/pulls/213/merge -f merge_method=rebase -f sha=2132132132132132132132132132132132132132

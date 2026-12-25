@@ -13,10 +13,10 @@
 # refuses merges here. The guard is handed no directory, so it reads the session's project in the one this
 # runs in, as for a merge the session types: where that project and the repository merged into, on its default
 # branch on GitHub, each name merge in their replaces key, the merge is the project's own rule's to give
-# and the guard judges nothing of it. The session runs it through tools/write.sh: the auto mode
-# classifier refuses the session's own merge where no order of the maintainer's is in the
-# conversation, as after a /clear. Prints GitHub's answer, whose sha is the commit the merge put on the
-# trunk.
+# and the guard judges nothing of it but, where the repository says newfiles=yes, the new-files status. The
+# session runs it through tools/write.sh: the auto mode classifier refuses the session's own merge where no order
+# of the maintainer's is in the conversation, as after a /clear. Prints GitHub's answer, whose sha is the commit
+# the merge put on the trunk.
 #
 # Usage: bash tools/write.sh merge <owner>/<repo> <N> <head> <file that holds the token>
 

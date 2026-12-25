@@ -77,7 +77,13 @@
 # prints on a pass over its head, that of #211 one that counts a case short, that of #215 the line of another head
 # under its own and that of #216 the one of #210's kind. #212, #213 and #214 change .agents/harness.conf and #217 the
 # one a workspace holds for a project, each head named by a comment and #214's alone carrying the status. The head of
-# each of #201 to #217 is its number repeated, cut at forty. Under replaced/, a checkout of example/replaced whose
+# each of #201 to #217 is its number repeated, cut at forty. #301 to #311, their heads so too, are of repositories
+# whose harness.conf says newfiles=yes, but #307's of example/nokey, each carrying the agent-review status: #301
+# adds a check and its head carries the new-files status, #302 is #301 whose head carries none, #303 edits, renames
+# and adds only what no reader reads, #304 moves a test into tools/, #305 adds a hook under .claude/hooks/ and #306
+# a rule under .agents/, #307 is #302 with no key, #308 and #309 are #302 and #301 of example/replacednew, which
+# replaces the merge convention too, #309's head with no agent-review status, #310 is #302 of example/newjudged,
+# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
 # repository example/gone. master.json, other.json and nobase.json are the bodies
@@ -158,6 +164,10 @@ variant 7676767676767676767676767676767676767676 sh -c "echo @NOTES.md >> CLAUDE
 tar -czf tars/2020202020202020202020202020202020202020.tgz --transform 's,^pin,mount,' pin
 cat > stub/gh <<'STUB'
 #!/bin/sh
+# the entry of a pull request's files for <name> with the status <status>, moved from <from>
+file() {
+	printf '{"status": "%s", "filename": "%s", "sha": "%040d", "previous_filename": "%s"}' "$1" "$2" 9 "$3"
+}
 [ "$GH_TOKEN" = cases ] || exit 1
 [ ! -e "@DIR@/../fetched" ] || exit 1
 # the comments on stdin through the filter the command hands --jq, as gh prints them
@@ -181,6 +191,9 @@ declared() {
 		*repos/example/judges/contents/*/harness.conf\ *) echo judged=yes ;;
 		*repos/example/unjudged/contents/*/harness.conf\ *) echo judged=no ;;
 		*repos/example/replaced/contents/*) echo replaces=merge ;;
+		*repos/example/new/contents/*) echo newfiles=yes ;;
+		*repos/example/newjudged/contents/*) printf 'judged=yes\nnewfiles=yes\n' ;;
+		*repos/example/replacednew/contents/*) printf 'replaces=merge\nnewfiles=yes\n' ;;
 		*repos/example/workspace/contents/.agents/projects/plain/harness.conf\ *)
 			[ -z "$CASES_DOWN" ] || { echo 'gh: Server Error (HTTP 500)' >&2; exit 1; }
 			echo replaces=merge ;;
@@ -196,6 +209,24 @@ declared() {
 }
 case "$*" in
 	*/contents/.agents/*harness.conf*) declared "$@" ;;
+	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *) n=${*#*/pulls/}; n=${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;
+	*/pulls/303/files*) printf '[%s, %s, %s, %s, %s, %s, %s, %s]\n' "$(file modified tools/checks/new.sh)" \
+		"$(file renamed tools/checks/moved.sh tools/checks/old.sh)" "$(file removed tools/checks/gone.sh)" \
+		"$(file added tools/checks/cases/new.sh)" "$(file added tools/checks/new.fixture.sh)" \
+		"$(file added tools/new.cases)" "$(file added .agents/agents/fixtures/1.md)" \
+		"$(file added tools/tests/new.sh)" | comments "$@" ;;
+	*/pulls/304/files*) printf '[%s]\n' "$(file renamed tools/new.sh tests/unit/new.sh)" | comments "$@" ;;
+	*/pulls/305/files*) printf '[%s]\n' "$(file added .claude/hooks/on-new.sh)" | comments "$@" ;;
+	*/pulls/306/files*) printf '[%s]\n' "$(file added .agents/rules/new.md)" | comments "$@" ;;
+	*/pulls/311/files*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
+	*/pulls/30[0-9]/commits*|*/pulls/31[01]/commits*) echo 'checks: name a case' ;;
+	*/issues/310/labels*) echo harness ;;
+	*/issues/310/comments*) echo 'The defect before and the case after, on 310310310' ;;
+	*/commits/301301*/status\ *) printf '{"statuses": [{"context": "agent-review", "state": "success"}, {"context": "new-files", "state": "success"}]}\n' | comments "$@" ;;
+	*/commits/309309*/status\ *) printf '{"statuses": [{"context": "new-files", "state": "success"}]}\n' | comments "$@" ;;
+	*/commits/30[2-8]30[2-8]*/status\ *|*/commits/31[01]31[01]*/status\ *) printf '{"statuses": [{"context": "agent-review", "state": "success"}]}\n' | comments "$@" ;;
 	*/pulls/20[1-9]\ *|*/pulls/21[0-7]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/issues/20[1-9]/comments*|*/issues/21[0-7]/comments*) n=${*#*/issues/}; comments "$@" < "@DIR@/../${n%%/*}.json" ;;
