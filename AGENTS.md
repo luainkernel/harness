@@ -55,14 +55,12 @@ build, the install or the suite reads, and when it names none the change goes ou
 
 ### Checks
 
-`tools/checks/` holds the mechanical checks, the harness's here and a project's own in its tree, and
-`tools/checks.md` lists the shared ones. What a check, a script or a hook can do on the machine is done
-there, not by a session's tokens each time, and a session does by hand only what needs judgment.
+`tools/checks/` holds the mechanical checks, and `tools/checks.md` lists the shared ones. What a check, a
+script or a hook can do is done there, and a session does by hand only what needs judgment.
 
 ### Skills
 
-The recurring workflows are the skills of `.agents/skills/`, and a project's own, its build cycle among
-them, live in its tree.
+The recurring workflows are the skills of `.agents/skills/`.
 
 How Claude Code reaches the harness, its imports, its hooks and its settings: `tools/checks.md`,
 *Claude Code's wiring*. What runs a launch of agents, how much runs at once, a harness issue's severity
@@ -105,6 +103,8 @@ is a line of the plan. An issue of the plan itself, the epic or one of its phase
   his that activates a merged change heads each reply, with what stays off, until a tool result shows it
   done; anything else is named once, and again only when it changed or stops work, never once he has it
   in hand.
+* A wait holds the one step that needs it: one for a release holds the merge, not the branch or its gates.
+  Work already ordered needs no second approval of his.
 * A reply is in the language he writes in, and GitHub's text and a commit in English. A short question
   gets its answer first, in plain words and a few lines, with no code, path or number he does not act on.
   A time is in his time zone, labelled, and an estimate of time rests on the pace of merged work of its
