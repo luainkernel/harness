@@ -61,4 +61,9 @@ runs:
     if: github.event_name == 'pull_request'
     shell: bash
     run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/advisory.sh" --github "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
+  - name: Size limit
+    # the lines of code this pull request adds to its own base, under the pr_limit key of the project's .agents/harness.conf
+    if: github.event_name == 'pull_request'
+    shell: bash
+    run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/size.sh" "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
 

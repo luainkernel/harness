@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory size.fixture.sh builds, whose gh comes first; each case reads the lines the script prints
+# as EXPECT holds them, so `silent` is those lines and the exit 0, and `status 1` those and the exit 1. The two
+# paths below are read from the directory of a case, one below that of the fixture
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=../lines.sh
+# args
+# one pull request, from its base to its head, with no answer of GitHub: the limit passes and a line more fails,
+# on a master that moved past the fork
+# cwd: repo
+# env: EXPECT=
+silent	master exact
+# env: EXPECT=size: the pull request adds 11 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master over
+# the suite's scripts, what is generated or vendored, a document, a path code does not name and a submodule
+# env: EXPECT=
+silent	master uncounted
+# a moved file adds the lines past the move, and a binary file none
+silent	master moved
+silent	master binary
+# env: EXPECT=size: the pull request adds 11 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master moved-over
+# a file is counted under a name that is no UTF-8, where the . of a key matches in the C locale alone, and
+# whatever .gitattributes says of it, which git reads in the checkout of the change
+# env: LC_ALL=C.UTF-8
+status 1	master bytes
+# cwd: undiffed
+status 1	master undiffed
+# cwd: repo
+# a file named by a tab alone is no rename, and what git lists after it keeps its own count and name
+# env: EXPECT=size: the pull request adds 11 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master tabbed
+# two pull requests within the limit pass from the top of their stack, and their sum as one fails
+# cwd: top
+# env: PULLS=stack
+# env: EXPECT=
+silent	master
+# env: EXPECT=size: the pull request adds 12 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master top
+# the top not opened yet is the last of the stack, and with none open the branch is one change
+# env: PULLS=lower
+# env: EXPECT=
+silent	master
+# env: PULLS=none
+# env: EXPECT=size: the change no open pull request holds adds 12 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master
+# a fork's branch is the base of no pull request here, whatever its name
+# env: PULLS=fork
+status 1	master
+# the top opened on master adds the lines of the one below it too
+# env: PULLS=flat
+# env: EXPECT=size: #2 adds 12 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master
+# the one over the limit is named, on the top, not opened yet, or below one that removes lines of it
+# cwd: heavy
+# env: PULLS=heavy
+# env: EXPECT=size: #5 adds 11 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master
+# env: PULLS=lower
+# env: EXPECT=size: the change past #1 no open pull request holds adds 11 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master
+# cwd: thin
+# env: PULLS=fat
+# env: EXPECT=size: #3 adds 11 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master
+# a commit the branch holds past the head of its own pull request is that pull request's
+# cwd: ahead
+# env: PULLS=ahead
+# env: EXPECT=size: #8 adds 12 lines of code, and the pr_limit key of .agents/harness.conf allows 10: split it
+status 1	master
+# an answer GitHub does not give, or a head this checkout lacks, is no pass and no pull request's fault
+# cwd: top
+# env: PULLS=unanswered
+# env: EXPECT=size: GitHub does not answer the open pull requests, so the limit was held over none between master and HEAD
+status 2	master
+# env: PULLS=unfetched
+# env: EXPECT=size: this checkout cannot read #2 from dddddddddddddddddddddddddddddddddddddddd: fetch both
+status 2	master
+# env: EXPECT=fatal: unable to read a25ce17114519ea90dda73ae44d9355b915d4bca\nsize: git cannot read the lines the pull request adds
+status 2	master lost
+# no limit asks nothing of a change over any, and a limit that is no positive integer or has no code is an error
+# env: PULLS=unanswered
+# cwd: off
+# env: EXPECT=
+silent	master
+silent	master over
+# cwd: zero
+# env: EXPECT=size: the pr_limit key of .agents/harness.conf is 0, and it is a positive integer
+status 2	master exact
+# cwd: word
+# env: EXPECT=size: the pr_limit key of .agents/harness.conf is ten, and it is a positive integer
+status 2	master exact
+# cwd: nocode
+# env: EXPECT=size: .agents/harness.conf sets the pr_limit key and no code key, which names the paths the limit counts
+status 2	master exact
+# cwd: badcode
+# env: EXPECT=size: the code key of .agents/harness.conf is ^(src, and it is no extended regex
+status 2	master exact
+# no base is a usage error
+# env: BASH_ENV=
+# cwd: repo
+status 2
+

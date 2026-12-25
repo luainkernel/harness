@@ -27,6 +27,8 @@
 #              contract.sh finds in a finding about to be filed and pr-body-guard.sh refuses it for
 #   tests      the scripts of the project's suite, an extended regex over the paths of its tree, which
 #              test-harness.sh reads for what a test cannot detect
+#   pr_limit   the most lines of code one pull request adds, a positive integer, which size.sh holds each to, with
+#              the code key set (project_added); none limits no pull request
 #   deferral   the calls of the project's own that defer work, an extended regex of function names, which
 #              deferral.sh names beside the kernel's own, queue_work and its kin; none names the kernel's alone
 #   helper     the header the helpers of the project's core go in, a path, which core-helper.sh names beside a
@@ -322,6 +324,31 @@ project_has() {
 # generated and vendored keys name
 project_code() {
 	project_has code "$1" "$2" && ! project_has generated "$1" "$2" && ! project_has vendored "$1" "$2"
+}
+
+# the files of code the change from the commit <from> to the commit <to> of the checkout <top> touches, each a
+# record that a NUL ends, the lines it adds, a tab and its path: the project's own code (project_code) less what its
+# tests key names, Markdown, what is under doc/ and each submodule. A renamed file is read under its new path and
+# adds the lines git finds past the rename, and one that holds a NUL, binary to git, adds none, whatever
+# .gitattributes says of either. It fails where git cannot read the change
+project_added() {
+	# a name is bytes, and in a UTF-8 locale the . of a key matches none that is not UTF-8
+	local LC_ALL=C attributes code generated vendored tests added path
+	code=$(project_conf code "$1") generated=$(project_conf generated "$1")
+	vendored=$(project_conf vendored "$1") tests=$(project_conf tests "$1")
+	# the empty tree, since a -diff in the change's own .gitattributes would count its file as binary
+	attributes=$(git -C "$1" hash-object -t tree /dev/null)
+	GIT_ATTR_SOURCE=$attributes git -C "$1" diff -z --numstat -M --ignore-submodules=all "$2" "$3" -- |
+		while IFS= read -r -d '' path; do
+			# cut at its first two tabs and not by IFS, which would take a name of tabs for no name
+			added=${path%%$'\t'*} path=${path#*$'\t'*$'\t'}
+			# a rename's record holds no path, and its old one and its new one are the two after it
+			[ -n "$path" ] || { IFS= read -r -d '' path; IFS= read -r -d '' path; }
+			[[ $path =~ ${code:-^$} && ! $path =~ ${generated:-^$} && ! $path =~ ${vendored:-^$} &&
+				! $path =~ ${tests:-^$} && ! $path =~ ^doc/|\.md$ ]] || continue
+			printf '%s\t%s\0' "${added/#-/0}" "$path"
+		done
+	return "${PIPESTATUS[0]}"
 }
 
 # whether the value of a replaces key on stdin names the convention <name> of CONVENTIONS.md

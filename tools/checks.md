@@ -187,6 +187,7 @@ its hooks too, from the workspace's top:
 - `session-prs.sh`: A file that lists pull requests for the maintainer is read against GitHub as it is handed to him, since he picks what to review from it
 - `settled.sh`: A call the conventions settle is made, not handed to the maintainer: a finding goes to an issue, and the reply says its number
 - `shadowed-readers.sh`: A change that adds a field to keep its own copy of a value another field carries has decided that the two can differ
+- `size.sh`: Holds each pull request to the lines of code it may add, the pr_limit key of the project's .agents/harness.conf
 - `table.sh`: Names a message to the session that asks for a table, "tabela" or "table", in Portuguese or English
 - `terminator.sh`: A byte written for one reader stays written after that reader goes: a walk that stops reading an entry's key as a C string, strscpy into a buffer, leaves the NUL stored after the key and the byte allocated for it, with nothing in the file that stops at a NUL, and a review reads the store as part of the entry and not as a value with a reader
 - `test-harness.sh`: Checks a test script of the project's suite, the paths its tests key of .agents/harness.conf names (project.sh), for what it cannot detect: a script run with `lunatik run` whose failure to load nothing reads, neither the exit status nor the output, so a broken require reports as a pass, a dmesg check alone included
@@ -347,8 +348,8 @@ other sessions load, as its load went, where the workflow takes 10 to 14 minutes
 
 Of what the workflow runs it leaves out the install of `gawk` and `jq`, which the machine carries; the leak gate's
 own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a pending fixup, since
-`merge-guard.sh` refuses the merge of one; and `advisory.sh`, whose annotations fail nothing and which a review's
-packet carries.
+`merge-guard.sh` refuses the merge of one; `advisory.sh`, whose annotations fail nothing and which a review's
+packet carries; and `size.sh`, whose limit `fixup-guard.sh` holds before a session opens a pull request.
 
 ## The Checks workflow
 
@@ -356,7 +357,8 @@ The steps of `.github/workflows/checks.yml` every project that mounts the harnes
 `.github/actions/checks/action.yml`, a composite action that runs from the root of the checkout: it
 installs `gawk` and `jq`, stages a pull request's diff and runs `machine-leak.sh` over it, over the tracked
 files of a push, then the project's own `tools/checks/pre-commit` where it keeps one and the mount's where
-it keeps none, `fixups.sh`, `wired.sh`, `cases.sh` and `advisory.sh`, each from the mount the action sits in,
+it keeps none, `fixups.sh`, `wired.sh`, `cases.sh`, `advisory.sh` and, over a pull request, `size.sh`, each from
+the mount the action sits in,
 so a step the harness adds reaches a project with the bump of the mount, as a hook does through
 `tools/settings.sh` (luainkernel/harness#550). A project's workflow checks itself out with its submodules,
 since nothing of the mount exists before that step, installs what its own checks need and calls

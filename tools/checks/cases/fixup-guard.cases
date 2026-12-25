@@ -35,6 +35,41 @@ pass	FIXUPS_OK=1 gh api repos/luainkernel/lunatik/pulls --input folded.json
 pass	FIXUPS_OK=1 gh pr create --head folded --body-file b.md
 block	gh api repos/luainkernel/lunatik/pulls --input folded.json # FIXUPS_OK=1
 block	echo FIXUPS_OK=1; gh pr create --head folded --body-file b.md
+# the pr_limit key of the checkout's project: a pull request at the limit opens and one a line over does not, by the
+# head the write names or the checkout's, against the base it names, and no marker lifts it
+# cwd: sized
+block	gh api repos/example/sized/pulls -f head=over -f base=master -F body=@b.md
+pass	gh api repos/example/sized/pulls -f head=within -f base=master -F body=@b.md
+block	gh pr create --head over --base master --body-file b.md
+block	gh pr create --base master --body-file b.md
+pass	gh pr create --base over --head above --body-file b.md
+block	gh pr create --base master --head above --body-file b.md
+block	FIXUPS_OK=1 gh pr create --head over --base master --body-file b.md
+pass	FIXUPS_OK=1 gh pr create --head within --base master --body-file b.md
+# a fork's branch is read as the fork has it, and not as the branch of its name here
+block	gh pr create --head someone:within --base master --body-file b.md
+# a head GitHub does not answer for is not read, so it does not pass
+block	gh pr create --head unpushed --base master --body-file b.md
+# a limit with no code key is an error, and not a pass
+# cwd: unkeyed
+block	gh pr create --head within --base master --body-file b.md
+# a project with no limit is asked nothing of it, for a head the checkout cannot read either
+# cwd: unlimited
+pass	gh pr create --head over --base master --body-file b.md
+pass	gh pr create --head unpushed --base master --body-file b.md
+# another repository's own limit holds a write to it, from its checkout alone, and one that declares none is free
+# cwd: sized
+pass	gh api repos/example/plain/pulls -f head=over -f base=master -F body=@b.md
+# cwd: .
+block	gh api repos/example/sized/pulls -f head=within -f base=master -F body=@b.md
+pass	cd sized && gh pr create --head within --base master --body-file b.md
+pass	gh api repos/example/plain/pulls -f head=clean -f base=master -F body=@b.md
+# a harness.conf GitHub does not answer for holds nothing, and the session is told
+# env: BASH_ENV=noted.sh
+pass	gh api repos/example/unanswered/pulls -f head=clean -f base=master -F body=@b.md
+# env:
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# cwd:
 # a gh on keyed/ answers as stub/'s only with the token in key, which the command reads into GH_TOKEN
 # env: PATH=keyed:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=
