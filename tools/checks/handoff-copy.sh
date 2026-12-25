@@ -18,8 +18,8 @@ for file in "$@"; do
 	copied=$(at="$file:" awk '
 		function found(said, why) { return ENVIRON["at"] NR ": hands the maintainer " said ", which " why }
 		function block_end() { if (lone != "" && filled > 1) print lone; lone = ""; filled = 0 }
-		# a line of backticks that closes on itself is a code span, not a fence
-		/^[[:space:]]*(```[^`]*$|~~~)/ { block_end(); fenced = !fenced; next }
+		# a line of backticks that closes on itself is a code span, and one with text after them closes no block
+		(fenced ? /^[[:space:]]*(````*|~~~~*)[[:space:]]*$/ : /^[[:space:]]*(```[^`]*$|~~~)/) { block_end(); fenced = !fenced; next }
 		fenced && NF { filled++ }
 		match($0, /bash \/tmp\/[^[:space:]`<>]+\.sh/) {
 			command = substr($0, RSTART, RLENGTH)
