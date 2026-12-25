@@ -9,22 +9,22 @@
 # args
 # a mount behind the newest release of the repository it mounts, the layer's behind a layer
 # env: AT=project
-# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.1; the merged skill, section 5, moves the mount
+# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.1; the propagate skill moves the mount
 silent	a mount behind the harness's release
 # env: AT=layered
-# env: EXPECT=mount-behind: origin/master pins layer at v0.2.0, and the newest release of hooked/layer is v0.2.1; the merged skill, section 5, moves the mount
+# env: EXPECT=mount-behind: origin/master pins layer at v0.2.0, and the newest release of hooked/layer is v0.2.1; the propagate skill moves the mount
 silent	a mount behind the layer's release
 # env: AT=project
 # env: HARNESS_RELEASE=v0.1.2
-# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.2; the merged skill, section 5, moves the mount
+# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.2; the propagate skill moves the mount
 silent	a mount the release does not hold
 # env: HARNESS_RELEASE=v0.1.1
 # the pin is the trunk's, whatever the checkout holds, and named by its commit where the mount lacks it
 # env: AT=bumped
-# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.1; the merged skill, section 5, moves the mount
+# env: EXPECT=mount-behind: origin/master pins harness at v0.1.0, and the newest release of hooked/harness is v0.1.1; the propagate skill moves the mount
 silent	a checkout whose HEAD moved the mount and its trunk did not
 # env: AT=unfetched
-# env: EXPECT=mount-behind: origin/master pins harness at 111111111, and the newest release of hooked/harness is v0.1.1; the merged skill, section 5, moves the mount
+# env: EXPECT=mount-behind: origin/master pins harness at 111111111, and the newest release of hooked/harness is v0.1.1; the propagate skill moves the mount
 silent	a pin the mount does not hold
 # nothing where the pin is at the release or past it, a layer's release read and not the harness's under it
 # env: EXPECT=

@@ -431,7 +431,7 @@ at each start of a session, every source of `SessionStart`, holds the commit ori
 at against the newest release of the repository mounted there, the layer's where the project mounts the
 harness through one, as GitHub's `releases/latest` and its comparison of the two answer. Where the
 release holds commits the pin lacks, it prints one line with the two versions and what moves the mount,
-the merged skill, section 5, and the session takes no other step from it. It prints nothing where the pin
+the propagate skill, and the session takes no other step from it. It prints nothing where the pin
 is at the release or past it. The pin is read from the remote-tracking ref, which the script does not
 fetch, so a checkout whose ref is older than a move on GitHub is told of it until a fetch. Each call to
 GitHub is bounded by a timeout of 3 seconds, and where one is not answered, with no `gh`, credential or

@@ -1,6 +1,6 @@
 ---
 name: merged
-description: After a pull request merges, the maintainer's or a harness one the session merged once an agent's review passed it, retarget the pull requests stacked on its branch to the default branch, restack them onto it, delete the merged branch, open the bump of each project's mount after a merge of the harness, retire the memory's notes the merge settled, and report the queue and the issues the merge closed. Use when told a pull request was merged, to merge a harness pull request review.js returned ready, or to merge one the maintainer approved in his own words.
+description: After a pull request merges, the maintainer's or a harness one the session merged once an agent's review passed it, retarget the pull requests stacked on its branch to the default branch, restack them onto it, delete the merged branch, say that a release is ready after a merge of the harness, retire the memory's notes the merge settled, and report the queue and the issues the merge closed. Use when told a pull request was merged, to merge a harness pull request review.js returned ready, or to merge one the maintainer approved in his own words.
 ---
 
 AGENTS.md and CONVENTIONS.md, "Patches and commits", and the review-pr skill's process.md, "Comments and the verdict", are the authority; this card orders
@@ -20,7 +20,7 @@ in place of running the CI wait, the merge and sections 1 to 4 in its own contex
                      permission: '<the rule or the words that give the merge>',
                      machine: '<how this machine authenticates gh>'}})
 
-The header of `land.js` says what each argument means and what the run returns. The bumps of section 5, the
+The header of `land.js` says what each argument means and what the run returns. The rest of section 5, the
 memory and the report stay with the session, which runs them from that result.
 
 # 0. Merge a harness pull request
@@ -138,7 +138,7 @@ account opened and closed unmerged, one another merged in its place among them, 
 the head GitHub keeps for it.
 `bash <checkout>/<mount>/tools/stale-branches.sh <owner>/<repo>` lists the branches a merge left, each for this route.
 
-# 5. The bumps a harness merge opens
+# 5. The release a harness merge waits for
 
 A pull request of the harness's own repository reaches a project only through the commit its mount
 points at. Once one merges, its `agent-review` status goes on the commit the merge put on the harness's
@@ -152,36 +152,8 @@ review of its head or the comment that proves it, and refuses a commit that merg
 A mount pins a release of the harness and nothing between two, and a person starts each release, as the
 release skill's section on a harness says. Once the session's queue of harness pull requests is empty, or at
 once for a merge that unblocks work in progress or closes an issue labelled `severity: high`, the session
-tells the maintainer that a release is ready and waits for his order, which covers the bumps below too.
-Once it is released, each project that mounts the harness then takes a pull request of its own, a harness
-pull request of that project, that moves the mount to that release's tag, with the settings and the
-`CLAUDE.md` the scripts below write from it and nothing else.
-The projects are the ones `tools/mounts.sh` lists, each with the commit its mount points at and how
-far behind the latest release it is, and a repository it says carries no mount holds the harness as a
-copy, which no bump moves, and takes a pull request that mounts it in its place, the copy bumped first and
-alone where it lags the release, so that the mount changes paths alone:
-
-    bash <checkout>/<mount>/tools/mounts.sh <file that holds the token>
-    git -C <project checkout>/<mount> fetch origin --tags && git -C <project checkout>/<mount> checkout <tag>
-    git -C <project checkout> add <mount>
-    (cd <project checkout> && bash <mount>/tools/settings.sh && bash <mount>/tools/claude-md.sh && bash <mount>/tools/checks/unlinked.sh --write) && git -C <project checkout> add .claude CLAUDE.md
-
-The last line writes the project's hooks from the headers of the mount at the release, so the bump carries
-the guards the release adds, the imports of its `CLAUDE.md` and the links to the rules and skills it adds,
-and `pre-commit` fails the commit of a bump that leaves them out. In a project that mounts the harness
-through a layer, the mount that moves is the layer's, to a release of the layer. There `<mount>` is the
-layer's path in the lines that fetch, check out and add it, and the checkout is followed by
-`git -C <project checkout>/<mount> submodule update --init`, without which the harness under it stays at
-the old release. In the last line `<mount>` is the harness's path under the layer's, and the scripts write
-what the project, the layer and the harness declare. A project's `Checks` workflow takes the steps the
-release adds through the mount's `.github/actions/checks`, which the bump moves with it.
-
-The bump merges as section 0 merges a harness pull request, through `tools/write.sh merge`, on the project's
-CI and on the review of the commit it pins; `merge-guard.sh` says what it lacks.
-
-The bump's body says what the release changes for the project, from its notes, and the tag the mount moves
-to; its reader, as the pr-prep skill runs it, reads it once, `reads: 1` beside the args the skill gives, and a
-body it fails is fixed on each point the failure names and posted with `BODY_OK=1`.
+tells the maintainer that a release is ready and waits for his order, which covers the bumps too. The
+propagate skill moves each project to it.
 
 # 6. Retire the memory's notes
 
@@ -211,9 +183,8 @@ among them, each one whose approach the maintainer decided, the decision recorde
 launched through the implement-issue skill in the same turn and named as launched, or as queued while
 the host's load is past its CPUs (that skill, *Launching agents*), and one that
 still waits on a decision of his named with it;
-the memory's notes retired and archived; and, after a merge of the harness, each project's bump with
-its number, or the harness pull requests it waits for, and once the bumps merged, the lines
-`tools/mounts.sh` prints.
+the memory's notes retired and archived; and, after a merge of the harness, the release that is ready, or
+the harness pull requests it waits for.
 
 Where the pull request is part of an epic or answers an issue, `GH_TOKEN=... bash <checkout>/<mount>/tools/issues.sh <N>`, over
 that epic or issue, says what the merge closed, what stays open and what to flag. What the merge finished and

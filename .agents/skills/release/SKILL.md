@@ -27,7 +27,7 @@ batch of merges, nor for a merge that unblocks work, nor for one that closes an 
 closes, at once for one of those, and waits.
 
 A patch release's cut is the trunk's tip, the commit the last merge put there, and every project's mount
-moves to its tag (the merged skill, section 5). A minor release closes the milestone of the planned work it
+moves to its tag. A minor release closes the milestone of the planned work it
 carries, steps 1 and 7. A private one may ask for more before its tag, as its own skill says.
 
 The workflow publishes only a commit of `master` past the newest release, whose newest Checks run succeeded and
@@ -50,7 +50,9 @@ tag, and the run of that tag fails on the release that exists: the session delet
 run by hand that failed is started again, and passes, or is deleted, before the tag, since the gate refuses that
 version once it is released.
 
-The report of the release carries the notes whole, as the release holds them.
+The release ends with the propagate skill, which the session that pushed the tag runs in the same turn that
+finds the release published: the order for the release covers the bumps to it. The report carries the notes
+whole, as the release holds them, and what that skill reports.
 
 # 1. The milestone
 
