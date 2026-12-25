@@ -6,7 +6,8 @@
 # Runs the command guards over the cases each one was proved against, so a later change to a guard,
 # or to commands.sh beneath them, is read against them again. tools/checks/cases/<guard>.cases holds
 # one case a line, `block` or `pass`, a tab and the tool input the guard reads, a command, where `\n`
-# is a newline, `\t` a tab and `\x5c` a backslash, as `\x5cn` spells the two characters `\n`, unless
+# is a newline, `\t` a tab and `\xHH` the byte HH, `\x5c` a backslash, as `\x5cn` spells the two characters
+# `\n`, so a cases file spells what a check finds without carrying it, unless
 # a `# tool: Agent` or `# tool: Workflow` line names the subagent
 # type or the script instead, a Workflow case that opens with `{` the whole input, as JSON, or a `# tool:`
 # line that names any other tool, Write or Read, the whole input, as JSON, until a `# tool: Bash` line, and a second
@@ -51,8 +52,7 @@
 # A `# file: <name>` line makes the cases after it the contents of a file of that name, under its
 # directory where it has one, a `\n` a newline, which a check that takes paths, as on-prompt.sh and on-stop.sh run them, is handed in place
 # of an input, until `# file:`: its verdict is `named` where it prints, `fails` where it prints and exits
-# 1, as a check CI runs does, and `silent` where it does neither. A `\xHH` there is the byte HH, so the
-# cases of a check spell what it finds without the cases file carrying it. An `# args` line makes the
+# 1, as a check CI runs does, and `silent` where it does neither. An `# args` line makes the
 # cases after it the arguments the script runs with, split at blanks, in place of an input, its verdict
 # read as under `# file:`; a script under either reads no stdin, since the cases after its own are there,
 # and runs in the directory a `# cwd:` gives, as a script that reads the checkout it runs in needs.
@@ -281,11 +281,16 @@ for cases in "$@"; do
 			PostToolUse:"result: "*|PostToolUseFailure:"failed: "*) form=printed field=text ;;
 			PostToolUse:"failed: "*|PostToolUseFailure:*) form=unreadable ;;
 		esac
-		[ -z "$field" ] || { value=${value//\\n/$'\n'}; value=${value//\\t/$'\t'}; value=${value//\\x5c/\\}; }
-		while [ -n "$file" ] && [[ $value =~ \\x([[:xdigit:]]{2}) ]]; do
-			printf -v byte %b "\\x${BASH_REMATCH[1]}"
-			value=${value//"${BASH_REMATCH[0]}"/"$byte"}
-		done
+		if [ -n "$field" ]; then
+			value=${value//\\n/$'\n'}
+			value=${value//\\t/$'\t'}
+			# the backslash last, so the one it spells opens no escape
+			while [[ $value =~ \\x([0-46-9A-Fa-f][[:xdigit:]]|5[0-9ABD-Fabd-f]) ]]; do
+				printf -v byte %b "\\x${BASH_REMATCH[1]}"
+				value=${value//"${BASH_REMATCH[0]}"/"$byte"}
+			done
+			value=${value//\\x5[cC]/\\}
+		fi
 		sent=$value
 		path=$transcript
 		case $form in

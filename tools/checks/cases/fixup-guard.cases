@@ -24,7 +24,7 @@ block	gh --title t pr create --head folded --body-file b.md
 block	gh pr --title t create --head folded --body-file b.md
 block	g''h pr create --head folded --body-file b.md
 block	g$'h' pr create --head folded --body-file b.md
-block	g$'\x68' pr create --head folded --body-file b.md
+block	g$'\x5cx68' pr create --head folded --body-file b.md
 block	g$"h" pr create --head folded --body-file b.md
 block	g\\nh pr create --head folded --body-file b.md
 pass	gh pr create --head clean --body-file b.md

@@ -100,6 +100,8 @@ silent	result: plain
 block	failed: Exit code 1\nno
 # env: SAYS={hookSpecificOutput: {updatedToolOutput: {stdout: "x"}}}
 inject	failed: a secret
+# env: SAYS=select(.error == "hi \\x68i") | {decision: "block"}
+block	failed: \x68i \x5cx68i
 EOF
 # <name> <event> <row>: a holds.cases of one row that cannot be read
 unread() {
