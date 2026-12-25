@@ -119,16 +119,38 @@ others=$(
 [ -n "$merges$branches$others" ] || exit 0
 
 token=$(gh_token "$input")
+# gh prints the body of an error where the answer would be, so an answer is printed only where gh
+# succeeded, and the error it prints on stderr says why one failed
+github() {
+	local answer
+	answer=$(GH_TOKEN=$token gh api "$@") && printf '%s' "$answer"
+}
+
+# the repository the merge or the branch merge <write> goes into: the one it names, else, where gh fills it, in
+# {owner}/{repo} or :owner/:repo, the one GitHub answers gh in the directory the write runs in, which a cd before
+# it moves; fails where the command sets a variable that names another, or GitHub answers none
+merged_into() {
+	local repo
+	repo=$(gh_repo "$1")
+	repo=${repo:-{owner\}/{repo\}}
+	case $repo in
+	*[{:]*)
+		! command_text "$input" | grep -qE 'GH_REPO|GIT_DIR' &&
+			repo=$(cd "$(gh_cwd "$input" "$1")" && github "repos/$repo" --jq .full_name) && [ -n "$repo" ] || return 1 ;;
+	esac
+	printf '%s\n' "$repo"
+}
+
 # of the writes <writes>, a line each, those a session whose project replaces the merge convention is judged on:
 # into a repository that keeps it on its default branch, or that GitHub does not answer for, so a head that adds
 # the key to a checkout lifts nothing, one into a repository that says newfiles=yes, and each GraphQL call, whose
 # IDs may be another repository's
 unreplaced() {
-	local write declared
+	local write repo declared
 	while IFS= read -r write; do
 		[ -n "$write" ] || continue
 		! grep -qE '^([^ ]*/)?gh api (.* )?([^ ]*/)?graphql( |$)' <<< "$write" &&
-			declared=$(GH_TOKEN=$token gh_declared "$(gh_target "$write" "$input")") &&
+			repo=$(merged_into "$write") && declared=$(GH_TOKEN=$token gh_declared "$repo") &&
 			project_value replaces <<< "$declared" | project_replaced merge &&
 			[ "$(project_value newfiles <<< "$declared")" != yes ] ||
 			printf '%s\n' "$write"
@@ -148,13 +170,6 @@ refuse() {
 ! grep -qE '^[^ ]+ api [^ ]+ \?' <<< "$merges"$'\n'"$branches" || refuse "a merge endpoint with a query string, whose base or method GitHub may read in place of the fields: pass them as fields"
 ! grep -qE ' --auto(=(1|t|T|true|True|TRUE))?( |$)' <<< "$merges" || refuse "--auto merges later, at whatever head the branch holds then, which no guard judges"
 ! grep -qE ' --input[= ]' <<< "$merges" || refuse "a merge whose --input names the method, while gh sends the fields beside it in the query string: pass them as fields, with no --input"
-
-# gh prints the body of an error where the answer would be, so an answer is printed only where gh
-# succeeded, and the error it prints on stderr says why one failed
-github() {
-	local answer
-	answer=$(GH_TOKEN=$token gh api "$@") && printf '%s' "$answer"
-}
 
 # whether a tag of the repository <repo> names the commit <sha>: a mount pins a release, and the trunk
 # between two releases reaches no project (the merged skill, section 5)
@@ -274,8 +289,8 @@ done <<< "$branches"
 checks=$(cd "$(dirname "$0")" && pwd)
 
 while IFS= read -r merge; do
-	repo=$(gh_repo "$merge")
-	repo=${repo:-{owner\}/{repo\}}
+	repo=$(merged_into "$merge") ||
+		refuse "a merge that names no repository, in a command that sets GH_REPO or GIT_DIR or in a directory GitHub answers no repository for: name it with -R or in the endpoint"
 	number=$(gh_number "$merge")
 	read -r state base author head <<< "$(github "repos/$repo/pulls/$number" --jq '[.state, .base.ref, .user.login, .head.sha] | @tsv')"
 	[ -n "$head" ] || refuse "the lookup of #$number failed"
@@ -283,7 +298,7 @@ while IFS= read -r merge; do
 	if [ "$(project_value newfiles <<< "$declared")" = yes ]; then
 		added=$(GH_TOKEN=$token gh_added "$repo" "$number") || refuse "the lookup of the files #$number adds failed"
 		[ -z "$added" ] || GH_TOKEN=$token gh_reviewed "$repo" "$head" new-files ||
-			refuse "#$number adds $(echo $(cut -d' ' -f2- <<< "$added")), and its head, ${head:0:9}, carries no new-files status, which tools/write.sh new-files $(gh_target "$merge" "$input") $number <token file> sets once a reader passed each file"
+			refuse "#$number adds $(echo $(cut -d' ' -f2- <<< "$added")), and its head, ${head:0:9}, carries no new-files status, which tools/write.sh new-files $repo $number <token file> sets once a reader passed each file"
 	fi
 	# the merge of a project that replaces the convention, into a repository that replaces it too, is its own
 	# rule's past the status above

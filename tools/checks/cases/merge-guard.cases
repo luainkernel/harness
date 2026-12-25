@@ -33,8 +33,9 @@ pass	gh api repos/luainkernel/lunatik/pulls/7 --jq .mergeable
 pass	git merge --ff-only origin/master
 pass	gh pr view 7
 # GitHub answers through a gh on stub/ that answers only with the token in key, which the command reads
-# into GH_TOKEN
-# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# into GH_TOKEN; a merge that names no repository is read where it runs, one or two directories down, so the stub
+# is named from there too
+# env: PATH=stub:../stub:../../stub:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
 block	GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
@@ -446,6 +447,12 @@ block	gh api -X PUT repos/example/new/pulls/306/merge -f merge_method=rebase
 pass	gh api -X PUT repos/example/nokey/pulls/307/merge -f merge_method=rebase
 # the comment a judged repository merges on stands for the review and not for the readers
 block	gh api -X PUT repos/example/newjudged/pulls/310/merge -f merge_method=rebase
+# a merge that names no repository is read in the directory it runs in, which a cd before it moves, and is
+# refused where the command names one by a variable
+block	cd new && gh pr merge 302 --rebase
+block	GH_REPO=example/new gh pr merge 302 --rebase
+# gh api fills :owner/:repo as it fills {owner}/{repo}
+block	cd new && gh api -X PUT repos/:owner/:repo/pulls/302/merge -f merge_method=rebase
 # a lookup of the files GitHub does not answer refuses
 block	gh api -X PUT repos/example/new/pulls/311/merge -f merge_method=rebase
 # from a project that replaces the merge convention, into a repository that replaces it too and says newfiles=yes:
@@ -454,6 +461,15 @@ block	gh api -X PUT repos/example/new/pulls/311/merge -f merge_method=rebase
 block	gh pr merge 308 --squash -R example/replacednew
 pass	gh pr merge 309 --squash -R example/replacednew
 block	gh api repos/example/replacednew/merges -f base=master -f head=b
+# nor does a variable that names another repository lift it
+block	GH_REPO=example/new gh pr merge 302 --rebase
+# a project of a workspace is read by its name, and so by what the workspace holds for it
+# env: BASH_ENV=super.sh
+# env: CASES_NEW=1
+# cwd: workspace/plain
+block	gh pr merge 302 --rebase
+# env: CASES_NEW=
+# env: BASH_ENV=
 # cwd:
 # a harness.conf decides the merges after it, so no proof merges a change to one, and the review of its head does
 block	gh api -X PUT repos/luainkernel/harness/pulls/212/merge -f merge_method=rebase -f sha=2122122122122122122122122122122122122122
