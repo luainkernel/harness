@@ -3,21 +3,21 @@
 $ usage.sh
 
 from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC
-kind                  requests      input  cache write     cache read      output     all tokens  share
-sessions                     8       1063       335000          71000        4400         411463  59.9%
-implement-issue              5         25        68000         115000        7100         190125  27.7%
-Agent tool                   2         10        46000           1000         100          47110   6.9%
-review-pr                    1          5        15000              0         300          15305   2.2%
-other workflows              1          5        12000              0         200          12205   1.8%
-runs with no record          1          5        11000              0         100          11105   1.6%
+kind                  requests      input  cache write     cache read      output     all tokens  share weighed US$
+sessions                     8       1063       335000          71000        4400         411463  59.9%        1.78
+implement-issue              5         25        68000         115000        7100         190125  27.7%        0.51
+Agent tool                   2         10        46000           1000         100          47110   6.9%        0.12
+review-pr                    1          5        15000              0         300          15305   2.2%        0.04
+other workflows              1          5        12000              0         200          12205   1.8%        0.03
+runs with no record          1          5        11000              0         100          11105   1.6%        0.06
 
-kind                 role       model      effort  agents  requests  cache write     cache read      output  mean ctx
-sessions             -          opus       high         1         8       335000          71000        4400     50883
-implement-issue      implementer opus       high         2         5        68000         115000        7100     36605
-Agent tool           Explore    sonnet     high         1         2        46000           1000         100     23505
-review-pr            reviewer   sonnet     high         1         1        15000              0         300     15005
-other workflows      releaser   sonnet     high         1         1        12000              0         200     12005
-runs with no record  worker     opus       high         1         1        11000              0         100     11005
+kind                 role       model      effort  agents  requests  cache write     cache read      output weighed US$  mean ctx
+sessions             -          opus-5-5   high         1         8       335000          71000        4400        1.78     50883
+implement-issue      implementer opus-5-5   high         2         5        68000         115000        7100        0.51     36605
+Agent tool           Explore    sonnet-5-5 high         1         2        46000           1000         100        0.12     23505
+review-pr            reviewer   sonnet-5-5 high         1         1        15000              0         300        0.04     15005
+other workflows      releaser   sonnet-5-5 high         1         1        12000              0         200        0.03     12005
+runs with no record  worker     opus-5-5   high         1         1        11000              0         100        0.06     11005
 
 first request
 agent type           agents   mean ctx  cache write  cache read  read nothing
@@ -49,13 +49,13 @@ pull requests in example/widget: #12
 $ usage.sh --since 2026-11-02T10:30:00 --until 2026-11-02T11:40:00
 
 from 2026-11-02T10:30:00 to 2026-11-02T11:40:00 UTC
-kind                  requests      input  cache write     cache read      output     all tokens  share
-sessions                     3         30       135000          12000        1800         148830  90.7%
-review-pr                    1          5        15000              0         300          15305   9.3%
+kind                  requests      input  cache write     cache read      output     all tokens  share weighed US$
+sessions                     3         30       135000          12000        1800         148830  90.7%        0.71
+review-pr                    1          5        15000              0         300          15305   9.3%        0.04
 
-kind                 role       model      effort  agents  requests  cache write     cache read      output  mean ctx
-sessions             -          opus       high         1         3       135000          12000        1800     49010
-review-pr            reviewer   sonnet     high         1         1        15000              0         300     15005
+kind                 role       model      effort  agents  requests  cache write     cache read      output weighed US$  mean ctx
+sessions             -          opus-5-5   high         1         3       135000          12000        1800        0.71     49010
+review-pr            reviewer   sonnet-5-5 high         1         1        15000              0         300        0.04     15005
 
 first request
 agent type           agents   mean ctx  cache write  cache read  read nothing
@@ -71,20 +71,20 @@ runs started
 kind                   runs  completed  a pull request
 review-pr                 1          0               0
 $ usage.sh wf_1111aaaa-001 wf_3333cccc-003 wf_4444dddd-004
-wf_1111aaaa-001 implement-issue completed: 2 agents, 5 requests, input 25, cache write 68000, cache read 115000, output 7100, pull request example/widget#12
-wf_3333cccc-003 release completed: 1 agents, 1 requests, input 5, cache write 12000, cache read 0, output 200, pull request #7
-wf_4444dddd-004 - running: 1 agents, 1 requests, input 5, cache write 11000, cache read 0, output 100, no pull request
+wf_1111aaaa-001 implement-issue completed: 2 agents, 5 requests, input 25, cache write 68000, cache read 115000, output 7100, weighed US$ 0.51, pull request example/widget#12
+wf_3333cccc-003 release completed: 1 agents, 1 requests, input 5, cache write 12000, cache read 0, output 200, weighed US$ 0.03, pull request #7
+wf_4444dddd-004 - running: 1 agents, 1 requests, input 5, cache write 11000, cache read 0, output 100, weighed US$ 0.06, no pull request
 
 from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC
-kind                  requests      input  cache write     cache read      output     all tokens  share
-implement-issue              5         25        68000         115000        7100         190125  89.1%
-other workflows              1          5        12000              0         200          12205   5.7%
-runs with no record          1          5        11000              0         100          11105   5.2%
+kind                  requests      input  cache write     cache read      output     all tokens  share weighed US$
+implement-issue              5         25        68000         115000        7100         190125  89.1%        0.51
+other workflows              1          5        12000              0         200          12205   5.7%        0.03
+runs with no record          1          5        11000              0         100          11105   5.2%        0.06
 
-kind                 role       model      effort  agents  requests  cache write     cache read      output  mean ctx
-implement-issue      implementer opus       high         2         5        68000         115000        7100     36605
-other workflows      releaser   sonnet     high         1         1        12000              0         200     12005
-runs with no record  worker     opus       high         1         1        11000              0         100     11005
+kind                 role       model      effort  agents  requests  cache write     cache read      output weighed US$  mean ctx
+implement-issue      implementer opus-5-5   high         2         5        68000         115000        7100        0.51     36605
+other workflows      releaser   sonnet-5-5 high         1         1        12000              0         200        0.03     12005
+runs with no record  worker     opus-5-5   high         1         1        11000              0         100        0.06     11005
 
 first request
 agent type           agents   mean ctx  cache write  cache read  read nothing
@@ -121,16 +121,19 @@ session           0.0      0.0      0.0      0.0      0.0     none
 $ usage.sh --session c --until 2026-11-11T21:00:00
 Gasto da sessão na sprint, teto do harness ~100 M
   tokens █████████████░░░░░░░  63%  63 M (sessão 43 M, runs 20 M)
+  pesado US$ 360.00 (sessão US$ 260.00, runs US$ 100.00) a preços da API
   tempo  ███████░░░░░░░░░░░░░  36%  dia 3 de 7
   ⚠ no ritmo atual: ~176 M na semana (176% do teto)
 $ usage.sh --session c --until 2026-11-15T21:00:00
 Gasto da sessão na sprint, teto do harness ~100 M
   tokens █████████████░░░░░░░  63%  63 M (sessão 43 M, runs 20 M)
+  pesado US$ 360.00 (sessão US$ 260.00, runs US$ 100.00) a preços da API
   tempo  ███████████████████░  93%  dia 7 de 7
   no ritmo atual: ~68 M na semana (68% do teto)
 $ HARNESS_LANG=en usage.sh --session c --until 2026-11-11T21:00:00
 Spend of the session in the sprint, harness ceiling ~100 M
   tokens █████████████░░░░░░░  63%  63 M (session 43 M, runs 20 M)
+  weighed US$ 360.00 (session US$ 260.00, runs US$ 100.00) at API prices
   time   ███████░░░░░░░░░░░░░  36%  day 3 of 7
   ⚠ at the pace so far: ~176 M in the week (176% of the ceiling)
 $ usage.sh --session gone
@@ -203,3 +206,62 @@ conversation             0              0   0.0%
 other             20000000       20000000 100.0%
 $ usage.sh --context --ceiling 3 40
 usage.sh: --context takes no --ceiling or run
+$ usage.sh --session w --until 2026-11-12T00:00:00
+Gasto da sessão na sprint, teto do harness ~100 M
+  tokens ████████░░░░░░░░░░░░  42%  42 M (sessão 42 M, runs 0 M)
+  pesado US$ 76.00 (sessão US$ 76.00, runs US$ 0.00) a preços da API
+  fora do pesado, sem preço: claude-haiku-5-5 (1 requests, 2.5 M tokens)
+  cache write sem divisão de 5 min e 1 h, a preço de 5 min: 1 requests, 2.0 M tokens
+  tempo  ████████░░░░░░░░░░░░  38%  dia 3 de 7
+  ⚠ no ritmo atual: ~111 M na semana (111% do teto)
+$ usage.sh@limit --session w --until 2026-11-12T00:00:00
+Gasto da sessão na sprint, teto do harness ~40% do limite semanal, lido em 2026-11-09
+  limite ██████████░░░░░░░░░░  50%  20.0% (sessão 20.0%, runs 0.0%)
+  pesado US$ 76.00 (sessão US$ 76.00, runs US$ 0.00) a preços da API, 42 M tokens
+  fora do pesado, sem preço: claude-haiku-5-5 (1 requests, 2.5 M tokens)
+  cache write sem divisão de 5 min e 1 h, a preço de 5 min: 1 requests, 2.0 M tokens
+  tempo  ████████░░░░░░░░░░░░  38%  dia 3 de 7
+  ⚠ no ritmo atual: ~53.3% na semana (133% do teto)
+$ HARNESS_LANG=en usage.sh@limit --session w --until 2026-11-12T00:00:00
+Spend of the session in the sprint, harness ceiling ~40% of the weekly limit, read on 2026-11-09
+  limit  ██████████░░░░░░░░░░  50%  20.0% (session 20.0%, runs 0.0%)
+  weighed US$ 76.00 (session US$ 76.00, runs US$ 0.00) at API prices, 42 M tokens
+  left out of the weighed figure, no price: claude-haiku-5-5 (1 requests, 2.5 M tokens)
+  cache write with no 5 min and 1 h split, at the 5 min price: 1 requests, 2.0 M tokens
+  time   ████████░░░░░░░░░░░░  38%  day 3 of 7
+  ⚠ at the pace so far: ~53.3% in the week (133% of the ceiling)
+$ usage.sh@limit
+
+from 1970-01-01T00:00:00 to 9999-12-31T23:59:59 UTC
+kind                  requests      input  cache write     cache read      output     all tokens  share weighed US$
+sessions                     4    4000000      7000000       30000000      800000       41800000 100.0%       76.00
+unpriced, weighed as nothing: claude-haiku-5-5 (1 requests, 2.5 M tokens)
+cache writes with no 5 minute and 1 hour split, weighed at the 5 minute price: 1 requests, 2000000 tokens
+
+kind                 role       model      effort  agents  requests  cache write     cache read      output weighed US$  mean ctx
+sessions             -          sonnet-5-6 high         1         1      2000000       10000000      100000        9.00  13000000
+sessions             -          opus-5-6   high         1         1      2000000       10000000      100000       21.00  13000000
+sessions             -          fable-5-2  high         1         1      2000000       10000000      100000       46.00  13000000
+sessions             -          haiku-5-5  high         1         1      1000000              0      500000        0.00   2000000
+
+first request
+agent type           agents   mean ctx  cache write  cache read  read nothing
+session                   1   13000000      2000000    10000000             0
+
+rewrites
+agent type           gap    waited on                           requests tokens written
+
+runs started
+kind                   runs  completed  a pull request
+$ usage.sh@zero --session c
+usage.sh: limit, the weighed dollars of the weekly limit, is a number above 0
+$ usage.sh@word --session c
+usage.sh: limit, the weighed dollars of the weekly limit, is a number above 0
+$ usage.sh@dateless --session w --until 2026-11-12T00:00:00
+Gasto da sessão na sprint, teto do harness ~40% do limite semanal
+  limite ██████████░░░░░░░░░░  50%  20.0% (sessão 20.0%, runs 0.0%)
+  pesado US$ 76.00 (sessão US$ 76.00, runs US$ 0.00) a preços da API, 42 M tokens
+  fora do pesado, sem preço: claude-haiku-5-5 (1 requests, 2.5 M tokens)
+  cache write sem divisão de 5 min e 1 h, a preço de 5 min: 1 requests, 2.0 M tokens
+  tempo  ████████░░░░░░░░░░░░  38%  dia 3 de 7
+  ⚠ no ritmo atual: ~53.3% na semana (133% do teto)

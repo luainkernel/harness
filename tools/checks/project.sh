@@ -48,7 +48,12 @@
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of
 #              a session's spend measures from (usage.sh --session)
-#   cap        the ceiling of a week, in millions of tokens, the header's share is of (usage.sh --session)
+#   cap        the ceiling of a week the header's share is of (usage.sh --session), in millions of tokens, or,
+#              where the project sets limit, in percent of the weekly limit
+#   limit      what the weekly limit weighs in US dollars at the API's prices, read once from the percentage
+#              /usage shows against what usage.sh weighs for the same window in every directory the account
+#              worked in (usage.sh --session)
+#   limit_date the day limit was read, which the header names
 #   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
 #              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its

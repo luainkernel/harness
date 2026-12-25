@@ -28,9 +28,13 @@
 # chain of /clears, the parent each transcript's derived-from record names by "clear", back to the first
 # transcript started before the week. Beside the sum it draws the share of the project's ceiling spent and
 # the share of the week gone, 20 cells each, and the week's total at the pace so far. The week and the
-# ceiling are the keys week and cap of the project's .agents/harness.conf (checks/project.sh), and the
-# session's transcript is found by its id whatever directory it started in. The header is in Portuguese, or
-# in English where the machine's environment sets HARNESS_LANG=en.
+# ceiling are the keys week and cap of the project's .agents/harness.conf (checks/project.sh), cap in
+# millions of tokens, and the session's transcript is found by its id whatever directory it started in. A
+# project that sets limit, the weighed dollars the weekly limit equals, read once from the percentage /usage
+# shows against what this weighs for the same window in every directory the account worked in, and limit_date,
+# the day it was read, has cap read as the percent of the weekly limit its harness may spend and the shares in
+# that unit; one that sets none keeps cap in millions of tokens and gets the weighed figure with no share of a
+# limit. The header is in Portuguese, or in English where the machine's environment sets HARNESS_LANG=en.
 #
 # --context prints in their place what the context of a request holds, for the sessions and for the agents
 # apart: the share of the context the requests read that is tool output, a rule `.claude/rules` loaded by a
@@ -52,6 +56,17 @@
 #        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
 #        bash tools/usage.sh --session <id> [--until <date>]
 #        bash tools/usage.sh --context [--session <id>] [--since <date>] [--until <date>]
+
+# USD per million tokens, by the model id of a transcript: input, cache write for 5 minutes and for 1 hour,
+# cache read and output, as https://platform.claude.com/docs/en/about-claude/pricing listed them on the day
+# prices_read names. A model it leaves out is unpriced, Haiku 5.5 among them, whose price turns on the length
+# of the prompt.
+prices_read=2026-12-25
+prices='claude-opus-5-6 4 5 8 0.20 20
+claude-opus-5-5 4 5 8 0.20 20
+claude-sonnet-5-6 2 2.50 4 0.10 10
+claude-sonnet-5-5 2 2.50 4 0.10 10
+claude-fable-5-2 8 10 16 0.20 40'
 
 since=1970-01-01T00:00:00
 until=9999-12-31T23:59:59
@@ -97,10 +112,14 @@ files=("$projects"/*/subagents/agent-*.meta.json "$projects"/*/subagents/workflo
 if [ -n "$session" ]; then
 	if [ -z "$context" ]; then
 		. "$(dirname "$0")/checks/project.sh"
-		week=$(project_conf week) cap=$(project_conf cap)
+		week=$(project_conf week) cap=$(project_conf cap) limit=$(project_conf limit) limit_date=$(project_conf limit_date)
 		anchor=$([ -n "$week" ] && date -u -d "$week" +%s 2> /dev/null) && [[ $cap =~ ^[0-9]+$ ]] || {
-			echo "usage.sh: --session reads week, a time a week starts at, and cap, its ceiling in millions of tokens," \
-				"from .agents/harness.conf" >&2
+			echo "usage.sh: --session reads week, a time a week starts at, and cap, its ceiling in millions of tokens" \
+				"or, with limit, in percent of the weekly limit, from .agents/harness.conf" >&2
+			exit 2
+		}
+		[ -z "$limit" ] || { [[ $limit =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "${limit//[0.]/}" ]; } || {
+			echo "usage.sh: limit, the weighed dollars of the weekly limit, is a number above 0" >&2
 			exit 2
 		}
 		[ "$until" != 9999-12-31T23:59:59 ] || until=$(date -u +%FT%T)
@@ -141,6 +160,7 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			.message.usage as $u | select($u) |
 			["A", .timestamp, (.requestId // .message.id), .message.model, (.effort // "-"), ($u.input_tokens // 0),
 			 ($u.cache_creation_input_tokens // 0), ($u.cache_read_input_tokens // 0), ($u.output_tokens // 0),
+			 ($u.cache_creation.ephemeral_1h_input_tokens? // -1),
 			 ([.message.content[]? | select(.type? == "tool_use") | .input.command? | strings | {command: .} | tojson |
 			   @base64] | join(" "))]
 		elif .type == "api-request" then ["S", .timestamp]
@@ -159,8 +179,16 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			else ["B", 5, (del(.type) | [.. | strings | utf8bytelength] | add // 0)] end
 		elif .type == "system" and .subtype == "compact_boundary" then ["C"]
 		else empty end
-	end | @tsv' | check=$check gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" -v parts="$context" -v lang="$HARNESS_LANG" '
-BEGIN { FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc" }
+	end | @tsv' | check=$check prices=$prices gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" \
+	-v limit="$limit" -v calibrated="$limit_date" -v parts="$context" -v lang="$HARNESS_LANG" '
+BEGIN {
+	FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc"
+	n = split(ENVIRON["prices"], list, "\n")
+	for (i = 1; i <= n; i++) {
+		split(list[i], z, " ")
+		PIN[z[1]] = z[2]; PW5[z[1]] = z[3]; PW1[z[1]] = z[4]; PCR[z[1]] = z[5]; POUT[z[1]] = z[6]
+	}
+}
 
 function epoch(t,  a) {
 	split(t, a, /[-T:.Z]/)
@@ -205,12 +233,21 @@ function part(ctx,  g, s, i, rest) {
 	CT[g, 4] += ctx - rest
 }
 
-function request(t, model, effort, in_, cw, cr,  ctx, r, w) {
+# h1 is the 1-hour part of cw, or -1 where the request carries the sum only, which the 5-minute price takes
+function weigh(model, in_, cw, cr, h1, ctx) {
+	if (!(model in PIN)) { UN[model]++; UT[model] += ctx; return 0 }
+	if (h1 < 0) { if (cw) { SN5++; ST5 += cw }; h1 = 0 }
+	return (in_ * PIN[model] + (cw - h1) * PW5[model] + h1 * PW1[model] + cr * PCR[model]) / 1e6
+}
+
+function request(t, model, effort, in_, cw, cr, h1,  ctx, r, w, usd) {
 	ctx = in_ + cw + cr
 	if (t >= since && t < until) {
+		usd = weigh(model, in_, cw, cr, h1, ctx)
 		N[kind]++; IN[kind] += in_; CW[kind] += cw; CR[kind] += cr; ALL[kind] += ctx
 		r = kind "\t" what "\t" model "\t" effort
 		RN[r]++; RCW[r] += cw; RCR[r] += cr; RCTX[r] += ctx; RALL[r] += ctx
+		price(r, usd)
 		if (!((r, file) in RA)) { RA[r, file]; RAG[r]++ }
 		if (run != "-") {
 			QN[run]++; QIN[run] += in_; QCW[run] += cw; QCR[run] += cr
@@ -232,10 +269,16 @@ function commits(calls) {
 	return close(ENVIRON["check"]) == 0
 }
 
-function output(r, more) {
+function price(r, usd) {
+	USD[kind] += usd; RUSD[r] += usd
+	if (run != "-") QUSD[run] += usd
+}
+
+function output(r, more, model) {
 	if (r == "") return
 	OUT[kind] += more; ALL[kind] += more; ROUT[r] += more; RALL[r] += more
 	if (run != "-") QOUT[run] += more
+	if (model in POUT) price(r, more * POUT[model] / 1e6); else UT[model] += more
 }
 
 function ceilings(  i, j, n, r, c, e, prev, off, CEIL, B, N, R, S, V, X, net, top, best, line) {
@@ -285,28 +328,52 @@ function contexts(  j, k, i, name, order) {
 	}
 }
 
+# the models the table leaves out, with their requests and tokens
+function unpriced(  m, list) {
+	for (m in UN) list = list (list == "" ? "" : ", ") sprintf("%s (%d requests, %.1f M tokens)", m, UN[m], UT[m] / 1e6)
+	return list
+}
+
+# a spend figure in the unit cap is read in: millions of tokens, or percent of the weekly limit where the project
+# calibrated it
+function amount(x) {
+	return sprintf("%.*f%s", limit != "", x, limit != "" ? "%" : " M")
+}
+
 # the header of what the session spent
-function spend(  k, all, gone, pace, title, tokens, time, rate) {
+function spend(  k, all, usd, mine, gone, pace, spent, title, weekly, read, unit, share, weighed, left, unsplit, time, rate) {
 	if (lang == "en") {
-		title = "Spend of the session in the sprint, harness ceiling ~%s M\n"
-		tokens = "  tokens %s %3.0f%%  %.0f M (session %.0f M, runs %.0f M)\n"
+		title = "Spend of the session in the sprint, harness ceiling ~%s%s\n"
+		weekly = "% of the weekly limit"; read = ", read on "; unit = "limit "
+		share = "  %s %s %3.0f%%  %s (session %s, runs %s)\n"
+		weighed = "  weighed US$ %.2f (session US$ %.2f, runs US$ %.2f) at API prices%s\n"
+		left = "  left out of the weighed figure, no price: %s\n"
+		unsplit = "  cache write with no 5 min and 1 h split, at the 5 min price: %d requests, %.1f M tokens\n"
 		time = "  time   %s %3.0f%%  day %d of 7\n"
-		rate = "  %sat the pace so far: ~%.0f M in the week (%.0f%% of the ceiling)\n"
+		rate = "  %sat the pace so far: ~%s in the week (%.0f%% of the ceiling)\n"
 	} else {
-		title = "Gasto da sessão na sprint, teto do harness ~%s M\n"
-		tokens = "  tokens %s %3.0f%%  %.0f M (sessão %.0f M, runs %.0f M)\n"
+		title = "Gasto da sessão na sprint, teto do harness ~%s%s\n"
+		weekly = "% do limite semanal"; read = ", lido em "; unit = "limite"
+		share = "  %s %s %3.0f%%  %s (sessão %s, runs %s)\n"
+		weighed = "  pesado US$ %.2f (sessão US$ %.2f, runs US$ %.2f) a preços da API%s\n"
+		left = "  fora do pesado, sem preço: %s\n"
+		unsplit = "  cache write sem divisão de 5 min e 1 h, a preço de 5 min: %d requests, %.1f M tokens\n"
 		time = "  tempo  %s %3.0f%%  dia %d de 7\n"
-		rate = "  %sno ritmo atual: ~%.0f M na semana (%.0f%% do teto)\n"
+		rate = "  %sno ritmo atual: ~%s na semana (%.0f%% do teto)\n"
 	}
-	for (k in ALL) all += ALL[k]
-	all /= 1e6; gone = (epoch(until) - epoch(since)) / 604800
-	printf title, cap
-	printf tokens, bar(all / cap), 100 * all / cap, all,
-		ALL["sessions"] / 1e6, all - ALL["sessions"] / 1e6
+	for (k in ALL) { all += ALL[k] / 1e6; usd += USD[k] }
+	spent = limit != "" ? 100 * usd / limit : all
+	mine = limit != "" ? 100 * USD["sessions"] / limit : ALL["sessions"] / 1e6
+	gone = (epoch(until) - epoch(since)) / 604800
+	printf title, cap, limit == "" ? " M" : weekly (calibrated != "" ? read calibrated : "")
+	printf share, limit == "" ? "tokens" : unit, bar(spent / cap), 100 * spent / cap, amount(spent), amount(mine), amount(spent - mine)
+	printf weighed, usd, USD["sessions"], usd - USD["sessions"], limit == "" ? "" : sprintf(", %.0f M tokens", all)
+	if (length(UN)) printf left, unpriced()
+	if (SN5) printf unsplit, SN5, ST5 / 1e6
 	printf time, bar(gone), 100 * gone, int(7 * gone) + 1
 	if (!gone) return
-	pace = all / gone
-	printf rate, (pace > cap ? "⚠ " : ""), pace, 100 * pace / cap
+	pace = spent / gone
+	printf rate, (pace > cap ? "⚠ " : ""), amount(pace), 100 * pace / cap
 }
 
 function bar(share,  i, cells) {
@@ -326,10 +393,10 @@ $1 == "B" { B[$2] += $3; next }
 $1 == "P" { if ($2) SP = $2; if ($3) ST = $3; next }
 $1 == "C" { split("", B); said = 0; next }
 $1 == "A" && $4 != "<synthetic>" {
-	if (!($3 in row)) row[$3] = request($2, $4, $5, $6, $7, $8)
-	if ($9 > written[$3]) { output(row[$3], $9 - written[$3]); said += $9 - written[$3]; written[$3] = $9 }
+	if (!($3 in row)) row[$3] = request($2, $4, $5, $6, $7, $8, $10)
+	if ($9 > written[$3]) { output(row[$3], $9 - written[$3], $4); said += $9 - written[$3]; written[$3] = $9 }
 	last = $2
-	if ($10 != "" && relaunch && ceiling && $2 >= since && $2 < until && commits($10)) { MK += requests; MR += 100 * context / ceiling; MN++; relaunch = 0 }
+	if ($11 != "" && relaunch && ceiling && $2 >= since && $2 < until && commits($11)) { MK += requests; MR += 100 * context / ceiling; MN++; relaunch = 0 }
 }
 
 END {
@@ -346,22 +413,24 @@ END {
 	n = split(only, list, " ")
 	for (i = 1; i <= n; i++) {
 		q = list[i]
-		printf "%s %s %s: %d agents, %d requests, input %d, cache write %d, cache read %d, output %d, %s\n", q,
+		printf "%s %s %s: %d agents, %d requests, input %d, cache write %d, cache read %d, output %d, weighed US$ %.2f, %s\n", q,
 			q in workflow ? workflow[q] : "-", q in status ? status[q] : "running", QAG[q], QN[q], QIN[q], QCW[q],
-			QCR[q], QOUT[q], (pr[q] > 0 ? "pull request " (repo[q] == "-" ? "" : repo[q]) "#" pr[q] : "no pull request")
+			QCR[q], QOUT[q], QUSD[q], (pr[q] > 0 ? "pull request " (repo[q] == "-" ? "" : repo[q]) "#" pr[q] : "no pull request")
 	}
 	for (k in ALL) total += ALL[k]
-	printf "\nfrom %s to %s UTC\n%-20s %9s %10s %12s %14s %11s %14s %6s\n", since, until, "kind", "requests",
-		"input", "cache write", "cache read", "output", "all tokens", "share"
+	printf "\nfrom %s to %s UTC\n%-20s %9s %10s %12s %14s %11s %14s %6s %11s\n", since, until, "kind", "requests",
+		"input", "cache write", "cache read", "output", "all tokens", "share", "weighed US$"
 	for (k in ALL)
-		printf "%-20s %9d %10d %12d %14d %11d %14d %5.1f%%\n", k, N[k], IN[k], CW[k], CR[k], OUT[k], ALL[k],
-			100 * ALL[k] / total
-	printf "\n%-20s %-10s %-10s %-7s %6s %9s %12s %14s %11s %9s\n", "kind", "role", "model", "effort", "agents",
-		"requests", "cache write", "cache read", "output", "mean ctx"
+		printf "%-20s %9d %10d %12d %14d %11d %14d %5.1f%% %11.2f\n", k, N[k], IN[k], CW[k], CR[k], OUT[k], ALL[k],
+			100 * ALL[k] / total, USD[k]
+	if (length(UN)) printf "unpriced, weighed as nothing: %s\n", unpriced()
+	if (SN5) printf "cache writes with no 5 minute and 1 hour split, weighed at the 5 minute price: %d requests, %d tokens\n", SN5, ST5
+	printf "\n%-20s %-10s %-10s %-7s %6s %9s %12s %14s %11s %11s %9s\n", "kind", "role", "model", "effort", "agents",
+		"requests", "cache write", "cache read", "output", "weighed US$", "mean ctx"
 	for (r in RALL) {
 		split(r, z, "\t"); sub(/^claude-/, "", z[3])
-		printf "%-20s %-10s %-10s %-7s %6d %9d %12d %14d %11d %9.0f\n", z[1], z[2], z[3], z[4], RAG[r], RN[r], RCW[r],
-			RCR[r], ROUT[r], RCTX[r] / RN[r]
+		printf "%-20s %-10s %-10s %-7s %6d %9d %12d %14d %11d %11.2f %9.0f\n", z[1], z[2], z[3], z[4], RAG[r], RN[r], RCW[r],
+			RCR[r], ROUT[r], RUSD[r], RCTX[r] / RN[r]
 	}
 	printf "\nfirst request\n%-20s %6s %10s %12s %11s %13s\n", "agent type", "agents", "mean ctx", "cache write",
 		"cache read", "read nothing"
