@@ -99,7 +99,7 @@ run_of() {
 	for reader; do
 		read -r letter name verdict <<< "$reader"
 		label="new-file:$(blob_of "$letter") tools/$name"
-		jq -nc --arg id "$name" --arg label "$label" '{type: "started", agentId: $id, label: $label}'
+		jq -nc --arg id "$name" --arg reads "$label" '{type: "started", agentId: $id, label: $reads}'
 		[ -z "$verdict" ] || jq -nc --arg id "$name" --arg verdict "$verdict" \
 			'{type: "result", agentId: $id, result: {job: "", guess: "", verdict: $verdict}}'
 	done > "$journal/journal.jsonl"
