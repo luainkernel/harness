@@ -4,7 +4,8 @@ Read before a commit or a pull request where a project keeps the harness's conve
 stay in `CONVENTIONS.md`.
 
 * A subject line or a title is `<area>: <what changes for whoever uses it>`, one plain clause of 60 characters
-  at most (`tools/checks/title.sh`). A commit has a body only where the diff does not say what it holds.
+  at most (`tools/checks/title.sh`), or the form `body.md` gives a project whose conf lists `types`. A commit has a
+  body only where the diff does not say what it holds.
 * A commit of a harness that asks a step of the project that moves its mount says it in a paragraph of its
   body that opens with `BREAKING CHANGE: `: the notes of a release are written from the commits, and put that
   paragraph under Before upgrading.

@@ -8,14 +8,14 @@
 # it. Blocks (exit 2) a launch of the review-pr skill's review.js whose
 # body or title argument they fail, printing what they name; silent (exit 0) on every other script and
 # on a launch that carries neither. The body is read against the files `git diff --name-only --no-renames
-# <base>...<head>` names, a renamed one by both its paths, in the checkout the repo argument gives, the
-# harness's own checkout of the project argument's where it names one and the hook's cwd's where repo is
-# absent, as review.js takes them, with none where that checkout cannot read the change, as
-# pr-body-guard.sh reads a post. A text one of the reader's cases holds is let through, since those cases
-# are texts the maintainer refused and the reader is proved on failing them (body-read.sh). A launch of
-# an issue's body, which args.issues marks, passes: both checks hold the form of a pull request. A body or a
-# title the run returns is not read here, since the prompts of its reviewer and its writer hold them to both
-# checks. Reads the tool call on stdin.
+# <base>...<head>` names, a renamed one by both its paths, and the title against the subjects of the commits of
+# <base>..<head> (title.sh), in the checkout the repo argument gives, the harness's own checkout of the project
+# argument's where it names one and the hook's cwd's where repo is absent, as review.js takes them, with none
+# where that checkout cannot read the change, as pr-body-guard.sh reads a post. A text one of the reader's
+# cases holds is let through, since those cases are texts the maintainer refused and the reader is proved on
+# failing them (body-read.sh). A launch of an issue's body, which args.issues marks, passes: both checks hold
+# the form of a pull request. A body or a title the run returns is not read here, since the prompts of its
+# reviewer and its writer hold them to both checks. Reads the tool call on stdin.
 
 input=$(cat)
 dir=$(cd "$(dirname "$0")" && pwd)
@@ -33,8 +33,11 @@ mapfile -t launch < <(printf '%s' "$input" | jq -r '.cwd // "", (.tool_input.arg
 tree=${launch[1]:-$(git -C "${launch[0]:-.}" rev-parse --show-toplevel 2> /dev/null)}
 [ -z "${launch[2]}" ] || tree=$tree/${launch[2]}
 files=()
-[ -z "${launch[3]}" ] || [ -z "${launch[4]}" ] ||
+commits=
+if [ -n "${launch[3]}" ] && [ -n "${launch[4]}" ]; then
 	mapfile -d '' -t files < <(git -C "$tree" diff -z --name-only --no-renames "${launch[3]}...${launch[4]}" 2> /dev/null)
+	commits=$(git -C "$tree" log --format=%s "${launch[3]}..${launch[4]}" 2> /dev/null)
+fi
 
 # a text of one of the reader's cases: the body under a case's front matter, the title its front matter gives
 cases=$dir/../../.agents/agents/cases/harness-body-reader
@@ -54,7 +57,7 @@ if [ -s "$tmp/body" ] && ! held body; then
 	findings+=$(cd "$tree" 2> /dev/null; bash "$dir/pr-body.sh" "$tmp/body" "${files[@]}")
 fi
 if [ -s "$tmp/title" ] && ! held title; then
-	findings+=$(cd "$tree" 2> /dev/null; bash "$dir/title.sh" "$(< "$tmp/title")")
+	findings+=$(cd "$tree" 2> /dev/null; TITLE_COMMITS=$commits bash "$dir/title.sh" "$(< "$tmp/title")")
 fi
 [ -n "$findings" ] || exit 0
 

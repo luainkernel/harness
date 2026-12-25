@@ -56,6 +56,13 @@
 # it, through the --jq filter of the call: two pages, the second only to --paginate, a pull request among
 # them; and the title of each of those and of the closed issues, but of #404, which it does not answer. The
 # JSON gh api sends to open an issue under one of those titles, and a file that holds it.
+# For a title of a repository whose types key lists its types, the gh on stub/ answers the .agents/harness.conf of
+# example/typed, which replaces title too, and typed/ is a clone of it carrying that file, checked out on a branch
+# one; the gh answers the head and the base of its pull requests 5 to 8, two, one, marked and gone, and, through
+# the --jq filter of the call, the comparison of master with each head but gone, which it fails as GitHub fails a
+# branch it does not have, the error's body where the answer would be: two commits, one beside its fixup!, amend!
+# and squash! commits, two of which one is marked with a !. Beside them two titles that open with the fixup
+# marker, one of them the one commit's subject.
 # Under vault/, a clone of a private repository,
 # acme/vault, and beside it a body that names it; under crate/, a clone of another owner's, other/crate, and
 # beside it a body that names it. Bodies that name acme/ledger#4 at a line's start, a URL of
@@ -90,7 +97,7 @@ export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 git init -q -b master . || exit 1
 git remote add origin https://github.com/luainkernel/lunatik.git
 mkdir -p .agents lib/lunatik examples/spyglass tests/fifo autogen
-printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf example/titled example/once\n' > .agents/harness.conf
+printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf example/titled example/once example/typed\n' > .agents/harness.conf
 printf 'LUNATIK_NEWLIB(fifo, luafifo, &luafifo_class, NULL);\n' > lib/luafifo.c
 printf 'local fifo = require("fifo")\n' > examples/spyglass/device.lua
 printf 'sudo lunatik spawn examples/spyglass/device\n' > examples/spyglass/README.md
@@ -162,6 +169,17 @@ printf 'The test machines revert slowly.\n\nsudo -n true failed: Permission deni
 jq -n '[{number: 5, title: "ring: a wake is dropped"}, {number: 25, title: "ring: a buffer is pinned", pull_request: {}}]' > open.json
 jq -n '[{number: 130, title: "ring: an entry is leaked"}]' > open-next.json
 jq -n '[{number: 6, title: "ring: a lock is held"}, {number: 9, title: "ring: a wake is dropped"}]' > others.json
+# the comparisons the gh on stub/ answers for example/typed, a file a head, each a subject and, for one, its body
+compared() {
+	local head=$1
+	shift
+	jq -n '{commits: [$ARGS.positional[] | {commit: {message: (. + "\n\nIts body.")}}]}' --args "$@" > "$head.compare"
+}
+compared two 'feat: a ring wakes' 'fix: a buffer is held'
+compared one 'feat: a ring wakes' 'fixup! feat: a ring wakes' 'amend! feat: a ring wakes' 'squash! feat: a ring wakes'
+compared marked 'feat: a ring wakes' 'fix(fifo)!: a buffer is held'
+printf '[do-not-merge: fixup pending] feat: a ring wakes\n' > pending.title
+printf '[do-not-merge: fixup pending] feat: a buffer wakes\n' > pending-other.title
 mkdir -p stub
 cat > stub/gh <<STUB
 #!/bin/sh
@@ -182,6 +200,17 @@ case "\$*" in
 	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title merge' ;;
 	*"repos/example/footed/contents/.agents/harness.conf"*) echo 'replaces=footer' ;;
 	*"repos/example/formed/contents/.agents/harness.conf"*) echo 'replaces=body' ;;
+	*"repos/example/typed/contents/.agents/harness.conf"*) printf 'replaces=title\\ntypes=feat fix docs\\n' ;;
+	*"repos/example/typed/pulls/5 --jq .head.sha"*) echo 'two master' ;;
+	*"repos/example/typed/pulls/6 --jq .head.sha"*) echo 'one master' ;;
+	*"repos/{owner}/{repo}/pulls/6 --jq .head.sha"*) [ "\${PWD##*/}" = typed ] && echo 'one master' ;;
+	*"repos/example/typed/pulls/7 --jq .head.sha"*) echo 'marked master' ;;
+	*"repos/example/typed/pulls/8 --jq .head.sha"*) echo 'gone master' ;;
+	*"repos/example/typed/compare/master...gone "*) echo '{"message":"Not Found"}'; exit 1 ;;
+	*"repos/example/typed/compare/master..."*|*"repos/{owner}/{repo}/compare/master..."*)
+		head=\${2##*...}
+		for filter; do :; done
+		jq -r "\$filter" "$PWD/\$head.compare" ;;
 	*"repos/acme/ledger --jq .visibility"|*"repos/other/ledger --jq .visibility") echo private ;;
 	*"repos/acme/brochure --jq .visibility") echo public ;;
 	*"repos/acme/intranet --jq .visibility") echo internal ;;
@@ -198,6 +227,8 @@ chmod +x stub/gh
 mkdir -p sub
 cp named.md sub/body.md
 git init -q other && git -C other remote add origin https://github.com/luainkernel/luaebpf.git || exit 1
+git init -q -b one typed && git -C typed remote add origin https://github.com/example/typed.git && mkdir typed/.agents &&
+	printf 'replaces=title\ntypes=feat fix docs\n' > typed/.agents/harness.conf || exit 1
 git init -q titled && git -C titled remote add origin https://github.com/example/titled.git || exit 1
 mkdir titled/.agents && printf 'replaces=decision title merge\n' > titled/.agents/harness.conf
 for words in footed:footer formed:body; do

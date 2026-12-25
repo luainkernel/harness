@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# the message of a commit in the checkouts commit-msg.fixture.sh builds, the subject title.sh reads there
+# file: message
+# a project whose types key lists its types: <type>(<scope>)!: <subject>, with no limit of length or of clause
+# cwd: typed
+silent	feat: a ring wakes
+silent	fix(lib/fifo)!: a buffer is held
+silent	docs(cli): name where a buffer of a megabyte is held, as the loader reads it
+silent	# a comment\n\nfeat: a ring wakes
+silent	[do-not-merge: fixup pending] feat: a ring wakes
+silent	fixup! feat: a ring wakes
+silent	Revert "feat: a ring wakes"
+fails	fifo: a megabyte buffer loads
+fails	chore: a ring wakes
+fails	feat|fix: a ring wakes
+fails	feat(): a ring wakes
+fails	feat!(cli): a ring wakes
+fails	feat:a ring wakes
+fails	feat : a ring wakes
+fails	[wip] feat: a ring wakes
+fails	[do-not-merge: fixup pending] fifo: a megabyte buffer loads
+# a project with no types key keeps the <area>: form
+# cwd: keeping
+silent	fifo: a megabyte buffer loads
+fails	feat(cli): a ring wakes
+fails	[do-not-merge: fixup pending] fifo: a megabyte buffer loads
+fails	fifo: a buffer loads where it failed
+# cwd: replacing
+silent	untitled

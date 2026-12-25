@@ -11,3 +11,6 @@ fails	untitled
 # env: TITLE_KEPT=
 # cwd: keeping
 fails	untitled
+# a types key holds a title whatever replaces says
+# cwd: typed
+fails	untitled
