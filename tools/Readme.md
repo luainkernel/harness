@@ -89,10 +89,11 @@ GH_TOKEN=... bash tools/issue-since.sh 2131    # names 097d27e13, which added th
 
 ## mounts.sh
 
-Lists each repository that mounts the harness, the checkout's own, or the layer's where the project
-mounts the harness through one, those the `repos` key of its `.agents/harness.conf` names and those a
-line of `HARNESS_MOUNTS` names, with the commit its mount points at and how far behind the harness's
-latest release it is, and names one that carries no mount: the bumps the merged skill opens, section 5.
+Lists each repository that mounts the harness or a layer of it, the checkout's own, or the layer's where
+the project mounts the harness through one, those the `repos` key of its `.agents/harness.conf` names and
+those a line of `HARNESS_MOUNTS` names, an owner alone standing for each repository of it that mounts the
+harness or a layer, with the commit its mount points at and how far behind the latest release of what it
+mounts it is, and names one that carries no mount: the bumps the merged skill opens, section 5.
 It counts the commits of the trunk past that release too, which the next release carries.
 
 ```sh

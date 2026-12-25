@@ -37,7 +37,8 @@
 #   commit     the commit checks of its own advisory.sh runs over each commit
 #   range      the rev-range checks of its own review-packet.sh runs over a change
 #   repos      the other repositories that mount the harness, owner/name, whose pull requests and issues
-#              the post guards read as the checkout's (gh_family in commands.sh)
+#              the post guards read as the checkout's (gh_family in commands.sh); an owner alone stands for
+#              its repositories in mounts.sh, and the post guards match none by it
 #   reader     the agent type whose pass of a pull request body the post guard reads (body-read.sh),
 #              harness-body-reader where it names none
 #   issues     the file that holds the project's rules for an issue, a path from its root: an issue body posted to
