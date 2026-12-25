@@ -1888,6 +1888,8 @@ GH_VALUED='
 		if (W[i + 1] == "api")
 			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
 		v = W[i + 1] " " W[i + 2]
+		if (v ~ /^project item-(create|edit)$/)
+			return o ~ /^(-[qt]|--(body|date|field-id|format|id|iteration-id|jq|number|owner|project-id|single-select-option-id|template|text|title))$/
 		if (v ~ / (close|reopen)$/ && o == "--comment" || v == "issue close" && o ~ /^--(reason|duplicate-of)$/ ||
 			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
 			v == "pr merge" && o ~ /^--(author-email|match-head-commit)$/ ||
@@ -1904,14 +1906,17 @@ GH_VALUED='
 GH_CANON=$GH_VALUED'
 	# gh, as cobra, takes the word after an option --x or -x that holds no = as its value, and reads the
 	# options anywhere: the noun and the verb move next to gh at i, where the guards read them
-	function gh_order(i,   j, k, m, M, T) {
-		for (j = i + 1; j <= n && m < 2; j++)
-			if (W[j] == "--")
+	function gh_order(i,   j, k, m, M, T, w) {
+		for (j = i + 1; j <= n && m < 2; j++) {
+			w = W[j]
+			sub(/^\036\035?/, "", w)
+			if (w == "--")
 				break
-			else if (W[j] !~ /^-/)
+			else if (w !~ /^-/)
 				M[++m] = j
-			else if (W[j] ~ /^(--.|-.$)/ && W[j] !~ /=/)
+			else if (w ~ /^(--.|-.$)/ && w !~ /=/)
 				j++
+		}
 		if (m == 2 && W[M[1]] == "api") # the word after api is its endpoint, which stays
 			m = 1
 		if (!m || M[m] == i + m)
@@ -2038,7 +2043,7 @@ GH_CANON=$GH_VALUED'
 	}
 	{
 		n = split($0, W, us)
-		for (i = 1; i <= n && W[i] ~ /^[A-Za-z_][A-Za-z_0-9]*=/; i++)
+		for (i = 1; i <= n && W[i] ~ /^(\036\035?)?[A-Za-z_][A-Za-z_0-9]*=/; i++)
 			if (W[i] ~ /^GIT_DIR=/)
 				gitdir = substr(W[i], 9)
 		# GIT_DIR=<path> git is git --git-dir=<path>, and the assignments go where no reader asks for them

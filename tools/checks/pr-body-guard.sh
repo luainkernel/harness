@@ -12,8 +12,9 @@
 # printing the findings; silent (exit 0) on everything else. It also blocks a body of white
 # space alone, from the file or the JSON, which GitHub takes in place of the body an edit
 # finds there; a write to GitHub whose text no guard reads, curl's, a GraphQL mutation's,
-# the issue import API's, the title or the body gh project gives a draft issue of a board
-# or gh pr revert the pull request it opens,
+# the issue import API's, the title or the body gh project gives a draft issue of a board,
+# a gh project item-create or item-edit a word of which the shell expands where it may
+# become one of those options, gh pr revert the pull request it opens,
 # a subject or a body a merge gives, in a repository that keeps the merge convention, since a rebase merge
 # writes neither,
 # and a body or a title gh api sends, as a field or in the JSON of --input, to an endpoint
@@ -88,6 +89,11 @@ own=$(cd "$project" 2> /dev/null && pwd)/tools/checks
 
 # the GraphQL mutations the skills run, none of which carries text a guard would read
 textless='markPullRequestReadyForReview|createProjectV2|addProjectV2ItemById|linkProjectV2ToRepository'
+
+# the gh writes whose words typed() holds, a row for each: the noun and the verb, the options whose value gh
+# publishes, those that name a file it publishes, and what a positional is, <n>=text, file or repo, <n>
+# counting past the verb and * for every one
+texts=$'project item-(create|edit)\t--title|--body'
 
 # the endpoints a gh api write may give a body, a title or an --input of any content to, spelled as route reads
 # them: where this guard reads the text, where review-post-guard does, unread's graphql, a milestone, whose title
@@ -311,6 +317,82 @@ expanded() {
 		exit !found
 	}' || return 0
 	echo "pr-body-guard: a word of this gh command holds what the shell may expand, a \$, a backtick, a brace, glob or tilde expansion or an extended glob, or the value of a -F field holds a placeholder gh fills, {owner}, {repo}, {branch}, :owner, :repo or :branch, and the guard reads the command before the shell or gh writes it, so it cannot tell the verb, the endpoint, the field, the option or the GraphQL query that word becomes from one that carries text no guard read: spell the endpoint and the fields out, send a value with -f, which gh sends as written, and pass a text from a file, -F <field>=@<file> to gh api." >&2
+	exit 2
+}
+
+# what each word past the verb of a gh command that a row of texts names is, among those <input> runs, a line
+# for each: its role, the word's mark, split or written where shell_commands marks it and - elsewhere, and the
+# word. text, file and repo are what the row publishes or names as the repository, value is the value of
+# another option, flag an option and word a positional no row names
+roles() {
+	shell_commands "$1" "" "" "" "" 1 1 1 | awk -v sp=$'\001' -v us="$US" -v words=1 "$GH_CANON" |
+		texts=$texts awk -v rw="$RW" -v sp="$SPLIT" "$GH_VALUED"'
+	function unmarked(w) {
+		mark = index(w, rw sp) == 1 ? "split" : index(w, rw) == 1 ? "written" : "-"
+		gsub("[" rw sp "]", "", w)
+		return w
+	}
+	function named(o) {
+		return C[2] != "" && o ~ ("^(" C[2] ")$") ? "text" : C[3] != "" && o ~ ("^(" C[3] ")$") ? "file" : \
+			o ~ /^(-R|--repo)$/ ? "repo" : "value"
+	}
+	function role(r, w) {
+		printf "%s\t%s\t%s\n", r, mark, w
+	}
+	BEGIN {
+		rows = split(ENVIRON["texts"], row, "\n")
+	}
+	{
+		split($0, W, "[ ]")
+		if (W[1] !~ /^([^ ]*\/)?gh$/)
+			next
+		for (r = 1; r <= rows; r++) {
+			split(row[r], C, "\t")
+			if ((W[2] " " W[3]) ~ ("^(" C[1] ")$"))
+				break
+		}
+		if (r > rows)
+			next
+		n = split($0, A, "[ ]")
+		split(C[4], at, "=")
+		pos = done = 0
+		for (i = 4; i <= n; i++) {
+			w = unmarked(A[i])
+			if (!done && mark == "-" && w == "--")
+				done = 1
+			else if (done || w !~ /^-./) {
+				pos++
+				role(at[1] == "*" || at[1] == pos ? at[2] : "word", w)
+			} else if (match(w, /^--[A-Za-z0-9-]+=/))
+				role(named(substr(w, 1, RLENGTH - 1)), substr(w, RLENGTH + 1))
+			else if (mark != "-") {
+				# a cluster the shell writes keeps its option where its first letter takes a value
+				if (w ~ /^-[A-Za-z]/ && valued(1, substr(w, 1, 2))) {
+					v = substr(w, 3)
+					sub(/^=/, "", v)
+					role(named(substr(w, 1, 2)), v)
+				} else
+					role("flag", w)
+			} else if (valued(1, w) && i < n) {
+				o = w
+				v = unmarked(A[++i])
+				role(named(o), v)
+			} else
+				role("flag", w)
+		}
+	}'
+}
+
+# a write a row of texts names gives no word the shell writes where the word may become an option or a text gh
+# publishes: the shell may split an unquoted word into options, a quoted one that opens an argument may be one,
+# and a quoted value of an option that publishes nothing, as --id "$ID", is neither
+typed() {
+	roles "$1" | awk -F '\t' '
+		$2 == "split" || $2 == "written" && ($1 ~ /^(text|file|repo|flag)$/ || $1 == "word" && $3 ~ /^[$`]/) {
+			found = 1
+		}
+		END { exit !found }' || return 0
+	echo "pr-body-guard: a word of this gh write holds what the shell expands, where the word may become an option or is a text gh publishes, and the guard reads the command before the shell runs: spell it out. A value that is not published passes in quotes after its option, as --id \"\$ID\"." >&2
 	exit 2
 }
 
@@ -639,6 +721,7 @@ if gh_writes "$parts" 'project item-(create|edit)' '^$' | grep -qE ' --(title|bo
 	echo "pr-body-guard: no guard reads the title or the body of a project's draft issue: open the issue with gh issue create, where the guards read both, and add it to the board with gh project item-add." >&2
 	exit 2
 fi
+typed "$input"
 # GitHub writes a bare revert's title and body itself
 reverts=$(gh_writes "$parts" 'pr revert' '^$')
 if [ -n "$(gh_title "$reverts")$(gh_body "$reverts")" ]; then

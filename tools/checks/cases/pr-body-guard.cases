@@ -640,6 +640,17 @@ pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text don
 pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text 'see --body below'
 pass	gh project item-edit --id "$ID" --project-id P_1 --field-id F_1 --single-select-option-id O_1
 pass	gh project item-list 1 --owner luainkernel
+# a word the shell writes where it may become an option, which may be a title or a body, is refused: an unquoted
+# one anywhere, and a quoted one that opens an argument. A quoted value of an option that publishes nothing passes
+block	gh project item-edit --id PVTI_1 $FLAGS
+block	gh project item-edit --id $ID --field-id F_1
+block	gh project item-edit --id PVTI_1 "$FLAGS"
+block	gh project item-edit --id PVTI_1 --$FLAG
+block	ID="$(cat id)" gh project item-edit $FLAGS
+block	gh project item-edit --id PVTI_1 {--title,x}
+block	gh project item-create 1 --owner luainkernel "$FLAGS"
+pass	gh project item-edit --id "$(cat id)" --field-id "$FIELD" --text done
+pass	gh project item-edit --id="$ID" --project-id P_1 --field-id F_1 --clear
 # a gh api write that gives a body or a title to an endpoint where no guard reads it, which GitHub may route to an
 # issue or a pull request, is refused in every spelling of the field and of --input
 block	gh api -X POST repos/luainkernel/lunatik/forks -F body=@new.md
