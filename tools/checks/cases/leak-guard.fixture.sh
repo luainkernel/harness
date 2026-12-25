@@ -42,6 +42,27 @@ printf 'gh -R o/r issue comment 1 --body-file note.md\n' > comment.sh
 printf 'curl -s https://api.github.com/repos/o/r\n' > fetch.sh
 printf 'curl -sX PATCH https://api.github.com/repos/o/r\n' > curl.sh
 printf 'git -C clean push origin HEAD\n' > push.sh
+printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
+printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
+printf '# https://github.com/o/r\ngit push -q -f "me@${VM}:$WORK/tree.git" "$1:refs/runs/$1" ||\n\texit 1\n' > runner.sh
+printf 'git push ssh://me@host/srv/tree.git HEAD\n' > ssh.sh
+printf 'git push git@github.com:o/r.git HEAD\n' > forge.sh
+printf 'git push https://GitHub.com/o/r.git HEAD\n' > url.sh
+printf 'H=github.com\ngit push "git@$H:o/r.git" HEAD\n' > host.sh
+printf 'u=$(git remote get-url origin)\ngit push "https://$TOKEN@${u#https://}" HEAD\n' > token.sh
+printf 'git push "$1" HEAD\n' > remote.sh
+printf 'git push "${REMOTE:-origin}" HEAD\n' > default.sh
+printf 'git push\n' > bare.sh
+printf 'git push /srv/mirror.git HEAD && git push origin HEAD\n' > both.sh
+printf 'git push --receive-pack /srv/pack origin HEAD\n' > pack.sh
+printf 'git push --receive-pack=/srv/pack origin HEAD\n' > joined.sh
+cat > reach.sh <<'SCRIPT'
+reach "" env GIT_SSH_COMMAND="ssh $(printf %q "$KEY")" timeout 600 git -C "$1" push -q -f \
+	--receive-pack="echo '$R' >&2; git-receive-pack" "$VM:$WORK/x.git" "$c:refs/runs/$c" ||
+	exit 1
+SCRIPT
+printf 'git push /srv/mirror.git HEAD --recurse-submodules=on-demand\n' > submodules.sh
+printf 'git push /srv/mirror.git HEAD; gh pr merge 1\n' > after.sh
 printf '#!/usr/bin/env bash\ngh pr merge 1 --rebase\n' > exec.sh
 cp -r leak 'a"b\tc' && cp post.sh read.sh 'a"b\tc/' || exit 1
 ln -s "$harness" own || exit 1

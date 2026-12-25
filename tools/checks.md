@@ -846,15 +846,23 @@ runs it and it opens with a shell's shebang. Its lines are read one at a time, a
 line that a `\` ends joined to the next, not as commands: `gh pr`, `gh issue` and `gh release` with a verb that writes,
 `gh api` with a method other than GET or with a field and no method, a graphql one only where the script holds a
 mutation, `curl` to `api.github.com` with such a method or with data, and `git push`, so a line that only quotes one is
-refused too. A script the call writes by a redirection, or that is no file yet, is read in the call's own text, where
+refused too. A `git push` whose repository is spelled as a path or as a host that is not GitHub passes, since a test
+runner ships the tree under test to a machine by one: a path opens with `/`, `./`, `../` or
+`~/`, and a host the shell writes, as `"$1:work/tree.git"`, passes only where neither the script, its comments aside, nor
+the call names GitHub. A remote's name, a whole repository the shell writes, an option whose value may be the next
+word, as `--receive-pack <program>` and not `--receive-pack=<program>`, and `--recurse-submodules`, which pushes each
+submodule to its own remote, are refused.
+A script the call writes by a redirection, or that is no file yet, is read in the call's own text, where
 a heredoc or an `echo` holds its lines. One whose name the shell writes, as `bash "$f"`, or whose directory a `cd` it
 cannot read leaves unknown, is refused.
 A script of the harness, tracked under `tools/` of a checkout of it, passes, since `tools/write.sh` and its routes
 write by design, each through its guard. What stays unread: a script that a script runs, one a pipe or `bash -s <`
 feeds, one another program runs, as `find -exec`, `python` or `make`, a path the shell writes that no shell is given,
 as `"$D"/post.sh`, a file there already that the same call writes by `cp`, `mv`, `tee` or `sed -i`, a script the call
-makes of a text it does not hold, as `git show <ref>:post.sh > post.sh`, and a write a line does not show, as
-`"$GH" api` or one spread over an array.
+makes of a text it does not hold, as `git show <ref>:post.sh > post.sh`, a write a line does not show, as
+`"$GH" api` or one spread over an array, a push whose host is GitHub only by a value the script reads,
+from the environment or a command, by an alias of the ssh configuration or by an `insteadOf` of git's, and the
+submodules a push takes along by git's `submodule.recurse` or `push.recurseSubmodules`.
 
 `machine-leak.sh` reads a tracked file for what belongs to the machine it was written on: an absolute
 path in a home directory, a password handed to sudo, a credential read out of a file or carried inside a

@@ -3117,7 +3117,8 @@ landings() {
 # awk that prints, after its line number, the first line of a shell script that writes to GitHub, a comment
 # line not read and a line that a \ ends joined to the next: gh's writes of its pr, issue and release
 # commands; gh api with a method other than GET, or with a field and no method, a graphql one only where
-# the script holds a mutation; curl to api.github.com with such a method or with data; and a git push
+# the script holds a mutation; curl to api.github.com with such a method or with data; and a git push but one
+# whose words show that it goes elsewhere
 SCRIPT_WRITE='
 # the words of s up to the first |, ; or & outside quotes, each quote dropped and each blank in one read as _
 function words(s,   i, c, q, out) {
@@ -3144,9 +3145,29 @@ function method(c,   m) {
 	other = toupper(m) != "GET"
 	return 1
 }
+# whether the git push that the words of s follow goes to a path or to a host that is not GitHub; a host the
+# shell writes is read as GitHub where the script or the call names it
+function elsewhere(s,   n, i, w, name, word) {
+	n = split(words(s), word, /[ \t]+/)
+	for (i = 1; i <= n; i++)
+		# one whose value may be the next word, that names another repository or pushes the submodules to theirs
+		if (word[i] ~ /^-[^-]*o|^--(rep|recu)|^--(e|pu|rec)[^=]*$/)
+			return 0
+		else if (w == "" && word[i] !~ /^-/)
+			w = word[i]
+	if (tolower(w) ~ /github/ || github && w ~ /[$`]/)
+		return 0
+	name = "([A-Za-z0-9_.-]|[$][A-Za-z0-9_]+|[$][{][A-Za-z0-9_]+[}])+"
+	return w ~ /^((~|\.\.?)?\/|file:\/\/)/ ||
+		w ~ ("^((ssh|git|https?)://([^/]*@)?" name "(:" name ")?/|(" name "@)?" name ":/?[^:/])")
+}
 function writes(s,   t, c) {
-	if (s ~ /(^|[^A-Za-z0-9_.-])git([ \t]+(-[Cc][ \t]+[^ \t]+|-[^ \t]+))*[ \t]+push([^A-Za-z0-9_.-]|$)/ ||
-		s ~ /(^|[^A-Za-z0-9_.-])gh[ \t]+((-R|--repo)[ \t=]+[^ \t]+[ \t]+)?(pr|issue|release)[ \t]+(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)([^A-Za-z0-9_-]|$)/)
+	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])git([ \t]+(-[Cc][ \t]+[^ \t]+|-[^ \t]+))*[ \t]+push([^A-Za-z0-9_.-]|$)/); ) {
+		t = substr(t, RSTART + RLENGTH - 1)
+		if (!elsewhere(t))
+			return 1
+	}
+	if (s ~ /(^|[^A-Za-z0-9_.-])gh[ \t]+((-R|--repo)[ \t=]+[^ \t]+[ \t]+)?(pr|issue|release)[ \t]+(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)([^A-Za-z0-9_-]|$)/)
 		return 1
 	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])gh[ \t]+api[ \t]/); ) {
 		t = substr(t, RSTART + RLENGTH)
@@ -3193,7 +3214,7 @@ script_harness() {
 # its place, where a heredoc or an echo holds what the script will. One whose name the shell writes, or whose
 # directory a cd the guard cannot read leaves unknown, is refused
 script_guard() {
-	local input=$1 guard=$2 cwd written command dir kind word path file why script found
+	local input=$1 guard=$2 cwd written command dir kind word path file why script github found
 	case $(command_words "$input") in
 		*sh[\ \<]*|*". "*|*"source "*|*/*) ;;
 		*) return 0 ;;
@@ -3230,7 +3251,9 @@ script_guard() {
 		else
 			continue
 		fi
-		found=$(awk -v mutation="$(grep -qw mutation <<< "$script" && echo 1)" "$SCRIPT_WRITE" <<< "$script") || continue
+		github=$({ grep -v '^[[:space:]]*#' <<< "$script"; command_text "$input"; } | grep -ci github)
+		found=$(awk -v mutation="$(grep -qw mutation <<< "$script" && echo 1)" -v github="$github" \
+			"$SCRIPT_WRITE" <<< "$script") || continue
 		echo "$guard: $word writes to GitHub where no guard reads it, at line $found" >&2
 		echo "$guard: type the write in a command of its own, so the guards read it." >&2
 		exit 2
