@@ -29,7 +29,6 @@
 repo=$1
 GH_TOKEN=$(cat "$3" 2> /dev/null)
 export GH_TOKEN
-projects=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects
 
 refuse() {
 	echo "agent-review: $*, so no status is set" >&2
@@ -46,14 +45,10 @@ tree() {
 # returned ready with one shape for its fit and no mechanism kept without a source, or the ceiling stopped
 # it, its tip, its transcript, the checkout its run worked in and its label
 reviewers() {
-	local journal run meta stamp replaced checkout
-	grep -l '"label":"review:' "$projects"/*/*/subagents/workflows/*/journal.jsonl 2> /dev/null | while IFS= read -r journal; do
+	local journal run stamp replaced checkout
+	workflow_runs review: "$repo" '[.timestamp, ([.args.replaces // "" | splits("\\s+")] | any(. == "smallest")), .args.repo // ""] | @tsv' |
+	while IFS=$'\t' read -r journal stamp replaced checkout; do
 		run=$(dirname "$journal")
-		# a run a /clear crossed has its journal in the session that launched it, its record in the next
-		meta=$(jq -er --arg repo "$repo" 'select((.args.github? // "" | ascii_downcase) == ($repo | ascii_downcase)) |
-			[.timestamp, ([.args.replaces // "" | splits("\\s+")] | any(. == "smallest")), .args.repo // ""] | @tsv' \
-			"${run%/*/subagents/workflows/*}"/*/workflows/"${run##*/}".json 2> /dev/null) || continue
-		read -r stamp replaced checkout <<< "$meta"
 		jq -rs --arg stamp "$stamp" --arg run "$run" --arg checkout "$checkout" --arg replaced "$replaced" '
 			([.[] | select(.type == "started" and (.label // "" | startswith("review:"))) | {key: .agentId, value: .label}] | from_entries) as $reviewers
 			| [.[] | select(.type == "result" and $reviewers[.agentId] != null and (.result.tip // "") != "")] | reverse[]
