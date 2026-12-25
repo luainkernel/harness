@@ -83,7 +83,8 @@
 # and adds only what no reader reads, #304 moves a test into tools/, #305 adds a hook under .claude/hooks/ and #306
 # a rule under .agents/, #307 is #302 with no key, #308 and #309 are #302 and #301 of example/replacednew, which
 # replaces the merge convention too, #309's head with no agent-review status, #310 is #302 of example/newjudged,
-# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. Under replaced/, a checkout of example/replaced whose
+# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. new/ is a checkout
+# of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
 # repository example/gone. master.json, other.json and nobase.json are the bodies
@@ -105,6 +106,7 @@ replacing() {
 	git init -q "$1" && git -C "$1" remote add origin "$2" && mkdir "$1/.agents" && echo replaces=merge > "$1/.agents/harness.conf"
 }
 replacing replaced https://github.com/example/replaced.git && replacing added https://github.com/example/adds.git || exit 1
+git init -q new && git -C new remote add origin https://github.com/example/new.git && touch new/keyed || exit 1
 for name in plain project; do
 	mkdir -p "workspace/.agents/projects/$name" && echo replaces=merge > "workspace/.agents/projects/$name/harness.conf" || exit 1
 done
@@ -192,11 +194,14 @@ declared() {
 		*repos/example/unjudged/contents/*/harness.conf\ *) echo judged=no ;;
 		*repos/example/replaced/contents/*) echo replaces=merge ;;
 		*repos/example/new/contents/*) echo newfiles=yes ;;
+		# gh fills {owner}/{repo} from the directory it runs in, which new/ alone says is of such a repository
+		*'repos/{owner}/{repo}/contents/'*) [ -e keyed ] || absent; echo newfiles=yes ;;
 		*repos/example/newjudged/contents/*) printf 'judged=yes\nnewfiles=yes\n' ;;
 		*repos/example/replacednew/contents/*) printf 'replaces=merge\nnewfiles=yes\n' ;;
 		*repos/example/workspace/contents/.agents/projects/plain/harness.conf\ *)
 			[ -z "$CASES_DOWN" ] || { echo 'gh: Server Error (HTTP 500)' >&2; exit 1; }
-			echo replaces=merge ;;
+			echo replaces=merge
+			[ -z "$CASES_NEW" ] || echo newfiles=yes ;;
 		*repos/example/project/contents/.agents/harness.conf\ *)
 			[ -n "$CASES_OWN" ] || absent
 			echo 'code=^src/' ;;
@@ -209,6 +214,9 @@ declared() {
 }
 case "$*" in
 	*/contents/.agents/*harness.conf*) declared "$@" ;;
+	# the repository gh fills the placeholders of an endpoint with, by the origin of the directory it runs in
+	'api repos/{owner}/{repo} --jq .full_name'|'api repos/:owner/:repo --jq .full_name')
+		git remote get-url origin 2> /dev/null | sed 's#^https://github.com/##; s#\.git$##' | grep . || echo example/session ;;
 	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;
