@@ -66,6 +66,18 @@ status 1	../token.aside
 # env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/plain moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./plain push origin bump_harness_v0.2.0\n1
 silent	../token.plain
 
+# cwd: bare
+# a tree that tracks no CLAUDE.md, a layer here, gets none
+# env: AFTER=git diff --name-only master bump_harness_v0.2.0
+# env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/bare moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./bare push origin bump_harness_v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nharness
+silent	../token.bare
+
+# cwd: stale
+# one that tracks a CLAUDE.md has it written at the release
+# env: AFTER=git diff --name-only master bump_harness_v0.2.0
+# env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/stale moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./stale push origin bump_harness_v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nCLAUDE.md\nharness
+silent	../token.stale
+
 # cwd: gate
 # a gate that fails leaves its log, no branch nor worktree, and the write of the issue, which names the step
 # env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l; grep 'the gate says' .git/bump/bump_harness_v0.2.0.log; head -n 2 .git/bump/bump_harness_v0.2.0.md; grep -c "$here" .git/bump/bump_harness_v0.2.0.md; grep -c '^    ```' .git/bump/bump_harness_v0.2.0.md
