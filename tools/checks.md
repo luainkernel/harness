@@ -329,8 +329,7 @@ project that mounts the merge, as the workflow's second job does. A script anoth
 runs every case; any other with a cases file of its name, that file and its fixture run those cases, and one with
 none the cases that name it or whose fixture does. A document, a workflow or a settings file runs none. What the
 change breaks in the cases of a script it does not touch, the run on master names, which the release and the bump
-of a mount read. A cases file of more than 150 cases runs in parts, and as many runs go at once as the machine has
-processors.
+of a mount read. `cases.sh` runs the cases in parts, as many at once as the machine has processors.
 
 A run that passes prints one line,
 

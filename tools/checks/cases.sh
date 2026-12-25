@@ -73,7 +73,12 @@
 # a machine its own runs load, and once more where it reached them, so a guard that never returns is a
 # wrong verdict, no verdict in that time twice, one that exits neither 0 nor 2 is one too, its status, and
 # the run goes on.
-# Prints each wrong verdict and a count, and exits 1 when one is wrong; run over every cases file, it
+# More than one cases file, or one of more than 150 cases, runs in parts, each a run of this script with a
+# fixture of its own, as many at once as the machine has processors and the largest first. $CASES_PART is how
+# such a run is told its part, 0 for the first 150 cases, 1 for the next, which it reads under every directive
+# above them. A part that dies or gives no count is a wrong verdict.
+# Prints each wrong verdict, under the line of its cases file and in the order of the files, and a count,
+# and exits 1 when one is wrong; run over every cases file, it
 # names too each script the harness's or the project's .claude/settings.json wires that none holds,
 # which fails nothing.
 #
@@ -139,6 +144,66 @@ unset $(git rev-parse --local-env-vars)
 # a session exports its id, and in one decisions-render.sh refuses a fixture's items, which no reader read
 unset CLAUDE_CODE_SESSION_ID
 
+# the cases of a part at most
+most=150
+# writes a line <file> <part> <parts> <cases>, tabs between, for each part of the cases files <file>...
+parts() {
+	local file count n k
+	for file; do
+		count=$(grep -cvE '^(#|[[:space:]]*$)' "$file")
+		n=$(((count + most - 1) / most))
+		[ "$n" -gt 0 ] || n=1
+		for ((k = 0; k < n; k++)); do
+			printf '%s\t%s\t%s\t%s\n' "$file" $k $n $((k + 1 < n ? most : count - k * most))
+		done
+	done
+}
+part=${CASES_PART-}
+unset CASES_PART
+if [ -z "$part" ]; then
+	mapfile -t plan < <(parts "$@")
+	[ ${#plan[@]} -gt 1 ] || part=0
+fi
+if [ -z "$part" ]; then
+	scratch=
+	# each part has a session of its own, so a signal to the group reaches this run alone, which ends each part
+	# after its case in flight; wait names them, since a bare one never returns in the trap of a child
+	trap 'trap "" HUP INT TERM; kill $(jobs -p) 2> /dev/null; wait $(jobs -p) 2> /dev/null; rm -rf "$scratch"' EXIT
+	trap 'exit 129' HUP
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
+	scratch=$(trap '' HUP INT TERM; mktemp -d)
+	procs=$(nproc)
+	while IFS=$'\t' read -r i file k _; do
+		while [ "$(jobs -rp | wc -l)" -ge "$procs" ]; do
+			wait -n
+		done
+		CASES_PART=$k setsid bash "$0" "$file" < /dev/null > "$scratch/$i" 2>&1 &
+		runs[i]=$!
+	done < <(for i in "${!plan[@]}"; do printf '%s\t%s\n' "$i" "${plan[i]}"; done | sort -t $'\t' -k 5,5rn)
+	wrong=0
+	total=0
+	for i in "${!plan[@]}"; do
+		wait "${runs[i]}"
+		status=$?
+		# the count is the last line a part prints
+		if [[ $(tail -n 1 "$scratch/$i") =~ ^cases:\ ([0-9]+)\ of\ ([0-9]+)$ ]]; then
+			sed '$d' "$scratch/$i"
+			total=$((total + BASH_REMATCH[2]))
+			wrong=$((wrong + BASH_REMATCH[2] - BASH_REMATCH[1]))
+		else
+			cat "$scratch/$i"
+			IFS=$'\t' read -r file k n _ <<< "${plan[i]}"
+			echo "$(basename "$file"): part $((k + 1)) of $n ends with status $status and no count"
+			total=$((total + 1))
+			wrong=$((wrong + 1))
+		fi
+	done
+	echo "cases: $((total - wrong)) of $total"
+	[ $wrong -eq 0 ]
+	exit
+fi
+
 limit=${CASES_LIMIT:-10}
 cwd=
 scratch=$(mktemp -d)
@@ -176,8 +241,11 @@ for cases in "$@"; do
 	scratchpad=
 	casecwd=
 	envs=()
+	line=0
+	row=0
 	: > "$answers"
 	while IFS=$'\t' read -r want value description; do
+		line=$((line + 1))
 		[[ $want =~ ^#\ gh\ ([^ ]+):\ (.*)$ ]] && { printf '%s\t%s\n' "${BASH_REMATCH[@]:1}" >> "$answers"; continue; }
 		[[ $want == "# gh: "* ]] && { printf '\t%s\n' "${want#\# gh: }" >> "$answers"; continue; }
 		case "$want" in
@@ -196,6 +264,7 @@ for cases in "$@"; do
 			"# env: "*) setting=${want#\# env: }; envs+=("${setting//\\n/$'\n'}"); continue ;;
 			""|"#"*) continue ;;
 		esac
+		[ $((row++ / most)) -eq "$part" ] || continue
 		case "$event:$tool" in
 			UserPromptSubmit:*|Stop:*|SessionStart:*) field=text ;;
 			*:Agent) field=subagent_type ;;
@@ -227,7 +296,7 @@ for cases in "$@"; do
 		if [ "$form" = unreadable ]; then
 			total=$((total + 1))
 			wrong=$((wrong + 1))
-			echo "$(basename "$guard"): wants $want, got a row that cannot be read: $value"
+			echo "$(basename "$cases"):$line: wants $want, got a row that cannot be read: $value"
 			continue
 		fi
 		run=${cwd:-.}
@@ -283,7 +352,7 @@ for cases in "$@"; do
 		esac
 		total=$((total + 1))
 		[ "$got" = "$want" ] && continue
-		echo "$(basename "$guard"): wants $want, got $got: $value"
+		echo "$(basename "$cases"):$line: wants $want, got $got: $value"
 		wrong=$((wrong + 1))
 	done < "$cases"
 	[ -z "$cwd" ] || rm -rf "$cwd"
