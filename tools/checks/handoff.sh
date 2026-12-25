@@ -34,11 +34,13 @@
 status=0
 unset calls guarded
 
+. "$(dirname "$(readlink -f "$0")")/turn.sh"
+
 # what the error result of a refused call opens with, in Claude Code's words, or holds on a line, in those of
 # sudo and sudo-rs where the machine gives the session no root, an \x73 keeping machine-leak.sh from reading
 # a secret there; and what a guard's refusal opens with
-refusal='^(Permission for this (action|command|tool use) (was|has been) denied|Permission to use [^ ]+( with command [\s\S]*)? has been denied|The user doesn.t want to proceed with this tool use|Claude requested permissions to .*, but you haven.t granted it yet)|(^|\n)sudo: (a pa\x73sword is required|interactive authentication is required|[aA] terminal is required to )'
-guard='^PreToolUse:[^ ]+ hook error: '
+refusal="$TURN_REFUSED"'|(^|\n)sudo: (a pa\x73sword is required|interactive authentication is required|[aA] terminal is required to )'
+guard=$TURN_GUARDED
 
 # why a command or a script, read on stdin, is the session's to run; gh auth logs in with his credentials
 why() {
