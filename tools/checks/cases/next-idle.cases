@@ -14,6 +14,17 @@ silent	A próxima tarefa é a atualização dos guias; aguardo seu ok.
 silent	The next task is the guides, waiting for the lab.
 silent	O próximo passo, quando o lab voltar, é a suíte.
 silent	The next step, once the CI passes, is the merge.
+# the sentence after it says so, and one before it speaks of another item
+silent	O próximo passo é a PR. Ela espera a release.
+fails	Só o merge espera pela release. Rodar os gates dá para fazer agora, e é o meu próximo passo.
+fails	Only the merge waits for the release. The gates are the next step.
+# work under way put off to his answer, and one that waits for a decision by its ID
+fails	Ainda não mudei nada. Sigo com isso e com o rebase logo depois da sua resposta.
+fails	Assim que você responder, retomo a conversão.
+fails	I resume the rebase once you answer.
+silent	Sigo com o rebase depois da sua resposta à D3.
+silent	Sigo com o rebase agora. A pergunta espera a sua resposta.
+silent	Parei a tarefa depois da sua resposta.
 # no next item named, or one in a fenced block or a quoted line
 silent	A v0.4.1.1 tem 40 issues abertas.
 silent	```\nnext task\n```
