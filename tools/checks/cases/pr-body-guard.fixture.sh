@@ -46,9 +46,11 @@
 # the same; the JSON that opens a pull request with no body, an empty file, that JSON followed by a stray brace and
 # that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
 # null and a line of text; for gh api's other endpoints, a JSON array of labels, a workflow dispatch whose inputs
-# name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision,
-# title and merge conventions, and titled/ is a clone of it carrying that file, and those of example/footed, which
-# replaces footer, and example/formed, body, footed/ and formed/ their clones; the gh on once/ answers that of
+# name a title, a gist and one whose description carries a path of a home directory, and a file that names a
+# private repository as a key. The
+# gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision, title and merge
+# conventions, and titled/ is a clone of it carrying that file, and those of example/footed, which replaces footer,
+# and example/formed, body, footed/ and formed/ their clones; the gh on once/ answers that of
 # example/once, a repository the conf lists too, at its first call alone. Beside them bodies with a footer, with
 # five paragraphs, an em dash, a Test plan section and a session link. For a merge, the JSON gh api sends
 # with a merge method and a head alone, one with a commit_title and one with a commit_message. For a title of an issue, the gh on
@@ -83,7 +85,8 @@
 # api sends for it, one passed as a pull request's, one passed as an issue's against another file and a second
 # append no reader passed.
 #
-# Among them post.sh, a script that patches an issue, and read.sh, one that only reads.
+# Among them post.sh, a script that patches an issue, gist.sh, one that creates a gist, and read.sh, one that only
+# reads.
 #
 # Beside them decided.md, the body of an issue that posts a decision, its item in asked.items, which a reader
 # of session.jsonl passed, and edited after the read in unread.items.
@@ -287,6 +290,9 @@ jq -n '{commit_title: "fifo"}' > subject.json
 jq -n '{commit_message: "A fifo."}' > message.json
 jq -n '{ref: "master", inputs: {title: "fifo"}}' > dispatch.json
 jq -n '{description: "fifo", files: {"fifo.txt": {content: "fifo"}}}' > gist.json
+jq --arg home "$home" '.description = "The probe reads \($home)"' gist.json > leak-gist.json
+jq -n '{"acme/ledger": "fifo"}' > members.json
+printf 'mutation($o: ID!, $t: String!) { createProjectV2(input: {ownerId: $o, title: $t}) { clientMutationId } }\n' > board.graphql
 printf 'luaebpf: a program file must name its default verdict\n' > good.title
 printf 'luaebpf: a program file names the verdict it returns where it stops\n' > bad.title
 for title in good bad; do
@@ -435,6 +441,7 @@ for dir in mounted layered; do
 done
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@named.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
+printf 'gh gist create -d fifo new.md\n' > gist.sh
 printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
 printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
 printf 'git push origin HEAD\n' > push.sh

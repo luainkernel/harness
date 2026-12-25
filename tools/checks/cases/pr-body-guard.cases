@@ -944,3 +944,89 @@ block	cd typed && gh pr edit 6 --title 'feat: a buffer wakes'
 # the types are the target's: a repository with no key, written to from a typed checkout, keeps its form
 block	gh pr edit 5 -R luainkernel/harness --title 'feat(cli): a ring wakes'
 # cwd:
+
+# a text a write publishes that is no body and no title goes through machine-leak.sh and the private repository
+# check, from an option, a positional, a field, a file or an --input, and one the guard cannot read is refused
+# (luainkernel/harness#697)
+# env: LUNATIK_CONSUMERS=vault
+pass	gh gist create -d fifo new.md
+block	gh gist create -d $'the probe reads /\x5cx68ome/u/notes' new.md
+block	gh gist create -f $'/\x5cx68ome/u/notes' new.md
+block	gh gist new leak.title
+block	gh gist create vault.md
+block	gh gist create -d acme/ledger#4 new.md
+block	gh gist create
+block	cat new.md | gh gist create -f fifo.md -
+block	gh gist create absent.md
+block	cp leak.title new.md && gh gist create new.md
+block	gh gist create members.json
+block	gh gist create -dvault new.md
+block	gh gist create ledger.md
+block	gh gist create -d "$DESC" new.md
+block	gh gist create "$FILE"
+block	gh repo edit -d "$(cat fifo.md)"
+block	gh label create bug -d "$DESC"
+block	gh label edit "$NAME" -d fifo
+pass	gh label edit bug --color "$COLOR"
+block	gh project edit 1 --owner luainkernel --readme "$(cat fifo.md)"
+pass	gh gist create --help
+pass	gh gist edit 1a2b -d fifo
+block	gh gist edit 1a2b -d vault
+pass	gh gist edit 1a2b new.md
+block	gh gist edit 1a2b leak.title
+block	gh gist edit 1a2b -a leak.title
+pass	gh gist rename 1a2b fifo.md ring.md
+block	gh gist rename 1a2b fifo.md vault.md
+pass	gh gist view 1a2b
+pass	gh project create --owner luainkernel --title Roadmap
+block	gh project create --owner luainkernel --title 'The vault roadmap'
+pass	gh project edit 1 --owner luainkernel -d fifo --readme 'A fifo.'
+block	gh project edit 1 --owner luainkernel --readme $'/\x5cx68ome/u/notes'
+block	gh project edit 1 --owner luainkernel -d acme/ledger#4
+pass	gh project field-create 1 --owner luainkernel --name Status --data-type TEXT
+block	gh project field-create 1 --owner luainkernel --name vault --data-type TEXT
+block	gh api graphql -F query=@board.graphql -f o=O_1 -f t=fifo
+pass	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text done
+block	gh project item-edit --id PVTI_1 --field-id F_1 --project-id P_1 --text vault
+pass	gh project copy 1 --source-owner luainkernel --target-owner luainkernel --title Roadmap
+block	gh project copy 1 --source-owner luainkernel --target-owner luainkernel --title vault
+pass	gh project view 1 --owner luainkernel
+# a gist, a board and a new repository belong to no repository; an edit of a private one may name it
+block	cd vault && gh gist create -d 'The vault loader' ../new.md
+block	cd vault && gh project edit 1 --owner acme -d 'The vault loader'
+block	cd vault && gh repo create example/fifo --public -d 'The vault loader'
+block	cd vault && gh api gists -f description=vault
+pass	gh repo create example/fifo --public -d 'A fifo.'
+block	gh repo create example/fifo --public --description=vault
+block	gh repo new example/fifo --private -h https://example.com/vault
+pass	gh repo edit -d 'A fifo.' --enable-wiki=false
+block	gh repo edit -d 'The vault loader'
+block	gh repo edit luainkernel/lunatik --add-topic vault
+pass	gh repo edit acme/vault -d 'The vault loader'
+pass	gh repo edit --default-branch master
+pass	gh repo view luainkernel/lunatik
+pass	gh label create bug -c ff0000 -d 'A fifo.'
+block	gh label create bug -c ff0000 -d vault
+block	gh label create vault
+pass	gh label edit bug --description 'A fifo.'
+block	gh label edit bug -R luainkernel/lua -n vault
+pass	gh label edit bug -R acme/vault -n vault
+pass	gh label list
+block	GH_REPO=luainkernel/lua gh label create bug
+block	GH_REPO=luainkernel/lua gh repo edit -d fifo
+block	gh api gists --input leak-gist.json
+block	gh api gists --input absent.json
+block	gh api gists --input -
+pass	gh api gists -f description=fifo
+block	gh api gists -f description=vault
+block	gh api -X PATCH gists/1a2b -F description=@leak.title
+pass	gh api gists
+pass	gh api repos/luainkernel/lunatik -X PATCH -f description='A fifo.'
+block	gh api repos/luainkernel/lunatik -X PATCH -f description=vault
+block	gh api repos/luainkernel/lunatik -X PATCH --input leak-gist.json
+pass	gh api repos/luainkernel/lunatik
+block	gh api -X PATCH repos/luainkernel/lunatik/labels/bug -f new_name=vault
+block	gh api repos/luainkernel/lunatik/topics -X PUT -f 'names[]=vault'
+block	gh api user/repos -f name=fifo -f description=vault
+block	gh api orgs/luainkernel/repos -f name=fifo -f description=vault
+block	bash gist.sh

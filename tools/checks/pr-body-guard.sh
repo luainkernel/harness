@@ -13,8 +13,7 @@
 # space alone, from the file or the JSON, which GitHub takes in place of the body an edit
 # finds there; a write to GitHub whose text no guard reads, curl's, a GraphQL mutation's,
 # the issue import API's, the title or the body gh project gives a draft issue of a board,
-# a gh project item-create or item-edit a word of which the shell expands where it may
-# become one of those options, gh pr revert the pull request it opens,
+# gh pr revert the pull request it opens,
 # a subject or a body a merge gives, in a repository that keeps the merge convention, since a rebase merge
 # writes neither,
 # and a body or a title gh api sends, as a field or in the JSON of --input, to an endpoint
@@ -62,6 +61,13 @@
 # another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
 # public but where it is published to a private one. A script file the command runs that holds a write to
 # GitHub, which no guard would read there, is refused too (script_guard of commands.sh).
+# A text a write publishes that is no body and no title, of a gist, a board, a repository or a label, by gh
+# gist, gh project, gh repo and gh label or by gh api on gists, on user/repos and orgs/<org>/repos, and on a
+# repository, its generate, its topics and its labels, goes through machine-leak.sh and the check of private
+# repositories too, from an option, a positional, a field, a file or an --input, and through nothing else. One
+# the guard cannot read, from stdin, from a file that is not there or from a word the shell expands where it may
+# become an option or is such a text, is refused. A gist, a board and a new repository belong to no repository,
+# so none of those texts may name a private one.
 
 input=$(cat)
 
@@ -71,7 +77,7 @@ script_guard "$input" pr-body-guard
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in
-	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*|*api.github.com*curl*) ;;
+	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh gist "*|*"gh repo "*|*"gh label "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*|*api.github.com*curl*) ;;
 	*) exit 0 ;;
 esac
 export DECISION_TRANSCRIPT=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
@@ -88,12 +94,25 @@ family=$(gh_family "$input")
 own=$(cd "$project" 2> /dev/null && pwd)/tools/checks
 
 # the GraphQL mutations the skills run, none of which carries text a guard would read
-textless='markPullRequestReadyForReview|createProjectV2|addProjectV2ItemById|linkProjectV2ToRepository'
+textless='markPullRequestReadyForReview|addProjectV2ItemById|linkProjectV2ToRepository'
 
-# the gh writes whose words typed() holds, a row for each: the noun and the verb, the options whose value gh
-# publishes, those that name a file it publishes, and what a positional is, <n>=text, file or repo, <n>
-# counting past the verb and * for every one
-texts=$'project item-(create|edit)\t--title|--body'
+# the gh writes of a text that is no body and no title of a pull request, an issue or a release, a row for each:
+# the noun and the verb, the options whose value gh publishes, those that name a file it publishes, and what a
+# positional is, <n>=text, file or repo, <n> counting past the verb and * for every one
+texts=$'gist (create|new)\t-d|--desc|-f|--filename\t\t*=file
+gist edit\t-d|--desc\t-a|--add\t2=file
+gist rename\t\t\t3=text
+project (create|copy)\t--title
+project edit\t--title|-d|--description|--readme
+project field-create\t--name|--single-select-options
+project item-create\t--title|--body
+project item-edit\t--title|--body|--text
+repo (create|new)\t-d|--description|-h|--homepage
+repo edit\t-d|--description|-h|--homepage|--add-topic\t\t1=repo
+label create\t-d|--description\t\t1=text
+label edit\t-d|--description|-n|--name'
+# the endpoints of gh api that publish such a text in a field or in the JSON of --input, as route reads them
+apis='gists(/[^/ ]+)?|user/repos|orgs/[^/ ]+/repos|repos/[^/ ]+/[^/ ]+(/(generate|topics|labels(/[^ ]+)?))?'
 
 # the endpoints a gh api write may give a body, a title or an --input of any content to, spelled as route reads
 # them: where this guard reads the text, where review-post-guard does, unread's graphql, a milestone, whose title
@@ -145,16 +164,32 @@ changed() {
 	files=("${files[@]:1}")
 }
 
-# the text <file> of the write <post>, named <what>, is refused where it names a repository GitHub does not answer
-# as public, but in a write to one GitHub answers as private (gh_hidden)
+# the text <file> of the write <post>, named <what>, and each <file> after those, are refused where they name a
+# repository GitHub does not answer as public, but in a write to one GitHub answers as private (gh_hidden)
 hidden() {
 	local named
-	named=$(gh_hidden "$1" "$input" "$2")
+	named=$(gh_hidden "$1" "$input" "$2" "${@:4}")
 	[ -n "$named" ] || return 0
 	echo "pr-body-guard: $3 names a repository GitHub does not answer as public, in a write to one it does not answer as private:" >&2
 	echo "$named" >&2
 	echo "pr-body-guard: rewrite the text without it and re-run." >&2
 	exit 2
+}
+
+# <file> and each <file> after it, the text of the write <post> named <what>, are refused where they carry what
+# belongs to the machine they were written on (machine-leak.sh) or name a repository the write may not (hidden)
+clean() {
+	local post=$1 what=$2 private leaked
+	shift 2
+	private=$(gh_private "$post" "$input")
+	leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$@")
+	if [ -n "$leaked" ]; then
+		echo "pr-body-guard: $what carries what belongs to the machine it was written on:" >&2
+		echo "${leaked//"$1"/$what}" >&2
+		echo "pr-body-guard: rewrite $what and re-run." >&2
+		exit 2
+	fi
+	hidden "$post" "$1" "$what" "${@:2}"
 }
 
 # each body among the writes <writes> goes through machine-leak.sh, then through the check at the path
@@ -320,13 +355,12 @@ expanded() {
 	exit 2
 }
 
-# what each word past the verb of a gh command that a row of texts names is, among those <input> runs, a line
-# for each: its role, the word's mark, split or written where shell_commands marks it and - elsewhere, and the
-# word. text, file and repo are what the row publishes or names as the repository, value is the value of
-# another option, flag an option and word a positional no row names
+# what each word of the gh commands on stdin is, those a row of texts names and each gh api, a line for each:
+# its role, the word's mark, split or written where shell_commands marks it and - elsewhere, and the word. text,
+# file and repo are what a command publishes or names as the repository, input the file of gh api's --input,
+# stdin a text gh reads from there, value the value of another option, flag an option and word another positional
 roles() {
-	shell_commands "$1" "" "" "" "" 1 1 1 | awk -v sp=$'\001' -v us="$US" -v words=1 "$GH_CANON" |
-		texts=$texts awk -v rw="$RW" -v sp="$SPLIT" "$GH_VALUED"'
+	texts=$texts awk -v rw="$RW" -v sp="$SPLIT" "$GH_VALUED"'
 	function unmarked(w) {
 		mark = index(w, rw sp) == 1 ? "split" : index(w, rw) == 1 ? "written" : "-"
 		gsub("[" rw sp "]", "", w)
@@ -339,6 +373,13 @@ roles() {
 	function role(r, w) {
 		printf "%s\t%s\t%s\n", r, mark, w
 	}
+	# the gh api field v, whose value names a file where v is <name>=@<file> and the option is -F or --field
+	function field(v, typed,   j) {
+		j = typed ? index(v, "=@") : 0
+		role("text", j ? substr(v, 1, j - 1) : v)
+		if (j)
+			role("file", substr(v, j + 2))
+	}
 	BEGIN {
 		rows = split(ENVIRON["texts"], row, "\n")
 	}
@@ -346,6 +387,26 @@ roles() {
 		split($0, W, "[ ]")
 		if (W[1] !~ /^([^ ]*\/)?gh$/)
 			next
+		n = split($0, A, "[ ]")
+		if (W[2] == "api") {
+			mark = "-"
+			for (i = 4; i <= n; i++)
+				if (A[i] ~ /^(-f|--raw-field|-F|--field)$/) {
+					o = A[i]
+					field(A[++i], o ~ /^(-F|--field)$/)
+				} else if (A[i] ~ /^--(raw-)?field=/) {
+					v = A[i]
+					sub(/^[^=]*=/, "", v)
+					field(v, A[i] ~ /^--field=/)
+				} else if (A[i] == "--input")
+					role("input", A[++i])
+				else if (A[i] ~ /^--input=/)
+					role("input", substr(A[i], 9))
+			next
+		}
+		for (i = 4; i <= n; i++)
+			if (A[i] == "--help")
+				next
 		for (r = 1; r <= rows; r++) {
 			split(row[r], C, "\t")
 			if ((W[2] " " W[3]) ~ ("^(" C[1] ")$"))
@@ -353,7 +414,6 @@ roles() {
 		}
 		if (r > rows)
 			next
-		n = split($0, A, "[ ]")
 		split(C[4], at, "=")
 		pos = done = 0
 		for (i = 4; i <= n; i++) {
@@ -380,6 +440,9 @@ roles() {
 			} else
 				role("flag", w)
 		}
+		# gh gist create with no file reads one from stdin
+		if (at[1] == "*" && !pos)
+			role("stdin", "-")
 	}'
 }
 
@@ -387,13 +450,52 @@ roles() {
 # publishes: the shell may split an unquoted word into options, a quoted one that opens an argument may be one,
 # and a quoted value of an option that publishes nothing, as --id "$ID", is neither
 typed() {
-	roles "$1" | awk -F '\t' '
+	shell_commands "$1" "" "" "" "" 1 1 1 | awk -v sp=$'\001' -v us="$US" -v words=1 "$GH_CANON" |
+		awk '$2 != "api"' | roles | awk -F '\t' '
 		$2 == "split" || $2 == "written" && ($1 ~ /^(text|file|repo|flag)$/ || $1 == "word" && $3 ~ /^[$`]/) {
 			found = 1
 		}
 		END { exit !found }' || return 0
 	echo "pr-body-guard: a word of this gh write holds what the shell expands, where the word may become an option or is a text gh publishes, and the guard reads the command before the shell runs: spell it out. A value that is not published passes in quotes after its option, as --id \"\$ID\"." >&2
 	exit 2
+}
+
+# refuses a write whose text, named <what>, the guard cannot read
+unreadable() {
+	echo "pr-body-guard: gh publishes $1, which the guard cannot read before the command runs, as it reads neither stdin, a ~ path, a file that is not there or that the same command writes, nor an --input that is no JSON: write the file in a command of its own first and name it by its path." >&2
+	exit 2
+}
+
+# the text each write of <writes>, as words prints them, publishes by a row of texts or by gh api goes through
+# clean(), each file it names beside its name
+published() {
+	local post role mark word files
+	while IFS= read -r post; do
+		[ -n "$post" ] || continue
+		: > "$tmp/text"
+		files=()
+		while IFS=$'\t' read -r role mark word; do
+			word=${word//$US/ }
+			case $role in
+			text) printf '%s\n' "$word" >> "$tmp/text" ;;
+			repo)
+				# gh_target reads a name with no owner as the checkout's, which it need not be
+				[[ $word == */* ]] || word="?/$word"
+				post="$post -R $word" ;;
+			stdin) unreadable "a file it reads from stdin" ;;
+			file)
+				[ "$word" != - ] && [ -f "$word" ] || unreadable "the file $word"
+				files+=("$word")
+				printf '%s\n' "${word##*/}" >> "$tmp/text" ;;
+			input)
+				[ "$word" != - ] && [ -f "$word" ] && jq -se 'length == 1' "$word" > /dev/null 2>&1 ||
+					unreadable "the --input $word"
+				jq -r '.. | strings, (objects | keys_unsorted[])' "$word" >> "$tmp/text" ;;
+			esac
+		done < <(printf '%s\n' "$post" | roles)
+		[ -s "$tmp/text" ] || continue
+		clean "$post" "the text" "$tmp/text" "${files[@]}"
+	done <<< "$1"
 }
 
 # the writes the guards read among <cmds>, as assignments prints them, that run under GH_REPO, set
@@ -409,7 +511,7 @@ environment() {
 			exported = exported || / GH_REPO(=| |$)/
 		else if (set)
 			print
-	}')" "$verbs" "$2")
+	}')" "$verbs|repo edit|label (create|edit)" "$2")
 	[ -z "$writes" ] && return
 	echo "pr-body-guard: gh takes the repository of this write from GH_REPO, which no guard reads: drop it and name the repository with -R, which gh obeys over GH_REPO, or, to gh api, in the endpoint." >&2
 	exit 2
@@ -580,7 +682,7 @@ taken() {
 # JSON gh api sends; gh pr create is given one, and one the guard cannot read, which the shell expands, the same
 # command writes or gh reads from its stdin, is refused
 titles() {
-	local post body title findings leaked bound private types commits
+	local post body title findings bound types commits
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
 		bound=
@@ -612,16 +714,8 @@ titles() {
 			esac
 			continue ;;
 		esac
-		private=$(gh_private "$post" "$input")
 		printf '%s\n' "$title" > "$tmp/title"
-		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$tmp/title")
-		if [ -n "$leaked" ]; then
-			echo "pr-body-guard: the title carries what belongs to the machine it was written on:" >&2
-			echo "${leaked//"$tmp/title"/the title}" >&2
-			echo "pr-body-guard: rewrite the title and re-run." >&2
-			exit 2
-		fi
-		hidden "$post" "$tmp/title" "the title"
+		clean "$post" "the title" "$tmp/title"
 		taken "$post" "$title"
 		[ -n "$bound" ] || continue
 		gh_conf "$input" "$post" types
@@ -722,6 +816,7 @@ if gh_writes "$parts" 'project item-(create|edit)' '^$' | grep -qE ' --(title|bo
 	exit 2
 fi
 typed "$input"
+published "$(gh_writes "$parts" "$(printf '%s\n' "$texts" | cut -f 1 | paste -s -d '|' -)" "^($apis)\$")"
 # GitHub writes a bare revert's title and body itself
 reverts=$(gh_writes "$parts" 'pr revert' '^$')
 if [ -n "$(gh_title "$reverts")$(gh_body "$reverts")" ]; then

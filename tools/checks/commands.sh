@@ -1888,8 +1888,16 @@ GH_VALUED='
 		if (W[i + 1] == "api")
 			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
 		v = W[i + 1] " " W[i + 2]
-		if (v ~ /^project item-(create|edit)$/)
-			return o ~ /^(-[qt]|--(body|date|field-id|format|id|iteration-id|jq|number|owner|project-id|single-select-option-id|template|text|title))$/
+		if (v ~ /^project /)
+			return o ~ /^(-[dqt]|--(body|data-type|date|description|field-id|format|id|iteration-id|jq|name|number|owner|project-id|readme|single-select-option-id|single-select-options|source-owner|target-owner|template|text|title|visibility))$/
+		if (v ~ /^gist (create|new|edit)$/)
+			return o ~ /^(-[adfr]|--(add|desc|filename|remove))$/
+		if (v ~ /^repo (create|new)$/)
+			return o ~ /^(-[dghlprst]|--(description|gitignore|homepage|license|remote|source|team|template))$/
+		if (v == "repo edit")
+			return o ~ /^(-[dh]|--(add-topic|default-branch|description|homepage|remove-topic|visibility))$/
+		if (v ~ /^label (create|edit)$/)
+			return o ~ /^(-[cdnR]|--(color|description|name|repo))$/
 		if (v ~ / (close|reopen)$/ && o == "--comment" || v == "issue close" && o ~ /^--(reason|duplicate-of)$/ ||
 			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
 			v == "pr merge" && o ~ /^--(author-email|match-head-commit)$/ ||
@@ -2479,8 +2487,8 @@ call_writes() {
 }
 
 # the commands the hook input <input> runs, as commands prints them, or as <printer> does, words, with
-# each file a gh command reads, a body, notes, the JSON gh api sends or a field's @<file>, spelled as the
-# path gh reads it from: under the directory its --cwd= names, which commands gives a command that runs
+# each file a gh command reads, a body, notes, the JSON gh api sends, a field's @<file> or a file gh gist
+# publishes, spelled as the path gh reads it from: under the directory its --cwd= names, which commands gives a command that runs
 # elsewhere than the input's cwd, else under that cwd, or the hook's directory when it names none. A file that
 # the call writes (call_writes), or one under a directory it writes into, is spelled after $SELF_WRITTEN, since
 # the guard would read what stood before it
@@ -2494,6 +2502,7 @@ gh_commands() {
 		if (!targets)
 			return 0
 		q = p
+		gsub(/\037/, " ", q) # a space of a word, as words prints it
 		gsub(/\047/, "\047\"\047\"\047", q)
 		cmd = "realpath -m -- \047" q "\047"
 		cmd | getline real
@@ -2521,9 +2530,21 @@ gh_commands() {
 		if (j = index($i, "=@"))
 			$i = substr($i, 1, j + 1) at(substr($i, j + 2))
 	}
+	# whether the <n>th positional of this gh gist is a file it publishes: each of create, the second of edit
+	function uploaded(n) {
+		return $2 == "gist" && ($3 ~ /^(create|new)$/ || $3 == "edit" && n == 2)
+	}
+	# the path of the word <i> of a gh gist, or of its --add=<path>, its spaces kept inside the one word
+	function upload(i,   j, p) {
+		j = match($i, /^--add=/) ? RLENGTH : 0
+		p = at(substr($i, j + 1))
+		gsub(/ /, "\037", p)
+		$i = substr($i, 1, j) p
+	}
 	$1 ~ /^([^ ]*\/)?gh$/ {
 		split($0, W, " ")
 		cwd = $NF ~ /^--cwd=/ ? under(dir, substr($NF, 7)) : dir # the last word, past the text of a body
+		n = 0
 		for (i = 3; i <= NF; i++)
 			if (i < NF && ($i ~ /^--(input|body-file|notes-file)$/ || $i == "-F" && $2 != "api")) {
 				i++
@@ -2535,8 +2556,14 @@ gh_commands() {
 				field(++i)
 			else if ($2 == "api" && $i ~ /^--field=./)
 				field(i)
+			else if (i < NF && $2 == "gist" && $3 == "edit" && $i ~ /^(-a|--add)$/)
+				upload(++i)
+			else if ($2 == "gist" && $i ~ /^--add=/)
+				upload(i)
 			else if (valued(1, $i))
 				i++
+			else if (i > 3 && $i !~ /^-./ && uploaded(++n))
+				upload(i)
 	}
 	{
 		print
@@ -2842,6 +2869,10 @@ gh_family() {
 # repository of a write that names none
 gh_target() {
 	local target
+	# a gist, a board and a new repository belong to no repository
+	case $(printf '%s\n' "$1" | awk '{ print $2, $3 }') in
+	"gist "*|"project "*|"repo create"|"repo new"|"api gists"*|"api user/repos"|"api orgs/"*) return ;;
+	esac
 	target=$(gh_repo "$1" | awk -F/ 'NF > 1 { print tolower($(NF - 1) "/" $NF) }')
 	case $target in
 	""|'{owner}/{repo}') target=$(project_repo "$(gh_cwd "$2" "$1")" | tr '[:upper:]' '[:lower:]') ;;
@@ -2900,12 +2931,12 @@ gh_private() {
 # each repository the files <file>... name, owner/name, owner/name#N or a GitHub URL, that GitHub, asked with
 # the token the hook input <input> carries, does not answer as public, with its answer: none where the gh
 # write <post> publishes to a repository GitHub answers as private, which only its owner's people read; a 404
-# is a path, which names no repository that token reads. A JSON file is read as its strings, since its "\n"
-# glues an n onto the owner that follows it
+# is a path, which names no repository that token reads. A JSON file is read as its keys and strings, since
+# its "\n" glues an n onto the owner that follows it
 gh_hidden() {
 	local post=$1 input=$2 token refs ref answer
 	shift 2
-	refs=$(for f in "$@"; do jq -r '.. | strings' "$f" 2> /dev/null || cat "$f" 2> /dev/null; done |
+	refs=$(for f in "$@"; do jq -r '.. | strings, (objects | keys_unsorted[])' "$f" 2> /dev/null || cat "$f" 2> /dev/null; done |
 		grep -oiE '(github(usercontent)?\.com[/:](repos/)?|(^|[^[:alnum:]_./@-]))[[:alnum:]][[:alnum:]-]*/[[:alnum:]._-]+' |
 		sed -E 's,^.*github(usercontent)?\.com[/:](repos/)?,,; s,^[^[:alnum:]],,; s,\.+$,,; s,\.git$,,' |
 		tr '[:upper:]' '[:lower:]' | sort -u)
@@ -3207,7 +3238,7 @@ function writes(s,   t, c) {
 		if (!elsewhere(t))
 			return 1
 	}
-	if (s ~ /(^|[^A-Za-z0-9_.-])gh[ \t]+((-R|--repo)[ \t=]+[^ \t]+[ \t]+)?(pr|issue|release)[ \t]+(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)([^A-Za-z0-9_-]|$)/)
+	if (s ~ /(^|[^A-Za-z0-9_.-])gh[ \t]+((-R|--repo)[ \t=]+[^ \t]+[ \t]+)?((pr|issue|release)[ \t]+(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)|(gist|label|repo)[ \t]+(create|new|edit|rename)|project[ \t]+(create|copy|edit|field-create|item-create|item-edit))([^A-Za-z0-9_-]|$)/)
 		return 1
 	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])gh[ \t]+api[ \t]/); ) {
 		t = substr(t, RSTART + RLENGTH)
