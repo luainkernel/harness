@@ -39,6 +39,10 @@ const agent = async (prompt, options) => {
   for (const [key, want] of Object.entries((answers.options || {})[word] || {}))
     if (options[key] !== want)
       lacking.push(`${word} runs at ${key} ${options[key]}`)
+  // requires maps such a word to the fields the schema of its agent's answer must require
+  for (const field of (answers.requires || {})[word] || [])
+    if (!options.schema.required.includes(field))
+      lacking.push(`${word} may leave out ${field}`)
   // throws maps such a word to the message the agent's run throws with
   if ((answers.throws || {})[word])
     throw new Error(answers.throws[word])

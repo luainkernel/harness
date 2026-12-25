@@ -13,7 +13,8 @@
 # the launch passes over issue, github, effort, scratch and repo; and prompted maps such a
 # word, or review, to the strings the agent's prompt, or the arguments of a nested review as JSON, carries,
 # where it exits 1 too and prints each one they lack; options maps such a word to the model and effort
-# its agent runs at, where it exits 1 and prints each that differs; launched lists, in order, the first words
+# its agent runs at, where it exits 1 and prints each that differs; requires maps such a word to the fields the
+# schema of its agent's answer must require, where it exits 1 and prints each it does not; launched lists, in order, the first words
 # of the agents and the reviews the run launches, review for each nested one, and returned maps a key of the
 # result to the word whose answer it carries, each exiting 1 where the run differs. A run that throws, a
 # launch the script refuses among them, has its message for its why. The cases of

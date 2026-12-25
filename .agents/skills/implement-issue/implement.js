@@ -559,8 +559,11 @@ const reviewArgs = (impl, extra) => ({
 const regressed = (build) => !Array.isArray(build?.introduced) || build.introduced.length > 0
 // a tree whose a.build is false runs nothing, so its review returns no build; a run a.build spells in place of
 // the suite may print no suite totals, and then its clean is the verdict
-const passed = (build) => a.build === false || build && build.clean && (build.skipped || /fail:0\b/.test(build.totals || '')
-  || typeof a.build === 'string' && !/fail:\d/.test(build.totals || ''))
+const passed = (build) => a.build === false || build && build.clean && (build.skipped || build.fail === 0
+  || typeof a.build === 'string' && build.fail === undefined)
+// why a build that did not pass opens nothing
+const unpassed = (build) => regressed(build) ? 'the host run did not pass' : (build.failed || []).length
+  ? 'the host run did not pass, failing only where its base fails' : 'the host run did not pass, and names no failure'
 // what the run held the change to, for the pull request's reader, whom the session's hand-back never reaches
 const held = (reviewer, build) => [
   '> [!NOTE]', '> This comment was written by an LLM, not a human.',
@@ -668,7 +671,7 @@ if (implemented?.branch && a.push !== false) {
     } else
       why = 'no reader passed the body'
   } else
-    why ||= !passed(build) ? `the host run did not pass${regressed(build) ? '' : ', failing only where its base fails'}` : missing.length ? `the host run left ${missing.join(', ')} unrun`
+    why ||= !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
 } else
