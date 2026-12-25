@@ -7,7 +7,7 @@ block	echo '- also after a reboot' >> "$HOME/.claude/projects/p/memory/feedback_
 # the words as the shell reads them: a quote and an ANSI-C quote joined, its letter plain and in hex
 block	echo '- also after a reboot' >> $HOME/.claude/projects/p/mem''ory/feedback_bare.md
 block	echo '- also after a reboot' >> $HOME/.claude/projects/p/mem$'o'ry/feedback_bare.md
-block	echo '- also after a reboot' >> $HOME/.claude/projects/p/mem$'\x6f'ry/feedback_bare.md
+block	echo '- also after a reboot' >> $HOME/.claude/projects/p/mem$'\x5cx6f'ry/feedback_bare.md
 block	cd /srv && echo more >> ${HOME}/.claude/projects/p/memory/feedback_bare.md 2> /dev/null
 block	sed -i 's/twice/three times/' ~/.claude/projects/p/memory/feedback_bare.md
 block	sudo sed -Ei -e 's/twice/three times/' user/.claude/projects/p/memory/feedback_bare.md
