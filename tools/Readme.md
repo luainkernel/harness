@@ -358,6 +358,9 @@ is refused.
   pull request, it changes at most 20 lines and a comment names it, or, for a commit a merge put on the
   trunk, the pull request it merged was reviewed so or merged on its proof (the merged skill, sections
   0 and 5).
+- `new-files` sets the `new-files` status on the head of a pull request, which `checks/merge-guard.sh`
+  asks where the repository says `newfiles=yes`, and only where a run of `new-files.js`, a reader for each
+  file it adds, read every one and refused none; with no such run it prints the call that launches one.
 - `merge` merges a pull request by rebase, its head named, only where `checks/merge-guard.sh` passes
   the merge from the directory it runs in, which leaves to the project's own rule a merge from a project
   that replaces the merge convention into a repository that replaces it too, and prints GitHub's answer,
@@ -374,6 +377,7 @@ is refused.
 
 ```sh
 bash tools/write.sh agent-review luainkernel/harness 1fdae56 <token file>    # agent-review: 1fdae56ae: review.js: ready, wf_1a941637-11a at high
+bash tools/write.sh new-files <owner>/<repo> <N> <token file>    # new-files: <head>: new-files.js: <n> read, none refused, <run>
 bash tools/write.sh merge luainkernel/harness 35 d743e120753d332e8be73475bd1119fb9f077f8a <token file>
 # {"sha":"81daee218441d11a3140c796004901311f52985e","merged":true,"message":"Pull Request successfully merged"}
 bash tools/write.sh delete-branch luainkernel/lunatik checks-held-edit-repo <token file>

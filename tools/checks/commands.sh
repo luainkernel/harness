@@ -2734,6 +2734,16 @@ gh_reviewed() {
 	[ "$state" = success ]
 }
 
+# the files the pull request <number> of the repository <repo> adds under tools/, .claude/hooks/ or .agents/,
+# cases, fixtures and test suites aside, a rename into them from elsewhere among them: a line "<blob> <path>" for
+# each, asked with GH_TOKEN
+gh_added() {
+	gh api "repos/$1/pulls/$2/files?per_page=100" --paginate --jq 'def read:
+			test("^(tools|\\.claude/hooks|\\.agents)/") and (test("(^|/)(cases|fixtures|tests)/|\\.cases$|\\.fixture\\.sh$") | not);
+		.[] | select((.filename | read) and (.status == "added" or .status == "copied" or
+			(.status == "renamed" and (.previous_filename | read | not)))) | "\(.sha) \(.filename)"'
+}
+
 # whether the commit <sha> of the repository <repo> has workflow runs and passed every one, exiting 2 where
 # it has none and 3 where GitHub does not answer for them, asked with GH_TOKEN. The workflow runs and not
 # the check runs: a fine-grained token reads no check run, and a run its concurrency group holds has none yet

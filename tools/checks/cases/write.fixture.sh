@@ -11,12 +11,60 @@
 # named by GH_REPO, which the commits 4444 and 6666 alone pass, shows the Release workflow at every commit but
 # 6666, and creates the tag v0.2.0 on any.
 #
+# For new-files it answers the head of the pull request <n> of example/new, its number in forty digits, its files,
+# and the status alone of new-files on that head: #1 adds a.sh and b.sh, #2 a.sh and c.sh, #3 a.sh with another
+# blob, #4 to #7 and #10 one file each, #8 a.sh alone and #9 edits a.sh and adds none. It builds under
+# claude/ the runs of the readers, as Claude Code keeps them: one read a.sh and b.sh and passed both, one refused
+# d.sh, one refused e.sh and a later one passed it, one passed f.sh and a later one refused it, one of another
+# repository passed g.sh, and one whose reader of h.sh answered nothing; the record of the first sits in the
+# session after the one that holds its journal. mounted/, unfetched/ and layered/ mount the harness, and
+# printed.sh, which a case names as its BASH_ENV, prints matched where the script prints a line holding EXPECT.
+#
 # Usage: bash tools/checks/cases/write.fixture.sh <dir>
 
+fixture=$(readlink -f "$0")
 cd "$1" && git init -q kept && git init -q replaced && mkdir stub replaced/.agents || exit 1
 echo replaces=merge > replaced/.agents/harness.conf
 cat > stub/gh <<'STUB' && chmod +x stub/gh || exit 1
 #!/bin/sh
+# the head of the pull request <n> of example/new
+head_of() {
+	printf '%040d' "$1"
+}
+# the blob of the file whose content is <letter>
+blob_of() {
+	echo "$1" | git hash-object --stdin
+}
+# the files of #<n>, a <status> <letter of the blob> <name under tools/> each, through the filter of --jq
+files() {
+	filter=$1
+	shift
+	while [ $# -ge 3 ]; do
+		printf '{"status": "%s", "sha": "%s", "filename": "tools/%s"}\n' "$1" "$(blob_of "$2")" "$3"
+		shift 3
+	done | jq -s . | jq -r "$filter"
+}
+case "$*" in
+	"api repos/example/new/pulls/"*" --jq .head.sha") n=${2##*/}; head_of "$n"; echo; exit ;;
+	"api repos/example/new/pulls/"*"/files?per_page=100 --paginate --jq "*)
+		for filter; do :; done
+		n=${2#repos/example/new/pulls/}
+		case ${n%%/*} in
+		1) files "$filter" added a a.sh added b b.sh ;;
+		2) files "$filter" added a a.sh added c c.sh ;;
+		3) files "$filter" added c a.sh ;;
+		4) files "$filter" added d d.sh ;;
+		5) files "$filter" added e e.sh ;;
+		6) files "$filter" added f f.sh ;;
+		7) files "$filter" added g g.sh ;;
+		8) files "$filter" added a a.sh ;;
+		9) files "$filter" modified a a.sh ;;
+		10) files "$filter" added h h.sh ;;
+		esac
+		exit ;;
+	"api -X POST repos/example/new/statuses/"*" -f state=success -f context=new-files -f description="*)
+		echo success; exit ;;
+esac
 case "${GH_REPO-} $*" in
 	"example/"*" api repos/{owner}/{repo}/compare/master...5555"*) echo ahead; exit ;;
 	"example/"*" api repos/{owner}/{repo}/compare/master..."*) echo behind; exit ;;
@@ -35,4 +83,69 @@ case "$*" in
 	*) exit 1 ;;
 esac
 STUB
+
+# the blob of the file whose content is <letter>, as the stub answers it
+blob_of() {
+	echo "$1" | git hash-object --stdin
+}
+# <run> <repository> <time> <session of the record> <reader>...: a run of the readers, a <letter of the blob>
+# <name under tools/> <verdict> each, none for a reader that answered nothing
+run_of() {
+	journal=claude/projects/cases/one/subagents/workflows/$1
+	mkdir -p "$journal" "claude/projects/cases/$4/workflows" || exit 1
+	jq -nc --arg repo "$2" --arg time "$3" '{timestamp: $time, args: {github: $repo}}' \
+		> "claude/projects/cases/$4/workflows/$1.json"
+	shift 4
+	for reader; do
+		read -r letter name verdict <<< "$reader"
+		label="new-file:$(blob_of "$letter") tools/$name"
+		jq -nc --arg id "$name" --arg label "$label" '{type: "started", agentId: $id, label: $label}'
+		[ -z "$verdict" ] || jq -nc --arg id "$name" --arg verdict "$verdict" \
+			'{type: "result", agentId: $id, result: {job: "", guess: "", verdict: $verdict}}'
+	done > "$journal/journal.jsonl"
+}
+run_of wf_1 example/new 2026-01-01T00:00:00Z two 'a a.sh pass' 'b b.sh pass'
+run_of wf_2 example/new 2026-01-02T00:00:00Z one 'd d.sh refuse'
+run_of wf_3 example/new 2026-01-04T00:00:00Z one 'e e.sh pass'
+run_of wf_4 example/new 2026-01-03T00:00:00Z one 'e e.sh refuse'
+run_of wf_5 example/new 2026-01-03T00:00:00Z one 'f f.sh pass'
+run_of wf_6 example/new 2026-01-04T00:00:00Z one 'f f.sh refuse'
+run_of wf_7 example/other 2026-01-05T00:00:00Z one 'g g.sh pass'
+run_of wf_8 example/new 2026-01-06T00:00:00Z one 'h h.sh'
+
+# checkouts that mount the harness, by the name this checkout's origin gives it: mounted/, unfetched/, which holds
+# none of the files a reader reads, and layered/, which mounts it through a layer
+checkout=$(cd "$(dirname "$fixture")/../../.." && pwd)
+. "$checkout/tools/checks/project.sh"
+name=$(project_repo "$checkout")
+[ -n "$name" ] || exit 1
+# <dir> <url>: a checkout whose submodule harness, of the repository <url>, <dir>/harness holds
+mounting() {
+	git -C "$1/harness" -c user.name=cases -c user.email=cases@example.invalid commit -q --allow-empty -m harness &&
+		git -C "$1/harness" remote add origin "$2" &&
+		printf '[submodule "harness"]\n\tpath = harness\n\turl = %s\n' "$2" > "$1/.gitmodules" &&
+		git -C "$1" add .gitmodules harness 2> /dev/null
+}
+# <dir>: the files of the pull requests, in the objects of the checkout <dir>
+fetched() {
+	local letter
+	for letter in a b c d e f g h; do
+		echo "$letter" | git -C "$1" hash-object -w --stdin > /dev/null || return
+	done
+}
+url=https://github.com/$name.git
+git init -q mounted && git init -q mounted/harness && mounting mounted "$url" && cp -r mounted unfetched &&
+	fetched mounted || exit 1
+git init -q layered && git init -q layered/harness && git init -q layered/harness/harness &&
+	mounting layered/harness "$url" && mkdir layered/harness/.agents && echo layer=yes > layered/harness/.agents/harness.conf &&
+	mounting layered https://github.com/example/layer.git && fetched layered || exit 1
+
+cat > printed.sh <<'PRINTED'
+# write.sh, which BASH_ENV reaches first, execs the route and would take no trap with it
+case $0 in */new-files.sh)
+	printed=$(mktemp)
+	exec 3>&1 > "$printed"
+	trap 'exec >&3; ! grep -qF -- "$EXPECT" "$printed" || echo matched; rm -f "$printed"' EXIT ;;
+esac
+PRINTED
 
