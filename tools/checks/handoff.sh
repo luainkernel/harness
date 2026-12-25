@@ -16,10 +16,7 @@
 # deletes a branch, or that writes to GitHub with gh, gh auth aside, and runs nothing as root, prints it
 # and exits 1; so does one that runs a route of tools/write.sh, with or without root, which is the
 # session's own to run.
-# So does one that hands him "bash /tmp/<name>.sh", with or without the "!", anywhere but alone as the
-# one line that is not blank of a fenced block, since he copies what stands beside it, and one with a
-# remote operand of scp or rsync that holds a glob and no quote and no backslash, which his own shell
-# expands against his own files. A code span is read as the text it is in.
+# So does one that spells a command where his copy of it breaks (handoff-copy.sh).
 # Where DECISION_TRANSCRIPT names the session's transcript, as on-stop.sh exports it, it names too a
 # command or a script handed to him that no refused call of the session names, by itself or by a file it
 # names, gh auth and a reboot aside: a step is his once the session's own call of it was refused, by the
@@ -156,38 +153,7 @@ for file in "$@"; do
 		echo "$file: hands the maintainer a command to copy; write it to a script under /tmp and give him the line that runs it, ! bash /tmp/<name>.sh"
 		status=1
 	fi
-	copied=$(at="$file:" awk '
-		function found(said, why) { return ENVIRON["at"] NR ": hands the maintainer " said ", which " why }
-		function block_end() { if (lone != "" && filled > 1) print lone; lone = ""; filled = 0 }
-		# a line of backticks that closes on itself is a code span, not a fence
-		/^[[:space:]]*(```[^`]*$|~~~)/ { block_end(); fenced = !fenced; next }
-		fenced && NF { filled++ }
-		match($0, /bash \/tmp\/[^[:space:]`<>]+\.sh/) {
-			command = substr($0, RSTART, RLENGTH)
-			finding = found(command, "he copies with what stands beside it; write the command alone in a fenced block of its own, on its one line, with nothing after it")
-			line = $0; gsub(/^[[:space:]]*(! ?)?|[[:space:]]+$/, "", line)
-			if (fenced && line == command) lone = finding
-			else print finding
-		}
-		{
-			# a command continued with a backslash is one command
-			if (!continued) fetch = 0
-			continued = /\\$/
-			n = split($0, word, /[[:space:]`]+/)
-			for (i = 1; i <= n; i++) {
-				if (word[i] ~ /^(scp|rsync)$/) fetch = 1
-				# a colon past a slash is part of a local name, and a star ahead of one opens a bold label
-				else if (fetch && word[i] ~ /^[^:\/*]+:.*[*?[]/ && word[i] !~ /["\047\\]/) {
-					print found(word[i], "his own shell expands against his own files; write the command alone in a fenced block of its own, with the absolute path of each file, or their directory with -r")
-					break
-				}
-			}
-		}
-		END { block_end() }' <<< "$text")
-	if [ -n "$copied" ]; then
-		printf '%s\n' "$copied"
-		status=1
-	fi
+	bash "$(dirname "$(readlink -f "$0")")/handoff-copy.sh" "$file" || status=1
 	while IFS= read -r command; do
 		step "$command" <<< "$command"
 	done < <(sed -nE 's/^([[:space:]>*+-]|[0-9]+[.)])*! //p' <<< "$text"
