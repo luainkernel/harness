@@ -9,13 +9,7 @@
 # The reason is what the option buys over the one it beats, named by its letter.
 # The merit is asked of every decision on every path that runs this, a reply, a decisions file, a body, a
 # review or a comment. What an option leaves undone and a path nothing uses hold for every option, so they buy
-# none. A tie and a size buy none either, as that over B it catches the same defect, with no new file or in
-# fewer lines. Their words are more than a list of phrases holds, so the reason over each
-# rival is read with its ties and its sizes taken out, and refused where no word that could say a gain is
-# left; a gain beside a size passes. No recommendation opens `escolho (b), é a menor mudança` or `(b), the
-# smallest change`, so a line with a verb of choosing, or opening with an option's letter, is read the same
-# way. A letter's line with no verb is read only for a size that praises its option,
-# and not where it states a cost.
+# none. A tie and a size buy none either (decision-size.sh).
 # The incidence and the users are asked of every decision whatever its words, since no line of it shows
 # them: a line above its recommendation, which opens with the mark 🔎, says what
 # reaching the defect takes and whether a run reproduced it or only a reading found it, and who uses the
@@ -40,20 +34,20 @@
 # by hand, the text is read for its form alone.
 # A phrase in quotes or in code is one talked about, but in a reason, where it is a word that can name what an
 # option adds. A decision reported as taken, `foi decisão sua`, or said to be none hands nothing over. The
-# readings err to passing: a tie or a word of no gain in words they do not know reads as a gain, and an option
-# worded as keeping what stands does not read as documenting. The kind and the answers of the 🔎 line are the
-# session's word: the check reads that they are given and not that they are true.
+# reading of the documenting errs to passing: an option worded as keeping what stands does not read as it. The
+# kind and the answers of the 🔎 line are the session's word: the check reads that they are given and not that
+# they are true.
 #
 # Usage: bash tools/checks/decision.sh <file>...
 
-. "$(dirname "$(readlink -f "$0")")/project.sh"
+checks=$(dirname "$(readlink -f "$0")")
+. "$checks/project.sh"
 project_keeps decision || exit 0
+. "$checks/decision-lines.sh"
 
 handoff='decis(a|ã)o (e |é )?(sua|dele|do maintainer)|fica (para|com) (voc(e|ê)|o maintainer)|a decis(a|ã)o fica (para|com) ele|voc(e|ê) decide|a escolha (e|é) (sua|dele)|cabe a (voc(e|ê)|ele)|levo (isso |isto )?(a|para) (voc(e|ê)|ele)|aguardo (a )?(sua )?decis|maintainer.s (call|decision)|is the maintainer.s|left to the maintainer|up to the maintainer|for the maintainer to (decide|choose|pick)|(your|his) (call|decision)[.,;:]|bring (it|this) (back )?to the maintainer'
 row='^\|[[:space:]]*(\*\*)?D[0-9]+'
 question="o que decidir|a decidir:|decis(a|ã)o( D[0-9]+)?:|to decide:|decision( D[0-9]+)?:|$row"
-option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
-recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 rival='([Oo]ver|than|[Ss]obre|que|[Vv]ersus|vs\.?|rela(ç|c)(ã|a)o (a|à)|[Ff]rente (a|à)|[Aa]gainst|[Ee]m vez de|[Ii]nstead of|[Rr]ather than|[Cc]omparad[oa] (a|com)|[Cc]ompared (to|with))'
 kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|(n(ã|a)o (muda|quebra|mexe|altera|toca)|sem (mudar|quebrar|mexer|alterar|tocar)) (a|o|n[oa]) (api|contrato)|(mant(é|e)m|preserva|conserva) (a api|o contrato)|(a api|o contrato)([^.;]|\.[[:alnum:]]){0,60} fica(m)? como est(á|a|ão|ao)|(a api|o contrato) fica(m)?([.,;]|$)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
 # what is no merit whatever stands beside it, a row a family: what the option leaves undone and a path
@@ -66,35 +60,11 @@ absent=(
 	'leaves? [^.;]{0,40} as (it )?(stands|is)\b|(stays|remains) (as it is|as is|unchanged)|(fica(m)?|permanece(m)?|deixa|mant(é|e)m)( [^.;]{0,40})? como est(á|a|ão|ao)'
 )
 absence=$(IFS='|'; echo "${absent[*]}")
-# a tie and a size, and the words left around them that say no gain
-tie='(buys?|catch(es)?|covers?|finds?|fix(es)?|does|is|are) +(exactly +)?the +same( +([0-9]+|one|two|three|four|five))?( +(defect|bug|case|failure|error|problem|thing)s?)?( +(that +)?the +issue +(describes|reports|names))?|(compram?|pegam?|cobrem?|acham?|consertam?|corrigem?|resolvem?|faz(em)?|é|são) +(o|a|os|as) +mesm[oa]s?( +([0-9]+|dois|duas|três|quatro|cinco))?( +(defeito|bug|caso|falha|erro|problema|coisa)s?)?( +que +a +issue +(descreve|relata|nomeia))?'
-# the need every option meets, and the contract and the tests every option can keep, tie them too
-tie+='|(meets?|answers?) +the +need|(atende|resolve|cobre) +(à|a) +necessidade'
-tie+='|(mant(é|e)m|preserva|conserva) +(o|a|os|as)( +(dois|duas))? +(contratos?|apis?)|keeps? +(the|both)( +(the|two))? +(contracts?|apis?)'
-tie+='|((the +tests|os +testes) +(stay|ficam|continuam)|(leaves?|keeps?|deixa|mant(é|e)m) +(the +tests|os +testes))( +(unchanged|as +they +are|iguais|como +est(ã|a)o))?'
-# the sizes that praise an option, one line with the file it lands in, and the counts that only state one
-praise='smallest|smaller|shortest|shorter|minimal|least|fewest|fewer|less|half|menor(es)?|m(í|i)nim[oa]s?|menos|curt[oa]s?|metade'
-praise+='|(one|uma) +(single +)?(lines?|linhas?)( +(s(ó|o)|only))?( +(in|no|na|em) +((the|o|a) +)?(makefile|kbuild|quoted))?'
-size="$praise|size|((second|segundo) +)?(lines?|loc|files?|scripts?|functions?|commits?|calls?|linhas?|arquivos?|fun(ç|c)(ã|a)o|fun(ç|c)(õ|o)es|chamadas?)|tamanho|dobro"
-# a size beside one of these on an option's own line is its cost, which puts it ahead of nothing
-cost='costs?|needs?|requires?|takes?|adds?|custa|precisa|exige|pede'
-glue='recommendation|because|since|the|an|it|its|s|this|that|which|what|where|of|in|on|at|to|for|with|without|by|from|than|as|against|versus|vs|over|and|or|but|is|are|be|has|have|does|do|comes?|fits?|uses?|no|not|only|just|also|too|single|one|two|three|four|five|six|seven|eight|nine|ten|twice|more|others?|another|extra|new|both|options?|change|diff|patch|fix|shape|code'
-glue+='|here|recommend|recommended|prefer|choose|pick|i|d|would|escolho|prefiro'
-glue+='|recomendo|recomenda(ç|c)(ã|a)o|porque|pois|um|uma|o|os|as|de|da|das|dos|em|na|nas|nos|com|sem|por|para|pelo|pela|e|ou|mas|que|onde|ao|ele|ela|isso|esse|essa|este|esta|sobre|contra|vez|é|É|s(ã|a)o|tem|têm|dispensa|usa|leva|fica|cabe|n(ã|a)o|s(ó|o)|apenas|tamb(é|e)m|j(á|a)|nem|nenhuma?|dois|duas|tr(ê|e)s|quatro|cinco|seis|sete|oito|nove|dez|(ú|u)nic[oa]|mais|nov[oa]|outr[oa]s?|à|às|op(ç|c)(ã|a)o|mudan(ç|c)a|altera(ç|c)(ã|a)o|corre(ç|c)(ã|a)o|c(ó|o)digo'
-glue+="|$cost|[a-e]|d?[0-9]+[a-e]?"
-# the verbs that put an option ahead on a line no recommendation opens
-picks='(recomendo|escolho|prefiro|recommend(ed)?|prefer|choose|i(.d| would)? +pick)([^[:alpha:]]|$)'
-picked="(^|[^[:alpha:]])$picks"
-# what such a line puts ahead, up to where its reason opens: the words that name the option are no gain of it
-ahead="^(.*[^[:alpha:]])?$picks[^:,;]*([:,;]|[[:space:]](porque|pois|por +ser|because|since|for +being)[[:space:]])"
-# where the reason over one more rival opens
-lead='([Oo]ver|[Ss]obre) +((the|a|o) +)?((option|op(ç|c)(ã|a)o) +)?[A-E]([^A-Za-z]|$)'
-# the mark that opens the line of the merit, and a row a question it answers, `question=what says it`
-reach='^[[:space:]>*-]*🔎'
 # the decision's kind, the word right after the mark with its colon, in English and in Portuguese
 declared="$reach[[:space:]]*(\*\*)?"
 kind="$declared(defect|defeito|limit|limite|need|necessidade|process|processo|text|texto)(\*\*)?:"
 defect="$declared(defect|defeito)(\*\*)?:"
+# a row a question the line of the merit answers, `question=what says it`
 answers=(
 	"the kind of the decision, a word and a colon right after the mark, defect:, limit:, need:, process: or text: (defeito:, limite:, necessidade:, processo:, texto:)=$kind"
 	'whether a run reproduced it or only a reading found it=(^|[^[:alpha:]])(ran|runs?|reproduc[a-z]*|measured|traced|read|reading|rodou|rodei|executou|executei|reproduz[a-z]*|mediu|medimos|leitura|lemos|lid[oa]|rastre[a-z]*)([^[:alpha:]]|$)'
@@ -115,19 +85,6 @@ act='((refus|rejeit|recus)[[:alpha:]]*|raises?|fix(es)?|guards?|checks?|clamps?|
 negated='(nothing|not|never|without|cannot|no code|no other|n(ã|a)o|nada|sem|nem|nunca)'
 # where another act is joined: after a stop, or after a coordinator and the few words of its subject
 joined="([.;,+] *((and|then|also|e|tamb(é|e)m) +)?|(^|[^[:alpha:]])(and|then|plus|e) +([^ .;:,]+ +){0,3})$act([^[:alpha:]]|$)"
-
-# a recommendation runs from its opening line to the blank line that ends its paragraph, read as one line.
-# Outside one, a line that matches $1 opens a paragraph of its own, and one that matches $2 where none is open
-paragraphs_of() {
-	re="$recommendation" own="$1" loose="$2" awk '
-		{ low = tolower($0) }
-		low ~ ENVIRON["re"] { if (on) print text; on = rec = 1; text = NR ":" $0; next }
-		/^[[:space:]]*$/ { if (on) print text; on = rec = 0; next }
-		(!rec && ENVIRON["own"] != "" && low ~ ENVIRON["own"]) ||
-		(!on && ENVIRON["loose"] != "" && low ~ ENVIRON["loose"]) { if (on) print text; on = 1; text = NR ":" $0; next }
-		on { text = text " " $0 }
-		END { if (on) print text }'
-}
 
 # the letter a recommendation, its paragraph, recommends
 chosen_of() {
@@ -182,30 +139,8 @@ for file in "$@"; do
 		echo "$file: the recommendation rests on what its option leaves undone or a path nothing uses, which holds for every option and buys none; answer the three questions of the merit: what reaching the defect takes, and whether a run reproduced it or only a reading found it; who uses the path, in the tree and in the known consumers; and what the option buys over each other option, beside what each costs"
 		status=1
 	fi
-	# each rival's reason apart, the first with what stands before it, its words between spaces; a span
-	# quoted is here a word, what the option adds or catches as often as not. An option's line, the line of
-	# a merit and a line that opens with a verb of choosing open a paragraph here too
-	gainless=$(sed -E 's/"[^"]*"/ quoted /g; s/`[^`]*`/ quoted /g' "$file" |
-		paragraphs_of "$option|$reach|^[[:space:]>*-]*(\*\*)?(i(.d| would)? +)?$picks" "$picked" |
-		while IFS= read -r paragraph; do
-			text=${paragraph#*:} bare="" # an option's own line: no recommendation and no verb
-			grep -qiE "$recommendation|$picked" <<< "$text" || bare=1
-			[ -z "$bare" ] || ! grep -qiwE "$cost" <<< "$text" || continue
-			sed -E "s/\b$lead/\n&/2g" <<< "$paragraph" | sed -E "s/$ahead/ /I" | sed -E 's/[[:space:][:punct:]]+/  /g; s/.*/ & /' |
-				while IFS= read -r words; do
-					left=$(sed -E "s/ ($tie|$size) / /gI" <<< "$words")
-					[ "$left" != "$words" ] && ! tr -s ' ' '\n' <<< "$left" | grep -qvixE "($glue)?" || continue
-					# a tie or a count on an option's own line describes it, and puts it ahead of nothing
-					[ -z "$bare" ] || grep -qiE " ($praise) " <<< "$words" || continue
-					cut -c1-160 <<< "$paragraph"
-					break
-				done
-		done)
-	if [ -n "$gainless" ]; then
-		printf '%s\n' "$gainless" | at="$file:" awk '{ print ENVIRON["at"] $0 }'
-		echo "$file: the recommendation says of its option over another only a tie or a size; say what its option buys over the other beside its size, a defect it catches or a cost the other pays"
-		status=1
-	fi
+	# a tie and a size are no merit either
+	bash "$checks/decision-size.sh" "$file" || status=1
 	# a recommendation says what its option buys over each other option offered above it, named by its letter
 	unnamed=$(printf '%s\n' "$paragraphs" | { previous=0; while IFS= read -r paragraph; do
 			from=$previous previous=${paragraph%%:*}
@@ -252,7 +187,7 @@ for file in "$@"; do
 		if [ -n "$DECISION_TRANSCRIPT" ]; then
 			ids=$(printf '%s\n' "$paragraphs" | while IFS= read -r paragraph; do
 				grep -oE '\bD[0-9]+' <<< "$paragraph" | head -n 1; done | sort -u)
-			[ -z "$ids" ] || unread=$(bash "$(dirname "$(readlink -f "$0")")/decision-read.sh" \
+			[ -z "$ids" ] || unread=$(bash "$checks/decision-read.sh" \
 				"$DECISION_ITEMS" "$DECISION_TRANSCRIPT" $ids) || { printf '%s\n' "$unread" | at="$file: " awk '{ print ENVIRON["at"] $0 }'; status=1; }
 		fi
 		# the line that answers the merit, above each recommendation, its paragraph read as one line

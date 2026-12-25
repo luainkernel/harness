@@ -20,14 +20,12 @@
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 project_keeps decision || exit 0
+. "$(dirname "$(readlink -f "$0")")/decision-lines.sh"
 
 reply=$1
 transcript=$2
 [ -s "$reply" ] && [ -f "$transcript" ] || exit 0
 
-# the lines decision.sh reads as a recommendation and as an option
-recommendation='^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))'
-option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
 file='/tmp/session-[^/[:space:]]+/decisions\.txt'
 # a run of the render, by bash or sh or as the command itself, and not a read of it
 render='(^|[;&|(]|(^|[[:space:];&|(/])(ba)?sh) *[^[:space:];&|]*decisions-render\.sh'

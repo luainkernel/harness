@@ -132,7 +132,9 @@ its hooks too, from the workspace's top:
 - `copies.sh`: Names each file of a project that is a copy of one of the harness
 - `core-helper.sh`: Names a sequence of calls a change adds to a C or a Lua file of the project's own tree that the same file, another of the tree or one of a repository beside it already spells: the sequence is one helper
 - `cppcheck-tests.sh`: Runs cppcheck on a userspace test C file (tests/**/*.c)
+- `decision-lines.sh`: Sourced by the checks that read a decision in a text, decision.sh, decision-size.sh, questions-file.sh and idle.sh: the lines of one, each a pattern of grep -iE, and the paragraph a recommendation runs over
 - `decision-read.sh`: Whether a reader with none of the session's history, the harness-decision-reader agent, tried to refute the recommendation of each decision <ID> and could not
+- `decision-size.sh`: The size of a change and what it does the same as another option are no merit of it: a recommendation says what its option buys, as a defect it catches or a cost the other pays
 - `decision.sh`: A decision handed to the maintainer is one he takes in one read: what is to be decided, the options, and the recommendation with its reason
 - `decisions-render-cases.sh`: Runs tools/decisions-render.sh over the items of a session this writes
 - `deferral.sh`: Names a deferral a change adds to the C of the project's own tree: a work, a delayed work, an irq_work or a tasklet, and a call of the project's own that defers, the ones its deferral key names (project.sh)

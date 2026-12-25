@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply.md
+# a size or a tie as the one reason fails, in a recommendation, after a verb of choosing and on the line of an
+# option; decision.cases holds the wordings
+fails	Recommendation: A, because over B it is the smallest change.
+fails	Recomendo D1A, porque sobre B é a menor mudança.
+fails	Recommendation: A, because over B it catches the same defect in half the size.
+fails	Escolho (b), é a menor mudança.
+fails	I recommend fixing the parser, since it is the smallest change.
+fails	(a), the smallest change.
+# a gain beside it, a size stated as a cost and a line that puts no option ahead pass
+silent	Recommendation: A, because over B it is the smallest change and catches the deadlock B misses.
+silent	Recomendo D1A, porque sobre B é a menor mudança e pega o deadlock que B deixa passar.
+silent	A correção é a menor mudança que torna o defeito inalcançável, e o gate passou.
+silent	Escolho (a): é a menor mudança e pega o deadlock que (b) deixa passar.
+# what else decision.sh asks of a decision is not read here: the ID, the line of the merit, the reason in an API
+silent	Recommendation: B, because it keeps the existing API.
+silent	A) Refuse the call.\nB) Keep the call.\nRecommendation: A, because over B it catches the leak.
+
