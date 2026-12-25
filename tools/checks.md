@@ -146,6 +146,7 @@ its hooks too, from the workspace's top:
 - `guard-removed.sh`: Names the crash guards a C file drops against HEAD, for an editor or assistant to see at edit time: removing one and running the test that covers it reproduces the crash the guard prevents
 - `guards.sh`: Sourced by guard-removed.sh and crash-guard.sh: the lines that carry a crash guard, and the ones a tree drops against HEAD
 - `handoff-ask.sh`: Prints what a session past the hand-off limit is told
+- `handoff-copy.sh`: A command handed to the maintainer is one he copies, with what stands beside it, into a shell of his own
 - `handoff-wait.sh`: The session a clear starts obeys the hand-off, so a wait on the maintainer it carries holds the work until he asks, the next item of a queue he already ordered among it
 - `handoff.sh`: A step only the maintainer can take reaches him as a script the session wrote under /tmp and the one short line that runs it, "! bash /tmp/<name>.sh" in Claude Code: a command spelled out in the reply is one he copies by hand, and the terminal wraps it where the copy breaks
 - `hardcoded.sh`: Names a value the library Lua of the project, the files its api key names (project.sh) less its generated and vendored keys, spells by hand beside a comment that names where the kernel defines it: a number beside a kernel symbol or a C source, as `local MAXSTACK <const> = 512 -- MAX_BPF_STACK`

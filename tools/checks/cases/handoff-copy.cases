@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: reply.md
+# a script under /tmp stands alone in a fenced block; handoff.cases holds the other forms
+fails	One step is yours: run `! bash /tmp/step.sh`.
+fails	Run bash /tmp/step.sh in your terminal.
+fails	The reboot is next:\n\n! bash /tmp/step.sh\n\nThen I check.
+fails	Reboot, after the comment:\n\n```\n# boots the new kernel\n! bash /tmp/step.sh\n```
+fails	Reboot, then an echo:\n\n```\n! bash /tmp/step.sh && echo ok\n```
+silent	Build first:\n\n```\nmake\nmake install\n```\n\nThen reboot:\n\n```\n\nbash /tmp/step.sh\n\n```
+silent	Between tildes:\n\n~~~\n!bash /tmp/step.sh\n~~~
+# a glob on the remote side of scp or rsync, unless quoted
+fails	Fetch the release:\n\n```\nscp vm:/srv/out/v1/* .\n```
+fails	Fetch the packages:\n\n```\nrsync -av vm:/srv/out/v1/*.deb .\n```
+silent	Fetch the directory:\n\n```\nscp -r vm:/srv/out/v1 .\n```
+silent	Quoted for your shell:\n\n```\nscp 'vm:/srv/out/v1/*' .\n```
+# what else handoff.sh asks of a step is not read here: whose the write is, and the length of its line
+silent	Delete the branch:\n\n```\n! gh api -X DELETE repos/o/r/git/refs/heads/a-branch-with-a-long-name\n```
