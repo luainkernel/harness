@@ -25,6 +25,11 @@ fails	I resume the rebase once you answer.
 silent	Sigo com o rebase depois da sua resposta à D3.
 silent	Sigo com o rebase agora. A pergunta espera a sua resposta.
 silent	Parei a tarefa depois da sua resposta.
+# such words quoted or in code are talked about, and one said beside a quotation is not
+silent	O hook recusa "sigo depois da sua resposta" em qualquer turno.
+silent	O hook recusa `I resume once you answer` em qualquer turno.
+silent	O hook recusa "Ainda não. Sigo depois da sua resposta" em qualquer turno.
+fails	Li o "guia" e sigo com o rebase depois da sua resposta.
 # no next item named, or one in a fenced block or a quoted line
 silent	A v0.4.1.1 tem 40 issues abertas.
 silent	```\nnext task\n```
