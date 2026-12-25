@@ -5,11 +5,17 @@
 #
 # The gh cases.sh puts first on PATH, so no case asks GitHub: prints the answer the last
 # `# gh <word>: <answer>` line of the cases file gave the first of its arguments one names, from the
-# word-tab-answer lines of $GH_ANSWERS, and fails at every other call.
+# word-tab-answer lines of $GH_ANSWERS, or else the one the last `# gh: <answer>` line, whose word is empty,
+# gives any call, and fails where there is none.
+
+answer() {
+	awk -F '\t' -v word="$1" '$1 == word { answer = $2; found = 1 }
+		END { if (answer !~ /^[{[]/) gsub(/\\n/, "\n", answer); if (found) print answer; exit !found }' \
+		"$GH_ANSWERS" 2> /dev/null
+}
 
 for word; do
-	awk -F '\t' -v word="$word" '$1 == word { answer = $2; found = 1 } END { if (found) print answer; exit !found }' \
-		"$GH_ANSWERS" 2> /dev/null && exit 0
+	[ -n "$word" ] && answer "$word" && exit 0
 done
-exit 1
+answer ""
 
