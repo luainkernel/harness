@@ -20,6 +20,12 @@
 # definitions arrive in a snapshot after its first request, and a rule a path match loaded after it.
 # The project limit beside it sets limit and holds the session w of the priced models, the projects zero and
 # word a limit of 0 and one that is no number, and the project dateless a limit with no limit_date.
+# The project attempts holds what --agents reads, over the sessions s and t: wf_6666aaaa-006, an
+# implement-issue run resumed twice, whose record in s is of its last attempt, at 1000, and the older one in t
+# of its first; its implementer of the second attempt left no result, its reviewer left one, and the last ran
+# an implementer whose transcript continues in t with no meta file, and a build on two models, one unpriced;
+# wf_7777bbbb-007, whose second attempt still runs, its last agent with no answer yet; and wf_8888cccc-008, a
+# run with no record.
 #
 # Usage: bash tools/checks/cases/usage.fixture.sh <dir>
 
@@ -262,4 +268,59 @@ mkdir -p "$1/word/.agents" "$1/dateless/.agents" || exit 1
 git -C "$1/word" init -q && git -C "$1/dateless" init -q || exit 1
 printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=abc\n' > "$1/word/.agents/harness.conf"
 printf 'week=2026-11-09T09:00:00Z\ncap=40\nlimit=380\n' > "$1/dateless/.agents/harness.conf"
+
+# the project attempts: ran <session> <run> <workflow> <status> <start> <end> <args> <result> writes the record of
+# an attempt of a run, and journal <run> <agent id>... the results its journal keeps
+mkdir -p "$1/attempts" || exit 1
+tries=$1/config/projects/$(cd "$1/attempts" && pwd -P | sed 's/[^A-Za-z0-9]/-/g')
+session=$tries/s
+mkdir -p "$session/workflows" "$tries/t/workflows" "$tries/t/subagents/workflows/wf_6666aaaa-006" || exit 1
+
+ran() {
+	jq -nc --arg run "$2" --arg name "$3" --arg status "$4" --argjson ms "$((1000 * (start + $5)))" --arg ended "$(at "$6")" \
+		--argjson args "$7" --argjson result "$8" \
+		'{runId: $run, workflowName: $name, status: $status, startTime: $ms, timestamp: $ended, args: $args, result: $result}' |
+		tr -d '\n' > "$tries/$1/workflows/$2.json"
+}
+
+journal() {
+	local run=$1 id
+	for id in "${@:2}"; do
+		jq -nc --arg id "$id" '{type: "result", key: "v2:0", agentId: $id, result: {}}'
+	done > "$session/subagents/workflows/$run/journal.jsonl"
+}
+
+# agent <run> <agent id> <type> <label> <second> <request> <model> <output>: an agent of one request
+agent() {
+	{
+		user "$5" prompt
+		answer "$(($5 + 1))" "$6" "$7" 10 1000 2000 "$8"
+	} | workflow "$1" "$2" "$3" "$4"
+}
+
+reviewed='{"pr": 3, "review": {"reviewer": {"ready": true, "findings": [{}, {}], "fixups": ["abc"]}}}'
+ran s wf_6666aaaa-006 implement-issue completed 1000 2000 '{"github": "example/widget"}' "$reviewed"
+ran t wf_6666aaaa-006 implement-issue killed 0 50 '{"github": "example/widget"}' null
+agent wf_6666aaaa-006 k1 harness-implementer implement:5 100 k1a claude-opus-5-5 100
+agent wf_6666aaaa-006 k2 harness-reviewer review:claude_x 200 k2a claude-opus-5-5 200
+# its transcript opens with a message of the session, older than the attempt that started it
+{
+	user 10 prompt
+	answer 1101 k3a claude-opus-5-5 10 1000 2000 300
+} | workflow wf_6666aaaa-006 k3 harness-implementer implement:5
+answer 1500 k3b claude-opus-5-5 10 1000 3000 400 > "$tries/t/subagents/workflows/wf_6666aaaa-006/agent-k3.jsonl"
+{
+	user 1800 prompt
+	answer 1801 k4a claude-opus-5-5 10 1000 2000 500
+	answer 1802 k4b claude-haiku-5-5 10 1000 2000 600
+} | workflow wf_6666aaaa-006 k4 harness-host build:claude_x
+journal wf_6666aaaa-006 k2 k3 k4
+
+ran s wf_7777bbbb-007 implement-issue killed 3000 3500 '{"github": "example/widget"}' null
+agent wf_7777bbbb-007 m1 harness-groomer groom:6 3100 m1a claude-opus-5-5 100
+agent wf_7777bbbb-007 m2 harness-implementer implement:6 3200 m2a claude-opus-5-5 200
+user 4000 prompt | workflow wf_7777bbbb-007 m3 harness-implementer implement:6
+journal wf_7777bbbb-007 m1
+
+agent wf_8888cccc-008 n1 harness-reader vehicle:7 4500 n1a claude-sonnet-5-5 100
 
