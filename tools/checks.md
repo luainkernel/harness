@@ -181,6 +181,7 @@ its hooks too, from the workspace's top:
 - `runs.sh`: Prints the runs a session launched whose end has not reached it, the id of each a line, the oldest first: a workflow and a background command, which the transcript shows launched by the result of the call, "Workflow launched in background
 - `session-dir.sh`: Prints the directory a session keeps its files for the maintainer in, /tmp/session-<name>, <name> the last title its transcript carries, a /rename's
 - `session-files.sh`: The decisions.txt a session keeps for the maintainer in its directory is what tools/decisions-render.sh wrote from the items beside it, and a turn that ends on one written or edited by hand loses the layout the script holds
+- `session-prs.sh`: A file that lists pull requests for the maintainer is read against GitHub as it is handed to him, since he picks what to review from it
 - `settled.sh`: A call the conventions settle is made, not handed to the maintainer: a finding goes to an issue, and the reply says its number
 - `shadowed-readers.sh`: A change that adds a field to keep its own copy of a value another field carries has decided that the two can differ
 - `table.sh`: Names a message to the session that asks for a table, "tabela" or "table", in Portuguese or English

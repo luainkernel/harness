@@ -8,6 +8,7 @@
 # tools/checks/own-access.sh, tools/checks/reboot-capture.sh, tools/checks/handoff.sh,
 # tools/checks/citation.sh, tools/checks/tldr.sh, tools/checks/settled.sh, tools/checks/bare-codes.sh,
 # tools/checks/no-decision-claim.sh, tools/checks/questions-file.sh, tools/checks/long-answer.sh,
+# tools/checks/session-prs.sh,
 # tools/checks/clear-notice.sh, tools/checks/next-idle.sh and tools/checks/queue-idle.sh, or
 # tools/checks/idle.sh in place of the last three while the maintainer is away, tools/checks/session-files.sh over the directory
 # tools/checks/session-dir.sh names for the session, and tools/checks/handoff-wait.sh over its
@@ -16,7 +17,8 @@
 # recommends an option for keeping an API, for what it leaves undone, its size or a path nothing uses,
 # brings one without the `🔎` line of its merit, lays out a decision in a turn that wrote no file of the
 # decisions, or ends a turn that wrote one with options under a question with no ID, runs past 30
-# lines naming no txt of the session the turn wrote, asks for a reboot nothing captured for, hands him
+# lines naming no txt of the session the turn wrote, names one whose pull requests GitHub shows ended or
+# at another head, asks for a reboot nothing captured for, hands him
 # a long command to copy, cites a rule it does not quote from the tree, runs long without a TL;DR,
 # asks him whether to file a finding or to launch an item, names an issue or a pull request by its
 # number alone, once a session, or says the session can be cleared, or ends
@@ -58,6 +60,7 @@ findings=$(for check in decision own-access reboot-capture handoff citation tldr
 	bash "$checks/orders.sh" "$(bash "$checks/session-dir.sh" "$transcript")" "$reply" "$transcript"
 	bash "$checks/questions-file.sh" "$reply" "$transcript"
 	bash "$checks/long-answer.sh" "$reply" "$transcript"
+	bash "$checks/session-prs.sh" "$reply"
 	if [ -e "$away" ]; then
 		bash "$checks/idle.sh" "$reply" "$transcript"
 	else

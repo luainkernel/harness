@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# args
+# gh graphql: {"data":{"p1":{"nameWithOwner":"Example/one","pullRequest":{"number":1,"state":"OPEN","headRefOid":"1111aaaa00000000000000000000000000000000"}},"p2":{"nameWithOwner":"Example/one","pullRequest":{"number":2,"state":"MERGED","headRefOid":"2222bbbb00000000000000000000000000000000"}},"p3":{"nameWithOwner":"Example/one","pullRequest":{"number":3,"state":"CLOSED","headRefOid":"3333cccc00000000000000000000000000000000"}},"p4":{"nameWithOwner":"Example/one","pullRequest":null}}}
+# a pull request that is open at the head its paragraph gives, and one that gives none
+silent	open
+silent	nohead
+# one merged beside an open one, one whose end another paragraph says, and one closed
+fails	merged
+fails	elsewhere
+fails	closed
+# one whose paragraph says it is merged
+silent	said
+# a head that is not the one GitHub has
+fails	head
+# one GitHub does not show, one with no link, and the file of the decisions
+silent	unknown
+silent	nolink
+silent	decisions
+# a file that is not there, a reply that names none, and a copy under another name
+silent	gone
+silent	none
+silent	copy
+# GitHub does not answer
+# gh:
+silent	merged
