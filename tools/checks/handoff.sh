@@ -127,7 +127,8 @@ repair() {
 without() {
 	command=$1 awk '
 		{ line[NR] = $0 }
-		/^[[:space:]]*(```[^`]*$|~~~)/ {
+		# a line with text after its backticks closes no block
+		(fenced ? /^[[:space:]]*(````*|~~~~*)[[:space:]]*$/ : /^[[:space:]]*(```[^`]*$|~~~)/) {
 			if (filled == 1 && lone) line[lone] = ""
 			fenced = !fenced; filled = lone = 0
 			next

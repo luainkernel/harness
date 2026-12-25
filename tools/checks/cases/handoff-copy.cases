@@ -7,6 +7,7 @@ fails	Run bash /tmp/step.sh in your terminal.
 fails	The reboot is next:\n\n! bash /tmp/step.sh\n\nThen I check.
 fails	Reboot, after the comment:\n\n```\n# boots the new kernel\n! bash /tmp/step.sh\n```
 fails	Reboot, then an echo:\n\n```\n! bash /tmp/step.sh && echo ok\n```
+fails	Reboot, then an echo on a line that closes no block:\n\n```\n! bash /tmp/step.sh\n``` ; echo ok\n```
 silent	Build first:\n\n```\nmake\nmake install\n```\n\nThen reboot:\n\n```\n\nbash /tmp/step.sh\n\n```
 silent	Between tildes:\n\n~~~\n!bash /tmp/step.sh\n~~~
 # a glob on the remote side of scp or rsync, unless quoted

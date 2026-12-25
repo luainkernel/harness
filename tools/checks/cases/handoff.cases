@@ -92,6 +92,7 @@ silent	The mount is broken:\n\n```\n! git -C . submodule update --init --force s
 silent	1. Restore it:\n\n   ```sh\n   ! git -C . submodule update --init --force sub && git submodule update --init --recursive\n   ```\n2. Tell me when it ends.
 fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive; make\n```
 fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\nmake\n```
+fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n``` ; make\n```
 fails	The mount is broken:\n\n```\n! git submodule update --init --recursive\n```
 fails	The mount is broken:\n\n! git -C . submodule update --init --force sub && git submodule update --init --recursive
 fails	Run `! git -C . submodule update --init --force sub && git submodule update --init --recursive` yourself.
