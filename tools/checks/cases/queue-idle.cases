@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file:
+# args
+# a reply that ends idle and names no item of the queue, in each language of the headings
+fails	idle pt
+fails	idle en
+# a number that an issue of the queue only begins, and one of another owner
+fails	near pt
+# a run in flight, and the clear notice, whose hand-off holds the queue
+silent	flight pt
+silent	cleared pt
+# each item named in the reply, or in a call and an earlier text; example/three#3 is in no queue
+silent	both pt
+silent	idle called
+# a hand-off the session was shown and did not read, and no transcript
+silent	idle unread
+silent	idle missing
+
