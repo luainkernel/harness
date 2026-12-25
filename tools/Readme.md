@@ -34,7 +34,7 @@ the project's `omits` key names it, of its `CONVENTIONS.md`, unless its `replace
 of the project's own `AGENTS.md`, and nothing else. Run from the project's root by the bump of the mount, which stages the file with it; with
 `--check`, which `pre-commit` runs, it names a file that is not those imports and exits 1. The file keeps its
 blank lines and its comments of a line, as a copyright line. In a project behind a layer the mount is the
-harness's path under the layer's. `tools/checks.md` says what it writes.
+harness's path under the layer's.
 
 ```sh
 bash harness/tools/claude-md.sh            # CLAUDE.md imports harness/AGENTS.md, harness/CONVENTIONS.md and AGENTS.md
@@ -218,7 +218,7 @@ declares, one of a mount's that names no script under `"$CLAUDE_PROJECT_DIR"` le
 It sets `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` in `env` too, so that a `cd` ends with its shell call. The
 other keys of the settings stay. Run from the project's root by the bump of the mount, which stages the settings
 with it; with `--check`, which `pre-commit` runs, it names settings that differ and exits 1.
-`tools/checks.md` says what it writes.
+Its header says what it writes.
 
 ```sh
 bash harness/tools/settings.sh            # .claude/settings.json holds the hooks of harness/ and of the project

@@ -8,10 +8,12 @@
 # passes it in silence. Takes the checkout, default the current directory, and
 # prints one line when the commit origin's trunk (project_trunk) pins the mount at lacks commits of the
 # newest release of the repository mounted there, the layer's where the project mounts the harness
-# through one: the two versions and what moves the mount. Silent when the pin is at that release or past
-# it. It fetches nothing and reads the pin from the remote-tracking ref, not from the files of the
-# checkout. It asks GitHub for the release, each call bounded by a timeout, and where one is not
-# answered, with no gh, credential or network, the line says the release was not read.
+# through one: the two versions and what moves the mount, from which the session takes no other step.
+# Silent when the pin is at that release or past it. It is a script of its own, since checkout-behind.sh
+# reads the disk alone and its --level runs as a change lands. It fetches nothing and reads the pin from
+# the remote-tracking ref, not from the files of the checkout. It asks GitHub for the release, each call
+# bounded by a timeout, and where one is not answered, with no gh, credential or network, the line says
+# the release was not read.
 #
 # Usage: bash tools/checks/mount-behind.sh [<checkout>]
 
