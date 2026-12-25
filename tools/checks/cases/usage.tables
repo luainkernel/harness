@@ -265,3 +265,40 @@ Gasto da sessão na sprint, teto do harness ~40% do limite semanal
   cache write sem divisão de 5 min e 1 h, a preço de 5 min: 1 requests, 2.0 M tokens
   tempo  ████████░░░░░░░░░░░░  38%  dia 3 de 7
   ⚠ no ritmo atual: ~53.3% na semana (133% do teto)
+$ usage.sh@attempts --agents --since 2026-11-02T10:18:00 wf_6666aaaa-006
+wf_6666aaaa-006 implement-issue completed: 3 agents, 4 requests, input 40, cache write 4000, cache read 9000, output 1800, weighed US$ 0.04, pull request example/widget#3
+attempt  agent                          agent type           model      effort  requests     input  cache write     cache read      output weighed US$
+lost     implement:5                    harness-implementer                            0         0            0              0           0        0.00
+replayed review:claude_x                harness-reviewer                               0         0            0              0           0        0.00
+ran      implement:5                    harness-implementer  opus-5-5   high           2        20         2000           5000         700        0.03
+ran      build:claude_x                 harness-host         opus-5-5,haiku-5-5 high           2        20         2000           4000        1100        0.02
+ran      total                                                                         4        40         4000           9000        1800        0.04
+replayed total                                                                         0         0            0              0           0        0.00
+lost     total                                                                         0         0            0              0           0        0.00
+unpriced, weighed as nothing: claude-haiku-5-5 (1 requests, 0.0 M tokens)
+$ usage.sh@attempts --agents wf_6666aaaa-006 wf_7777bbbb-007 wf_8888cccc-008
+wf_6666aaaa-006 implement-issue completed: 5 agents, 6 requests, input 60, cache write 6000, cache read 13000, output 2100, weighed US$ 0.06, pull request example/widget#3
+attempt  agent                          agent type           model      effort  requests     input  cache write     cache read      output weighed US$
+lost     implement:5                    harness-implementer  opus-5-5   high           1        10         1000           2000         100        0.01
+replayed review:claude_x                harness-reviewer     opus-5-5   high           1        10         1000           2000         200        0.01
+ran      implement:5                    harness-implementer  opus-5-5   high           2        20         2000           5000         700        0.03
+ran      build:claude_x                 harness-host         opus-5-5,haiku-5-5 high           2        20         2000           4000        1100        0.02
+ran      total                                                                         4        40         4000           9000        1800        0.04
+replayed total                                                                         1        10         1000           2000         200        0.01
+lost     total                                                                         1        10         1000           2000         100        0.01
+wf_7777bbbb-007 implement-issue killed: 2 agents, 2 requests, input 20, cache write 2000, cache read 4000, output 300, weighed US$ 0.02, no pull request
+attempt  agent                          agent type           model      effort  requests     input  cache write     cache read      output weighed US$
+replayed groom:6                        harness-groomer      opus-5-5   high           1        10         1000           2000         100        0.01
+lost     implement:6                    harness-implementer  opus-5-5   high           1        10         1000           2000         200        0.01
+ran      implement:6                    harness-implementer                            0         0            0              0           0        0.00
+ran      total                                                                         0         0            0              0           0        0.00
+replayed total                                                                         1        10         1000           2000         100        0.01
+lost     total                                                                         1        10         1000           2000         200        0.01
+wf_8888cccc-008 - running: 1 agents, 1 requests, input 10, cache write 1000, cache read 2000, output 100, weighed US$ 0.00, no pull request
+attempt  agent                          agent type           model      effort  requests     input  cache write     cache read      output weighed US$
+ran      vehicle:7                      harness-reader       sonnet-5-5 high           1        10         1000           2000         100        0.00
+unpriced, weighed as nothing: claude-haiku-5-5 (1 requests, 0.0 M tokens)
+$ usage.sh@attempts --agents
+usage.sh: --agents takes a run
+$ usage.sh@attempts --agents --ceiling 3 40 wf_6666aaaa-006
+usage.sh: --agents takes no --ceiling, --session or --context

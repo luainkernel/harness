@@ -51,8 +51,19 @@
 # With --session it reads that session's transcripts, over its chain of /clears, in the window of
 # --since and --until where given.
 #
+# --agents prints, under the line of each run given, a row for each of its agents: its label, type, models and
+# effort, its requests, its tokens by kind and what they weigh. An agent counts once, by its id, whatever the
+# sessions that hold its transcript. Each row says which attempt of the run paid for it: ran, an agent the last
+# attempt ran; replayed, one of an earlier attempt whose result the journal of the run keeps, which the last
+# attempt took from it; and lost, one of an earlier attempt that left no result. The last attempt starts at the
+# start the newest record of the run gives, or, where an agent started after that record was written, so an
+# attempt still runs, at the end it gives; a run with no record ran once. An agent started at its first answer,
+# or, with none yet, at its last message. Where a run holds more than one of the three, a total of each follows
+# its rows.
+#
 # Usage: bash tools/usage.sh [--since <date>] [--until <date>]   (a window, default all it keeps)
 #        bash tools/usage.sh <run id>...                          (these runs, a line each first)
+#        bash tools/usage.sh --agents <run id>... [--since <date>] [--until <date>]
 #        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
 #        bash tools/usage.sh --session <id> [--until <date>]
 #        bash tools/usage.sh --context [--session <id>] [--since <date>] [--until <date>]
@@ -84,9 +95,10 @@ while [ $# -gt 0 ]; do
 			[[ ${2-} =~ ^[A-Za-z0-9_-]+$ ]] || { echo "usage.sh: --session takes a session id" >&2; exit 2; }
 			session=$2; shift 2 ;;
 		--context) context=1; shift ;;
+		--agents) report=${1#--}; shift ;;
 		wf_*) runs+=("$1"); shift ;;
-		*) echo "usage: $0 [--ceiling <K> <R%>] [--since <date>] [--until <date>] [<run id>...] | --session <id> [--until <date>]" \
-			"| --context [--session <id>] [--since <date>] [--until <date>]" >&2
+		*) echo "usage: $0 [--ceiling <K> <R%> | --agents] [--since <date>] [--until <date>] [<run id>...]" \
+			"| --session <id> [--until <date>] | --context [--session <id>] [--since <date>] [--until <date>]" >&2
 			exit 2 ;;
 	esac
 done
@@ -96,6 +108,9 @@ done
 	{ echo "usage.sh: --session takes no --since, --ceiling or run" >&2; exit 2; }
 [ -n "$context" ] && { [ -n "$reorient" ] || [ ${#runs[@]} -gt 0 ]; } &&
 	{ echo "usage.sh: --context takes no --ceiling or run" >&2; exit 2; }
+[ -n "$report" ] && [ -n "$reorient$session$context" ] &&
+	{ echo "usage.sh: --$report takes no --ceiling, --session or --context" >&2; exit 2; }
+[ "$report" = agents ] && [ ${#runs[@]} -eq 0 ] && { echo "usage.sh: --agents takes a run" >&2; exit 2; }
 
 shopt -s nullglob
 if [ -n "$session" ]; then
@@ -140,7 +155,8 @@ fi
 for run in "${runs[@]}"; do
 	agents=("$projects"/*/subagents/workflows/"$run"/agent-*.jsonl)
 	[ ${#agents[@]} -gt 0 ] || { echo "usage.sh: no transcript of $run" >&2; exit 2; }
-	files+=("${agents[@]}")
+	# the journal keeps the results a later attempt of the run takes
+	files+=("${agents[@]}" "$projects"/*/subagents/workflows/"$run"/journal.jsonl)
 done
 
 # exits 0 where a tool call of those on stdin, each a hook input in base64, one word whatever it holds, runs
@@ -153,8 +169,10 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 	if startswith("\u001e") then ["F", .[1:]]
 	else fromjson? |
 		if .type == null and .agentType then ["M", .agentType, (.description // "-")]
-		elif .type == null and .runId then ["R", .runId, (.workflowName // "-"), (.status // "-"),
-			(.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0)]
+		elif .type == null and .runId then
+			["R", .runId, (.workflowName // "-"), (.status // "-"),
+			 (.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0), (.timestamp // "")]
+		elif .type == "result" and .agentId then ["J", .agentId]
 		elif .timestamp == null then empty
 		elif .type == "assistant" then
 			.message.usage as $u | select($u) |
@@ -180,7 +198,7 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 		elif .type == "system" and .subtype == "compact_boundary" then ["C"]
 		else empty end
 	end | @tsv' | check=$check prices=$prices gawk -v since="$since" -v until="$until" -v only="${runs[*]}" -v K="$reorient" -v P="$restart" -v cap="$cap" \
-	-v limit="$limit" -v calibrated="$limit_date" -v parts="$context" -v lang="$HARNESS_LANG" '
+	-v limit="$limit" -v calibrated="$limit_date" -v parts="$context" -v report="$report" -v lang="$HARNESS_LANG" '
 BEGIN {
 	FS = OFS = "\t"; PROCINFO["sorted_in"] = "@val_num_desc"
 	n = split(ENVIRON["prices"], list, "\n")
@@ -200,7 +218,7 @@ function kindof(run) {
 	return workflow[run] ~ /^(implement-issue|review-pr)$/ ? workflow[run] : "other workflows"
 }
 
-function open(path,  p, n) {
+function open(path,  p, n, id) {
 	file = path; n = split(path, p, "/")
 	run = p[n - 2] == "workflows" ? p[n - 1] : "-"
 	kind = run != "-" ? kindof(run) : p[n - 1] == "subagents" ? "Agent tool" : "sessions"
@@ -210,6 +228,11 @@ function open(path,  p, n) {
 	split("", row); split("", written); psend = last = lastu = ukind = lasts = ceiling = ""; tries = requests = 0
 	relaunch = K != "" && run != "-" && match(label[path], /:[0-9]+$/) && ((run, substr(label[path], 1, RSTART - 1)) in labels)
 	files++
+	agent = ""
+	if (run == "-") return
+	id = p[n]; sub(/^agent-/, "", id); sub(/\.jsonl$/, "", id); agent = run SUBSEP id
+	# a session that continued an agent keeps its transcript and no meta file
+	if (path in label) { ALABEL[agent] = label[path]; ATYPE[agent] = type[path] }
 }
 
 function wait(  d, gen, tool, entry, gap) {
@@ -240,7 +263,7 @@ function weigh(model, in_, cw, cr, h1, ctx) {
 	return (in_ * PIN[model] + (cw - h1) * PW5[model] + h1 * PW1[model] + cr * PCR[model]) / 1e6
 }
 
-function request(t, model, effort, in_, cw, cr, h1,  ctx, r, w, usd) {
+function request(t, model, effort, in_, cw, cr, h1,  ctx, r, w, usd, m) {
 	ctx = in_ + cw + cr
 	if (t >= since && t < until) {
 		usd = weigh(model, in_, cw, cr, h1, ctx)
@@ -252,6 +275,9 @@ function request(t, model, effort, in_, cw, cr, h1,  ctx, r, w, usd) {
 		if (run != "-") {
 			QN[run]++; QIN[run] += in_; QCW[run] += cw; QCR[run] += cr
 			if (!((run, file) in QA)) { QA[run, file]; QAG[run]++ }
+			AN[agent]++; AIN[agent] += in_; ACW[agent] += cw; ACR[agent] += cr; AEFF[agent] = effort
+			m = model; sub(/^claude-/, "", m)
+			if (!((agent, m) in AM)) { AM[agent, m]; AMODEL[agent] = AMODEL[agent] (AMODEL[agent] == "" ? "" : ",") m }
 		}
 		if (!requests) { FN[who]++; FCTX[who] += ctx; FCW[who] += cw; FCR[who] += cr; FZ[who] += !cr }
 		else if (ctx > 20000 && cw > ctx / 2) { w = who "\t" wait(); WN[w]++; WT[w] += cw }
@@ -271,13 +297,13 @@ function commits(calls) {
 
 function price(r, usd) {
 	USD[kind] += usd; RUSD[r] += usd
-	if (run != "-") QUSD[run] += usd
+	if (run != "-") { QUSD[run] += usd; AUSD[agent] += usd }
 }
 
 function output(r, more, model) {
 	if (r == "") return
 	OUT[kind] += more; ALL[kind] += more; ROUT[r] += more; RALL[r] += more
-	if (run != "-") QOUT[run] += more
+	if (run != "-") { QOUT[run] += more; AOUT[agent] += more }
 	if (model in POUT) price(r, more * POUT[model] / 1e6); else UT[model] += more
 }
 
@@ -334,6 +360,43 @@ function unpriced(  m, list) {
 	return list
 }
 
+# what the weighed figures leave out or assume
+function unweighed() {
+	if (length(UN)) printf "unpriced, weighed as nothing: %s\n", unpriced()
+	if (SN5) printf "cache writes with no 5 minute and 1 hour split, weighed at the 5 minute price: %d requests, %d tokens\n", SN5, ST5
+}
+
+function millis(t) {
+	return int(1000 * epoch(t) + 0.5)
+}
+
+function attemptrow(attempt, label, type, model, effort, n, in_, cw, cr, out, usd) {
+	printf "%-8s %-30s %-20s %-10s %-7s %8d %9d %12d %14d %11d %11.2f\n", attempt, label, type, model, effort, n, in_, cw,
+		cr, out, usd
+}
+
+function agents(q,  a, at, latest, end, start, c, class, held, sum, i, order) {
+	for (a in SEEN) if (index(a, q SUBSEP) == 1) {
+		at[a] = millis(a in AFIRST ? AFIRST[a] : SEEN[a])
+		if (at[a] > latest) latest = at[a]
+	}
+	end = ended[q] == "" ? 0 : millis(ended[q])
+	# an agent that started after the record was written is of an attempt it does not hold
+	start = latest > end ? end : started[q]
+	printf "%-8s %-30s %-20s %-10s %-7s %8s %9s %12s %14s %11s %11s\n", "attempt", "agent", "agent type", "model", "effort",
+		"requests", "input", "cache write", "cache read", "output", "weighed US$"
+	PROCINFO["sorted_in"] = "@val_num_asc"
+	for (a in at) {
+		c = at[a] >= start ? "ran" : a in KEPT ? "replayed" : "lost"
+		held[c]
+		sum[c, 1] += AN[a]; sum[c, 2] += AIN[a]; sum[c, 3] += ACW[a]; sum[c, 4] += ACR[a]; sum[c, 5] += AOUT[a]; sum[c, 6] += AUSD[a]
+		attemptrow(c, ALABEL[a], ATYPE[a], AMODEL[a], AEFF[a], AN[a], AIN[a], ACW[a], ACR[a], AOUT[a], AUSD[a])
+	}
+	split("ran replayed lost", order, " ")
+	for (i = 1; length(held) > 1 && i <= 3; i++) if ((c = order[i]) in held)
+		attemptrow(c, "total", "", "", "", sum[c, 1], sum[c, 2], sum[c, 3], sum[c, 4], sum[c, 5], sum[c, 6])
+}
+
 # a spend figure in the unit cap is read in: millions of tokens, or percent of the weekly limit where the project
 # calibrated it
 function amount(x) {
@@ -386,13 +449,21 @@ $1 == "M" {
 	sub(/\.meta\.json$/, ".jsonl", path); type[path] = $2; label[path] = $3; role[path] = $3; sub(/:.*/, "", role[path])
 	n = split(path, p, "/"); labels[p[n - 1], $3]; next
 }
-$1 == "R" { workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7; next }
-$1 == "U" { lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
+# --agents reads the newest record, where two sessions hold one of a run
+$1 == "R" && report != "" && $8 < ended[$2] { next }
+$1 == "R" {
+	workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7
+	ended[$2] = $8; next
+}
+$1 == "J" { KEPT[run, $2]; next }
+$1 == "U" { if (agent != "") SEEN[agent] = $2; lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
 $1 == "S" { if (lasts == "" || epoch($2) - epoch(lasts) > 1) tries++; lasts = $2; next }
 $1 == "B" { B[$2] += $3; next }
 $1 == "P" { if ($2) SP = $2; if ($3) ST = $3; next }
 $1 == "C" { split("", B); said = 0; next }
 $1 == "A" && $4 != "<synthetic>" {
+	# the messages a transcript opens with can be older than its agent, its first answer is not
+	if (agent != "" && (!(agent in AFIRST) || $2 < AFIRST[agent])) { AFIRST[agent] = $2; SEEN[agent] }
 	if (!($3 in row)) row[$3] = request($2, $4, $5, $6, $7, $8, $10)
 	if ($9 > written[$3]) { output(row[$3], $9 - written[$3], $4); said += $9 - written[$3]; written[$3] = $9 }
 	last = $2
@@ -416,15 +487,16 @@ END {
 		printf "%s %s %s: %d agents, %d requests, input %d, cache write %d, cache read %d, output %d, weighed US$ %.2f, %s\n", q,
 			q in workflow ? workflow[q] : "-", q in status ? status[q] : "running", QAG[q], QN[q], QIN[q], QCW[q],
 			QCR[q], QOUT[q], QUSD[q], (pr[q] > 0 ? "pull request " (repo[q] == "-" ? "" : repo[q]) "#" pr[q] : "no pull request")
+		if (report == "agents") agents(q)
 	}
+	if (report == "agents") { unweighed(); exit }
 	for (k in ALL) total += ALL[k]
 	printf "\nfrom %s to %s UTC\n%-20s %9s %10s %12s %14s %11s %14s %6s %11s\n", since, until, "kind", "requests",
 		"input", "cache write", "cache read", "output", "all tokens", "share", "weighed US$"
 	for (k in ALL)
 		printf "%-20s %9d %10d %12d %14d %11d %14d %5.1f%% %11.2f\n", k, N[k], IN[k], CW[k], CR[k], OUT[k], ALL[k],
 			100 * ALL[k] / total, USD[k]
-	if (length(UN)) printf "unpriced, weighed as nothing: %s\n", unpriced()
-	if (SN5) printf "cache writes with no 5 minute and 1 hour split, weighed at the 5 minute price: %d requests, %d tokens\n", SN5, ST5
+	unweighed()
 	printf "\n%-20s %-10s %-10s %-7s %6s %9s %12s %14s %11s %11s %9s\n", "kind", "role", "model", "effort", "agents",
 		"requests", "cache write", "cache read", "output", "weighed US$", "mean ctx"
 	for (r in RALL) {
