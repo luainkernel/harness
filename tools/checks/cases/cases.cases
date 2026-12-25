@@ -28,3 +28,6 @@ named	tools/checks/cases/said.cases
 named	tools/checks/cases/asks.cases
 # a signal to the group of a run ends it after its case in flight, with no guard left and no directory
 named	tools/checks/cases/signal.cases
+# the parts of several files run at once, and their report comes in the order of the files, each wrong verdict
+# under its line; a part that dies or gives no count is a wrong one
+named	tools/checks/cases/split.cases

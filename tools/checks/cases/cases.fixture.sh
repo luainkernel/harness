@@ -17,7 +17,11 @@
 # right if the hook ran; and said.sh, which finds in a run of one the line that says it cannot be read.
 # And asks.sh, which prints where gh answers its arguments with $SAYS, the body where the answer is JSON.
 # And signal.sh, which sends the signal <name> to the group of a run whose one case is in flight, and prints
-# where the run ends with <status>, its guard ended before it and its two directories gone.
+# where the run ends with <status>, its guard ended before it and its two directories gone, or, with a
+# <count>, that of a run of as many files, a guard of each in flight, which starts no other case.
+# And split.sh, which prints where the report of cases.sh over the cases files of a directory is that of <name>.said:
+# order/ holds three, the first the slowest and the last of two parts, a wrong case in the first and in each part of
+# the last; and dies/ one whose fixture fails and one whose guard kills its part, beside one that passes.
 #
 # Usage: bash tools/checks/cases/cases.fixture.sh <dir>
 
@@ -132,27 +136,70 @@ status 3	api repos/b
 EOF
 
 mkdir tools/checks/flight tools/checks/flight/cases
-printf '#!/bin/bash\necho $$ > "$FLIGHT/guard"\nsleep 1\n' > tools/checks/flight/lag.sh
-printf '# args\nsilent\tone\nsilent\ttwo\n' > tools/checks/flight/cases/lag.cases
-printf '#!/bin/bash\ntouch "$1/built"\n' > tools/checks/flight/cases/lag.fixture.sh
+printf '#!/bin/bash\necho $$ > "$FLIGHT/guard.$1"\nsleep 1\n' > tools/checks/flight/lag.sh
+cp tools/checks/flight/lag.sh tools/checks/flight/late.sh
+for name in lag late; do
+	printf '# args\nsilent\t%s\nsilent\t%s-next\n' $name $name > "tools/checks/flight/cases/$name.cases"
+	printf '#!/bin/bash\ntouch "$1/built"\n' > "tools/checks/flight/cases/$name.fixture.sh"
+done
 {
 	printf '#!/bin/bash\nrunner=%q\n' "$checks/cases.sh"
 	cat <<'EOF'
-export FLIGHT=$PWD/flight.$1
+files=("$PWD"/tools/checks/flight/cases/*.cases)
+files=("${files[@]:0:${3:-1}}")
+export FLIGHT=$PWD/flight.$1.${#files[@]}
 rm -rf "$FLIGHT"
 mkdir -p "$FLIGHT/tmp"
 # bash traps no signal it starts with ignored, as a background job starts with INT
-TMPDIR=$FLIGHT/tmp env --default-signal=INT,HUP setsid bash "$runner" "$PWD/tools/checks/flight/cases/lag.cases" > /dev/null 2>&1 &
+TMPDIR=$FLIGHT/tmp env --default-signal=INT,HUP setsid bash "$runner" "${files[@]}" > /dev/null 2>&1 &
 run=$!
 for _ in {1..50}; do
-	[ -s "$FLIGHT/guard" ] && break
+	[ "$(cat "$FLIGHT"/guard.* 2> /dev/null | wc -l)" -eq ${#files[@]} ] && break
 	sleep 0.1
 done
 kill -s "$1" -- "-$run"
 wait "$run" 2> /dev/null
 status=$?
-! kill -0 "$(cat "$FLIGHT/guard")" 2> /dev/null && [ "$status" = "$2" ] && [ -z "$(ls "$FLIGHT/tmp")" ] && echo ended
+for guard in "$FLIGHT"/guard.*; do
+	! kill -0 "$(cat "$guard")" 2> /dev/null || exit
+done
+[ -z "$(ls "$FLIGHT" | grep next)" ] && [ "$status" = "$2" ] && [ -z "$(ls "$FLIGHT/tmp")" ] && echo ended
 EOF
 } > tools/checks/signal.sh
-printf '# args\nnamed\tHUP 129\nnamed\tINT 130\nnamed\tTERM 143\n' > tools/checks/cases/signal.cases
+printf '# args\nnamed\tHUP 129\nnamed\tINT 130\nnamed\tTERM 143\nnamed\tHUP 129 2\nnamed\tINT 130 2\nnamed\tTERM 143 2\n' \
+	> tools/checks/cases/signal.cases
+
+mkdir -p tools/checks/order tools/checks/dies
+printf '#!/bin/bash\nsleep 1\n' > tools/checks/order/a-slow.sh
+printf '# args\nsilent\tone\nnamed\tslow\n' > tools/checks/order/a-slow.cases
+printf '#!/bin/bash\n' | tee tools/checks/order/b-quick.sh tools/checks/order/c-large.sh > tools/checks/dies/quick.sh
+printf '# args\nsilent\tone\n' | tee tools/checks/order/b-quick.cases > tools/checks/dies/quick.cases
+{ echo '# args'; for i in {1..151}; do printf '%s\t%s\n' "$([[ $i = 2 || $i = 151 ]] && echo named || echo silent)" "$i"; done; } \
+	> tools/checks/order/c-large.cases
+printf '#!/bin/bash\n' > tools/checks/dies/built.sh
+printf '#!/bin/bash\nexit 1\n' > tools/checks/dies/built.fixture.sh
+printf '# args\nsilent\tone\n' > tools/checks/dies/built.cases
+printf '#!/bin/bash\npkill -KILL -f "$TMPDIR/tools/checks/dies/killed.cases\\$"\n' > tools/checks/dies/killed.sh
+cp tools/checks/dies/built.cases tools/checks/dies/killed.cases
+cat > tools/checks/order.said <<'EOF'
+a-slow.cases:3: wants named, got silent: slow
+c-large.cases:3: wants named, got silent: 2
+c-large.cases:152: wants named, got silent: 151
+cases: 151 of 154
+EOF
+cat > tools/checks/dies.said <<'EOF'
+built.fixture.sh: fails
+built.cases: part 1 of 1 ends with status 1 and no count
+killed.cases: part 1 of 1 ends with status 137 and no count
+cases: 1 of 3
+EOF
+{
+	printf '#!/bin/bash\nrunner=%q\n' "$checks/cases.sh"
+	cat <<'EOF'
+export TMPDIR=$PWD
+said=$(bash "$runner" "$PWD/tools/checks/$1"/*.cases 2> /dev/null)
+[ $? -eq 1 ] && [ "$said" = "$(cat "tools/checks/$1.said")" ] && echo same
+EOF
+} > tools/checks/split.sh
+printf '# args\nnamed\torder\nnamed\tdies\n' > tools/checks/cases/split.cases
 

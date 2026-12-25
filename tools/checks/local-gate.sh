@@ -112,26 +112,11 @@ start() {
 	{ "${clean[@]}" bash "$@" > "$out" 2>&1 < /dev/null || echo "${PWD#"$run"/}: $*" > "$out.failed"; } &
 }
 
-# runs the cases of files from the checkout of the current directory: a cases file of more than most cases in
-# parts of at most that many, each keeping every directive, in a directory beside cases/, so that the guard and
-# the fixture resolve as they do there
-most=150
+# runs the cases of files from the checkout of the current directory, which cases.sh runs in parts, as many at
+# once as there are processors, so nothing else runs beside it
 cases() {
-	local file count parts k part
-	for file in "${files[@]}"; do
-		count=$(grep -cvE '^(#|[[:space:]]*$)' "$file")
-		parts=$(((count + most - 1) / most))
-		if [ "$parts" -le 1 ]; then
-			start tools/checks/cases.sh "$file"
-			continue
-		fi
-		for ((k = 0; k < parts; k++)); do
-			part=tools/checks/cases.$k
-			[ -d "$part" ] || { cp -r tools/checks/cases "$part" && rm "$part"/*.cases; } || die "no part of $file"
-			awk -v k=$k -v n=$parts '/^#/ || /^[[:space:]]*$/ { print; next } i++ % n == k' "$file" > "$part/${file##*/}"
-			start tools/checks/cases.sh "$part/${file##*/}"
-		done
-	done
+	[ ${#files[@]} -eq 0 ] || start tools/checks/cases.sh "${files[@]}"
+	wait
 }
 
 cases
@@ -149,7 +134,6 @@ if [ ${#files[@]} -gt 0 ]; then
 	added=$(git -C "$run/project" submodule add "$(git -C "$top" remote get-url origin)" harness 2>&1) &&
 		cd "$run/project/harness" || die "no project that mounts $merged: $added"
 	cases
-	wait
 fi
 
 failed=
