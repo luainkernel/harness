@@ -8,8 +8,8 @@
 # tools/checks/own-access.sh, tools/checks/reboot-capture.sh, tools/checks/handoff.sh,
 # tools/checks/citation.sh, tools/checks/tldr.sh, tools/checks/settled.sh, tools/checks/bare-codes.sh,
 # tools/checks/no-decision-claim.sh, tools/checks/questions-file.sh, tools/checks/long-answer.sh,
-# tools/checks/clear-notice.sh and tools/checks/next-idle.sh, or tools/checks/idle.sh in place of the
-# last two while the maintainer is away, tools/checks/session-files.sh over the directory
+# tools/checks/clear-notice.sh, tools/checks/next-idle.sh and tools/checks/queue-idle.sh, or
+# tools/checks/idle.sh in place of the last three while the maintainer is away, tools/checks/session-files.sh over the directory
 # tools/checks/session-dir.sh names for the session, and tools/checks/handoff-wait.sh over its
 # hand-off, and sends it back once when it hands the maintainer a decision without the question, the
 # options and a recommendation, plans on a third party before the session's own access failed,
@@ -23,7 +23,7 @@
 # the turn that wrote its hand-off, or one a run's return woke after the notice, without the clear
 # notice, or ends on more than a wait on his decision while he is away, says no decision of his is
 # open beside a wait on him with no ID, names its next item as ready in a turn that took no step of
-# it, or leaves a decisions.txt of the session's directory that the render did not
+# it, ends idle with an item of the hand-off it continued neither taken nor named, or leaves a decisions.txt of the session's directory that the render did not
 # write, or a hand-off that holds a step for his word with no ID, or leaves a message of his with no
 # verdict, or a rule of his with no change of the harness behind it (tools/checks/orders.sh); the checks
 # are plain path-taking scripts (tools/checks.md), this only translates.
@@ -63,6 +63,7 @@ findings=$(for check in decision own-access reboot-capture handoff citation tldr
 	else
 		bash "$checks/clear-notice.sh" "$reply" "$handoff" "$transcript"
 		bash "$checks/next-idle.sh" "$reply" "$transcript"
+		bash "$checks/queue-idle.sh" "$reply" "$transcript"
 	fi)
 [ -n "$findings" ] || exit 0
 # the maintainer's screen may keep only the last reply, so a correction sent alone loses the answer before it
