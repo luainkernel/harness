@@ -289,74 +289,20 @@ How Claude Code reaches the harness: its imports, its hooks and its settings.
 For Claude Code, a project's `CLAUDE.md` imports `AGENTS.md`, `CONVENTIONS.md` where it keeps the
 harness's conventions, and its own AGENTS.md, which `tools/claude-md.sh` writes, its
 `.claude/settings.json` runs the command guards and the file checks as hooks, the shared ones from
-the mount, and its `.claude/rules/` and `.claude/skills/` link to the rules and skills of both, which
+the mount, which `tools/settings.sh` writes from the headers of the scripts that declare them, and its
+`.claude/rules/` and `.claude/skills/` link to the rules and skills of both, which
 `tools/checks/unlinked.sh --write` makes; nothing there holds logic of its own. A project that mounts the
 harness through a layer takes all three from what it, the layer and the harness declare, by the same
-commands. Claude Code's settings include no other file, so `tools/settings.sh` writes the list of hooks of each
-project's from the headers of the scripts that declare them, the mount's under its path. Those files, and an untracked
-`settings.local.json` beside them, bind every session opened on the checkout rather than the one that
-wrote them: a `permissions.deny` added
-there to sandbox one session's agents denied another session's commands, with no hook error to
-point at the cause. A sandbox belongs in an agent definition, or in a session started with its own
-permission mode. A session is addressed by its `--name` or its `/rename`, and one on another machine is
-listed over Remote Control alone, which `remoteControlAtStartup` turns on as a process starts. The checkout
-sessions start in is what every session and every agent it launches
-loads, `AGENTS.md`, the skills and the guards, so it follows master: the session runs
-the fast-forward `checkout-behind.sh` prints when the checkout has no commit of its own and nothing
-tracked changed. A caller that lands a change runs `checkout-behind.sh --level <checkout>`, which runs
-it: the checkout on its trunk branch is fast-forwarded, and its mount, and the harness in the layer
-the project mounts it through, are checked out at the commit the new HEAD points at, a fast-forward
-moving that commit and not the files under it. A mount that holds a commit of its own or a tracked
-file changed stays where it is, and the line names what holds it. Without the argument the script
-prints and changes nothing, as the `SessionStart` hook runs it. Its cases run over a fixture of
-checkouts and of projects that mount a copy of the script, which the cases name as the `BASH_ENV` that
-runs it, since no case can mount the harness the cases run in.
+commands.
 
-A session works to the release its project mounts, and `checkout-behind.sh` compares the checkout with
-its own trunk alone, so a trunk that pins an old release passed it in silence, and a lesson reached a
-project only when someone remembered to move its mount (luainkernel/harness#842). `mount-behind.sh`,
-at each start of a session, every source of `SessionStart`, holds the commit origin's trunk pins the mount
-at against the newest release of the repository mounted there, the layer's where the project mounts the
-harness through one, as GitHub's `releases/latest` and its comparison of the two answer. Where the
-release holds commits the pin lacks, it prints one line with the two versions and what moves the mount,
-the propagate skill, and the session takes no other step from it. It prints nothing where the pin
-is at the release or past it. The pin is read from the remote-tracking ref, which the script does not
-fetch, so a checkout whose ref is older than a move on GitHub is told of it until a fetch. Each call to
-GitHub is bounded by a timeout of 3 seconds, and where one is not answered, with no `gh`, credential or
-network, a repository with no release among these, the line says the release was not read. It is a script
-of its own, since `checkout-behind.sh` reads the disk alone and `--level` runs it as a change lands. Its
-cases run over the checkouts `cases/hook.sh` builds, with a `gh` of the fixture's own.
+Those files, and an untracked `settings.local.json` beside them, bind every session opened on the checkout
+rather than the one that wrote them: a `permissions.deny` added there to sandbox one session's agents denies
+another session's commands, with no hook error to point at the cause. A sandbox belongs in an agent
+definition, or in a session started with its own permission mode. The checkout sessions start in is what every
+session and every agent it launches loads, so it follows master, as the header of `checkout-behind.sh` says.
 
-`tools/claude-md.sh` writes the `CLAUDE.md` of a project from the mount, a line each: `@<mount>/AGENTS.md`
-unless the project's `omits` key names `AGENTS.md`, `@<mount>/CONVENTIONS.md` unless its `replaces` key names
-`conventions` (`project_keeps`), the one convention that is the file whole, and `@AGENTS.md`. Every project repeated those lines by hand, and a
-file the mount asked every project to load reached one only when someone edited its `CLAUDE.md`
-(luainkernel/harness#550); what is the project's own lives in its `AGENTS.md`, which the third line
-imports, so the script rewrites the file whole. `pre-commit` runs it with `--check`, which names a file
-that differs and exits 1: the bump of the mount runs the script as it runs `settings.sh`. The blank lines and
-the comments of a line are the project's and are not compared, since Claude Code loads no comment and a
-project's own gate may ask for a copyright line at the top of each file: a file that holds the imports beside
-them stays as it is, and one written again keeps the comments that open it. It compares nothing where the checkout holds no `CLAUDE.md`, as a project of a workspace
-does, or where it mounts nothing, as the harness does. A project that mounts the harness through a layer
-imports the harness the layer holds, `@<mount>` the harness's path under the layer's, and not the layer's
-`AGENTS.md`, which speaks of the layer (luainkernel/harness#841). A project that holds documents and no code
-names `AGENTS.md` under `omits`, since the harness's binds kernel and Lua code and loads in each of its
-sessions, and imports its own alone. Its cases run over a fixture of a project
-with a file that is right, one with a trailing blank line, one with a comment and blank lines, one that leaves
-out `CONVENTIONS.md`, one with a line of its own, alone or between two comments, and one that is not there, a
-project whose `replaces` names `conventions`, one whose `omits` names `AGENTS.md` too and a project
-behind a layer.
-
-## What stays on the machine
-
-`machine-env.sh`, a `SessionStart` hook, holds the one list of what no repository can declare, and so stays
-in each machine's environment, the `env` of `~/.claude/settings.json`: `LUNATIK_CONSUMERS`, the paths of its
-clones of the consumers, the private ones among them, and `HARNESS_MOUNTS`, the private repositories that
-mount the harness, which no public tree can name. At each start of a session it prints a line for each of the
-two the environment lacks and one for each path of `LUNATIK_CONSUMERS` that holds no clone, and nothing
-otherwise; a machine that has none sets the variable empty. What else a check or a tool comes to read of a
-machine joins the list in the script.
-
+A session is addressed by its `--name` or its `/rename`, and one on another machine is listed over Remote
+Control alone, which `remoteControlAtStartup` turns on as a process starts.
 
 ## The local gate
 
