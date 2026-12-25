@@ -4,13 +4,18 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A turn that names the session's own next item as ready takes it: a turn that ends there, with nothing
-# waiting, leaves the work stopped until the maintainer asks. Reads the reply, its fenced blocks and
-# quoted lines left out, for a line that names its next item, `o próximo trabalho`, `the next task`,
-# `agora faço`, and does not say what the item waits for, a decision's ID, `espera`, `aguardo`,
-# `waiting`, `blocked`, `depende`, or the event it starts at, `quando`, `once`; names each such line and
-# exits 1 where the turn took no step, a Write, an Edit, a Workflow, an Agent or a Monitor call, or a
-# shell call run in the background or that commits, pushes or writes to GitHub. A
-# transcript that cannot be read holds no step.
+# waiting, leaves the work stopped until the maintainer asks. Reads the reply a sentence at a time, its fenced
+# blocks and quoted lines left out.
+# A sentence that names its next item, `o próximo trabalho`, `the next task`, `agora faço`, says in it or in
+# the one after it on the line what the item waits for, a decision's ID, `espera`, `aguardo`, `waiting`,
+# `blocked`, `depende`, or the event it starts at, `quando`, `once`: a wait an earlier sentence gives is
+# another item's. One that says neither is refused where the turn took no step, a Write, an Edit, a Workflow,
+# an Agent or a Monitor call, or a shell call run in the background or that commits, pushes or writes to
+# GitHub. A transcript that cannot be read holds no step.
+# A sentence that puts off work under way to his answer, `sigo depois da sua resposta`, `I resume once you
+# answer`, is refused whatever the turn did, unless it names the decision's ID: a question holds the step it
+# asks about, and the rest goes on.
+# Names each such sentence and exits 1.
 #
 # Usage: bash tools/checks/next-idle.sh <reply> [<transcript>]
 
@@ -20,9 +25,25 @@ reply=$1 transcript=$2
 next='pr(ó|o)xim(a|o) (tarefa|trabalho|item|passo)|\bnext (task|item|work|step)\b|\b(agora|em seguida) (eu )?(fa(ç|c)o|come(ç|c)o|escrevo|abro|disparo|lan(ç|c)o)\b'
 blocked='\bD[0-9]+\b|\b(esper|aguard|a?wait|blocked\b|bloquead|depend)|\b(quando|assim que|when|once)\b'
 
-# a line quoted, or in a fenced block, is one talked about
-lines=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced && !/^[[:space:]]*>/' < "$reply" |
-	grep -iE "$next" | grep -viE "$blocked")
+resumes='\b(sigo|continuo|retomo|prossigo|(go|going|carry|keep) on|continue|resume|proceed)\b'
+answered='\b(depois|ap(ó|o)s|assim que|quando|after|once|when)\b.*\b(sua (resposta|confirma(ç|c)(ã|a)o|palavra)|voc(ê|e) (responde|confirma)r?|your (answer|reply|word|confirmation)|you (answer|reply|confirm))\b'
+
+# each sentence, a tab and the one after it on its line; a line quoted, or in a fenced block, is one talked about
+sentences=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next }
+	!fenced && !/^[[:space:]]*>/ {
+		gsub(/\t/, " ")
+		gsub(/[.!?][*_)]*[[:space:]]+/, "&\n")
+		n = split($0, part, "\n")
+		for (i = 1; i <= n; i++)
+			print part[i] "\t" part[i + 1]
+	}' < "$reply")
+put_off=$(cut -f 1 <<< "$sentences" | grep -iE "$resumes.*$answered|$answered.*$resumes" | grep -vE '\bD[0-9]+\b')
+if [ -n "$put_off" ]; then
+	printf '%s\n' "$put_off" | at="$reply: " awk '{ print ENVIRON["at"] $0 }'
+	echo "$reply: puts off work under way to the maintainer's answer; a question holds the one step it asks about, so go on with the rest in this turn, or name by its ID the decision the work waits for"
+	exit 1
+fi
+lines=$(grep -iE "^[^"$'\t'"]*($next)" <<< "$sentences" | grep -viE "$blocked" | cut -f 1)
 [ -n "$lines" ] || exit 0
 # gh api sends a field, -f, -F or --input, as POST unless the method says GET, and a GraphQL query reads
 step=$(bash "$(dirname "$(readlink -f "$0")")/turn-calls.sh" "$transcript" | jq -r '
