@@ -2701,6 +2701,20 @@ gh_judged() {
 	fi
 }
 
+# each workflow run of Claude Code whose journal holds an agent labelled <label>... and whose record says it was
+# launched on the repository <owner>/<repo>: a line each, its journal and then, tab separated, what the jq filter
+# <fields> prints of that record
+workflow_runs() {
+	local projects=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects journal run fields
+	grep -l "\"label\":\"$1" "$projects"/*/*/subagents/workflows/*/journal.jsonl 2> /dev/null | while IFS= read -r journal; do
+		run=$(dirname "$journal")
+		# a run a /clear crossed has its journal in the session that launched it, its record in the next
+		fields=$(jq -er --arg repo "$2" "select((.args.github? // \"\" | ascii_downcase) == (\$repo | ascii_downcase)) | $3" \
+			"${run%/*/subagents/workflows/*}"/*/workflows/"${run##*/}".json 2> /dev/null) || continue
+		printf '%s\t%s\n' "$journal" "$fields"
+	done
+}
+
 # whether the commit <sha> is on the default branch of the repository <repo>, asked with GH_TOKEN
 gh_ontrunk() {
 	local trunk
