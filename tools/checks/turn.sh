@@ -34,6 +34,11 @@
 #   results  what each tool call printed, but the calls that read an issue or a pull request
 #   issues   what each tool call that read an issue or a pull request printed
 
+# what the error result of a call that did not run opens with: in Claude Code's words where it, a permission or
+# the person refused it, and where a hook did
+TURN_REFUSED='^(Permission for this (action|command|tool use) (was|has been) denied|Permission to use [^ ]+( with command [\s\S]*)? has been denied|The user doesn.t want to proceed with this tool use|Claude requested permissions to .*, but you haven.t granted it yet)'
+TURN_GUARDED='^PreToolUse:[^ ]+ hook error: '
+
 # the entries a session's prompt opens a turn at, the pair of entries that ends a turn its Stop hooks
 # passed, a prompt typed while a turn ran, and the text of an entry. The first of the pair stands
 # alone where a Stop hook refused, so the turn goes on, and the second where no Stop hook ran, as
