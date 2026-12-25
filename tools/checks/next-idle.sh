@@ -5,7 +5,7 @@
 #
 # A turn that names the session's own next item as ready takes it: a turn that ends there, with nothing
 # waiting, leaves the work stopped until the maintainer asks. Reads the reply a sentence at a time, its fenced
-# blocks and quoted lines left out.
+# blocks, quoted lines and text in double quotes or backticks left out.
 # A sentence that names its next item, `o próximo trabalho`, `the next task`, `agora faço`, says in it or in
 # the one after it on the line what the item waits for, a decision's ID, `espera`, `aguardo`, `waiting`,
 # `blocked`, `depende`, or the event it starts at, `quando`, `once`: a wait an earlier sentence gives is
@@ -28,10 +28,11 @@ blocked='\bD[0-9]+\b|\b(esper|aguard|a?wait|blocked\b|bloquead|depend)|\b(quando
 resumes='\b(sigo|continuo|retomo|prossigo|(go|going|carry|keep) on|continue|resume|proceed)\b'
 answered='\b(depois|ap(ó|o)s|assim que|quando|after|once|when)\b.*\b(sua (resposta|confirma(ç|c)(ã|a)o|palavra)|voc(ê|e) (responde|confirma)r?|your (answer|reply|word|confirmation)|you (answer|reply|confirm))\b'
 
-# each sentence, a tab and the one after it on its line; a line quoted, or in a fenced block, is one talked about
+# each sentence, a tab and the one after it on its line; what is quoted, or in code, is talked about
 sentences=$(awk '/^[[:space:]]*```/ { fenced = !fenced; next }
 	!fenced && !/^[[:space:]]*>/ {
 		gsub(/\t/, " ")
+		gsub(/`[^`]*`|"[^"]*"/, "")
 		gsub(/[.!?][*_)]*[[:space:]]+/, "&\n")
 		n = split($0, part, "\n")
 		for (i = 1; i <= n; i++)
