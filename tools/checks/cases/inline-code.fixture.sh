@@ -10,7 +10,9 @@
 # attribute hides its lines, and converted.sh, whose attribute names a diff driver, each with a heredoc of Python;
 # adds a line above and below the one kept.sh holds; and renames other/a.sh and other/b.sh, which hold one too,
 # to sub/moved.sh and sub/second.sh, a line added to each. There too, each committed and then edited: grown-*.sh, with
-# a line added to a program it carries, and kept-*.sh, with lines changed outside.
+# a line added to a program it carries, and kept-*.sh, with lines changed outside; moved-program.sh, whose program moves
+# past four equal lines, under an attribute that names a diff driver; and repeated-tail.sh, whose program is followed by
+# a copy of its last two lines.
 #
 # Usage: bash tools/checks/cases/inline-code.fixture.sh <dir>
 
@@ -31,7 +33,7 @@ heredoc=("python3 - <<'PYTHON'" 'print()' PYTHON)
 printf '%s\n' '#!/bin/bash' 'one=1' "${heredoc[@]}" 'two=2' > kept.sh
 printf '%s\n' '#!/bin/bash' "${heredoc[@]}" a=1 a=2 a=3 > other/a.sh
 printf '%s\n' '#!/bin/bash' "${heredoc[@]}" b=1 b=2 b=3 > other/b.sh
-printf '%s\n' 'nodiff.sh -diff' 'converted.sh diff=conv' > .gitattributes
+printf '%s\n' 'nodiff.sh -diff' 'converted.sh diff=conv' 'moved-program.sh diff=mine' > .gitattributes
 git add -A && git commit -q -m base || exit 1
 sed -i '1a zero=0' kept.sh && echo 'three=3' >> kept.sh || exit 1
 git mv other/a.sh sub/moved.sh && git mv other/b.sh sub/second.sh || exit 1
@@ -62,5 +64,7 @@ edited kept-heredoc.sh 's/=1/=2/; s/done/again/; s/text/more/' 'a=1' 'python3 - 
 edited kept-dash.sh 's/done/again/' 'python3 - <<-PY' '	import sys' '	PY' 'echo done'
 edited kept-string.sh 's/=1/=2/; s/"\$a"$/"$a" "$a"/; s/done/again/' 'a=1' 'python3 -c "' 'import sys' '" \' \
 	'	"$a"' 'echo done'
+edited moved-program.sh '2,4{H;d}; ${G;s/\n\n/\n/}' "${heredoc[@]}" a=1 a=1 a=1 a=1
+edited repeated-tail.sh '4{p;s/.*//p;s//print()/p;s/.*/PYTHON/}' "${heredoc[@]}" a=1
 edited kept-past.sh '$a echo done' "python3 - <<'PY-END'" 'import sys' PY-END
 
