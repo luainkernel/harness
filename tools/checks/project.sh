@@ -32,6 +32,9 @@
 #   helper     the header the helpers of the project's core go in, a path, which core-helper.sh names beside a
 #              sequence of calls two files spell; none names no header
 #   host       the Lua that runs once on the host, where lua-style.sh names an alias of a module's field
+#   luastyle   yes where a push of the project's adds no Lua style finding of lua-style.sh, or the name of a check of
+#              its own under its tools/checks/ whose findings count beside those (lua-style-guard.sh, whose header
+#              says how it runs one); none holds no push
 #   edit       the file checks of its own on-edit.sh runs over an edited file
 #   advisory   the file checks of its own advisory.sh runs over a change
 #   commit     the commit checks of its own advisory.sh runs over each commit

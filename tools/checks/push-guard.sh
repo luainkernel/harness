@@ -292,13 +292,6 @@ if ! joined "$input" | awk -F '\t' -v commit="$git ($commit)( |\$)" -v push="$gi
 	exit 2
 fi
 
-# what runs before a push though written after it: a substitution's command, and in a loop or a function any
-if printf '%s\n' "$cmds" | grep -Eqx 'done|\}'; then
-	ahead=$cmds
-else
-	ahead=$(joined "$input" | sed -n 's/^\$\t//p')
-fi
-
 # each git command of the call in its order, a gh one that makes or moves a tree read as one of git's
 moved=() created=() reconfigured= upstreamed=
 while IFS=$'\t' read -r tree words; do
@@ -329,7 +322,7 @@ while IFS=$'\t' read -r tree words; do
 		echo "push-guard: the lease expects $sha, a commit $tree does not hold, and the remote refuses it as stale info; read the value from the checkout, git rev-parse origin/$branch, and write the hash out: --force-with-lease=$branch:<hash>" >&2
 		exit 2
 	done
-done < <(git_words "$({ printf '%s\n' "$ahead" | grep -Ev "$git push( |\$)"; printf '%s\n' "$cmds"; } |
+done < <(git_words "$(with_ahead "$input" "$cmds" |
 	sed -E 's#^([^ ]*/)?gh (pr checkout|repo (clone|create|fork))( |$)#git gh-\2\4#; /^git gh-/s/ --cwd=[^ ]*$//')" "$cwd" "" repo)
 
 marked PUSH_OK "$git push( |\$)" "$input" && exit 0

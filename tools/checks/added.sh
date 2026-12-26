@@ -6,15 +6,18 @@
 # name it had, and by those that list the files a change writes to read them.
 
 # of the records git diff --raw -z writes, the path each writes where it is a regular file there, NUL ended: a
-# link's blob is its target and a submodule's a commit, neither the text of a file
+# link's blob is its target and a submodule's a commit, neither the text of a file; with an argument, the path it
+# had before goes ahead of each, its own unless the record renames or copies it
 regular() {
-	local meta path
+	local meta path was
 	while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+		was=$path
 		# a rename and a copy give the old path, then the new one
 		[[ ${meta##* } != [RC]* ]] || IFS= read -r -d '' path
 		# ./ keeps a name that opens with a hyphen from being read as an option
 		[[ $path != -* ]] || path=./$path
-		[[ ${meta#* } != 100* ]] || printf '%s\0' "$path"
+		[[ $was != -* ]] || was=./$was
+		[[ ${meta#* } != 100* ]] || { [ -z "${1-}" ] || printf '%s\0' "$was"; printf '%s\0' "$path"; }
 	done
 }
 
