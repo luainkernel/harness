@@ -2319,7 +2319,8 @@ push_read() {
 	local word name long match value head i n opts=1 repo=
 	local -a words
 	PUSH_OPTS=() PUSH_ARGS=() PUSH_UNKNOWN=
-	read -ra words <<< "$1"
+	# bash writes a here-string longer than a pipe holds to a file, which a full disk refuses
+	read -ra words < <(printf '%s\n' "$1")
 	for ((i = 0; i < ${#words[@]}; i++)); do
 		word=${words[i]}
 		if [ $opts -eq 0 ] || [[ $word != -?* ]]; then

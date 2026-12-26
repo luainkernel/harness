@@ -31,8 +31,9 @@
 # names one, fails.
 #
 # It also holds the place shell_commands prints with a fourth argument, which no check here reads and a
-# project that mounts the harness does, to a table of the place each command of a call prints. Prints
-# each case that fails and a count, and exits 1 when one fails.
+# project that mounts the harness does, to a table of the place each command of a call prints, and
+# push_read to reading a push longer than a pipe holds where no write to a file succeeds. Prints each
+# case that fails and a count, and exits 1 when one fails.
 #
 # Usage: bash tools/checks/commands-test.sh
 
@@ -251,6 +252,14 @@ done <<'PLACES'
 [/s][]run cd; [/s/x][?]sh s.sh	bash <<E; cd x\nbash s.sh\nE	x
 [/s][?]run cd; [/s/x][?]run }; [/s/x][?]run cat; [/s/x][?]sh s.sh	{ cd x; } | cat; bash s.sh	x
 PLACES
+
+total=$((total + 1))
+read_args=$(trap '' XFSZ; ulimit -f 0; . "$dir/commands.sh"
+	push_read "--push-option=$(printf '%070000d' 0) origin topic" 2> /dev/null; echo "${PUSH_ARGS[*]}")
+[ "$read_args" = "origin topic" ] || {
+	failed=$((failed + 1))
+	echo "commands-test: push_read of a long push where no file can be written reads '$read_args'; wants 'origin topic'"
+}
 
 echo "commands-test: $((total - failed)) of $total"
 [ "$failed" = 0 ]
