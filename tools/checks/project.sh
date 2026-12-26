@@ -62,10 +62,11 @@
 #   limit_date the day limit was read, which the header names
 #   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
 #              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key. A
-#              comment on a release's commit that holds the line this key matches also stands in place of the CI that
-#              commit has no run of, for the publish of the release and for a bump of a mount to it (gh_gated in
-#              commands.sh, which reads this key alone, no line of HARNESS_LOCAL_GATES). none asks for no such line,
-#              in a repository whose CI runs no job and whose maintainer asks for no run of its suites
+#              line that names a commit counts for that head alone. A comment on a release's commit that holds the
+#              line this key matches also stands in place of the CI that commit has no run of, for the publish of the
+#              release and for a bump of a mount to it (gh_gated in commands.sh, which reads this key alone, no line of
+#              HARNESS_LOCAL_GATES). none asks for no such line, in a repository whose CI runs no job and whose
+#              maintainer asks for no run of its suites
 #   suite      the line the repository's whole suite prints on a pass, an extended regex, which release-guard.sh reads
 #              in a comment on the commit of a minor or a major release of a harness whose Actions starts no job, a
 #              line that names that commit (gh_gated); a key left out or none passes no such release
@@ -330,6 +331,19 @@ project_conf() {
 		fi
 	fi
 	cat "$conf" 2> /dev/null | project_value "$1"
+}
+
+# whether the text <text> names the commit <sha>, whole or cut at seven digits or more, exiting 1 where it names
+# another alone and 2 where it names none: a word of hex digits, a UUID's aside, is a commit where it has forty, or a
+# letter and a digit, since one of digits alone may be a count
+project_names() {
+	local word other=2
+	while IFS= read -r word; do
+		[[ $word =~ ^[0-9a-f]{7,40}$ ]] || continue
+		[[ $1 != "$word"* ]] || return 0
+		[[ ${#word} -lt 40 && ! $word =~ [0-9][a-f]|[a-f][0-9] ]] || other=1
+	done < <(sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/ /g' <<< "${2,,}" | grep -oE '[0-9a-z]+')
+	return $other
 }
 
 # whether <regex> is an extended regex bash compiles: one that is not matches nothing and reads as naming no path
