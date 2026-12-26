@@ -55,9 +55,9 @@ for file in "$@"; do
 		leads = "[A-Za-z_][A-Za-z_0-9]*=[^[:space:]]*|exec|command|time|if|elif|while|until|!|[{]|" wrapper
 		# where a command opens, past those words
 		lead = "(^|[;|&(`]|[(][)]|(then|do|else)[[:space:]])[[:space:]]*((" leads ")[[:space:]]+)*"
-		flags = "([[:space:]]+-[A-Za-z]+)*"
+		flags = "([[:space:]]+-[A-Za-z0-9=-]+)*"
 		# python takes its code from -c and the others from -e: the -c of perl, ruby and node checks a script
-		inline = lead "(" python flags "[[:space:]]+-[A-Za-z]*c|" others flags "[[:space:]]+-[A-Za-z]*e)([[:space:]\047\"]|$)"
+		inline = lead "(" python flags "[[:space:]]+-[A-Za-z]*c|" others flags "[[:space:]]+-[A-Za-z0-9]*e)([[:space:]\047\"]|$)"
 		# an interpreter given - or no script reads its code from stdin; with the - it is matched after any word,
 		# as in ssh host python3 -, and without it only where a command opens
 		given = "(" lead "|[[:space:]])" interp flags "[[:space:]]+-"
@@ -159,7 +159,7 @@ for file in "$@"; do
 			sub(/[[:space:]\047"]$/, "", flag)
 			rest = substr(L, RSTART + length(flag))
 			pos = interpreter(RSTART, RLENGTH)
-			match(flag, /-[A-Za-z]*[ce]$/)
+			match(flag, /-[A-Za-z0-9]*[ce]$/)
 			opened(pos, name " runs code from its " substr(flag, RSTART, RLENGTH))
 			word(rest)
 		}

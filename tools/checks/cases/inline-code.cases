@@ -114,4 +114,9 @@ fails	cat <<EOF | python3 || exit 1\nimport os\nEOF
 fails	cat <<EOF | python3; echo\nimport os\nEOF
 silent	case $x in lua|python3|ruby) cat <<EOF ;; esac\nx\nEOF
 silent	PYTHON=/usr/bin/python3; cat <<EOF\nx\nEOF
+# an option with a digit or a value before the program, and a module spelled after -m
+fails	perl -0777 -ne 'print'
+fails	perl -0pe 's/a/b/' "$f"
+fails	node --input-type=module -e 'process.exit()'
+silent	python3 -mjson.tool <<EOF\n{}\nEOF
 # file:
