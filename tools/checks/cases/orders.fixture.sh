@@ -10,12 +10,15 @@
 # of several lines, quotes and backslashes, whose entry and whose mode it holds here, since a case reads a verdict
 # alone; an entry a session with no name held, of the process 7777, what on-prompt.sh records for one of the
 # process asking, handed a question, and of the process excluded, handed what carries no words of the
-# maintainer's; the hand-offs that carry the issue example/project#1 or drop it; and a gh under stub/ that answers,
+# maintainer's; the hand-offs that carry the issue example/project#1 or drop it, and handoff/tasks.md, which holds
+# its "task" line twice beside a mention of #2, with the transcripts of the sessions on-start.sh named it to, one
+# that read it, continuing.jsonl, and one that did not, shown.jsonl, a session with no name of the process 8888
+# that continued it, and named.sh; and a gh under stub/ that answers,
 # through the filter --jq hands it, luainkernel/harness#1, open with a script, #2, merged with one, #3, closed
 # unmerged, #4 and #5, Markdown alone, open and merged, #7 and #8, open and merged, whose files it does not
 # answer, example/harness#1 and luainkernel/lunatik#1, open with a script, the issues example/project#1, open,
 # and #2, closed, and every other path with a 404. The gh under down/ answers nothing and the one under gone/ a
-# 404 to every call.
+# 404 to every call. The gh under shut/ answers that every issue is closed.
 #
 # Usage: bash tools/checks/cases/orders.fixture.sh <dir>
 
@@ -140,10 +143,18 @@ printf 'Terminei o que estava em andamento, e nada espera você.\n' > finishing
 printf 'Entrou.\n\n**THE SESSION CAN BE CLEARED**\n' > cleared
 printf '## Queue\n1. example/project#1: what is left.\n' > carrying.md
 printf '## Queue\n1. example/project#7: another.\n' > dropping.md
+
+mkdir handoff inherited unread midturn && cp "${orders%/*}/cases/named.sh" . || exit 1
+printf '## Queue\n1. task example/project#1: what is left.\n2. example/project#2, no order of his.\n\nStill open: O3 task example/project#1.\n' > handoff/tasks.md
+jq -nc --arg path "$PWD/handoff/tasks.md" '{type: "attachment", attachment: {content: ("continues " + $path + ":")}}' > shown.jsonl || exit 1
+{ cat shown.jsonl; jq -nc --arg command "cat $PWD/handoff/tasks.md" '{type: "assistant", message: {content: [{type: "tool_use",
+	name: "Bash", input: {command: $command}}]}}'; } > continuing.jsonl || exit 1
+CLAUDE_PID=8888 bash "$orders" "" dropped continuing.jsonl > /dev/null
 answer example/harness 1 open null .claude/hooks/on-stop.sh
 answer luainkernel/lunatik 1 open null tools/checks/orders.sh
 
-mkdir stub down gone
+mkdir stub down gone shut
+printf '#!/bin/sh\necho closed\n' > shut/gh
 cat > stub/gh <<'STUB'
 #!/bin/bash
 for arg; do
@@ -157,5 +168,5 @@ jq -r "$filter" "$answer"
 STUB
 printf '#!/bin/sh\necho "error connecting to api.github.com" >&2\nexit 1\n' > down/gh
 printf '#!/bin/sh\necho "gh: Not Found (HTTP 404)" >&2\nexit 1\n' > gone/gh
-chmod +x stub/gh down/gh gone/gh
+chmod +x stub/gh down/gh gone/gh shut/gh
 

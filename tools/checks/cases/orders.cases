@@ -37,6 +37,25 @@ named	--carried ordered
 named	--carried finished
 silent	finished reply none.jsonl
 silent	--carried finished
+# a session with an empty record that continues a hand-off holds the task it carries, until its issue closes
+fails	inherited dropped continuing.jsonl
+# env: PATH=shut:/usr/local/bin:/usr/bin:/bin
+silent	inherited dropped continuing.jsonl
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+silent	inherited dropped continuing.jsonl
+# one shown the hand-off that read nothing of it continues none
+silent	unread dropped shown.jsonl
+# one with no name holds it by its process, and it moves once the session has a directory
+# env: CLAUDE_PID=8888
+fails	adopted dropped none.jsonl
+# env: CLAUDE_PID=orders
+# a hand-off asked for inside the turn, before any stop, carries it too, once and in that form alone
+# env: BASH_ENV=named.sh
+# env: ONLY=midturn/orders.txt: O1 task example/project#1
+named	--carried midturn continuing.jsonl
+named	--carried midturn continuing.jsonl
+# env: BASH_ENV=
+# env: ONLY=
 # an issue GitHub does not show, and one with no repository
 fails	absent waiting none.jsonl
 fails	unnumbered waiting none.jsonl

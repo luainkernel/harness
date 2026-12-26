@@ -85,4 +85,11 @@ silent	<task-notification>\n<status>completed</status>
 silent	<agent-message from="review:113">done</agent-message>
 silent	<cross-session-message from="s2">done</cross-session-message>
 silent	\n\n
+# "auto" is recorded nowhere, and past the limit the hand-off it asks for carries the task of the one continued
+# transcript: resumed.jsonl
+# env: BASH_ENV=said.sh
+# env: FOUND=task example/project#1
+inject	auto
+inject	auto off
+# env:
 
