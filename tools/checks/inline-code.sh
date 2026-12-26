@@ -105,10 +105,13 @@ for file in "$@"; do
 		if (quote !~ /["\047]/ || closes(substr(s, 2)))
 			quote = ""
 	}
-	function closes(s) {
+	# whether s holds the quote that closes the program, and from it on in after
+	function closes(s,   i) {
 		if (quote == "\"")
 			gsub(/\\./, "", s)
-		return index(s, quote)
+		i = index(s, quote)
+		after = substr(s, i)
+		return i
 	}
 	# the interpreter the command at pos..pos+len runs, in name; returns where its name starts
 	function interpreter(pos, len,   m, p) {
@@ -135,9 +138,11 @@ for file in "$@"; do
 	}
 	quote != "" {
 		report(NR)
-		if (closes($0))
-			quote = ""
-		next
+		if (!closes($0))
+			next
+		# the line goes on as commands of the script, which may open another program
+		quote = ""
+		$0 = after
 	}
 	/^[[:space:]]*#/ && L == "" { next }
 	{
