@@ -5,8 +5,9 @@
 #
 # Builds, in the empty directory <dir>, the projects settings.cases writes the settings of, and beside them
 # show.sh, which a case names as its BASH_ENV: as the script ends, it prints the difference between the
-# file the case's SHOW names and the one its EXPECT names, as jq reads them, and err.sh, the BASH_ENV of a case
-# that reads what jq prints on stderr:
+# file the case's SHOW names and the one its EXPECT names, as jq reads them, gates.sh, the BASH_ENV of the case that
+# reads the settings and the gates of this checkout, and err.sh, the BASH_ENV of a case that reads what jq prints
+# on stderr:
 #   project  the scripts of a project, one hook of each shape in tools/checks and .claude/hooks, a check no
 #            hook runs, and of its mount, mount/, one before Write and Edit and one adapter, with the files
 #            expected.json, the settings written for them, full.json, expected.json beside a key of the
@@ -27,6 +28,10 @@
 #   omits    the projects of omits-hooks.sh
 #   exact     a hook of its own, one of its mount and one no script declares, over settings that hold a key, with
 #             the file expected.json, the bytes written for them
+#   keyed     a layer whose hooks say "# On failure: block", "# Time limit:", both or neither, its own and its
+#             mount's, and a copy of one of the mount's that its converging key lists and that says another
+#             thing, with the settings expected.json
+#   badvalue  a hook of each of the two lines with a value the line does not take
 #   hooked/   the checkouts of hook.sh, and in layered/ stale.json, its settings without the hook the layer's
 #             .agents/hooks.json declares, and hooked/nokey/, a copy of layered/ whose layer has no converging
 #             key and no copy of a hook of the harness, and copies of layered/ whose omits key names a hook of the
@@ -39,6 +44,7 @@
 # Usage: bash tools/checks/cases/settings.fixture.sh <dir>
 
 dir=$1
+checkout=$(cd "$(dirname "$0")/../../.." && pwd)
 . "$(dirname "$0")/header.sh"
 bash "$(dirname "$0")/converging-hooks.sh" "$dir/converging" || exit 1
 bash "$(dirname "$0")/omits-hooks.sh" "$dir/omits" || exit 1
@@ -174,8 +180,48 @@ cat > expected.json <<'BYTES'
 }
 BYTES
 
+mkdir -p "$dir/keyed/.agents" && git init -q "$dir/keyed" && cd "$dir/keyed" || exit 1
+printf 'layer=yes\nconverging=tools/checks/g-guard.sh\n' > .agents/harness.conf
+script tools/checks/a-guard.sh '# PreToolUse (Bash) hook: a guard of a shell call.
+# On failure: block
+# Time limit: 30'
+script tools/checks/d.sh '# SessionStart hook: a check of every start.
+# Usage: bash tools/checks/d.sh [<checkout>]
+# On failure: block'
+script mount/tools/checks/e-guard.sh '# PreToolUse (Write and Edit) hook: a guard of a write.
+# On failure: block'
+script mount/tools/checks/f-guard.sh '# PreToolUse (Agent) hook: a guard of an agent.
+# Time limit: 5'
+script mount/.claude/hooks/on-z.sh '# Stop adapter: reads the reply a turn ends on.
+# Usage: bash mount/.claude/hooks/on-z.sh [<checkout>]
+# On failure: block'
+script mount/tools/checks/g-guard.sh '# PreToolUse (Read) hook: a guard of a read.
+# On failure: block
+# Time limit: 9'
+script tools/checks/g-guard.sh '# PreToolUse (Read) hook: the guard of a read the layer keeps.
+# Time limit: 3'
+jq -n 'def under: "\"$CLAUDE_PROJECT_DIR/\(.)\"";
+	def run: "bash " + under;
+	def present: . as $script | "[ ! -f " + ($script | under) + " ] || " + ($script | run);
+	def group($matcher; $hook): {hooks: [{type: "command"} + $hook]} + if $matcher == "" then {} else {matcher: $matcher} end;
+	{hooks: {
+		PreToolUse: [
+			group("Agent"; {command: ("mount/tools/checks/f-guard.sh" | run), timeout: 5}),
+			group("Bash"; {command: ("tools/checks/a-guard.sh" | run), onFailure: "block", timeout: 30}),
+			group("Read"; {command: ("tools/checks/g-guard.sh" | run), timeout: 3}),
+			group("Write|Edit"; {command: ("mount/tools/checks/e-guard.sh" | present), onFailure: "block"})],
+		SessionStart: [group(""; {command: (("tools/checks/d.sh" | run) + " \"$CLAUDE_PROJECT_DIR\""), onFailure: "block"})],
+		Stop: [group(""; {command: (("mount/.claude/hooks/on-z.sh" | present) + " \"$CLAUDE_PROJECT_DIR\""), onFailure: "block"})]}}' \
+	> expected.json || exit 1
+
+mkdir -p "$dir/badvalue" && cd "$dir/badvalue" || exit 1
+script tools/checks/a-guard.sh '# PreToolUse (Bash) hook: a guard of a shell call.
+# On failure: allow'
+script tools/checks/b-guard.sh '# PreToolUse (Write) hook: a guard of a write.
+# Time limit: 0'
+
 # the variable the script sets beside the hooks, in each settings file written by hand above
-for settings in "$dir"/{project,own,spaced,twice,order}/*.json "$dir"/{converging,omits}/*/*.json; do
+for settings in "$dir"/{project,own,spaced,twice,order,keyed}/*.json "$dir"/{converging,omits}/*/*.json; do
 	jq '.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1"' "$settings" > "$settings.new" && mv "$settings.new" "$settings" || exit 1
 done
 jq 'del(.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR)' "$dir/project/full.json" > "$dir/project/moves.json" || exit 1
@@ -190,4 +236,15 @@ echo 'trap "diff expected.json settings.json" EXIT' > "$dir/bytes.sh"
 cat > "$dir/show.sh" <<'SHOW'
 trap 'diff <(jq -S . "$EXPECT") <(jq -S . "$SHOW")' EXIT
 SHOW
+printf 'checkout=%q\n' "$checkout" > "$dir/gates.sh"
+cat >> "$dir/gates.sh" <<'GATES'
+unset BASH_ENV
+held() {
+	. "$checkout/tools/checks/project.sh"
+	diff <({ harness_gates | grep -- '-guard[.]sh$'; echo tools/checks/stage-guard.sh; } | sed 's|.*/||; s|$| block null|' | LC_ALL=C sort) \
+		<(jq -r '.hooks[][].hooks[] | select(has("onFailure") or has("timeout")) |
+			"\(.command | [scan("[^/\"]+[.]sh")] | last) \(.onFailure) \(.timeout)"' "$checkout/.claude/settings.json" | LC_ALL=C sort)
+}
+trap held EXIT
+GATES
 

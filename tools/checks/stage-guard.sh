@@ -8,6 +8,8 @@
 # then explains part of what it carries. This blocks (exit 2) a git add of the whole tree, -A,
 # --all, -u, --update, . or :/, and a git commit -a, unless each runs under STAGE_OK=1, an assignment
 # before it (marked, commands.sh); silent (exit 0) on everything else. Reads the command field of the raw hook input through commands.sh.
+#
+# On failure: block
 
 input=$(cat)
 

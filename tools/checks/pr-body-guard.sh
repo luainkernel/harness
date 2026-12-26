@@ -61,6 +61,8 @@
 # another private one of its owner, and no repository GitHub, asked with that credential, does not answer as
 # public but where it is published to a private one. A script file the command runs that holds a write to
 # GitHub, which no guard would read there, is refused too (script_guard of commands.sh).
+#
+# On failure: block
 
 input=$(cat)
 

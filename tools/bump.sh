@@ -15,7 +15,8 @@
 # status merge-guard.sh asks of a pin, which gh_reviewed of commands.sh reads for both, and a pin that the
 # release does not hold.
 # A move fails where a step does: a hook of .claude/settings.json, or a tool of its matcher, that the one written
-# at the release lacks, whose script stands there or whose command is no script's, which the run names, since
+# at the release lacks, whose script stands there or whose command is no script's, which the run names, a hook
+# that the release writes behind the test of its file (hook_run) being the same hook, since
 # settings.sh drops with no word a hook no header and no .agents/hooks.json declares; a commit the project's
 # hooks refuse; and the project's gate of a move, the command the movegate key of its .agents/harness.conf names, run at the root of
 # the worktree over the commit (project.sh), where it names none the gate being the checks of the pull request.
@@ -40,6 +41,7 @@ export GH_TOKEN
 
 dir=$(dirname "$(readlink -f "$0")")
 . "$dir/checks/project.sh"
+. "$dir/checks/hooks.sh"
 
 top=$(git rev-parse --show-toplevel) || die "run it in a checkout of the project"
 harness=$(project_mounted "$top")
@@ -110,7 +112,7 @@ remove_tree() {
 hooks() {
 	jq -c '.hooks // {} | to_entries[] | .key as $event | .value[] |
 		(.matcher // "" | split("|") | if . == [] then [""] else . end)[] as $tool |
-		.hooks[] | [$event, $tool, .command // tojson]' | LC_ALL=C sort -u
+		.hooks[] | [$event, $tool, ((.command | strings | '"$hook_run"') // tojson)]' | LC_ALL=C sort -u
 }
 
 # fails at a hook of <before> that the tree's settings lack, naming it, one of a script the release removed aside

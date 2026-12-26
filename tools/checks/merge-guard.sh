@@ -47,6 +47,8 @@
 # no repository, and one into a repository that says newfiles=yes, where a pull request merge is judged for its
 # new-files status alone and a branch merge and any other spelling as where the convention is kept. Reads the
 # command field of the raw hook input through commands.sh, as stacked-guard.sh does.
+#
+# On failure: block
 
 input=$(cat)
 

@@ -152,7 +152,7 @@ its hooks too, from the workspace's top:
 - `handoff.sh`: A step only the maintainer can take reaches him as a script the session wrote under /tmp and the one short line that runs it, "! bash /tmp/<name>.sh" in Claude Code: a command spelled out in the reply is one he copies by hand, and the terminal wraps it where the copy breaks
 - `hardcoded.sh`: Names a value the library Lua of the project, the files its api key names (project.sh) less its generated and vendored keys, spells by hand beside a comment that names where the kernel defines it: a number beside a kernel symbol or a C source, as `local MAXSTACK <const> = 512 -- MAX_BPF_STACK`
 - `harness-mixed.sh`: The harness is the rules, the checks, the workflows and the skills
-- `hooks.sh`: Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of Claude Code, which the settings of the project must run
+- `hooks.sh`: Sourced by wired.sh and settings.sh, after project.sh, and by bump.sh: what a script declares in its header as a hook of Claude Code, which the settings of the project must run
 - `idle.sh`: A turn the maintainer is away for ends only on his decision, so a session he left takes the work that is ready instead of idling
 - `inline-code.sh`: Names the code of another language a shell script carries inline: an interpreter of Lua, Python, Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc when it is given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb, .js or .c
 - `kernel-answer.sh`: A mechanism built over a kernel primitive is compared with the kernel's own answer to the same problem before it is written, and the commit says which one
@@ -305,6 +305,13 @@ the mount, which `tools/settings.sh` writes from the headers of the scripts that
 `tools/checks/unlinked.sh --write` makes; nothing there holds logic of its own. A project that mounts the
 harness through a layer takes all three from what it, the layer and the harness declare, by the same
 commands.
+
+The header of a hook also says what a failure of it does and how long it may take, in the lines
+`# On failure: block` and `# Time limit: <seconds>`, which `tools/settings.sh` writes as the hook's
+`onFailure` and `timeout`. A guard that says the first refuses the call where it cannot start, ends with a
+status other than 0 or 2, or times out. One that is broken so refuses each call it runs at until Edit
+repairs its script, or the session runs with its hooks off. `tools/settings.sh` writes such a hook of a
+mount behind a test of its file, so that an empty mount, or one older than the settings, refuses no call.
 
 Those files, and an untracked `settings.local.json` beside them, bind every session opened on the checkout
 rather than the one that wrote them: a `permissions.deny` added there to sandbox one session's agents denies

@@ -45,6 +45,8 @@
 # or +, git ls-remote does not answer for it, nor for a remote with several push URLs, and the push is refused:
 # name the head in a lease there. A command whose verb a variable names, git $V origin, reads as no push, since
 # no word of it says one.
+#
+# On failure: block
 
 input=$(cat)
 

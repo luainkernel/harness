@@ -10,6 +10,8 @@
 # the first the maintainer reads; silent (exit 0) on everything else, and on a gh pr create that names no head,
 # whose branch is the checkout's. Reads the command field of the raw hook input through commands.sh, as
 # stacked-guard.sh does, the head and the base that the JSON of an --input gives among it.
+#
+# On failure: block
 
 input=$(cat)
 

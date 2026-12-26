@@ -12,7 +12,11 @@
 # layer above it leaves it to the layer's copy at the events the copy declares, or the project's omits key
 # names it (hook_scripts), as bash "$CLAUDE_PROJECT_DIR/<script>", handed "$CLAUDE_PROJECT_DIR" where the Usage
 # line of its header ends in [<checkout>], under the matcher that joins the tools the line names with a |, none
-# where it names none, a group for each event and matcher, and then each group of the .agents/hooks.json of the
+# where it names none, a group for each event and matcher. A header line "# On failure: block" adds
+# "onFailure": "block" to each hook of the script, so that a hook that fails to start, exits other than 0 or 2
+# or times out refuses the call, which Claude Code reads from v2.1.295 (code.claude.com/docs/en/hooks), and
+# "# Time limit: <seconds>" adds "timeout". A script of a mount that blocks on failure is written as
+# [ ! -f <script> ] || bash <script> (hook_entry). After those groups comes each group of the .agents/hooks.json of the
 # project and of each mount, a "hooks" object of the settings' own shape, for a hook no script declares, a
 # command of a mount's naming its script under "$CLAUDE_PROJECT_DIR", which is written under the mount's path,
 # and one that names none left to the mount's own checkout.
@@ -25,8 +29,8 @@
 # mount its second, the path project_mount gives where none is named, as wired.sh reads them; the bump of the
 # mount runs it, and pre-commit runs it with --check, which names a settings file that differs from what it
 # writes and exits 1, and compares nothing where the checkout holds no settings, as a project of a workspace
-# does, whose list is the workspace's. An omits key that names a script it may not leave out writes and compares
-# nothing: it names each and exits 1 (hook_refused).
+# does, whose list is the workspace's. An omits key that names a script it may not leave out, or a header value
+# that neither of the two lines takes, writes and compares nothing: it names each and exits 1 (hook_refused).
 #
 # Usage: bash <mount>/tools/settings.sh [--check] [<settings> [<mount>]]
 
@@ -59,14 +63,14 @@ done) || exit 1
 
 hooks=$(hook_scripts "$mount" | while IFS=$'\t' read -r hook copy; do
 	hook_declared "$hook" "$copy" | while IFS=$'\t' read -r event dir tools; do
-		printf '%s\t%s\t%s\t%s\n' "$event" "$tools" "$hook" "$dir"
+		printf '%s\t%s\t%s\n' "$event" "$tools" "$(hook_entry "$hook" "$dir")"
 	done
 done | jq -Rn --slurpfile own <(printf '%s' "$own") '
 	[inputs | split("\t") | {event: .[0], matcher: (.[1] | split(" ") | map(select(. != "")) | join("|")),
-		command: ("bash \"$CLAUDE_PROJECT_DIR/" + .[2] + "\"" + (if .[3] == "dir" then " \"$CLAUDE_PROJECT_DIR\"" else "" end))}]
+		hook: (.[2] | fromjson)}]
 	| group_by([.event, .matcher])
 	| map({event: .[0].event, group: ((if .[0].matcher == "" then {} else {matcher: .[0].matcher} end) +
-		{hooks: map({type: "command", command: .command})})})
+		{hooks: map(.hook)})})
 	| group_by(.event) | map({key: .[0].event, value: map(.group)}) | from_entries
 	| reduce ($own[] | to_entries[]) as $added (.; .[$added.key] += $added.value)') || exit 1
 

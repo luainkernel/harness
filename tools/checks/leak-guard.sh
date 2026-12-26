@@ -11,6 +11,8 @@
 # clones. Reads the command field of the raw hook input through commands.sh, as push-guard.sh does.
 # A script file the command runs that holds a write to GitHub, a push among them, which no guard
 # would read there, is refused too (script_guard of commands.sh).
+#
+# On failure: block
 
 input=$(cat)
 

@@ -36,6 +36,9 @@ The header of `tools/bump.sh` says what it moves, carries, refuses and names. Th
 prints, the push of the branch or the project's issue of a failed move. A gate the project's AGENTS.md names
 for a bump is named in the `movegate` key of its `.agents/harness.conf`, which the command runs.
 
+`<checkout>` holds the release the project moves to, or a later one: a `bump.sh` older than a release that
+writes a hook of a mount behind the test of its file reads that hook as a dropped one, and fails the move.
+
 # 3. What a bump breaks
 
 A move the release breaks fails, and its issue is what the session starts from:

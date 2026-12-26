@@ -47,6 +47,8 @@
 # command whose words hold no git, "$t" push, reads as no push.
 # Silent (exit 0) on everything else. Reads the command field of the raw hook input, which
 # embeds it verbatim; the description beside it is not a command.
+#
+# On failure: block
 
 input=$(cat)
 
