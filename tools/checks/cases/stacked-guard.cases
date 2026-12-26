@@ -6,6 +6,11 @@ block	gh api repos/luainkernel/lunatik/pulls -f head=a -f base=b -F body=@b.md
 block	gh api repos/luainkernel/lunatik/pulls -fhead=a -fbase=b -F body=@b.md
 block	gh api -f head=a -f base=b -F body=@b.md repos/luainkernel/lunatik/pulls
 block	gh pr create --base b --head a --body-file b.md
+# an empty value is its option's, so the base, the draft or the directory after it is read
+block	gh pr create --title "" --base b --head a --body-file b.md
+block	gh api repos/luainkernel/lunatik/pulls -H "" -f base=b -f head=a -F body=@b.md
+pass	gh pr create --base b --head a --body "" --draft
+pass	cd trunk && gh pr edit 9 --base main --milestone ""
 # a redirection may stand before the noun, and a variable may name the endpoint before gh
 block	gh 2>/dev/null pr create --base b --head a --body-file b.md
 block	p=repos/luainkernel/lunatik/pulls; gh api -X POST $p -f base=b -f head=a -F body=@b.md

@@ -290,6 +290,10 @@ pass	gh pr review 900 --comment --body-file u-outside.md
 # the number is read wherever it stands, and a body that links no commit needs none
 block	gh pr review --comment --body-file u-body.md 900
 pass	gh pr review --comment --body-file note.md 900
+# an empty value is its option's, so the event or the comment flag after it is read
+block	gh api -X POST repos/luainkernel/lunatik/pulls/5/reviews -H "" -f event=APPROVE -F body=@note.md
+block	gh pr review 5 -R "" --approve
+block	gh issue close 5 --reason "" -c x
 # by its URL, by its number with a # or past an option, so the lines a linked commit changes are read in its diff,
 # and a write that names none, where its body links a commit, is refused
 pass	gh pr review https://github.com/luainkernel/lunatik/pull/900 --comment --body-file u-outside.md

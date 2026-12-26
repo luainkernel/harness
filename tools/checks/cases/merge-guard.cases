@@ -41,6 +41,11 @@ pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls
 block	GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/8/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/9/merge -f merge_method=rebase
+# an empty value is its option's, so the method, the base or the query after it is read
+block	gh api -H "" -X PUT repos/luainkernel/lunatik/pulls/7/merge
+pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge 7 -R "" --rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api repos/luainkernel/lunatik/merges -f base=other -H "" -f base=master -f head=x
+block	tok=$(cat key); GH_TOKEN=$tok gh api graphql -H "" -f query='mutation { mergePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'
 # gh pr merge names its pull request by its URL or by its number with a #, and past an option, before the verb too
 pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge https://github.com/luainkernel/lunatik/pull/7 --rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh pr merge https://github.com/luainkernel/lunatik/pull/8 --rebase

@@ -13,6 +13,9 @@ block	gh api repos/luainkernel/lunatik/pulls --input folded.json
 pass	gh api repos/luainkernel/lunatik/pulls --input clean.json
 block	cd sub && gh api repos/luainkernel/lunatik/pulls --input f.json
 block	gh pr create --head folded --body-file b.md
+# an empty value is its option's, so the head after it is read
+block	gh pr create --title "" --head folded --body-file b.md
+block	gh api repos/luainkernel/lunatik/pulls -H "" -f head=folded -f base=master -F body=@b.md
 block	gh pr create -R https://github.com/luainkernel/lunatik.git --head folded --body-file b.md
 # the words as the shell reads them: g''h, g$'h', g$'\x68', g$"h" and g\<newline>h joined, two spaces, a tab and a line continuation split
 block	gh  pr create --head folded --body-file b.md

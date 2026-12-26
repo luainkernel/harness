@@ -254,6 +254,14 @@ block	gh pr edit 5 --body-file review5/edited.md
 block	gh api -X PATCH repos/luainkernel/lunatik/pulls/5 -F body=@backstage.md
 pass	gh pr edit 5 --title 'fifo: a megabyte buffer loads on a fragmented host'
 pass	gh api -X PATCH repos/luainkernel/lua/pulls/6 -F body=@unread.md
+# an empty value is its option's, so the title, the body file, the field or the subject after it is read, and the
+# field after an empty filter is no filter
+block	gh pr edit 12 --milestone "" --title 'luaebpf: a program file names the verdict it returns where it stops'
+block	gh pr edit -R "" topic/fix --title 'luaebpf: a program file names the verdict it returns where it stops'
+block	gh pr edit 5 --milestone "" --body-file unread.md
+block	gh api -X PATCH repos/luainkernel/lunatik/pulls/5 -H "" -F body=@unread.md
+block	gh api -X PUT repos/luainkernel/lunatik/pulls/5/merge -H "" -f commit_title=x
+pass	gh api -X PATCH repos/luainkernel/lua/pulls/3 --jq "" -f state=open
 # the pull request an edit names by its URL, by its number with a # or past an option is read against the files of
 # its change, which the gh on stub/ answers for #13
 block	BODY_OK=1 gh pr edit https://github.com/luainkernel/lunatik/pull/13 --body-file nocode.md
