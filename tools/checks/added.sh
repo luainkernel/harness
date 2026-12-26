@@ -22,12 +22,13 @@ regular() {
 }
 
 # git -C <dir> diff <args>, printed the same whatever the developer or the repository sets to colour, replace,
-# convert or order a diff, to widen its hunks, to make it relative, to hide a file's lines or to drop a rename
+# convert or order a diff, to widen its hunks, to choose which of two equal lines is new, to make it relative, to
+# hide a file's lines or to drop a rename
 plaindiff() {
 	local dir=$1
 	shift
 	GIT_DIFF_OPTS= git -C "$dir" diff --no-color --no-ext-diff --no-textconv --text --no-relative \
-		--inter-hunk-context=0 -l0 -O/dev/null "$@" 2> /dev/null
+		--inter-hunk-context=0 --indent-heuristic --diff-algorithm=myers -l0 -O/dev/null "$@" 2> /dev/null
 }
 
 # the path <file> had where git diff <args> starts, from the top of its tree: its own, unless that diff

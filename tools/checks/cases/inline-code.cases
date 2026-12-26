@@ -63,6 +63,26 @@ silent	repo/sub/moved.sh
 # env: GIT_CONFIG_KEY_0=diff.renameLimit
 # env: GIT_CONFIG_VALUE_0=1
 silent	repo/sub/moved.sh
+# env:
+# where equal lines repeat, git can read one or another of them as new, and a script is named under each setting that
+# chooses: one whose program moved past equal lines, and one where the last lines of the program are repeated after it
+fails	repo/moved-program.sh
+fails	repo/repeated-tail.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.algorithm
+# env: GIT_CONFIG_VALUE_0=patience
+fails	repo/moved-program.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.mine.algorithm
+# env: GIT_CONFIG_VALUE_0=patience
+fails	repo/moved-program.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.indentHeuristic
+# env: GIT_CONFIG_VALUE_0=false
+fails	repo/repeated-tail.sh
 
 # env:
 # a line added to a program the base holds already: a heredoc, a word over lines
