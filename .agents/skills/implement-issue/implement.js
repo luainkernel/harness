@@ -672,7 +672,8 @@ if (implemented?.branch && a.push !== false) {
   const unclear = [review, ...reruns].flatMap(r => r?.unclear || [])
   // a review without its reviewer read no body, which the Open phase reads
   const unread = a.reviewer !== false && !review?.read?.passed
-  if (review && passed(build) && !missing.length && !unsourced.length && !unclear.length && !unread && a.gh !== false) {
+  const dead = review && a.reviewer !== false && !review.reviewer
+  if (review && !dead && passed(build) && !missing.length && !unsourced.length && !unclear.length && !unread && a.gh !== false) {
     phase('Open')
     const unrelated = fixes.filter(f => f && !f.caused).map(f => f.notes)
     const title = review?.read?.title || review?.reviewer?.title || implemented.title
@@ -698,7 +699,7 @@ if (implemented?.branch && a.push !== false) {
     } else
       why = 'no reader passed the body'
   } else
-    why ||= !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
+    why ||= dead ? 'the reviewer died' : !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
       : unclear.length ? `no reader followed the comment at ${unclear.map(c => c.where).join(', ')}`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
