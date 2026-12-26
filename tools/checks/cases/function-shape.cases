@@ -6,3 +6,26 @@
 named	a[b].c
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 named	a=b.c
+# a C function that branches past four ways, in under thirty lines and two blocks, and one of four ways, whose
+# comments of either form, literal and preprocessor line spell a fifth
+named	jobs.c
+silent	four.c
+# in a C module of Lua, a loop that searches or classifies characters, in its header or its body
+named	walk.c
+named	digits.c
+named	header.c
+# the same loop in a C file that is no module of Lua, a comparison of each entry of a list, and a search past the
+# end of a loop, with braces or none
+silent	nolua.c
+silent	lookup.c
+silent	past.c
+silent	braced.c
+silent	quoted.c
+# a loop that appends each element of a sequence, and one that collects the values of a table's pairs
+named	append.lua
+silent	collect.lua
+# a local function named after one of Lua's math library, and one named after a verb of its own
+named	ult.lua
+silent	find.lua
+# a shape the base had is not named for a change elsewhere in its file
+silent	old.lua
