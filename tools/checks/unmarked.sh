@@ -22,7 +22,9 @@
 # when the change adds one: the others are what is already there, which the audit moves to
 # the harness or marks. CHECK_STAGED=1 reads the index and prints the passages the change adds alone,
 # which the commit gate fails on, so a file edited after staging is not what is read. A file outside
-# those paths and one of the harness's own checkout are skipped silently, so callers can pass any path.
+# those paths, one of the harness's own checkout and tools/checks/copyright-exempt, a list of globs and no
+# passage, are skipped silently, so callers can pass any path. Where the project sets the copyright key, the
+# <!-- --> line of a Markdown file that holds its SPDX-FileCopyrightText is no passage either (copyright.sh).
 # The harness a file is read against is the one its checkout holds, a worktree's own (project_harness), and
 # where that holds no checkout the file is not read, which it says on stderr.
 #
@@ -96,6 +98,7 @@ for file in "$@"; do
 	[ -z "$harness_repo" ] || [ "$(project_repo "$top")" != "$harness_repo" ] || continue
 	rel=$(realpath --relative-to="$top" "$file" 2> /dev/null) || continue
 	[[ $rel =~ ^(AGENTS\.md|\.agents/(rules|skills)/.+|tools/checks/[^/]+)$ ]] || continue
+	[ "$rel" != tools/checks/copyright-exempt ] || continue
 	source=$file
 	if [ -n "$CHECK_STAGED" ]; then
 		source=$scratch/text
@@ -117,7 +120,9 @@ for file in "$@"; do
 	repo=$(project_repo "$top")
 	mode=whole
 	[[ $file == *.md ]] && mode=passages
-	file="$file" awk -v lines="$lines" -v staged="$CHECK_STAGED" -v mode=$mode \
+	headed=
+	[ -z "$(project_conf copyright "$top")" ] || headed=1
+	file="$file" awk -v lines="$lines" -v staged="$CHECK_STAGED" -v mode=$mode -v headed="$headed" \
 		-v name="$(basename "${repo:-}" | tr '[:upper:]' '[:lower:]')" '
 	BEGIN { file = ENVIRON["file"]; all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1; who = name == "" ? "the project" : name; pattern = name; gsub(/[^a-z0-9]/, "\\\\&", pattern) }
 	FILENAME == ARGV[1] { if (substr($0, 1, 2) == "R\t") re[++nre] = substr($0, 3); else mark[$0] = 1; next }
@@ -155,7 +160,7 @@ for file in "$@"; do
 	frontmatter { if ($0 == "---") frontmatter = 0; next }
 	/^[[:space:]]*(```|~~~)/ { fence = !fence; put($0, FNR); next }
 	fence { put($0, FNR); next }
-	/^#/ || /^[[:space:]]*$/ { flush(); next }
+	/^#/ || /^[[:space:]]*$/ || (headed && /^<!-- SPDX-FileCopyrightText: /) { flush(); next }
 	/^(\*|-|\+|[0-9]+\.) / { flush() }
 	{ put($0, FNR) }
 	END { flush(); exit found }' "$scratch/${top//\//_}" - < "$source" || status=1

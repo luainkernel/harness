@@ -6,5 +6,7 @@
 fails	out
 fails	in
 silent	within
+# the list of the files left out of the copyright header travels with a file it names
+silent	exempted
 # a name git quotes is read whole
 fails	quoted

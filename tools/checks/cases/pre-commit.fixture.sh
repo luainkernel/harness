@@ -45,6 +45,14 @@
 #            line, or nothing of these
 #   licence  a licence whose name holds a space and a byte past ASCII, its copyright ending in a year gone
 #   removal  a file committed and its removal staged
+#   keyed, keyedbare, keyedreplaced  projects whose copyright key names a holder, each with a file staged: one
+#            with that holder's header and no license identifier, one with no header, and one with another
+#            holder's header and a license identifier under a key that replaces license
+#   keyedlicence  the same key and replaces=license, with a licence its copyright-exempt list leaves out,
+#            whose copyright ends in a year gone
+#   keyedremoval  the key and a list of one pattern committed, and the removal of its one file staged
+#   unkeyed  no copyright key: a Markdown file and a YAML file with no header staged, and replaces=license
+#            with a licence whose copyright ends in a year gone
 #   copied   a file of the harness as HEAD holds it, since copies.sh reads the history and not the working
 #            tree, under a name with a byte past ASCII, staged
 # and beside them names.sh, which a case names as its BASH_ENV: of what the hook prints, the paths of its
@@ -150,6 +158,27 @@ odd oddclean sh "$bare"'\n'
 staged licence 'LICENSE é' 'Copyright (c) 2000 cases\n\n'
 git init -q "$dir/copied" && git -C "$cases" show HEAD:tools/checks/links.sh > "$dir/copied/é.sh" && git -C "$dir/copied" add é.sh || exit 1
 changed removal 'echo x > notes.txt' 'rm notes.txt'
+held='# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd'
+# the project <name>, its conf the copyright key and the lines <line>...
+keyed() {
+	local name=$1
+	shift
+	git init -q "$dir/$name" && cd "$dir/$name" && mkdir -p .agents tools/checks || exit 1
+	printf '%s\n' 'copyright=Example Company Ltd' "$@" > .agents/harness.conf
+}
+keyed keyed && printf '%s\necho one\n\n' "$held" > run.sh && printf -- '---\n%s\n---\n' "$held" > notes.md &&
+	git add run.sh notes.md || exit 1
+keyed keyedbare && printf 'on: push\n' > flow.yml && git add flow.yml || exit 1
+keyed keyedreplaced replaces=license && printf '%s\n\n' "$script" > run.sh && git add run.sh || exit 1
+keyed keyedlicence replaces=license &&
+	printf '%s\n# the text of the licence\nLICENSE\n' "$held" > tools/checks/copyright-exempt &&
+	printf 'Copyright (c) 2000 cases\n\n' > LICENSE && git add LICENSE tools/checks/copyright-exempt || exit 1
+keyed keyedremoval && printf '%s\n\n# read by jq\na/*\n' "$held" > tools/checks/copyright-exempt &&
+	mkdir a && echo '{}' > a/b.json && git add a tools/checks/copyright-exempt &&
+	git -c user.name=cases -c user.email=cases@example.invalid commit -q -m base && git rm -q a/b.json || exit 1
+git init -q "$dir/unkeyed" && cd "$dir/unkeyed" && mkdir .agents && echo replaces=license > .agents/harness.conf &&
+	echo '# Notes' > notes.md && echo 'on: push' > flow.yml && printf 'Copyright (c) 2000 cases\n\n' > LICENSE &&
+	git add notes.md flow.yml LICENSE || exit 1
 cat > "$dir/names.sh" <<'NAMES'
 printed=$(mktemp)
 exec 3>&1 > "$printed"
