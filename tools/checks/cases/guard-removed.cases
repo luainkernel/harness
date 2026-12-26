@@ -19,3 +19,18 @@ named	g/lib/moved.c
 silent	g/lib/kept.c
 # a file whose name is a pattern another one matches is read alone
 silent	g/lib/a[b].c
+# a dropped guard is named whatever the attributes, the configuration or the environment make of a diff
+named	g/lib/nodiff.c
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=color.ui
+# env: GIT_CONFIG_VALUE_0=always
+named	d/lib/luaset.c
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.external
+# env: GIT_CONFIG_VALUE_0=true
+named	d/lib/luaset.c
+# env:
+# env: GIT_EXTERNAL_DIFF=true
+named	d/lib/luaset.c
