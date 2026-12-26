@@ -36,7 +36,8 @@
 //               its commits on the branch, and no review runs
 //   repo        the checkout's absolute path, where review.js is read and its phases work; required, since
 //               a relative path resolves against the session's directory when the review starts. A run that
-//               reviews is refused before any agent launches where it cannot nest review.js from there
+//               reviews is refused before any agent launches where it cannot nest review.js from there, or where that
+//               review.js does not name every answer this script reads, as one older than this script may not
 //   mount       where the checkout mounts the harness, relative to its top, default its top, as a tree
 //               that carries the harness there does; the harness's scripts below are read under it
 //   project     the path, relative to repo's top, of a project repo mounts beside the harness as a workspace
@@ -143,6 +144,13 @@ const OWN_FILES = `Write every script, message and other file you hand to a comm
 const REVIEW = `${HARNESS}.agents/skills/review-pr/review.js`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const FIXES = 2
+// what this script reads of a nested review's two answers, each of which review.js names in its refusal of a
+// launch with no github
+const READS = {
+  reviewer: ['body', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
+  build: ['cases', 'clean', 'examples', 'fail', 'failed', 'head', 'introduced', 'kernel', 'loaded', 'notes',
+    'skipped', 'totals', 'unmet'],
+}
 // where gh is absent curl reads GitHub and writes nothing to it, since no guard reads a write through curl
 const github = a.gh === false
   ? `curl against https://api.github.com with \`Authorization: Bearer $GH_TOKEN\`, as \`${HARNESS}.agents/skills/review-pr/SKILL.md\` spells it, to read only`
@@ -579,15 +587,25 @@ const unproved = (build) => (build?.cases || []).filter(c => /#\s*SKIP/i.test(c.
 const unrun = (impl, build) => build?.skipped ? [] : (impl.examples || []).filter(e =>
   ![...(build?.examples || []), ...(build?.loaded || []).map(l => l.example)].includes(e))
 
-// only the nested call tells whether the Workflow tool takes its scriptPath, so a run that reviews asks before any
-// agent: review.js refuses a launch with no arguments before it launches one, and any other error is the call's
-if (!inline && a.push !== false)
+// only the nested call tells whether the Workflow tool takes its scriptPath and what that review.js answers, so a
+// run that reviews asks before any agent: review.js refuses a launch with no arguments before it launches one,
+// naming its answers, and any other error is the call's. args.repo may mount a harness other than this script's
+if (!inline && a.push !== false) {
+  let refusal = ''
   try {
     await workflow({ scriptPath: REVIEW }, {})
   } catch (e) {
-    if (!e.message.includes('review-pr: args.github is required'))
-      throw new Error(`implement-issue: the review cannot run from ${REVIEW}: ${e.message}`)
+    refusal = e.message
+    if (!refusal.includes('review-pr: args.github is required'))
+      throw new Error(`implement-issue: the review cannot run from ${REVIEW}: ${refusal}`)
   }
+  const lacks = Object.entries(READS).flatMap(([part, fields]) => {
+    const answers = (refusal.match(new RegExp(`its ${part} answers ([\\w ]*)`))?.[1] || '').split(' ')
+    return fields.filter(field => !answers.includes(field)).map(field => `${part}.${field}`)
+  })
+  if (lacks.length)
+    throw new Error(`implement-issue: this implement.js and ${REVIEW} do not agree on what the review returns: that review.js names no ${lacks.join(', ')}; launch ${HARNESS}.agents/skills/implement-issue/implement.js, the one beside it`)
+}
 
 let groomed = null
 if ((a.agents || {}).groom) {
