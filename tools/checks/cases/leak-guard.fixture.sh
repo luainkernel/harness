@@ -38,6 +38,8 @@ printf 'gh api \\\n\trepos/o/r/issues/1 \\\n\t-X PATCH\n' > continued.sh
 printf 'gh api repos/o/r/issues/1/comments -F body=@note.md\n' > field.sh
 printf 'gh api -X GET repos/o/r/pulls -f head=a\ngh api graphql -f query="{viewer{login}}"\n' > query.sh
 printf 'gh api graphql -f query="mutation{x}"\n' > mutation.sh
+printf '{"base":"topic","head":"x"}\n' > plain.json
+printf '{"base":"topic","head":"x","commit_message":"m"}\n' > message.json
 printf 'gh -R o/r issue comment 1 --body-file note.md\n' > comment.sh
 printf 'curl -s https://api.github.com/repos/o/r\n' > fetch.sh
 printf 'curl -sX PATCH https://api.github.com/repos/o/r\n' > curl.sh

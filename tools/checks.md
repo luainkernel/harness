@@ -290,6 +290,11 @@ the shell does, so a redirection, a variable that names the endpoint and a quote
 holds, a `gs merge` of `gh stack alias`, `gh repo sync`, `gh pr update-branch` on a pull request whose head is the
 trunk, and a client other than `gh` and `curl`, whose writes `pr-body-guard.sh` refuses.
 
+A `gh api` call writes a commit or a ref with no `git push`, so the guards of the push do not see it.
+`leak-guard.sh` refuses a write that makes a commit, or an object one is made of, since no check reads its message or
+its content, and a merge of branches that gives the merge commit a message. `pr-body-guard.sh` refuses the GraphQL
+mutation that commits, `createCommitOnBranch`, as it refuses each mutation that can carry text.
+
 ## Claude Code's wiring
 
 How Claude Code reaches the harness: its imports, its hooks and its settings.

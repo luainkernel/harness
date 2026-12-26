@@ -101,3 +101,42 @@ block	bash mount/tools/post.sh
 # env: HOME=.
 pass	bash ~/read.sh
 
+
+# a commit or a git object gh api makes carries a message or a content that no check reads, so the write is
+# refused: commit with git and push the branch
+# env:
+block	gh api repos/o/r/git/commits -f message=m -f tree=8db4549edb3830f3de621e1a2c979c3b2e9ca0b7
+block	gh api -X POST /repos/o/r/git/commits --input commit.json
+block	gh api https://api.github.com/repos/o/r/git/commits -F message=@note.md -f tree=abc
+block	gh --hostname github.com api repos/o/r/git/blobs -f content=m
+block	gh api repos/o/r/git/blobs --input - < commit.json
+block	gh api repos/o/r/git/trees --input tree.json
+block	gh api repos/o/r/git/tags -f tag=v1 -f message=m -f object=abc -f type=commit
+block	gh api -X PUT repos/o/r/contents/x -f message=m -f content=eA==
+block	gh api --method=PUT repos/o/r/contents/dir/x -f branch=topic -f message=m -f content=eA==
+block	gh api -XPUT 'repos/o/r/contents/x?ref=topic' -f message=m -f content=eA==
+block	gh api --method DELETE repos/o/r/contents/x -f message=m -f sha=abc
+block	gh api repos/o/r/contents/x -f message=m -f content=eA== -X PUT
+block	gh api repos/o/r/code-scanning/alerts/7/autofix/commits -f target_ref=refs/heads/topic -f message=m
+block	GH_TOKEN=x gh api repos/{owner}/{repo}/git/blobs -f content=m
+block	cd clean && gh api repos/o/r/git/commits --input ../commit.json
+block	gh api repos/o/r/git/commits -f 'message=fix -X GET' -f tree=abc
+# a merge of branches makes a commit with the message commit_message gives, which no check reads either
+block	gh api repos/o/r/merges -f base=topic -f head=x -f commit_message=m
+block	gh api repos/o/r/merges -f base=topic -f head=x -F commit_message=@note.md
+block	gh api -X POST repos/o/r/merges --raw-field=commit_message=m -f base=topic -f head=x
+block	gh api 'repos/o/r/merges?commit_message=m' -f base=topic -f head=x
+block	gh api repos/o/r/merges --input message.json
+block	gh api repos/o/r/merges --input - <<< '{"base":"topic","head":"x"}'
+pass	gh api repos/o/r/merges -f base=topic -f head=x
+pass	gh api repos/o/r/merges --input plain.json
+# a read, a tag ref, which tools/write/release-tag.sh writes, a status, a comment and a mention pass
+pass	gh api repos/o/r/git/commits/abc
+pass	gh api -X GET repos/o/r/contents/x -f ref=topic
+pass	gh api 'repos/o/r/contents/x?ref=v1' --jq .content
+pass	gh api repos/o/r/git/trees/abc?recursive=1
+pass	gh api repos/o/r/git/refs -f ref=refs/tags/v1 -f sha=abc
+pass	gh api repos/o/r/statuses/abc -f state=success
+pass	gh api repos/o/r/issues/1/comments -F body=@note.md
+pass	echo gh api repos/o/r/git/blobs -f content=m
+pass	grep -r contents tools/

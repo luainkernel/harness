@@ -476,6 +476,8 @@ block	gh api graphql -F body=@/no/such/body.md -f query='mutation($body: String!
 block	gh api -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }' graphql
 block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(input: {subjectId: "I_1", body: "x"}) { clientMutationId } }'
 block	gh api graphql -f query='mutation { deleteIssue(input: {issueId: "I_1"}) { clientMutationId } }'
+# the mutation that commits with no push, which leak-guard.sh leaves to this guard
+block	gh api graphql -f query='mutation { createCommitOnBranch(input: {branch: {id: "R_1"}, message: {headline: "m"}, expectedHeadOid: "abc"}) { commit { oid } } }'
 # a redirection may stand before the noun, and a variable may name the URL before curl
 block	gh 2>/dev/null api graphql -f query='mutation { deleteIssue(input: {issueId: "I_1"}) { clientMutationId } }'
 block	U=https://api.github.com/repos/o/r/pulls/3/merge; curl -X PUT $U
