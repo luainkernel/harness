@@ -18,7 +18,10 @@
 #   cut        the bullet of the commit that names proj, without the name, stagedcut, the same staged, and
 #              cutadded, the same and a bullet that names nothing
 #   script     a script of the commit whose comment names proj, without the name
-#   files      new files of .agents/rules, .agents/skills, tools/checks and others
+#   files      new files of .agents/rules, .agents/skills, tools/checks, its list of the files left out of the
+#              copyright header among them, and others
+#   headed, headedbare  the copyright line of a holder above the bullet of the commit, under the copyright key
+#              and under none
 #   staged     a bullet that names nothing, staged, and the working tree without it
 #   stagedmark a bullet of the commit that names nothing and a bullet that names proj, staged
 #   unstaged   a bullet that names nothing, in the working tree alone
@@ -99,6 +102,7 @@ printf '#!/bin/bash\n# %s\nexit 0\n' "$bare" > tools/checks/bare.sh
 printf '#!/bin/bash\n# %s\nexit 0\n' "$bare" > tools/checks/cases/bare.cases
 printf '#!/bin/bash\n# Reads lib/ alone.\nexit 0\n' > tools/checks/named.sh
 printf '%s\n' "$bare" > lib/b.c
+printf '# images take no comment\n*.png\n' > tools/checks/copyright-exempt
 printf '%s\n' "$bare" > README.md
 cd "$dir/staged" && printf '\n%s\n' "$bare" >> AGENTS.md && git add AGENTS.md && git show HEAD:AGENTS.md > AGENTS.md
 cd "$dir/stagedmark" && printf '\n%s\n' "$bare" >> AGENTS.md && git commit -q -am legacy && printf '\n* The proj registry keeps one entry a module.\n' >> AGENTS.md && git add AGENTS.md
@@ -109,6 +113,13 @@ printed=$(mktemp)
 exec 3>&1 > "$printed"
 trap 'exec >&3; diff <(printf "%s\n" "$EXPECT") "$printed"; rm -f "$printed"' EXIT
 LINES
+
+for name in headed headedbare; do
+	project $name example/proj
+	line='<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->'
+	printf '%s\n\n%s\n' "$line" "$(cat AGENTS.md)" > AGENTS.md
+done
+printf 'copyright=Example Company Ltd\n' >> "$dir/headed/.agents/harness.conf"
 
 project pattern example/proj
 cd "$dir/pattern" && mkdir -p .agents/rules && echo '* The proj build lives in lib/.' > .agents/rules/ab.md && git add . &&

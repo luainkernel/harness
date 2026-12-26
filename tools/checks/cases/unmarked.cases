@@ -43,7 +43,7 @@ named	tools/checks/own.sh
 silent	AGENTS.md
 # a rule, a skill and a script of the project that name nothing fail, and the ones that name the project do not; a
 # rule that is front matter and a title holds no passage, and a file outside the four paths, or in a directory
-# of tools/checks, is not read
+# of tools/checks, is not read, nor is the list of the files left out of the copyright header
 # cwd: files
 fails	.agents/rules/bare.md
 silent	.agents/rules/marked.md
@@ -52,8 +52,15 @@ fails	.agents/skills/t/SKILL.md
 fails	tools/checks/bare.sh
 silent	tools/checks/named.sh
 silent	tools/checks/cases/bare.cases
+silent	tools/checks/copyright-exempt
 silent	lib/b.c
 silent	README.md
+# the copyright line that opens a Markdown file is no passage where the project sets the copyright key, and is
+# one where it sets none
+# cwd: headed
+silent	AGENTS.md
+# cwd: headedbare
+fails	AGENTS.md
 # the index is read where CHECK_STAGED is set: a passage staged fails though the working tree dropped it, one in
 # the working tree alone is not read, and the passages already there are not printed
 # env: CHECK_STAGED=1

@@ -6,7 +6,7 @@
 # Builds, in the empty directory <dir>, the repository harness-mixed.cases reads, a project's: one commit
 # each, at a tag of its name, that moves a file of lib/ into tools/ (out), one of tools/ into lib/ (in),
 # one inside tools/ (within), and that changes a file of tools/ whose name git quotes beside one of lib/
-# (quoted).
+# (quoted), and that adds a file of lib/ beside tools/checks/copyright-exempt (exempted).
 #
 # Usage: bash tools/checks/cases/harness-mixed.fixture.sh <dir>
 
@@ -22,5 +22,7 @@ move() {
 	git mv "$2" "$3" && git commit -q -m "$1" && git tag "$1"
 }
 move out lib/out.lua tools/out.lua && move in tools/in.sh lib/in.sh && move within tools/within.sh tools/moved.sh || exit 1
-echo more >> lib/a.c && echo more >> tools/é.sh && git add lib/a.c tools/é.sh && git commit -q -m quoted && git tag quoted
+echo more >> lib/a.c && echo more >> tools/é.sh && git add lib/a.c tools/é.sh && git commit -q -m quoted && git tag quoted || exit 1
+mkdir tools/checks && echo 'lib/b.json' > tools/checks/copyright-exempt && echo '{}' > lib/b.json &&
+	git add lib/b.json tools/checks/copyright-exempt && git commit -q -m exempted && git tag exempted
 

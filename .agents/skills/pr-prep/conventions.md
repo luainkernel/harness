@@ -31,5 +31,6 @@ stay in `CONVENTIONS.md`.
   `git log -S` on the moved lines. Every source file opens with `SPDX-FileCopyrightText` and
   `SPDX-License-Identifier`, the holder being who created it, and a file that cannot carry a header,
   Markdown, data or a font, is declared in `REUSE.toml`; `pre-commit` refuses a source file staged
-  without one.
+  without one. A project whose `copyright` key names a holder asks that holder's line alone, of each file
+  of a kind that takes a comment (`copyright.sh`).
 * A C, Lua or shell source and a Makefile end with a blank line (`pre-commit`).

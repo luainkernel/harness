@@ -12,7 +12,8 @@
 # Reads commits, not files, since the mixing is a property of a commit: takes commits
 # or a rev-range (bash tools/checks/harness-mixed.sh origin/master..HEAD), default HEAD.
 # Besides the shape it is for, it fires on a change that moves a line of AGENTS.md or a
-# workflow with what that line describes, as a new directory's Layout row does.
+# workflow with what that line describes, as a new directory's Layout row does. A commit's
+# tools/checks/copyright-exempt is not read, since a pattern lands with the file it names (copyright.sh).
 # Heuristic: it nudges a review, it does not rewrite.
 #
 # With --outside, reads paths on stdin and prints those that are not the harness, which
@@ -49,7 +50,7 @@ status=0
 for commit in $(git rev-list --no-walk "${@:-HEAD}"); do
 	harness="" other=""
 	while IFS= read -r -d '' f; do
-		[ -n "$f" ] || continue
+		[ -n "$f" ] && [ "$f" != tools/checks/copyright-exempt ] || continue
 		case "$(kind "$f")" in
 			harness) harness="$harness  $f
 " ;;

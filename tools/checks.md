@@ -131,6 +131,7 @@ its hooks too, from the workspace's top:
 - `converging.sh`: Names each file of a layer that copies one its mount holds and is not declared
 - `copied.sh`: Names a function a change adds or edits in a C file of the project's own tree that spells a run of tokens a function of code another project wrote spells, the C the vendored key of its .agents/harness.conf names, the Lua of lua/ and luac/ or klibc in luainkernel/lunatik: that code is reused, not copied (.agents/rules/code.md)
 - `copies.sh`: Names each file of a project that is a copy of one of the harness
+- `copyright.sh`: Refuses a file of a kind that takes a comment when it does not open with the copyright line of the holder the copyright key of the project's .agents/harness.conf names
 - `core-helper.sh`: Names a sequence of calls a change adds to a C or a Lua file of the project's own tree that the same file, another of the tree or one of a repository beside it already spells: the sequence is one helper
 - `cppcheck-tests.sh`: Runs cppcheck on a userspace test C file (tests/**/*.c)
 - `decision-lines.sh`: Sourced by the checks that read a decision in a text, decision.sh, decision-size.sh, questions-file.sh and idle.sh: the lines of one, each a pattern of grep -iE, and the paragraph a recommendation runs over

@@ -1,0 +1,277 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory copyright.fixture.sh builds: under `# file:`, the contents of a file, most of them the
+# head of one, read by hand in the project of that directory, which has no list
+# file: lib/module.lua
+silent	-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nlocal x = 1\nreturn x\n
+silent	-- SPDX-FileCopyrightText: (c) 2024-2026 Example Company Ltd\nreturn 1\n
+silent	-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n-- SPDX-License-Identifier: MIT\nreturn 1\n
+silent	--\n-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n--\n-- what the module below does\n
+fails	local x = 1\nreturn x\n
+fails	-- A comment above the header.\n-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nreturn 1\n
+fails	--SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nreturn 1\n
+fails	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nreturn 1\n
+fails	-- SPDX-FileCopyrightText: (c) 2026 Someone Else\nreturn 1\n
+fails	-- Copyright (c) 2026 Example Company Ltd\nreturn 1\n
+fails	-- SPDX-FileCopyrightText: (c) 26 Example Company Ltd\nreturn 1\n
+fails	-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd and others\nreturn 1\n
+# file: tools/run
+silent	#!/usr/bin/env lua5.5\n-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nprint(1)\n
+fails	#!/usr/bin/env lua5.5\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nprint(1)\n
+# file: tools/launch
+silent	#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n# what the script below does\n
+silent	#!/bin/bash\n#\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n#\n
+fails	#!/bin/bash\n# A comment above the header.\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+fails	#!/bin/bash\n-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+fails	#!/bin/bash\n\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+# file: lib/run.sh
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\necho x\n
+fails	echo x\n
+fails	\n
+# file: .github/workflows/checks.yml
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nname: Checks\non:\n
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\x0d\nname: Checks\x0d\n
+fails	name: Checks\non:\n
+# file: tests/rules.nft
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n#\n# what the rules below do\n
+fails	# a comment of two lines,\n# with no header in either\n
+# file: pkg/tool/Makefile
+silent	#\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n#\n# what the rules below build\n
+fails	include ../rules.mk\n
+# file: tests/unit/cases/x.cases
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n# file: x.lua\n
+fails	# file: x.lua\n
+# file: tests/server.py
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nimport ssl\n
+silent	#!/usr/bin/env python3\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nimport ssl\n
+fails	import ssl\n
+# file: deb/example.service
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n[Unit]\n
+fails	[Unit]\nDescription=example\n
+# file: .claude/.gitignore
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nsettings.local.json\n
+fails	settings.local.json\n
+# file: .editorconfig
+fails	root = true\n\n[*]\nindent_style = tab\n
+# file: .profile
+silent	#!/usr/bin/env lua\n-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+fails	#!/usr/bin/env lua\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+# file: pkg/commands
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n#\n# what the list below holds\n
+fails	# a comment of two lines,\n# with no header in either\n
+# file: deb/control
+fails	Package: example\nVersion: 1.0\nArchitecture: all\n
+# file: doc/style.css
+silent	/* SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n *\n * what the sheet below lays out\n
+silent	/* SPDX-FileCopyrightText: (c) 2026 Example Company Ltd */\nbody { margin: 0; }\n
+silent	/*\n * SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n */\n
+fails	/*\n * A comment with no header.\n */\n@import url("base.css");\n
+fails	// SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+# file: .agents/skills/tidy/tidy.js
+silent	/*\n* SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n*/\n\n
+silent	// SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nexport const x = 1\n
+silent	//\n// SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nexport const x = 1\n
+silent	/* SPDX-FileCopyrightText: (c) 2026 Example Company Ltd */\nexport const x = 1\n
+silent	/*\n * SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n */\n
+fails	/*\n * A comment above the header.\n * SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n */\n
+fails	export const x = 1\n
+# file: cmd/tool/main.go
+silent	// SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n\n// Command tool does one thing.\n
+fails	package main\n
+# file: doc/logo.svg
+silent	<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">\n
+silent	<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<svg xmlns="http://www.w3.org/2000/svg"/>\n
+silent	<!--\n  SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n-->\n<svg xmlns="http://www.w3.org/2000/svg"/>\n
+silent	<?xml version="1.0" encoding="UTF-8"?>\n<!--\nSPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<svg xmlns="http://www.w3.org/2000/svg"/>\n
+fails	<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">\n
+fails	<?xml version="1.0" encoding="UTF-8"?>\n<!-- Created with a drawing tool (http://example.org/) -->\n<svg id="svg1" width="48" height="48" version="1.1" xmlns="http://www.w3.org/2000/svg">\n
+fails	<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n<svg xmlns="http://www.w3.org/2000/svg"/>\n
+fails	<!--\n  A comment above the header.\n  SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n-->\n
+# file: doc/guide/index.html
+silent	<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<!DOCTYPE html>\n
+fails	<!DOCTYPE html>\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+# file: templates/page.html
+silent	<!-- example-template: folder -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<!DOCTYPE html>\n
+silent	<!-- example-template: page -->\n<!-- theme: v2.1.0 -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<!DOCTYPE html>\n
+fails	<!-- example-template: folder -->\n<!DOCTYPE html>\n<html lang="en">\n
+fails	<!-- example-template: folder -->\n<!-- A comment of prose above the header. -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!-- Created with a drawing tool (http://example.org/) -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!-- example-template: --><html><!-- -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<html><!-- example-template: folder -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!-- example-template: folder --><html>\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!-- note: a value with spaces in it -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!-- Example-Template: folder -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!-- a: 1 -->\n<!-- b: 2 -->\n<!-- c: 3 -->\n<!-- d: 4 -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	<!DOCTYPE html>\n<!-- example-template: folder -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+# file: doc/guide/mark.svg
+silent	<?xml version="1.0" encoding="UTF-8"?>\n<!-- example-template: mark -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n<svg xmlns="http://www.w3.org/2000/svg"/>\n
+fails	<!-- example-template: mark -->\n<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+# file: doc/notes.md
+fails	<!-- example-template: plain -->\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n\n# Notes\n
+# file: .agents/skills/tidy/SKILL.md
+silent	---\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nname: tidy\ndescription: What the skill does.\n---\n
+silent	---\n#\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nname: tidy\n---\n
+fails	---\nname: tidy\ndescription: What the skill does.\n---\n
+fails	---\nname: tidy\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n---\n
+fails	---\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\nname: tidy\n---\n
+fails	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n---\nname: tidy\n---\n
+# file: README.md
+silent	<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n\n# The tool\n
+fails	# The tool\n\n<!-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd -->\n
+fails	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n\n# The tool\n
+fails	<!--\nSPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n-->\n\n# The tool\n
+# file: tools/serve
+silent	#!/usr/bin/env node\n// SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+fails	#!/usr/bin/env node\n# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n
+# file: tools/run.bash
+fails	set -e\n
+# file: deploy/app.yaml
+fails	name: app\n
+# file: mk/rules.mk
+fails	all:\n
+# file: deb/example.timer
+fails	[Timer]\n
+# file: deb/example.socket
+fails	[Unit]\n
+# file: deb/example.mount
+fails	[Unit]\n
+# file: deb/example.automount
+fails	[Unit]\n
+# file: deb/example.swap
+fails	[Unit]\n
+# file: deb/example.target
+fails	[Unit]\n
+# file: deb/example.path
+fails	[Unit]\n
+# file: deb/example.slice
+fails	[Unit]\n
+# file: pkg/tool/files/tool.init
+fails	#!/bin/sh /etc/rc.common\nSTART=99\n
+# file: tests/unit/workflow.mjs
+fails	export const x = 1\n
+# file: tools/read.cjs
+fails	module.exports = 1\n
+# file: web/app.ts
+silent	// SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nexport const x = 1\n
+fails	export const x = 1\n
+# file: web/app.tsx
+fails	export const x = 1\n
+# file: web/app.mts
+fails	export const x = 1\n
+# file: web/app.cts
+fails	export const x = 1\n
+# file: tests/prog.bpf.c
+silent	/* SPDX-FileCopyrightText: (c) 2026 Example Company Ltd */\n#include <linux/bpf.h>\n
+fails	#include <linux/bpf.h>\n
+# file: tests/prog.h
+fails	#pragma once\n
+# file: arch/module.ld
+silent	/*\n * SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n */\n
+fails	SECTIONS { }\n
+# file: config/tool.toml
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nversion = 1\n
+fails	version = 1\n
+# file: lib/Kbuild
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nobj-y += a.o\n
+fails	obj-y += a.o\n
+# file: config.ld
+silent	-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nproject = 'tool'\n
+fails	/* SPDX-FileCopyrightText: (c) 2026 Example Company Ltd */\nproject = 'tool'\n
+# file: .luacheckrc
+silent	-- SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nstd = 'lua54'\n
+fails	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\nstd = 'lua54'\n
+# file: tools/checks/read.awk
+silent	# SPDX-FileCopyrightText: (c) 2026 Example Company Ltd\n{ print }\n
+fails	{ print }\n
+# file: doc/guide/index.htm
+fails	<!DOCTYPE html>\n
+# file: doc/guide/feed.xml
+fails	<?xml version="1.0" encoding="UTF-8"?>\n<feed/>\n
+# a kind that takes no comment, or none the check names, is left alone
+# file: tests/manifest.json
+silent	{"name": "example"}\n
+# file: .luarc.json
+silent	{"runtime.version": "Lua 5.4"}\n
+# file: doc/guide/logo.png
+silent	\xc2\x89PNG\x0d\n\x1a\n\x0dIHDR\n
+# file: notes.txt
+silent	A note of no kind the check names.\n
+# file: deps/json.lua
+fails	-- A module of another project.\nlocal json = {}\n
+# file:
+# the projects of the fixture, by hand
+# args
+# cwd: listed
+silent	deb/control
+silent	./deb/control
+silent	contrib/vendor/json.lua
+fails	deb/nested/control
+silent	tools/checks/copyright-exempt
+fails	deps/json.lua
+# cwd: vendored
+silent	deps/json.lua
+# cwd: nokey
+silent	unheaded.sh
+# cwd: noreason
+fails	tools/checks/copyright-exempt
+# cwd: headeronly
+fails	tools/checks/copyright-exempt
+# cwd: pastblank
+fails	tools/checks/copyright-exempt
+# cwd: emptyhash
+fails	tools/checks/copyright-exempt
+# cwd: dead
+fails	tools/checks/copyright-exempt
+silent	a/b.json
+# cwd: untracked
+fails	tools/checks/copyright-exempt
+# cwd: block
+silent	tools/checks/copyright-exempt
+# cwd: utf8
+silent	tools/checks/copyright-exempt
+# cwd: quote
+silent	tools/checks/copyright-exempt
+# cwd: backslash
+silent	tools/checks/copyright-exempt
+# cwd: newline
+silent	tools/checks/copyright-exempt
+# cwd: special
+silent	link.sh
+silent	sub
+silent	blob
+fails	text
+fails	target.sh
+silent	missing.sh
+# the index is read where CHECK_STAGED is set, the list among it
+# env: CHECK_STAGED=1
+silent	link.sh
+silent	sub
+silent	blob
+fails	text
+# cwd: exempted
+silent	a/b.sh
+# cwd: listless
+fails	a/b.sh
+# cwd: reasonless
+fails	tools/checks/copyright-exempt a/b.sh
+# a commit that removes a path reads the list whole, with no file to read
+# cwd: removed
+silent
+# cwd: removedlast
+fails
+# cwd: renamedout
+fails
+# cwd: removedlist
+silent
+# cwd: removedadds
+fails	d.sh
+# and one that neither stages the list nor removes a path leaves it unread
+# cwd: unchanged
+silent	c.sh
+# env:
+# each file is named with the header its kind wants
+# env: BASH_ENV=../lines.sh
+# env: EXPECT=a.lua:1: copyright: opens with no copyright header; it wants `-- SPDX-FileCopyrightText: (c) YEAR Example Company Ltd`\nb.sh:1: copyright: opens with no copyright header; it wants `# SPDX-FileCopyrightText: (c) YEAR Example Company Ltd`\nc.js:1: copyright: opens with no copyright header; it wants `// SPDX-FileCopyrightText: (c) YEAR Example Company Ltd` or `/* SPDX-FileCopyrightText: (c) YEAR Example Company Ltd */`\nd.css:1: copyright: opens with no copyright header; it wants `/* SPDX-FileCopyrightText: (c) YEAR Example Company Ltd */`\ne.svg:1: copyright: opens with no copyright header; it wants `<!-- SPDX-FileCopyrightText: (c) YEAR Example Company Ltd -->`\nf.md:1: copyright: opens with no copyright header; it wants `<!-- SPDX-FileCopyrightText: (c) YEAR Example Company Ltd -->`\ng.md:1: copyright: opens with no copyright header; it wants `# SPDX-FileCopyrightText: (c) YEAR Example Company Ltd`
+# cwd: message
+status 1	a.lua b.sh c.js d.css e.svg f.md g.md
+

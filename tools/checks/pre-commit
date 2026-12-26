@@ -18,7 +18,10 @@
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header and a licence at the top of the tree whose copyright
-# line ends before the current year. A project with a gate of its own runs this
+# line ends before the current year. A project whose copyright key names a holder has
+# its staged files held to that holder's header and to its copyright-exempt list
+# (copyright.sh) in place of the license header, and its licences' years read, whatever
+# its replaces key says. A project with a gate of its own runs this
 # from its hook, as its own pre-commit's first step. A worktree shares the hook of the main checkout, so
 # each gate below runs from the mount of the checkout that commits, where that mount is checked out: a
 # release read over a tree that pins another refuses a commit for what that tree cannot hold.
@@ -75,9 +78,21 @@ if [ ${#bad[@]} -gt 0 ]; then
 	exit 1
 fi
 
+# a project that names a holder is held to its header, on the kinds copyright.sh takes, and not to the
+# license gate. It is called with no file too, since a removal alone may leave a pattern of its list dead
+holder=$(project_conf copyright)
+if [ -n "$holder" ] &&
+   ! unheaded=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/copyright.sh" "${texts[@]}"); then
+	echo "ERROR: Staged files do not keep the copyright header of $holder:"
+	printf '%s\n' "$unheaded" | sed 's/^/  /'
+	echo "A file opens with the line it wants, first or under a shebang, an XML declaration or the --- of a front matter;"
+	echo "a file that takes none is listed in tools/checks/copyright-exempt, under the reason."
+	exit 1
+fi
+
 # a file that cannot carry a header, Markdown, data or a font, is declared in REUSE.toml instead
 unlicensed=()
-project_keeps license && for f in "${texts[@]}"; do
+[ -z "$holder" ] && project_keeps license && for f in "${texts[@]}"; do
 	case "$f" in
 		*.c|*.h|*.lua|*.ld|*.sh|*.js|*.toml|Makefile|Kbuild|bin/*|tools/checks/*|.github/workflows/*)
 			header=$(git show ":0:$f" | head -15)
@@ -100,7 +115,7 @@ fi
 year=$(date +%Y)
 stale=()
 mapfile -d '' -t licences < <(git ls-files -z ':(top)LICENSE*')
-project_keeps license && for f in "${licences[@]}"; do
+{ [ -n "$holder" ] || project_keeps license; } && for f in "${licences[@]}"; do
 	last=$(git show ":0:$f" | grep -m 1 '^Copyright' | grep -oE '[0-9]{4}' | tail -n 1)
 	[ -n "$last" ] && [ "$last" -lt "$year" ] && stale+=("$f")
 done
