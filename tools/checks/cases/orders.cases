@@ -57,6 +57,25 @@ named	--carried midturn continuing.jsonl
 named	--carried midturn continuing.jsonl
 # env: BASH_ENV=
 # env: ONLY=
+# a session with no name: --carried prints the task its held file keeps, and a hand-off that drops the task is named while
+# the issue is open; the request for a name is printed at each stop
+# env: CLAUDE_PID=9999
+# env: BASH_ENV=unnamed.sh
+# env: ONLY=./scratch/orders/9999.txt: O1 task example/project#1
+named	--carried none.jsonl
+# env: ONLY=
+# env: FOUND=dropping.md does not carry "task example/project#1"
+fails	dropped none.jsonl dropping.md
+# env: ONLY=orders: ./scratch/orders/9999.txt holds 1 message(s) of the maintainer's, and this session has no name to keep their verdicts under: have him name it, /rename, with letters, digits, dots, underscores and hyphens, and the next turn moves them to /tmp/session-<name>/orders.txt
+fails	dropped none.jsonl carrying.md
+fails	dropped none.jsonl
+# env: PATH=shut:/usr/local/bin:/usr/bin:/bin
+fails	dropped none.jsonl dropping.md
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: CLAUDE_PID=orders
+# env: BASH_ENV=
+# env: ONLY=
+# env: FOUND=
 # an issue GitHub does not show, and one with no repository
 fails	absent waiting none.jsonl
 fails	unnumbered waiting none.jsonl
