@@ -11,3 +11,56 @@ fails	wrapped.sh
 # the variable handed to what is no interpreter, and to a script an interpreter runs
 silent	handed.sh
 
+# the lines a staged change adds are read the same under each setting of git diff: a script new to it is named, and
+# one that held its heredoc already, under its name or another, is not
+silent	repo/kept.sh repo/sub/moved.sh
+fails	repo/new.sh
+fails	repo/nodiff.sh
+fails	repo/converted.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=color.ui
+# env: GIT_CONFIG_VALUE_0=always
+fails	repo/new.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=color.diff
+# env: GIT_CONFIG_VALUE_0=always
+fails	repo/new.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.external
+# env: GIT_CONFIG_VALUE_0=true
+fails	repo/new.sh
+# env:
+# env: GIT_EXTERNAL_DIFF=true
+fails	repo/new.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.conv.textconv
+# env: GIT_CONFIG_VALUE_0=true
+fails	repo/converted.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.orderFile
+# env: GIT_CONFIG_VALUE_0=absent
+fails	repo/new.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.interHunkContext
+# env: GIT_CONFIG_VALUE_0=5
+silent	repo/kept.sh
+# env:
+# env: GIT_DIFF_OPTS=--unified=5
+silent	repo/kept.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.relative
+# env: GIT_CONFIG_VALUE_0=true
+silent	repo/sub/moved.sh
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.renameLimit
+# env: GIT_CONFIG_VALUE_0=1
+silent	repo/sub/moved.sh
+
