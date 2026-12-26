@@ -28,6 +28,8 @@ block	git -C wt_clean push origin clean adds
 pass	git -C wt_adds push origin clean
 pass	git -C wt_clean push origin :adds
 pass	git -C wt_adds push origin --delete adds
+pass	git -C wt_adds push -d origin adds
+pass	git -C wt_adds push -qd origin adds
 # each push of the command is read
 block	git -C wt_adds push && git -C wt_clean push
 block	git -C wt_clean push && git -C wt_adds push

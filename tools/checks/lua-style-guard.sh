@@ -123,10 +123,10 @@ while IFS=$'\t' read -r dir rest; do
 	esac
 	# a commit that the call itself makes is none the guard can read
 	[ -z "$moved" ] || unread "git $moved may run before the push in this command; push in a command of its own"
-	# a deletion publishes no commit
-	[[ "$rest " =~ \ (-d|--delete)\  ]] && continue
-	trunk=origin/$(project_trunk "$dir")
 	push_read "$rest"
+	# a deletion publishes no commit
+	[[ " ${PUSH_OPTS[*]} " != *' --delete '* ]] || continue
+	trunk=origin/$(project_trunk "$dir")
 	refspecs=("${PUSH_ARGS[@]:1}")
 	if [ ${#refspecs[@]} -eq 0 ]; then
 		git -C "$dir" config --get-regexp '^(remote\..*\.push|push\.default)$' | grep -qE '^remote\.| matching$' &&

@@ -193,8 +193,10 @@ block	git -C feature push --al origin
 block	git -C feature push --mi origin
 block	git -C feature push --b origin
 block	git push origin --all
-# --repo's value is the remote, so the word after it is a refspec
-block	cd feature && git push --repo origin master
+# --repo's value is the remote where no word names one, and git takes the first word over it
+block	git push --repo origin
+pass	cd feature && git push --repo origin master
+block	cd feature && git push --repo upstream origin master
 # the destination a push with no refspec or HEAD writes is the branch of its tree
 block	git push
 block	git push origin

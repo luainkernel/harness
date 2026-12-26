@@ -99,7 +99,9 @@ block	git push -f --no-verify origin kept
 pass	git push -f -o ci.skip origin ahead
 pass	git push -f --recurse-submodules check origin ahead
 pass	git push -f --recurse-submodules=check origin ahead
-pass	git push -f --repo origin ahead
+# the word after --repo's value is the remote, so the push names no refspec
+block	git push -f --repo origin ahead
+pass	git push -f --repo upstream origin ahead
 pass	git push -f --no-verify origin ahead
 # a long option git push does not know may take the next word, and a forced push that carries one is not read
 block	git push -f --newopt origin ahead

@@ -2312,8 +2312,8 @@ GIT_PUSH_OPTIONS='all branches mirror delete tags dry-run porcelain force force-
 
 # the words <words> of a git push, read as parse-options reads them: PUSH_OPTS holds each option by the long
 # name it is, a flag of a cluster and the unique prefix of a name included, its value after an =, even the
-# one that took the next word; PUSH_ARGS the words that are no option, the remote and then the refspecs, the
-# value of --repo ahead of them; PUSH_UNKNOWN the first long option it does not know, which may take the
+# one that took the next word; PUSH_ARGS the words that are no option, the remote and then the refspecs, or
+# the value of --repo where there are none; PUSH_UNKNOWN the first long option it does not know, which may take the
 # next word. The value of -o is the next word only where -o ends its cluster
 push_read() {
 	local word name long match value head i n opts=1 repo=
@@ -2348,10 +2348,11 @@ push_read() {
 		else
 			head=${word%%o*}
 			[[ $head == *f* ]] && PUSH_OPTS+=(--force)
+			[[ $head == *d* ]] && PUSH_OPTS+=(--delete)
 			[[ $word == "${head}o" ]] && i=$((i + 1))
 		fi
 	done
-	[ -z "$repo" ] || PUSH_ARGS=("$repo" "${PUSH_ARGS[@]}")
+	[ -z "$repo" ] || [ ${#PUSH_ARGS[@]} -gt 0 ] || PUSH_ARGS=("$repo")
 }
 
 # the CLI as the command, with a verb and what follows it matching the extended regex <rest>
