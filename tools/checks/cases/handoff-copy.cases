@@ -15,5 +15,25 @@ fails	Fetch the release:\n\n```\nscp vm:/srv/out/v1/* .\n```
 fails	Fetch the packages:\n\n```\nrsync -av vm:/srv/out/v1/*.deb .\n```
 silent	Fetch the directory:\n\n```\nscp -r vm:/srv/out/v1 .\n```
 silent	Quoted for your shell:\n\n```\nscp 'vm:/srv/out/v1/*' .\n```
-# what else handoff.sh asks of a step is not read here: whose the write is, and the length of its line
+# several remote operands of one scp or rsync, on one line or continued on the next
+fails	Fetch both:\n\n```\nscp vm:/srv/out/a.pdf vm:/srv/out/b.json .\n```
+fails	Fetch both:\n\n```\nrsync -av vm:/srv/out/a.pdf vm:/srv/out/b.json .\n```
+fails	Fetch both:\n\n```\nscp vm:/srv/out/a.pdf \x5c\n  vm:/srv/out/b.json .\n```
+fails	Fetch both with `scp vm:/srv/out/a.pdf vm:/srv/out/b.json .` on your machine.
+fails	Fetch both:\n\n    scp vm:/srv/out/a.pdf vm:/srv/out/b.json .
+silent	Fetch it, then run it:\n\n```\nscp vm:/srv/img.tar . && docker load -i img.tar && docker run app:v1\n```
+silent	Through the bastion:\n\n```\nscp -J me@bastion:2222 vm:/srv/out/a.pdf .\n```
+silent	Owned by root:\n\n```\nrsync -a --chown=root:root vm:/srv/out/ out/\n```
+silent	One each:\n\n```\nscp vm:/srv/out/a.pdf . && scp vm:/srv/out/b.json .\n```
+silent	Send two:\n\n```\nscp /srv/out/a.pdf /srv/out/b.json vm:/srv/in/\n```
+silent	The scp of vm:/srv/a at 14:50 and of vm:/srv/b ended.
+# a command of scp or rsync of 101 characters, and one of 100
+fails	Run `scp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf .` there.
+fails	Fetch it:\n\n- scp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf .
+fails	Run `cd ~/Downloads && scp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf .` there.
+silent	The scp of vm:/srv/out/report.pdf ended at noon, and the file is on your machine now, beside the figures.
+silent	It said:\n\n```\nrsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1333) [sender=3.2.7]\n```
+fails	Fetch it:\n\n```\nscp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf .\n```
+silent	Fetch it:\n\n```\nscp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf .\n```
+# what else handoff.sh asks of a step is not read here: whose the write is, and the length of a "! " line
 silent	Delete the branch:\n\n```\n! gh api -X DELETE repos/o/r/git/refs/heads/a-branch-with-a-long-name\n```
