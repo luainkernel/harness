@@ -31,3 +31,5 @@ named	tools/checks/cases/signal.cases
 # the parts of several files run at once, and their report comes in the order of the files, each wrong verdict
 # under its line; a part that dies or gives no count is a wrong one
 named	tools/checks/cases/split.cases
+# --list prints each case with what it runs under, those past the first part too, and runs no guard or fixture
+named	tools/checks/cases/list.cases
