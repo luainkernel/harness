@@ -51,7 +51,7 @@ unread() {
 	echo "unanchored: $1, so whether a finding has a line in the diff is not known" >&2
 	exit 2
 }
-[ -n "$number" ] || unread "the command gives no pull request's number right after its verb"
+[ -n "$number" ] || unread "the command names no one pull request by its number or URL"
 
 # the lines a commit, or a compare, changes, read on the side whose own lines open with the sign, a line
 # "<path>\t<line>" for each: its own lines, and the two beside a place where the other side alone has some

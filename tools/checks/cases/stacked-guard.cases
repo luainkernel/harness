@@ -57,6 +57,9 @@ pass	gh pr edit 8 -R github.com/luainkernel/lunatik --base bump
 pass	gh pr edit 8 -R https://user@www.github.com:443/luainkernel/lunatik.git/#readme --base bump
 pass	gh pr edit https://github.com/luainkernel/lunatik/pull/8 -R luainkernel/lua --base bump
 block	gh pr edit https://github.com/luainkernel/lua/pull/8 -R luainkernel/lunatik --base bump
+# the number is that of the URL, whatever follows it there
+pass	gh pr edit https://github.com/luainkernel/lunatik/pull/8/files --base bump
+block	gh pr edit https://github.com/luainkernel/lunatik/pull/9/files --base bump
 pass	gh pr create -R https://github.com/luainkernel/sibling/ --head a --base main --body-file b.md
 pass	gh pr create -R https://github.com/luainkernel/sibling.git --head a --base main --body-file b.md
 block	gh pr create -R git@github.com:luainkernel/sibling.git --head a --base master --body-file b.md

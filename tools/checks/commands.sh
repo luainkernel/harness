@@ -1971,24 +1971,44 @@ GH_CANON=$GH_VALUED'
 				W[++k] = T[j]
 		n = k
 	}
-	# the repository gh pr and gh issue take from the URL argument of a pull request or an issue, over any -R:
-	# the URL of the gh command at i, up to its name, goes after its words as -R, which gh_writes keeps the
-	# last of; gh pr reads only a /pull/ one
-	function gh_url(i,   j, url) {
+	# the words past the verb of a gh pr or gh issue write at i that no option takes and that name a number, bare,
+	# after a `#` or in a URL, of /pull/ alone for gh pr, moved next after the verb as that number for gh_number;
+	# the repository of the first URL goes after the words as -R, over any other, which gh_writes keeps the last of
+	function gh_selector(i,   j, k, m, end, num, url, repo, N, T) {
 		if ((W[i + 1] " " W[i + 2]) !~ /^(pr|issue) (edit|merge|review|comment|close|reopen)$/)
 			return
-		for (j = i + 3; j <= n; j++)
-			if (valued(i, W[j]))
-				j++
-			else if (match(W[j], /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\/(pull|issues)\/[0-9]/)) {
-				url = substr(W[j], 1, RLENGTH)
-				if (W[i + 1] == "pr" && url !~ /\/pull\/[0-9]$/)
-					continue
-				sub(/\/[^\/]+\/[0-9]$/, "", url)
-				W[++n] = "-R"
-				W[++n] = url
-				return
+		for (j = i + 3; j <= n; j++) {
+			if (!end && W[j] ~ /^-./) {
+				end = W[j] == "--"
+				T[++k] = W[j]
+				if (valued(i, W[j]) && j < n)
+					T[++k] = W[++j]
+				continue
 			}
+			num = W[j]
+			sub(/^#/, "", num)
+			url = ""
+			if (match(W[j], /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\/?#]+\/[^\/?#]+\/[^\/?#]+\/(pull|issues)\/[0-9]+/) &&
+			    (W[i + 1] == "issue" || substr(W[j], 1, RLENGTH) ~ /\/pull\/[0-9]+$/)) {
+				url = num = substr(W[j], 1, RLENGTH)
+				sub(/.*\//, "", num)
+				sub(/\/[^\/]+\/[0-9]+$/, "", url)
+			}
+			if (num !~ /^[0-9]+$/)
+				T[++k] = W[j]
+			else {
+				N[++m] = num
+				repo = repo != "" ? repo : url
+			}
+		}
+		for (j = 1; j <= m; j++)
+			W[i + 2 + j] = N[j]
+		for (j = 1; j <= k; j++)
+			W[i + 2 + m + j] = T[j]
+		if (repo != "") {
+			W[++n] = "-R"
+			W[++n] = repo
+		}
 	}
 	# the path the endpoint s names, relative to the API as gh spells it, read wider than GitHub
 	# reads it, so no spelling GitHub routes to a path reads as another: the scheme and the host of a
@@ -2058,7 +2078,7 @@ GH_CANON=$GH_VALUED'
 			cwd = W[n] ~ /^--cwd=/ ? W[n--] : "" # no word of gh, so it is read past them
 			gh_order(i)
 			gh_flags(i)
-			gh_url(i)
+			gh_selector(i)
 			if (cwd != "")
 				W[++n] = cwd
 		}
@@ -2927,7 +2947,8 @@ gh_hidden() {
 	done
 }
 
-# the issue or pull request the gh write <post> targets, by its number; nothing when it names none
+# the issue or pull request the gh write <post> targets, by its number, which GH_CANON puts next after the verb of
+# gh pr and gh issue however the command names it; nothing when it names none or several
 gh_number() {
 	printf '%s\n' "$1" | awk '
 	$2 == "api" {
@@ -2938,7 +2959,7 @@ gh_number() {
 		}
 		exit
 	}
-	$4 ~ /^[0-9]+$/ {
+	$4 ~ /^[0-9]+$/ && $5 !~ /^[^-]/ {
 		print $4
 	}' | head -n 1
 }
