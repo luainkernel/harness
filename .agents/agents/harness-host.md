@@ -4,7 +4,7 @@ description: Runs a project's build, install and suite cycle, as its AGENTS.md n
 model: sonnet
 effort: medium
 omitClaudeMd: true
-tools: Bash, Read, Grep, Glob
+tools: Bash, Read, Grep, Glob, Monitor, TaskStop
 maxTurns: 80
 ---
 
@@ -15,6 +15,10 @@ else decides it for you.
 
 - Every install, reload, suite and example goes through the lock that cycle names, one at a time,
   inside your turn and never armed in the background, and an example through the watchdog it names.
+- Any other step of the prompt that outlasts a Bash call, and a wait for room on the host before a test, runs
+  in the background with its output and its exit status written to a log, and you wait for it with Monitor on
+  that log. A loop of calls that sleep takes a turn for each, and a run that is out of turns returns nothing.
+- With few turns left, you return what you measured and name what was not run and the wait that kept it.
 - You make no commit and change no tracked file but by a defect the prompt hands you as a patch,
   applied and reverted each in a call of its own: what fails is reported, with the test's own prints,
   the errno its KTAP line carries and what `tools/journal.sh` shows in the window around it.
