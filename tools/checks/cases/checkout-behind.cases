@@ -59,4 +59,68 @@ silent	.
 # cwd: layerdirty
 named	--level .
 named	.
+# a run in flight of a session of the checkout holds it: --level moves nothing, so the script prints the same line, which
+# names the run, with --level, without it and with it again. The run is one launched before a /clear, then one of another
+# session, then a background subagent
+# env:
+# env: BASH_ENV=../cleared.run
+# cwd: cleared
+# env: ONLY=checkout-behind: cleared is 1 commit behind origin/master, held by a run in flight: wf_a; git -C cleared merge --ff-only origin/master brings it level once no run is in flight
+named	--level .
+named	.
+named	--level .
+# env:
+# env: BASH_ENV=../other.run
+# cwd: other
+# env: ONLY=checkout-behind: other is 1 commit behind origin/master, held by a run in flight: wf_a; git -C other merge --ff-only origin/master brings it level once no run is in flight
+named	--level .
+named	.
+named	--level .
+# env:
+# env: BASH_ENV=../agent.run
+# cwd: agent
+# env: ONLY=checkout-behind: agent is 1 commit behind origin/master, held by a run in flight: ab1; git -C agent merge --ff-only origin/master brings it level once no run is in flight
+named	--level .
+named	.
+named	--level .
+# the mount HEAD was fast-forwarded past stays where it is, and its line names the run
+# env:
+# env: BASH_ENV=../lagging.run
+# cwd: lagging
+# env: ONLY=checkout-behind: lagging/harness holds SHA, and HEAD points the mount at SHA, held by a run in flight: wf_a; git -C lagging submodule update --init --recursive harness checks it out once no run is in flight
+named	--level .
+named	--level .
+named	.
+# the caller's own run, which has an agent of the label --own gives, does not hold, and another label's does
+# env:
+# env: BASH_ENV=../caller.run
+# cwd: caller
+# env: ONLY=checkout-behind: caller is 1 commit behind origin/master, held by a run in flight: wf_a; git -C caller merge --ff-only origin/master brings it level once no run is in flight
+named	--level --own land:8 .
+# env: ONLY=checkout-behind: caller was 1 commit behind origin/master; fast-forwarded to it: reread what this session read from it before this line
+named	--level --own land:7 .
+# env: ONLY=
+silent	.
+# a run whose end the session after the /clear holds, and one of a dead session, its files no longer written, hold nothing
+# env:
+# env: BASH_ENV=../ended.run
+# cwd: ended
+# env: ONLY=checkout-behind: ended was 1 commit behind origin/master; fast-forwarded to it: reread what this session read from it before this line
+named	--level .
+# env: ONLY=
+silent	.
+# env:
+# env: BASH_ENV=../dead.run
+# cwd: dead
+# env: ONLY=checkout-behind: dead was 1 commit behind origin/master; fast-forwarded to it: reread what this session read from it before this line
+named	--level .
+# env: ONLY=
+silent	.
+# the line of a checkout that has a tracked file changed and is held by a run in flight names both
+# env:
+# env: BASH_ENV=../changed.run
+# cwd: changed
+# env: ONLY=checkout-behind: changed is 1 commit behind origin/master and has 1 tracked file changed, held by a run in flight: wf_a; git -C changed merge --ff-only origin/master brings it level once it has neither and no run is in flight
+named	--level .
+named	.
 

@@ -130,7 +130,7 @@ merge, where section 0 sets it (status), the merge through its \`merge\` route (
 the commit the merge put on the trunk, where the pull request is the harness's own and section 5's first
 paragraph says so (merge-status), the retarget and ready of each pull request based on the branch (retarget),
 their restack (restack), the \`delete-branch\` route (delete-branch) and, after \`git -C ${TREE} fetch -q origin\`, the
-fast-forward of the checkout with its mounts, \`bash ${H}tools/checks/checkout-behind.sh --level ${TREE}\`, whose line
+fast-forward of the checkout with its mounts, \`bash ${H}tools/checks/checkout-behind.sh --level --own land:${a.pr} ${TREE}\`, whose line
 your step's printed carries: a checkout it leaves where it stands, for what holds it, is not a stop (checkout). The bump, section 5's rest, the memory and the report are
 the session's, and you run none of them.
 
