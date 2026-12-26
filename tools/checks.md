@@ -73,6 +73,7 @@ its hooks too, from the workspace's top:
 - `fixup-guard.sh`: a pull request reaches the maintainer's first review squashed, so it does not open with a fixup!, amend! or squash! commit on its head
 - `implement-guard.sh`: an implementation is written by implement-issue's agents, so its implementer and its review are not the session's (the implement-issue skill, "Launching agents")
 - `leak-guard.sh`: a push publishes the commit messages and the branch name along with the tree, and machine-leak.sh, which the commit gate runs over the files, reads neither
+- `lua-style-guard.sh`: a push of a project that sets the luastyle key adds no Lua style finding
 - `luals-guard.sh`: a push does not publish a name lua-language-server reads as a slip on a line the branch added
 - `lunatik-lock.sh`: one lunatik operation at a time
 - `memory-guard.sh`: a lesson kept in one assistant's notes is one the next contributor pays for again, and a session wrote one into its Claude Code memory, a file under .claude/projects/<project>/memory/, and not into the tree

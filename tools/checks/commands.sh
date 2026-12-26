@@ -2159,6 +2159,15 @@ joined() {
 	}'
 }
 
+# the commands <cmds>, words' of the hook input <input>, behind those of them that may run before a push though
+# written after it, their pushes aside: a substitution's command, and in a loop or a function any
+with_ahead() {
+	local ahead=$2
+	printf '%s\n' "$2" | grep -Eqx 'done|\}' || ahead=$(joined "$1" | sed -n 's/^\$\t//p')
+	printf '%s\n' "$ahead" | grep -Ev "$GIT_COMMAND push( |\$)"
+	printf '%s\n' "$2"
+}
+
 # the first command that may be a git push whose words the shell writes over, printed with its quotes taken
 # off, a status of 0 where there is one: git with the field push and a word shell_commands marks, or a command
 # whose program is marked, as a lead word's or a shell's option leaves it, and whose words name push. The word

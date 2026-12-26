@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory lua-style-guard.fixture.sh builds, which is no checkout
+# env: CLAUDE_PROJECT_DIR=tree
+
+# a finding of lua-style.sh that the branch adds, and one of the project's checker alone
+block	git -C wt_adds push origin HEAD
+block	git -C wt_own push origin HEAD
+# what the trunk carries does not refuse the push: in a file that grows, whose line and count move, on a line the
+# branch edits and under a new name
+pass	git -C wt_clean push origin HEAD
+pass	git -C wt_touched push origin HEAD
+pass	git -C wt_renamed push origin HEAD
+# a second finding of a kind the trunk holds once, and one a renamed file gains
+block	git -C wt_second push origin HEAD
+block	git -C wt_renamedadds push origin HEAD
+# a block a new script copies from the one beside it
+block	git -C wt_copied push origin HEAD
+# what the project's vendored key names is not read, nor a file that is no Lua, and a script with no extension is
+pass	git -C wt_vendored push origin HEAD
+pass	git -C wt_source push origin HEAD
+block	git -C wt_script push origin HEAD
+
+# each commit a push names is read, and HEAD where it names none; a deletion publishes none
+block	git -C wt_clean push origin adds
+block	git -C wt_clean push origin +adds:refs/heads/topic
+block	git -C wt_clean push origin clean adds
+pass	git -C wt_adds push origin clean
+pass	git -C wt_clean push origin :adds
+pass	git -C wt_adds push origin --delete adds
+# each push of the command is read
+block	git -C wt_adds push && git -C wt_clean push
+block	git -C wt_clean push && git -C wt_adds push
+pass	git -C wt_clean push && git -C wt_touched push
+# the hook runs before the call, so a push after a git that may move HEAD there is refused, one by an alias too, and
+# one after a read or after a git in another repository is read
+block	git -C wt_clean commit -qm x && git -C wt_clean push
+block	git -C wt_clean checkout -q adds; git -C wt_clean push
+block	git -C wt_clean ci -qm x && git -C wt_clean push
+pass	git -C wt_clean log -1 && git -C wt_clean push
+pass	git -C other commit -qm x && git -C wt_clean push
+# a git a substitution or a loop holds may run before a push written ahead of it
+block	x=$(git -C wt_clean checkout -q adds) && git -C wt_clean push
+block	for i in 1 2; do git -C wt_clean push; git -C wt_clean commit -qm x; done
+# a fetch that writes a branch moves what a push of it publishes, one of a remote or a URL alone does not
+block	git -C wt_clean fetch . +adds:refs/heads/topic && git -C wt_clean push origin topic
+pass	git -C wt_clean fetch origin && git -C wt_clean push
+pass	git -C wt_clean fetch https://example.invalid/r.git master && git -C wt_clean push
+
+# the marker lifts as an assignment before the push, and as nothing else
+pass	STYLE_OK=1 git -C wt_adds push
+block	STYLE_OK=0 git -C wt_adds push
+block	STYLE_OK=1 git -C wt_adds push; git -C wt_adds push
+block	git -C wt_adds push # STYLE_OK=1
+
+# a push is read in the tree it runs in, past a cd, a -C and a --git-dir
+block	git -C tree push
+block	cd tree && git push
+block	cd tree/lib && git push
+block	cd wt_adds && git push
+block	git --git-dir=tree/.git push
+pass	cd wt_clean && git push
+pass	git push
+# cwd: tree
+block	git push
+block	git  push
+block	git\tpush
+block	git -C . push
+block	git -c k=v push
+block	git pu''sh
+block	git pu$'s'h
+block	git pu$'\x5cx73'h
+block	git pu$"s"h
+block	git pu\x5c\nsh
+block	git -C ../wt_adds push
+pass	git -C ../wt_clean push
+pass	git -C .. push
+pass	git commit -m 'git push'
+pass	git status
+# cwd: wt_adds
+block	git push
+# cwd: wt_clean
+pass	git push
+block	git -C ../tree push
+# cwd:
+
+# a directory the guard cannot know is read as the project, which is on a branch that adds a finding
+block	cd "$elsewhere" && git push
+block	cd "$elsewhere" && git -C x push
+
+# no checker of a tree that is not the session's project runs: another repository is not read, and a worktree
+# is read by the project's checker and not the one its own files hold
+pass	git -C other push
+pass	cd other && git push
+pass	git -C planted push
+
+# a finding the trunk carries does not refuse the push where the script it names moves
+# env:
+# env: CLAUDE_PROJECT_DIR=shared
+pass	git -C shared push
+
+# the key: yes counts lua-style.sh alone, no key holds no push, and a checker the project does not hold
+# refuses it
+# env:
+# env: CLAUDE_PROJECT_DIR=only
+block	git -C only push
+pass	git -C only_banned push
+# env:
+# env: CLAUDE_PROJECT_DIR=plain
+pass	git -C plain push
+# env:
+# env: CLAUDE_PROJECT_DIR=missing
+block	git -C missing push
+
+# a push with no refspec under a configuration that says what it publishes is refused, one that names it is read
+# env:
+# env: CLAUDE_PROJECT_DIR=mapped
+block	git -C mapped push
+pass	git -C mapped push origin work
+
+# a push with no merge base with the trunk has nothing to be read against, and is refused
+# env:
+# env: CLAUDE_PROJECT_DIR=untrunked
+block	git -C untrunked push
+
+# git runs no program that a configuration names
+# env:
+# env: CLAUDE_PROJECT_DIR=fsmonitor
+pass	git -C fsmonitor push
+# env:
+# env: CLAUDE_PROJECT_DIR=hooks
+pass	git -C hooks push
+
