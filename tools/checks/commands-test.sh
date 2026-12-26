@@ -15,10 +15,10 @@
 # call with a byte that is no UTF-8, which gawk warns of in that locale. A gh that answers nothing
 # stands first in PATH.
 #
-# It also holds the end of a substitution, as shell_commands reads it, to the end that the bash of
-# the host gives it. Each case runs under bash, each echo of a label Ln in a substitution that x
-# takes, or past it. shell_commands then reads the case under the awk of the host, and under mawk
-# where it is installed. A case marked same is read as bash runs it: each label inside the
+# It also holds the end of a substitution and of a double quote, as shell_commands reads them, to the
+# end that the bash of the host gives it. Each case runs under bash and echoes each label Ln in a substitution
+# that x takes, past it, or past a double quote. shell_commands then reads the case under the awk of the host,
+# and under mawk where it is installed. A case marked same is read as bash runs it: each label inside the
 # substitution is read with the $ of a command whose output a command takes, and each other label
 # with none. A case marked over is one that the reader is not sure of, or reads more of than bash
 # runs: each label that bash prints past the substitution is read with no $, and each other label
@@ -183,6 +183,21 @@ over	x=$(cat <<EOF\nEO\\\nF echo L1); echo L2	502
 over	x=$( (cat <<EOF\n)\nEOF\necho L1) ); echo L2
 over	x=$(echo case; echo L1); echo L2
 over	x=$(case a in b|a) echo L1;; *) echo L3;; esac); echo L2
+same	: \"${x#\"'\"}\"; echo L1; : \"'\" #\"
+same	: \"${x:-\"'\"}\"; echo L1; : \"'\" #\"
+same	: \"${x#'\"'}\"; echo L1; : \"'\" #\"
+same	: \"${x/\"'\"/a}\"; echo L1; : \"'\" #\"
+same	: \"${x,'\"'}\"; echo L1; : \"'\" #\"
+same	x=\"${y#'`'}$(echo L1)\"; echo L2
+same	false && : \"$${\"; echo L1; : \"}\"
+same	bash --posix -c ': \"${x:-'\\''}\"; echo L1'
+same	sh -c ': \"${x:-'\\''}\"; echo L1; : \"${y:-'\\''}\"'
+same	bash --posix -c 'a=b; : \"${!a:-'\\''}\"; echo L1; : \"${a[1]-'\\''}\"'
+over	sh -c ': \"${x:-<(}\"; echo L1; : \")}\"'
+over	sh -c ': \"$[\"; echo L1; : \"]\"'
+over	sh -c ': \"${x#<(}\"; echo L1'
+same	sh -c ': ${z:-\"${a:-'\\''}\"}; echo L1; : \"${b:-'\\''}\"'
+same	y=a; : \"${y#'\"'}\"; : '}\"; echo L1'
 CASES
 
 # the place shell_commands prints with a fourth argument, which a project that mounts the harness reads:
@@ -222,6 +237,7 @@ while IFS=$'\t' read -r want text option; do
 	[ -z "$mawk" ] || placed "$want" "$text" "$scratch/mawk" "$option"
 done <<'PLACES'
 [/s][]git push	git push
+[][?]echo ${x#'$('} y; [][?]}" y	echo \"${x#'$('}\" y
 [/s][]cd x; [/s/x][]git push	cd x && git push
 [/s][]cd x; [/s][]git push	(cd x); git push
 [/s][]cd x; [/s/x][]git push	(cd x && git push)
