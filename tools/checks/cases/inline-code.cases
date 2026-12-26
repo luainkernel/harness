@@ -108,4 +108,10 @@ silent	log "! python3 -c 1" "{ python3 -c 1 }" "timeout 5 python3 -c 1"
 silent	grep -c python3 "$log" <<EOF\nx\nEOF
 silent	command -v python3 > /dev/null || cat <<EOF\nno python3\nEOF
 silent	cat > "$probe" <<EOF\nimport os\nEOF
+# a heredoc piped to an interpreter with another command after it on the line, and a case pattern or an
+# assignment that only holds an interpreter's name
+fails	cat <<EOF | python3 || exit 1\nimport os\nEOF
+fails	cat <<EOF | python3; echo\nimport os\nEOF
+silent	case $x in lua|python3|ruby) cat <<EOF ;; esac\nx\nEOF
+silent	PYTHON=/usr/bin/python3; cat <<EOF\nx\nEOF
 # file:

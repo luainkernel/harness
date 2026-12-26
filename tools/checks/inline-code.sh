@@ -61,15 +61,15 @@ for file in "$@"; do
 		# an interpreter given - or no script reads its code from stdin; with the - it is matched after any word,
 		# as in ssh host python3 -, and without it only where a command opens
 		given = "(" lead "|[[:space:]])" interp flags "[[:space:]]+-"
-		stdin = given "([[:space:]]|$)|" lead interp flags "[[:space:]]*($|[0-9&]*[<>])"
+		stdin = given "([[:space:]]|$)|" lead interp flags "[[:space:]]*($|[;&]|[|][|[:space:]]|[0-9]*[<>])"
 		# the same from a here-string of the same command
 		same = "([^;|&]|&[0-9])*<<<"
 		herestring = given "[[:space:]]" same "|" lead interp flags "[[:space:]]*<<<"
 		target = "(>>?[[:space:]]*|(^|[;|&(])[[:space:]]*tee" flags "[[:space:]]+)[^[:space:]<>|;&]*\\.(lua|py|pl|rb|js|c)[\"\047]?([[:space:]]|$)"
 	}
-	# a name after its path, the two bare or between double quotes
+	# a name after its path, the two bare or between double quotes; no = in a bare path, so an assignment is no command
 	function spelled(name) {
-		return "(([^[:space:]]*/)?" name "|\"([^[:space:]\"]*/)?" name "\")"
+		return "(([^[:space:]=]*/)?" name "|\"([^[:space:]\"]*/)?" name "\")"
 	}
 	# the line of the file L holds at pos
 	function at(pos,   k) {
@@ -116,14 +116,14 @@ for file in "$@"; do
 	# the interpreter the command at pos..pos+len runs, in name; returns where its name starts
 	function interpreter(pos, len,   m, p) {
 		m = substr(L, pos, len)
-		match(m, "(^|[[:space:];|&(`/\"])" names "\"?([[:space:]]|$)")
+		match(m, "(^|[[:space:];|&(`/\"])" names "\"?([[:space:];|&<>]|$)")
 		name = substr(m, RSTART, RLENGTH)
 		p = RSTART
 		if (name ~ /^[[:space:];|&(`\/"]/) {
 			name = substr(name, 2)
 			p++
 		}
-		sub(/"?[[:space:]]?$/, "", name)
+		sub(/"?[[:space:];|&<>]?$/, "", name)
 		return pos + p - 1
 	}
 	delimiter != "" {
