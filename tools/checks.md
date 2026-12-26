@@ -237,7 +237,8 @@ The `tests` key of a project is not what the guard reads its tests by, since it 
 suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
 A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no workflow run and it declares the gate's line, the `gate` key of its
-harness.conf (`project.sh`): a comment of the posting account that names the head holds that line.
+harness.conf (`project.sh`): a comment of the posting account that names the head holds that line, and a line
+that names a head counts for that head alone.
 Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
 the classifier refused the session's `MERGE_OK=1` merge after his "ok". A judged repository

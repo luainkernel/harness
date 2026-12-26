@@ -57,7 +57,8 @@
 #              worked in (usage.sh --session)
 #   limit_date the day limit was read, which the header names
 #   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
-#              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key
+#              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key.
+#              A line that names a commit counts for that head alone
 #   queue      the file that holds the project's queue, a path from its root: where it names one, a reply that
 #              says why a turn that merged launched nothing passes only in a turn that read it (merge-idle.sh)
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its
@@ -310,6 +311,19 @@ project_conf() {
 		fi
 	fi
 	cat "$conf" 2> /dev/null | project_value "$1"
+}
+
+# whether the text <text> names the commit <sha>, whole or cut at seven digits or more, exiting 1 where it names
+# another alone and 2 where it names none: a word of hex digits, a UUID's aside, is a commit where it has forty, or a
+# letter and a digit, since one of digits alone may be a count
+project_names() {
+	local word other=2
+	while IFS= read -r word; do
+		[[ $word =~ ^[0-9a-f]{7,40}$ ]] || continue
+		[[ $1 != "$word"* ]] || return 0
+		[[ ${#word} -lt 40 && ! $word =~ [0-9][a-f]|[a-f][0-9] ]] || other=1
+	done < <(sed -E 's/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/ /g' <<< "${2,,}" | grep -oE '[0-9a-z]+')
+	return $other
 }
 
 # whether <regex> is an extended regex bash compiles: one that is not matches nothing and reads as naming no path

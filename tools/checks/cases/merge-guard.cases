@@ -471,6 +471,18 @@ block	gh pr merge 302 --rebase
 # env: CASES_NEW=
 # env: BASH_ENV=
 # cwd:
+# a line of the gate that names a head, whole or cut, counts for that head alone, whatever the key says of it, the head
+# of the change among others it names; one that names none counts as it did, a count, a date and a UUID being none
+pass	gh api -X PUT repos/example/headed/pulls/410/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/411/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/412/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/413/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/414/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/415/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/416/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/417/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/418/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/419/merge -f merge_method=rebase
 # what the tools key of the repository merged into names is its code and not the harness, and the checkout the session
 # runs in names nothing of another repository; a key that is no regex refuses
 block	gh api -X PUT repos/example/tooled/pulls/400/merge -f merge_method=rebase

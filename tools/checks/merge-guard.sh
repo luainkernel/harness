@@ -17,7 +17,8 @@
 # refuses. What the tools key there names is the repository's own code and not the harness.
 # A repository whose CI runs no job, which declares a gate key, passes where its head has no
 # workflow run on a comment of the posting account that names the head and holds a line the key matches, the
-# one its local gate prints on a pass, as one of the harness's own repository does with no key on the line
+# one its local gate prints on a pass, which counts for the head it names alone where it names one,
+# as one of the harness's own repository does with no key on the line
 # local-gate.sh prints over that head. A repository that declares judged=yes, where the maintainer ordered
 # the session's harness pull requests merged on its own evaluation, passes on a comment of the posting
 # account that names the head, on a pull request of that account labelled harness or of the harness's own
@@ -188,15 +189,25 @@ naming() {
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names
 # the head <sha> and holds a line that the gate key of its harness.conf, $declared, matches, or, where it has no
 # such key, the one local-gate.sh prints on a pass over <sha> in the harness's own repository, and the ERE after
-# <repo> on a line of $HARNESS_LOCAL_GATES in another
+# <repo> on a line of $HARNESS_LOCAL_GATES in another. A line that names a head, from the match on or, where that
+# names none, before it, counts for that head alone
 gated() {
-	local gate
+	local gate line passed of
 	gate=$(project_value gate <<< "$declared")
 	[ -n "$gate" ] || [ "${1,,}" != "$(project_repo "$(harness_root)" | tr '[:upper:]' '[:lower:]')" ] ||
 		gate="^local-gate: passed at $4: cases ([0-9]+) of \\1\$"
 	[ -n "$gate" ] || gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '
 		NF > 1 && tolower($1) == tolower(repo) { sub(/^[^ \t]+[ \t]+/, ""); print; exit }')
-	[ -n "$gate" ] && naming "$@" | grep -qE -- "$gate"
+	[ -n "$gate" ] || return
+	while IFS= read -r line; do
+		[[ $line =~ $gate ]] || continue
+		passed=${BASH_REMATCH[0]}${line#*"${BASH_REMATCH[0]}"}
+		project_names "$4" "$passed"
+		of=$?
+		[ $of -ne 2 ] || { project_names "$4" "$line"; of=$?; }
+		[ $of -eq 1 ] || return 0
+	done <<< "$(naming "$@")"
+	return 1
 }
 
 # whether the pull request <number> of the repository <repo> carries the label harness

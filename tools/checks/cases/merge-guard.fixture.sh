@@ -87,8 +87,13 @@
 # their heads so too, each carrying the agent-review status, are asked of example/tooled, whose harness.conf names
 # tools/deploy.sh under tools and of which tooled/ is a checkout with that key, of example/untooled, which declares
 # none, and of example/badtools, whose tools is no regex: #400 changes tools/deploy.sh beside a check, #401 the check
-# alone and #402 a file named harness, which is no submodule. new/ is a checkout
-# of example/new. Under replaced/, a checkout of example/replaced whose
+# alone and #402 a file named harness, which is no submodule. #410 to #419, their heads so too, change a check
+# of example/headed, whose gate key matches a line of my-gate that may name a head, their heads with no
+# workflow run and a comment naming each above a gate's line: #410's names its head, #411's the one of #410,
+# #412's another cut at nine, #413's its own beside its base, #414's the one of #410 in the prose before the
+# match and its own in it, #415's none and #416's a count, a date and a UUID, #417 holds the line of #410 and
+# one of its own, #418 names another before the match, and #419 its own there and the one of #410 in the match.
+# new/ is a checkout of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
 # repository example/gone. master.json, other.json and nobase.json are the bodies
@@ -140,6 +145,16 @@ commented 216 "local-gate: passed at $(head_of 216): cases 12 of 12"
 for n in 212 213 214 217; do
 	commented $n 'The defect before and the case after'
 done
+commented 410 "my-gate: passed at $(head_of 410)"
+commented 411 "my-gate: passed at $(head_of 410)"
+commented 412 'my-gate: passed at 0a1b2c3d4'
+commented 413 "my-gate: passed at $(head_of 413) over $(head_of 410)"
+commented 414 "after $(head_of 410), my-gate: passed at $(head_of 414)"
+commented 415 'my-gate: passed'
+commented 416 'my-gate: passed 1234567 cases on 2026-12-25, run 0d1f2a3b-0c1d-4e5f-8a9b-0c1d2e3f4a5b'
+commented 417 "my-gate: passed at $(head_of 410)"$'\n'"my-gate: passed at $(head_of 417)"
+commented 418 '0a1b2c3d4: my-gate: passed'
+commented 419 "$(head_of 419) rewords what my-gate: passed at $(head_of 410) read"
 mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
 # the mount at the commit #58 to #66 pin: the scripts that write the settings and the CLAUDE.md, and one hook
 cp "$harness"/tools/{settings,claude-md}.sh pin/tools/ && cp "$harness"/tools/checks/{project,hooks}.sh pin/tools/checks/ || exit 1
@@ -214,6 +229,7 @@ declared() {
 		*repos/example/workspace/contents/.agents/projects/project/harness.conf\ *)
 			[ -n "$CASES_OWN" ] || absent
 			echo replaces=merge ;;
+		*repos/example/headed/contents/*) echo 'gate=my-gate: passed' ;;
 		*repos/example/tooled/contents/*) echo 'tools=^tools/deploy[.]sh$' ;;
 		*repos/example/badtools/contents/*) echo 'tools=^(tools/' ;;
 		*repos/example/unread/contents/*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
@@ -225,7 +241,7 @@ case "$*" in
 	# the repository gh fills the placeholders of an endpoint with, by the origin of the directory it runs in
 	'api repos/{owner}/{repo} --jq .full_name'|'api repos/:owner/:repo --jq .full_name')
 		git remote get-url origin 2> /dev/null | sed 's#^https://github.com/##; s#\.git$##' | grep . || echo example/session ;;
-	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *|*/pulls/40[0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
+	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *|*/pulls/4[01][0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;
 	*/pulls/303/files*) printf '[%s, %s, %s, %s, %s, %s, %s, %s]\n' "$(file modified tools/checks/new.sh)" \
@@ -239,7 +255,10 @@ case "$*" in
 	*/pulls/400/files*) printf 'tools/deploy.sh\ntools/checks/cases.sh\n' ;;
 	*/pulls/401/files*) echo tools/checks/cases.sh ;;
 	*/pulls/402/files*) echo harness ;;
-	*/pulls/40[0-9]/commits*) echo 'checks: name a case' ;;
+	*/pulls/41[0-9]/files*) echo tools/checks/cases.sh ;;
+	*/issues/41[0-9]/comments*) n=${*#*/issues/}; comments "$@" < "@DIR@/../${n%%/*}.json" ;;
+	*/actions/runs\?head_sha=41[0-9]41[0-9]*) ;;
+	*/pulls/4[01][0-9]/commits*) echo 'checks: name a case' ;;
 	*/git/trees/402402*) ;;
 	*/pulls/311/files*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/pulls/30[0-9]/commits*|*/pulls/31[01]/commits*) echo 'checks: name a case' ;;
