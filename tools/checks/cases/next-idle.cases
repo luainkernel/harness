@@ -6,6 +6,8 @@ fails	- Atualização dos guias, minha próxima tarefa: entram os estados.
 fails	O próximo trabalho é a atualização dos guias.
 fails	The next task is the guides' update.
 fails	Agora faço a atualização dos guias.
+fails	O próximo item não espera nada.
+fails	The next step is not blocked.
 # a line that says what the item waits for
 silent	O próximo trabalho, a atualização dos guias, espera D576.
 silent	The next task waits for the lab.

@@ -2,14 +2,26 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Sourced by the checks that read in a reply that a run is in flight, idle.sh, queue-idle.sh and merge-idle.sh:
-# the words a reply says it in, a pattern of grep -iE, and `affirmed`, which prints its standard input with each
-# of them that a negation denies taken out, as in `nada em voo` and `nothing is running`.
+# Sourced by the checks that read in a reply that a run is in flight, idle.sh, queue-idle.sh, merge-idle.sh and
+# orders.sh, or that an item waits, next-idle.sh and orders.sh: `flight` and `waits`, the words a reply says each
+# in, patterns of grep -iE; `goes_on`; and `affirmed`, which prints its standard input with each word of `flight`
+# that a negation denies or a past tense ends taken out, as in `nada em voo`, `nothing is running` and `o que
+# estava rodando`, and each wait a negation denies, as in `nada mais espera você` and `no longer blocked`.
 
 flight='\b(rodando|em (andamento|execução|voo|curso)|running|in (flight|progress))\b'
+holds='\b(esper|aguard|a?wait|blocked\b|bloquead|depend)'
+waits="\bD[0-9]+\b|$holds|\b(quando|assim que|when|once)\b"
 
 # `no` takes its noun, since `no host` is Portuguese for `on the host`
 affirmed() {
-	sed -E "s/\b((nada|nenhuma?|nothing)( +[^ .!?;,:]+){0,3}|no (runs?|workflows?)( (is|are))?) +$flight//gI"
+	local nothing='(nada|nenhuma?|nothing)( +[^ .!?;,:]+){0,3}'
+	sed -E -e "s/\b($nothing|no (runs?|workflows?)( (is|are))?|estavam?|was|were) +$flight//gI" \
+		-e "s/\b($nothing|n(ã|a)o( +est(á|a))?( +mais)?|not|no longer|sem) +$holds//gI"
+}
+
+# whether the reply in <file> leaves work going on: a run it says is in flight, or the clear notice, which names
+# the runs and leaves the rest to the hand-off
+goes_on() {
+	grep -qiE "THE SESSION CAN BE CLEARED|$flight" <(affirmed < "$1")
 }
 
