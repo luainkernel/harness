@@ -300,6 +300,17 @@ the shell does, so a redirection, a variable that names the endpoint and a quote
 holds, a `gs merge` of `gh stack alias`, `gh repo sync`, `gh pr update-branch` on a pull request whose head is the
 trunk, and a client other than `gh` and `curl`, whose writes `pr-body-guard.sh` refuses.
 
+## What no check holds
+
+An effect of code that an issue, a body or a run's report states, a suite that fails, a merge that conflicts, a
+release held, is read at its source in the turn or said as unchecked (`AGENTS.md`, what a text says), and no hook
+refuses a reply for it. A check that reads the words of a reply and the calls of its turn cannot tell the relayed
+claim from a sound reply, so most of what it refuses is sound. The words of an effect are those of a session's
+report of its own run, and of a run's return. Whether a claim is a text's, or one the session read or ran in an
+earlier turn, is not in the turn's calls, and neither is whether a call read the code the claim is about: a turn
+that reads an issue nearly always reads some file or runs a command besides, so a check that asks for a turn with no
+such call passes the relay. One that asks for a read of a source file by its path refuses reports of runs.
+
 ## Claude Code's wiring
 
 How Claude Code reaches the harness: its imports, its hooks and its settings.
