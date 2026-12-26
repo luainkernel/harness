@@ -1884,14 +1884,17 @@ GH_VALUED='
 	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
 	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
 	# its verb gives them a value, since another verb reads each as a switch, and so --comment of a close
-	# or a reopen, --reason and --duplicate-of of gh issue close, and the long ones of gh pr create, edit and
-	# merge and of gh issue edit
+	# or a reopen, --reason and --duplicate-of of gh issue close, --attach of gh pr and gh issue, and the long
+	# ones of their create and edit, of gh pr merge and of gh release create and edit
 	function valued(i, o,   v) {
 		if (W[i + 1] == "api")
 			return o ~ /^-([XfFHqtp]|-(method|field|raw-field|header|jq|template|preview|hostname|cache|input))$/
 		v = W[i + 1] " " W[i + 2]
 		if (v ~ / (close|reopen)$/ && o == "--comment" || v == "issue close" && o ~ /^--(reason|duplicate-of)$/ ||
-			v ~ /^pr (create|new)$/ && o ~ /^--(assignee|label|milestone|project|recover|reviewer|template)$/ ||
+			v ~ /^(pr|issue) / && o == "--attach" ||
+			v ~ /^(pr|issue) (create|new)$/ &&
+			o ~ /^--(assignee|blocked-by|blocking|label|milestone|parent|project|recover|reviewer|template|type)$/ ||
+			v ~ /^release (create|new|edit)$/ && o ~ /^--(discussion-category|notes-start-tag|tag|target)$/ ||
 			v == "pr merge" && o ~ /^--(author-email|match-head-commit)$/ ||
 			v ~ /^(pr|issue) edit$/ &&
 			o ~ /^--(milestone|parent|type|(add|remove)-(assignee|label|project|reviewer|blocked-by|blocking|sub-issue))$/)
@@ -1928,15 +1931,19 @@ GH_CANON=$GH_VALUED'
 	}
 	# gh, as pflag, reads a cluster of short options up to the first that takes a value, which takes the
 	# rest of the word past one =, or else the next word: each option of the gh command at i becomes a
-	# word of its own and its value the next, so -iF=b reads as -i -F b
-	function gh_flags(i,   j, k, c, v, m, at, T) {
+	# word of its own and its value the next, so -iF=b reads as -i -F b. A word that opens with - past a -- is
+	# no option of a write, and is left out where a reader would take it for one
+	function gh_flags(i,   j, k, c, v, m, at, T, end) {
 		for (j = i + 2 + (W[i + 1] != "api"); j <= n; j++)
-			if (W[j] !~ /^-./) {
+			if (end && W[j] ~ /^-./ && W[i + 1] ~ /^(api|pr|issue|release)$/)
+				continue
+			else if (W[j] !~ /^-./) {
 				T[++m] = W[j]
 				at = at ? at : m
 			}
 			else if (W[j] ~ /^--/) {
 				T[++m] = W[j]
+				end = end || W[j] == "--"
 				if (valued(i, W[j]) && j < n)
 					T[++m] = W[++j]
 			}
@@ -1976,12 +1983,11 @@ GH_CANON=$GH_VALUED'
 	# the words past the verb of a gh pr or gh issue write at i that no option takes and that name a number, bare,
 	# after a `#` or in a URL, of /pull/ alone for gh pr, moved next after the verb as that number for gh_number;
 	# the repository of the first URL goes after the words as -R, over any other, which gh_writes keeps the last of
-	function gh_selector(i,   j, k, m, end, num, url, repo, N, T) {
+	function gh_selector(i,   j, k, m, num, url, repo, N, T) {
 		if ((W[i + 1] " " W[i + 2]) !~ /^(pr|issue) (edit|merge|review|comment|close|reopen)$/)
 			return
 		for (j = i + 3; j <= n; j++) {
-			if (!end && W[j] ~ /^-./) {
-				end = W[j] == "--"
+			if (W[j] ~ /^-./) {
 				T[++k] = W[j]
 				if (valued(i, W[j]) && j < n)
 					T[++k] = W[++j]

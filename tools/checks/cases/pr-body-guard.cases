@@ -22,6 +22,14 @@ block	gh pr create --title 'fifo: a megabyte buffer loads' --head fifo-test --ba
 # and no word gh takes as an option's value is a body flag
 pass	gh pr create --title 'fifo: a megabyte buffer loads' --label -F --head fifo-test --base master --body-file named.md
 pass	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -H --field=body=@nocode.md -F body=@named.md
+pass	gh issue create --title 'The test machines revert slowly' --body-file third-named.md --label 'severity: low' --label --body-file=third.md
+pass	gh issue create --title 'The test machines revert slowly' --body-file third-named.md --label 'severity: low' --attach --body-file=third.md
+block	gh release create v1 --notes-file third-named.md --notes-file=third.md
+pass	gh release create v1 --notes-file third-named.md --target --notes-file=third.md
+pass	gh release edit v1 --notes-file third-named.md --tag --notes-file=third.md
+# nor is a word past a --
+pass	gh issue create --title 'The test machines revert slowly' --body-file third-named.md --label 'severity: low' -- --body-file=third.md
+block	gh issue create --title 'The test machines revert slowly' --body-file third.md --label 'severity: low' -- --body-file=third-named.md
 block	gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -f title="from repos/torvalds/linux" -F body=@silent.md
 pass	cd sub && gh api repos/luainkernel/lunatik/pulls -f head=fifo-test -f base=master -F body=@body.md
 pass	cd sub && gh api graphql -F query=@ready.graphql

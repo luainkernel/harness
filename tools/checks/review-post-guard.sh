@@ -53,10 +53,10 @@ esac
 
 # words reads EP=<path>; gh api "$EP" as the path
 cmds=$(gh_commands "$input" words)
-# a comment flag as gh reads it: not the word another option of the close takes as its value, nor one past --
+# a comment flag as gh reads it: not the word another option of the close takes as its value
 if gh_writes "$cmds" '(issue|pr) (close|reopen)' '^$' | awk -F '[ \t]' '
 	{
-		for (i = 4; i <= NF && $i != "--"; i++)
+		for (i = 4; i <= NF; i++)
 			if ($i ~ /^(-c|--comment)(=|$)/)
 				found = 1
 			else if ($i ~ /^(-r|--reason|--duplicate-of|-R)$/)
