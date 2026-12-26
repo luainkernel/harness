@@ -142,7 +142,7 @@ its hooks too, from the workspace's top:
 - `disk.sh`: A build stops with "No space left on device" halfway through autogen, and the install that follows mixes what the build left with the previous one, unseen when its output is silenced
 - `empty-units.sh`: Names, after a build, an object of the project's own C that defines no symbol, and exits 1 when there is one: a unit wholly under a guard the kernel it built against leaves unset compiles to nothing, and the build passes without it
 - `fixups.sh`: Names the commits of a rev-range that wait for a squash, a fixup!, amend! or squash! subject, and exits 1 when there is one: a pull request merged with one lands it on master
-- `flight.sh`: Sourced by the checks that read in a reply that a run is in flight, idle.sh and queue-idle.sh: the words a reply says it in, a pattern of grep -iE
+- `flight.sh`: Sourced by the checks that read in a reply that a run is in flight, idle.sh and queue-idle.sh: the words a reply says it in, a pattern of grep -iE, and `affirmed`, which prints its standard input with each of them that a negation denies taken out, as in `nada em voo` and `nothing is running`
 - `function-shape.sh`: Names the shapes of a C function a review passes over: a lock taken at more than one site of one function, where the section between is a helper of its own
 - `functional.sh`: Names the files a change touches in what the host cycle reads, the build, the install and the suite
 - `guard-removed.sh`: Names the crash guards a C file drops against HEAD, for an editor or assistant to see at edit time: removing one and running the test that covers it reproduces the crash the guard prevents

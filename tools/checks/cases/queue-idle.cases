@@ -7,6 +7,9 @@ fails	idle pt
 fails	idle en
 # a number that an issue of the queue only begins, and one of another owner
 fails	near pt
+# a reply that says no run is in flight
+fails	stopped-en en
+fails	stopped-pt pt
 # a run in flight, and the clear notice, whose hand-off holds the queue
 silent	flight pt
 silent	cleared pt

@@ -20,6 +20,8 @@ queue 'Lançar primeiro' 'Feito nesta sessão' > handoff/pt.md
 queue 'Launch first' 'Done' > handoff/en.md
 printf 'The bump merged.\n' > idle
 printf 'The bump merged, and the suite is running.\n' > flight
+printf 'The bump merged, and nothing is running.\n' > stopped-en
+printf 'O bump entrou, e nada está rodando.\n' > stopped-pt
 printf 'The bump merged.\n\n# THE SESSION CAN BE CLEARED\n' > cleared
 printf 'example/one#1 waits for the lab, and example/two#22 for it.\n' > both
 printf 'example/one#12 and other.example/two#22 merged.\n' > near

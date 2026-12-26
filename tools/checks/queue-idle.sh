@@ -20,7 +20,7 @@ reply=$1 transcript=$2
 [ -s "$reply" ] && [ -f "$transcript" ] || exit 0
 
 # the clear notice names the runs in flight under `THE SESSION CAN BE CLEARED`
-! grep -qiE "THE SESSION CAN BE CLEARED|$flight" < "$reply" || exit 0
+! grep -qiE "THE SESSION CAN BE CLEARED|$flight" <(affirmed < "$reply") || exit 0
 
 handoff=$(grep -m 1 -oE 'continues [^ "\\]*/handoff/[^ "\\]*\.md' < "$transcript" | head -n 1 | cut -d ' ' -f 2-)
 [ -s "$handoff" ] || exit 0
