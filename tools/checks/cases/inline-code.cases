@@ -73,6 +73,8 @@ fails	repo/grown-string.sh
 fails	repo/grown-continued.sh
 fails	repo/grown-herestring.sh
 fails	repo/grown-fed.sh
+# a line added to a program that opens on the line that closes another
+fails	repo/grown-closed.sh
 # lines changed outside the program: an argument of its command, the data of a heredoc, another assignment
 silent	repo/kept-heredoc.sh
 silent	repo/kept-dash.sh

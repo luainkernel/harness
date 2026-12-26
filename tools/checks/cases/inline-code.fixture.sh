@@ -55,6 +55,8 @@ edited grown-string.sh '3a import os' 'python3 -c "' 'import sys' 'print(sys.arg
 edited grown-continued.sh '4a import os' 'python3 -c \' "	'" 'import sys' "'"
 edited grown-herestring.sh '2a import os' "python3 <<<'import sys" "print(sys.argv)'"
 edited grown-fed.sh '3a import os' 'python3 -c "$(cat <<PY' "# the caller's" PY ')"'
+fed='<<PY'
+edited grown-closed.sh '5a import os' 'python3 -c "' 'import sys' "\" && python3 - $fed" 'import sys' PY
 edited kept-heredoc.sh 's/=1/=2/; s/done/again/; s/text/more/' 'a=1' 'python3 - "$a" <<PY' 'import sys' PY \
 	'cat <<EOF' text EOF 'echo done'
 edited kept-dash.sh 's/done/again/' 'python3 - <<-PY' '	import sys' '	PY' 'echo done'
