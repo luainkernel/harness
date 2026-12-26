@@ -39,15 +39,14 @@ switched() {
 	printf '%s\n' "$1" | awk "$GH_VALUED"'
 	{
 		split($0, W, " ")
-		for (i = 4; i <= NF && $i != "--"; i++)
+		for (i = 4; i <= NF; i++)
 			if ($i == "-d" || $i == "--draft")
 				print "true"
 			else if (match($i, /^(-d|--draft)=/))
 				print substr($i, RLENGTH + 1)
 			else if ($i == "--help")
 				exit 1
-			# the long options of gh release that take a value and valued does not list
-			else if (valued(1, $i) || $i ~ /^--(discussion-category|notes-start-tag|tag|target)$/)
+			else if (valued(1, $i))
 				i++
 	}'
 }
