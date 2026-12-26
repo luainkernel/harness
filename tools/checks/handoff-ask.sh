@@ -10,7 +10,8 @@
 # or ends its reply on the clear notice. At a prompt, the hand-off waits for the next boundary, a run
 # returned or a pull request merged; with `now` as the third argument, which a hook that runs inside a
 # turn passes, it is written at the next call, since the turn may reach Claude Code's window before
-# it ends. With `woken` as the fourth argument, which on-prompt.sh passes at the notification of a run
+# it ends. Either way it then sends the session named `harness`, where one is listed, what findings.sh
+# prints. With `woken` as the fourth argument, which on-prompt.sh passes at the notification of a run
 # that returned after the session ended a reply on the notice, with no message of the maintainer's
 # since, it prints instead that the turn records the result in the hand-off and ends on the notice again,
 # taking no other step. on-prompt.sh and on-batch.sh print it, so the one text
@@ -43,6 +44,8 @@ if [ "$4" = now ]; then
 else
 	text+="At the next boundary, a run returned or a pull request merged, write the hand-off to $handoff: $carries; "
 fi
+# nothing weighs the harness issues this session opened once it ends, so the one named harness is sent them
+text+="after each write of it, where ListAgents shows a session named harness in a state other than offline, run bash $(readlink -f "$checks")/findings.sh '$transcript' and send that session what it prints, whole, with SendMessage, where it prints anything; "
 if [ -e "$away" ]; then
 	text+="then go on working: the maintainer is away, and Claude Code compacts the session at its window, after which the session reads that hand-off before anything else."
 else
