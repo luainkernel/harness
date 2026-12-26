@@ -6,7 +6,11 @@
 # Names the code of another language a shell script carries inline: an interpreter of Lua, Python,
 # Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc or a here-string when it is
 # given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb,
-# .js or .c. A program a variable holds is named where the interpreter reads it, not where it is assigned.
+# .js or .c. An interpreter is named where a command opens, past a keyword, a brace, or env, sudo, xargs or
+# timeout with their options and numbers, and behind any command where its - takes a heredoc or a here-string;
+# a variable named PYTHON, LUA, PERL or RUBY names one too. A heredoc into a file a variable names is not named,
+# since nothing says what it holds. A program a variable holds is named where the interpreter reads it, not
+# where it is assigned.
 # Such code is a file of its own beside the script, which its own tools read and check; awk and sed
 # one-liners stay. A finding is at the line that opens the program or, where the change adds none there, at the
 # first line it adds up to the delimiter of the heredoc or the quote that closes the word.
@@ -38,20 +42,34 @@ for file in "$@"; do
 	BEGIN {
 		file = ENVIRON["file"]
 		all = (lines == "all"); split(lines, a, "\n"); for (i in a) if (a[i] != "") isadded[a[i]] = 1
-		python = "python[0-9.]*"
-		others = "(lua(jit|[0-9.]+)?|perl|ruby|node(js)?)"
-		interp = "(" python "|" others ")"
-		# where a command opens, past the assignments and the words that lead into it
-		lead = "(^|[;|&(`]|(then|do|else)[[:space:]])[[:space:]]*(([A-Za-z_][A-Za-z_0-9]*=[^[:space:]]*|env|sudo|exec|command|time)[[:space:]]+)*([^[:space:]]*/)?"
+		# an interpreter is spelled by its name or by a variable named for it
+		pyname = "(python[0-9.]*|[$][{]?PYTHON[0-9]*[}]?)"
+		other = "(lua(jit|[0-9.]+)?|perl|ruby|node(js)?|[$][{]?(LUA|PERL|RUBY)[0-9]*[}]?)"
+		names = "(" pyname "|" other ")"
+		python = spelled(pyname)
+		others = spelled(other)
+		interp = spelled(names)
+		# a wrapper takes options and numbers, a duration or a variable that holds one, before its command
+		wrapper = "(env|sudo|xargs|timeout)([[:space:]]+(-[^[:space:]]+|[0-9.]+[smhd]?|\"?[$][^[:space:]]*))*"
+		# the words that lead into a command
+		leads = "[A-Za-z_][A-Za-z_0-9]*=[^[:space:]]*|exec|command|time|if|elif|while|until|!|[{]|" wrapper
+		# where a command opens, past those words
+		lead = "(^|[;|&(`]|[(][)]|(then|do|else)[[:space:]])[[:space:]]*((" leads ")[[:space:]]+)*"
 		flags = "([[:space:]]+-[A-Za-z]+)*"
 		# python takes its code from -c and the others from -e: the -c of perl, ruby and node checks a script
 		inline = lead "(" python flags "[[:space:]]+-[A-Za-z]*c|" others flags "[[:space:]]+-[A-Za-z]*e)([[:space:]\047\"]|$)"
-		# given - or no script, it reads its code from stdin
-		stdin = lead interp flags "([[:space:]]+-([[:space:]]|$)|[[:space:]]*($|[0-9&]*[<>]))"
-		# the same from a here-string of the same command, whose - tells the interpreter behind a wrapper too
+		# an interpreter given - or no script reads its code from stdin; with the - it is matched after any word,
+		# as in ssh host python3 -, and without it only where a command opens
+		given = "(" lead "|[[:space:]])" interp flags "[[:space:]]+-"
+		stdin = given "([[:space:]]|$)|" lead interp flags "[[:space:]]*($|[0-9&]*[<>])"
+		# the same from a here-string of the same command
 		same = "([^;|&]|&[0-9])*<<<"
-		herestring = "(" lead "|[[:space:]])" interp flags "[[:space:]]+-[[:space:]]" same "|" lead interp flags "[[:space:]]*<<<"
+		herestring = given "[[:space:]]" same "|" lead interp flags "[[:space:]]*<<<"
 		target = "(>>?[[:space:]]*|(^|[;|&(])[[:space:]]*tee" flags "[[:space:]]+)[^[:space:]<>|;&]*\\.(lua|py|pl|rb|js|c)[\"\047]?([[:space:]]|$)"
+	}
+	# a name after its path, the two bare or between double quotes
+	function spelled(name) {
+		return "(([^[:space:]]*/)?" name "|\"([^[:space:]\"]*/)?" name "\")"
 	}
 	# the line of the file L holds at pos
 	function at(pos,   k) {
@@ -95,14 +113,14 @@ for file in "$@"; do
 	# the interpreter the command at pos..pos+len runs, in name; returns where its name starts
 	function interpreter(pos, len,   m, p) {
 		m = substr(L, pos, len)
-		match(m, "(^|[[:space:];|&(`/])" interp "([[:space:]]|$)")
+		match(m, "(^|[[:space:];|&(`/\"])" names "\"?([[:space:]]|$)")
 		name = substr(m, RSTART, RLENGTH)
 		p = RSTART
-		if (name ~ /^[[:space:];|&(`\/]/) {
+		if (name ~ /^[[:space:];|&(`\/"]/) {
 			name = substr(name, 2)
 			p++
 		}
-		sub(/[[:space:]]$/, "", name)
+		sub(/"?[[:space:]]?$/, "", name)
 		return pos + p - 1
 	}
 	delimiter != "" {
