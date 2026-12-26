@@ -16,15 +16,23 @@
 # A monitor is not read: its events carry no <status>, and the notice at its expiry, which no transcript
 # of this host holds, is no end this reads. Without --agents, nor is a background subagent. Prints nothing
 # where the transcript cannot be read.
+# With --checkout it prints the runs that hold agents too, over the transcripts it is handed, the oldest
+# first, and walks none of their chains: a launch one of them shows and another ends is ended. It names a
+# workflow by its run id, which names the directory of its logs under subagents/workflows/, and not by its
+# task id.
 #
 # Usage: bash tools/checks/runs.sh [--agents] <transcript>
+#        bash tools/checks/runs.sh --checkout <transcript>...
 
-agents=
+agents= checkout=
 [ "$1" = --agents ] && { agents=1; shift; }
+[ "$1" = --checkout ] && { agents=1; checkout=1; shift; }
 [ -f "$1" ] || exit 0
 launched='Workflow launched in background\. Task ID: '
 transcripts=("$1")
-if [ -n "$agents" ]; then
+if [ -n "$checkout" ]; then
+	transcripts=("$@")
+elif [ -n "$agents" ]; then
 	. "$(dirname "$0")/reader-runs.sh"
 	mapfile -t transcripts < <(session_chain "$1" | tac)
 else
@@ -34,10 +42,12 @@ grep -hsE 'Workflow launched in background|running in background with ID|async_l
 	jq -rR --arg launched "$launched" --arg agents "$agents" 'fromjson? |
 		(if .type == "queue-operation" and .operation == "enqueue" then .content
 			elif .type == "user" then .message.content | if type == "string" then . else .[]? | select(.type? == "tool_result") | .content | strings end
-			else empty end | capture("^((?:" + $launched + ")(?<run>[a-z0-9]+)|<task-notification>\\s*<task-id>(?<end>[a-z0-9]+)(?=(?s:.*)<status>)|\\{\"message\":\"Successfully stopped task: (?<stop>[a-z0-9]+))") |
-			if .run then "+ " + .run else "- " + (.end // .stop) end),
+			else empty end | . as $text | capture("^((?:" + $launched + ")(?<run>[a-z0-9]+)|<task-notification>\\s*<task-id>(?<end>[a-z0-9]+)(?=(?s:.*)<status>)|\\{\"message\":\"Successfully stopped task: (?<stop>[a-z0-9]+))") |
+			if .run then "+ " + .run + " " + (($text | capture("Run ID: (?<id>wf_[a-z0-9-]+)").id) // .run)
+			else "- " + (.end // .stop) end),
 		# the content of a subagent launch is a list of blocks, and the fields beside it name the agent
 		(select($agents != "") | .toolUseResult | objects | (select(.status == "async_launched" or .background == true) | .agentId), .resumedAgentId | strings | "+ " + .)' 2> /dev/null |
-	awk '$1 == "+" { at[$2] = ++n } $1 == "-" { delete at[$2] } END { for (run in at) print at[run], run }' | sort -n | cut -d' ' -f2
+	awk -v checkout="$checkout" '$1 == "+" { at[$2] = ++n; id[$2] = NF > 2 ? $3 : $2 } $1 == "-" { delete at[$2] }
+		END { for (run in at) print at[run], (checkout ? id[run] : run) }' | sort -n | cut -d' ' -f2
 exit 0
 

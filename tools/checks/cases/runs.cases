@@ -21,3 +21,9 @@ silent	agent
 named	--agents agent
 named	--agents flight
 silent	--agents workflow
+# with --checkout the transcripts handed are read as one, an end in a later one closing a launch of an earlier, and no
+# other is read: the session a /clear ended before chain.jsonl, whose launch --agents names, is not
+named	--checkout flight
+silent	--checkout launched.jsonl end
+named	--agents chain.jsonl
+silent	--checkout chain.jsonl
