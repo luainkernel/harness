@@ -58,6 +58,30 @@ block	git commit -m "b: x"
 # a cwd that holds a double quote is read whole
 # cwd: a"b\tc
 block	git commit -m "a: x"
+# a correction of a run's commit passes at 20 lines of code, and past them it is a new shape, whichever way
+# it is folded; a document counts no line
+# cwd: run
+pass	git commit --amend --no-edit
+pass	git commit --fixup=HEAD
+pass	git add doc/x.md && git commit --amend --no-edit
+block	git add lib/new.lua && git commit --amend --no-edit
+# cwd: redesign
+block	git commit --amend --no-edit
+block	git commit --fixup=HEAD
+block	git commit --squash=HEAD
+block	git commit -m "fixup! daemon: x"
+pass	IMPLEMENT_OK=1 git commit --amend --no-edit
+pass	git rebase -i --autosquash HEAD~1
+# agent: a375362f897dbd964
+pass	git commit --amend --no-edit
+# agent:
+# a commit whose directory holds an expansion the reader leaves as text is refused, and one it reads is judged
+# cwd:
+block	W=other && git -C $W add tests/x.lua && git -C $W commit -q -F x
+block	cd . && W=other; git -C $W commit -q -F x
+pass	W=other; git -C $W commit -q -F x
+pass	W=other && IMPLEMENT_OK=1 git -C $W commit -q -F x
+pass	W=other && git -C $W log -1
 # where jq is absent, the cwd is cut from the input, its backslashes read back
 # env: PATH=nojq:/usr/local/bin:/usr/bin:/bin
 # cwd: b\tc

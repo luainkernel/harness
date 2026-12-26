@@ -157,4 +157,6 @@ holds the evidence, and a larger one is an issue of the queue. A lesson kept in 
 a file of one machine reaches nobody else: it acts once it landed and the mount moved.
 
 An issue goes to agents through `implement.js`, so its implementer and its review are not the session's, and so
-does a shape a review proposes.
+does a shape a review proposes. What the session corrects itself, in a commit a run wrote or a review reads,
+changes at most 20 lines of code: a larger correction is a new shape, whether a review, a reader or the
+session proposed it (`implement-guard.sh`).

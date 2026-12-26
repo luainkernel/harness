@@ -156,7 +156,8 @@ that "already reviewed it" — is reviewed against the code, not against the rat
   `set.labeled`", "name these offsets", "please follow that" hands the author work you could have done
   and shown, and is the review half-done. The prose points at the fixup and says why; the fixup is the
   change. A code finding with no commit behind it is not ready to post, and a review posted as comments
-  with no branch is the lazy half of the two the review owes.
+  with no branch is the lazy half of the two the review owes. How large a fixup the session writes in its own
+  thread: the implement-issue skill, *Launching agents*.
 * One fixup per finding, `git commit --fixup=<the author's commit>` — not one per file, and not one
   per target commit: a comment pointing at a commit that does three unrelated things cannot be accepted
   in parts, and the author is the one who autosquashes what they accept. A fixup touches only what the

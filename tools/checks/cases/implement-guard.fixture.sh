@@ -65,3 +65,16 @@ git init -q -b master 'a"b\tc' && mkdir 'a"b\tc/.agents' 'a"b\tc/lib' && printf 
 	echo 'int a;' > 'a"b\tc/lib/x.c' && git -C 'a"b\tc' add lib/x.c || exit 1
 mkdir nojq && printf '#!/bin/sh\nexit 127\n' > nojq/jq && chmod +x nojq/jq || exit 1
 
+# run/, a project whose one commit an agent's run wrote, whose session stages a correction of 20 lines and
+# leaves in the tree a file of 21 lines that no commit holds; and redesign/, the same with 21 lines staged,
+# of which a file of a test holds 10
+for tree in run redesign; do
+	git init -q -b master $tree && mkdir $tree/.agents $tree/lib $tree/tests $tree/doc &&
+		printf 'code=^(lib|tests)/\n' > $tree/.agents/harness.conf && echo 'return 1' > $tree/lib/daemon.lua &&
+		git -C $tree add lib/daemon.lua && git -C $tree commit -q -m 'daemon: x' || exit 1
+done
+seq 20 | sed 's/^/-- /' >> run/lib/daemon.lua && git -C run add lib/daemon.lua &&
+	seq 21 | sed 's/^/-- /' > run/lib/new.lua && seq 90 > run/doc/x.md || exit 1
+seq 11 | sed 's/^/-- /' >> redesign/lib/daemon.lua && seq 10 | sed 's/^/-- /' > redesign/tests/daemon.lua &&
+	git -C redesign add lib tests || exit 1
+
