@@ -11,6 +11,7 @@
 # and guardwild.
 
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/project.sh"
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/added.sh"
 
 # the names of the guards a tree carries, the Lua API's and the project's own, as an extended regex
 guard_names() {
@@ -63,7 +64,7 @@ dropped_guards() {
 	local names wild diff added line shape
 	names=$(guard_names "$tree")
 	wild=$(project_conf guardwild "$tree")
-	diff=$(git -C "$tree" diff HEAD -U0 -- "$@" 2>/dev/null | grep -E '^[-+][^-+]' | grep -E "$names")
+	diff=$(plaindiff "$tree" HEAD -U0 -- "$@" | grep -E '^[-+][^-+]' | grep -E "$names")
 	added=$(printf '%s\n' "$diff" | grep -E '^\+' | guard_shape "$tree")
 	printf '%s\n' "$diff" | grep -E '^-' | while IFS= read -r line; do
 		shape=$(printf '%s\n' "$line" | guard_shape "$tree")

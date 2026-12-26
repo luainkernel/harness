@@ -11,7 +11,6 @@
 # The guards are the Lua API's and those the guards key of the project's .agents/harness.conf names.
 
 . "$(dirname "$(readlink -f "$0")")/guards.sh"
-. "$(dirname "$(readlink -f "$0")")/added.sh"
 
 for file in "$@"; do
 	case "$file" in *.c|*.h) ;; *) continue ;; esac

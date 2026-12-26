@@ -77,3 +77,9 @@ block	make install && sudo lunatik test set
 # moves the guard to d
 # env: BASH_ENV=nocwd.sh
 pass	make install && sudo lunatik test set
+# a dropped guard is refused under a setting that colours the diff
+# env:
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=color.ui
+# env: GIT_CONFIG_VALUE_0=always
+block	make -C d install
