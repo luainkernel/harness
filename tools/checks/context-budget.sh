@@ -15,13 +15,17 @@
 # says why, and a lesson that needs room moves an older passage to the check, the skill or the path rule
 # that holds its subject. Where the mount the checkout holds, a worktree's own (project_harness), is no
 # checkout of the harness, it says on stderr that nothing of it was counted and reads the rest.
-# Prints the sum and each file, largest first, and exits 1 past the ceiling, silent otherwise.
+# Prints the sum and each file, largest first, and exits 1 past the ceiling, silent otherwise. With --list it
+# holds nothing to the ceiling: it prints each file, a line "<bytes> <path>", in the order it loads, and exits 0,
+# for a report of what a session loads.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
 # gate.
-# Usage: bash tools/checks/context-budget.sh [<dir>]
+# Usage: bash tools/checks/context-budget.sh [--list] [<dir>]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 
+list=
+[ "$1" != --list ] || { list=1; shift; }
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
 harness=$(project_harness "$top")
 if [ "$top" -ef "$harness" ]; then
@@ -72,6 +76,7 @@ while IFS= read -r -d '' rule; do
 		END { exit !found }' || load "$rule"
 done < <(git ls-files -z -- "$rules" | xargs -r -0 -I {} find -L {} -type f -name '*.md' -print0)
 
+[ -z "$list" ] || { printf '%s' "$loaded"; exit 0; }
 [ "$sum" -le "$ceiling" ] && exit 0
 echo "context-budget: $sum bytes load before a session's first turn, past the ceiling of $ceiling:"
 printf '%s' "$loaded" | sort -rn | sed 's/^/  /'
