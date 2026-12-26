@@ -7,8 +7,9 @@
 # Code records them: none, with no launch; flight, a workflow and a command launched; workflow, one
 # whose notification came; command, one whose notification came; both, each ended; stopped, one the
 # session stopped; monitor, a monitor started, whose events carry no status, and a subagent's hand-back;
-# unstarted, a notification of a run whose launch the transcript does not hold; and agent, a background
-# subagent launched.
+# unstarted, a notification of a run whose launch the transcript does not hold; agent, a background
+# subagent launched; end, the notification of the workflow flight launched; launched.jsonl, a session that
+# launched a workflow, and chain.jsonl, the session a /clear of it started.
 #
 # Usage: bash tools/checks/cases/runs.fixture.sh <dir>
 
@@ -40,5 +41,8 @@ stop() { result "{\"message\":\"Successfully stopped task: $1 (Implement an issu
 } > monitor
 notify wz9 > unstarted
 jq -nc '{type: "user", message: {role: "user", content: [{type: "tool_result", tool_use_id: "t", content: [{type: "text", text: "Async agent launched successfully."}]}]}, toolUseResult: {isAsync: true, status: "async_launched", agentId: "a1"}}' > agent
+notify wa1 > end
+launch wa1 > launched.jsonl
+jq -nc '{type: "derived-from", sessions: [{type: "claude_code_session", id: "launched", via: "clear"}]}' > chain.jsonl
 exit 0
 
