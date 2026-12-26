@@ -75,4 +75,8 @@ cp post.sh mount/harness/tools/write/post.sh && cp post.sh mount/harness/tools/n
 	ln -s 'mount/harness/tools/write/pos?.sh' pattern.sh &&
 	cp post.sh mount/tools/post.sh && : > mount/harness/tools/checks/commands.sh || exit 1
 track mount/harness tools/write/post.sh tools/checks/commands.sh && track mount tools/post.sh
+mkdir -p layer/tools layer/.agents && cp post.sh layer/tools/post.sh && cp post.sh layer/tools/new.sh &&
+	echo layer=yes > layer/.agents/harness.conf && track layer tools/post.sh .agents/harness.conf || exit 1
+mkdir -p untracked/tools untracked/.agents && cp post.sh untracked/tools/post.sh &&
+	track untracked tools/post.sh && echo layer=yes > untracked/.agents/harness.conf || exit 1
 

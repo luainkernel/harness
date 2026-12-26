@@ -3273,12 +3273,14 @@ END {
 	exit !found
 }'
 
-# whether git tracks the file <path> under tools/ of a checkout of the harness, whose scripts write to
-# GitHub by design, as tools/write.sh and the routes under tools/write/ do
+# whether git tracks the file <path> under tools/ of a checkout of the harness or of a layer over it, whose
+# scripts write to GitHub by design, as tools/write.sh and the routes under tools/write/ do
 script_harness() {
 	local top
 	top=$(git -C "${1%/*}" rev-parse --show-toplevel 2> /dev/null) && [[ $1 == "$top"/tools/* ]] &&
-		git -C "$top" ls-files --error-unmatch -- ":(literal)$1" tools/checks/commands.sh > /dev/null 2>&1
+		git -C "$top" ls-files --error-unmatch -- ":(literal)$1" > /dev/null 2>&1 &&
+		{ git -C "$top" show :.agents/harness.conf 2> /dev/null | grep -qx layer=yes ||
+			git -C "$top" ls-files --error-unmatch -- tools/checks/commands.sh > /dev/null 2>&1; }
 }
 
 # refuses, as the guard <guard>, a command of the hook input <input> that runs a shell script file which

@@ -92,6 +92,10 @@ pass	bash own/tools/write/merge.sh o/r 1 abc token
 pass	bash /proc/self/cwd/own/tools/write/release-publish.sh o/r 1 v0.0.1 token
 pass	bash mount/harness/tools/write/post.sh
 pass	cd mount && bash harness/tools/write/post.sh
+# so do those of a layer over it, which its .agents/harness.conf tells and which holds no parser of its own
+pass	bash layer/tools/post.sh
+block	bash layer/tools/new.sh
+block	bash untracked/tools/post.sh
 # but no other script: one the harness does not track, and a project's own under its tools/
 block	bash mount/harness/tools/new.sh
 # nor one a link reaches whose name is a pattern that a script of the harness matches
