@@ -115,10 +115,10 @@ repeated() {
 		others+=("$other")
 	done
 
-	file="$file" top="$top/" header="$(project_conf helper "$top")" awk -v added="$lines" -v lang="$lang" "$lua_awk"'
+	file="$file" top="$top/" header="$(project_conf helper "$top")" awk -v added="$lines" -v lang="$lang" "$lua_awk$c_awk"'
 	BEGIN {
 		file = ENVIRON["file"]; top = ENVIRON["top"]; header = ENVIRON["header"]
-		K = 3; Q = "\047"
+		K = 3
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
 		where = (lang == "c" && header != "" ? ", in " header " when its calls are the core'"'"'s" : "")
@@ -157,14 +157,6 @@ repeated() {
 			t = substr(t, RSTART + RLENGTH)
 		}
 		return 0
-	}
-	# the code of a line of C, its comments out and its strings emptied
-	function ccode(s) {
-		if (incomment) { if (s !~ /\*\//) return ""; sub(/^.*\*\//, "", s); incomment = 0 }
-		gsub(/\/\*([^*]|\*+[^*\/])*\*+\//, "", s)
-		if (s ~ /\/\*/) { sub(/\/\*.*$/, "", s); incomment = 1 }
-		gsub(/"([^"\\]|\\.)*"/, "\"\"", s); gsub(Q "([^" Q "\\\\]|\\\\.)" Q, Q Q, s)
-		return s
 	}
 	# whether the line of Lua opens inside a table constructor, and no function the constructor holds; follows
 	# what the line opens and closes, a brace or a block, whose word a for and a while spell do and an if then
