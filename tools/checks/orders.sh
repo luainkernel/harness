@@ -19,13 +19,13 @@
 #
 # "task <owner>/<repo>#<N>" is work that goes on past the turn, and holds until the issue closes, when the line
 # takes " [closed]": a session that finished the part its hand-off gave it read the whole as done. While the
-# issue is open, a hand-off that leaves it out is named, and so is a reply that ends with nothing in flight and
-# has no sentence that gives the issue and what it waits for, unless it ends on the clear notice. In flight is
-# what the reply says is in flight, and a workflow or a subagent runs.sh reads: a background command is not read,
-# since one that never ends would leave no order held. A session under another name, or one after a reboot
-# cleared /tmp, starts its record without those orders, so each run enters in it, with no words of his, each
-# "task <owner>/<repo>#<N>" that the hand-off the session continues carries (continues, flight.sh) and the record
-# does not hold.
+# issue is open, a hand-off that does not carry that "task <owner>/<repo>#<N>" is named, and so is a reply that
+# ends with nothing in flight and has no sentence that gives the issue and what it waits for, unless it ends on
+# the clear notice. In flight is what the reply says is in flight, and a workflow or a subagent runs.sh reads: a
+# background command is not read, since one that never ends would leave no order held. A session under another
+# name, or one after a reboot cleared /tmp, starts its record without those orders, so each run enters in it,
+# with no words of his, each "task <owner>/<repo>#<N>" that the hand-off the session continues carries
+# (continues, flight.sh) and the record does not hold.
 #
 # A rule whose pull request is open passes, and handoff-ask.sh names it as one the hand-off carries. The check
 # holds that each message has a verdict and not that the verdict is right: whether a message is a rule, or a task
@@ -127,11 +127,13 @@ error=$(mktemp) || exit 0
 trap 'rm -f "$error"' EXIT
 goes_on "$reply" || idle=1
 
-# names the open issue <ref> of the task <id> where the hand-off leaves it out, or an idle reply its wait
+# names the open issue <ref> of the task <id> where the hand-off does not carry its task, or an idle reply its
+# wait
 held_open() {
 	local at="(^|[^A-Za-z0-9._/-])${2//./\\.}([^0-9]|\$)"
-	[ ! -s "$handoff" ] || grep -qE "$at" "$handoff" ||
-		finding "$1: $2 is open and $handoff leaves it out; write it in the queue, with all that is left of it, read in the issue, and not only the part under way"
+	# the session that continues records the task from these words alone
+	[ ! -s "$handoff" ] || grep -qE "\btask ${2//./\\.}([^0-9]|\$)" "$handoff" ||
+		finding "$1: $2 is open and $handoff does not carry \"task $2\"; write those words in the queue, with all that is left of it, read in the issue, and not only the part under way"
 	[ -z "$idle" ] || unquoted "$reply" | awk '{ gsub(/[.!?][*_)]*[[:space:]]+/, "&\n"); print }' |
 		grep -E "$at" | affirmed | grep -qiE "$waits" ||
 		[ -n "$(bash "$(dirname "$(readlink -f "$0")")/runs.sh" --agents "$transcript")" ] ||
