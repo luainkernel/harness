@@ -31,6 +31,7 @@ fails	ordered dropped command.jsonl
 # the hand-off carries it, whatever the reply says
 fails	ordered cleared none.jsonl dropping.md
 silent	ordered cleared none.jsonl carrying.md
+fails	ordered cleared none.jsonl mentioning.md
 silent	ordered cleared none.jsonl nothere.md
 # the hand-off is asked for it while the issue is open, and a closed one is marked and dropped
 named	--carried ordered

@@ -14,7 +14,7 @@
 # a reply back for a number named alone, and quoted, one that only read a record of that; and ordered,
 # a directory that holds a message of the maintainer's for a session with no name, of the process 4343,
 # and unjudged.jsonl and judged.jsonl, sessions whose orders.txt holds it with no verdict and with one, and
-# tasked.jsonl, one whose verdict is a task with its issue, which carrying's hand-off names.
+# tasked.jsonl, one whose verdict is a task with its issue, whose task line carrying's hand-off holds.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -163,7 +163,7 @@ printf 'task example/project#1\n' >> "$dir/tasked/orders.txt" || exit 1
 
 # a session whose hand-off holds a step for the maintainer's word, and one whose hand-off names it as a launch
 mkdir -p "$dir/held/scratch/handoff" "$dir/launching/scratch/handoff" "$dir/carrying/scratch/handoff" || exit 1
-printf '## Queue\n1. example/project#1: what is left.\n' > "$dir/carrying/scratch/handoff/4343-cases.md" || exit 1
+printf '## Queue\n1. task example/project#1: what is left.\n' > "$dir/carrying/scratch/handoff/4343-cases.md" || exit 1
 printf '## Próximo passo, com o OK dele\n' > "$dir/held/scratch/handoff/4343-cases.md" || exit 1
 printf '## Próximo passo, a lançar primeiro\n' > "$dir/launching/scratch/handoff/4343-cases.md" || exit 1
 
