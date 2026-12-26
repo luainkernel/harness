@@ -8,10 +8,12 @@
 # given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb,
 # .js or .c. A program a variable holds is named where the interpreter reads it, not where it is assigned.
 # Such code is a file of its own beside the script, which its own tools read and check; awk and sed
-# one-liners stay.
+# one-liners stay. A finding is at the line that opens the program or, where the change adds none there, at the
+# first line it adds up to the delimiter of the heredoc or the quote that closes the word.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite, and it reads lines and not the
-# shell's grammar: a | inside a quoted message opens a command there that the shell never runs. Reads
+# shell's grammar: a | inside a quoted message opens a command there that the shell never runs, and
+# a quote inside a $( ) of a quoted program ends it. Reads
 # the lines the diff against CHECK_BASE (default HEAD) adds, every line of a file the repository does not
 # track, a line a backslash continues read with the next; prints one finding per line and exits 1 when there
 # are any. Files outside its scope are skipped silently, so callers can pass any path.
@@ -57,12 +59,38 @@ for file in "$@"; do
 			;
 		return num[k]
 	}
-	function report(pos, what,   n) {
-		n = at(pos)
-		if (all || n in isadded) {
-			printf "%s:%d: %s: that code is a file of its own beside the script\n", file, n, what
-			found = 1
+	# names line n of the program, but once a program
+	function report(n) {
+		if (!named && (all || n in isadded)) {
+			printf "%s:%d: %s: that code is a file of its own beside the script\n", file, n, program
+			found = named = 1
 		}
+	}
+	function opened(pos, what) {
+		program = what
+		named = 0
+		report(at(pos))
+	}
+	# the program runs on past the command to the delimiter of its heredoc
+	function body(   s) {
+		if (!match(L, /(^|[^<])<<-?[[:space:]]*[\\\047"]?[A-Za-z_][A-Za-z_0-9]*/))
+			return
+		s = substr(L, RSTART, RLENGTH)
+		tabs = s ~ /<<-/
+		sub(/.*[^A-Za-z_0-9]/, "", s)
+		delimiter = s
+	}
+	# the program is the word s opens with, which runs on where its quote does not close
+	function word(s) {
+		sub(/^[[:space:]]+/, "", s)
+		quote = substr(s, 1, 1)
+		if (quote !~ /["\047]/ || closes(substr(s, 2)))
+			quote = ""
+	}
+	function closes(s) {
+		if (quote == "\"")
+			gsub(/\\./, "", s)
+		return index(s, quote)
 	}
 	# the interpreter the command at pos..pos+len runs, in name; returns where its name starts
 	function interpreter(pos, len,   m, p) {
@@ -77,6 +105,22 @@ for file in "$@"; do
 		sub(/[[:space:]]$/, "", name)
 		return pos + p - 1
 	}
+	delimiter != "" {
+		line = $0
+		if (tabs)
+			sub(/^\t+/, "", line)
+		if (line == delimiter)
+			delimiter = ""
+		else
+			report(NR)
+		next
+	}
+	quote != "" {
+		report(NR)
+		if (closes($0))
+			quote = ""
+		next
+	}
 	/^[[:space:]]*#/ && L == "" { next }
 	{
 		start[++nk] = length(L) + 1
@@ -89,22 +133,32 @@ for file in "$@"; do
 		heredoc = L ~ /(^|[^<])<<[^<]/
 		if (match(L, inline)) {
 			flag = substr(L, RSTART, RLENGTH)
-			pos = interpreter(RSTART, RLENGTH)
 			sub(/[[:space:]\047"]$/, "", flag)
+			rest = substr(L, RSTART + length(flag))
+			pos = interpreter(RSTART, RLENGTH)
 			match(flag, /-[A-Za-z]*[ce]$/)
-			report(pos, name " runs code from its " substr(flag, RSTART, RLENGTH))
+			opened(pos, name " runs code from its " substr(flag, RSTART, RLENGTH))
+			word(rest)
 		}
-		else if (heredoc && match(L, stdin))
-			report(interpreter(RSTART, RLENGTH), name " runs code from a heredoc")
-		else if (match(L, herestring))
-			report(interpreter(RSTART, RLENGTH), name " runs code from a here-string")
+		else if (heredoc && match(L, stdin)) {
+			pos = interpreter(RSTART, RLENGTH)
+			opened(pos, name " runs code from a heredoc")
+			body()
+		}
+		else if (match(L, herestring)) {
+			rest = substr(L, RSTART + RLENGTH)
+			pos = interpreter(RSTART, RLENGTH)
+			opened(pos, name " runs code from a here-string")
+			word(rest)
+		}
 		if (heredoc && match(L, target)) {
 			pos = RSTART
 			name = substr(L, RSTART, RLENGTH)
 			sub(/[[:space:]]+$/, "", name)
 			sub(/.*[\/>[:space:]]/, "", name)
 			gsub(/["\047]/, "", name)
-			report(pos, "a heredoc writes " name)
+			opened(pos, "a heredoc writes " name)
+			body()
 		}
 		L = ""
 		nk = 0

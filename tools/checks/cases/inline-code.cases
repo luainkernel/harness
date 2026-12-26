@@ -64,3 +64,16 @@ silent	repo/sub/moved.sh
 # env: GIT_CONFIG_VALUE_0=1
 silent	repo/sub/moved.sh
 
+# env:
+# a line added to a program the base holds already: a heredoc, a word over lines
+fails	repo/grown-heredoc.sh
+fails	repo/grown-dash.sh
+fails	repo/grown-written.sh
+fails	repo/grown-string.sh
+fails	repo/grown-continued.sh
+fails	repo/grown-herestring.sh
+fails	repo/grown-fed.sh
+# lines changed outside the program: an argument of its command, the data of a heredoc, another assignment
+silent	repo/kept-heredoc.sh
+silent	repo/kept-dash.sh
+silent	repo/kept-string.sh
