@@ -94,3 +94,14 @@ lua_awk='
 		return s
 	}'
 
+# an awk program's ccode(s): the code of the line s of a C file, its block comments out and its literals emptied;
+# one that reads several files sets incomment to 0 at the first line of each
+c_awk='
+	function ccode(s) {
+		if (incomment) { if (s !~ /\*\//) return ""; sub(/^.*\*\//, "", s); incomment = 0 }
+		gsub(/\/\*([^*]|\*+[^*\/])*\*+\//, "", s)
+		if (s ~ /\/\*/) { sub(/\/\*.*$/, "", s); incomment = 1 }
+		gsub(/"([^"\\]|\\.)*"/, "\"\"", s); gsub(/\047([^\047\\]|\\.)\047/, "\047\047", s)
+		return s
+	}'
+
