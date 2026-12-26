@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories board.fixture.sh writes, whose gh comes first; each case reads the exit status and,
+# through lines.sh, the text EXPECT names, and reads status 9 where the text differs
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=../lines.sh
+# args
+
+# the board of an organisation and of a user, two repositories with two boards, and two with one board
+# env: GH_TOKEN=fine
+# env: EXPECT=board an-org/1: The sprint
+# cwd: org
+silent	
+# cwd: twin
+silent	
+# env: EXPECT=board a-user/2: Tasks
+# cwd: user
+silent	
+
+# each answer of GitHub has its own cause
+# env: EXPECT=board an-org/404: it does not exist
+# cwd: absent
+status 1	
+# env: EXPECT=board an-org/7: the credential cannot read it; a classic token needs the project scope
+# cwd: unread
+status 1	
+# env: EXPECT=board nobody/1: the owner nobody does not exist
+# cwd: ownerless
+status 1	
+# env: EXPECT=board an-org/5: it is closed, and a sprint runs on an open board
+# cwd: closed
+status 1	
+# env: EXPECT=board an-org/6: the credential cannot add an issue to it; a classic token needs the project scope
+# cwd: readonly
+status 1	
+
+# a classic token with the scope project passes, one with read:project alone does not
+# cwd: org
+# env: GH_TOKEN=classic
+# env: EXPECT=board an-org/1: The sprint
+silent	
+# env: GH_TOKEN=reader
+# env: EXPECT=board an-org/1: the credential cannot add an issue to it; a classic token needs the project scope
+status 1	
+
+# a token GitHub refuses the board cannot read it
+# env: EXPECT=board an-org/1: the credential cannot read it; a classic token needs the project scope
+# env: GH_TOKEN=noscope
+status 1	
+# env: GH_TOKEN=forbidden
+status 1	
+
+# a request GitHub does not answer reads as none of the causes above
+# env: EXPECT=board an-org/1: GitHub gave no answer about it
+# env: GH_TOKEN=offline
+status 1	
+# env: GH_TOKEN=revoked
+status 1	
+# env: GH_TOKEN=limited
+status 1	
+
+# no key: one line, an exit status of its own, and no request
+# env: GH_TOKEN=fine
+# env: NOASK=1
+# env: EXPECT=no board is configured: the key board of .agents/harness.conf names one, as <owner>/<number>
+# cwd: none
+status 3	
+# cwd: empty
+status 3	
+
+# a value that is not <owner>/<number> is named, and no request is made; gh would read @board from a file
+# env: EXPECT=board=an-org: not <owner>/<number>, in the key board of .agents/harness.conf
+# cwd: nonumber
+status 1	
+# env: EXPECT=board=an-org/0: not <owner>/<number>, in the key board of .agents/harness.conf
+# cwd: zero
+status 1	
+# env: EXPECT=board=an-org/first: not <owner>/<number>, in the key board of .agents/harness.conf
+# cwd: word
+status 1	
+# env: EXPECT=board=https://github.com/orgs/an-org/projects/1: not <owner>/<number>, in the key board of .agents/harness.conf
+# cwd: url
+status 1	
+# env: EXPECT=board=an-org/@board: not <owner>/<number>, in the key board of .agents/harness.conf
+# cwd: file
+status 1	
+
+# the command takes no argument
+# env: EXPECT=
+# cwd: org
+status 2	org
+

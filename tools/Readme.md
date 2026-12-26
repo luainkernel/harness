@@ -16,6 +16,18 @@ bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12
 bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>
 ```
 
+## board.sh
+
+Checks the board that the key `board` of `.agents/harness.conf` names, and prints it where the board is open and
+the credential can add an issue to it. It writes nothing. It exits 1 and names the cause otherwise, and 3 where
+the key is absent. Its header says what it does not see of a fine-grained token.
+
+```sh
+GH_TOKEN=... bash tools/board.sh    # board example/7: Sprint
+GH_TOKEN=... bash tools/board.sh    # board example/8: the credential cannot read it; a classic token needs the project scope
+GH_TOKEN=... bash tools/board.sh    # no board is configured: the key board of .agents/harness.conf names one, as <owner>/<number>
+```
+
 ## bump.sh
 
 Moves the mount of the checkout it runs in, the harness's or a layer's, to the latest release of what it
