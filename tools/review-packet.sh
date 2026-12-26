@@ -9,11 +9,13 @@
 # .agents/harness.conf names (checks/project.sh). A reviewer that gathers the same with its own reads
 # pays for each of them on every turn after.
 #
-# Usage: bash tools/review-packet.sh <base> <head>   (in a worktree checked out at <head>)
+# Usage: bash tools/review-packet.sh <base> <head> [<pathspec>...]   (in a worktree checked out at <head>)
+# The pathspecs narrow the diff alone, as ':!deps' leaves out the code a project imports there.
 
 base=$1
 head=$2
-[ -n "$base" ] && [ -n "$head" ] || { echo "usage: review-packet.sh <base> <head>" >&2; exit 2; }
+[ -n "$base" ] && [ -n "$head" ] || { echo "usage: review-packet.sh <base> <head> [<pathspec>...]" >&2; exit 2; }
+shift 2
 # a base past the fork point, master's tip once it moved, would show its later commits reversed
 base=$(git merge-base "$base" "$head") || exit 2
 dir=$(dirname "$0")
@@ -42,7 +44,7 @@ for path in $submodules; do
 	excluded+=(":!$path")
 done
 echo "# Diff"
-git diff --function-context "$base" "$head" -- . "${excluded[@]}"
+git diff --function-context "$base" "$head" -- . "${excluded[@]}" "$@"
 # shellcheck disable=SC2086 # one path per word, as .gitmodules spells them
 [ -z "$submodules" ] || git diff --submodule=log "$base" "$head" -- $submodules
 
