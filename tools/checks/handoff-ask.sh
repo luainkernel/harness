@@ -15,7 +15,7 @@
 # since, it prints instead that the turn records the result in the hand-off and ends on the notice again,
 # taking no other step. on-prompt.sh and on-batch.sh print it, so the one text
 # is not kept twice. The notice names the runs in flight the transcript shows, and the text the rules of
-# the session's orders.txt whose pull request has not merged (tools/checks/orders.sh).
+# the session's orders.txt whose pull request has not merged and its tasks whose issue is open (tools/checks/orders.sh).
 #
 # Usage: bash tools/checks/handoff-ask.sh <context> <session> <transcript> [now|woken]
 
@@ -34,9 +34,9 @@ $notice"
 fi
 
 carries="the open decisions by their IDs, the runs in flight with their scratch directories, the pull requests that wait, the items of the queue the session that continues launches first, and each hold or limit of his still in force, in his words with what ends it, one he lifted left out"
-# a rule of his whose pull request is open passes the turn and is carried
-rules=$(bash "$checks/orders.sh" --carried "$(bash "$checks/session-dir.sh" "$transcript")")
-[ -z "$rules" ] || carries+=", and the rules of his whose pull request has not merged ($rules)"
+# a rule of his whose pull request is open passes the turn and is carried, and so is a task whose issue is open
+orders=$(bash "$checks/orders.sh" --carried "$(bash "$checks/session-dir.sh" "$transcript")")
+[ -z "$orders" ] || carries+=", and his orders still open, each rule until its pull request merges and each task, with all that is left of it, read in its issue and not only the part under way ($orders)"
 text="[handoff] This session's last request carried $((context / 1000))k tokens of context, and every request after it carries them again. "
 if [ "$4" = now ]; then
 	text+="The turn is still running, and Claude Code compacts the session at its window, which a turn can reach before it ends: with the next call, write the hand-off to $handoff, $carries, and keep it current as the turn goes on; "

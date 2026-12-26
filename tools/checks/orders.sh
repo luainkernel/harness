@@ -7,30 +7,37 @@
 # does not reach the next session, so the machine records what he says and the turn does not end while
 # an entry of the record has no verdict. <directory>, which session-dir.sh names for a session, holds
 # the record, orders.txt: an entry is a line "O<n> <date> <time>", his words under it, each behind "> ",
-# and the one line the session writes, its verdict: task, question, rule <owner>/<repo>#<N>, or rule
-# text <owner>/<repo>#<N>: <reason>. A session with no name has no <directory>, "", and keeps its
-# entries under the project's scratch/orders/, by its process, until it has one. Names each entry with
-# no verdict; each rule whose pull request is of no repository named harness, is none GitHub shows,
+# and the one line the session writes, its verdict: task, task <owner>/<repo>#<N>, question, rule
+# <owner>/<repo>#<N>, or rule text <owner>/<repo>#<N>: <reason>. A session with no name has no
+# <directory>, "", and keeps its entries under the project's scratch/orders/, by its process, until it
+# has one. Names each entry with no verdict; each rule whose pull request is of no repository named harness, is none GitHub shows,
 # closed unmerged or, under "rule", changes Markdown alone; a "rule text" line neither <reply> nor an
 # earlier text of the session in <transcript> quotes; and a session with no name that holds an entry;
 # and exits 1. It adds " [told]" to a "rule text" line once quoted and " [merged]" to a rule merged and
 # passed, which is not read again. GitHub is asked through gh, with the credential gh has, and a call it
 # does not answer refuses nothing, and the entry is read again at the next turn.
 #
-# A rule whose pull request is open passes, and handoff-ask.sh names it as one the hand-off carries. The check
-# holds that each message has a verdict and not that the verdict is right: whether a message is a rule is the
-# session's word. Any file but a .md is one that runs, so a pull request that adds a case alone passes. Words of
-# his that reach a turn as a tool's result, an answer to a question tool or the reason of a refused call, run no
-# prompt hook and are not recorded.
+# "task <owner>/<repo>#<N>" is work that goes on past the turn, and holds until the issue closes, when the line
+# takes " [closed]": a session that finished the part its hand-off gave it read the whole as done. While the
+# issue is open, a hand-off that leaves it out is named, and so is a reply that ends with nothing in flight and
+# has no sentence that gives the issue and what it waits for, unless it ends on the clear notice.
 #
-# Usage: bash tools/checks/orders.sh <directory> <reply> <transcript>
+# A rule whose pull request is open passes, and handoff-ask.sh names it as one the hand-off carries. The check
+# holds that each message has a verdict and not that the verdict is right: whether a message is a rule, or a task
+# that the turn finishes, is the session's word. Any file but a .md is one that runs, so a pull request that adds
+# a case alone passes. Words of his that reach a turn as a tool's result, an answer to a question tool or the
+# reason of a refused call, run no prompt hook and are not recorded.
+#
+# Usage: bash tools/checks/orders.sh <directory> <reply> <transcript> [<hand-off>]
 #        bash tools/checks/orders.sh --record <directory> <message> <transcript>   appends the entry
-#        bash tools/checks/orders.sh --carried <directory>   prints the rules not merged yet
+#        bash tools/checks/orders.sh --carried <directory>   prints the rules not merged and the tasks not closed
 
 mode=check
 case $1 in --record|--carried) mode=${1#--}; shift ;; esac
 dir=$1
 file=${dir:+$dir/orders.txt}
+. "$(dirname "$(readlink -f "$0")")/flight.sh"
+. "$(dirname "$(readlink -f "$0")")/unquoted.sh"
 
 # the entries of <file>, a line each: its ID, the line number of its verdict and the verdict, \x1f apart
 entries() {
@@ -55,7 +62,7 @@ append() {
 
 if [ "$mode" = carried ]; then
 	[ -f "$file" ] || exit 0
-	rules=$(entries "$file" | awk -F '\x1f' '$3 ~ /^rule / && $3 !~ /\[merged\]$/ {
+	rules=$(entries "$file" | awk -F '\x1f' '$3 ~ /^(rule|task) / && $3 !~ /\[(merged|closed)\]$/ {
 		sub(/(:| \[).*/, "", $3); printf "%s%s %s", sep, $1, $3; sep = ", " }')
 	[ -z "$rules" ] || echo "$file: $rules"
 	exit 0
@@ -63,6 +70,7 @@ fi
 
 reply=$2 # the message, under --record
 transcript=$3
+handoff=$4
 held=${CLAUDE_PROJECT_DIR:-.}/scratch/orders/${CLAUDE_PID:-$(basename "$transcript" .jsonl)}.txt
 # the entries held while the session had no name move to its file
 [ -z "$file" ] || [ ! -s "$held" ] || { append "$file" < "$held" && rm -f "$held"; }
@@ -102,13 +110,38 @@ github() { timeout 10 gh api "$@" 2> "$error"; }
 error=$(mktemp) || exit 0
 trap 'rm -f "$error"' EXIT
 ref='[A-Za-z0-9._-]+/[A-Za-z0-9._-]+#[0-9]+'
+# whether the reply leaves the session idle: no run in flight and no clear notice, whose hand-off holds the work
+grep -qiE "THE SESSION CAN BE CLEARED|$flight" <(affirmed < "$reply") || idle=1
+
+# names the open issue <ref> of the task <id> where the hand-off leaves it out, or an idle reply its wait
+held_open() {
+	local at="(^|[^A-Za-z0-9._/-])${2//./\\.}([^0-9]|\$)"
+	[ ! -s "$handoff" ] || grep -qE "$at" "$handoff" ||
+		finding "$1: $2 is open and $handoff leaves it out; write it in the queue, with all that is left of it, read in the issue, and not only the part under way"
+	[ -z "$idle" ] || unquoted "$reply" | awk '{ gsub(/[.!?][*_)]*[[:space:]]+/, "&\n"); print }' |
+		grep -E "$at" | grep -qiE "$waits" ||
+		finding "$1: $2, work he ordered, is open and the reply ends with nothing in flight; read what is left in the issue and take the next step in this turn, or say in one sentence the issue and what it waits for"
+}
+
+declare -A read_open
 while IFS=$'\x1f' read -r id at verdict; do
-	[[ $verdict == *' [merged]' ]] && continue
+	[[ $verdict == *' [merged]' || $verdict == *' [closed]' ]] && continue
 	line=${verdict% \[told\]}
 	case $line in
 		task|question) continue ;;
 		"") finding "$id has no verdict"; continue ;;
 	esac
+	if [[ $line =~ ^task\ ($ref)$ ]]; then
+		issue=${BASH_REMATCH[1]}
+		if state=$(github "repos/${issue%#*}/issues/${issue#*#}" --jq .state); then
+			[ "$state" != closed ] || { mark "$at" closed; continue; }
+			[ -n "${read_open[$issue]}" ] || held_open "$id" "$issue"
+			read_open[$issue]=1
+		else
+			! grep -q 'HTTP 404' "$error" || finding "$id: GitHub shows no issue $issue to gh's credential"
+		fi
+		continue
+	fi
 	if [[ $line =~ ^rule\ ($ref)$ ]]; then
 		text=
 	elif [[ $line =~ ^rule\ text\ ($ref):[[:space:]]*[^[:space:]] ]]; then
@@ -145,6 +178,6 @@ while IFS=$'\x1f' read -r id at verdict; do
 done < <(entries "$file")
 
 [ $named -eq 0 ] ||
-	echo "$file: under each entry, one line: task, work done once; question, answered in the reply; rule <owner>/<repo>#<N>, how work is done from then on, with the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>"
+	echo "$file: under each entry, one line: task, work this turn finishes; task <owner>/<repo>#<N>, work that goes on past it, the issue that holds all of it; question, answered in the reply; rule <owner>/<repo>#<N>, how work is done from then on, with the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>; an order of his older than this record that still holds enters it through orders.sh --record, in his words"
 exit $named
 

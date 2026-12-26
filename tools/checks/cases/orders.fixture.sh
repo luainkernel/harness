@@ -12,8 +12,8 @@
 # the process excluded, handed what carries no words of the maintainer's; and a gh under stub/ that answers, through the filter --jq hands it,
 # luainkernel/harness#1, open with a script, #2, merged with one, #3, closed unmerged, #4 and #5, Markdown
 # alone, open and merged, #7 and #8, open and merged, whose files it does not answer, and
-# example/harness#1 and luainkernel/lunatik#1, open with a script, and every other pull request with a
-# 404. The gh under down/ answers nothing and the one under gone/ a 404 to every call.
+# example/harness#1 and luainkernel/lunatik#1, open with a script, the issues example/project#1, open, and #2,
+# closed, and every other path with a 404; and the replies and the hand-offs that carry the first or drop it. The gh under down/ answers nothing and the one under gone/ a 404 to every call.
 #
 # Usage: bash tools/checks/cases/orders.fixture.sh <dir>
 
@@ -53,6 +53,10 @@ record messages "$grave"
 record messages "$base"
 mkdir none asked excluded
 session once task question
+session ordered 'task example/project#1'
+session finished 'task example/project#2'
+session absent 'task example/project#3'
+session unnumbered 'task #1'
 session open 'rule luainkernel/harness#1'
 session fork 'rule example/harness#1'
 session merged 'rule luainkernel/harness#2'
@@ -110,6 +114,18 @@ answer luainkernel/harness 4 open null AGENTS.md
 answer luainkernel/harness 5 closed '"2026-12-22T22:00:00Z"' AGENTS.md
 answer luainkernel/harness 7 open null
 answer luainkernel/harness 8 closed '"2026-12-22T22:00:00Z"'
+mkdir -p answers/repos/example/project/issues
+printf '{"state": "open"}\n' > answers/repos/example/project/issues/1.json
+printf '{"state": "closed"}\n' > answers/repos/example/project/issues/2.json
+printf 'A parte de hoje entrou. example/project#1 segue aberta. Nada mais espera você.\n' > dropped
+printf 'example/project#1 espera a revisão da release.\n' > waiting
+printf 'example/project#12 espera a revisão da release.\n' > near
+printf 'O gate de example/project#1 está rodando.\n' > flying
+printf 'Nada em andamento.\n' > stopped
+printf 'Terminei o que estava em andamento, e nada espera você.\n' > finishing
+printf 'Entrou.\n\n**THE SESSION CAN BE CLEARED**\n' > cleared
+printf '## Queue\n1. example/project#1: what is left.\n' > carrying.md
+printf '## Queue\n1. example/project#7: another.\n' > dropping.md
 answer example/harness 1 open null .claude/hooks/on-stop.sh
 answer luainkernel/lunatik 1 open null tools/checks/orders.sh
 

@@ -12,6 +12,27 @@ fails	junk reply none.jsonl
 fails	second reply none.jsonl
 # work done once and a question
 silent	once reply none.jsonl
+# work that goes on past the turn holds until its issue closes: a reply that ends idle says what it waits for
+fails	ordered reply none.jsonl
+fails	ordered dropped none.jsonl
+fails	ordered near none.jsonl
+fails	ordered stopped none.jsonl
+fails	ordered finishing none.jsonl
+silent	ordered waiting none.jsonl
+silent	ordered flying none.jsonl
+silent	ordered cleared none.jsonl
+# the hand-off carries it, whatever the reply says
+fails	ordered cleared none.jsonl dropping.md
+silent	ordered cleared none.jsonl carrying.md
+silent	ordered cleared none.jsonl nothere.md
+# the hand-off is asked for it while the issue is open, and a closed one is marked and dropped
+named	--carried ordered
+named	--carried finished
+silent	finished reply none.jsonl
+silent	--carried finished
+# an issue GitHub does not show, and one with no repository
+fails	absent waiting none.jsonl
+fails	unnumbered waiting none.jsonl
 # a rule: open or merged with a script, in a repository of that name of any owner
 silent	open reply none.jsonl
 silent	fork reply none.jsonl
@@ -66,6 +87,7 @@ fails	unlistedmerged reply none.jsonl
 # env: PATH=down:/usr/local/bin:/usr/bin:/bin
 silent	open reply none.jsonl
 silent	down reply none.jsonl
+silent	ordered dropped none.jsonl
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 fails	down reply none.jsonl
 

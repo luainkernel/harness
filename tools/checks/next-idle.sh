@@ -20,12 +20,12 @@
 # Usage: bash tools/checks/next-idle.sh <reply> [<transcript>]
 
 . "$(dirname "$(readlink -f "$0")")/unquoted.sh"
+. "$(dirname "$(readlink -f "$0")")/flight.sh"
 
 reply=$1 transcript=$2
 [ -s "$reply" ] || exit 0
 
 next='pr(ó|o)xim(a|o) (tarefa|trabalho|item|passo)|\bnext (task|item|work|step)\b|\b(agora|em seguida) (eu )?(fa(ç|c)o|come(ç|c)o|escrevo|abro|disparo|lan(ç|c)o)\b'
-blocked='\bD[0-9]+\b|\b(esper|aguard|a?wait|blocked\b|bloquead|depend)|\b(quando|assim que|when|once)\b'
 
 resumes='\b(sigo|continuo|retomo|prossigo|(go|going|carry|keep) on|continue|resume|proceed)\b'
 answered='\b(depois|ap(ó|o)s|assim que|quando|after|once|when)\b.*\b(sua (resposta|confirma(ç|c)(ã|a)o|palavra)|voc(ê|e) (responde|confirma)r?|your (answer|reply|word|confirmation)|you (answer|reply|confirm))\b'
@@ -44,7 +44,7 @@ if [ -n "$put_off" ]; then
 	echo "$reply: puts off work under way to the maintainer's answer; a question holds the one step it asks about, so go on with the rest in this turn, or name by its ID the decision the work waits for"
 	exit 1
 fi
-lines=$(grep -iE "^[^"$'\t'"]*($next)" <<< "$sentences" | grep -viE "$blocked" | cut -f 1)
+lines=$(grep -iE "^[^"$'\t'"]*($next)" <<< "$sentences" | grep -viE "$waits" | cut -f 1)
 [ -n "$lines" ] || exit 0
 # gh api sends a field, -f, -F or --input, as POST unless the method says GET, and a GraphQL query reads
 step=$(bash "$(dirname "$(readlink -f "$0")")/turn-calls.sh" "$transcript" | jq -r '
