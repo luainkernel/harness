@@ -232,6 +232,15 @@ silent	Commitei e empurrei o branch.
 # transcript:
 # cwd: ordered
 block	Commitei e empurrei o branch.
+# a task of his whose issue is open, which the hook holds its hand-off to
+# gh: open
+# transcript: ../tasked.jsonl
+# cwd: launching
+block	A issue da limpeza (example/project#1) espera a revisão da release.
+# cwd: carrying
+silent	A issue da limpeza (example/project#1) espera a revisão da release.
+# transcript:
+# gh:
 # cwd:
 # a turn that merges, launches nothing and says no reason, which merge-idle.sh reads in the turn
 block	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou.

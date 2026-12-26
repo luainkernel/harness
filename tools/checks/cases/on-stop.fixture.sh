@@ -13,7 +13,8 @@
 # of the process 4343, holds a step for his word or names it as a launch; and returned, a session handed
 # a reply back for a number named alone, and quoted, one that only read a record of that; and ordered,
 # a directory that holds a message of the maintainer's for a session with no name, of the process 4343,
-# and unjudged.jsonl and judged.jsonl, sessions whose orders.txt holds it with no verdict and with one.
+# and unjudged.jsonl and judged.jsonl, sessions whose orders.txt holds it with no verdict and with one, and
+# tasked.jsonl, one whose verdict is a task with its issue, which carrying's hand-off names.
 #
 # Usage: bash tools/checks/cases/on-stop.fixture.sh <dir>
 
@@ -152,15 +153,17 @@ mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && l
 # directory of each a link under /tmp to one here, with no verdict and with one
 order=$'O1 2026-12-22 23:10\n> A guarda é para vc não ter levado isso para base, quando pedi explicitamente'
 mkdir -p "$dir/ordered/scratch/orders" && printf '%s\n' "$order" > "$dir/ordered/scratch/orders/4343.txt" || exit 1
-for session in unjudged judged; do
+for session in unjudged judged tasked; do
 	jq -nc --arg title "on-stop-$session-cases-$run" '{type: "custom-title", customTitle: $title}' > "$dir/$session.jsonl" || exit 1
 	mkdir "$dir/$session" && printf '%s\n' "$order" > "$dir/$session/orders.txt" &&
 		ln -sfn "$dir/$session" "/tmp/session-on-stop-$session-cases-$run" || exit 1
 done
 printf 'task\n' >> "$dir/judged/orders.txt" || exit 1
+printf 'task example/project#1\n' >> "$dir/tasked/orders.txt" || exit 1
 
 # a session whose hand-off holds a step for the maintainer's word, and one whose hand-off names it as a launch
-mkdir -p "$dir/held/scratch/handoff" "$dir/launching/scratch/handoff" || exit 1
+mkdir -p "$dir/held/scratch/handoff" "$dir/launching/scratch/handoff" "$dir/carrying/scratch/handoff" || exit 1
+printf '## Queue\n1. example/project#1: what is left.\n' > "$dir/carrying/scratch/handoff/4343-cases.md" || exit 1
 printf '## Próximo passo, com o OK dele\n' > "$dir/held/scratch/handoff/4343-cases.md" || exit 1
 printf '## Próximo passo, a lançar primeiro\n' > "$dir/launching/scratch/handoff/4343-cases.md" || exit 1
 

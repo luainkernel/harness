@@ -28,7 +28,8 @@
 # it, ends idle with an item of the hand-off it continued neither taken nor named, merged a pull request and
 # launched nothing with no reason, or leaves a decisions.txt of the session's directory that the render did not
 # write, or a hand-off that holds a step for his word with no ID, or leaves a message of his with no
-# verdict, or a rule of his with no change of the harness behind it (tools/checks/orders.sh); the checks
+# verdict, a rule of his with no change of the harness behind it, or a task of his whose issue is open and that
+# the reply or the hand-off drops (tools/checks/orders.sh); the checks
 # are plain path-taking scripts (tools/checks.md), this only translates.
 
 input=$(cat)
@@ -58,7 +59,7 @@ findings=$(for check in decision own-access reboot-capture handoff citation tldr
 		grep -qsE '"(content|text)":"Stop hook feedback:.*by its number alone' "$transcript" || printf '%s\n' "$bare"
 	bash "$checks/session-files.sh" "$(bash "$checks/session-dir.sh" "$transcript")"
 	bash "$checks/handoff-wait.sh" "$handoff"
-	bash "$checks/orders.sh" "$(bash "$checks/session-dir.sh" "$transcript")" "$reply" "$transcript"
+	bash "$checks/orders.sh" "$(bash "$checks/session-dir.sh" "$transcript")" "$reply" "$transcript" "$handoff"
 	bash "$checks/questions-file.sh" "$reply" "$transcript"
 	bash "$checks/long-answer.sh" "$reply" "$transcript"
 	bash "$checks/session-prs.sh" "$reply"

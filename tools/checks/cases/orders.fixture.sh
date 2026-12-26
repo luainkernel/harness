@@ -6,14 +6,16 @@
 # Builds, in the empty directory <dir>, what orders.cases reads: a session's directory a verdict or a
 # refusal, its orders.txt recorded by orders.sh --record, the two messages of 2026-12-22 of
 # luainkernel/harness#784 among them; the replies, one quoting the "rule text" lines of those cases; the
-# transcripts, one of whose replies quoted the first; a message of several lines, quotes and backslashes, whose
-# entry and whose mode it holds here, since a case reads a verdict alone; an entry a session with no name
-# held, of the process 7777, what on-prompt.sh records for one of the process asking, handed a question, and of
-# the process excluded, handed what carries no words of the maintainer's; and a gh under stub/ that answers, through the filter --jq hands it,
-# luainkernel/harness#1, open with a script, #2, merged with one, #3, closed unmerged, #4 and #5, Markdown
-# alone, open and merged, #7 and #8, open and merged, whose files it does not answer, and
-# example/harness#1 and luainkernel/lunatik#1, open with a script, and every other pull request with a
-# 404. The gh under down/ answers nothing and the one under gone/ a 404 to every call.
+# transcripts, one of whose replies quoted the first and others that launched a workflow or a command; a message
+# of several lines, quotes and backslashes, whose entry and whose mode it holds here, since a case reads a verdict
+# alone; an entry a session with no name held, of the process 7777, what on-prompt.sh records for one of the
+# process asking, handed a question, and of the process excluded, handed what carries no words of the
+# maintainer's; the hand-offs that carry the issue example/project#1 or drop it; and a gh under stub/ that answers,
+# through the filter --jq hands it, luainkernel/harness#1, open with a script, #2, merged with one, #3, closed
+# unmerged, #4 and #5, Markdown alone, open and merged, #7 and #8, open and merged, whose files it does not
+# answer, example/harness#1 and luainkernel/lunatik#1, open with a script, the issues example/project#1, open,
+# and #2, closed, and every other path with a 404. The gh under down/ answers nothing and the one under gone/ a
+# 404 to every call.
 #
 # Usage: bash tools/checks/cases/orders.fixture.sh <dir>
 
@@ -49,10 +51,23 @@ jq -nc --arg text "Só o texto a segura: \`$text\`." '{type: "assistant", messag
 	content: [{type: "text", text: $text}]}}' > quoted.jsonl || exit 1
 jq -nc '{type: "assistant", message: {role: "assistant", content: [{type: "text", text: "Feito."}]}}' > unquoted.jsonl || exit 1
 
+# the transcript of a session one of whose calls printed <text>
+launched() {
+	jq -nc --arg text "$1" '{type: "user", message: {content: [{type: "tool_result", content: $text}]}}'
+}
+launched 'Workflow launched in background. Task ID: w1' > running.jsonl || exit 1
+{ cat running.jsonl; jq -nc '{type: "queue-operation", operation: "enqueue",
+	content: "<task-notification>\n<task-id>w1</task-id>\n<status>completed</status>"}'; } > returned.jsonl || exit 1
+launched 'Command running in background with ID: b1' > command.jsonl || exit 1
+
 record messages "$grave"
 record messages "$base"
 mkdir none asked excluded
 session once task question
+session ordered 'task example/project#1'
+session finished 'task example/project#2'
+session absent 'task example/project#3'
+session unnumbered 'task #1'
 session open 'rule luainkernel/harness#1'
 session fork 'rule example/harness#1'
 session merged 'rule luainkernel/harness#2'
@@ -110,6 +125,21 @@ answer luainkernel/harness 4 open null AGENTS.md
 answer luainkernel/harness 5 closed '"2026-12-22T22:00:00Z"' AGENTS.md
 answer luainkernel/harness 7 open null
 answer luainkernel/harness 8 closed '"2026-12-22T22:00:00Z"'
+mkdir -p answers/repos/example/project/issues
+printf '{"state": "open"}\n' > answers/repos/example/project/issues/1.json
+printf '{"state": "closed"}\n' > answers/repos/example/project/issues/2.json
+printf 'A parte de hoje entrou. example/project#1 segue aberta. Nada mais espera você.\n' > dropped
+printf 'example/project#1 espera a revisão da release.\n' > waiting
+printf 'example/project#12 espera a revisão da release.\n' > near
+printf 'O gate de example/project#1 está rodando.\n' > flying
+printf 'Nada em andamento.\n' > stopped
+printf 'example/project#1 segue aberta, e nada mais espera você.\n' > denied
+printf 'example/project#1 is no longer blocked.\n' > unblocked
+printf 'example/project#1 não está mais bloqueada.\n' > freed
+printf 'Terminei o que estava em andamento, e nada espera você.\n' > finishing
+printf 'Entrou.\n\n**THE SESSION CAN BE CLEARED**\n' > cleared
+printf '## Queue\n1. example/project#1: what is left.\n' > carrying.md
+printf '## Queue\n1. example/project#7: another.\n' > dropping.md
 answer example/harness 1 open null .claude/hooks/on-stop.sh
 answer luainkernel/lunatik 1 open null tools/checks/orders.sh
 
