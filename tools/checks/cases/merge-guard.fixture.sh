@@ -83,8 +83,29 @@
 # and adds only what no reader reads, #304 moves a test into tools/, #305 adds a hook under .claude/hooks/ and #306
 # a rule under .agents/, #307 is #302 with no key, #308 and #309 are #302 and #301 of example/replacednew, which
 # replaces the merge convention too, #309's head with no agent-review status, #310 is #302 of example/newjudged,
-# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. new/ is a checkout
-# of example/new. Under replaced/, a checkout of example/replaced whose
+# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. #400 to #402,
+# their heads so too, each carrying the agent-review status, are asked of example/tooled, whose harness.conf names
+# tools/deploy.sh under tools and of which tooled/ is a checkout with that key, of example/untooled, which declares
+# none, and of example/badtools, whose tools is no regex: #400 changes tools/deploy.sh beside a check, #401 the check
+# alone and #402 a file named harness, which is no submodule. #410 to #419, their heads so too, change a check
+# of example/headed, whose gate key matches a line of my-gate that may name a head, their heads with no
+# workflow run and a comment naming each above a gate's line: #410's names its head, #411's the one of #410,
+# #412's another cut at nine, #413's its own beside its base, #414's the one of #410 in the prose before the
+# match and its own in it, #415's none and #416's a count, a date and a UUID, #417 holds the line of #410 and
+# one of its own, #418 names another before the match, and #419 its own there and the one of #410 in the match.
+# #420 to #437, their heads so too, are asked of example/packed, whose harness.conf sets the packet key and of
+# which packed/ is a checkout, and of example/packedreplaced, which replaces the merge convention too. #420, #421
+# and #422 change a check, #425 a document and a test, #426 removes a file of code and #427 moves one out,
+# #428 moves the submodule lua and #432 changes a file of that name, #433 changes a file whose name the shell would
+# run, and the lookup of the files fails for #430, of the comments for #431 and of the tree for #434. #435 adds src/a.c
+# and a submodule whose name holds that one after a newline, #436 a file of code whose name holds a newline and a
+# submodule of its name but for a ? there, and #437 changes 3000 documents. #420 has the
+# packet of its head, #429 the same with the line ends of a browser, #421 a comment that names its head,
+# #422 the packet of #420 whose summary names its own, #423 a packet of another account and #424 one quoted.
+# example/oddpart, example/uncoded and example/badcode set a packet key and a harness.conf that serves none.
+# With CASES_NOUSER, the lookup of the posting account fails. lines.sh compares what the guard prints with the lines
+# EXPECT holds.
+# new/ is a checkout of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
 # repository example/gone. master.json, other.json and nobase.json are the bodies
@@ -94,7 +115,7 @@
 
 harness=$(cd "$(dirname "$0")/../../.." && pwd)
 . "$harness/tools/checks/cases/workspace.sh" "$1"
-printf cases > key
+cp "$harness/tools/checks/cases/lines.sh" . && printf cases > key || exit 1
 printf '{"base": "master", "head": "b"}\n' > master.json
 printf '{"base": "other", "head": "b"}\n' > other.json
 printf '{"head": "b"}\n' > nobase.json
@@ -107,6 +128,10 @@ replacing() {
 }
 replacing replaced https://github.com/example/replaced.git && replacing added https://github.com/example/adds.git || exit 1
 git init -q new && git -C new remote add origin https://github.com/example/new.git && touch new/keyed || exit 1
+git init -q tooled && git -C tooled remote add origin https://github.com/example/tooled.git && mkdir tooled/.agents &&
+	echo 'tools=^tools/deploy[.]sh$' > tooled/.agents/harness.conf || exit 1
+git init -q packed && git -C packed remote add origin https://github.com/example/packed.git && mkdir packed/.agents &&
+	printf 'packet=summary lines\ncode=^src/\nwhole=^src/\n' > packed/.agents/harness.conf || exit 1
 for name in plain project; do
 	mkdir -p "workspace/.agents/projects/$name" && echo replaces=merge > "workspace/.agents/projects/$name/harness.conf" || exit 1
 done
@@ -132,6 +157,34 @@ commented 211 "local-gate: passed at $(head_of 211): cases 11 of 12"
 commented 215 "local-gate: passed at $(head_of 210): cases 12 of 12"
 commented 216 "local-gate: passed at $(head_of 216): cases 12 of 12"
 for n in 212 213 214 217; do
+	commented $n 'The defect before and the case after'
+done
+commented 410 "my-gate: passed at $(head_of 410)"
+commented 411 "my-gate: passed at $(head_of 410)"
+commented 412 'my-gate: passed at 0a1b2c3d4'
+commented 413 "my-gate: passed at $(head_of 413) over $(head_of 410)"
+commented 414 "after $(head_of 410), my-gate: passed at $(head_of 414)"
+commented 415 'my-gate: passed'
+commented 416 'my-gate: passed 1234567 cases on 2026-12-25, run 0d1f2a3b-0c1d-4e5f-8a9b-0c1d2e3f4a5b'
+commented 417 "my-gate: passed at $(head_of 410)"$'\n'"my-gate: passed at $(head_of 417)"
+commented 418 '0a1b2c3d4: my-gate: passed'
+commented 419 "$(head_of 419) rewords what my-gate: passed at $(head_of 410) read"
+# <number> <login> <body>: the comment <body> of the account <login> on the pull request <number>
+comment() {
+	jq -n --arg login "$2" --arg body "$3" '[{user: {login: $login}, body: $body}]' > "$1.json"
+}
+# <number> <summary>: the packet of the head of the pull request <number>
+packet() {
+	printf '> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: %s\n\n## summary\n\n%s\n' \
+		"$(head_of "$1")" "$2"
+}
+comment 420 cases "$(packet 420 'It names a case.')"
+comment 421 cases "The defect before and the case after, on $(head_of 421)"
+comment 422 cases "$(packet 420 "proof-packet: $(head_of 422)")"
+comment 423 other "$(packet 423 'It names a case.')"
+comment 424 cases "The packet to come:"$'\n\n'"$(packet 424 'It names a case.')"
+comment 429 cases "$(packet 429 'It names a case.' | sed 's/$/\r/')"
+for n in 426 427 432 433 435 436 437; do
 	commented $n 'The defect before and the case after'
 done
 mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
@@ -208,6 +261,15 @@ declared() {
 		*repos/example/workspace/contents/.agents/projects/project/harness.conf\ *)
 			[ -n "$CASES_OWN" ] || absent
 			echo replaces=merge ;;
+		*repos/example/headed/contents/*) echo 'gate=my-gate: passed' ;;
+		*repos/example/packed/contents/*)
+			printf '%s\n' 'packet=summary lines' 'code=^(src|tests|tools|lua)(/|$)' 'tests=^tests/' 'whole=^src/core/' ;;
+		*repos/example/packedreplaced/contents/*) printf 'replaces=merge\npacket=summary\ncode=^tools/\n' ;;
+		*repos/example/oddpart/contents/*) printf 'packet=summary proof\ncode=^src/\n' ;;
+		*repos/example/uncoded/contents/*) echo packet=summary ;;
+		*repos/example/badcode/contents/*) printf 'packet=summary\ncode=^(src/\n' ;;
+		*repos/example/tooled/contents/*) echo 'tools=^tools/deploy[.]sh$' ;;
+		*repos/example/badtools/contents/*) echo 'tools=^(tools/' ;;
 		*repos/example/unread/contents/*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 		*) absent ;;
 	esac
@@ -217,7 +279,9 @@ case "$*" in
 	# the repository gh fills the placeholders of an endpoint with, by the origin of the directory it runs in
 	'api repos/{owner}/{repo} --jq .full_name'|'api repos/:owner/:repo --jq .full_name')
 		git remote get-url origin 2> /dev/null | sed 's#^https://github.com/##; s#\.git$##' | grep . || echo example/session ;;
-	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *) n=${*#*/pulls/}; n=${n%% *}
+	*/pulls/4[23][0-9]\ --jq\ .head.sha) n=${*#*/pulls/}; n=${n%% *}
+		printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40 ;;
+	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *|*/pulls/4[0-3][0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;
 	*/pulls/303/files*) printf '[%s, %s, %s, %s, %s, %s, %s, %s]\n' "$(file modified tools/checks/new.sh)" \
@@ -228,6 +292,30 @@ case "$*" in
 	*/pulls/304/files*) printf '[%s]\n' "$(file renamed tools/new.sh tests/unit/new.sh)" | comments "$@" ;;
 	*/pulls/305/files*) printf '[%s]\n' "$(file added .claude/hooks/on-new.sh)" | comments "$@" ;;
 	*/pulls/306/files*) printf '[%s]\n' "$(file added .agents/rules/new.md)" | comments "$@" ;;
+	*/pulls/400/files*) printf 'tools/deploy.sh\ntools/checks/cases.sh\n' ;;
+	*/pulls/401/files*) echo tools/checks/cases.sh ;;
+	*/pulls/402/files*) echo harness ;;
+	*/pulls/41[0-9]/files*) echo tools/checks/cases.sh ;;
+	*/issues/41[0-9]/comments*) n=${*#*/issues/}; comments "$@" < "@DIR@/../${n%%/*}.json" ;;
+	*/actions/runs\?head_sha=41[0-9]41[0-9]*) ;;
+	*/pulls/42[0-4]/files*|*/pulls/429/files*|*/pulls/431/files*) printf '[%s]\n' "$(file modified tools/checks/cases.sh)" | comments "$@" ;;
+	*/pulls/425/files*) printf '[%s, %s]\n' "$(file modified src/notes.md)" "$(file added tests/unit/new.sh)" | comments "$@" ;;
+	*/pulls/426/files*) printf '%s\n' '[{"status": "removed", "filename": "src/gone.c"}]' | comments "$@" ;;
+	*/pulls/427/files*) printf '[%s]\n' "$(file renamed doc/moved.c src/moved.c)" | comments "$@" ;;
+	*/pulls/428/files*|*/pulls/432/files*) printf '[%s]\n' "$(file modified lua)" | comments "$@" ;;
+	*/pulls/433/files*) printf '[%s]\n' "$(file added 'src/a[$(touch fetched)].c')" | comments "$@" ;;
+	*/pulls/435/files*) printf '[%s, %s]\n' "$(file added src/a.c)" "$(file added 'x\nsrc/a.c')" | comments "$@" ;;
+	*/pulls/436/files*) printf '[%s, %s]\n' "$(file added 'src/x\ny.c')" "$(file added 'src/x?y.c')" | comments "$@" ;;
+	*/pulls/437/files*) jq -n '[range(3000) | {status: "added", filename: "doc/\(.).md"}]' | comments "$@" ;;
+	*/pulls/434/files*) printf '[%s]\n' "$(file added src/new.c)" | comments "$@" ;;
+	*/pulls/430/files*|*/issues/431/comments*|*/git/trees/434434*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
+	*/git/trees/428428*) printf '{"tree": [{"type": "commit", "path": "lua"}]}\n' | comments "$@" ;;
+	*/git/trees/435435*) printf '%s\n' '{"tree": [{"type": "commit", "path": "x\nsrc/a.c"}]}' | comments "$@" ;;
+	*/git/trees/436436*) printf '%s\n' '{"tree": [{"type": "commit", "path": "src/x?y.c"}]}' | comments "$@" ;;
+	*/git/trees/4[23][0-9]4[23][0-9]*) ;;
+	*/issues/4[23][0-9]/comments*) n=${*#*/issues/}; comments "$@" < "@DIR@/../${n%%/*}.json" ;;
+	*/pulls/4[0-3][0-9]/commits*) echo 'checks: name a case' ;;
+	*/git/trees/402402*) ;;
 	*/pulls/311/files*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/pulls/30[0-9]/commits*|*/pulls/31[01]/commits*) echo 'checks: name a case' ;;
 	*/issues/310/labels*) echo harness ;;
@@ -316,6 +404,13 @@ case "$*" in
 	*/pulls/29/commits*|*/pulls/3[0-9]/commits*|*/pulls/4[1-9]/commits*|*/pulls/5[01567]/commits*|*/pulls/11[0-3]/commits*) echo 'checks: name a case' ;;
 	*/issues/29/comments*|*/issues/3[0-9]/comments*|*/issues/4[1-9]/comments*|*/issues/5[01567]/comments*|*/issues/11[0-3]/comments*) echo 'The defect before and the case after, on 292929292' ;;
 	*/commits/2929*/status\ *) ;;
+	*/pulls/118\ *) printf 'open\tmaster\tcases\t1181181181181181181181181181181181181181\n' ;;
+	*/pulls/118/files*) echo 'tools/checks/x?y' ;;
+	*/pulls/118/commits*) echo 'checks: name a case' ;;
+	*/issues/118/comments*) echo 'The defect before and the case after, on 118118118' ;;
+	*/commits/118118*/status\ *) ;;
+	*/git/trees/118118*) printf '%s\n' '{"tree": [{"type": "commit", "path": "tools/checks/x?y"}]}' | comments "$@" ;;
+	*/contents/tools/checks/x\?y*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
 	*/pulls/14\ *) printf 'open\tmaster\tcases\t1414141414141414141414141414141414141414\n' ;;
 	*/pulls/15\ *) printf 'open\tmaster\tcases\t1515151515151515151515151515151515151515\n' ;;
 	*/pulls/16\ *) printf 'open\tmaster\tcases\t1616161616161616161616161616161616161616\n' ;;
@@ -381,7 +476,7 @@ case "$*" in
 	*/issues/9[0346]/comments*) echo 'The defect before and the case after, on 909090909, 939393939, 585858585 and 969696969' ;;
 	*/commits/9090*/status\ *|*/commits/9393*/status\ *|*/commits/9696*/status\ *) ;;
 	*/actions/runs\?head_sha=9191*) echo failure ;;
-	api\ user\ *) echo cases ;;
+	api\ user\ *) [ -z "$CASES_NOUSER" ] || exit 1; echo cases ;;
 	api\ repos/example/gone\ *) echo '{"message": "Not Found"}'; exit 1 ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
 	*/pulls/[78]/files*|*/pulls/5[23]/files*) printf 'tools/checks/cases.sh\n.claude/settings.json\n' ;;

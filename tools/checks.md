@@ -213,7 +213,8 @@ its hooks too, from the workspace's top:
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
 harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
-under its old name too, the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves
+under its old name too, the harness as `harness-mixed.sh --outside` reads it, less what the `tools` key the
+repository declares on its default branch names, the mount a bump moves
 among them, any file of the harness's own repository, or a test or a document as the merged skill says
 which those are, under `tests/` or `doc/` or a Markdown file at the root; a head that carries the
 `agent-review` status, which `tools/write.sh agent-review` sets once `review.js` returned that head
@@ -232,11 +233,16 @@ Where a repository's harness.conf says `newfiles=yes`, a pull request that adds 
 `.claude/hooks/` or `.agents/`, cases, fixtures and test suites aside, merges only with the `new-files`
 status on its head, whatever else it merges on, a judged repository's comment and the project's own merge
 rule among them; an edit of such a file, or a rename within those directories, asks none.
+Where a repository's harness.conf sets the `packet` key, a pull request of code merges there only with the
+proof packet of its head as a comment, which `tools/proof-packet.sh` prints: neither `MERGE_OK=1` nor the
+project's own merge rule lifts it. A merge into that repository names its head, so that no push after the guard
+reads the packet merges. The repository the merge names decides it, whichever project the session runs in.
 The `tests` key of a project is not what the guard reads its tests by, since it names the scripts of the
 suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
 A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no workflow run and it declares the gate's line, the `gate` key of its
-harness.conf (`project.sh`): a comment of the posting account that names the head holds that line.
+harness.conf (`project.sh`): a comment of the posting account that names the head holds that line, and a line
+that names a head counts for that head alone.
 Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
 the classifier refused the session's `MERGE_OK=1` merge after his "ok". A judged repository

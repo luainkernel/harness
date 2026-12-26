@@ -38,9 +38,7 @@ limit=$(project_conf pr_limit "$top")
 code=$(project_conf code "$top")
 [ -n "$code" ] ||
 	unknown ".agents/harness.conf sets the pr_limit key and no code key, which names the paths the limit counts"
-# bash matches nothing against a regex that does not compile, which would count no line
-{ [[ "" =~ $code ]]; } 2> /dev/null
-[ $? -ne 2 ] || unknown "the code key of .agents/harness.conf is $code, and it is no extended regex"
+project_regex "$code" || unknown "the code key of .agents/harness.conf is $code, and it is no extended regex"
 status=0
 
 # holds to the limit the change <what>, from where the commit <head> forked from <base> to it

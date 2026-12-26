@@ -87,6 +87,8 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 # the AGENTS.md it imports is text, which merges on its proof (CONVENTIONS.md), and the harness's own repository
 # tracks no CLAUDE.md, so none there is held apart from its AGENTS.md
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/79/merge -f merge_method=rebase
+# a submodule whose name GitHub cannot be asked for, as one with a ?, is moved to a commit the guard cannot read
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/118/merge -f merge_method=rebase
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/80/merge -f merge_method=rebase
 # a pull request of the harness's own repository is the harness whole, its README and its licenses too
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/13/merge -f merge_method=rebase
@@ -471,6 +473,182 @@ block	gh pr merge 302 --rebase
 # env: CASES_NEW=
 # env: BASH_ENV=
 # cwd:
+# a line of the gate that names a head, whole or cut, counts for that head alone, whatever the key says of it, the head
+# of the change among others it names; one that names none counts as it did, a count, a date and a UUID being none
+pass	gh api -X PUT repos/example/headed/pulls/410/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/411/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/412/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/413/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/414/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/415/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/416/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/headed/pulls/417/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/418/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/headed/pulls/419/merge -f merge_method=rebase
+# what the tools key of the repository merged into names is its code and not the harness, and the checkout the session
+# runs in names nothing of another repository; a key that is no regex refuses
+block	gh api -X PUT repos/example/tooled/pulls/400/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/tooled/pulls/401/merge -f merge_method=rebase
+pass	MERGE_OK=1 gh api -X PUT repos/example/tooled/pulls/400/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/badtools/pulls/401/merge -f merge_method=rebase
+# cwd: tooled
+pass	gh api -X PUT repos/example/untooled/pulls/400/merge -f merge_method=rebase
+# cwd:
+# nor is a file of another repository the harness by the path the session's project mounts it at
+block	gh api -X PUT repos/example/untooled/pulls/402/merge -f merge_method=rebase
+# a pull request of code merges into a repository that sets the packet key on a comment of the posting account that
+# opens as the packet of its head, marked, behind a test and not marked, and on no comment that names the head
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+pass	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/420/merge -f merge_method=rebase -f sha=4204204204204204204204204204204204204204
+pass	[ "$(gh api --paginate repos/example/packed/pulls/420/files --jq .[].filename)" = "" ] && MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+pass	gh api -X PUT repos/example/packed/pulls/420/merge -f merge_method=rebase -f sha=4204204204204204204204204204204204204204
+block	MERGE_OK=1 gh pr merge 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+block	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+block	[ "$(gh api --paginate repos/example/packed/pulls/421/files --jq .[].filename)" = "" ] && MERGE_OK=1 gh pr merge 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+block	gh api -X PUT repos/example/packed/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+# the packet of another head, whatever its summary names, one of another account, and one another text quotes
+block	MERGE_OK=1 gh pr merge 422 --rebase -R example/packed --match-head-commit 4224224224224224224224224224224224224224
+block	MERGE_OK=1 gh pr merge 423 --rebase -R example/packed --match-head-commit 4234234234234234234234234234234234234234
+block	MERGE_OK=1 gh pr merge 424 --rebase -R example/packed --match-head-commit 4244244244244244244244244244244244244244
+# and one with the line ends of a browser is a packet
+pass	MERGE_OK=1 gh pr merge 429 --rebase -R example/packed --match-head-commit 4294294294294294294294294294294294294294
+# no code is changed: a document and a test, and a submodule; and some is: a file removed or moved out alone, and one at
+# the path of a submodule elsewhere
+pass	MERGE_OK=1 gh pr merge 425 --rebase -R example/packed --match-head-commit 4254254254254254254254254254254254254254
+pass	MERGE_OK=1 gh pr merge 428 --rebase -R example/packed --match-head-commit 4284284284284284284284284284284284284284
+block	MERGE_OK=1 gh pr merge 426 --rebase -R example/packed --match-head-commit 4264264264264264264264264264264264264264
+block	MERGE_OK=1 gh pr merge 427 --rebase -R example/packed --match-head-commit 4274274274274274274274274274274274274274
+block	MERGE_OK=1 gh pr merge 432 --rebase -R example/packed --match-head-commit 4324324324324324324324324324324324324324
+# a name the shell would run is text: the lookups after it answer
+block	MERGE_OK=1 gh pr merge 433 --rebase -R example/packed --match-head-commit 4334334334334334334334334334334334334334
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+block	MERGE_OK=1 gh pr merge 'a[$(>fetched)]' --rebase -R example/packed
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+# a lookup of the files, of the comments or of the submodules GitHub does not answer refuses
+block	MERGE_OK=1 gh pr merge 430 --rebase -R example/packed --match-head-commit 4304304304304304304304304304304304304304
+block	MERGE_OK=1 gh pr merge 431 --rebase -R example/packed --match-head-commit 4314314314314314314314314314314314314314
+block	MERGE_OK=1 gh pr merge 434 --rebase -R example/packed --match-head-commit 4344344344344344344344344344344344344344
+# the repository merged into decides: with no packet key, or with a harness.conf GitHub does not answer, a marked merge
+# is lifted as it was
+pass	MERGE_OK=1 gh pr merge 421 --rebase -R example/nopacket
+pass	MERGE_OK=1 gh pr merge 421 --rebase -R example/unread
+pass	MERGE_OK=1 gh pr merge 421 --rebase -R example/gone
+# from a checkout of the one with the key, into another and into its own
+# cwd: packed
+pass	MERGE_OK=1 gh pr merge 421 --rebase -R example/nopacket
+block	MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+pass	MERGE_OK=1 gh pr merge 420 --rebase --match-head-commit 4204204204204204204204204204204204204204
+# cwd:
+# and from a project that replaces the merge convention, into a repository that replaces it too
+# cwd: replaced
+block	gh pr merge 421 --rebase -R example/packedreplaced --match-head-commit 4214214214214214214214214214214214214214
+pass	gh pr merge 420 --rebase -R example/packedreplaced --match-head-commit 4204204204204204204204204204204204204204
+block	MERGE_OK=1 gh pr merge 421 --rebase -R example/packedreplaced --match-head-commit 4214214214214214214214214214214214214214
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/packedreplaced --match-head-commit 4204204204204204204204204204204204204204
+pass	gh pr merge 421 --rebase -R example/replaced
+# the refusal names the repository merged into, and its command prints the packet of that one
+# env: BASH_ENV=lines.sh
+# env: EXPECT=merge-guard: #421 of example/packed changes code, tools/checks/cases.sh, and no comment of the posting account opens as the proof packet of its head, 421421421: bash tools/proof-packet.sh example/packed 421 <parts file> prints it, and the session posts it as a comment. The packet key of the .agents/harness.conf of example/packed asks for it, and MERGE_OK=1 does not lift it.
+block	MERGE_OK=1 gh pr merge 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+# env: BASH_ENV=
+# env: EXPECT=
+# cwd:
+# a merge GitHub runs later is one at another head, and a pull request no number names cannot be read
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --auto --match-head-commit 4204204204204204204204204204204204204204
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --auto=false --match-head-commit 4204204204204204204204204204204204204204
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/nopacket --auto
+block	MERGE_OK=1 gh pr merge fix --rebase -R example/packed
+pass	MERGE_OK=1 gh pr merge fix --rebase -R example/nopacket
+block	MERGE_OK=1 gh pr merge "$N" --rebase -R example/packed
+pass	MERGE_OK=1 gh pr merge "$N" --rebase -R example/nopacket
+block	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/$N/merge -f merge_method=rebase
+pass	MERGE_OK=1 gh api -X PUT repos/example/nopacket/pulls/$N/merge -f merge_method=rebase
+block	MERGE_OK=1 gh pr merge --rebase -R example/packed
+# the pull request is the first word no option takes, a number or a URL, whatever comes before the merge or after
+pass	MERGE_OK=1 gh pr merge --subject 421 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+block	MERGE_OK=1 gh pr merge --subject 420 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+pass	MERGE_OK=1 gh pr merge https://github.com/example/packed/pull/420 --rebase --match-head-commit 4204204204204204204204204204204204204204
+block	MERGE_OK=1 gh pr merge https://github.com/example/packed/pull/421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+block	MERGE_OK=1 gh api -X PUT 'repos/example/packed/pulls/421/merge?x=1' -f sha=4214214214214214214214214214214214214214
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204 && MERGE_OK=1 gh pr merge 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+pass	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204 && MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+# and however the shell reads the command: a value that holds an option, a variable the command sets, and an assignment
+# beside the marker, of a byte that is no UTF-8 among them
+block	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/421/merge -f merge_method=rebase -f commit_title="drop -X GET" -f sha=4214214214214214214214214214214214214214
+pass	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/420/merge -f merge_method=rebase -f commit_title="drop -X GET" -f sha=4204204204204204204204204204204204204204
+block	N=421; MERGE_OK=1 gh pr merge $N --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+pass	N=420; MERGE_OK=1 gh pr merge $N --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+block	p=repos/example/packed/pulls/421/merge; MERGE_OK=1 gh api -X PUT $p -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+block	MERGE_OK=1 NOTE='\xff a' gh pr merge 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+pass	MERGE_OK=1 NOTE='\xff a' gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+# the merge names the head whose packet was read, whole, as the endpoint and gh pr merge each take it, since a push may
+# come before GitHub merges, of code onto a pull request of documents too; a field beside --input names none
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 420420420
+block	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/420/merge -f merge_method=rebase
+block	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/420/merge -f sha=4204204204204204204204204204204204204204 -f sha=4214214214214214214214214214214214214214
+block	MERGE_OK=1 gh api -X PUT repos/example/packed/pulls/420/merge -f sha=4204204204204204204204204204204204204204 --input master.json
+block	MERGE_OK=1 gh pr merge 425 --rebase -R example/packed
+pass	MERGE_OK=1 gh pr merge 421 --rebase -R example/nopacket --match-head-commit 4204204204204204204204204204204204204204
+# a submodule whose name holds a newline, or a character a name with one is printed with, takes no file out of the
+# code, and a list of files as long as GitHub gives leaves the rest unread
+block	MERGE_OK=1 gh pr merge 435 --rebase -R example/packed --match-head-commit 4354354354354354354354354354354354354354
+block	MERGE_OK=1 gh pr merge 436 --rebase -R example/packed --match-head-commit 4364364364364364364364364364364364364364
+block	MERGE_OK=1 gh pr merge 437 --rebase -R example/packed --match-head-commit 4374374374374374374374374374374374374374
+# and the refusal says what to name, or which lookup failed
+# env: BASH_ENV=lines.sh
+# env: EXPECT=merge-guard: the merge of #420 of example/packed does not name the head the guard read, so it merges what a push puts there first, with no proof packet: name it, --match-head-commit 4204204204204204204204204204204204204204, or -f sha=4204204204204204204204204204204204204204 at the endpoint. The packet key of the .agents/harness.conf of example/packed asks for it, and MERGE_OK=1 does not lift it.
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed
+# env: CASES_NOUSER=1
+# env: EXPECT=merge-guard: the lookup of the posting account, for the proof packet of #420 of example/packed, failed. The packet key of the .agents/harness.conf of example/packed asks for it, and MERGE_OK=1 does not lift it.
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/packed --match-head-commit 4204204204204204204204204204204204204204
+# env: CASES_NOUSER=
+# env: BASH_ENV=
+# env: EXPECT=
+# a repository GH_REPO names in the command is read there
+block	GH_REPO=example/packed MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+block	export GH_REPO=github.com/example/packed; MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+pass	GH_REPO=example/packed MERGE_OK=1 gh pr merge 420 --rebase --match-head-commit 4204204204204204204204204204204204204204
+pass	GH_REPO=example/nopacket MERGE_OK=1 gh pr merge 421 --rebase
+pass	GH_REPO=$repo MERGE_OK=1 gh pr merge 421 --rebase
+# the one each merge runs under, whatever another command of the call is given, and the checkout's where it has none
+block	GH_REPO=example/packed MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214; GH_REPO=example/nopacket gh pr view 421
+block	GH_REPO=example/packed MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214; echo GH_REPO=example/nopacket
+block	GH_REPO=example/nopacket MERGE_OK=1 gh pr merge 421 --rebase; GH_REPO=example/packed MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+block	GH_REPO=example/packed MERGE_OK=1 gh api -X PUT repos/{owner}/{repo}/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+pass	GH_REPO=example/nopacket MERGE_OK=1 gh pr merge 421 --rebase; GH_REPO=example/packed gh pr view 421
+# cwd: packed
+block	GH_REPO=example/nopacket gh pr view 421; MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+pass	GH_REPO=example/nopacket MERGE_OK=1 gh pr merge 421 --rebase
+# cwd:
+# and the one of a GIT_DIR, which gh takes before the checkout's
+block	GIT_DIR=packed/.git MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+block	export GIT_DIR=packed/.git; MERGE_OK=1 gh pr merge 421 --rebase --match-head-commit 4214214214214214214214214214214214214214
+block	GIT_DIR=packed/.git MERGE_OK=1 gh api -X PUT repos/{owner}/{repo}/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+pass	GIT_DIR=packed/.git MERGE_OK=1 gh pr merge 420 --rebase --match-head-commit 4204204204204204204204204204204204204204
+pass	GIT_DIR=replaced/.git MERGE_OK=1 gh pr merge 421 --rebase
+pass	GIT_DIR=packed/.git MERGE_OK=1 gh pr merge 421 --rebase -R example/nopacket
+# and a placeholder beside a name the endpoint spells out fills its own part alone
+block	MERGE_OK=1 gh api -X PUT repos/{owner}/packed/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+# cwd: packed
+block	MERGE_OK=1 gh api -X PUT repos/example/:repo/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+# cwd:
+block	GH_REPO=example/nopacket MERGE_OK=1 gh api -X PUT repos/:owner/packed/pulls/421/merge -f merge_method=rebase -f sha=4214214214214214214214214214214214214214
+pass	GH_REPO=example/packed MERGE_OK=1 gh api -X PUT repos/{owner}/nopacket/pulls/421/merge -f merge_method=rebase
+# and a GH_REPO that is no repository hides none a merge names
+block	GH_REPO=? MERGE_OK=1 gh pr merge 421 --rebase -R example/packed --match-head-commit 4214214214214214214214214214214214214214
+# from a project that replaces the merge convention, a branch merge or another spelling into a repository that sets the
+# packet key, which shows no packet, is judged as where the convention is kept
+# cwd: replaced
+block	gh api repos/example/packedreplaced/merges -f base=master -f head=b
+block	gh api -X PUT repos/example/packedreplaced/pulls/421/merge-async
+pass	gh api repos/example/replaced/merges -f base=master -f head=b
+# cwd:
+# a harness.conf that asks for a part there is none of, that names no code, or names it by no regex
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/oddpart
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/uncoded
+block	MERGE_OK=1 gh pr merge 420 --rebase -R example/badcode
 # a harness.conf decides the merges after it, so no proof merges a change to one, and the review of its head does
 block	gh api -X PUT repos/luainkernel/harness/pulls/212/merge -f merge_method=rebase -f sha=2122122122122122122122122122122122122122
 block	gh api -X PUT repos/luainkernel/lunatik/pulls/213/merge -f merge_method=rebase -f sha=2132132132132132132132132132132132132132
