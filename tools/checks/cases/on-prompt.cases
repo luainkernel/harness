@@ -22,6 +22,18 @@ silent	<cross-session-message from="s2">what is left?</cross-session-message>
 inject	merge 2214
 # transcript: under.jsonl
 silent	merge 2214
+# the text that asks for the hand-off also asks to run findings.sh on the session's transcript; the one a run's
+# notification gets, where the session ended its last reply on the clear notice, does not
+# transcript: past.jsonl
+# env: BASH_ENV=said.sh
+# env: FOUND=findings.sh
+inject	merge 2214
+# env: FOUND=past.jsonl'
+inject	merge 2214
+# env: FOUND=findings.sh
+# transcript: ended.jsonl
+silent	<task-notification>\n<status>completed</status>
+# env:
 # a message of only "auto" marks the maintainer away until one of only "auto off", and a notification past the limit asks for the hand-off
 # transcript: past.jsonl
 inject	auto

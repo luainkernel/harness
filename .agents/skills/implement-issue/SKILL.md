@@ -153,6 +153,14 @@ is launched first, ahead of the queue, and no run that can still finish is stopp
 had read and measured is lost, and its relaunch pays for it again. A rule for code goes first because it
 decides the code every later run writes. A finding a review leaves is filed, not launched.
 
+The session that works on the harness is the one named `harness`, by its `--name` or its `/rename`. That name
+is the whole register, read with `ListAgents`: a session shown `offline`, or not shown, is not registered. It
+triages the issues a message hands it (`tools/checks/findings.sh`) and, as it takes up that work and before
+each next item of its queue, those `bash tools/checks/findings.sh --untriaged` lists, which hold what no
+session sent and no message delivered. Each outcome goes on its issue, so that none is triaged again: queued,
+the label `triaged` and a comment with its place; left in the backlog, the label alone; closed, a comment with
+its reason. Nothing it writes on an issue names a private repository or the session of one.
+
 A lesson whose fix is small, a passage, cases or a guard of about 100 lines, waits for no run: the
 session that learned it writes it in the turn that learned it, in the layer that owns it, while it still
 holds the evidence, and a larger one is an issue of the queue. A lesson kept in a session's memory or in
