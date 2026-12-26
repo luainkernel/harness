@@ -91,11 +91,11 @@ for file in "$@"; do
 	}
 	# the program runs on past the command to the delimiter of its heredoc
 	function body(   s) {
-		if (!match(L, /(^|[^<])<<-?[[:space:]]*[\\\047"]?[A-Za-z_][A-Za-z_0-9]*/))
+		if (!match(L, /(^|[^<])<<-?[[:space:]]*[\\\047"]?[A-Za-z_][^[:space:]\047"<>;|&()]*/))
 			return
 		s = substr(L, RSTART, RLENGTH)
 		tabs = s ~ /<<-/
-		sub(/.*[^A-Za-z_0-9]/, "", s)
+		sub(/^.*<<-?[[:space:]]*[\\\047"]?/, "", s)
 		delimiter = s
 	}
 	# the program is the word s opens with, which runs on where its quote does not close

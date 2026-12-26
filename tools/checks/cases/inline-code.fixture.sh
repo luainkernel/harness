@@ -62,4 +62,5 @@ edited kept-heredoc.sh 's/=1/=2/; s/done/again/; s/text/more/' 'a=1' 'python3 - 
 edited kept-dash.sh 's/done/again/' 'python3 - <<-PY' '	import sys' '	PY' 'echo done'
 edited kept-string.sh 's/=1/=2/; s/"\$a"$/"$a" "$a"/; s/done/again/' 'a=1' 'python3 -c "' 'import sys' '" \' \
 	'	"$a"' 'echo done'
+edited kept-past.sh '$a echo done' "python3 - <<'PY-END'" 'import sys' PY-END
 
