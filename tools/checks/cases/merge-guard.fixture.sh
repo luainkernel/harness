@@ -89,7 +89,11 @@
 # mount, harness, to a released commit with the agent-review status, of layer/harness, whose harness.conf declares a
 # gate, but #406's of keyless/harness, which declares none: a comment of the posting account on the pin holds the
 # gate's line over it, but on #402's, where another account's does, on #403's, whose line names another commit, and on
-# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. new/ is a checkout
+# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. #407 to #409,
+# their heads so too, each carrying the agent-review status, are asked of example/tooled, whose harness.conf names
+# tools/deploy.sh under tools and of which tooled/ is a checkout with that key, of example/untooled, which declares
+# none, and of example/badtools, whose tools is no regex: #407 changes tools/deploy.sh beside a check, #408 the check
+# alone and #409 a file named harness, which is no submodule. new/ is a checkout
 # of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
@@ -113,6 +117,8 @@ replacing() {
 }
 replacing replaced https://github.com/example/replaced.git && replacing added https://github.com/example/adds.git || exit 1
 git init -q new && git -C new remote add origin https://github.com/example/new.git && touch new/keyed || exit 1
+git init -q tooled && git -C tooled remote add origin https://github.com/example/tooled.git && mkdir tooled/.agents &&
+	echo 'tools=^tools/deploy[.]sh$' > tooled/.agents/harness.conf || exit 1
 for name in plain project; do
 	mkdir -p "workspace/.agents/projects/$name" && echo replaces=merge > "workspace/.agents/projects/$name/harness.conf" || exit 1
 done
@@ -216,6 +222,8 @@ declared() {
 		*repos/example/workspace/contents/.agents/projects/project/harness.conf\ *)
 			[ -n "$CASES_OWN" ] || absent
 			echo replaces=merge ;;
+		*repos/example/tooled/contents/*) echo 'tools=^tools/deploy[.]sh$' ;;
+		*repos/example/badtools/contents/*) echo 'tools=^(tools/' ;;
 		*repos/example/unread/contents/*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 		*) absent ;;
 	esac
@@ -242,7 +250,7 @@ case "$*" in
 		ca04*) line=failed ;;
 		esac
 		printf '[{"user": {"login": "%s"}, "body": "The local gate:\\n\\ngates: %s at %s"}]\n' "$login" "$line" "$sha" | comments "$@" ;;
-	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *) n=${*#*/pulls/}; n=${n%% *}
+	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *|*/pulls/40[789]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;
 	*/pulls/303/files*) printf '[%s, %s, %s, %s, %s, %s, %s, %s]\n' "$(file modified tools/checks/new.sh)" \
@@ -253,6 +261,11 @@ case "$*" in
 	*/pulls/304/files*) printf '[%s]\n' "$(file renamed tools/new.sh tests/unit/new.sh)" | comments "$@" ;;
 	*/pulls/305/files*) printf '[%s]\n' "$(file added .claude/hooks/on-new.sh)" | comments "$@" ;;
 	*/pulls/306/files*) printf '[%s]\n' "$(file added .agents/rules/new.md)" | comments "$@" ;;
+	*/pulls/407/files*) printf 'tools/deploy.sh\ntools/checks/cases.sh\n' ;;
+	*/pulls/408/files*) echo tools/checks/cases.sh ;;
+	*/pulls/409/files*) echo harness ;;
+	*/pulls/40[789]/commits*) echo 'checks: name a case' ;;
+	*/git/trees/409409*) ;;
 	*/pulls/311/files*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/pulls/30[0-9]/commits*|*/pulls/31[01]/commits*) echo 'checks: name a case' ;;
 	*/issues/310/labels*) echo harness ;;
