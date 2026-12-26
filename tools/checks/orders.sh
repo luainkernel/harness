@@ -10,11 +10,11 @@
 # and the one line the session writes, its verdict: task, task <owner>/<repo>#<N>, question, rule
 # <owner>/<repo>#<N>, or rule text <owner>/<repo>#<N>: <reason>. A session with no name has no
 # <directory>, "", and keeps its entries under the project's scratch/orders/, by its process, until it
-# has one. Names each entry with no verdict; each rule whose pull request is of no repository named harness,
-# is none GitHub shows, closed unmerged or, under "rule", changes Markdown alone; a "rule text" line neither
-# <reply> nor an earlier text of the session in <transcript> quotes; and a session with no name that holds an
-# entry; and exits 1. It adds " [told]" to a "rule text" line once quoted and " [merged]" to a rule merged and
-# passed, which is not read again. GitHub is asked through gh, with the credential gh has, and a call it
+# has one, and its hand-off is held to the open tasks there as a named session's is. Names each entry with no
+# verdict; each rule whose pull request is of no repository named harness, is none GitHub shows, closed
+# unmerged or, under "rule", changes Markdown alone; a "rule text" line neither <reply> nor an earlier text
+# of the session in <transcript> quotes; and a session with no name that holds an entry; and exits 1.
+# It adds " [told]" to a "rule text" line once quoted and " [merged]" to a rule merged and passed, which is not read again. GitHub is asked through gh, with the credential gh has, and a call it
 # does not answer refuses nothing, and the entry is read again at the next turn.
 #
 # "task <owner>/<repo>#<N>" is work that goes on past the turn, and holds until the issue closes, when the line
@@ -83,6 +83,9 @@ if continues "$transcript"; then
 	done < <(grep -oE "\btask $ref" "$continued")
 fi
 
+unnamed=
+[ -n "$file" ] || { unnamed=1 file=$held; }
+
 if [ "$mode" = carried ]; then
 	[ -f "$file" ] || exit 0
 	rules=$(entries "$file" | awk -F '\x1f' '$3 ~ /^(rule|task) / && $3 !~ /\[(merged|closed)\]$/ {
@@ -94,16 +97,11 @@ fi
 if [ "$mode" = record ]; then
 	# every line of his is quoted, so none of them reads as an entry or as a verdict
 	grep -q '[^[:space:]]' "$reply" || exit 0
-	{ date '+O0 %F %H:%M'; awk '{ print "> " $0 }' < "$reply"; } | append "${file:-$held}" || exit 0
-	[ -z "$file" ] || echo "O$(last "$file") $file"
+	{ date '+O0 %F %H:%M'; awk '{ print "> " $0 }' < "$reply"; } | append "$file" || exit 0
+	[ -n "$unnamed" ] || echo "O$(last "$file") $file"
 	exit 0
 fi
 
-if [ -z "$file" ]; then
-	[ -s "$held" ] || exit 0
-	echo "orders: $held holds $(grep -c '^O[0-9]' "$held") message(s) of the maintainer's, and this session has no name to keep their verdicts under: have him name it, /rename, with letters, digits, dots, underscores and hyphens, and the next turn moves them to /tmp/session-<name>/orders.txt"
-	exit 1
-fi
 [ -f "$file" ] || exit 0
 
 named=0
@@ -139,6 +137,19 @@ held_open() {
 		[ -n "$(bash "$(dirname "$(readlink -f "$0")")/runs.sh" --agents "$transcript")" ] ||
 		finding "$1: $2, work he ordered, is open and the reply ends with nothing in flight; read what is left in the issue and take the next step in this turn, or say in one sentence the issue and what it waits for"
 }
+
+if [ -n "$unnamed" ]; then
+	[ -s "$file" ] || exit 0
+	echo "orders: $file holds $(grep -c '^O[0-9]' "$file") message(s) of the maintainer's, and this session has no name to keep their verdicts under: have him name it, /rename, with letters, digits, dots, underscores and hyphens, and the next turn moves them to /tmp/session-<name>/orders.txt"
+	# the hand-off alone is held to its tasks: the reply is sent back for the name already
+	idle=
+	while IFS=$'\x1f' read -r id at verdict; do
+		[[ $verdict =~ ^task\ ($ref)$ ]] || continue
+		issue=${BASH_REMATCH[1]}
+		[ "$(github "repos/${issue%#*}/issues/${issue#*#}" --jq .state)" != open ] || held_open "$id" "$issue"
+	done < <(entries "$file")
+	exit 1
+fi
 
 declare -A open
 while IFS=$'\x1f' read -r id at verdict; do

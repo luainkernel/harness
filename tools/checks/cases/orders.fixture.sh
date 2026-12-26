@@ -13,7 +13,7 @@
 # maintainer's; the hand-offs that carry the task of example/project#1, mention the issue alone or drop it;
 # handoff/tasks.md, which holds its "task" line twice beside a mention of #2, with the transcripts of the sessions
 # on-start.sh named it to, continuing.jsonl, which read it, and shown.jsonl, which did not; the entry a session
-# with no name, of the process 8888, held as it continued it; named.sh; and a gh under stub/ that answers,
+# with no name, of the process 8888, held as it continued it, and a copy of it of the process 9999; named.sh and unnamed.sh; and a gh under stub/ that answers,
 # through the filter --jq hands it, luainkernel/harness#1, open with a script, #2, merged with one, #3, closed
 # unmerged, #4 and #5, Markdown alone, open and merged, #7 and #8, open and merged, whose files it does not
 # answer, example/harness#1 and luainkernel/lunatik#1, open with a script, the issues example/project#1, open,
@@ -151,6 +151,18 @@ jq -nc --arg path "$PWD/handoff/tasks.md" '{type: "attachment", attachment: {con
 { cat shown.jsonl; jq -nc --arg command "cat $PWD/handoff/tasks.md" '{type: "assistant", message: {content: [{type: "tool_use",
 	name: "Bash", input: {command: $command}}]}}'; } > continuing.jsonl || exit 1
 CLAUDE_PID=8888 bash "$orders" "" dropped continuing.jsonl > /dev/null
+cp scratch/orders/8888.txt scratch/orders/9999.txt || exit 1
+# sourced through BASH_ENV before the check a case runs, it runs that check itself with "" as <directory>, a session with no
+# name, and exits with its code: a case cannot pass "", since its arguments are split at blanks. With $ONLY set it prints
+# the output only where that is exactly $ONLY, and with $ONLY empty, the lines that hold $FOUND
+cat > unnamed.sh <<'UNNAMED'
+unset BASH_ENV
+if [ "$1" = --carried ]; then set -- "$1" "" "${@:2}"; else set -- "" "$@"; fi
+printed=$(bash "$0" "$@")
+code=$?
+if [ -z "$ONLY" ]; then grep -F -- "$FOUND" <<< "$printed"; elif [ "$printed" = "$ONLY" ]; then echo "$ONLY"; fi
+exit $code
+UNNAMED
 answer example/harness 1 open null .claude/hooks/on-stop.sh
 answer luainkernel/lunatik 1 open null tools/checks/orders.sh
 
