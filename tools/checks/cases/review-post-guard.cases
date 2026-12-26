@@ -287,9 +287,16 @@ block	gh api -X POST repos/luainkernel/lunatik/pulls/900/reviews/7/events -f eve
 block	gh pr review 900 --comment --body-file u-body.md
 block	gh -R luainkernel/lunatik pr review 900 --comment --body-file u-body.md
 pass	gh pr review 900 --comment --body-file u-outside.md
-# the number read is the word after the verb, and a body that links no commit needs none
+# the number is read wherever it stands, and a body that links no commit needs none
 block	gh pr review --comment --body-file u-body.md 900
 pass	gh pr review --comment --body-file note.md 900
+# by its URL, by its number with a # or past an option, so the lines a linked commit changes are read in its diff,
+# and a write that names none, where its body links a commit, is refused
+pass	gh pr review https://github.com/luainkernel/lunatik/pull/900 --comment --body-file u-outside.md
+pass	gh pr review '#900' --comment --body-file u-outside.md
+pass	gh pr review --comment --body-file u-outside.md 900
+block	gh pr review fifo --comment --body-file u-outside.md
+block	gh pr review --comment --body-file u-outside.md
 # another repository's commit is no fixup of this pull request
 pass	gh pr review 900 --comment --body-file u-elsewhere.md
 # the edit of a posted review's body takes no comment, and a comment of the conversation is no review

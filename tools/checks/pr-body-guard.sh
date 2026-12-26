@@ -33,7 +33,9 @@
 # harness's or another the project names (gh_family) only once a reader
 # with none of the change's history passed its text, in a run of the session, of one a /clear ended or of
 # another session of the checkout within the last day (body-read.sh), or BODY_OK=1 before the write says the
-# session fixed or answered each point a reader failed it on, which takes no OK of the maintainer's. A write
+# session fixed or answered each point a reader failed it on, which takes no OK of the maintainer's. A gh pr
+# edit that gives such a body names its pull request by its number or its URL, since no lookup here reads the
+# one a branch, or the branch checked out, stands for. A write
 # that opens a pull request with no body is refused as one no reader passed, unless it runs under that marker.
 # Where the issues key of the project's .agents/harness.conf names the file of its rules for an issue, an issue
 # body posted to one of those repositories waits for a reader too, one that read it as an issue against that
@@ -43,8 +45,8 @@
 # A title a pull request of those
 # repositories is given, opened or edited, is posted only when title.sh passes on it, unless that repository
 # replaces the title convention and lists no types, the rules of one that lists them read against the commits
-# GitHub compares for the pull request, so an edit of such a title writes the pull request's number after edit,
-# and a new issue there
+# GitHub compares for the pull request, so an edit of such a title names the pull request by its number or its
+# URL, and a new issue there
 # carries its severity label and, where its body names a file under the mount the project carries the harness
 # through, is filed in the repository of the layer that holds the file (project_holders), or under LAYER_OK=1
 # where the issue is about the project and names such a file only as context. An issue a write opens or renames
@@ -109,13 +111,8 @@ asked() {
 # the body file <file> of the issue write <post> with the lines the issue already carries blank, so a
 # finding keeps its line number; the whole file for a new issue or a body GitHub does not answer with
 added() {
-	local post=$1 file=$2 target repo number current
-	target=$(printf '%s' "$post" | grep -oE 'repos/[^/[:space:]"]+/[^/[:space:]"]+/issues/[0-9]+' | head -n 1)
-	if [ -n "$target" ]; then
-		number=${target##*/}
-	else
-		number=$(printf '%s' "$post" | awk '$2 == "issue" && $3 == "edit" && $4 ~ /^[0-9]+$/ { print $4 }')
-	fi
+	local post=$1 file=$2 repo number current
+	number=$(gh_number "$post")
 	repo=$(gh_repo "$post")
 	[ -n "$repo" ] || repo='{owner}/{repo}'
 	if [ -z "$number" ] || ! current=$(GH_TOKEN=$(gh_token "$input") gh api "repos/$repo/issues/$number" --jq .body 2>/dev/null); then
@@ -126,12 +123,22 @@ added() {
 		<(printf '%s\n' "$current") "$file"
 }
 
+# whether the write <post> is a gh pr edit that names no one pull request by its number: gh takes it by a branch
+# too, or takes that of the branch checked out, and no lookup here reads either
+unnumbered() {
+	[ "$(printf '%s' "$1" | awk '{ print $2, $3 }')" = "pr edit" ] && [ -z "$(gh_number "$1")" ]
+}
+
 # the files of the change of the pull request the write <post> to the checkout's repository opens or edits,
 # which pr-body.sh reads the body against, left in files; none where the checkout cannot read the change
 changed() {
 	local target head change
 	files=()
 	gh_ours "$1" "$self" "$input" || return 0
+	if unnumbered "$1"; then
+		echo "pr-body-guard: the edit names no one pull request or issue by its number or URL, so its body is read against no changed file: write one number an edit, as gh pr edit <number> --body-file <file>." >&2
+		exit 2
+	fi
 	read -r target head <<< "$(gh_refs "$input" "$1")"
 	[ -n "$head" ] || return 0
 	change=$(gh_change "$input" "$1" "$target" "$head" "$project") || return 0
@@ -468,20 +475,8 @@ taken() {
 	open=$(printf '%s\n' "$open" | title=$title awk '
 		substr($0, index($0, "\t") + 1) == ENVIRON["title"] { print substr($0, 1, index($0, "\t") - 1); exit }')
 	[ -n "$open" ] || return 0
-	# what the edit names, gh api's endpoint or each argument of gh issue edit, by its number where it has one
-	[ -z "$edit" ] || number=$(printf '%s\n' "$post" | awk "$GH_VALUED"'
-		$2 == "api" { sub(/.*\//, "", $3); print $3; next }
-		{
-			split($0, W, " ")
-			for (i = 4; i <= NF; i++)
-				if (valued(1, $i))
-					i++
-				else if ($i !~ /^-/) {
-					sub(/.*[\/#]/, "", $i)
-					print $i
-				}
-		}')
-	if [[ $number =~ ^[0-9]+$ ]]; then
+	[ -z "$edit" ] || number=$(gh_number "$post")
+	if [ -n "$number" ]; then
 		own=$(asked "$post" "issues/$number" --jq 'select(.pull_request == null) | .title') ||
 			{ unanswered "issue #$number" "$title"; return; }
 		# no title of its own is a pull request's edit
@@ -547,9 +542,8 @@ titles() {
 		[ -n "$types" ] || gh_keeps "$input" "$post" title || continue
 		commits=
 		if [ -n "$types" ]; then
-			# gh takes an edit's pull request by a branch or a URL too, and subjects reads no commit of those
-			if [ "$(printf '%s' "$post" | awk '{ print $2, $3 }')" = "pr edit" ] && [ -z "$(gh_number "$post")" ]; then
-				echo "pr-body-guard: the edit writes no number of its pull request after edit, so title.sh cannot read the title against its commits: write the number there, as gh pr edit <number> --title <title>." >&2
+			if unnumbered "$post"; then
+				echo "pr-body-guard: the edit names no one pull request by its number or URL, so title.sh cannot read the title against its commits: write the number, as gh pr edit <number> --title <title>." >&2
 				exit 2
 			fi
 			commits=$(subjects "$post")
@@ -603,20 +597,8 @@ pulls() {
 	: > "$tmp/prs"
 	while IFS= read -r post; do
 		[ -n "$post" ] && [ -n "$(gh_body "$post")$(gh_title "$post")" ] || continue
-		number=$(printf '%s\n' "$post" | awk '
-		$2 == "api" {
-			n = $3
-			sub(/.*\//, "", n)
-		}
-		$2 != "api" {
-			n = $4
-			for (i = 5; i <= NF; i++)
-				if ($i ~ /^#?[0-9]+$|:\/\//)
-					n = ""
-		}
-		!/ --hostname([= ]|$)/ && n ~ /^[0-9]+$/ {
-			print n
-		}')
+		number=
+		grep -qE ' --hostname([= ]|$)' <<< "$post" || number=$(gh_number "$post")
 		case $(command_text "$input") in *GH_HOST*) number= ;; esac
 		answer=
 		[ -z "$number" ] || answer=$(asked "$post" "issues/$number" --jq '.pull_request != null')

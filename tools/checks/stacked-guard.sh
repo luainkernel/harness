@@ -86,14 +86,7 @@ while IFS= read -r move; do
 	base=$(based "$move" "$trunk")
 	[ "$base" = "$trunk" ] && continue
 	repo=$(gh_repo "$move")
-	case "$(printf '%s' "$move" | awk '{ print $2 }')" in
-	pr)
-		number=$(printf '%s' "$move" | awk "$GH_VALUED"'{ split($0, W, " "); for (i = 3; i <= NF; i++) if (valued(1, $i)) i++; else if ($i ~ /^(#|.*\/pull\/)?[0-9]+$/) { sub(/.*[#\/]/, "", $i); print $i; exit } }')
-		;;
-	*)
-		number=$(gh_number "$move")
-		;;
-	esac
+	number=$(gh_number "$move")
 	[ -n "$number" ] && [ "$(cd "$(gh_cwd "$input" "$move")" 2> /dev/null && GH_TOKEN=$(gh_token "$input") gh api "repos/${repo:-{owner\}/{repo\}}/pulls/$number" --jq .draft 2>/dev/null)" = true ] && continue
 	echo "stacked-guard: a pull request moved onto $base, not $trunk, is a draft first (gh pr ready --undo <number>): GitHub will not merge a draft before its base, and the merged skill marks it ready when it retargets it.$(unknown "$base")" >&2
 	exit 2

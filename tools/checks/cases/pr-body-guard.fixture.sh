@@ -33,7 +33,8 @@
 # under review5/, the body a reader of #5 passed and a copy edited after it; under project/, a checkout
 # of the repository whose tools/checks carries an examples-named.sh of its own and a stimulus key; under
 # sub/, read only after a cd into it, the body that names the example and a GraphQL mutation that
-# carries no text. For an issue edit, a gh on
+# carries no text. For an edit of #13 of luainkernel/lunatik, the gh on
+# stub/ answers local-base as its head, whose change is the binding's. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
 # carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line, that #25 of
 # luainkernel/lunatik is a pull request and every other number of luainkernel an issue, #5 and #26
@@ -190,6 +191,8 @@ case "\$*" in
 		jq -r "\$filter" "$PWD/open.json"
 		case " \$* " in *" --paginate "*) jq -r "\$filter" "$PWD/open-next.json" ;; esac ;;
 	*"/issues/404 --jq select"*) exit 1 ;;
+	*"repos/luainkernel/lunatik/pulls/13 --jq .head.sha"*|*"repos/{owner}/{repo}/pulls/13 --jq .head.sha"*)
+		echo 'local-base master' ;;
 	*"/lunatik/issues/"*" --jq select"*|*"{repo}/issues/"*" --jq select"*)
 		number=\${2##*/}
 		jq -s -r "add[] | select(.number == \$number) | \$4" "$PWD/open.json" "$PWD/open-next.json" "$PWD/others.json" ;;

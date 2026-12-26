@@ -41,6 +41,12 @@ pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls
 block	GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/8/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/9/merge -f merge_method=rebase
+# gh pr merge names its pull request by its URL or by its number with a #, and past an option, before the verb too
+pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge https://github.com/luainkernel/lunatik/pull/7 --rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh pr merge https://github.com/luainkernel/lunatik/pull/8 --rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge '#7' --rebase -R luainkernel/lunatik
+pass	tok=$(cat key); GH_TOKEN=$tok gh pr merge --rebase 7 -R luainkernel/lunatik
+pass	tok=$(cat key); GH_TOKEN=$tok gh pr --body x merge 7 --rebase -R luainkernel/lunatik
 # a bump of the mount merges on the review and the CI of the commit it pins, on the harness's trunk
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/10/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/11/merge -f merge_method=rebase
