@@ -292,8 +292,10 @@ trunk, and a client other than `gh` and `curl`, whose writes `pr-body-guard.sh` 
 
 A `gh api` call writes a commit or a ref with no `git push`, so the guards of the push do not see it.
 `leak-guard.sh` refuses a write that makes a commit, or an object one is made of, since no check reads its message or
-its content, and a merge of branches that gives the merge commit a message. `pr-body-guard.sh` refuses the GraphQL
-mutation that commits, `createCommitOnBranch`, as it refuses each mutation that can carry text.
+its content, and a merge of branches that gives the merge commit a message. `push-guard.sh` refuses a write of
+`git/refs`, or a rename of a branch, that reaches `master` or `main`, and one whose ref it cannot read.
+`pr-body-guard.sh` refuses the GraphQL mutations that commit or write a ref, `createCommitOnBranch` and `updateRef`
+among them, as it refuses each mutation that can carry text.
 
 ## Claude Code's wiring
 

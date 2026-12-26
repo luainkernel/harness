@@ -45,12 +45,65 @@
 # refused though the call leaves the trunk first. A push with a word the shell may write over, which
 # commands.sh marks, or one whose program the reader leaves unknown, is refused, and no marker lifts it; a
 # command whose words hold no git, "$t" push, reads as no push.
+# gh api writes a ref with no git, so this blocks too, with no marker, a write of git/refs or of a branch's rename
+# whose ref is master or main under refs/heads/, as a push of it is: the ref of the endpoint of a PATCH or a
+# DELETE, the ref field of a POST, the branch and the new_name of a rename, each value of a field and of the JSON
+# of --input. A write whose ref it does not read is refused: none sent, one gh or the shell fills, one with a %
+# escape, one read from a file or stdin, an --input that holds no JSON object, and a query string, which GitHub
+# may read in place of a field. A tag ref is no branch and passes. The merges, merge-guard.sh refuses; a commit,
+# leak-guard.sh; and a GraphQL mutation that writes a ref, pr-body-guard.sh. The
+# trunk is read by those two names, as a push's is, with no lookup of the default branch of a repository.
 # Silent (exit 0) on everything else. Reads the command field of the raw hook input, which
 # embeds it verbatim; the description beside it is not a command.
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+
+# whether the ref <ref> a gh api call writes is the trunk or one the guard does not read, which is no ref of
+# three parts, or one with an empty part, a % escape or a word gh or the shell fills; a tag is neither
+trunk_ref() {
+	case $1 in
+		refs/tags/?*) return 1 ;;
+		refs/heads/master|refs/heads/main|*[\$\`\{*?[%]*|*//*) return 0 ;;
+		refs/?*/?*) return 1 ;;
+	esac
+	return 0
+}
+
+# exits 2 where a gh api call writes a ref that trunk_ref holds, naming the ref
+ref_writes() {
+	local write endpoint query rest kind ref refs
+	while IFS= read -r write; do
+		[ -n "$write" ] || continue
+		read -r _ _ endpoint query _ <<< "$write"
+		[[ $query != '?'* ]] || refuse_ref "a ref with a query string, which GitHub may read in place of a field"
+		rest=${endpoint#repos/*/*/}
+		case $rest in
+			git/refs/*) kind= refs=refs/${rest#git/refs/} ;;
+			git/refs) kind=ref refs=$(gh_values "$write" ref) && [ -n "$refs" ] ||
+				refuse_ref "a ref sent by no field or --input the guard reads" ;;
+			*) kind=new_name refs=$(gh_values "$write" new_name) && [ -n "$refs" ] ||
+				refuse_ref "a new_name sent by no field or --input the guard reads"
+				rest=${rest#branches/}
+				! trunk_ref "refs/heads/${rest%/rename}" || refuse_ref "the branch ${rest%/rename}" ;;
+		esac
+		while IFS= read -r ref; do
+			# a rename takes a branch's name, a leading @ being a file -F reads
+			[ "$kind" != new_name ] || { [[ $ref == @* ]] || { ref=${ref#refs/}; ref=refs/heads/${ref#heads/}; }; }
+			! trunk_ref "$ref" || refuse_ref "${ref//$US/ }"
+		done <<< "$refs"
+	done <<< "$(gh_writes "$(QUERIED=1 gh_commands "$input" words)" '' '^repos/[^/]*/[^/]*/(git/refs(/.*)?|branches/.*/rename)$')"
+}
+
+refuse_ref() {
+	echo "push-guard: gh api writes $1: a write of master or main, or of a ref the guard does not read, is refused, as a push of the trunk is. The trunk takes the merge of a pull request; another ref is spelled in the call, as refs/heads/<branch>." >&2
+	exit 2
+}
+
+case "$(command_words "$input")" in
+	*gh*) ref_writes ;;
+esac
 
 # a cheap bail on the command's words; the command itself decides below
 case "$(command_words "$input")" in

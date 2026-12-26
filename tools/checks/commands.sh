@@ -2133,9 +2133,10 @@ marked() {
 	}'
 }
 
-# the commands the command field runs, each word a field: a space a word holds is the unit separator
+# the commands the command field runs, each word a field: a space a word holds is the unit separator, and,
+# with QUERIED set, the query string of a gh api endpoint is the word after it
 words() {
-	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v sp="$SPLIT" -v us="$US" -v words=1 "$GH_CANON"
+	shell_commands "$1" "" "" "" "" "" 1 1 | awk -v sp="$SPLIT" -v us="$US" -v words=1 -v queried="$QUERIED" "$GH_CANON"
 }
 
 # the commands the command field runs, as words prints them with the assignments that lead into each
@@ -3003,6 +3004,18 @@ gh_fields() {
 # the first of them
 gh_field() {
 	gh_fields "$@" | sed -n 1p
+}
+
+# every value of the field <name> the gh api write <write> sends, one a line: of its fields (gh_fields), and
+# the one the JSON of its --input holds, which gh sends as the body with the fields in the query string;
+# fails where that --input is no file of a JSON object the guard reads, as stdin or one the call writes is none
+gh_values() {
+	local input
+	gh_fields "$1" "$2"
+	input=$(gh_body "$1" | sed -n 's/^input //p' | tail -n 1 | tr '\037' ' ')
+	[ -z "$input" ] || { [ "$input" != - ] && [ -f "$input" ] && [ -s "$input" ] &&
+		jq -r --arg name "$2" 'if type == "object" then .[$name] | select(. != null) | tostring else error("no object") end' \
+			"$input" 2> /dev/null < /dev/null; }
 }
 
 # the value the gh pr write <post> passes to its option <long>, or to <short>, read past each value: the last,

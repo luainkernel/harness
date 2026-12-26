@@ -796,3 +796,54 @@ pass	gh repo fork o/r && git -C feature push origin HEAD
 block	git push origin HEAD
 block	cd ../feature && git push origin HEAD
 # cwd:
+
+# a write of the trunk ref, master or main, through gh api is refused as a push of the trunk is, with no marker
+# cwd:
+block	gh api -X PATCH repos/o/r/git/refs/heads/master -f sha=abc
+block	gh api -X PATCH repos/o/r/git/refs/heads/main -f sha=abc -F force=true
+block	gh api -X DELETE repos/o/r/git/refs/heads/master
+block	gh api --method delete /repos/o/r/git/refs/heads/main
+block	gh api https://api.github.com/repos/o/r/git/refs/heads/master -XPATCH -f sha=abc
+block	gh --hostname github.com api --method=PATCH repos/o/r/git/refs/heads/master/ -f sha=abc
+block	gh api -X PATCH repos/{owner}/{repo}/git/refs/heads/master -f sha=abc
+block	cd /tmp && gh api -X DELETE repos/o/r/git/refs/heads/master
+block	bash -c 'gh api -X DELETE repos/o/r/git/refs/heads/master'
+block	gh api repos/o/r/git/refs -f ref=refs/heads/master -f sha=abc
+block	gh api repos/o/r/git/refs -F ref=refs/heads/main -F sha=abc
+block	gh api repos/o/r/git/refs --raw-field=ref=refs/heads/master -f sha=abc
+block	gh api repos/o/r/git/refs -f ref=refs/heads/topic -f ref=refs/heads/master -f sha=abc
+block	gh api repos/o/r/git/refs --input master-ref.json
+block	gh api repos/o/r/git/refs --input=master-ref.json -f ref=refs/tags/v1
+block	gh api repos/o/r/branches/master/rename -f new_name=old
+block	gh api repos/o/r/branches/topic/rename -f new_name=main
+block	gh api repos/o/r/branches/topic/rename --input master-name.json
+# a target the guard does not read is refused: one gh fills, a branch in an escape, a ref of no kind, a ref read
+# from stdin, from a file of -F, from an --input that holds no JSON or none, a query string and a ref not sent
+block	gh api -X DELETE repos/o/r/git/refs/heads/{branch}
+block	gh api -X PATCH repos/o/r/git/refs/heads%2Fmaster -f sha=abc
+block	gh api -X PATCH repos/o/r/git/refs/master -f sha=abc
+block	gh api repos/o/r/git/refs --input - < topic-ref.json
+block	gh api repos/o/r/git/refs -F ref=@name.txt -f sha=abc
+block	gh api repos/o/r/git/refs --input missing.json
+block	gh api repos/o/r/git/refs --input name.txt
+block	echo '{}' > topic-ref.json && gh api repos/o/r/git/refs --input topic-ref.json
+block	gh api -X POST 'repos/o/r/git/refs?ref=refs/heads/master' -f ref=refs/heads/topic
+block	gh api repos/o/r/git/refs -f sha=abc
+block	gh api repos/o/r/branches/{branch}/rename -f new_name=x
+block	gh api repos/o/r/branches/topic/rename -F new_name=@name.txt
+# a read, another branch, a tag ref, tag or branch named as the trunk among them, and a field named ref of
+# another endpoint pass
+pass	gh api repos/o/r/git/refs/heads/master
+pass	gh api -X GET repos/o/r/git/refs -f ref=refs/heads/master
+pass	gh api -X PATCH repos/o/r/git/refs/heads/topic -f sha=abc
+pass	gh api -X DELETE repos/o/r/git/refs/heads/feature/master
+pass	gh api -X DELETE repos/o/r/git/refs/heads/master-2
+pass	gh api -X DELETE repos/o/r/git/refs/tags/v1
+pass	gh api -X PATCH repos/o/r/git/refs/tags/master -f sha=abc
+pass	gh api repos/o/r/git/refs -f ref=refs/tags/v1 -f sha=abc
+pass	gh api repos/o/r/git/refs -f ref=refs/heads/topic -f sha=abc
+pass	gh api repos/o/r/git/refs --input topic-ref.json
+pass	gh api repos/o/r/branches/topic/rename -f new_name=other
+pass	gh api repos/o/r/actions/workflows/x.yml/dispatches -f ref=master
+pass	gh api repos/o/r/branches/master
+pass	echo gh api -X DELETE repos/o/r/git/refs/heads/master

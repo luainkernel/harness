@@ -478,6 +478,11 @@ block	gh api https://API.GitHub.com/graphql -f query='mutation { addComment(inpu
 block	gh api graphql -f query='mutation { deleteIssue(input: {issueId: "I_1"}) { clientMutationId } }'
 # the mutation that commits with no push, which leak-guard.sh leaves to this guard
 block	gh api graphql -f query='mutation { createCommitOnBranch(input: {branch: {id: "R_1"}, message: {headline: "m"}, expectedHeadOid: "abc"}) { commit { oid } } }'
+# the mutations that write a ref, which push-guard.sh leaves to this guard
+block	gh api graphql -f query='mutation { updateRef(input: {repositoryId: "R_1"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { updateRefs(input: {repositoryId: "R_1"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { createRef(input: {repositoryId: "R_1"}) { clientMutationId } }'
+block	gh api graphql -f query='mutation { deleteRef(input: {repositoryId: "R_1"}) { clientMutationId } }'
 # a redirection may stand before the noun, and a variable may name the URL before curl
 block	gh 2>/dev/null api graphql -f query='mutation { deleteIssue(input: {issueId: "I_1"}) { clientMutationId } }'
 block	U=https://api.github.com/repos/o/r/pulls/3/merge; curl -X PUT $U

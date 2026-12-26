@@ -39,3 +39,10 @@ git init -q -b b aliased && git -C aliased config alias.p push && git -C aliased
 # quote and a backslash
 git init -q -b feature 'a"b\tc' && mkdir 'a"b\tc/.git/rebase-merge' || exit 1
 
+
+# the files the gh api rows read their ref and name from
+printf '{"ref":"refs/heads/master","sha":"abc"}\n' > master-ref.json
+printf '{"ref":"refs/heads/topic","sha":"abc"}\n' > topic-ref.json
+printf '{"new_name":"master"}\n' > master-name.json
+printf 'refs/heads/topic\n' > name.txt
+
