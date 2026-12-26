@@ -8,8 +8,9 @@
 # where the file gives none, where the run gives one. The file maps the first word of an agent's label,
 # implement, open, compose, to the agent's answer, absent where the agent died; review to what a nested
 # review.js returns, or to a string, the message it throws with, or to a list of those, one a call; unreadable
-# to the message every nested call throws, as the Workflow tool refuses a scriptPath the session cannot read, a
-# call that names no github otherwise running review.js itself, neither one listed in launched; args to what
+# to the message every nested call throws, as the Workflow tool refuses a scriptPath the session cannot read, or
+# a review.js of another revision refuses a launch of no arguments, a call that names no github otherwise running
+# review.js itself, neither one listed in launched; args to what
 # the launch passes over issue, github, effort, scratch and repo; and prompted maps such a
 # word, or review, to the strings the agent's prompt, or the arguments of a nested review as JSON, carries,
 # where it exits 1 too and prints each one they lack; options maps such a word to the model and effort

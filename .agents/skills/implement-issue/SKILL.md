@@ -78,7 +78,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   the second part, which the first's notes give; the first review's `differs` on that part is the second
   run's, not a decision.
 - `repo` is the checkout's absolute path, one the session can read. A run that reviews logs
-  `review-pr failed: ... args.github is required` from its probe of `review.js`, which is no failure. A run
+  `review-pr failed: ... args.github is required` from its probe of `review.js`, which is no failure: that
+  refusal names what `review.js` answers, and a run is refused before any agent where it does not name all that
+  the launched `implement.js` reads, as when it comes from another checkout than `repo`'s mount. A run
   that opens no pull request says why in its result's `why`, and a fix is not reviewed again, which the
   hand-back says.
 - Each requirement of the issue that the review answers `differs` goes to the maintainer as a decision before

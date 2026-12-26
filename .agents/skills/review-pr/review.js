@@ -79,7 +79,9 @@
 //               loads no CLAUDE.local.md; the launching session copies it from there
 //   gh          false where the gh CLI is absent, so the REST calls go through curl
 //   github      the repository on GitHub, owner/name; required, since the threads are read and the
-//               checkpoints named by it. A repository that carries no packet of its own is reviewed with
+//               checkpoints named by it. A launch that names none is refused, and the refusal names what the
+//               reviewer and the build answer, which implement.js reads before it nests this script.
+//               A repository that carries no packet of its own is reviewed with
 //               this tree's packet and its own build. What the review and the build do of the project's
 //               own, its kernel readings, its contract, its build and its suite, they do as its AGENTS.md asks
 //   mount       where the checkout mounts the harness, relative to its top, default its top, as a tree
@@ -114,8 +116,7 @@ const a = args
 const agents = a.agents || {}
 const effort = agents.review?.effort || a.effort || 'high'
 const builder = { effort: (agents.build || {}).effort || 'medium', ...((agents.build || {}).model ? { model: agents.build.model } : {}) }
-if (!a.github) throw new Error('review-pr: args.github is required')
-const github = a.github
+const github = a.github || ''
 // the reviewer of the harness, which the repository's name tells, runs on the maintainer's profile
 const profiled = a.reviewer !== false && /\/harness$/.test(github)
 const named = agents.review?.model || a.model || (profiled ? 'sonnet' : undefined)
@@ -519,6 +520,11 @@ const BUILD_OUT = {
   // a run a.build spells may print no count
   required: ['totals', 'core', 'head', 'clean', 'findings_left', ...(typeof a.build === 'string' ? [] : ['fail'])],
 }
+
+// implement.js makes a launch that names no github before it nests this script, and refuses a review.js whose
+// refusal of it does not name every answer implement.js reads: no agent runs above this line
+if (!a.github)
+  throw new Error(`review-pr: args.github is required; its reviewer answers ${Object.keys(FINDINGS.properties).join(' ')}; its build answers ${Object.keys(BUILD_OUT.properties).join(' ')}`)
 
 let reviewer = null, waits = false
 if (a.reviewer !== false) {
