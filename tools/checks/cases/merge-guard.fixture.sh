@@ -83,7 +83,11 @@
 # and adds only what no reader reads, #304 moves a test into tools/, #305 adds a hook under .claude/hooks/ and #306
 # a rule under .agents/, #307 is #302 with no key, #308 and #309 are #302 and #301 of example/replacednew, which
 # replaces the merge convention too, #309's head with no agent-review status, #310 is #302 of example/newjudged,
-# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. new/ is a checkout
+# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. #400 to #402,
+# their heads so too, each carrying the agent-review status, are asked of example/tooled, whose harness.conf names
+# tools/deploy.sh under tools and of which tooled/ is a checkout with that key, of example/untooled, which declares
+# none, and of example/badtools, whose tools is no regex: #400 changes tools/deploy.sh beside a check, #401 the check
+# alone and #402 a file named harness, which is no submodule. new/ is a checkout
 # of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
@@ -107,6 +111,8 @@ replacing() {
 }
 replacing replaced https://github.com/example/replaced.git && replacing added https://github.com/example/adds.git || exit 1
 git init -q new && git -C new remote add origin https://github.com/example/new.git && touch new/keyed || exit 1
+git init -q tooled && git -C tooled remote add origin https://github.com/example/tooled.git && mkdir tooled/.agents &&
+	echo 'tools=^tools/deploy[.]sh$' > tooled/.agents/harness.conf || exit 1
 for name in plain project; do
 	mkdir -p "workspace/.agents/projects/$name" && echo replaces=merge > "workspace/.agents/projects/$name/harness.conf" || exit 1
 done
@@ -208,6 +214,8 @@ declared() {
 		*repos/example/workspace/contents/.agents/projects/project/harness.conf\ *)
 			[ -n "$CASES_OWN" ] || absent
 			echo replaces=merge ;;
+		*repos/example/tooled/contents/*) echo 'tools=^tools/deploy[.]sh$' ;;
+		*repos/example/badtools/contents/*) echo 'tools=^(tools/' ;;
 		*repos/example/unread/contents/*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 		*) absent ;;
 	esac
@@ -217,7 +225,7 @@ case "$*" in
 	# the repository gh fills the placeholders of an endpoint with, by the origin of the directory it runs in
 	'api repos/{owner}/{repo} --jq .full_name'|'api repos/:owner/:repo --jq .full_name')
 		git remote get-url origin 2> /dev/null | sed 's#^https://github.com/##; s#\.git$##' | grep . || echo example/session ;;
-	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *) n=${*#*/pulls/}; n=${n%% *}
+	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *|*/pulls/40[0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;
 	*/pulls/303/files*) printf '[%s, %s, %s, %s, %s, %s, %s, %s]\n' "$(file modified tools/checks/new.sh)" \
@@ -228,6 +236,11 @@ case "$*" in
 	*/pulls/304/files*) printf '[%s]\n' "$(file renamed tools/new.sh tests/unit/new.sh)" | comments "$@" ;;
 	*/pulls/305/files*) printf '[%s]\n' "$(file added .claude/hooks/on-new.sh)" | comments "$@" ;;
 	*/pulls/306/files*) printf '[%s]\n' "$(file added .agents/rules/new.md)" | comments "$@" ;;
+	*/pulls/400/files*) printf 'tools/deploy.sh\ntools/checks/cases.sh\n' ;;
+	*/pulls/401/files*) echo tools/checks/cases.sh ;;
+	*/pulls/402/files*) echo harness ;;
+	*/pulls/40[0-9]/commits*) echo 'checks: name a case' ;;
+	*/git/trees/402402*) ;;
 	*/pulls/311/files*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/pulls/30[0-9]/commits*|*/pulls/31[01]/commits*) echo 'checks: name a case' ;;
 	*/issues/310/labels*) echo harness ;;

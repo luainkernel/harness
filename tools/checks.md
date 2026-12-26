@@ -213,7 +213,8 @@ its hooks too, from the workspace's top:
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
 that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
 harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
-under its old name too, the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves
+under its old name too, the harness as `harness-mixed.sh --outside` reads it, less what the `tools` key the
+repository declares on its default branch names, the mount a bump moves
 among them, any file of the harness's own repository, or a test or a document as the merged skill says
 which those are, under `tests/` or `doc/` or a Markdown file at the root; a head that carries the
 `agent-review` status, which `tools/write.sh agent-review` sets once `review.js` returned that head

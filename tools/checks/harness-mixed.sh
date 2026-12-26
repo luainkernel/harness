@@ -19,7 +19,8 @@
 # merge-guard.sh reads a pull request's files with. The harness is its directories and the mount the
 # project carries it at, less what the tools key of the project's .agents/harness.conf names, the
 # project's own tools that live there (project.sh). In the harness's own checkout, the one the script
-# runs from, every path is the harness, its README and its licenses too.
+# runs from, every path is the harness, its README and its licenses too. Handed the <tools> and the <mount> of a
+# repository, --outside reads both from them alone, so the project the script runs in names nothing there.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 tools=$(project_conf tools)
@@ -38,6 +39,7 @@ kind() {
 }
 
 if [ "$1" = --outside ]; then
+	[ $# -eq 1 ] || tools=$2 mount=$3 own=
 	while IFS= read -r f; do
 		[ -z "$f" ] || [ "$(kind "$f")" = harness ] || printf '%s\n' "$f"
 	done

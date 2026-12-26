@@ -14,7 +14,8 @@
 # file gh_proved names, but as a port or a fix with its cases. What a repository asks beyond this, it
 # declares in the .agents/harness.conf of its default branch, or in the one its workspace holds for it,
 # which GitHub answers (gh_declared), never in the pull request's head, and a lookup GitHub does not answer
-# refuses. A repository whose CI runs no job, which declares a gate key, passes where its head has no
+# refuses. What the tools key there names is the repository's own code and not the harness.
+# A repository whose CI runs no job, which declares a gate key, passes where its head has no
 # workflow run on a comment of the posting account that names the head and holds a line the key matches, the
 # one its local gate prints on a pass, as one of the harness's own repository does with no key on the line
 # local-gate.sh prints over that head. A repository that declares judged=yes, where the maintainer ordered
@@ -328,10 +329,14 @@ while IFS= read -r merge; do
 	moved=$(pinned "$repo" "$head" "$paths") || refuse "the lookup of the submodule #$number moves failed, or it moves two"
 	read -r upstream pin mount <<< "$moved"
 	# a pull request of the harness's own repository is the harness whole, and so is a mount of it that another moves,
-	# whose other paths are read from no checkout, since they are its repository's and not the session's
+	# whose other paths are read by the tools key it declares, and by where the session's project mounts the harness
+	# where it is that project
 	outside=
 	if ! gh_harness "$repo"; then
-		outside=$(printf '%s\n' "$paths" | (cd / && bash "$checks/harness-mixed.sh" --outside))
+		tools=$(project_value tools <<< "$declared") sits=
+		project_regex "$tools" || refuse "the tools key of the harness.conf $repo declares by is no extended regex: $tools"
+		[ "${repo,,}" != "$(project_repo "$(project_root)" | tr '[:upper:]' '[:lower:]')" ] || sits=$(project_mount)
+		outside=$(printf '%s\n' "$paths" | bash "$checks/harness-mixed.sh" --outside "$tools" "$sits")
 		! gh_harness "$upstream" || outside=$(grep -vxF -- "$mount" <<< "$outside")
 		other=$(grep -vE "$tested" <<< "$outside")
 		[ -z "$other" ] || refuse "#$number changes what is neither the harness, a test nor documentation: $(echo $other)"

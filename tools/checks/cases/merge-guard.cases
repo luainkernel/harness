@@ -471,6 +471,17 @@ block	gh pr merge 302 --rebase
 # env: CASES_NEW=
 # env: BASH_ENV=
 # cwd:
+# what the tools key of the repository merged into names is its code and not the harness, and the checkout the session
+# runs in names nothing of another repository; a key that is no regex refuses
+block	gh api -X PUT repos/example/tooled/pulls/400/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/tooled/pulls/401/merge -f merge_method=rebase
+pass	MERGE_OK=1 gh api -X PUT repos/example/tooled/pulls/400/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/badtools/pulls/401/merge -f merge_method=rebase
+# cwd: tooled
+pass	gh api -X PUT repos/example/untooled/pulls/400/merge -f merge_method=rebase
+# cwd:
+# nor is a file of another repository the harness by the path the session's project mounts it at
+block	gh api -X PUT repos/example/untooled/pulls/402/merge -f merge_method=rebase
 # a harness.conf decides the merges after it, so no proof merges a change to one, and the review of its head does
 block	gh api -X PUT repos/luainkernel/harness/pulls/212/merge -f merge_method=rebase -f sha=2122122122122122122122122122122122122122
 block	gh api -X PUT repos/luainkernel/lunatik/pulls/213/merge -f merge_method=rebase -f sha=2132132132132132132132132132132132132132
