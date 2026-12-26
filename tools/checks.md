@@ -143,6 +143,7 @@ its hooks too, from the workspace's top:
 - `design-version.sh`: Names each directory under doc/design or docs/design that the index adds under the name of a version, as v1, v0.4.4 or 1.2, as `design-version: <directory>`, and exits 1 when it names one
 - `disk.sh`: A build stops with "No space left on device" halfway through autogen, and the install that follows mixes what the build left with the previous one, unseen when its output is silenced
 - `empty-units.sh`: Names, after a build, an object of the project's own C that defines no symbol, and exits 1 when there is one: a unit wholly under a guard the kernel it built against leaves unset compiles to nothing, and the build passes without it
+- `findings.sh`: Prints the issues of the harness a session opened and no one has triaged, for the session named `harness`
 - `fixups.sh`: Names the commits of a rev-range that wait for a squash, a fixup!, amend! or squash! subject, and exits 1 when there is one: a pull request merged with one lands it on master
 - `flight.sh`: Sourced by the checks that read in a reply that a run is in flight, idle.sh, queue-idle.sh, merge-idle.sh and orders.sh, or that an item waits, next-idle.sh and orders.sh: `flight` and `waits`, the words a reply says each in, patterns of grep -iE
 - `function-shape.sh`: Names the shapes of a C function a review passes over: a lock taken at more than one site of one function, where the section between is a helper of its own
