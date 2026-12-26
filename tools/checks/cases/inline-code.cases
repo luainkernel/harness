@@ -77,3 +77,31 @@ fails	repo/grown-fed.sh
 silent	repo/kept-heredoc.sh
 silent	repo/kept-dash.sh
 silent	repo/kept-string.sh
+
+# a program behind a keyword, a brace, a function or a wrapper, and by a variable named for its interpreter
+# file: form.sh
+fails	if python3 -c 'import os'; then :; fi
+fails	if false; then :; elif python3 -c 'import os'; then :; fi
+fails	while python3 -c 'import os'; do :; done
+fails	until python3 -c 'import os'; do :; done
+fails	! python3 -c 'import os'
+fails	{ python3 -c 'import os'; }
+fails	f() { python3 -c 'import os'; }
+fails	{ python3 <<EOF; }\nimport os\nEOF
+fails	timeout 5 python3 -c 'import os'
+fails	timeout -k 1 "$LIMIT" python3 -c 'import os'
+fails	xargs -0 python3 -c 'import os'
+fails	sudo -E python3 - <<EOF\nimport os\nEOF
+fails	sudo ip netns exec x python3 - <<EOF\nimport os\nEOF
+fails	ssh host python3 - <<EOF\nimport os\nEOF
+fails	ssh host /usr/bin/python3 - <<EOF\nimport os\nEOF
+fails	"$PYTHON" - <<EOF\nimport os\nEOF
+fails	${LUA} -e 'os.exit()'
+fails	"$venv/bin/python3" -c 'import os'
+# an interpreter's name in a message or an argument, and a heredoc into a file a variable names
+silent	echo "python3 -c fails if python3 -c is slow"
+silent	log "! python3 -c 1" "{ python3 -c 1 }" "timeout 5 python3 -c 1"
+silent	grep -c python3 "$log" <<EOF\nx\nEOF
+silent	command -v python3 > /dev/null || cat <<EOF\nno python3\nEOF
+silent	cat > "$probe" <<EOF\nimport os\nEOF
+# file:
