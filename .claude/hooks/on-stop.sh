@@ -16,7 +16,8 @@
 # options and a recommendation, plans on a third party before the session's own access failed,
 # recommends an option for keeping an API, for what it leaves undone, its size or a path nothing uses,
 # brings one without the `🔎` line of its merit, lays out a decision in a turn that wrote no file of the
-# decisions, or ends a turn that wrote one with options under a question with no ID, runs past 30
+# decisions, or ends a turn that wrote one with options under a question with no ID, asks him to choose
+# with no ID the file holds, runs past 30
 # lines naming no txt of the session the turn wrote, names one whose pull requests GitHub shows ended or
 # at another head, asks for a reboot nothing captured for, hands him
 # a long command to copy, cites a rule it does not quote from the tree, runs long without a TL;DR,
