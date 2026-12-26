@@ -157,7 +157,7 @@ its hooks too, from the workspace's top:
 - `harness-mixed.sh`: The harness is the rules, the checks, the workflows and the skills
 - `hooks.sh`: Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of Claude Code, which the settings of the project must run
 - `idle.sh`: A turn the maintainer is away for ends only on his decision, so a session he left takes the work that is ready instead of idling
-- `inline-code.sh`: Names the code of another language a shell script carries inline: an interpreter of Lua, Python, Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc when it is given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb, .js or .c
+- `inline-code.sh`: Names the code of another language a shell script carries inline: an interpreter of Lua, Python, Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc or a here-string when it is given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb, .js or .c
 - `kernel-answer.sh`: A mechanism built over a kernel primitive is compared with the kernel's own answer to the same problem before it is written, and the commit says which one
 - `kthread.sh`: The contract of .agents/rules/kernel.md, "Execution contexts", that a line-based read can find: a loop that polls thread.shouldstop() gives the CPU up in its body, through linux.schedule(), a helper that calls it, or a call that blocks with a bound
 - `links.sh`: Names each link under .claude/ that the index of the checkout <dir> tracks, mode 120000, whose target resolves to no file or directory, as `links: <link> -> <target>`, and exits 1 when it names one

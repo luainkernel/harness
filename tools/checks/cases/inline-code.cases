@@ -3,3 +3,11 @@
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 # args
 fails	a=b.sh
+# a program a variable holds, assigned from a heredoc or between quotes, which an interpreter reads
+fails	heredoc-held.sh
+fails	quoted-held.sh
+# behind a wrapper of the script's own
+fails	wrapped.sh
+# the variable handed to what is no interpreter, and to a script an interpreter runs
+silent	handed.sh
+

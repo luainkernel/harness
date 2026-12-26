@@ -4,9 +4,10 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names the code of another language a shell script carries inline: an interpreter of Lua, Python,
-# Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc when it is given - or no
-# script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb, .js or
-# .c. Such code is a file of its own beside the script, which its own tools read and check; awk and sed
+# Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc or a here-string when it is
+# given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb,
+# .js or .c. A program a variable holds is named where the interpreter reads it, not where it is assigned.
+# Such code is a file of its own beside the script, which its own tools read and check; awk and sed
 # one-liners stay.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite, and it reads lines and not the
@@ -45,6 +46,9 @@ for file in "$@"; do
 		inline = lead "(" python flags "[[:space:]]+-[A-Za-z]*c|" others flags "[[:space:]]+-[A-Za-z]*e)([[:space:]\047\"]|$)"
 		# given - or no script, it reads its code from stdin
 		stdin = lead interp flags "([[:space:]]+-([[:space:]]|$)|[[:space:]]*($|[0-9&]*[<>]))"
+		# the same from a here-string of the same command, whose - tells the interpreter behind a wrapper too
+		same = "([^;|&]|&[0-9])*<<<"
+		herestring = "(" lead "|[[:space:]])" interp flags "[[:space:]]+-[[:space:]]" same "|" lead interp flags "[[:space:]]*<<<"
 		target = "(>>?[[:space:]]*|(^|[;|&(])[[:space:]]*tee" flags "[[:space:]]+)[^[:space:]<>|;&]*\\.(lua|py|pl|rb|js|c)[\"\047]?([[:space:]]|$)"
 	}
 	# the line of the file L holds at pos
@@ -92,6 +96,8 @@ for file in "$@"; do
 		}
 		else if (heredoc && match(L, stdin))
 			report(interpreter(RSTART, RLENGTH), name " runs code from a heredoc")
+		else if (match(L, herestring))
+			report(interpreter(RSTART, RLENGTH), name " runs code from a here-string")
 		if (heredoc && match(L, target)) {
 			pos = RSTART
 			name = substr(L, RSTART, RLENGTH)
