@@ -79,6 +79,8 @@ fails	repo/grown-closed.sh
 silent	repo/kept-heredoc.sh
 silent	repo/kept-dash.sh
 silent	repo/kept-string.sh
+# a line added after the end of a heredoc program whose delimiter has a hyphen in it, as PY-END
+silent	repo/kept-past.sh
 
 # a program behind a keyword, a brace, a function or a wrapper, and by a variable named for its interpreter
 # file: form.sh
