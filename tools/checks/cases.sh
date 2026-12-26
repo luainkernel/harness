@@ -81,12 +81,20 @@
 # and exits 1 when one is wrong; run over every cases file, it
 # names too each script the harness's or the project's .claude/settings.json wires that none holds,
 # which fails nothing.
+# With --list it runs no guard and no fixture: it prints each case as it reads it, for a tool that compares the
+# cases of two trees, and exits 0. A case is a line of columns, a tab between: `<cases file>:<line>`, its verdict,
+# its event, or `file` or `args` under such a line, its tool, or the name of its file, the input the guard reads,
+# and a column for each other line it runs under that sets something, without its `# `. A newline in a column is
+# `\n`, a tab `\t` and a backslash `\x5c`, and no other character is escaped, so one input has one spelling.
 #
-# Usage: bash tools/checks/cases.sh [<cases file>...]   (default every file under tools/checks/cases, the
+# Usage: bash tools/checks/cases.sh [--list] [<cases file>...]   (default every file under tools/checks/cases, the
 #        harness's, a layer's the project mounts it through and the project's)
 
 dir=$(cd "$(dirname "$0")" && pwd)
 . "$dir/project.sh"
+
+list=
+[ "$1" != --list ] || { list=1; shift; }
 
 # writes to <path> the transcript of the turn <text> and prints the text of its last assistant entry;
 # fails at an entry that cannot be read
@@ -144,6 +152,17 @@ unset $(git rev-parse --local-env-vars)
 # a session exports its id, and in one decisions-render.sh refuses a fixture's items, which no reader read
 unset CLAUDE_CODE_SESSION_ID
 
+# prints <column>... as a line of --list
+columns() {
+	local column line=
+	for column; do
+		column=${column//\\/\\x5c}
+		column=${column//$'\n'/\\n}
+		line+=$'\t'${column//$'\t'/\\t}
+	done
+	printf '%s\n' "${line:1}"
+}
+
 # the cases of a part at most
 most=150
 # writes a line <file> <part> <parts> <cases>, tabs between, for each part of the cases files <file>...
@@ -160,6 +179,7 @@ parts() {
 }
 part=${CASES_PART-}
 unset CASES_PART
+[ -z "$list" ] || part=0
 if [ -z "$part" ]; then
 	mapfile -t plan < <(parts "$@")
 	[ ${#plan[@]} -gt 1 ] || part=0
@@ -228,7 +248,7 @@ for cases in "$@"; do
 	[ -f "$guard" ] || guard="$dir/$(basename "$cases" .cases)"
 	fixture=${cases%.cases}.fixture.sh
 	cwd=
-	if [ -f "$fixture" ]; then
+	if [ -z "$list" ] && [ -f "$fixture" ]; then
 		cwd=$(mktemp -d)
 		bash "$fixture" "$cwd" > /dev/null 2>&1 || { rm -rf "$cwd"; echo "$(basename "$fixture"): fails"; exit 1; }
 	fi
@@ -264,7 +284,7 @@ for cases in "$@"; do
 			"# env: "*) setting=${want#\# env: }; envs+=("${setting//\\n/$'\n'}"); continue ;;
 			""|"#"*) continue ;;
 		esac
-		[ $((row++ / most)) -eq "$part" ] || continue
+		[ -n "$list" ] || [ $((row++ / most)) -eq "$part" ] || continue
 		case "$event:$tool" in
 			UserPromptSubmit:*|Stop:*|SessionStart:*) field=text ;;
 			*:Agent) field=subagent_type ;;
@@ -290,6 +310,18 @@ for cases in "$@"; do
 				value=${value//"${BASH_REMATCH[0]}"/"$byte"}
 			done
 			value=${value//\\x5[cC]/\\}
+		fi
+		if [ -n "$list" ]; then
+			kind=$event name=$tool under=()
+			[ -z "$args" ] || kind=args name=
+			[ -z "$file" ] || kind=file name=$file
+			# the last answer of a word is the one cases/stub/gh gives
+			[ ! -s "$answers" ] || mapfile -t under < <(awk -F '\t' '!($1 in said) { words[++n] = $1 } { said[$1] = $2 }
+				END { for (i = 1; i <= n; i++) print "gh" (words[i] == "" ? "" : " " words[i]) ": " said[words[i]] }' "$answers")
+			under+=(${agent:+"agent: $agent"} ${transcript:+"transcript: $transcript"}
+				${scratchpad:+"scratchpad: $scratchpad"} ${casecwd:+"cwd: $casecwd"} "${envs[@]/#/env: }")
+			columns "${cases##*/}:$line" "$want" "$kind" "$name" "$value" "${under[@]}"
+			continue
 		fi
 		sent=$value
 		path=$transcript
@@ -362,6 +394,7 @@ for cases in "$@"; do
 	done < "$cases"
 	[ -z "$cwd" ] || rm -rf "$cwd"
 done
+[ -z "$list" ] || exit 0
 echo "cases: $((total - wrong)) of $total"
 [ $wrong -eq 0 ]
 

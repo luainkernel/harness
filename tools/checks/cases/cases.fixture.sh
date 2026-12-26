@@ -22,6 +22,8 @@
 # And split.sh, which prints where the report of cases.sh over the cases files of a directory is that of <name>.said:
 # order/ holds three, the first the slowest and the last of two parts, a wrong case in the first and in each part of
 # the last; and dies/ one whose fixture fails and one whose guard kills its part, beside one that passes.
+# And list.sh, which prints where --list over the cases files of a directory prints that of <name>.said: listed/ holds
+# one whose guard and whose fixture each leave a file, which list.sh finds, and one of more than one part.
 #
 # Usage: bash tools/checks/cases/cases.fixture.sh <dir>
 
@@ -136,6 +138,52 @@ named	api repos/a
 status 3	api repos/a
 status 3	api repos/b
 EOF
+
+mkdir tools/checks/listed
+printf '#!/bin/bash\ntouch %q\n' "$PWD/ran" | tee tools/checks/listed/a-forms.sh > tools/checks/listed/a-forms.fixture.sh
+cat > tools/checks/listed/a-forms.cases <<'EOF'
+pass	a\nb \x5cn \x41	a description
+# gh: any
+# gh pr: one
+# gh pr: two
+# env: A=1\n2
+# env: B=
+# agent: x
+# cwd: sub
+block	under each
+# gh:
+# env:
+# agent:
+# cwd:
+# file: d/x.lua
+fails	"q\t"
+# file:
+# tool: Write
+pass	{"a": "x\ny"}
+# event: Stop
+silent	prompt: go\nreply: done
+# args
+silent	a b
+EOF
+{ echo '# args'; for i in {1..151}; do printf 'silent\t%s\n' "$i"; done; } > tools/checks/listed/b-large.cases
+{
+	cat <<'EOF'
+a-forms.cases:1	pass	PreToolUse	Bash	a\nb \x5cn A
+a-forms.cases:9	block	PreToolUse	Bash	under each	gh: any	gh pr: two	agent: x	cwd: sub	env: A=1\n2	env: B=
+a-forms.cases:15	fails	file	d/x.lua	"q\t"
+a-forms.cases:18	pass	PreToolUse	Write	{"a": "x\x5cny"}
+a-forms.cases:20	silent	Stop	Write	prompt: go\nreply: done
+a-forms.cases:22	silent	args		a b
+EOF
+	for i in {1..151}; do printf 'b-large.cases:%s\tsilent\targs\t\t%s\n' $((i + 1)) "$i"; done
+} > tools/checks/listed.said
+{
+	printf '#!/bin/bash\nrunner=%q\n' "$checks/cases.sh"
+	cat <<'EOF'
+got=$(bash "$runner" --list tools/checks/"$1"/*.cases) && [ "$got" = "$(cat "tools/checks/$1.said")" ] && [ ! -e ran ] && echo same
+EOF
+} > tools/checks/list.sh
+printf '# args\nnamed\tlisted\n' > tools/checks/cases/list.cases
 
 mkdir tools/checks/flight tools/checks/flight/cases
 printf '#!/bin/bash\necho $$ > "$FLIGHT/guard.$1"\nsleep 1\n' > tools/checks/flight/lag.sh
