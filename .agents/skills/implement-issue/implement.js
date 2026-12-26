@@ -563,14 +563,18 @@ const reviewArgs = (impl, extra) => ({
   agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, project: a.project, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, confirmed: a.confirmed, ...extra,
 })
-// a failure the base has too is no fix's to trace, so a build whose every failure is the base's gets none
-const regressed = (build) => !Array.isArray(build?.introduced) || build.introduced.length > 0
+// a build of the suite that answers no count of its failures is not judged: no run of it is said to have failed
+const uncounted = (build) => typeof a.build !== 'string' && build && !build.skipped && build.fail === undefined
+// a failure the base has too is no fix's to trace, so a build whose every failure is the base's gets none, and
+// neither does one not judged
+const regressed = (build) => !uncounted(build) && (!Array.isArray(build?.introduced) || build.introduced.length > 0)
 // a tree whose a.build is false runs nothing, so its review returns no build; a run a.build spells in place of
 // the suite may print no suite totals, and then its clean is the verdict
 const passed = (build) => a.build === false || build && build.clean && (build.skipped || build.fail === 0
   || typeof a.build === 'string' && build.fail === undefined)
 // why a build that did not pass opens nothing
-const unpassed = (build) => regressed(build) ? 'the host run did not pass' : (build.failed || []).length
+const unpassed = (build) => uncounted(build) ? 'the host run is not judged: the review answered no build.fail'
+  : regressed(build) ? 'the host run did not pass' : (build.failed || []).length
   ? 'the host run did not pass, failing only where its base fails' : 'the host run did not pass, and names no failure'
 // what the run held the change to, for the pull request's reader, whom the session's hand-back never reaches
 const held = (reviewer, build) => [
