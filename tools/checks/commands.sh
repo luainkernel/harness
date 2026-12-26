@@ -1878,6 +1878,8 @@ shell_commands() {
 
 # what GH_CANON reads gh's options with, shared by a reader of its words that steps past a value
 GH_VALUED='
+	# words prints an empty word between two blanks, so each blank ends a field, and an empty value is its option
+	BEGIN { FS = "[ \t]" }
 	# whether the option o of the gh command at i takes the next word as its value, as gh 2.97 defines
 	# its short ones: of gh api, those that send or shape the request, and of another, those that carry
 	# a text, a ref, the repository, a label, a template or an author, and -a, -c, -m, -p and -r where
@@ -2596,7 +2598,7 @@ gh_token() {
 # the slashes around the path and the .git of the name trimmed. The host stays ahead of owner/name but for
 # github.com, which gh api asks
 gh_repo() {
-	printf '%s\n' "$1" | awk '
+	printf '%s\n' "$1" | awk -F '[ \t]' '
 	$2 == "api" {
 		if (match($3, /^repos\/[^\/]+\/[^\/]+/))
 			repo = substr($3, 7, RLENGTH - 6)

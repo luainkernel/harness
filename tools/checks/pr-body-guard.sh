@@ -297,7 +297,7 @@ unguarded() {
 # or a brace expansion that spells a -; and the value of a -F or --field of gh api that holds a placeholder gh fills
 # before it sends ({owner}, {repo}, {branch}, :owner, :repo, :branch), as it fills no -f value and no --input file
 expanded() {
-	printf '%s\n' "$1" | awk -v cli="^($verbs)\$" '
+	printf '%s\n' "$1" | awk -F '[ \t]' -v cli="^($verbs)\$" '
 	function filter(i) {
 		return $2 == "api" && ($(i - 1) ~ /^(-q|--jq|-t|--template)$/ || $i ~ /^--(jq|template)=/)
 	}
