@@ -35,7 +35,15 @@
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. A repository whose harness.conf says newfiles=yes merges a pull request that adds a file under
 # tools/, .claude/hooks/ or .agents/ (gh_added) only where its head carries the new-files status, which
-# tools/write.sh new-files sets, the judged and the replaced merges below among them. This blocks
+# tools/write.sh new-files sets, the judged and the replaced merges below among them. One whose harness.conf sets the
+# packet key merges a pull request of code, one that changes or removes a file its code key names, only where a comment
+# of the posting account opens as the proof packet of its head (tools/proof-packet.sh): the guard reads that opening
+# and not the parts below it. A merge into it names the head the guard read, since a push may come before GitHub
+# merges, and --auto is refused. The repository the merge names decides it, and never the one the session runs in, so a
+# session of a project that asks for the packet merges into another without one. MERGE_OK=1 does not lift it, nor
+# does a replaced convention. It holds a merge that names its repository, by the GH_REPO or GIT_DIR it runs under too,
+# and its pull request, by gh pr merge or by the endpoint: a marked one passes where GitHub answers no harness.conf for
+# the repository, or the guard cannot read which it is, as does a marked merge in another spelling. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
 # the credential the command carries, does not answer is such a pull request. It blocks too a branch merge, a gh
 # api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is the
@@ -46,9 +54,9 @@
 # runs under MERGE_OK=1, an assignment before it (marked, commands.sh), set when the maintainer ordered that merge
 # in his own words; silent (exit 0) on everything else, and, in a project that replaces the merge convention
 # (project.sh), on a write into a repository that declares it replaces it too, but for a GraphQL call, which names
-# no repository, and one into a repository that says newfiles=yes, where a pull request merge is judged for its
-# new-files status alone and a branch merge and any other spelling as where the convention is kept. Reads the
-# command field of the raw hook input through commands.sh, as stacked-guard.sh does.
+# no repository, and one into a repository that says newfiles=yes or sets the packet key, where a pull request merge is
+# judged for its new-files status and its packet alone and a branch merge and any other spelling as where the convention
+# is kept. Reads the command field of the raw hook input through commands.sh, as stacked-guard.sh does.
 
 input=$(cat)
 
@@ -79,12 +87,29 @@ branched='repos/[^/ ]+/[^/ ]+/merges'
 gh_merge='^([^ ]*/)?gh ([^ -][^ ]* )?([a-z][a-z-]*)?merge[a-z-]*( |$)|^([^ ]*/)?gh stack (.* )?merge( |$)|^([^ ]*/)?gh (ext|extensions?) exec [^ ]+ [a-z-]*merge|^([^ ]*/)?gh alias (set|import) (.*[Mm]erge|(.* )?-( |$))'
 # the GraphQL mutations that merge a branch, a pull request, or queue or schedule its merge
 mutations='mergeBranch|mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest'
+# the option of gh pr merge that merges later
+later=' --auto(=(1|t|T|true|True|TRUE))?( |$)'
 # the tests and documentation a pull request may change beside the harness (the merged skill, section 0)
 tested='^(tests|doc)/|^[^/]+\.md$'
 
 # the commands the hook input <input> runs with no marker: one it lifts is no merge to judge
 unmarked() {
 	marked MERGE_OK '' "$1" list
+}
+# the commands the hook input <input> runs under the GH_REPO $variable, none where it is empty, marked or not, read as
+# unmarked reads them; with no $variable set, the values of GH_REPO they run under instead, a line each
+unlifted() {
+	assigned "$1" | LC_ALL=C named=${variable+yes} variable=${variable-} awk '{
+		match($0, /^([A-Za-z_][A-Za-z_0-9]*=[^ ]* )*/)
+		value = " " substr($0, 1, RLENGTH)
+		if (!sub(/.* GH_REPO=/, "", value))
+			value = ""
+		sub(/ .*/, "", value)
+		if (ENVIRON["named"] == "")
+			print value
+		else if (value == ENVIRON["variable"])
+			print substr($0, RLENGTH + 1)
+	}'
 }
 # read as words, so a quoted value, as a message that holds -X GET, is one word; the query string of an
 # endpoint, which GitHub may read in place of a field, is the word after it
@@ -118,7 +143,31 @@ others=$(
 		[ -z "$call" ] || ! runs_merge "$call" || printf '%s\n' "$call"
 	done <<< "$(gh_writes "$cmds" '' '(^|/)graphql$')"
 )
-[ -n "$merges$branches$others" ] || exit 0
+# the values the hook input <input> gives GH_REPO for the commands after it, by an export or an assignment alone, a
+# line each
+exported() {
+	assigned "$1" | LC_ALL=C awk '{
+		line = $0
+		sub(/^([A-Za-z_][A-Za-z_0-9]*=[^ ]*( |$))*/, "", line)
+		if (line == "" || line ~ /^(export|declare|typeset|readonly|local)( |$)/)
+			for (i = 1; i <= NF; i++)
+				if (sub(/^GH_REPO=/, "", $i))
+					print $i
+	}'
+}
+# the merges of a pull request, marked or not, whose number a variable may hold, each after the GH_REPO it runs under
+# and a tab; one that leads with none is a line for none and one for each value exported, which may reach it or not
+every=$(
+	unlifted "$input" | sort -u | while IFS= read -r variable; do
+		gh_writes "$(QUERIED=1 gh_commands "$input" unlifted)" 'pr merge' '^repos/[^/ ]+/[^/ ]+/pulls/[^/ ]+/merge$' |
+			while IFS= read -r merge; do
+				[ -n "$merge" ] || continue
+				printf '%s\t%s\n' "$variable" "$merge"
+				[ -n "$variable" ] || exported "$input" | while IFS= read -r value; do printf '%s\t%s\n' "$value" "$merge"; done
+			done
+	done
+)
+[ -n "$every$merges$branches$others" ] || exit 0
 
 token=$(gh_token "$input")
 # gh prints the body of an error where the answer would be, so an answer is printed only where gh
@@ -126,6 +175,20 @@ token=$(gh_token "$input")
 github() {
 	local answer
 	answer=$(GH_TOKEN=$token gh api "$@") && printf '%s' "$answer"
+}
+
+# the repository GitHub answers gh in the directory the write <write> runs in, which a cd before it moves
+checkout_repo() {
+	(cd "$(gh_cwd "$input" "$1")" && github 'repos/{owner}/{repo}' --jq .full_name)
+}
+
+# the repositories of the directories the command gives GIT_DIR, which gh takes the repository of the write <write> from
+# where one reaches it, a line each; nothing for one GitHub answers no repository for
+git_dir_repos() {
+	assigned "$input" | LC_ALL=C grep -oE '(^| )GIT_DIR=[^ ]+' | sort -u | while IFS= read -r dir; do
+		dir=$(tr '\037' ' ' <<< "${dir#*GIT_DIR=}")
+		(cd "$(gh_cwd "$input" "$1")" && GIT_DIR=$dir github 'repos/{owner}/{repo}' --jq .full_name && echo)
+	done
 }
 
 # the repository the merge or the branch merge <write> goes into: the one it names, else, where gh fills it, in
@@ -143,10 +206,140 @@ merged_into() {
 	printf '%s\n' "$repo"
 }
 
+# the pull request the merge <merge> names, as it spells it, a number, a URL or a branch: the one of the endpoint, or
+# the first word of gh pr merge that no option takes
+merged_pull() {
+	awk "$GH_VALUED"'
+	{
+		n = split($0, W, " ")
+		if (W[2] == "api") {
+			split(W[3], endpoint, "/")
+			print endpoint[5]
+			exit
+		}
+		for (i = 4; i <= n && W[i] !~ /^--cwd=/; i++)
+			if (W[i] !~ /^-/) {
+				print W[i]
+				exit
+			} else if (valued(1, W[i]))
+				i++
+	}' <<< "$1"
+}
+
+# the repository the merge <merge>, which runs under the GH_REPO <variable>, goes into, as gh takes it: the one the merge
+# names, else that of the variable, else the checkout's, which also fill a placeholder beside a name the merge spells out
+merged_under() {
+	local repo filled owner name
+	repo=$(gh_repo "$1")
+	case $repo in
+	''|*[{:]*)
+		if [ -n "$2" ]; then filled=$(gh_repo "gh pr merge -R $2"); else filled=$(checkout_repo "$1"); fi
+		owner=${repo%%/*} name=${repo#*/}
+		case $owner in ''|'{owner}'|:owner) owner=${filled%%/*} ;; esac
+		case $name in ''|'{repo}'|:repo) name=${filled#*/} ;; esac
+		repo=${filled:+$owner/$name} ;;
+	esac
+	printf '%s\n' "$repo"
+}
+
+# whether the merge <merge> names the commit <sha>, whole, so that GitHub refuses it at any other head
+names_head() {
+	local named=
+	if [[ $1 =~ ^[^\ ]+\ pr\  ]]; then
+		named=$(gh_option "$1" --match-head-commit)
+	elif ! grep -qE ' --input[= ]' <<< "$1"; then # beside an --input, gh sends the fields in the query string
+		named=$(gh_fields "$1" sha | sort -u)
+	fi
+	[ "$named" = "$2" ]
+}
+
+# the submodules the commit <sha> of the repository <repo> holds, a path a line, those the jq filter <filter> keeps
+submodules() {
+	github "repos/$1/git/trees/$2?recursive=1" --jq ".tree[] | select(.type == \"commit\") | .path${3:+ | $3}"
+}
+
+# the paths of the pull request <number> of the repository <repo>, whose head is <head>, that are code by the keys of
+# its harness.conf, $declared, a removed file and the old name of a moved one among them, a line each; status 1 where
+# GitHub does not answer or may list a part of the files
+coded() {
+	# a name is bytes, and in a UTF-8 locale the . of a key matches none that is not UTF-8
+	local LC_ALL=C code generated vendored tests paths path modules
+	code=$(project_value code <<< "$declared") generated=$(project_value generated <<< "$declared")
+	vendored=$(project_value vendored <<< "$declared") tests=$(project_value tests <<< "$declared")
+	paths=$(github "repos/$1/pulls/$2/files?per_page=100" --paginate \
+		--jq '.[] | [.filename, .previous_filename // empty | gsub("[\n\t]"; "?")] | join("\t")') &&
+		[ -n "$paths" ] && [ "$(wc -l <<< "$paths")" -lt "$LISTED_FILES" ] || return 1
+	paths=$(tr '\t' '\n' <<< "$paths" |
+		while IFS= read -r path; do ! project_counts "$path" || printf '%s\n' "$path"; done)
+	[ -n "$paths" ] || return 0
+	# a path that holds a newline would read as two, and one that holds a ? as a file whose newline is printed so
+	modules=$(submodules "$1" "$3" 'select(test("[\n?]") | not)') || return 1
+	grep -vxF -- "$modules" <<< "$paths" || [ $? -eq 1 ]
+}
+
+# whether a comment of the account <login> on the pull request <number> of the repository <repo> opens as the packet
+# of <head>; status 2 where GitHub does not answer
+packed() {
+	local opening held
+	opening=$(packet_opening "$4" | jq -Rs .)
+	held=$(github "repos/$1/issues/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$3\") |
+		.body | gsub(\"\\r\"; \"\") | select(startswith($opening)) | \"held\"") || return 2
+	[ -n "$held" ]
+}
+
+unproved() {
+	echo "merge-guard: $1. The packet key of the .agents/harness.conf of $repo asks for it, and MERGE_OK=1 does not lift it." >&2
+	exit 2
+}
+
+# a merge that leads with no GH_REPO is judged in the repository of each GIT_DIR of the command too
+every+=$(
+	while IFS= read -r merge; do
+		[ "${merge%%$'\t'*}" = "" ] && [ -n "$merge" ] || continue
+		git_dir_repos "${merge#*$'\t'}" 2> /dev/null | while IFS= read -r repo; do printf '\n%s\t%s' "$repo" "${merge#*$'\t'}"; done
+	done <<< "$every"
+)
+
+# before the replaced convention and the marker are read, since the repository merged into decides over both
+while IFS= read -r merge; do
+	[ -n "$merge" ] || continue
+	variable=${merge%%$'\t'*} merge=${merge#*$'\t'}
+	number=$(merged_pull "$merge")
+	if [[ $number =~ ^https?://[^/]+/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/pull/([0-9]+)([/?#]|$) ]]; then
+		repo=${BASH_REMATCH[1]} number=${BASH_REMATCH[2]}
+	else
+		repo=$(merged_under "$merge" "$variable" 2> /dev/null)
+		[ -n "$repo" ] || continue
+	fi
+	declared=$(GH_TOKEN=$token gh_declared "$repo" 2> /dev/null) || continue
+	[ -n "$(project_value packet <<< "$declared")" ] || continue
+	fault=$(packet_fault "$declared")
+	[ -z "$fault" ] || unproved "no proof packet can be read, since that file $fault"
+	[[ $number =~ ^[0-9]+$ ]] ||
+		unproved "a merge into $repo names no pull request by its number, ${number:-none}, so the guard cannot read its proof packet: name it by its number"
+	! grep -qE "$later" <<< "$merge" ||
+		unproved "--auto merges #$number of $repo later, at whatever head the branch holds then, and a proof packet proves one head"
+	head=$(github "repos/$repo/pulls/$number" --jq .head.sha)
+	[[ $head =~ ^[0-9a-f]{40}$ ]] || unproved "the lookup of the head of #$number of $repo, for its proof packet, failed"
+	names_head "$merge" "$head" ||
+		unproved "the merge of #$number of $repo does not name the head the guard read, so it merges what a push puts there first, with no proof packet: name it, --match-head-commit $head, or -f sha=$head at the endpoint"
+	paths=$(coded "$repo" "$number" "$head") ||
+		unproved "the lookup of the files of #$number of $repo, for its proof packet, failed, or lists $LISTED_FILES, past which GitHub lists none"
+	[ -n "$paths" ] || continue
+	login=$(github user --jq .login) || unproved "the lookup of the posting account, for the proof packet of #$number of $repo, failed"
+	packed "$repo" "$number" "$login" "$head"
+	case $? in
+	0) ;;
+	1) unproved "#$number of $repo changes code, ${paths%%$'\n'*}, and no comment of the posting account opens as the proof packet of its head, ${head:0:9}: bash tools/proof-packet.sh $repo $number <parts file> prints it, and the session posts it as a comment" ;;
+	*) unproved "the lookup of the comments of #$number of $repo, for its proof packet, failed" ;;
+	esac
+done <<< "$every"
+[ -n "$merges$branches$others" ] || exit 0
+
 # of the writes <writes>, a line each, those a session whose project replaces the merge convention is judged on:
 # into a repository that keeps it on its default branch, or that GitHub does not answer for, so a head that adds
-# the key to a checkout lifts nothing, one into a repository that says newfiles=yes, and each GraphQL call, whose
-# IDs may be another repository's
+# the key to a checkout lifts nothing, one into a repository that says newfiles=yes or sets the packet key, and each
+# GraphQL call, whose IDs may be another repository's
 unreplaced() {
 	local write repo declared
 	while IFS= read -r write; do
@@ -154,7 +347,7 @@ unreplaced() {
 		! grep -qE '^([^ ]*/)?gh api (.* )?([^ ]*/)?graphql( |$)' <<< "$write" &&
 			repo=$(merged_into "$write") && declared=$(GH_TOKEN=$token gh_declared "$repo") &&
 			project_value replaces <<< "$declared" | project_replaced merge &&
-			[ "$(project_value newfiles <<< "$declared")" != yes ] ||
+			[ "$(project_value newfiles <<< "$declared")" != yes ] && [ -z "$(project_value packet <<< "$declared")" ] ||
 			printf '%s\n' "$write"
 	done <<< "$1"
 }
@@ -170,7 +363,7 @@ refuse() {
 
 [ -z "$others" ] || refuse "a merge, or one queued or scheduled, in a spelling the guard does not judge, or a GraphQL query it cannot read from stdin, $(grep -m 1 . <<< "${others//$US/ }" | cut -c 1-120): merge a pull request with gh pr merge --rebase or gh api -X PUT repos/<owner>/<name>/pulls/<N>/merge -f merge_method=rebase, and hand a query to gh api graphql in a field or a file"
 ! grep -qE '^[^ ]+ api [^ ]+ \?' <<< "$merges"$'\n'"$branches" || refuse "a merge endpoint with a query string, whose base or method GitHub may read in place of the fields: pass them as fields"
-! grep -qE ' --auto(=(1|t|T|true|True|TRUE))?( |$)' <<< "$merges" || refuse "--auto merges later, at whatever head the branch holds then, which no guard judges"
+! grep -qE "$later" <<< "$merges" || refuse "--auto merges later, at whatever head the branch holds then, which no guard judges"
 ! grep -qE ' --input[= ]' <<< "$merges" || refuse "a merge whose --input names the method, while gh sends the fields beside it in the query string: pass them as fields, with no --input"
 
 # whether a tag of the repository <repo> names the commit <sha>: a mount pins a release, and the trunk
@@ -247,9 +440,9 @@ written() {
 # that is one there, as "<owner>/<name> <sha> <mount>", its repository, the commit it pins and its path; nothing
 # where it moves none, and status 1 where GitHub does not answer for it, as for two at once
 pinned() {
-	local submodules type pin url mount
-	submodules=$(github "repos/$1/git/trees/$2?recursive=1" --jq '.tree[] | select(.type == "commit") | .path') || return 1
-	mount=$(grep -xF -- "$3" <<< "$submodules") || return 0
+	local modules type pin url mount
+	modules=$(submodules "$1" "$2") || return 1
+	mount=$(grep -xF -- "$3" <<< "$modules") || return 0
 	IFS=$'\t' read -r type pin url <<< "$(github "repos/$1/contents/$mount?ref=$2" --jq '[.type, .sha, .submodule_git_url // ""] | @tsv')"
 	[ "$type" = submodule ] || return 1
 	url=$(printf '%s' "$url" | sed -E 's#\.git$##; s#/+$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#')

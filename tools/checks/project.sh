@@ -29,6 +29,10 @@
 #              test-harness.sh reads for what a test cannot detect
 #   pr_limit   the most lines of code one pull request adds, a positive integer, which size.sh holds each to, with
 #              the code key set (project_added); none limits no pull request
+#   packet     the parts of the proof packet a pull request of code merges with, split at blanks, of summary,
+#              requirements, defects, gates and lines, which tools/proof-packet.sh prints and merge-guard.sh asks for,
+#              with the code key set; none asks for no packet
+#   whole      the paths whose whole diff the maintainer reads, which the part lines of the packet counts
 #   deferral   the calls of the project's own that defer work, an extended regex of function names, which
 #              deferral.sh names beside the kernel's own, queue_work and its kin; none names the kernel's alone
 #   helper     the header the helpers of the project's core go in, a path, which core-helper.sh names beside a
@@ -109,10 +113,11 @@
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
-# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate, judged, newfiles
-# and, by merge-guard.sh, tools are read of the repository a write goes into, as GitHub answers its default branch,
-# and not of a checkout (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a
-# gate or a judged key a repository does not declare yet.
+# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate, judged, newfiles,
+# packet, whole and, by merge-guard.sh and proof-packet.sh, tools, code, generated, vendored and tests are read of
+# the repository a write goes into, as GitHub answers its default branch, and not of a checkout (gh_declared), and a
+# machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a gate or a judged key a repository does not
+# declare yet.
 
 # git hands a hook the repository that commits in its environment, and git -C <other> obeys it over the
 # directory it names: a script that starts with it runs git as handed at the top it started in, elsewhere in
@@ -346,6 +351,42 @@ project_code() {
 	project_has code "$1" "$2" && ! project_has generated "$1" "$2" && ! project_has vendored "$1" "$2"
 }
 
+# the most files of a pull request GitHub lists, so a list as long may lack some
+LISTED_FILES=3000
+
+# the parts a proof packet can hold, in the order it holds them
+PACKET_PARTS='summary requirements defects gates lines'
+
+# what the harness.conf <declared> lacks for the packet its packet key asks for, a line that follows the name of the
+# file; nothing where it lacks nothing
+packet_fault() {
+	local asked part key value
+	read -ra asked <<< "$(project_value packet <<< "$1")"
+	for part in "${asked[@]}"; do
+		[[ " $PACKET_PARTS " == *" $part "* ]] ||
+			{ echo "names the part $part under its packet key, which is none of $PACKET_PARTS"; return; }
+	done
+	[ -n "$(project_value code <<< "$1")" ] ||
+		{ echo "sets the packet key and no code key, which names the paths that are code"; return; }
+	[[ " ${asked[*]} " != *' lines '* || -n $(project_value whole <<< "$1") ]] ||
+		{ echo "names the part lines under its packet key and sets no whole key, which names the paths it counts"; return; }
+	for key in code generated vendored tests whole; do
+		value=$(project_value "$key" <<< "$1")
+		project_regex "$value" || { echo "sets the $key key to $value, which is no extended regex"; return; }
+	done
+}
+
+# the lines a packet of the commit <sha> opens with, which tell it from a comment that quotes one
+packet_opening() {
+	printf '%s\n' '> [!NOTE]' '> This comment was written by an LLM, not a human.' '' "proof-packet: $1"
+}
+
+# whether the path <path> is code, by the regexes its caller holds in code, generated, vendored and tests
+project_counts() {
+	[[ $1 =~ ${code:-^$} && ! $1 =~ ${generated:-^$} && ! $1 =~ ${vendored:-^$} &&
+		! $1 =~ ${tests:-^$} && ! $1 =~ ^doc/|\.md$ ]]
+}
+
 # the files of code the change from the commit <from> to the commit <to> of the checkout <top> touches, each a
 # record that a NUL ends, the lines it adds, a tab and its path: the project's own code (project_code) less what its
 # tests key names, Markdown, what is under doc/ and each submodule. A renamed file is read under its new path and
@@ -364,8 +405,7 @@ project_added() {
 			added=${path%%$'\t'*} path=${path#*$'\t'*$'\t'}
 			# a rename's record holds no path, and its old one and its new one are the two after it
 			[ -n "$path" ] || { IFS= read -r -d '' path; IFS= read -r -d '' path; }
-			[[ $path =~ ${code:-^$} && ! $path =~ ${generated:-^$} && ! $path =~ ${vendored:-^$} &&
-				! $path =~ ${tests:-^$} && ! $path =~ ^doc/|\.md$ ]] || continue
+			project_counts "$path" || continue
 			printf '%s\t%s\0' "${added/#-/0}" "$path"
 		done
 	return "${PIPESTATUS[0]}"

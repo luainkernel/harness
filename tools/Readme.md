@@ -152,6 +152,17 @@ GH_TOKEN=... bash tools/pr-status.sh --ready    # what a maintainer can pick up
 GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
 ```
 
+## proof-packet.sh
+
+Prints the proof packet of a pull request, the comment `checks/merge-guard.sh` asks for where the repository's
+harness.conf sets the `packet` key, for the head GitHub answers: the parts that key names, taken from the file
+the session writes them in, and the lines the pull request adds to and removes from the paths of the `whole` key.
+It refuses a part that is missing or not of the form its header gives, and posts nothing.
+
+```sh
+GH_TOKEN=... bash tools/proof-packet.sh luainkernel/lunatik 2340 parts.md > packet.md
+```
+
 ## release.sh
 
 The steps of the release of a harness, which `.github/workflows/release-call.yml` runs once a tag is pushed:
@@ -380,7 +391,8 @@ is refused.
   file it adds, read every one and refused none; with no such run it prints the call that launches one.
 - `merge` merges a pull request by rebase, its head named, only where `checks/merge-guard.sh` passes
   the merge from the directory it runs in, which leaves to the project's own rule a merge from a project
-  that replaces the merge convention into a repository that replaces it too, and prints GitHub's answer,
+  that replaces the merge convention into a repository that replaces it too, but for the new-files status
+  and the proof packet that repository asks for, and prints GitHub's answer,
   whose `sha` is the commit the merge put on the trunk (the merged skill, sections 0 and 5).
 - `delete-branch` deletes a merged branch on GitHub, or the branch of a pull request the posting
   account opened and closed unmerged, and only where its tip is the head the pull request merged or

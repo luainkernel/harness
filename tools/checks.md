@@ -233,6 +233,10 @@ Where a repository's harness.conf says `newfiles=yes`, a pull request that adds 
 `.claude/hooks/` or `.agents/`, cases, fixtures and test suites aside, merges only with the `new-files`
 status on its head, whatever else it merges on, a judged repository's comment and the project's own merge
 rule among them; an edit of such a file, or a rename within those directories, asks none.
+Where a repository's harness.conf sets the `packet` key, a pull request of code merges there only with the
+proof packet of its head as a comment, which `tools/proof-packet.sh` prints: neither `MERGE_OK=1` nor the
+project's own merge rule lifts it. A merge into that repository names its head, so that no push after the guard
+reads the packet merges. The repository the merge names decides it, whichever project the session runs in.
 The `tests` key of a project is not what the guard reads its tests by, since it names the scripts of the
 suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
 A repository whose CI runs no job, its workflows suspended,
