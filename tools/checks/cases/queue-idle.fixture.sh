@@ -7,8 +7,8 @@
 # en.md, whose queues hold example/one#1, whose item wraps, and example/two#22 beside an item with no issue, and
 # name example/three#3 outside the queue; the replies idle, which names neither, flight, cleared, both and near,
 # which names numbers that only begin or end as those; and the transcripts of sessions that a start named each
-# hand-off to: pt and en, which read theirs, unread, which did not, and called, which read it and then named
-# example/one#1 in a call and example/two#22 in a text.
+# hand-off to: pt and en, which read theirs, unread, which did not, called, which read it and then named
+# example/one#1 in a call and example/two#22 in a text, and moved, which read pt.md by its name after a cd.
 #
 # Usage: bash tools/checks/cases/queue-idle.fixture.sh <dir>
 
@@ -38,5 +38,6 @@ for name in pt en; do
 	{ start $name; call "cat $PWD/handoff/$name.md"; } > $name
 done
 { start pt; call 'git status'; } > unread
+{ start pt; call "cd $PWD/handoff; cat pt.md"; } > moved
 { start pt; call "cat $PWD/handoff/pt.md"; call 'git log --grep example/one#1'; said 'example/two#22 waits.'; } > called
 

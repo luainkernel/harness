@@ -5,6 +5,8 @@
 # a reply that ends idle and names no item of the queue, in each language of the headings
 fails	idle pt
 fails	idle en
+# a hand-off read by its name after a cd is read
+fails	idle moved
 # a number that an issue of the queue only begins, and one of another owner
 fails	near pt
 # a reply that says no run is in flight
