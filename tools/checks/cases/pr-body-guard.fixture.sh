@@ -36,7 +36,9 @@
 # carries no text. For an edit of #13 of luainkernel/lunatik, the gh on
 # stub/ answers local-base as its head, whose change is the binding's. For an issue edit, a gh on
 # stub/ that answers the body GitHub has for luainkernel/lunatik#5 and for luainkernel/lua#5, each
-# carrying a line untraced.sh fails, the bodies that repeat each and one that adds a line, that #25 of
+# carrying a line untraced.sh fails, and for {owner}/{repo}#29 the first of the two where gh runs in a clone of
+# luainkernel/lunatik and the second in other/, the bodies that repeat each, one that holds the line of the first
+# twice and one that adds a line, that #25 of
 # luainkernel/lunatik is a pull request and every other number of luainkernel an issue, #5 and #26
 # of {owner}/{repo} issues where gh runs in a clone of luainkernel/lunatik and pull requests in other/, a
 # clone of luainkernel/luaebpf, and that
@@ -163,6 +165,7 @@ for base in master fifo; do
 done
 printf 'A fifo.\n\nThe fifo test is a flake.\n' > fifo.md
 printf 'A table.\n\nThe table test is a flake.\n' > table.md
+{ cat fifo.md; printf '\nThe fifo test is a flake.\n'; } > twice.md
 printf 'A fifo.\n\nThe buffer holds a page.\n' > new.md
 printf 'The test machines revert slowly.\n\nThe maintainer asked the administrator to revert them. Nothing a script calls changes.\n' > third.md
 printf 'The test machines revert slowly.\n\nsudo -n true failed: Permission denied. Ask the administrator, @alice, to revert them. Nothing a script calls changes.\n' > third-named.md
@@ -198,6 +201,9 @@ case "\$*" in
 		jq -s -r "add[] | select(.number == \$number) | \$4" "$PWD/open.json" "$PWD/open-next.json" "$PWD/others.json" ;;
 	*"/lunatik/issues/5 --jq .body"|*"{repo}/issues/5 --jq .body") cat "$PWD/fifo.md" ;;
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
+	*"{repo}/issues/29 --jq .body")
+		[ "\$(git remote get-url origin)" = https://github.com/luainkernel/lunatik.git ] && cat "$PWD/fifo.md" || cat "$PWD/table.md" ;;
+	*"{repo}/issues/29 --jq .pull_request != null") echo false ;;
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
 	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
 	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title merge' ;;

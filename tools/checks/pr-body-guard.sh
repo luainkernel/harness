@@ -67,6 +67,7 @@
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+. "$(dirname "$0")/issue-edit.sh"
 
 script_guard "$input" pr-body-guard
 
@@ -106,21 +107,6 @@ asked() {
 	gh=$(readlink -f "$(command -v gh)") token=$(gh_token "$input") named=$(gh_repo "$post")
 	cd "$(gh_cwd "$input" "$post")" &&
 		GH_TOKEN=$token timeout 30 "$gh" api "repos/${named:-{owner\}/{repo\}}/$path" "$@" 2> /dev/null
-}
-
-# the body file <file> of the issue write <post> with the lines the issue already carries blank, so a
-# finding keeps its line number; the whole file for a new issue or a body GitHub does not answer with
-added() {
-	local post=$1 file=$2 repo number current
-	number=$(gh_number "$post")
-	repo=$(gh_repo "$post")
-	[ -n "$repo" ] || repo='{owner}/{repo}'
-	if [ -z "$number" ] || ! current=$(GH_TOKEN=$(gh_token "$input") gh api "repos/$repo/issues/$number" --jq .body 2>/dev/null); then
-		cat "$file"
-		return
-	fi
-	awk 'NR == FNR { sub(/\r$/, ""); seen[$0]; next } { sub(/\r$/, ""); print ($0 in seen) ? "" : $0 }' \
-		<(printf '%s\n' "$current") "$file"
 }
 
 # whether the write <post> is a gh pr edit that names no one pull request by its number: gh takes it by a branch
@@ -211,7 +197,7 @@ check() {
 		fi
 
 		scan=$file
-		[ -z "$3" ] || { scan=$tmp/added; added "$post" "$file" > "$scan"; }
+		[ -z "$3" ] || { scan=$tmp/added; issue_added "$(gh_number "$post")" "$file" "" asked "$post" > "$scan"; }
 		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$scan")
 		# pr-body.sh reads the replaces key of the repository the body is written to
 		[ "${2##*/}" != pr-body.sh ] || gh_replaces "$input" "$post"

@@ -201,6 +201,13 @@ pass	gh api -X PATCH repos/luainkernel/lua/issues/5 -F body=@table.md
 block	gh api -X PATCH repos/luainkernel/lua/issues/5 -F body=@fifo.md
 pass	gh issue edit 5 --body-file new.md
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/5 -F body=@new.md
+# asked where gh runs the edit, past a cd to another checkout, whose issue of that number has another body
+pass	cd other && gh issue edit 29 --body-file ../table.md
+block	cd other && gh issue edit 29 --body-file ../fifo.md
+pass	gh issue edit 29 --body-file fifo.md
+block	gh issue edit 29 --body-file table.md
+# a line the issue holds once clears one copy, so a second one is an added line
+block	gh issue edit 5 --body-file twice.md
 # a body of white space alone, from a body file or the JSON an --input sends, replaces the text the issue or the
 # pull request has, whoever wrote it, and so is refused; one with text passes, and JSON with no body leaves it
 block	gh issue edit 5 -R luainkernel/lunatik --body-file newline.txt
