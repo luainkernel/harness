@@ -51,7 +51,7 @@
 # of --input. A write whose ref it does not read is refused: none sent, one gh or the shell fills, one with a %
 # escape, one read from a file or stdin, an --input that holds no JSON object, and a query string, which GitHub
 # may read in place of a field. A tag ref is no branch and passes. The merges, merge-guard.sh refuses; a commit,
-# leak-guard.sh; and a GraphQL mutation that writes a ref, pr-body-guard.sh. The
+# leak-guard.sh; a GraphQL mutation that writes a ref, pr-body-guard.sh; and a forced move, rewrite-guard.sh. The
 # trunk is read by those two names, as a push's is, with no lookup of the default branch of a repository.
 # Silent (exit 0) on everything else. Reads the command field of the raw hook input, which
 # embeds it verbatim; the description beside it is not a command.

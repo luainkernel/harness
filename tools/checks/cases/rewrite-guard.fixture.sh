@@ -18,6 +18,8 @@
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
+# fixed dates, so the hashes of the commits, which the cases name, are the same on every run
+export GIT_AUTHOR_DATE='2026-01-01T00:00:00Z' GIT_COMMITTER_DATE='2026-01-01T00:00:00Z'
 git init -q -b master . && git commit -q --allow-empty -m root || exit 1
 git config user.name cases && git config user.email cases@example.invalid
 
@@ -187,4 +189,9 @@ git init -q -b topic named && mkdir named/.git/remotes && printf 'URL: ../r.git\
 
 # mirrored under a name that holds a double quote and a backslash
 git init -q -b base 'a"b\tc' && git -C 'a"b\tc' config remote.origin.mirror true || exit 1
+
+
+# the --input files of the gh api rows
+printf '{"sha":"%s","force":true}\n' "$(git rev-parse amended)" > forced.json
+printf '{"sha":"%s"}\n' "$(git rev-parse amended)" > unforced.json
 

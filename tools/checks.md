@@ -295,7 +295,8 @@ A `gh api` call writes a commit or a ref with no `git push`, so the guards of th
 its content, and a merge of branches that gives the merge commit a message. `push-guard.sh` refuses a write of
 `git/refs`, or a rename of a branch, that reaches `master` or `main`, and one whose ref it cannot read.
 `pr-body-guard.sh` refuses the GraphQL mutations that commit or write a ref, `createCommitOnBranch` and `updateRef`
-among them, as it refuses each mutation that can carry text.
+among them, as it refuses each mutation that can carry text. `rewrite-guard.sh` holds a delete and a forced move of a
+branch to what it holds a forced push to.
 
 ## Claude Code's wiring
 

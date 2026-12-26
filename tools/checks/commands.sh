@@ -1995,7 +1995,8 @@ GH_CANON=$GH_VALUED'
 	# URL read in lower case, the query, the fragment, a .json suffix, an empty or a dot segment and
 	# the % escape of an unreserved character read as RFC 3986 normalizes them, and a segment past
 	# repos/<owner>/<name> that opens with a number, past blanks and a sign, read as that number, as
-	# GitHub reads pulls/3x and pulls/%203 as pulls/3
+	# GitHub reads pulls/3x and pulls/%203 as pulls/3; the segments of a ref or a branch, under git/ and
+	# branches/, are names, which keep the number and the suffix they open and end with
 	function route(s,   host, j, c, d, p, k, m, S, P) {
 		if (match(s, /^[A-Za-z][-+.A-Za-z0-9]*:\/\/[^\/?#]*/)) {
 			host = tolower(substr(s, 1, RLENGTH))
@@ -2019,12 +2020,12 @@ GH_CANON=$GH_VALUED'
 			else if (S[j] != "" && S[j] != ".") {
 				P[++m] = d = S[j]
 				sub(/^([[:space:]+]|%(0[9A-Da-d]|20|2[Bb]))+/, "", d)
-				if (m > 3 && match(d, /^[0-9]+(_[0-9]+)*/)) {
+				if (m > 3 && P[4] !~ /^(git|branches)$/ && match(d, /^[0-9]+(_[0-9]+)*/)) {
 					P[m] = substr(d, 1, RLENGTH)
 					gsub(/_/, "", P[m])
 				}
 			}
-		if (sub(/\.json$/, "", P[m]) && P[m] == "")
+		if (!(P[4] == "git" && m > 5) && sub(/\.json$/, "", P[m]) && P[m] == "")
 			m--
 		s = P[1]
 		for (j = 2; j <= m; j++)
@@ -2365,9 +2366,9 @@ runs_watchdog() {
 # verb as the second and the third word: a repository option, which gh takes anywhere in any spelling
 # but as another option's value, and obeys the last of, is dropped where it stands and the last one put
 # at the end as -R <repo>. gh api takes none, so a -R among its words is text of a field, and stays where
-# it is
+# it is. With <method>, in upper case, a gh api write is printed only where the method it names is that one
 gh_writes() {
-	printf '%s\n' "$1" | path="$3" awk -v cli="^($2)\$" "$GH_VALUED"'
+	printf '%s\n' "$1" | path="$3" awk -v cli="^($2)\$" -v want="$4" "$GH_VALUED"'
 	$1 !~ /^([^ ]*\/)?gh$/ {
 		next
 	}
@@ -2410,7 +2411,7 @@ gh_writes() {
 			else if (valued(1, $i))
 				i++
 		# -v would read the backslashes in the regex as escapes
-		if ($3 ~ ENVIRON["path"] && (method != "" ? method != "GET" : fields))
+		if ($3 ~ ENVIRON["path"] && (method != "" ? method != "GET" : fields) && (want == "" || method == want))
 			print
 	}'
 }

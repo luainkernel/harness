@@ -280,3 +280,49 @@ block	git push 'a&b' topic
 # cwd: a"b\tc
 block	git push
 # cwd:
+
+# gh api moves a branch by force where a PATCH of its ref sends force and where the ref is deleted: judged as
+# the forced push of its sha to the branch, the head replaced the one GitHub answers, REWRITE_OK=1 lifting it
+# cwd:
+# env: GH_TOKEN=cases
+# gh repos/o/r/git/ref/heads/amended: e1d02722407099aa30616f46f3ba90c1b6d846c0
+# gh repos/o/r/git/ref/heads/own: 86f2d57887d5a483e68637525bc9a7b185f67faf
+# gh repos/o/r/git/ref/heads/low: db0e641dd50399e8a2dfc2674e53cb5efee7d2c2
+# gh repos/o/r/git/ref/heads/gone: 0123456789012345678901234567890123456789
+block	gh api -X PATCH repos/o/r/git/refs/heads/amended -f sha=689bcd1acb355e33c640b1878ad1af84be4b135c -F force=true
+block	gh api repos/o/r/git/refs/heads/amended --method=PATCH -F sha=689bcd1acb355e33c640b1878ad1af84be4b135c -f force=true
+block	gh api -X PATCH repos/o/r/git/refs/heads/amended -F force=@flag -f sha=689bcd1acb355e33c640b1878ad1af84be4b135c
+block	gh api -X PATCH repos/o/r/git/refs/heads/amended --input forced.json
+block	gh api -X DELETE repos/o/r/git/refs/heads/amended
+block	echo x; gh api -XDELETE repos/o/r/git/refs/heads/amended
+block	gh api -X DELETE repos/o/r/git/refs/heads/low
+pass	gh api -X PATCH repos/o/r/git/refs/heads/own -f sha=833c7c0830789322a8e1cbfb4df256cd932bc9c4 -F force=true
+pass	gh api -X DELETE repos/o/r/git/refs/heads/own
+pass	REWRITE_OK=1 gh api -X PATCH repos/o/r/git/refs/heads/amended -f sha=689bcd1acb355e33c640b1878ad1af84be4b135c -F force=true
+pass	REWRITE_OK=1 gh api -X DELETE repos/o/r/git/refs/heads/amended
+block	REWRITE_OK=1 gh api -X DELETE repos/o/r/git/refs/heads/amended; gh api -X DELETE repos/o/r/git/refs/heads/low
+block	gh api -X PATCH 'repos/o/r/git/refs/heads/amended?force=true' -f sha=689bcd1acb355e33c640b1878ad1af84be4b135c
+# with no force GitHub refuses a move that is no fast-forward, and a tag ref is no branch
+pass	gh api -X PATCH repos/o/r/git/refs/heads/amended -f sha=689bcd1acb355e33c640b1878ad1af84be4b135c
+pass	gh api -X PATCH repos/o/r/git/refs/heads/amended -f sha=689bcd1acb355e33c640b1878ad1af84be4b135c -F force=false
+pass	gh api -X PATCH repos/o/r/git/refs/heads/amended --input unforced.json
+pass	gh api -X DELETE repos/o/r/git/refs/tags/amended
+pass	gh api repos/o/r/git/refs/heads/amended
+# what the guard cannot judge is refused: a head GitHub does not answer, or one that is no commit of the
+# checkout, a sha that is none of it, an --input that holds no JSON, and a branch gh fills
+block	gh api -X DELETE repos/o/r/git/refs/heads/unknown
+block	gh api -X DELETE repos/o/r/git/refs/heads/gone
+block	gh api -X PATCH repos/o/r/git/refs/heads/own -f sha=0123456789012345678901234567890123456789 -F force=true
+block	gh api -X PATCH repos/o/r/git/refs/heads/own -F force=true
+block	gh api -X PATCH repos/o/r/git/refs/heads/own -f sha=own -F force=true
+block	gh api -X PATCH repos/o/r/git/refs/heads/own --input missing.json
+block	gh api -X DELETE repos/o/r/git/refs/heads/{branch}
+# the checkout the call runs in is the one read
+block	cd elsewhere && gh api -X DELETE repos/o/r/git/refs/heads/own
+# a branch keeps the number and the .json its name opens and ends with, which GitHub reads off no ref
+# gh repos/o/r/git/ref/heads/7: 86f2d57887d5a483e68637525bc9a7b185f67faf
+# gh repos/o/r/git/ref/heads/7-x: e1d02722407099aa30616f46f3ba90c1b6d846c0
+# gh repos/o/r/git/ref/heads/data: 86f2d57887d5a483e68637525bc9a7b185f67faf
+# gh repos/o/r/git/ref/heads/data.json: e1d02722407099aa30616f46f3ba90c1b6d846c0
+block	gh api -X DELETE repos/o/r/git/refs/heads/7-x
+block	gh api -X DELETE repos/o/r/git/refs/heads/data.json

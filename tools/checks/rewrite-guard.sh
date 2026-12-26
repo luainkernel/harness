@@ -45,6 +45,14 @@
 # or +, git ls-remote does not answer for it, nor for a remote with several push URLs, and the push is refused:
 # name the head in a lease there. A command whose verb a variable names, git $V origin, reads as no push, since
 # no word of it says one.
+# gh api moves a branch with no push, so it is held to the same: a DELETE of git/refs/heads/<branch>, and a PATCH
+# of it that sends a force other than false, by a field or the JSON of --input, are judged as the forced push of
+# the sha it sends, of none on a delete, to <branch>, over the head GitHub answers, asked in the directory the
+# call runs in with the token it names. A head GitHub does not answer, or one or a sha that is no commit of that
+# checkout, an --input or a method that sends no sha, and a PATCH with a query string, which GitHub may read in
+# place of a field, are refused. REWRITE_OK=1 before the call lifts it. A PATCH with no force is refused by GitHub
+# where it is no fast-forward, so it drops nothing. push-guard.sh refuses such a write of master or main, and
+# pr-body-guard.sh the GraphQL mutations that write a ref.
 
 input=$(cat)
 
@@ -94,6 +102,80 @@ foreign() {
 		!(text in kept) { print $1 }' <(patches ${src:+"$src"} --not "$old") <(patches --no-walk $plain))"
 	[ -z "${dropped// /}" ] || git -C "$tree" log --no-show-signature --no-walk --format='  %h %an, committed by %cn: %s' $dropped
 }
+
+# exits 2, listing what is lost, where the <what>, a push or a call, that moves the branch <dst> of $tree from
+# the head <old> to <src>, empty on a delete, drops a commit of another account or one another local branch holds
+judge() {
+	local old=$1 src=$2 dst=$3 what=$4 dropped holders trunk
+	git -C "$tree" merge-base --is-ancestor "$old" "$src" 2> /dev/null && return
+	dropped=$(foreign "$old" "$src")
+	# a branch may start below <old>, so each commit dropped is asked for; a trunk ref the checkout lacks is
+	# ignored; xargs splits a long range and runs nothing on an empty one, where for-each-ref lists every branch
+	trunk=$(project_trunk "$tree")
+	[ "$dst" != "$trunk" ] || trunk=
+	holders=$(git -C "$tree" rev-list --ignore-missing "$old" --not ${src:+"$src"} ${trunk:+"refs/remotes/origin/$trunk"} -- |
+		sed 's/^/--contains=/' |
+		xargs -r git -C "$tree" for-each-ref --format='%(refname:short)' refs/heads | sort -u | grep -vxF "$dst")
+	[ -n "$dropped$holders" ] || return 0
+	{
+		if [ -n "$dropped" ]; then
+			echo "rewrite-guard: this $what drops commits of '$dst' that another account wrote or committed:"
+			printf '%s\n' "$dropped"
+			echo "rewrite-guard: keep them in the new head, or re-run with REWRITE_OK=1 as a prefix of the $what once their owner agreed."
+		fi
+		if [ -n "$holders" ]; then
+			echo "rewrite-guard: these branches keep commits this $what drops from '$dst':"
+			printf '  %s\n' $holders
+			echo "rewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the $what once that list is stale."
+		fi
+	} >&2
+	exit 2
+}
+
+unmarked() {
+	marked REWRITE_OK '' "$1" list
+}
+
+refuse_move() {
+	echo "rewrite-guard: $1, so what the call drops is not read; re-run with REWRITE_OK=1 as a prefix of the call once it is checked." >&2
+	exit 2
+}
+
+# judges each branch a gh api call deletes, or moves by force
+judge_moves() {
+	local write endpoint query branch forced shas sha old
+	while IFS= read -r write; do
+		[ -n "$write" ] || continue
+		read -r _ _ endpoint query _ <<< "$write"
+		branch=${endpoint#repos/*/*/git/refs/heads/}
+		if [ -n "$(gh_writes "$write" '' . DELETE)" ]; then
+			shas=
+		elif [ -n "$(gh_writes "$write" '' . PATCH)" ]; then
+			[[ $query != '?'* ]] || refuse_move "a move of '$branch' has a query string, which GitHub may read in place of a field"
+			forced=$(gh_values "$write" force) && shas=$(gh_values "$write" sha) ||
+				refuse_move "the --input of a move of '$branch' is no file of a JSON object the guard reads"
+			[ -n "$(grep -vx false <<< "$forced")" ] || continue
+			[ -n "$shas" ] || refuse_move "a forced move of '$branch' sends no sha the guard reads"
+		else
+			continue
+		fi
+		tree=$(gh_cwd "$input" "$write")
+		old=$(cd "$tree" 2> /dev/null &&
+			GH_TOKEN=$(gh_token "$input") timeout 20 gh api "${endpoint%/refs/heads/*}/ref/heads/$branch" --jq .object.sha 2> /dev/null) ||
+			refuse_move "GitHub does not answer the head of '$branch', which the call replaces"
+		git -C "$tree" cat-file -e "$old^{commit}" 2> /dev/null ||
+			refuse_move "'$old', the head of '$branch' the call replaces, is no commit of this checkout: fetch it"
+		while IFS= read -r sha; do
+			[ -z "$shas" ] || { [[ $sha =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] && git -C "$tree" cat-file -e "$sha^{commit}" 2> /dev/null; } ||
+				refuse_move "'$sha', which the call moves '$branch' to, is no full hash of a commit of this checkout"
+			judge "$old" "$sha" "$branch" call
+		done <<< "$shas"
+	done <<< "$(gh_writes "$(QUERIED=1 gh_commands "$input" unmarked)" '' '^repos/[^/]*/[^/]*/git/refs/heads/.')"
+}
+
+case "$(command_words "$input")" in
+	*gh*) judge_moves ;;
+esac
 
 case "$(command_words "$input")" in
 	*push*) ;;
@@ -230,29 +312,7 @@ while IFS= read -r run; do
 			old=refs/heads/$dst
 			git -C "$tree" rev-parse --verify --quiet "$old^{commit}" > /dev/null || continue
 		fi
-		git -C "$tree" merge-base --is-ancestor "$old" "$src" 2> /dev/null && continue
-		dropped=$(foreign "$old" "$src")
-		# a branch may start below <old>, so each commit dropped is asked for; a trunk ref the checkout lacks is
-		# ignored; xargs splits a long range and runs nothing on an empty one, where for-each-ref lists every branch
-		trunk=$(project_trunk "$tree")
-		[ "$dst" != "$trunk" ] || trunk=
-		holders=$(git -C "$tree" rev-list --ignore-missing "$old" --not ${src:+"$src"} ${trunk:+"refs/remotes/origin/$trunk"} -- |
-			sed 's/^/--contains=/' |
-			xargs -r git -C "$tree" for-each-ref --format='%(refname:short)' refs/heads | sort -u | grep -vxF "$dst")
-		[ -n "$dropped$holders" ] || continue
-		{
-			if [ -n "$dropped" ]; then
-				echo "rewrite-guard: this push drops commits of '$dst' that another account wrote or committed:"
-				printf '%s\n' "$dropped"
-				echo "rewrite-guard: keep them in the head pushed, or re-run with REWRITE_OK=1 as a prefix of the push once their owner agreed."
-			fi
-			if [ -n "$holders" ]; then
-				echo "rewrite-guard: these branches keep commits this push drops from '$dst':"
-				printf '  %s\n' $holders
-				echo "rewrite-guard: rebase them onto what replaces those commits, or re-run with REWRITE_OK=1 as a prefix of the push once that list is stale."
-			fi
-		} >&2
-		exit 2
+		judge "$old" "$src" "$dst" push
 	done
 done < <(git_words "$cmds" "$cwd" push repo config)
 exit 0
