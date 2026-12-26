@@ -22,7 +22,10 @@
 # issue is open, a hand-off that leaves it out is named, and so is a reply that ends with nothing in flight and
 # has no sentence that gives the issue and what it waits for, unless it ends on the clear notice. In flight is
 # what the reply says is in flight, and a workflow or a subagent runs.sh reads: a background command is not read,
-# since one that never ends would leave no order held.
+# since one that never ends would leave no order held. A session under another name, or one after a reboot
+# cleared /tmp, starts its record without those orders, so each run enters in it, with no words of his, each
+# "task <owner>/<repo>#<N>" that the hand-off the session continues carries (continues, flight.sh) and the record
+# does not hold.
 #
 # A rule whose pull request is open passes, and handoff-ask.sh names it as one the hand-off carries. The check
 # holds that each message has a verdict and not that the verdict is right: whether a message is a rule, or a task
@@ -32,7 +35,8 @@
 #
 # Usage: bash tools/checks/orders.sh <directory> <reply> <transcript> [<hand-off>]
 #        bash tools/checks/orders.sh --record <directory> <message> <transcript>   appends the entry
-#        bash tools/checks/orders.sh --carried <directory>   prints the rules not merged and the tasks not closed
+#        bash tools/checks/orders.sh --carried <directory> [<transcript>]   prints the rules not merged and the
+#        tasks not closed
 
 mode=check
 case $1 in --record|--carried) mode=${1#--}; shift ;; esac
@@ -62,6 +66,23 @@ append() {
 	awk -v n="$(last "$1")" '/^O[0-9]+ / { sub(/^O[0-9]+/, "O" (++n)) } 1' >> "$1"
 }
 
+reply=$2 # the message, under --record
+transcript=$3
+handoff=$4
+[ "$mode" != carried ] || transcript=$2
+ref='[A-Za-z0-9._-]+/[A-Za-z0-9._-]+#[0-9]+'
+held=${CLAUDE_PROJECT_DIR:-.}/scratch/orders/${CLAUDE_PID:-$(basename "$transcript" .jsonl)}.txt
+# the entries held while the session had no name move to its file
+[ -z "$file" ] || [ ! -s "$held" ] || { append "$file" < "$held" && rm -f "$held"; }
+
+# a task recorded once is not entered again, closed or not
+if continues "$transcript"; then
+	while read -r task; do
+		entries "${file:-$held}" 2> /dev/null | cut -d $'\x1f' -f 3 | grep -qxE "${task//./\\.}( \[closed\])?" ||
+			printf 'O0 %s\n%s\n' "$(date '+%F %H:%M')" "$task" | append "${file:-$held}"
+	done < <(grep -oE "\btask $ref" "$continued")
+fi
+
 if [ "$mode" = carried ]; then
 	[ -f "$file" ] || exit 0
 	rules=$(entries "$file" | awk -F '\x1f' '$3 ~ /^(rule|task) / && $3 !~ /\[(merged|closed)\]$/ {
@@ -69,13 +90,6 @@ if [ "$mode" = carried ]; then
 	[ -z "$rules" ] || echo "$file: $rules"
 	exit 0
 fi
-
-reply=$2 # the message, under --record
-transcript=$3
-handoff=$4
-held=${CLAUDE_PROJECT_DIR:-.}/scratch/orders/${CLAUDE_PID:-$(basename "$transcript" .jsonl)}.txt
-# the entries held while the session had no name move to its file
-[ -z "$file" ] || [ ! -s "$held" ] || { append "$file" < "$held" && rm -f "$held"; }
 
 if [ "$mode" = record ]; then
 	# every line of his is quoted, so none of them reads as an entry or as a verdict
@@ -111,7 +125,6 @@ github() { timeout 10 gh api "$@" 2> "$error"; }
 
 error=$(mktemp) || exit 0
 trap 'rm -f "$error"' EXIT
-ref='[A-Za-z0-9._-]+/[A-Za-z0-9._-]+#[0-9]+'
 goes_on "$reply" || idle=1
 
 # names the open issue <ref> of the task <id> where the hand-off leaves it out, or an idle reply its wait

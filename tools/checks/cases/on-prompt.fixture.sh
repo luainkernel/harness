@@ -8,7 +8,8 @@
 # session whose last reply ended on the clear notice: ended.jsonl, with no message after it,
 # notified.jsonl, where the notification that woke it is written, spoken.jsonl, where a message of the
 # maintainer's follows, and plain.jsonl, whose last reply ended on no notice; and titled.jsonl, a session
-# whose directory under /tmp, a link to one here, holds the orders.txt its messages are recorded in; and
+# whose directory under /tmp, a link to one here, holds the orders.txt its messages are recorded in;
+# resumed.jsonl, that session past the limit once it read the hand-off it continues, which carries a task; and
 # said.sh, which a case names as its BASH_ENV to have what the hook prints only where it holds $FOUND, as
 # the hook's own trap takes the place of the one named.sh sets.
 #
@@ -35,5 +36,10 @@ unset BASH_ENV
 jq() { case $* in *hookSpecificOutput*) command jq "$@" | grep -F -- "$FOUND" ;; *) command jq "$@" ;; esac; }
 EOT
 mkdir "$1/session" && ln -sfn "$1/session" "/tmp/session-$title" || exit 1
+mkdir "$1/handoff" && echo 'task example/project#1' > "$1/handoff/tasks.md" || exit 1
+{ cat "$1/titled.jsonl"
+	jq -nc --arg path "$1/handoff/tasks.md" '{type: "attachment", attachment: {content: ("continues " + $path + ":")}}'
+	reply "$1/handoff/tasks.md"
+	cat "$1/past.jsonl"; } > "$1/resumed.jsonl" || exit 1
 exit 0
 
