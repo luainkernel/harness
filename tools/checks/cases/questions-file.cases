@@ -7,3 +7,53 @@
 fails	a|&.md turn.jsonl
 # env: FOUND=: Which lock?
 fails	a|&.md wrote.jsonl
+# a reply that asks a choice, with no ID, is refused, naming the file of the decisions and its rule
+# env: BASH_ENV=named.sh
+# env: FOUND=: Você quer que eu poste um comentário único
+fails	instead.md titled.jsonl
+# env: BASH_ENV=named.sh
+# env: FOUND=: asks him to choose and names no decision ID that /tmp/session-<name>/decisions.txt holds; the decisions that wait on him live in that file (CONVENTIONS.md, *Deciding what to change*)
+fails	instead.md turn.jsonl
+# the ID the session's file holds passes, and one it does not hold fails; a session with no title names no file
+# env:
+silent	held.md titled.jsonl
+fails	unheld.md titled.jsonl
+silent	held.md turn.jsonl
+silent	unheld.md turn.jsonl
+# a reply that asks no choice
+silent	plain.md titled.jsonl
+silent	words.md turn.jsonl
+# the words of one item of a list are none of the next one's question
+silent	apart-items.md turn.jsonl
+# the words that join two courses, in a question in bold, among other sentences and in a list
+fails	ou.md turn.jsonl
+fails	or.md turn.jsonl
+fails	rather.md turn.jsonl
+fails	bold.md turn.jsonl
+fails	sentence.md turn.jsonl
+fails	item.md turn.jsonl
+# a turn that wrote the file is held to the ID too
+fails	or.md numbered.jsonl
+silent	held.md numbered.jsonl
+# and so is a recommendation beside lettered options there
+fails	advised.md both.jsonl
+silent	advised-held.md both.jsonl
+# a question that lettered options follow, one after them and options with no question
+fails	lettered.md turn.jsonl
+fails	apart.md turn.jsonl
+fails	lettered.md numbered.jsonl
+silent	after.md turn.jsonl
+silent	statement.md turn.jsonl
+# an approval that names one action, a restatement and a yes or no question
+silent	approval.md turn.jsonl
+silent	aprovo.md turn.jsonl
+silent	restated.md turn.jsonl
+silent	ornot.md turn.jsonl
+# the words that join two courses, in a fenced block, a quoted line, code, quotes or parentheses
+silent	fenced.md turn.jsonl
+silent	line.md turn.jsonl
+silent	code.md turn.jsonl
+silent	quoted.md turn.jsonl
+silent	aside.md turn.jsonl
+# a launch settled.sh refuses is not refused twice
+silent	launch.md turn.jsonl
