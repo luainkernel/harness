@@ -147,7 +147,7 @@ const FIXES = 2
 // what this script reads of a nested review's two answers, each of which review.js names in its refusal of a
 // launch with no github
 const READS = {
-  reviewer: ['body', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
+  reviewer: ['body', 'comments', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
   build: ['cases', 'clean', 'examples', 'fail', 'failed', 'head', 'introduced', 'kernel', 'loaded', 'notes',
     'skipped', 'totals', 'unmet'],
 }
@@ -486,6 +486,8 @@ const DEFECTS = { type: 'array', items: { type: 'object', properties: {
   requirement: { type: 'string', description: 'the requirement of the issue the defect breaks, quoted, or empty where it disables a test\'s own mechanism' },
 }, required: ['patch', 'suite', 'fails'] } }
 
+const COMMENTED = { type: 'boolean', description: 'true when a commit of yours adds or rewrites a comment in code' }
+
 const IMPLEMENTED = {
   type: 'object',
   properties: {
@@ -503,19 +505,21 @@ const IMPLEMENTED = {
     fit: FIT,
     smallest: SMALLEST,
     findings_left: LEFT,
+    comments: COMMENTED,
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['branch', 'head', 'base', 'commits', 'examples', 'defects', 'cases', 'title', 'body', 'fit', 'smallest', 'findings_left', 'notes'],
+  required: ['branch', 'head', 'base', 'commits', 'examples', 'defects', 'cases', 'title', 'body', 'fit', 'smallest', 'findings_left', 'comments', 'notes'],
 }
 
 const FIXED = { type: 'object', properties: {
   head: { type: 'string', description: 'the full SHA of the branch tip after the fix' },
   caused: { type: 'boolean', description: 'false when the failure is not the change\'s' },
   findings_left: LEFT,
+  comments: COMMENTED,
   notes: { type: 'string' },
   ...STOPPED,
-}, required: ['head', 'caused', 'findings_left', 'notes'] }
+}, required: ['head', 'caused', 'findings_left', 'comments', 'notes'] }
 
 const COMPOSED = { type: 'object', properties: {
   body: { type: 'string', description: 'the text the file holds' },
@@ -638,7 +642,7 @@ let review = null, build = null, pr = 0, complexity = null, head = implemented?.
 const fixes = [], reruns = []
 if (implemented?.branch && a.push !== false) {
   try {
-    review = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head: implemented.head }))
+    review = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head: implemented.head, comments: implemented.comments }))
   } catch (e) {
     why = `the review did not run: ${e.message}`
   }
@@ -657,7 +661,7 @@ if (implemented?.branch && a.push !== false) {
     if (!fix) break
     // a failure the change does not cause, a test that fails on a busy host among them, is read once more
     head = fix.head || head
-    const rerun = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head, reviewer: false, body, baseline }))
+    const rerun = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head, reviewer: false, body, baseline, comments: fix.comments }))
     reruns.push(rerun)
     baseline = rerun?.baseline || baseline
     build = rerun?.build
@@ -665,9 +669,10 @@ if (implemented?.branch && a.push !== false) {
   }
   const missing = unrun(implemented, build)
   const unsourced = review?.unsourced || []
+  const unclear = [review, ...reruns].flatMap(r => r?.unclear || [])
   // a review without its reviewer read no body, which the Open phase reads
   const unread = a.reviewer !== false && !review?.read?.passed
-  if (review && passed(build) && !missing.length && !unsourced.length && !unread && a.gh !== false) {
+  if (review && passed(build) && !missing.length && !unsourced.length && !unclear.length && !unread && a.gh !== false) {
     phase('Open')
     const unrelated = fixes.filter(f => f && !f.caused).map(f => f.notes)
     const title = review?.read?.title || review?.reviewer?.title || implemented.title
@@ -695,6 +700,7 @@ if (implemented?.branch && a.push !== false) {
   } else
     why ||= !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
+      : unclear.length ? `no reader followed the comment at ${unclear.map(c => c.where).join(', ')}`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
 } else
   why = !implemented ? 'no review: the implementer died' : !implemented.branch ? 'no review: the issue closes with no change'

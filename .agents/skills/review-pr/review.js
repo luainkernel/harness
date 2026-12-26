@@ -11,6 +11,11 @@
 // Between them a reader with none of the change's history, the harness-body-reader agent, reads the title
 // and the body the run returns, and a writer rewrites the ones it fails on its problems before it reads
 // them again. With neither phase the reader also reads the body of an issue, args.issues naming the project's rules.
+// Another reader with none of that history reads each comment the change adds or rewrites, where the reviewer
+// answers that there is one, or args.comments says so where no reviewer ran; one it cannot follow is returned in
+// unclear with its rewrite. Its cases are .agents/agents/cases/comment-reader/, a file each, whose front matter
+// gives the verdict expected for the comment it names; each runs as args.comments, the text under it, with
+// reviewer and build false, after a change to the reader's prompt.
 //
 // Every phase appends what it finds to a checkpoint file the moment it finds it, so a phase that
 // dies leaves its findings on disk and its successor continues from them instead of reading the
@@ -62,6 +67,8 @@
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
 //               false too the reader of body alone, as the pr-prep skill runs it on a body the session posts
+//   comments    where no reviewer ran, true when base...head adds or rewrites a comment, which launches their
+//               reader, or a string, which that reader reads in place of the diff, as a case of it does
 //   effort      the reviewer's reasoning effort, default "high"
 //   model       the model the reviewer runs on, default the session's, and sonnet for the reviewer of the
 //               harness, a github whose name is harness
@@ -103,8 +110,9 @@
 //               names smallest, a mechanism past the smallest shape needs no source to stay
 //
 // It returns each phase's answer and findings_left, every finding a phase leaves as an issue,
-// with a title and a body that can be filed as they stand, and read, the reader's last answer, with the
-// file that holds the body it read, the title and the body it read and whether it passed.
+// with a title and a body that can be filed as they stand, read, the reader's last answer, with the
+// file that holds the body it read, the title and the body it read and whether it passed, and unclear, each
+// comment its reader did not follow.
 
 export const meta = {
   name: 'review-pr',
@@ -489,11 +497,33 @@ const FINDINGS = {
     title: { type: 'string', description: 'the title the pull request opens with, when one was handed to correct' },
     findings_left: LEFT,
     theirs: { type: 'boolean', description: 'true when the pull request was opened by an account other than the one that posts, or the account could not be read; false for a branch with no pull request' },
+    comments: { type: 'boolean', description: 'true when the diff of your tip over the base adds or rewrites a comment in code, your fixups included' },
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'findings_left', 'theirs', 'notes'],
+  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'findings_left', 'theirs', 'comments', 'notes'],
 }
+
+// sed drops the removed lines: a comment's old wording would tell the reader what the new one fails to say
+const COMMENTS = (tip) => `
+You read the comments a change of ${github} adds or rewrites, knowing nothing of why it was made: read no issue, pull
+request, commit message or log. ${typeof a.comments === 'string' ? `Its lines follow, each one it adds opening with \`+\`:
+${a.comments}` : `Its lines are what \`git -C ${repo} diff -U20 ${a.base}...${tip} | sed '/^-/d'\` prints, each one it adds opening
+with \`+\`; run it a file at a time where it is long, and where a comment's code runs past a hunk, read the file with
+\`git -C ${repo} show ${tip}:<file>\`.`}
+Answer for each comment in code that an added line adds or rewrites, a doc block as one, reading it as someone who has
+it and the code around it and nothing else: open no other file, branch or worktree and search for no name, since what a
+search tells you the comment does not. Its says is what it tells you, in your own words. It does not pass where you
+cannot say that without guessing, or where a word of it names nothing in that code; its rewrite is then the comment as
+it should stand, true to that code, or empty where the code says it already.
+`
+
+const COMMENTS_OUT = { type: 'object', properties: {
+  comments: { type: 'array', items: { type: 'object', properties: {
+    where: { type: 'string', description: 'file:line' }, comment: { type: 'string' }, says: { type: 'string' },
+    passes: { type: 'boolean' }, rewrite: { type: 'string' },
+  }, required: ['where', 'comment', 'says', 'passes', 'rewrite'] } },
+}, required: ['comments'] }
 
 const BUILD_OUT = {
   type: 'object',
@@ -583,6 +613,21 @@ if (handed) {
   }
 }
 
+let unclear = []
+if (reviewer?.comments ?? a.comments) {
+  phase('Read')
+  const answer = await agent(COMMENTS(tip), {
+    label: `comments:${a.pr || a.branch}`, phase: 'Read', agentType: 'Explore', model: 'opus', effort: 'high', schema: COMMENTS_OUT,
+  })
+  // a reader that died read nothing
+  unclear = answer ? answer.comments.filter(c => !c.passes) : [{ where: 'every comment', says: 'the reader died' }]
+  if (unclear.length) {
+    if (reviewer)
+      reviewer.ready = false
+    log(`not ready: no reader followed the comment at ${unclear.map(c => c.where).join(', ')}`)
+  }
+}
+
 const changed = a.reviewer !== false && (!reviewer || reviewer.fixups.length > 0)
 let build = null
 if (a.build === false)
@@ -611,5 +656,5 @@ if (reviewer?.fit && !reviewer.fit.whole) {
 const findings_left = [reviewer, build].flatMap(p => p?.findings_left || [])
 // a tip that failed had its base measured, and a later build of the caller's compares with that
 const baseline = a.baseline || ((build?.failed || []).length ? build.base_failed || [] : undefined)
-return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unsourced, read }
+return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unsourced, read, unclear }
 
