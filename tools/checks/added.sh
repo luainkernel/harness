@@ -21,6 +21,15 @@ regular() {
 	done
 }
 
+# git -C <dir> diff <args>, printed the same whatever the developer or the repository sets to colour, replace,
+# convert or order a diff, to widen its hunks, to make it relative, to hide a file's lines or to drop a rename
+plaindiff() {
+	local dir=$1
+	shift
+	GIT_DIFF_OPTS= git -C "$dir" diff --no-color --no-ext-diff --no-textconv --text --no-relative \
+		--inter-hunk-context=0 -l0 -O/dev/null "$@" 2> /dev/null
+}
+
 # the path <file> had where git diff <args> starts, from the top of its tree: its own, unless that diff
 # renames it
 former() {
@@ -28,7 +37,7 @@ former() {
 	dir=$(dirname "$1"); path=$(git -C "$dir" rev-parse --show-prefix 2> /dev/null)$(basename "$1"); shift
 	while IFS= read -r -d '' status && IFS= read -r -d '' from && IFS= read -r -d '' to; do
 		[ "$to" != "$path" ] || path=$from
-	done < <(git -C "$dir" diff -z -M --name-status --diff-filter=R "$@" 2> /dev/null)
+	done < <(plaindiff "$dir" -z -M --name-status --diff-filter=R "$@")
 	printf '%s\n' "$path"
 }
 
@@ -37,7 +46,7 @@ former() {
 filediff() {
 	local file=$1
 	shift
-	git -C "$(dirname "$file")" diff -M -U0 "$@" -- ":(literal)$(basename "$file")" ":(top,literal)$(former "$file" "$@")" 2> /dev/null
+	plaindiff "$(dirname "$file")" -M -U0 "$@" -- ":(literal)$(basename "$file")" ":(top,literal)$(former "$file" "$@")"
 }
 
 # what <file> held at $base, under the name it had there
