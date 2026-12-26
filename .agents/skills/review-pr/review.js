@@ -251,6 +251,11 @@ A C function the diff adds to a module that Lua calls is read against ${H}.agent
 Lua function of the tree already does, or that decides what the Lua caller could from the module's calls, is a
 finding against the rule, shipped as the fixup that leaves the calls in C and moves the rest to the Lua.
 
+A helper the diff adds for what the C library, Lua's library or a header of the kernel offers is a finding,
+shipped as the fixup that makes the call. So is a function it adds to a module's table that one function of its
+own file calls and nothing else does: shipped as the fixup that moves it into that caller, or makes it a local
+function where it is a job of its own.
+
 Look for the smallest shape first: for every mechanism the diff adds (a registration path, a new API argument,
 a helper, a name), write the smaller change that would leave the same defect unreachable and why it was not
 taken${keeps('smallest') ? `; where correctness is equal and the shape is smaller, that is a finding, shipped as the fixup that
