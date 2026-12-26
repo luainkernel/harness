@@ -129,7 +129,9 @@ function canon(p,   part, out, i, k, m) {
 # commands in this shell. A substitution ends where bash ends it, past each quote, each comment,
 # each backquote that a backslash quotes, the body of each heredoc and each pattern of a case,
 # as listed reads it, and its text and all the text after it are read as commands as well where
-# the reader is not sure of that end. The text of a ${...}, of a $[...], of an arithmetic command
+# the reader is not sure of that end. A double quote ends where bash ends it, past the quotes of a
+# ${ } in it, and where a shell in posix mode, as sh, ends it elsewhere, the text past that end is
+# read as commands as well. The text of a ${...}, of a $[...], of an arithmetic command
 # ((...)) and of the subscript after a name is a part of a word, where a << is a shift, and
 # each substitution in it a command, as unit reads it, and its text and all the text after it
 # are read as commands as well where the reader is not sure that bash reads a subscript or a
@@ -1107,22 +1109,25 @@ shell_commands() {
 	# ends it, and each ${ and $[ hold their own text, an open ( or [ of the stop nests, and in a ( a #
 	# that opens a word opens a comment, as in the list of an array. In a double quote only a \, a
 	# backquote, a $(, a ${ and a $[ are read. With record, each substitution it meets is a command, as
-	# substitution reads it
-	function closing(s, i, stop, record,   c, open, depth) {
+	# substitution reads it. With posix set, it reads a double quote as a shell in posix mode does: a $[
+	# is no expansion, and in the word of a ${a:-word}, ${a=word}, ${a?word} or ${a+word}, with the : or
+	# without, a single quote, a <( and a >( are letters
+	function closing(s, i, stop, record,   c, open, depth, value) {
 		open = stop == ")" ? "(" : stop == "]" ? "[" : ""
+		value = posix && stop == "}" && substr(s, i) ~ /^!?([A-Za-z_][A-Za-z_0-9]*|[0-9]+|[@*#?$!-])(\[[^]]*\])?:?[-=?+]/
 		for (; i <= length(s); i++) {
 			c = substr(s, i, 1)
 			if (c == stop && !depth)
 				return i
-			if (c == "\\")
+			if (c == "\\" || c == "$" && substr(s, i + 1, 1) == "$") # past $$, a ( or a { opens nothing
 				i++
-			else if (c == "`" || substr(s, i + 1, 1) == "(" && (c == "$" || index("<>", c) && stop != "\""))
+			else if (c == "`" || substr(s, i + 1, 1) == "(" && (c == "$" || index("<>", c) && stop != "\"" && !value))
 				i = record ? substitution(s, i, stop == "\"") : c == "`" ? tick(s, i) : ends(s, i)
 			else if (c == "$" && substr(s, i + 1, 2) ~ /^\{[ \t\n|]/) # a ${ cmd; }
 				i = record ? substitution(s, i, stop == "\"") : listed(s, i + 2 + (substr(s, i + 2, 1) == "|"), "}")
-			else if (c == "$" && index("{[", substr(s, i + 1, 1)))
+			else if (c == "$" && index(posix ? "{" : "{[", substr(s, i + 1, 1)))
 				i = closing(s, i + 2, substr(s, i + 1, 1) == "{" ? "}" : "]", record)
-			else if (stop == "\"")
+			else if (stop == "\"" || value && c != "\"")
 				continue
 			else if (c == "$" && substr(s, i + 1, 1) == "\047")
 				for (i += 2; i <= length(s) && substr(s, i, 1) != "\047"; i++)
@@ -1130,7 +1135,7 @@ shell_commands() {
 			else if (c == "\047")
 				i = (c = index(substr(s, i + 1), "\047")) ? i + c : length(s)
 			else if (c == "\"")
-				i = closing(s, i + 1, "\"", record)
+				i = record ? double_quote(s, i + 1, record) : closing(s, i + 1, "\"")
 			else if (c == "#" && stop == ")" && substr(s, i - 1, 1) ~ /^[ \t\n;&|()]?$/)
 				while (i < length(s) && substr(s, i + 1, 1) != "\n")
 					i++
@@ -1138,6 +1143,22 @@ shell_commands() {
 				depth += (c == open) - (c == stop)
 		}
 		return i
+	}
+	# the index of the " that ends the double quote whose text runs from i on, as bash ends it, which pairs the
+	# quotes inside a ${ } of it on their own, or an index past the end of s where none does. A shell in posix mode
+	# may end it at another ", as where the word of a ${a:-word} is a lone single quote: the text past that " is
+	# then queued as commands too, once for each distinct text, and no command from this line on has a known place
+	function double_quote(s, i, record,   end, j, t) {
+		end = closing(s, i, "\"", record)
+		posix = 1
+		j = closing(s, i, "\"")
+		posix = 0
+		if (j <= length(s) && j != end) {
+			if (!READ[t = substr(s, j + 1)]++)
+				queue(t, 1)
+			lost = unknown = 1
+		}
+		return end
 	}
 	# the index of the ) that ends the $(, the <( or the >( at i: the second ) of a $(( that
 	# arithmetic reads as arithmetic, and else the ) that ends its commands, as listed reads them,
@@ -1655,7 +1676,7 @@ shell_commands() {
 	# parses s; returns whether a command of s reads its commands from stdin, which is then the stdin of
 	# s: a command that command says so of, or a group that holds one, as command reads a group, or a
 	# group that s leaves open with one in it
-	function parse(s,   i, c, d, j, r, b) {
+	function parse(s,   i, c, d, j, r, b, k, end, t) {
 		n = quoted = redirect = wanted = redirs = written = splits = brace = bracket = pattern = 0
 		plain = dot = -1
 		w = ""
@@ -1690,7 +1711,12 @@ shell_commands() {
 			}
 			else if (c == "\"") {
 				quote()
-				for (i++; i <= length(s) && (d = substr(s, i, 1)) != "\""; i++) {
+				end = double_quote(s, i + 1)
+				end = end > length(s) ? 0 : end # where closing finds no end, the first " ends it
+				for (i++; i <= length(s) && (end ? i < end : substr(s, i, 1) != "\""); i++) {
+					d = substr(s, i, 1)
+					k = i
+					t = w
 					if (d == "$" && (j = substitute(s, i, 0)) > i) {
 						i = j
 						continue
@@ -1712,6 +1738,12 @@ shell_commands() {
 						w = w substr(s, ++i, 1)
 					else
 						w = w d
+					# what d opens would end at or past the " that ends the quote, so d opens nothing, as a ` that is
+					# quoted inside a ${ }: the word takes d alone, and the reading goes on right after it
+					if (end && i >= end) {
+						i = k
+						w = t d
+					}
 				}
 			}
 			# an arithmetic expansion, where arithmetic reads its text as arithmetic: a part of the word,
