@@ -5,12 +5,12 @@
 #
 # A session that continues a hand-off takes its queue: a turn that ends with nothing in flight, on a reply
 # that reports the first item and forgets the others, leaves the work stopped until the maintainer asks.
-# The hand-off is the one on-start.sh named, `continues <path>`, in <transcript>, once a call of the
-# session read it. Its queue is each numbered item under a heading that opens with `Lançar primeiro`,
-# `Depois`, `Fila`, `Launch first`, `Next` or `Queue`. Names each item none of whose issues,
-# `<owner>/<repo>#<N>` or `<repo>#<N>` as the item spells it, a text or a call of the session names, and exits 1.
-# A reply that names a run in flight passes, and so does one that ends on the clear notice, whose hand-off holds
-# the queue. Not read: an item that names no issue, and whether an item that was named was also taken.
+# The hand-off is the one the session of <transcript> continues (continues, flight.sh). Its queue is each
+# numbered item under a heading that opens with `Lançar primeiro`, `Depois`, `Fila`, `Launch first`, `Next` or
+# `Queue`. Names each item none of whose issues, `<owner>/<repo>#<N>` or `<repo>#<N>` as the item spells it, a
+# text or a call of the session names, and exits 1. A reply that names a run in flight passes, and so does one
+# that ends on the clear notice, whose hand-off holds the queue. Not read: an item that names no issue, and
+# whether an item that was named was also taken.
 #
 # Usage: bash tools/checks/queue-idle.sh <reply> <transcript>
 
@@ -21,13 +21,8 @@ reply=$1 transcript=$2
 
 ! goes_on "$reply" || exit 0
 
-handoff=$(grep -m 1 -oE 'continues [^ "\\]*/handoff/[^ "\\]*\.md' < "$transcript" | head -n 1 | cut -d ' ' -f 2-)
-[ -s "$handoff" ] || exit 0
-
-# what the session said and called, one text a line
-said=$(jq -r 'select(.type == "assistant" and (.isSidechain | not)) | .message.content[]? |
-	if .type == "text" then .text elif .type == "tool_use" then .input | tostring else empty end' "$transcript" 2> /dev/null)
-[[ $said == *"$handoff"* ]] || exit 0
+continues "$transcript" || exit 0
+handoff=$continued
 
 # each item of the queue on a line of its own, its wrapped lines joined
 items=$(awk '
