@@ -1,10 +1,11 @@
 ---
 name: pr-prep
-description: Prepare a branch for a pull request and draft its title and body. Use when a branch is ready for a PR or when asked for a PR title and description.
+description: Prepare a branch for a pull request and draft its title and body, and hold an issue's body to its rules. Use when a branch is ready for a PR, when asked for a PR title and description, or before an issue is opened or edited.
 ---
 
 Run `commits.md`, "Before opening a pull request" (every item), and `conventions.md` where the project
 keeps the harness's conventions, and write the pull request's title and body as `body.md` says.
+An issue is opened or its body edited as `issues.md` says.
 On top of it:
 
 - A finding whose stimulus is out of contract closes as not a defect (`.agents/rules/kernel.md`,

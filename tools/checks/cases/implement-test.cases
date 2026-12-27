@@ -12,6 +12,10 @@ fails	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why"
 # the groomer's prompt asks what each clause of the contract it writes buys: one that only preserves behaviour or serves a test fixture is a decision with its cost (luainkernel/harness#552)
 silent	{"args": {"agents": {"groom": {}}}, "groom": {"verdict": "decline"}, "why": "groomed: decline", "prompted": {"groom": ["Each clause of the contract you write into the Update says what it buys, beside it", "preserves behaviour that stands, or serves only a test fixture, is no clause but a decision with its"]}}
 silent	{"why": "no review: the implementer died"}
+# the implementer is told that a finding it leaves proposes no fix, which is for whoever implements its issue, unless
+# the project's replaces key names solution
+silent	{"prompted": {"implement": ["filed as it stands, with\x5cnno fix, which an issue leaves"]}, "why": "no review: the implementer died"}
+silent	{"args": {"replaces": "solution"}, "prompted": {"implement": ["filed as it stands, its severity the label"]}, "why": "no review: the implementer died"}
 silent	{"implement": {"branch": "", "head": "h", "base": "b0", "findings_left": []}, "why": "no review: the issue closes with no change"}
 silent	{"args": {"push": false}, "implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "why": "no review: the session pushes the branch"}
 silent	{"implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "review": {"build": {"clean": false, "totals": "pass:0 fail:1", "fail": 1, "head": "h"}, "read": {"passed": true, "file": "/f", "title": "t"}, "reviewer": {"coverage": "m"}}, "why": "the host run did not pass"}
@@ -42,6 +46,9 @@ silent	{"implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], 
 silent	{"workflow": "review", "args": {"body": "x"}, "prompted": {"review": ["under /scratch/review-name-1/, never in the scratchpad"], "write": ["under /scratch/review-name-1/, never in the scratchpad"], "build": ["under /scratch/review-name-1/, never in the scratchpad"]}, "review": {"ready": true, "fixups": [], "findings_left": [], "tip": "h", "body": "x", "theirs": false}, "read": {"verdict": "fail", "problems": []}, "write": {"title": "", "body": "y"}, "build": {"clean": true, "findings_left": []}}
 silent	{"workflow": "review", "args": {"reviewer": false, "build": false, "body": "x"}, "prompted": {"read": ["`/repo/.agents/skills/pr-prep/body.md`"], "write": ["`/repo/.agents/skills/pr-prep/body.md`"]}, "read": {"verdict": "fail", "problems": []}, "write": {"title": "", "body": "y"}}
 silent	{"workflow": "review", "args": {"pr": 0, "body": "x", "build": false}, "prompted": {"review": ["corrected as .agents/skills/pr-prep/body.md says a body is written"]}}
+# a finding left as an issue carries no fix, as issues.md has it, but where the project replaces that rule
+silent	{"workflow": "review", "args": {"build": false}, "prompted": {"review": ["the trace, and no fix, which an issue leaves"]}}
+silent	{"workflow": "review", "args": {"build": false, "replaces": "solution"}, "prompted": {"review": ["the trace, the fix where there is one"]}}
 # a project of the workspace repo mounts: the agents work in its submodule's repository, read the harness under
 # repo's mount, and the review is handed the project; a launch that names none hands them neither
 silent	{"args": {"project": "project", "mount": "harness"}, "prompted": {"implement": ["a worktree of the repository of `/repo/project`", "/repo/harness/tools/checks/title.sh", "`/repo/harness/.agents/skills/pr-prep/SKILL.md`"], "review": ["\"project\":\"project\"", "\"repo\":\"/repo\""]}, "implement": {"branch": "b", "head": "h", "base": "b0", "examples": [], "title": "t", "body": "x", "findings_left": []}, "review": {"build": {"clean": true, "totals": "pass:1 fail:0", "fail": 0, "head": "h"}, "read": {"passed": true, "file": "/f", "title": "t"}, "reviewer": {"coverage": "m"}}, "open": {"pr": 5}}

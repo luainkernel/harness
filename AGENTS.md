@@ -83,9 +83,8 @@ files it touches.
 The passages that govern the code a change writes: `.agents/rules/code.md`, read before code
 is written or judged.
 
-An issue states the need, its contract and the API the maintainer settled, the types, names and calls
-a script sees, and leaves the code's inner structure to whoever implements it: a sentence that
-prescribes a helper, a loop or a step two functions share is read as the spec, and weighed by no one.
+What an issue states, and what it leaves to whoever implements it: the pr-prep skill's `issues.md`, read
+before an issue is opened or its body edited.
 
 Each deliverable that an epic, a phase of one or a design note plans names the maintainer's words or
 the issue that asks for it, quoted, and one that names none is a decision brought to him before it

@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# a heading or a bold label that names a solution, a row each word
+# file: body.md
+fails	## Fix
+fails	### Fixes
+fails	## The change
+fails	**Changes.** edit tools/gates.sh
+fails	**Solution:** cache the tree
+fails	**Proposal.** cache the tree
+fails	**Proposals** y
+fails	**Proposed design.** y
+fails	## Design
+fails	**Designs** y
+fails	**Implementation.** y
+fails	**An approach.** y
+fails	## Approaches
+fails	**Recommendation.** option b
+fails	**Recommended:** option b
+fails	**Preferred option.** b
+fails	## Preference
+fails	**Suggestion.** y
+fails	## Suggested change
+fails	**SUGGESTED CHANGE** y
+fails	   **The design.** y
+fails	- **Fix:** cache the tree
+fails	1. **Design.** y
+fails	## **Proposed design**
+fails	## 2. Fix
+# one of those words in prose, a heading that opens with another word, a label whose word only begins with one of them,
+# as Fixture, and a line that is no heading, its # with no space after it or four spaces in
+silent	Context. The gate runs for ten minutes.\n**Requirements.**\n- The gate ends in one minute.
+silent	## Context\nThe fix of the last change altered the design of the gate.
+silent	## What the vendor recommends
+silent	**Fixture.** y\n**Changed on Monday.** z
+silent	#Fix
+silent	- the **fix** of the last change altered the gate
+silent	    ## Fix
+# a fenced block is not read, and what follows it is
+silent	## Context\n```sh\n# change the mtu\nip link set dev eth0 mtu 9000\n```
+silent	~~~\n## Design\n~~~
+fails	```\n# x\n```\n## Design
+# an API the maintainer settled, under an Update: line, is text and code and no part named for a solution
+silent	## Requirements\n- A script reads the flow of a packet.\n\nUpdate: the maintainer settled `skb:flow()`:\n```lua\nlocal flow = skb:flow()\n# change nothing\n```
+# a decision brought to the maintainer in the form CONVENTIONS.md gives one
+silent	Decision D1: which key wraps the key of an application.\n\nA) the mTLS key\nB) a key of its own\n\nRecommendation: D1 B, because over A it outlives the certificate.
+silent	Decision D1: which key wraps.\n\nA) the mTLS key\nB) a key of its own\n\n**Recommendation:** D1 B, because over A it outlives the certificate.
+# a recommendation that names no decision is a preferred option
+fails	**Recommendation:** B) a key of its own
+# a project that replaces the solution rule reads no body
+# cwd: replaced
+silent	## Design

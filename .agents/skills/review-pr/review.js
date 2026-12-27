@@ -204,7 +204,7 @@ a phase that dies. If it exists, read it and continue from it; do not redo what 
 finding the moment you close it, one line each:
 \`file:line | what | disposition\` where disposition is \`fixup <sha>\`, \`stays: <reason>\` or \`issue: <title>\`.
 An \`issue:\` line is also an entry of your answer's findings_left, whose body can be filed as it stands: what
-the code does and where, the trace, the fix where there is one; its severity is the label
+the code does and where, the trace, ${keeps('solution') ? 'and no fix, which an issue leaves to whoever implements it' : 'the fix where there is one'}; its severity is the label
 ${H}.agents/skills/review-pr/process.md "Findings" names, and its home the open issue it belongs to, where one exists.
 Your final answer is assembled from that file, not the other way round, and goes back into it under a heading
 for your phase before you return, so a death between your last tool call and the runner's record still leaves

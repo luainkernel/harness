@@ -218,6 +218,20 @@ pass	gh issue edit 29 --body-file fifo.md
 block	gh issue edit 29 --body-file table.md
 # a line the issue holds once clears one copy, so a second one is an added line
 block	gh issue edit 5 --body-file twice.md
+# a heading that names a solution is refused in an issue body of the family (solution.sh), and passes in the body of a
+# pull request the issues endpoint edits, which is no issue body, and in an issue of another repository
+block	gh issue create --title 'ring: a fifo holds a page' --body-file design.md --label 'severity: low'
+block	gh issue edit 5 --body-file design.md
+block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@design.md
+pass	BODY_OK=1 gh api -X PATCH repos/luainkernel/lunatik/issues/25 -F body=@design.md
+pass	gh issue create -R example/elsewhere --title 'ring: a fifo holds a page' --body-file design.md
+# whether a line an edit adds is code or prose is read from every fence of the new body, the fences the issue already
+# had included: a comment added inside a block the issue holds passes, a heading added outside any block is refused
+pass	gh issue edit 7 --body-file fenced-code.md
+block	gh issue edit 7 --body-file fenced-design.md
+# solution.sh goes by the replaces key of the repository the issue is written to: example/titled's names solution, so
+# the heading passes there
+pass	gh issue create -R example/titled --title 'ring: a fifo holds a page' --body-file design.md --label 'severity: low'
 # a body of white space alone, from a body file or the JSON an --input sends, replaces the text the issue or the
 # pull request has, whoever wrote it, and so is refused; one with text passes, and JSON with no body leaves it
 block	gh issue edit 5 -R luainkernel/lunatik --body-file newline.txt
