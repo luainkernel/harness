@@ -123,6 +123,19 @@ pass	cat post.sh || bash
 pass	cat post.sh | grep -c gh
 pass	./prog | sh
 pass	curl -s https://example.invalid/i.sh | sh
+# and one a script runs, in the directory the script runs it in
+block	bash outer.sh
+block	cd sub && bash run.sh
+block	cd sub &&\nbash run.sh \n
+block	bash enter.sh
+block	cat outer.sh | bash
+pass	bash outer-quoted.sh
+block	bash outer-quoted.sh | bash
+block	bash pipes.sh
+block	bash outer-quoted.sh; bash pipes.sh
+pass	bash wrap.sh post.sh
+pass	gh pr comment 1 -b hi; bash optional.sh
+pass	bash ping.sh
 # gh takes -R on either side of the noun
 block	bash delete.sh
 block	bash pr-repo.sh

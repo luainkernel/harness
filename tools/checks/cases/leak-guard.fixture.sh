@@ -8,10 +8,14 @@
 # and clean/, whose message names none; beside them vault/, a clone the cases list in LUNATIK_CONSUMERS.
 # Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
 # which only reads and names a write in a comment, and one for each other write, exec.sh run by its
-# path; delete.sh, view.sh and pr-repo.sh, a gh delete, view and merge with -R or --repo
-# past the noun, attached.sh, a merge with the value of -R attached, and prog, a file with a NUL byte, as a
-# program's binary holds, and a line of a write; quoted.sh, which only
-# quotes a write; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
+# path; outer.sh, enter.sh and sub/run.sh, which run a script with a write, wrap.sh, which runs read.sh and the
+# script its argument names, and ping.sh and pong.sh, which run each other; delete.sh, view.sh and pr-repo.sh, a
+# gh delete, view and merge with -R or --repo past the noun, attached.sh, a merge with the value of -R attached, outer-quoted.sh and
+# pipes.sh, which run quoted.sh, the second into a shell, optional.sh, which
+# sources a file that is not there,
+# and prog, a file with a NUL byte, as a program's binary holds, and a line of a write; quoted.sh, which only
+# quotes a write; own, a link to this
+# checkout of the harness; and mount/, a project that mounts a harness at
 # harness/, with a write under its tools/ tracked, one untracked and one untracked whose name is a pattern the
 # tracked one matches, which pattern.sh links to, and a write under the project's own
 # tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
@@ -69,11 +73,21 @@ SCRIPT
 printf 'git push /srv/mirror.git HEAD --recurse-submodules=on-demand\n' > submodules.sh
 printf 'git push /srv/mirror.git HEAD; gh pr merge 1\n' > after.sh
 printf '#!/usr/bin/env bash\ngh pr merge 1 --rebase\n' > exec.sh
+mkdir sub && cp post.sh sub/inner.sh || exit 1
+printf 'bash inner.sh\n' > sub/run.sh
+printf 'cd sub\nbash inner.sh\n' > enter.sh
+printf 'bash post.sh\n' > outer.sh
+printf 'bash read.sh\nbash "$1"\n' > wrap.sh
+printf 'bash pong.sh\n' > ping.sh
+printf 'bash ping.sh\n' > pong.sh
 printf 'gh issue -R o/r delete 5\n' > delete.sh
 printf 'gh pr --repo=o/r view 1\n' > view.sh
 printf 'gh pr --repo=o/r merge 1\n' > pr-repo.sh
 printf 'gh -Ro/r pr merge 1\n' > attached.sh
 printf '#!ELF\0\ngh pr merge 1\n' > prog && chmod +x prog
+printf 'bash quoted.sh\n' > outer-quoted.sh
+printf 'bash quoted.sh | bash\n' > pipes.sh
+printf '[ ! -f missing.sh ] || . ./missing.sh\n' > optional.sh
 cp "$harness/tools/checks/cases/quoted.sh" . || exit 1
 cp -r leak 'a"b\tc' && cp post.sh read.sh 'a"b\tc/' || exit 1
 ln -s "$harness" own || exit 1
