@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the directory send-guard.fixture.sh builds, whose session transcript holds two agents of a workflow
+# run in the directory send-guard.fixture.sh builds, whose session transcript holds three agents of a workflow
 # and one the session launched itself
 # tool: SendMessage
 # transcript: s.jsonl
@@ -8,6 +8,8 @@ block	{"to": "waiting", "message": "look at x.c"}
 block	{"to": "waiting [implement:113]", "message": "look at x.c"}
 # the workflow holds the agent's result, and the message resumes nothing that runs beside it
 pass	{"to": "done", "message": "look at x.c"}
+# the agent failed and returns no result
+pass	{"to": "failed", "message": "what did you read?"}
 # another session, by its name, its socket or its name and ref, handed work that no issue holds
 block	{"to": "peer", "message": "the suite fails on master, please look"}
 block	{"to": "uds:/run/peer.sock", "message": "received, thank you"}

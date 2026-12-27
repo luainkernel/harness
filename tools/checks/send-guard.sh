@@ -7,8 +7,8 @@
 # on it. The message resumes a copy of the agent from its transcript, and the copy runs beside the
 # original, in its worktree and on the host: two writers in one tree and two cycles against one device.
 # Blocks (exit 2) a message to an agent whose transcript sits under the session's
-# subagents/workflows/<run>/ and whose run's journal.jsonl holds no
-# result for it yet. What one session hands another is an issue, which the message only names, so its
+# subagents/workflows/<run>/ and whose run's journal.jsonl holds neither its
+# result nor its failure yet. What one session hands another is an issue, which the message only names, so its
 # state is read there and no receipt is asked for (AGENTS.md, "Skills"): blocks too a message with a text
 # that names no issue or pull request, #N or its URL, to a recipient other than main and the agents whose
 # transcripts sit under the session's subagents/. An agent of the session's addressed by a name and not by
@@ -30,7 +30,7 @@ transcript=$(field transcript_path)
 
 for agent in "${transcript%.jsonl}"/subagents/workflows/*/"agent-$to.jsonl"; do
 	[ -f "$agent" ] || continue
-	grep -qE "\"type\":\"result\",[^}]*\"agentId\":\"$to\"" "$(dirname "$agent")/journal.jsonl" 2>/dev/null && continue
+	grep -qE "\"type\":\"(result|failed)\",[^}]*\"agentId\":\"$to\"" "$(dirname "$agent")/journal.jsonl" 2>/dev/null && continue
 	echo "send-guard: $to is an agent of a workflow that is still waiting on it, and a message to it resumes a copy that runs beside it, in its worktree and on the host: act on its result when it returns, or, where the run cannot finish as launched, stop it and relaunch it with notes." >&2
 	exit 2
 done
