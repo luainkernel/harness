@@ -44,6 +44,8 @@ of `tools/checks.md`, and says the rest in that header.
 * A check ships with its cases, written from the mistake it is for and proved in both directions, a case it
   names and a case it passes (`tools/checks/cases.sh`), and its commit names the pull request or the commit
   whose review it came from.
+* A guard that reads what another program hands it has cases taken from what that program emits, a newline inside
+  a command, a trailing space or a comma in a quoted argument among them, and not only from what a person types.
 * The agent that reads a body, `harness-body-reader`, is proved as a check is: a change to its definition or to
   the pr-prep skill runs its cases again before it merges, as the header of `body-read.sh` says.
 * A check or a rule that lands is run that day over the open pull requests it reaches, and each one it names

@@ -41,6 +41,8 @@ Tests are shell scripts emitting KTAP plus a kernel side Lua script.
   something only its test produces, or is planted right after a reload and its test run alone. The proof is
   run, not argued: a message the test's header says `check_dmesg` reads is one that build printed, and one
   `KTAP_ERRORS`, the pattern of the project's test library, matches (`test-harness.sh`);
+* a test over an enumerated set is proved once for each member, and one of a dispatch once for each branch: an
+  entry removed or a branch broken while the suite stays green is one the test does not cover;
 * `might_sleep()` prints only on a kernel built with `CONFIG_DEBUG_ATOMIC_SLEEP`: on one without it no case
   can fail on a sleep, and the requirement is said unproved there. It reports once per `HZ` across the kernel, so in the whole
   suite a case that reaches the same path first takes the report, and the suite failing on the defect proves
