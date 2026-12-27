@@ -78,7 +78,9 @@
 # the layer example/layer, which carries the harness at base/ and whose conf lists the layer among the
 # repositories that mount it; beside each, the findings the cases post: one about harness/tools/mutate.sh,
 # one about harness/tools/layered.sh, one about harness/base/tools/mutate.sh, one about the project's own
-# lib/own.lua and tools/mutate.sh, and the JSON gh api sends for the first.
+# lib/own.lua and tools/mutate.sh, and the JSON gh api sends for the first. mounted/harness/ holds a branch
+# guarded, which adds a CONVENTIONS.md, and a copy of the scripts of tools/checks; a bash started with
+# mounted.env as its BASH_ENV runs the pr-body-guard.sh of that copy in place of its own script.
 #
 # Under ruled/, a checkout of the repository whose .agents/harness.conf names doc/issues.md as the file of its
 # rules for an issue, bodies a reader of session.jsonl passed as an issue's against that file, one of them the body
@@ -426,6 +428,12 @@ repository mounted/harness "$hurl" tools/mutate.sh &&
 	repository mounted https://github.com/example/mounted.git lib/own.lua &&
 	submodule mounted harness "$hurl" &&
 	git -C mounted commit -q -m harness || exit 1
+git -C mounted/harness update-ref refs/remotes/origin/master master &&
+	git -C mounted/harness checkout -q -b guarded && printf 'text\n' > mounted/harness/CONVENTIONS.md &&
+	git -C mounted/harness add CONVENTIONS.md && git -C mounted/harness commit -q -m guarded &&
+	git -C mounted/harness checkout -q master && mkdir -p mounted/harness/tools/checks &&
+	cp "$cases"/../*.sh mounted/harness/tools/checks/ || exit 1
+printf 'unset BASH_ENV\nexec bash %s/mounted/harness/tools/checks/pr-body-guard.sh\n' "$PWD" > mounted.env
 repository layered/harness/base "$hurl" tools/mutate.sh &&
 	repository layered/harness https://github.com/example/layer.git tools/layered.sh &&
 	submodule layered/harness base "$hurl" &&
