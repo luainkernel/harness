@@ -136,6 +136,16 @@ block	bash outer-quoted.sh; bash pipes.sh
 pass	bash wrap.sh post.sh
 pass	gh pr comment 1 -b hi; bash optional.sh
 pass	bash ping.sh
+# a program word whose directory the shell writes or a cd leaves unknown is refused where its file name is spelled
+# out and ends in .sh, and passes where the shell writes the file name too
+block	"$D"/post.sh
+pass	"$D"/tool post.sh
+pass	tools/$c.sh post.sh
+pass	tools/p?st.sh
+pass	tools/p*.sh
+pass	tools/p[o]st.sh
+pass	tools/`echo x`.sh
+block	cd "$D" && ./read.sh
 # gh takes -R on either side of the noun
 block	bash delete.sh
 block	bash pr-repo.sh

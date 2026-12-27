@@ -3484,19 +3484,20 @@ script_harness() {
 # the commands ahead of the pipe are read, and each file they name. A script the call writes by a redirection,
 # and one a shell is given that is no file yet, is read in the call's own text, where a heredoc or an echo
 # holds what it will. One whose name the shell writes, or whose directory a cd the guard cannot read leaves
-# unknown, is refused where a shell or a . is given it.
+# unknown, is refused where a shell or a . is given it, or where the program word ends in a spelled name that
+# ends in .sh (spelled_script).
 # Not read: what a pipe feeds a shell from no file and no word of the call, as curl; a shell past the first
 # command of a group or a loop a pipe feeds; a file named ahead of a pipe by a glob or by a variable the call
 # does not give a value, or as /dev/stdin; a script that the text a pipe feeds runs, echo 'bash post.sh' |
 # bash, or that a script the call makes runs; the text a substitution writes into a -c string, an eval or a
-# here-string; a script that another program runs, as find -exec, ssh, python or make; a path the shell writes
-# that no shell is given, "$D"/post.sh; inside a script, a script it names by a variable or a directory the
-# guard cannot read, and one it writes and then runs; a file already there that the same call writes by cp,
-# mv, tee or sed -i; one the call makes of a text it does not hold, git show <ref>:post.sh > post.sh or cp
-# post.sh new.sh; a program word that is no file yet and that no redirection writes, as one tee makes; a write
-# no line shows, "$GH" api or one spread over an array; a push whose host is GitHub only by a value the script
-# reads from the environment or a command, by an alias of the ssh configuration or by an insteadOf of git's;
-# and the submodules that git's submodule.recurse or push.recurseSubmodules adds to a push
+# here-string; a script that another program runs, as find -exec, ssh, python or make; another program word
+# the guard cannot read; inside a script, a script it names by a variable or a directory the guard cannot
+# read, and one it writes and then runs; a file already there that the same call writes by cp, mv, tee or sed
+# -i; one the call makes of a text it does not hold, git show <ref>:post.sh > post.sh or cp post.sh new.sh; a
+# program word that is no file yet and that no redirection writes, as one tee makes; a write no line shows,
+# "$GH" api or one spread over an array; a push whose host is GitHub only by a value the script reads from the
+# environment or a command, by an alias of the ssh configuration or by an insteadOf of git's; and the
+# submodules that git's submodule.recurse or push.recurseSubmodules adds to a push
 script_guard() {
 	local SCRIPT_CALL=$1 SCRIPT_GUARD=$2 SCRIPT_READ=$'\n' SCRIPT_WRITTEN SCRIPT_TEXTS=() SCRIPT_WORDS=()
 	case $(command_words "$SCRIPT_CALL") in
@@ -3529,6 +3530,12 @@ script_runs() {
 	done <<< "$(shell_commands "$1" "" "" "$(input_cwd "$1")" "" "" "" 1 "" 1)"
 }
 
+# a program word that is a shell script by its spelled name, whatever its directory, as "$D"/post.sh
+spelled_script() {
+	local name=${1##*/}
+	[[ $name == *.sh && $name != *[\$\`*?[]* ]]
+}
+
 # reads for script_guard the script <word> that a command of <kind> runs in <dir>, empty where unknown, in the
 # text of <by>, empty for the call: sh for a shell or a . , run for a program word, fed for a word ahead of
 # a pipe, read where it names a file
@@ -3540,7 +3547,7 @@ script_file() {
 	[[ $word != *[\$\`*?[]* && $word != "<("* ]] || why="the shell writes its name"
 	if [ -n "$why" ]; then
 		# a script names its own scripts by its variables, so there such a name is left unread
-		[ -z "$by" ] && [ "$kind" = sh ] || return 0
+		[ -z "$by" ] && { [ "$kind" = sh ] || { [ "$kind" = run ] && spelled_script "$word"; }; } || return 0
 		echo "$SCRIPT_GUARD: the script $word cannot be read before it runs, $why: the guard reads the command before the shell runs it, so spell the script's path out." >&2
 		exit 2
 	fi
