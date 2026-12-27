@@ -69,4 +69,71 @@ pass	{"file_path": "lay/.agents/skills/review-pr/new.md", "content": "other\n"}
 pass	{"file_path": "clone/tools/checks/new/foo.sh", "content": "other\n"}
 pass	{"file_path": "proj/harness/tools/checks/new.sh", "content": "other\n"}
 pass	{"file_path": "other/tools/checks/foo.sh", "content": "other\n"}
+# tool: Bash
+# a shell write of a file the mount tracks
+block	echo other > proj/tools/checks/foo.sh
+block	echo other >> proj/.agents/rules/code.md
+block	echo other | tee -a proj/tools/checks/foo.sh
+block	sed -i s/text/other/ proj/tools/checks/foo.sh
+block	cp /tmp/x proj/tools/checks/foo.sh
+block	mv /tmp/x proj/tools/checks/foo.sh
+block	cd proj && sed -i s/text/other/ tools/checks/foo.sh
+block	D=proj; echo other > "$D"/tools/checks/foo.sh
+block	cat > proj/.claude/hooks/on-edit.sh <<EOF\nother\nEOF
+block	sed -i s/text/other/ lay/tools/checks/cases/foo.cases
+block	echo other > proj/tools/checks/foo.sh &
+# a file a cp or a mv lands in a directory, by the name it keeps
+block	cp /tmp/foo.sh proj/tools/checks/
+block	cp -t proj/tools/checks /tmp/foo.sh
+block	mv /tmp/code.md proj/.agents/rules
+block	cp /tmp/new.md proj/.agents/skills/review-pr/
+block	cp -r /tmp/review-pr proj/.agents/skills/
+# a hard link is a file at the name it takes, and the link ln -s makes is no copy
+block	ln /tmp/x proj/tools/checks/foo.sh
+block	ln /tmp/foo.sh proj/tools/checks/
+pass	ln -sfn ../../harness/.agents/rules/code.md proj/.agents/rules/code.md
+pass	cd proj && ln -s -f ../../harness/tools/checks/foo.sh ./tools/checks/foo.sh
+pass	ln --symbolic ../../harness/tools/checks/foo.sh proj/tools/checks/
+# a name of the project's own lands in the same directories
+pass	cp /tmp/mine.sh proj/tools/checks/
+pass	mv /tmp/mine.md proj/.agents/rules
+pass	cp -r /tmp/mine proj/.agents/skills/
+pass	cp /tmp/mine.sh /tmp/other.sh proj/.claude/hooks/
+# a write of the project's own file, of a path the conf lists as its own or as converging, of the mount's file
+# from the project, and in a checkout that mounts no harness
+pass	echo other > proj/tools/checks/mine.sh
+pass	echo other > proj/tools/Readme.md
+pass	sed -i s/text/other/ lay/tools/checks/foo.sh
+pass	cd proj/harness && sed -i s/text/other/ tools/checks/foo.sh
+pass	cp /tmp/foo.sh proj/harness/tools/checks/
+pass	echo other > proj/.agents/rules/shape.md
+pass	echo other > clone/tools/checks/foo.sh
+pass	echo other > other/tools/checks/foo.sh
+# a tracked file read, copied out of the project or moved into the mount
+pass	cat proj/tools/checks/foo.sh
+pass	grep -n text proj/tools/checks/foo.sh > /tmp/found
+pass	sed -n 1p proj/tools/checks/foo.sh 2>&1 | tail -n 1
+pass	cp proj/tools/checks/foo.sh /tmp/foo.sh
+pass	mv proj/tools/checks/foo.sh proj/harness/tools/checks/foo.sh
+# a job in the background, a heredoc that no shell reads and a write on another machine write none here
+pass	cat proj/tools/checks/foo.sh &
+pass	cat > /tmp/run.sh <<EOF\necho other > proj/tools/checks/foo.sh\nEOF
+pass	ssh host 'echo other > proj/tools/checks/foo.sh'
+# a file name left to the shell to expand is compared as spelled: in a skill directory of the mount's the
+# directory alone blocks it, and in tools/checks/ it matches no file the mount tracks
+block	echo other > proj/.agents/skills/review-pr/"$f"
+pass	echo other > proj/tools/checks/"$f"
+# a path under a directory left to the shell to expand is passed, not taken as one under the call's cwd
+# cwd: proj
+pass	echo other > "$D"/.agents/rules/code.md
+pass	cd "$D" && echo other > .agents/rules/code.md
+# a relative write from a directory inside the paths, which the cwd of the call spells alone
+# cwd: proj/tools/checks
+block	echo other > foo.sh
+block	cp /tmp/foo.sh .
+# cwd: proj/.agents/rules
+block	echo other > code.md
+# cwd: proj/.claude/hooks
+block	echo other > on-edit.sh
+# cwd:
 
