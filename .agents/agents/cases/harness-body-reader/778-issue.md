@@ -3,7 +3,7 @@ verdict: pass
 issues: AGENTS.md
 source: >-
   luainkernel/harness#778, the body it was opened with: two gh subcommands the push and merge guards
-  let through, and what each is to refuse. AGENTS.md, "Deciding what to change", holds the rules this
+  let through, and what each is to refuse. The pr-prep skill's issues.md holds the rules this
   repository states for an issue.
 ---
 > [!NOTE]

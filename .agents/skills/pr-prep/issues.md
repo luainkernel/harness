@@ -1,8 +1,9 @@
 # The rules of an issue
 
-Read before an issue is opened or its body edited. A project keeps a rule of its own in place of one
-here where the `replaces` key of its `.agents/harness.conf` names the word the rule opens with
-(`tools/checks/project.sh`).
+Read before an issue is opened or its body edited. Where the project's `issues` key names a file of
+its own rules, the reader of an issue body (`SKILL.md`, beside this file) holds a body to both. A
+project keeps a rule of its own in place of one here where the `replaces` key of its
+`.agents/harness.conf` names the word the rule opens with (`tools/checks/project.sh`).
 
 * `solution`: an issue states the need, its contract and its requirements, and where it can the
   condition that closes it. A design, a file to change or a preferred option enters it only where the

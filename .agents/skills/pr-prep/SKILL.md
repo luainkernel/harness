@@ -45,7 +45,7 @@ On top of it:
   Where the project's `issues` key names a file, its rules for an issue, the body of an issue the session
   posts is read the same way, in a launch of its own:
   `{pr: 0, branch: '<a name for the text>', scratch, repo, mount, github, body: '<the text>',
-  issues: '<the issues key>', reviewer: false, build: false}`. The reader reads it once, as an issue,
-  against that file and those `rules` names, and no writer rewrites it: what it fails, the session
-  rewrites and launches again.
+  issues: '<the issues key>', replaces: '<the replaces key>', reviewer: false, build: false}`. The reader
+  reads it once, as an issue, against `issues.md`, that file and those `rules` names, and no writer
+  rewrites it: what it fails, the session rewrites and launches again.
 
