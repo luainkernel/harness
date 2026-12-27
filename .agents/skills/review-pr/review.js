@@ -71,7 +71,7 @@
 //   comments    where no reviewer ran, true when base...head adds or rewrites a comment, which launches their
 //               reader, or a string, which that reader reads in place of the diff, as a case of it does
 //   effort      the reviewer's reasoning effort, default "high"
-//   model       the model the reviewer runs on, default the session's, and sonnet for the reviewer of the
+//   model       the model the reviewer runs on, default opus, and sonnet for the reviewer of the
 //               harness, a github whose name is harness
 //   confirmed   the maintainer's words that ask, for the reviewer of the harness, for another model than sonnet
 //               or an effort below high; a launch of one without his words is refused before an agent runs,
@@ -128,9 +128,8 @@ const builder = { effort: (agents.build || {}).effort || 'medium', ...((agents.b
 const github = a.github || ''
 // the reviewer of the harness, which the repository's name tells, runs on the maintainer's profile
 const profiled = a.reviewer !== false && /\/harness$/.test(github)
-const named = agents.review?.model || a.model || (profiled ? 'sonnet' : undefined)
-const model = named ? { model: named } : {}
-const beyond = profiled && (!/sonnet/.test(named) || !/^(high|xhigh|max)$/.test(effort)) ? `its reviewer on ${named} at ${effort}` : ''
+const model = agents.review?.model || a.model || (profiled ? 'sonnet' : 'opus')
+const beyond = profiled && (!/sonnet/.test(model) || !/^(high|xhigh|max)$/.test(effort)) ? `its reviewer on ${model} at ${effort}` : ''
 if (beyond && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
   throw new Error(`review-pr: a review of the harness runs its reviewer on sonnet at high; ${beyond} waits for the maintainer, whose words go in args.confirmed`)
 if (beyond) log(`the maintainer confirmed ${beyond}: ${a.confirmed}`)
@@ -568,7 +567,7 @@ let reviewer = null, waits = false
 if (a.reviewer !== false) {
   phase('Review')
   const prompt = (a.reviewed ? REREAD : REVIEW) + CEILING
-  const options = { label: `review:${a.pr || a.branch}`, phase: 'Review', agentType: 'harness-reviewer', effort, schema: FINDINGS, ...model }
+  const options = { label: `review:${a.pr || a.branch}`, phase: 'Review', agentType: 'harness-reviewer', effort, schema: FINDINGS, model }
   reviewer = await agent(prompt, options)
   // a reviewer the ceiling stopped is launched again on its prompt, which reads the checkpoint first: once, since
   // its first launch reads the packet, and again after each relaunch that pushed a fixup
@@ -602,7 +601,7 @@ if (handed) {
     if (read.passed || !answer || a.issues || n >= (a.reads || 3))
       break
     const written = await agent(WRITE(tip, title, text, answer.problems), {
-      label: `write:${a.pr || a.branch}:${n}`, phase: 'Read', effort, schema: WRITE_OUT, ...model,
+      label: `write:${a.pr || a.branch}:${n}`, phase: 'Read', effort, schema: WRITE_OUT, model,
     })
     if (!written)
       break

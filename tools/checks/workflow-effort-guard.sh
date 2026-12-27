@@ -9,13 +9,19 @@
 # that calls agent() and never says effort; a script that names it once, in a wrapper or in a shorthand
 # property, passes. Blocks too one that names review-pr/review.js while the call's args carry no github,
 # review.js itself by scriptPath aside, which refuses the lack on its own. The script is read as text and not
-# run: one that nests the reader alone, reviewer: false, is refused too, and passes with the same args, and a
-# launch by name is not read. Blocks too a launch of implement.js by scriptPath on an issue assigned to nobody,
-# whatever the args say, and on one assigned to others and not to the account gh is logged in as, unless
-# args.assigned carries the maintainer's words that order the launch. Where GitHub does not answer, this check
-# blocks nothing and says so in additionalContext. Reads the tool call on stdin.
+# run, so one that nests review.js with reviewer: false, and so runs no review, needs args.github too; of a launch
+# by name, which hands the hook no script, only the args are read. Blocks too a launch of implement.js by
+# scriptPath on an issue assigned to nobody, whatever the args say, and on one assigned to others and not to the
+# account gh is logged in as, unless args.assigned carries the maintainer's words that order the launch; where
+# GitHub does not answer who holds the issue, the launch is not blocked for it, and additionalContext says so.
+# Blocks too a launch that names fable under a model key, anywhere in its args or as a quoted string in its script,
+# unless args.confirmed carries the maintainer's words that ask for it; a model the script computes is not read.
+# Reads the tool call on stdin.
 
+# args a launch passes as a string of JSON are read as the object it holds
 input=$(cat)
+input=$(jq -c 'if .tool_input.args? | type == "string" then .tool_input.args |= (fromjson? // .) else . end' \
+	<<< "$input" 2> /dev/null || printf '%s' "$input")
 
 script=$input
 code=$(printf '%s' "$input" | jq -r '.tool_input.script // ""' 2> /dev/null)
@@ -26,6 +32,13 @@ path=$(printf '%s' "$input" | jq -r '.tool_input.scriptPath // ""' 2> /dev/null)
 if ! [[ $path =~ (^|/)review-pr/review\.js$ ]] && printf '%s' "$code" | grep -qF review-pr/review.js &&
 	! printf '%s' "$input" | jq -e '(.tool_input.args.github? // "") != ""' > /dev/null 2>&1; then
 	echo "workflow-effort-guard: this script names review-pr/review.js and the call's args carry no github, so the merge counts no review it nests. Add to args github (owner/name), repo (the checkout) and, where the project's .agents/harness.conf has the key, replaces: tools/write.sh agent-review reads the three from the run's record." >&2
+	exit 2
+fi
+
+if { printf '%s' "$input" | jq -r '.tool_input.args? | .. | objects | .model? | strings' 2> /dev/null
+	printf '%s' "$code" | grep -oE "model['\"]?[[:space:]]*:[[:space:]]*['\"\`][^'\"\`]*"; } | grep -qi fable &&
+	! printf '%s' "$input" | jq -e '.tool_input.args.confirmed? // "" | test("[^[:space:]]")' > /dev/null 2>&1; then
+	echo "workflow-effort-guard: this launch runs an agent on fable, which only the maintainer asks for: name opus, or sonnet for tests and the harness (.agents/skills/implement-issue/SKILL.md, *Launching agents*), or launch it with his words in args.confirmed." >&2
 	exit 2
 fi
 

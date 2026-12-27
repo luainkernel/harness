@@ -35,3 +35,16 @@ block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue
 # one GitHub does not answer passes, and a review of the issue's pull request launches nothing on it
 pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":5}}
 pass	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","issue":2}}
+# a launch that names fable as a model, in its args, an object or a string of JSON, or in its script, is blocked
+# unless args.confirmed carries the maintainer's words, and one that names it only in a prompt or in the notes
+# passes (luainkernel/harness#1146)
+block	{"scriptPath":"review-pr/review.js","args":{"pr":7,"agents":{"review":{"model":"fable","effort":"high"}}}}
+block	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"claude-fable-5-2","confirmed":" "}}
+block	{"scriptPath":"review-pr/review.js","args":"{\"pr\":7,\"model\":\"fable\"}"}
+block	return await agent('x', {model: 'fable', effort: 'high'})
+pass	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"fable","confirmed":"pode rodar essa em fable"}}
+pass	{"scriptPath":"review-pr/review.js","args":"{\"pr\":7,\"model\":\"fable\",\"confirmed\":\"pode rodar essa em fable\"}"}
+pass	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"opus","notes":"the model: fable is gone"}}
+pass	return await agent('no agent runs on fable', {model: 'opus', effort: 'high'})
+# the args of an issue's launch are read in a string of JSON too
+block	{"scriptPath":"implement-issue/implement.js","args":"{\"github\":\"o/r\",\"issue\":2}"}
