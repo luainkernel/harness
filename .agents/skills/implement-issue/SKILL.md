@@ -166,8 +166,9 @@ its reason. Nothing it writes on an issue names a private repository or the sess
 
 A lesson whose fix is small, a passage, cases or a guard of about 100 lines, waits for no run: the
 session that learned it writes it in the turn that learned it, in the layer that owns it, while it still
-holds the evidence, and a larger one is an issue of the queue. A lesson kept in a session's memory or in
-a file of one machine reaches nobody else: it acts once it landed and the mount moved.
+holds the evidence, a guard of it committed under `LESSON_OK=1` (`implement-guard.sh`), and a larger one is
+an issue of the queue. A lesson kept in a session's memory or in a file of one machine reaches nobody else:
+it acts once it landed and the mount moved.
 
 An issue goes to agents through `implement.js`, so its implementer and its review are not the session's, and so
 does a shape a review proposes. What the session corrects itself, in a commit a run wrote or a review reads,

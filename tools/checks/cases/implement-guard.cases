@@ -88,3 +88,56 @@ pass	W=other && git -C $W log -1
 block	git add lib/x.c && git commit -m "a: x"
 # cwd: other
 pass	git commit -m "test: x"
+# the harness's own code, its scripts, hooks and workflows, is code in a checkout of it and in one of a layer over
+# it, and a document, a case, a runner of cases and the settings that wire the hooks are not
+# env:
+# cwd: harness-code
+block	git commit -m "x: y"
+block	git commit -m "x: y" # LESSON_OK=1
+block	echo LESSON_OK=1 && git commit -m "x: y"
+block	LESSON_OK=1 true && git commit -m "x: y"
+pass	LESSON_OK=1 git commit -m "x: y"
+pass	IMPLEMENT_OK=1 git commit -m "x: y"
+pass	git commit --fixup=HEAD
+# agent: a375362f897dbd964
+pass	git commit -m "x: y"
+# agent:
+# cwd: harness-hooks
+block	git commit -m "x: y"
+# cwd: harness-workflows
+block	git commit -m "x: y"
+# cwd: harness-actions
+block	git commit -m "x: y"
+# cwd: harness-rest
+pass	git commit -m "x: y"
+# cwd: layer
+block	git commit -m "x: y"
+# a layer whose .agents/harness.conf sets a code key is judged by that key, not by the harness's default paths
+# cwd: layer-own
+block	git commit -m "x: y"
+# cwd: foreign
+pass	git commit -m "x: y"
+# LESSON_OK=1 passes a commit that changes at most 100 lines of code, the lines of its cases not counted, and a
+# larger one is refused under it and passes only under IMPLEMENT_OK=1
+# cwd: harness-lesson
+block	git commit -m "x: y"
+pass	LESSON_OK=1 git commit -m "x: y"
+# cwd: harness-big
+block	LESSON_OK=1 git commit -m "x: y"
+pass	IMPLEMENT_OK=1 git commit -m "x: y"
+block	git commit --fixup=HEAD
+# a lesson is the harness's or a layer's: in a project LESSON_OK=1 lifts nothing
+# cwd:
+block	LESSON_OK=1 git commit -m "set: valued"
+# in a session of a project that mounts the harness, a commit in the mount, or in a worktree of it under
+# scratch/wt, neither of which holds an .agents/harness.conf, is judged by the harness's default paths and not by
+# the project's code key, lib/, which judges a commit in the project itself
+# env: BASH_ENV=session.sh
+# cwd: session/harness
+block	git commit -m "x: y"
+# cwd: session/scratch/wt/h
+block	git commit -m "x: y"
+block	git add tools/new.sh && git commit -m "x: y"
+# cwd: session
+pass	git commit -m "x: y"
+# env:
