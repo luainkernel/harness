@@ -69,6 +69,8 @@
 //   confirmed   the maintainer's words that ask, for an issue of the harness, for another model or effort of its
 //               implementer or its fix, for a groomer or for a reviewer; a launch of any of them without his words
 //               is refused before an agent runs, and review.js is handed them for its own refusal
+//   assigned    the maintainer's words that order this launch where the issue is already assigned to another
+//               account and not to the session's; workflow-effort-guard.sh refuses such a launch without them
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
 //               argument too; default none. Where it names smallest, a mechanism past the smallest shape
 //               needs no source to stay, complexity, the pull request takes no label, and mechanism,

@@ -10,7 +10,10 @@
 # property, passes. Blocks too one that names review-pr/review.js while the call's args carry no github,
 # review.js itself by scriptPath aside, which refuses the lack on its own. The script is read as text and not
 # run: one that nests the reader alone, reviewer: false, is refused too, and passes with the same args, and a
-# launch by name is not read. Reads the tool call on stdin.
+# launch by name is not read. Blocks too a launch of implement.js by scriptPath on an issue assigned to nobody,
+# whatever the args say, and on one assigned to others and not to the account gh is logged in as, unless
+# args.assigned carries the maintainer's words that order the launch. Where GitHub does not answer, this check
+# blocks nothing and says so in additionalContext. Reads the tool call on stdin.
 
 input=$(cat)
 
@@ -25,6 +28,30 @@ if ! [[ $path =~ (^|/)review-pr/review\.js$ ]] && printf '%s' "$code" | grep -qF
 	echo "workflow-effort-guard: this script names review-pr/review.js and the call's args carry no github, so the merge counts no review it nests. Add to args github (owner/name), repo (the checkout) and, where the project's .agents/harness.conf has the key, replaces: tools/write.sh agent-review reads the three from the run's record." >&2
 	exit 2
 fi
+
+# who holds the issue <issue> of <github> is read before a run works on it: another person's is the maintainer's to
+# give, and one nobody holds would be taken twice
+assignees() {
+	local issue github holders account
+	issue=$(printf '%s' "$input" | jq -r '.tool_input.args.issue? // empty' 2> /dev/null)
+	github=$(printf '%s' "$input" | jq -r '.tool_input.args.github? // empty' 2> /dev/null)
+	[ -n "$issue" ] && [ -n "$github" ] || return 0
+	if ! holders=$(timeout 10 gh api "repos/$github/issues/$issue" --jq '.assignees[].login' 2> /dev/null) ||
+		! account=$(timeout 10 gh api user --jq .login 2> /dev/null); then
+		jq -nc --arg text "workflow-effort-guard: GitHub did not answer who $github#$issue is assigned to, so nothing compared it." \
+			'{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $text}}'
+		return
+	fi
+	if [ -z "$holders" ]; then
+		echo "workflow-effort-guard: $github#$issue is assigned to nobody, so whoever reads the tracker cannot see it is taken. Assign it, to $account where the project names no one else, then launch: gh api -X POST repos/$github/issues/$issue/assignees -f 'assignees[]=$account'" >&2
+		exit 2
+	fi
+	grep -qxiF -e "$account" <<< "$holders" && return
+	printf '%s' "$input" | jq -e '.tool_input.args.assigned? // "" | test("[^[:space:]]")' > /dev/null 2>&1 && return
+	echo "workflow-effort-guard: $github#$issue is assigned to $(paste -sd ' ' <<< "$holders"), not to $account: bring it to the maintainer as a decision, and launch it once he orders it, his words in args.assigned." >&2
+	exit 2
+}
+[[ $path =~ (^|/)implement-issue/implement\.js$ ]] && assignees
 
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_.])agent\(' || exit 0
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_])effort([^[:alnum:]_]|$)' && exit 0
