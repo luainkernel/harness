@@ -9,21 +9,32 @@
 # or rsync that holds a glob and no quote and no backslash, which his own shell expands against his own files,
 # and exits 1. So does a second remote operand of one scp or rsync right after another, wherever it stands, and a
 # command of one with a remote operand, longer than WIDTH characters, which his terminal wraps where the copy
-# breaks: a line of a fenced block, one that opens with it, or a code span. handoff.sh runs it over each text it
+# breaks: a line of a fenced block, one that opens with it, or a code span. So does a line as long of any other
+# command in a fenced block: one of a block marked as shell that opens with no #!, or, in a block with no mark, one
+# that opens with a prompt or with a program SHELL_WORDS names, and each line that continues it. A line that is
+# indented and continues nothing is read as a listing's. handoff.sh runs it over each text it
 # reads, and a layer whose project keeps no other rule of a step handed over runs it alone.
 #
 # Usage: bash tools/checks/handoff-copy.sh <file>...
 
 WIDTH=100
+# the programs whose name opens a command in a block that says no language, where a long line may be output
+SHELL_WORDS='sudo|ssh|curl|wget|git|gh|docker|podman|kubectl|make|cd|bash|sh|cat|cp|mv|rm|ln|tar|find|grep|sed|awk|jq|npm|npx|pip3?|python3?|systemctl|journalctl|apt|export|env|echo|tee|claude|lunatik|modprobe|insmod|bpftool|ip|nft'
 
 status=0
 for file in "$@"; do
 	[ -f "$file" ] || continue
-	copied=$(at="$file:" awk -v width=$WIDTH '
+	copied=$(at="$file:" awk -v width=$WIDTH -v programs="^($SHELL_WORDS)\$" '
 		function found(said, why) { return ENVIRON["at"] NR ": hands the maintainer " said ", which " why }
 		function block_end() { if (lone != "" && filled > 1) print lone; lone = ""; filled = 0 }
 		# a line of backticks that closes on itself is a code span, and one with text after them closes no block
-		(fenced ? /^[[:space:]]*(````*|~~~~*)[[:space:]]*$/ : /^[[:space:]]*(```[^`]*$|~~~)/) { block_end(); fenced = !fenced; next }
+		(fenced ? /^[[:space:]]*(````*|~~~~*)[[:space:]]*$/ : /^[[:space:]]*(```[^`]*$|~~~)/) {
+			block_end(); fenced = !fenced; opened = 0
+			mark = $0; gsub(/^[[:space:]]*[`~]+[[:space:]]*|[[:space:]].*$/, "", mark)
+			shell = mark ~ /^(sh|bash|zsh|shell|console|shell-session)$/
+			next
+		}
+		fenced && NF && !opened++ && /^#!/ { shell = 0; mark = "listing" }
 		fenced && NF { filled++ }
 		match($0, /bash \/tmp\/[^[:space:]`<>]+\.sh/) {
 			command = substr($0, RSTART, RLENGTH)
@@ -34,7 +45,12 @@ for file in "$@"; do
 		}
 		{
 			# a command continued with a backslash is one command
-			if (!continued) fetch = run = held = 0
+			if (!continued) {
+				fetch = run = held = 0
+				first = $0; sub(/^[$!] /, "", first); prompted = first != $0
+				sub(/^([A-Za-z_][A-Za-z_0-9]*=[^[:space:]]* +)+/, "", first); sub(/[[:space:]].*/, "", first)
+				typed = fenced && !/^([[:space:]]|#)/ && (shell || mark == "" && (prompted || first ~ programs))
+			}
 			continued = /\\$/
 			n = split($0, word, /[[:space:]`]+/)
 			for (i = 1; i <= n; i++) {
@@ -58,6 +74,8 @@ for file in "$@"; do
 			for (s = 2; s <= spans; s += 2) if (span[s] ~ /(^|[[:space:]])(scp|rsync) /) handed = span[s]
 			if (held && length(handed) > width)
 				print found("a line of " length(handed) " characters", "his terminal wraps where the copy breaks; put the files in a directory with a short path and hand him that directory with -r")
+			else if (typed && length($0) > width)
+				print found("a command line of " length($0) " characters", "his terminal wraps where the copy breaks; write it to a script under /tmp and hand him the line that runs it, or break it with a backslash at the end of each line")
 		}
 		END { block_end() }' < "$file")
 	if [ -n "$copied" ]; then
