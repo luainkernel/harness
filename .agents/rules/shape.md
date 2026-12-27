@@ -26,8 +26,8 @@ and remove the same helper.
 
 ## A clause of a contract
 
-What keeps a mechanism keeps a clause of a contract the same way: each clause a groomer writes into an
-`Update:`, and each one a session inherits from one, says what it buys. A clause that only preserves
-behaviour that stands, or that serves only a test fixture, buys nothing the other contract does not, and
-enters as a decision with its cost (`CONVENTIONS.md`, *Deciding what to change*), never as a contract the
-session then takes as settled.
+What keeps a mechanism keeps a clause of a contract the same way: each clause a groomer writes into its
+`update`, and each one a session inherits from it or from an `Update:`, says what it buys. A clause that
+only preserves behaviour that stands, or that serves only a test fixture, buys nothing the other contract
+does not, and enters as a decision with its cost (`CONVENTIONS.md`, *Deciding what to change*), never as a
+contract the session then takes as settled.

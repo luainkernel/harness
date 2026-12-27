@@ -9,8 +9,8 @@
 // defect each new test is for, a fix of what that run fails, and the opening of the pull request on
 // the head that passed. The host runs in an agent of its own, so the implementer's context never
 // waits on a suite. A groomer, when the launch names one, judges the issue's merit and approach first:
-// it settles the API in the issue and lets the implementer start, or stops the run with the shape it
-// would take instead or the reason to take none.
+// it settles the API, which the run holds the change to and writes to no issue, and lets the implementer
+// start, or stops the run with the shape it would take instead or the reason to take none.
 //
 // Usage: Workflow({scriptPath: '.agents/skills/implement-issue/implement.js', args: {...}})
 //   issue       the issue to implement
@@ -81,8 +81,8 @@
 // the prompts restate none of it.
 //
 // It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
-// opened none, the writes the session posts to GitHub in order, the labels, the groomer's Update and each
-// entry of findings_left the filing prepared, any entry left unfiled, and each one the tree refuted, with its
+// opened none, the writes the session posts to GitHub in order, the labels, the comment on the pull request and
+// each entry of findings_left the filing prepared, any entry left unfiled, and each one the tree refuted, with its
 // trace.
 // findings_left holds what the implementer, the review, each fix and each build run again after one left,
 // but for what the tree refuted: the indexes of prepared count in it.
@@ -224,25 +224,25 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    Read what the issue asks to be researched, in the
    sources it names and on the web, and name what you read.${keeps('mechanism') ? ` A shape ${H}.agents/skills/pr-prep/conventions.md splits into two
    pull requests is two, the first in this run and the second in a run stacked on its branch, which the
-   Update says.` : ''}
+   \`update\` says.` : ''}
    An API of variants that differ only by a datum, a constructor for each map type, is weighed as the
    table that holds the datum, and that shape, where it meets the need, is the first of your shapes
    (${H}.agents/rules/code.md).
-3. Your verdict. implement settles, as text the issue takes under an Update: line, the API, the contract and
-   whatever format the issue leaves open, and leaves helpers and loops to the implementer (AGENTS.md, on what
-   an issue states). It meets every requirement the issue states, and the text says of each, quoted, how: a
-   shape that meets one in part, or otherwise than its words, is a reshape, since what an issue asks is
-   narrowed by the maintainer and not by an Update. reshape is a shape other than the issue's, which the
-   maintainer decides on; decline is the reason to build nothing. Either stops the run.
-   Each clause of the contract you write into the Update says what it buys, beside it: one that only
+3. Your verdict. implement settles, in \`update\`, which the run holds the change to and writes to no issue, the API,
+   the contract and whatever format the issue leaves open, and leaves helpers and loops to the implementer
+   (${H}.agents/skills/pr-prep/issues.md, the solution rule). It meets every requirement the issue states, and
+   the text says of each, quoted, how: a shape that meets one in part, or otherwise than its words, is a
+   reshape, since what an issue asks is narrowed by the maintainer and not by your \`update\`. reshape is a shape
+   other than the issue's, which the maintainer decides on; decline is the reason to build nothing. Either stops the run.
+   Each clause of the contract you write into \`update\` says what it buys, beside it: one that only
    preserves behaviour that stands, or serves only a test fixture, is no clause but a decision with its
    cost, weighed in your shapes, and the verdict is reshape while it stands
    (${H}.agents/rules/shape.md, on a clause of a contract).
 `
 
 const GROOMING = (groomed) => `
-THE GROOMER judged the issue worth implementing and settled its API, which the session appends to the issue
-under an Update: line once this run returns, so it stands here: ${JSON.stringify(groomed.update)}. Its
+THE GROOMER judged the issue worth implementing and settled its API, which the issue does not carry, so it
+stands here: ${JSON.stringify(groomed.update)}. Its
 reading of the shapes, for your step 2, and what it read:
 ${JSON.stringify({ shapes: groomed.shapes, sources: groomed.sources }, null, 2)}
 `
@@ -541,7 +541,7 @@ const GROOMED = { type: 'object', properties: {
   shapes: { type: 'array', items: { type: 'object', properties: {
     shape: { type: 'string' }, buys: { type: 'string' }, costs: { type: 'string' },
   }, required: ['shape', 'buys', 'costs'] }, description: 'the smallest first, which for a need a consumer states is the one that changes nothing in this tree and for a limit nobody reaches the clause that documents it, then the issue\'s and the alternatives' },
-  update: { type: 'string', description: 'for implement, the text the issue takes under its Update: line; empty otherwise' },
+  update: { type: 'string', description: 'for implement, what the run holds the change to beside the issue; empty otherwise' },
   sources: { type: 'array', items: { type: 'string' }, description: 'what was read, as file:line or URL' },
   notes: { type: 'string' },
 }, required: ['verdict', 'merit', 'consumer', 'shapes', 'update', 'sources', 'notes'] }
@@ -749,7 +749,6 @@ const writes = [
   ...(pr && review?.reviewer ? [{ action: 'label', issue: pr, label: 'workflow-reviewed' }] : []),
   ...(pr && complexity ? [{ action: 'label', issue: pr, label: complexity }] : []),
   ...(pr && review?.reviewer ? [{ action: 'comment', issue: pr, text: held(review.reviewer, build) }] : []),
-  ...(groomed?.update ? [{ action: 'append', issue: a.issue, text: /^Update:/.test(groomed.update) ? groomed.update : `Update: ${groomed.update}` }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
 return { issue: a.issue, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
