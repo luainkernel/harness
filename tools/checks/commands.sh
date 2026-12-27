@@ -2837,6 +2837,17 @@ gh_reviewed() {
 	[ "$state" = success ]
 }
 
+# whether a comment on the commit <sha> of the repository <repo>, by the account that asks, holds a line that names
+# <sha> and that the gate key of the harness.conf <declared> matches, the one its local gate prints on a pass, asked
+# with GH_TOKEN: a release has no pull request that would hold it
+gh_gated() {
+	local gate login
+	gate=$(project_value gate <<< "$3")
+	[ -n "$gate" ] && login=$(gh api user --jq .login) && [ -n "$login" ] || return 1
+	gh api "repos/$1/commits/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$login\") | .body" |
+		grep -E -- "$gate" | grep -qF -- "$2"
+}
+
 # the files the pull request <number> of the repository <repo> adds under tools/, .claude/hooks/ or .agents/,
 # cases, fixtures and test suites aside, a rename into them from elsewhere among them: a line "<blob> <path>" for
 # each, asked with GH_TOKEN

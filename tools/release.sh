@@ -12,6 +12,9 @@
 #                              past that release, its newest Checks run completed with success and its commit
 #                              status agent-review is success. The run is read by the path of its workflow, since
 #                              a name can repeat, and by its commit, since it may start on a branch of any name
+#   next <version> <commit>    exits 0 only when <version> is the next patch, minor or major one of the newest
+#                              release and <commit> past it, where there is one: the check release-guard.sh makes
+#                              of a harness's release where no workflow runs
 #   facts <commit>             prints, as JSON, what the notes take from outside the commits: the repository; the
 #                              previous release, the newest published and not the nearest tag, which gate may have
 #                              refused, empty for a first release; the release of luainkernel/harness that <commit>
@@ -22,11 +25,12 @@
 #                              prints the notes, which git-cliff renders with the cliff.toml of the tree that
 #                              holds this script, never one of the checkout
 #
-# gate and facts read GitHub through gh, and run nothing that the work fetches. notes runs git-cliff, which needs
-# no credential. Exits 1 where a check of gate fails, GitHub does not answer, <commit> mounts no release of
+# gate, next and facts read GitHub through gh, and run no code of <commit>. notes runs git-cliff, which
+# needs no credential. Exits 1 where a check of gate or next fails, GitHub does not answer, <commit> mounts no release of
 # luainkernel/harness or the checkout lacks a commit the notes read, and 2 on a bad argument.
 #
 # Usage: bash tools/release.sh gate <version> <commit>
+#        bash tools/release.sh next <version> <commit>
 #        bash tools/release.sh facts <commit>
 #        bash tools/release.sh notes <version> <commit> <facts file>
 
@@ -55,7 +59,7 @@ placed() {
 
 # refuses a <version> that is not next after the newest release, and a <commit> that is not past it: the
 # publish makes the release the latest, which the mounts follow
-follows() {
+next() {
 	local version=$1 commit=$2 newest major minor patch place
 	newest=$(newest_release) || exit 1
 	[ -n "$newest" ] || return 0
@@ -74,7 +78,7 @@ gate() {
 
 	place=$(placed master "$commit") || exit 1
 	[[ $place = identical || $place = behind ]] || refuse "$commit is not on master"
-	follows "$version" "$commit"
+	next "$version" "$commit"
 
 	run=$(gh api "repos/{owner}/{repo}/actions/workflows/checks.yml/runs?head_sha=$commit&per_page=100" \
 		--jq '.workflow_runs | max_by(.created_at) // empty | "\(.status) \(.conclusion)"') ||
@@ -138,7 +142,7 @@ notes() {
 }
 
 case "${1:-} $#" in
-"gate 3" | "facts 2" | "notes 4") "$@" ;;
+"gate 3" | "next 3" | "facts 2" | "notes 4") "$@" ;;
 *) sed -n 's/^# \(Usage: .*\)/\1/p; s/^#  \( *bash .*\)/ \1/p' "$0" >&2; exit 2 ;;
 esac
 

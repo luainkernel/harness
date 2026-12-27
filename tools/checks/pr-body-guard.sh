@@ -98,6 +98,7 @@ textless='markPullRequestReadyForReview|createProjectV2|addProjectV2ItemById|lin
 # calls are checked apart, and the upload of a release's asset, whose --input is the file
 at='repos/[^/ ]+/[^/ ]+'
 guarded="graphql|$at/(pulls|issues|releases)(/[0-9]+)?|$at/(pulls|issues)(/[0-9]+)?/(reviews|comments)(/[^ ]*)?"
+guarded="$guarded|$at/commits/[^/ ]+/comments"
 guarded="$guarded|$at/milestones(/[0-9]+)?|https://uploads[.]github[.]com/$at/releases/[0-9]+/assets"
 
 # gh api repos/<the repository of the write <post>>/<path> <option>..., asked where gh runs the write, with the
@@ -674,7 +675,7 @@ unguarded "$(gh_writes "$parts" '' '' | grep -E '^([^ ]*/)?gh api ' | grep -vE "
 pulled=$(pulls "$(gh_writes "$parts" 'issue edit' "$repo/issues/[0-9]+\$")")
 cmds=$cmds$'\n'$pulled
 parts=$parts$'\n'$pulled
-# a review or a comment is review-post-guard's, on an endpoint below the pull request's or the issue's
+# a review or a comment is review-post-guard's, on an endpoint below the pull request's, the issue's or the commit's
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
 titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)|release (create|new|edit)' "$repo/(pulls|issues|releases)(/[0-9]+)?\$")" \
 	"$(ours "$(gh_writes "$parts" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"

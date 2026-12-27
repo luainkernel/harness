@@ -59,7 +59,10 @@
 #              worked in (usage.sh --session)
 #   limit_date the day limit was read, which the header names
 #   gate       the line the repository's local gate prints on a pass, an extended regex, which merge-guard.sh reads in
-#              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key
+#              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key. A
+#              comment on a release's commit that holds the line this key matches also stands in place of the CI that
+#              commit has no run of, for the publish of the release and for a bump of a mount to it (gh_gated in
+#              commands.sh, which reads this key alone, no line of HARNESS_LOCAL_GATES)
 #   queue      the file that holds the project's queue, a path from its root: where it names one, a reply that
 #              says why a turn that merged launched nothing passes only in a turn that read it (merge-idle.sh)
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its
