@@ -42,6 +42,8 @@ printf 'gh -R o/r issue comment 1 --body-file note.md\n' > comment.sh
 printf 'curl -s https://api.github.com/repos/o/r\n' > fetch.sh
 printf 'curl -sX PATCH https://api.github.com/repos/o/r\n' > curl.sh
 printf 'git -C clean push origin HEAD\n' > push.sh
+printf '# see the next line \\\ngit push origin HEAD\n' > hidden.sh
+printf '# gh api \\\n# git push origin HEAD\n' > commented.sh
 printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
 printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
 printf '# https://github.com/o/r\ngit push -q -f "me@${VM}:$WORK/tree.git" "$1:refs/runs/$1" ||\n\texit 1\n' > runner.sh

@@ -3326,9 +3326,11 @@ function marked(s,   out, q, i, len) {
 		out = out part "\n"
 	}
 	line = line part
-	if (sub(/\\$/, "", line))
+	comment = line ~ /^[ \t]*#/
+	# a \ that ends a comment joins no line to it
+	if (!comment && sub(/\\$/, "", line))
 		next
-	if (line !~ /^[ \t]*#/ && writes(line)) {
+	if (!comment && writes(line)) {
 		print n ": " line
 		found = 1
 		exit

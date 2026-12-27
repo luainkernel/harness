@@ -228,6 +228,9 @@ pass	. missing.sh
 pass	bash ship.sh me@host
 pass	bash local.sh
 block	bash push.sh
+# the shell runs the line after a comment that ends in a backslash
+block	bash hidden.sh
+pass	bash commented.sh
 # ~ is the home directory as it is named, a backslash in it and all
 # env: HOME=ho\tme
 block	cd ~/d && bash post.sh

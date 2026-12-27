@@ -110,6 +110,8 @@ cp "$cases/quoted.sh" . || exit 1
 printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
 printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
 printf 'git push origin HEAD\n' > push.sh
+printf '# see the next line \\\ngit push origin HEAD\n' > hidden.sh
+printf '# gh api \\\n# git push origin HEAD\n' > commented.sh
 # ho\tme/, a home directory whose name holds a backslash, with post.sh and read.sh under d/
 mkdir -p 'ho\tme/d' && cp post.sh read.sh 'ho\tme/d/' || exit 1
 
