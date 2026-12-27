@@ -27,6 +27,17 @@ block	gh api -X PATCH repos/layer/harness/releases/15 -f tag_name=v0.1.4 -F draf
 pass	gh api -X PATCH repos/ungated/harness/releases/13 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/ungated/harness/releases/14 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/ungated/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a minor or a major version asks too for the line of the suite the harness declares, over its cut
+pass	gh api -X PATCH repos/layer/harness/releases/16 -f tag_name=v0.2.0 -F draft=false -f make_latest=true
+pass	gh api -X PATCH repos/layer/harness/releases/17 -f tag_name=v1.0.0 -F draft=false -f make_latest=true
+# no line, the line of another commit, no line for a major, no suite key and a suite key of none
+block	gh api -X PATCH repos/layer/harness/releases/18 -f tag_name=v0.2.0 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/layer/harness/releases/19 -f tag_name=v0.2.0 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/layer/harness/releases/20 -f tag_name=v1.0.0 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/ungated/harness/releases/16 -f tag_name=v0.2.0 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/unsuited/harness/releases/16 -f tag_name=v0.2.0 -F draft=false -f make_latest=true
+# a patch release asks for no line of the suite, where the harness declares one
+pass	gh api -X PATCH repos/layer/harness/releases/21 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # a draft of a judged repository cut on a commit of the trunk whose CI passed, or with no workflow run, its
 # CI suspended
 pass	gh api -X PATCH repos/example/judged/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true

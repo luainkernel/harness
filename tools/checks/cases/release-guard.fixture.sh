@@ -11,10 +11,15 @@
 # which is ahead of the trunk; 7 on 7777..., one of whose workflow runs failed; 8 on 8888..., which has
 # none; 9 a draft tagged v0.1.1, which a ref of the repository holds already; 10 on aaaa..., one of whose
 # workflow runs has not ended; 11 on bbbb..., whose workflow runs GitHub refuses; 12 to 14 on cccc..., dddd... and
-# eeee..., which have none, and 15 as 8, tagged v0.1.4. The newest release is v0.1.1. A comment of the account cases on
-# 1111..., 7777..., 8888... and eeee... holds the line of a gate over that commit, one of another account does on
-# cccc..., and that on dddd... names 8888...; each commit but eeee... carries the agent-review status. A repository declares no harness.conf on its default branch but layer/harness, a gate, ungated/harness, a gate of none, example/declares, judged=yes,
-# example/undeclares, judged=no, and example/unread, whose lookup fails. A filter handed to --jq runs over what it prints.
+# eeee..., which have none, and 15 as 8, tagged v0.1.4; 16 and 17 as 8, tagged v0.2.0 and v1.0.0; 18 on ffff... and
+# 19 on 6666..., tagged v0.2.0, 20 and 21 as 18, tagged v1.0.0 and v0.1.2, none of them with a workflow run. The newest
+# release is v0.1.1. A comment of the account cases on 1111..., 6666..., 7777..., 8888..., eeee... and ffff... holds
+# the line of a gate over that commit, one of another account does on cccc..., and that on dddd... names 8888...;
+# the comment on 8888... holds the line of a suite over it too, and that on 6666... the one over 8888...; each commit
+# but eeee... carries the agent-review status. A repository declares no harness.conf on its default branch but
+# layer/harness, a gate and a suite, ungated/harness, a gate of none, unsuited/harness, a gate and a suite of none,
+# example/declares, judged=yes, example/undeclares, judged=no, and example/unread, whose lookup fails. A filter handed
+# to --jq runs over what it prints.
 #
 # Usage: bash tools/checks/cases/release-guard.fixture.sh <dir>
 
@@ -39,7 +44,8 @@ release() {
 	printf '{"draft": %s, "tag_name": "%s", "target_commitish": "%s"}\n' "$1" "$2" "$3"
 }
 case "$*" in
-	*repos/layer/harness/contents/.agents/harness.conf\ *) echo 'gate=^gates: passed at [0-9a-f]{40}$' ;;
+	*repos/layer/harness/contents/.agents/harness.conf\ *) printf 'gate=^gates: passed at [0-9a-f]{40}$\nsuite=^suite: passed at [0-9a-f]{40}$\n' ;;
+	*repos/unsuited/harness/contents/.agents/harness.conf\ *) printf 'gate=none\nsuite=none\n' ;;
 	*repos/ungated/harness/contents/.agents/harness.conf\ *) echo gate=none ;;
 	*repos/example/declares/contents/.agents/harness.conf\ *) echo judged=yes ;;
 	*repos/example/undeclares/contents/.agents/harness.conf\ *) echo judged=no ;;
@@ -59,14 +65,26 @@ case "$*" in
 	*/releases/13\ *) release true v0.1.2 dddddddddddddddddddddddddddddddddddddddd | filtered "$@" ;;
 	*/releases/14\ *) release true v0.1.2 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee | filtered "$@" ;;
 	*/releases/15\ *) release true v0.1.4 8888888888888888888888888888888888888888 | filtered "$@" ;;
+	*/releases/16\ *) release true v0.2.0 8888888888888888888888888888888888888888 | filtered "$@" ;;
+	*/releases/17\ *) release true v1.0.0 8888888888888888888888888888888888888888 | filtered "$@" ;;
+	*/releases/18\ *) release true v0.2.0 ffffffffffffffffffffffffffffffffffffffff | filtered "$@" ;;
+	*/releases/19\ *) release true v0.2.0 6666666666666666666666666666666666666666 | filtered "$@" ;;
+	*/releases/20\ *) release true v1.0.0 ffffffffffffffffffffffffffffffffffffffff | filtered "$@" ;;
+	*/releases/21\ *) release true v0.1.2 ffffffffffffffffffffffffffffffffffffffff | filtered "$@" ;;
 	*'repos/{owner}/{repo}/releases?per_page=100'*) echo '[{"tag_name": "v0.1.1", "draft": false}]' | filtered "$@" ;;
 	*'repos/{owner}/{repo}/compare/v0.1.1...'*) echo '{"status": "ahead"}' | filtered "$@" ;;
 	*/commits/eeee*/status\ *) echo '{"statuses": []}' | filtered "$@" ;;
 	*/commits/*/status\ *) echo '{"statuses": [{"context": "agent-review", "state": "success"}]}' | filtered "$@" ;;
 	api\ user\ *) echo cases ;;
-	*/commits/*/comments*) sha=${*#*/commits/} sha=${sha%%/*} login=cases
-		case $sha in cccc*) login=other ;; dddd*) sha=8888888888888888888888888888888888888888 ;; esac
-		printf '[{"user": {"login": "%s"}, "body": "The local gate:\\n\\ngates: passed at %s"}]\n' "$login" "$sha" | filtered "$@" ;;
+	*/commits/*/comments*) sha=${*#*/commits/} sha=${sha%%/*} login=cases suite=
+		case $sha in
+		cccc*) login=other ;;
+		dddd*) sha=8888888888888888888888888888888888888888 ;;
+		8888*) suite=$sha ;;
+		6666*) suite=8888888888888888888888888888888888888888 ;;
+		esac
+		printf '[{"user": {"login": "%s"}, "body": "The local gate:\\n\\ngates: passed at %s%s"}]\n' "$login" "$sha" \
+			"${suite:+\\nsuite: passed at $suite}" | filtered "$@" ;;
 	*/git/matching-refs/tags/v0.1.1\ *) echo '[{"ref": "refs/tags/v0.1.1"}, {"ref": "refs/tags/v0.1.10"}]' | filtered "$@" ;;
 	*/git/matching-refs/tags/*) echo '[]' | filtered "$@" ;;
 	api\ repos/*/*\ --jq\ .default_branch) echo master ;;
@@ -75,7 +93,7 @@ case "$*" in
 	*/actions/runs\?head_sha=aaaa*) echo '{"workflow_runs": [{"conclusion": "success"}, {"conclusion": null}]}' | filtered "$@" ;;
 	*/actions/runs\?head_sha=bbbb*) exit 1 ;;
 	*/actions/runs\?head_sha=7777*) echo '{"workflow_runs": [{"conclusion": "success"}, {"conclusion": "failure"}]}' | filtered "$@" ;;
-	*/actions/runs\?head_sha=8888*|*/actions/runs\?head_sha=[cde]*) echo '{"workflow_runs": []}' | filtered "$@" ;;
+	*/actions/runs\?head_sha=8888*|*/actions/runs\?head_sha=[cdef]*|*/actions/runs\?head_sha=6666*) echo '{"workflow_runs": []}' | filtered "$@" ;;
 	*/actions/runs\?head_sha=*) echo '{"workflow_runs": [{"conclusion": "success"}, {"conclusion": "skipped"}]}' | filtered "$@" ;;
 	*) exit 1 ;;
 esac

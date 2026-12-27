@@ -22,7 +22,9 @@
 # repository's default branch whose workflow runs did not fail, a repository with none passing (the release
 # skill, step 5). It asks for no agent-review status. A harness whose Actions starts no job publishes this way too,
 # only as the next version, cut on a commit with no workflow run that carries the agent-review status and a comment
-# that holds the line of the local gate it declares, or no comment where it declares none (gh_gated).
+# that holds the line its gate key matches, a line a gate key of none does not ask for and a key left out refuses,
+# and, for a minor or a major version, a comment that holds the line its suite key matches, which a suite key of none
+# or left out refuses (gh_gated).
 # Blocks (exit 2) such a write otherwise, or where GitHub, asked with the credential the command carries, does not
 # answer.
 
@@ -117,10 +119,13 @@ github() {
 
 # refuses the release <tag> of the harness <repo>, cut on the commit <sha> with no workflow run, unless <sha> carries
 # the agent-review status and a comment that holds the line of the local gate the harness.conf <declared> declares,
-# and <tag> is the next version after the newest release
+# for a <tag> that ends in .0 a comment that holds the line of its suite too, and <tag> is the next version after the
+# newest release
 ungated() {
 	GH_TOKEN=$token gh_reviewed "$1" "$3" || refuse "${3:0:9} carries no agent-review status"
 	GH_TOKEN=$token gh_gated "$1" "$3" "$4" || refuse "no comment on ${3:0:9} holds the line of a local gate $1 declares"
+	[[ $2 != *.0 ]] || GH_TOKEN=$token gh_gated "$1" "$3" "$4" suite ||
+		refuse "no comment on ${3:0:9} holds the line of a suite $1 declares, which $2, a minor or a major release, asks"
 	GH_TOKEN=$token GH_REPO=$1 bash "$(dirname "$0")/../release.sh" next "$2" "$3" || refuse "$2 is not the next release of $1"
 }
 
