@@ -24,10 +24,11 @@
 # command he runs with "! " runs outside every hook. The refusal is read by the words Claude Code and sudo open
 # it with, over the calls of the whole session and not a subagent's; a file the step shares with a refused call
 # passes it, one under /tmp or /dev aside, and so does a step written with a `<name>` placeholder.
-# The command a guard's own refusal has the person run, in the words "! <command> in Claude Code", passes whatever
-# its length, as that command alone in a fenced block, until a call of the session runs: a guard that refuses
-# every call, as one does over an empty mount, leaves the session no other way out. A refusal that repeats
-# those words from the call it refused names no command.
+# The command a guard's own refusal has the person run, in the words "! <command> in Claude Code" or "the person
+# runs <command> in a terminal, with no !", passes whatever its length, as that command alone in a fenced block, with
+# the ! in the first form and without it in the second, until a call of the session succeeds: a guard that refuses
+# every call leaves the session no other way out. A refusal that repeats those words from the call it refused names
+# no command.
 #
 # Usage: bash tools/checks/handoff.sh <file>...
 
@@ -108,26 +109,27 @@ step() {
 	status=1
 }
 
-# the command the last refusal of a guard has the person run, none once a call ran after it
+# the line the last refusal of a guard has the person run, "! " ahead of it where he runs it in Claude Code, none
+# once a call ran after it
 repair() {
-	local found id command
+	local found id words
 	[ -f "$DECISION_TRANSCRIPT" ] || return
 	found=$(grep -aF '"tool_result"' "$DECISION_TRANSCRIPT" | jq -Rnr --arg guard "$guard" '
 		reduce (inputs | fromjson? | .message.content[]? | select(.type? == "tool_result")) as $result (null;
 			if $result.is_error != true then null
 			else ($result.content | if type == "array" then map(.text? // "") | join("") else tostring end) as $text |
-				([$text | select(test($guard)) | match("! ([^!\n]+) in Claude Code"; "g").captures[0].string] | last) as $command |
-				if $command then "\($result.tool_use_id) \($command)" else . end end) // empty')
+				([$text | select(test($guard)) | match("! [^!\n]+ in Claude Code|the person runs [^!\n]+ in a terminal, with no !"; "g").string] | last) as $words |
+				if $words then "\($result.tool_use_id) \($words)" else . end end) // empty')
 	[ -n "$found" ] || return
-	id=${found%% *} command=${found#* }
+	id=${found%% *} words=${found#* }
 	grep -aF "\"$id\"" "$DECISION_TRANSCRIPT" | jq -Rr 'fromjson? | select(.type == "assistant") | .message.content[]? |
-		select(.type? == "tool_use") | .input | .. | strings' | grep -qF "! $command in Claude Code" ||
-		printf '%s\n' "$command"
+		select(.type? == "tool_use") | .input | .. | strings' | grep -qF "$words" ||
+		sed -E 's/^the person runs (.*) in a terminal, with no !$/\1/; s/^(! .*) in Claude Code$/\1/' <<< "$words"
 }
 
-# stdin with the line "! <command>" emptied where it is alone in a fenced block, each other line at its number
+# stdin with the line <handed> emptied where it is alone in a fenced block, each other line at its number
 without() {
-	command=$1 awk '
+	handed=$1 awk '
 		{ line[NR] = $0 }
 		# a line with text after its backticks closes no block
 		(fenced ? /^[[:space:]]*(````*|~~~~*)[[:space:]]*$/ : /^[[:space:]]*(```[^`]*$|~~~)/) {
@@ -138,7 +140,7 @@ without() {
 		fenced && NF {
 			filled++
 			gsub(/^[[:space:]]+|[[:space:]]+$/, "")
-			if ($0 == "! " ENVIRON["command"]) lone = NR
+			if ($0 == ENVIRON["handed"]) lone = NR
 		}
 		END { for (i = 1; i <= NR; i++) print line[i] }'
 }
@@ -156,7 +158,7 @@ for file in "$@"; do
 		echo "$file: hands the maintainer a command to copy; write it to a script under /tmp and give him the line that runs it, ! bash /tmp/<name>.sh"
 		status=1
 	fi
-	bash "$(dirname "$(readlink -f "$0")")/handoff-copy.sh" "$file" || status=1
+	bash "$(dirname "$(readlink -f "$0")")/handoff-copy.sh" - "$file" <<< "$text" || status=1
 	while IFS= read -r command; do
 		step "$command" <<< "$command"
 	done < <(sed -nE 's/^([[:space:]>*+-]|[0-9]+[.)])*! //p' <<< "$text"

@@ -16,15 +16,18 @@
 # reads, and a layer whose project keeps no other rule of a step handed over runs it alone.
 #
 # Usage: bash tools/checks/handoff-copy.sh <file>...
+#        bash tools/checks/handoff-copy.sh - <name>    reads the standard input, and names it <name>
 
 WIDTH=100
 # the programs whose name opens a command in a block that says no language, where a long line may be output
 SHELL_WORDS='sudo|ssh|curl|wget|git|gh|docker|podman|kubectl|make|cd|bash|sh|cat|cp|mv|rm|ln|tar|find|grep|sed|awk|jq|npm|npx|pip3?|python3?|systemctl|journalctl|apt|export|env|echo|tee|claude|lunatik|modprobe|insmod|bpftool|ip|nft'
 
 status=0
+name=
+[ "$1" = - ] && { name=$2; set -- /dev/stdin; }
 for file in "$@"; do
-	[ -f "$file" ] || continue
-	copied=$(at="$file:" awk -v width=$WIDTH -v programs="^($SHELL_WORDS)\$" '
+	[ -n "$name" ] || [ -f "$file" ] || continue
+	copied=$(at="${name:-$file}:" awk -v width=$WIDTH -v programs="^($SHELL_WORDS)\$" '
 		function found(said, why) { return ENVIRON["at"] NR ": hands the maintainer " said ", which " why }
 		function block_end() { if (lone != "" && filled > 1) print lone; lone = ""; filled = 0 }
 		# a line of backticks that closes on itself is a code span, and one with text after them closes no block

@@ -100,6 +100,19 @@ fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force su
 fails	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```\n\nThen:\n\n```\n! make\n```
 # env: DECISION_TRANSCRIPT=blocks.jsonl
 silent	The mount is broken:\n\n```\n! git -C . submodule update --init --force sub && git submodule update --init --recursive\n```
+# the command a guard's refusal names passes past the 100 characters handoff-copy.sh allows too, with its ! where
+# the refusal gives it for Claude Code and without one where it gives it for a terminal, and fails in the other
+# form, with more or less in it, or where no refusal of the session names it
+# env: DECISION_TRANSCRIPT=long.jsonl
+silent	The mount is broken:\n\n```\n! git -C vendor/harness submodule update --init --force nested && git submodule update --init --recursive -- vendor\n```
+fails	The mount is broken:\n\n```\ngit -C vendor/harness submodule update --init --force nested && git submodule update --init --recursive -- vendor\n```
+fails	The mount is broken:\n\n```\n! git -C vendor/harness submodule update --init --force nested && git submodule update --init --recursive -- vendor/x\n```
+# env: DECISION_TRANSCRIPT=terminal.jsonl
+silent	The mount is broken:\n\n```\nmv '/srv/handoff-cases/checkout/.git/modules/vendor/harness' '/srv/handoff-cases/checkout/.git/modules/vendor/harness.damaged'\n```
+fails	The mount is broken:\n\n```\n! mv '/srv/handoff-cases/checkout/.git/modules/vendor/harness' '/srv/handoff-cases/checkout/.git/modules/vendor/harness.damaged'\n```
+fails	The mount is broken:\n\n```\nmv '/srv/handoff-cases/checkout/.git/modules/vendor/harness' '/srv/handoff-cases/checkout/.git/modules/vendor/harness.damaged' && make\n```
+# env: DECISION_TRANSCRIPT=refused.jsonl
+fails	The mount is broken:\n\n```\nmv '/srv/handoff-cases/checkout/.git/modules/vendor/harness' '/srv/handoff-cases/checkout/.git/modules/vendor/harness.damaged'\n```
 # a call that ran since leaves no guard refusing each one, and words the refused call held or a
 # failed command printed are no guard's
 # env: DECISION_TRANSCRIPT=repaired.jsonl
