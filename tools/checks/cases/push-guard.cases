@@ -476,6 +476,23 @@ pass	git -C aliased st
 pass	git -C aliased loop1
 pass	git -C aliased status
 pass	git -C feature p origin b
+# and as the command key of a subsection, which git 2.54 reads: its name in its own case, of any character
+block	git -C aliased sp origin b
+block	git -C aliased 'Sub Name' origin b
+block	git -C aliased via
+block	git -C aliased config alias.r sp && git -C aliased r origin HEAD:master
+block	git -C aliased sci -m x; git -C aliased push origin b
+block	git -C aliased c+ -m x; git -C aliased push origin b
+block	git -C aliased sco master && git -C aliased push origin HEAD
+# alias..<name>, under an empty subsection, is read as alias.<name>. A name set both as alias.<name> and as
+# alias.<name>.command is blocked where either runs push: git before 2.54 runs the first, 2.54 the one it reads last
+block	git -C aliased e origin b
+block	git -C aliased ps origin b
+block	git -C aliased sc origin b
+pass	git -C aliased 'sub name' origin b
+pass	git -C aliased sst
+pass	git -C aliased sci -m x && git -C aliased push origin b
+pass	git -C aliased sco other && git -C aliased push origin HEAD
 # one the call writes, with git config or a clone's -c, and a word an include the call writes may alias
 block	git config alias.p push && git p origin HEAD:master
 block	git config alias.p "push origin HEAD:master" && git p

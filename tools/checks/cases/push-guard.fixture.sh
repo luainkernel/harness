@@ -12,7 +12,10 @@
 # <dir>/mapped, upstream, tracking, matching, mirror and patterned are on a branch b whose configuration
 # maps a push onto the trunk. <dir>/aliased is on a branch b too, and its configuration defines aliases: p, q
 # and s run push, s in a shell, ci and cm run commit, co and trunk run checkout, home runs it in a shell, st
-# runs status, lg runs log in a shell, and loop1 and loop2 name each other.
+# runs status, lg runs log in a shell, and loop1 and loop2 name each other. Its configuration also holds aliases
+# as the command key of a subsection: sp and 'Sub Name' run push, sci and c+ commit, sco checkout and sst status.
+# via runs sp, e runs push under an empty subsection, and ps and sc are each written in both forms, push in one
+# and status in the other.
 #
 # Usage: bash tools/checks/cases/push-guard.fixture.sh <dir>
 
@@ -38,6 +41,30 @@ git init -q -b b aliased && git -C aliased config alias.p push && git -C aliased
 	git -C aliased config alias.ci commit && git -C aliased config alias.cm 'ci -a' &&
 	git -C aliased config alias.co checkout && git -C aliased config alias.trunk 'co master' &&
 	git -C aliased config alias.home '!git checkout master' && git -C aliased config alias.lg '!git log'
+cat >> aliased/.git/config <<'CONFIG' || exit 1
+[alias "sp"]
+	command = push
+[alias "Sub Name"]
+	command = push
+[alias "sci"]
+	command = commit
+[alias "c+"]
+	command = commit
+[alias "sco"]
+	command = checkout
+[alias "sst"]
+	command = status
+[alias ""]
+	e = push
+[alias]
+	via = sp origin
+	ps = push
+	sc = status
+[alias "ps"]
+	command = status
+[alias "sc"]
+	command = push
+CONFIG
 
 # <dir>/a"b\tc, on a branch that is not the trunk with a rebase in progress, under a name that holds a double
 # quote and a backslash
