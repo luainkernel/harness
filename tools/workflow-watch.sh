@@ -5,7 +5,7 @@
 #
 # Watches workflow runs for the session that launched them, as a Monitor's command: a line naming
 # the agents each run has running as the watch starts, one when an agent of a run starts, returns or
-# fails, read from the run's journal.jsonl, and one when the run has written nothing for IDLE
+# fails, read from the run's newest journal.jsonl, and one when the run has written nothing for IDLE
 # seconds, naming each agent still running and the last entry of its log, so a request the provider
 # never answered (`api-request`) reads apart from a command that waits on the host
 # (`assistant Bash`). The journal has no line for the end of a run: the workflow's own notification
@@ -44,7 +44,9 @@ running() {
 
 dirs=()
 for run in "$@"; do
-	dir=$(find "$projects" -maxdepth 5 -type d -path '*/subagents/workflows/*' -name "$run" -exec test -f '{}/journal.jsonl' \; -print -quit)
+	# a run resumed in another session leaves its older journal in the one that launched it
+	dir=$(find "$projects" -maxdepth 6 -path "*/subagents/workflows/$run/journal.jsonl" -printf '%T@ %h\n' |
+		sort -rn | sed -n '1s/^[^ ]* //p')
 	[ -n "$dir" ] || { echo "workflow-watch: no journal for $run" >&2; exit 2; }
 	dirs+=("$dir")
 done
