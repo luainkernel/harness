@@ -384,7 +384,7 @@ is refused.
   whose `sha` is the commit the merge put on the trunk (the merged skill, sections 0 and 5).
 - `delete-branch` deletes a merged branch on GitHub, or the branch of a pull request the posting
   account opened and closed unmerged, and only where its tip is the head the pull request merged or
-  closed with (the merged skill, section 4).
+  closed with and no open pull request has it as its head or its base (the merged skill, section 4).
 - `release-publish` publishes a draft release of a judged repository under its tag, made the latest,
   only where `checks/release-guard.sh` passes the write, and prints the tag and the release's page (the
   release skill, step 5).

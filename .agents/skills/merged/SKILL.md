@@ -140,7 +140,8 @@ checkout, unless a worktree holds it checked out:
     git branch -D <head.ref>
 
 The `delete-branch` route deletes the branch on GitHub only where its tip is the head the pull request
-merged with, and runs as the `merge` route does, a command of its own by its absolute path in the
+merged with and no open pull request has it as its head or its base, and runs as the `merge` route does, a
+command of its own by its absolute path in the
 checkout sessions start in, under the same `permissions.allow` rule: the auto mode
 classifier refuses the session's own `git push --delete` of a branch no autoMode rule names, and the
 delete is the session's, never a script handed to the maintainer. Its commits are on master under new
