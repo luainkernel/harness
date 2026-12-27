@@ -49,8 +49,17 @@ mechanism='^\+((static |extern )?(inline |noinline )?[A-Za-z_][A-Za-z0-9_ ]*[ *]
 
 status=0
 
+# what the commit <commit> changes in the C files, printed the same whatever the developer or the repository sets
+# to colour, convert or hide a diff, with the options <option>...
+shown() {
+	local commit=$1
+	shift
+	GIT_DIFF_OPTS= git show --format= --no-color --no-ext-diff --no-textconv --text --inter-hunk-context=0 "$@" \
+		"$commit" -- '*.c' '*.h'
+}
+
 for commit in $(git rev-list --no-walk "${@:-HEAD}"); do
-	added=$(git show --format= --unified=0 "$commit" -- '*.c' '*.h' | grep -E '^\+[^+]' || true)
+	added=$(shown "$commit" --unified=0 | grep -E '^\+[^+]' || true)
 	[ -n "$added" ] || continue
 	grep -qE "$mechanism" <<< "$added" || continue
 	body=$(git show -s --format=%B "$commit")
@@ -84,7 +93,7 @@ for commit in $(git rev-list --no-walk "${@:-HEAD}"); do
 		printf '%s "%s" adds %s beside %s, which records that itself: %s\n' \
 			"${commit:0:9}" "$subject" "${field#+	}" "$(sed -E 's/^[-+ ]?\t//; s/ [a-z_]+;$//' <<< "$node")" "$says"
 		status=1
-	done < <(git show --format= -U6 "$commit" -- '*.c' '*.h' | awk -v states="$states" -v nodes="$nodes" '
+	done < <(shown "$commit" -U6 | awk -v states="$states" -v nodes="$nodes" '
 		function flush() { if (field != "" && node != "") print field "|" node; field = ""; node = "" }
 		/^@@/ { flush(); next }
 		$0 ~ states { field = $0 }
