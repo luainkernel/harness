@@ -280,6 +280,7 @@ home=$'/\x68ome/u/notes'
 printf 'The probe reads %s\n' "$home" > leak.title
 printf 'The probe reads a path\n' > plain.title
 jq -n --arg home "$home" '{title: "The probe reads \($home)"}' > leak-title.json
+jq -n --arg home "$home" '{title: "5.3", description: "The probe reads \($home)"}' > leak-milestone.json
 jq -n '{title: "The probe reads a path"}' > plain-title.json
 jq -n --rawfile body new.md '{title: "ring: a wake is dropped", body: $body, labels: ["severity: low"]}' > taken.json
 printf 'ring: a wake is dropped\n' > taken.title
