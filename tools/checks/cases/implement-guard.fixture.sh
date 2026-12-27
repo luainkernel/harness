@@ -78,3 +78,76 @@ seq 20 | sed 's/^/-- /' >> run/lib/daemon.lua && git -C run add lib/daemon.lua &
 seq 11 | sed 's/^/-- /' >> redesign/lib/daemon.lua && seq 10 | sed 's/^/-- /' > redesign/tests/daemon.lua &&
 	git -C redesign add lib tests || exit 1
 
+# checkouts of the harness, with the origin of the checkout the guard runs from and no .agents/harness.conf:
+#   harness-code/       a script staged
+#   harness-hooks/      a hook staged
+#   harness-workflows/  a workflow of a skill staged
+#   harness-actions/    a workflow of the CI staged
+#   harness-rest/       a document, a skill, the settings, a case's fixture and two runners of cases staged
+#   harness-lesson/     100 lines of a script staged, and a file of cases
+#   harness-big/        101 lines of a script staged
+# repositories of another origin:
+#   layer/              its .agents/harness.conf says layer=yes; a check staged
+#   layer-own/          a layer whose code key names lib/; a file of lib/ and a script of tools/ staged
+#   foreign/            neither the harness nor a layer; a script staged
+#   session/            a project whose code key names lib/, with a script of its own tools/ staged, that mounts
+#                       the harness, cloned from mount-origin/, at harness/; a script is staged in the mount and
+#                       in a worktree of it, scratch/wt/h
+# session.sh, which a case sets as BASH_ENV, makes git answer session/ as the superproject of the checkout the
+# guard runs from, as it does where the guard runs from a project's mount
+root=$(cd "$cases/../../.." && pwd)
+origin=$(git -C "$root" remote get-url origin) || exit 1
+harness() {
+	git init -q -b master "$1" && git -C "$1" remote add origin "${2:-$origin}" && mkdir "$1/tools" &&
+		echo 'exit 0' > "$1/tools/x.sh" && git -C "$1" add tools && git -C "$1" commit -q -m base || exit 1
+}
+for tree in harness-code harness-lesson harness-big; do
+	harness $tree
+done
+echo 'exit 1' >> harness-code/tools/x.sh && git -C harness-code add tools || exit 1
+seq 100 | sed 's/^/# /' >> harness-lesson/tools/x.sh && mkdir -p harness-lesson/tools/checks/cases &&
+	seq 90 > harness-lesson/tools/checks/cases/x.cases && git -C harness-lesson add tools || exit 1
+seq 101 | sed 's/^/# /' >> harness-big/tools/x.sh && git -C harness-big add tools || exit 1
+for code in hooks:.claude/hooks/on-x.sh workflows:.agents/skills/s/x.js actions:.github/workflows/x.yml; do
+	tree=harness-${code%%:*} path=${code#*:}
+	harness $tree
+	mkdir -p "$tree/${path%/*}" && echo 'exit 0' > "$tree/$path" && git -C $tree add "$path" || exit 1
+done
+harness harness-rest
+mkdir -p harness-rest/tools/checks/cases harness-rest/.agents/skills/s harness-rest/.claude &&
+	echo '# Checks' > harness-rest/tools/checks.md && echo '# S' > harness-rest/.agents/skills/s/SKILL.md &&
+	echo '{}' > harness-rest/.claude/settings.json && echo 'exit 0' > harness-rest/tools/checks/cases/x.fixture.sh &&
+	echo 'exit 0' > harness-rest/tools/implement-test.sh && echo 'exit 0' > harness-rest/tools/checks/usage-cases.sh &&
+	git -C harness-rest add . || exit 1
+harness layer https://github.com/example/layer
+mkdir layer/.agents layer/tools/checks && echo layer=yes > layer/.agents/harness.conf &&
+	echo 'exit 0' > layer/tools/checks/y.sh && git -C layer add tools/checks || exit 1
+harness layer-own https://github.com/example/layer
+mkdir layer-own/.agents layer-own/lib && printf 'layer=yes\ncode=^lib/\n' > layer-own/.agents/harness.conf &&
+	echo 'exit 0' > layer-own/lib/a.sh && git -C layer-own add lib || exit 1
+echo 'exit 1' >> layer-own/tools/x.sh && git -C layer-own add tools || exit 1
+harness foreign https://github.com/example/foreign
+echo 'exit 1' >> foreign/tools/x.sh && git -C foreign add tools || exit 1
+harness mount-origin
+git init -q -b master session && git -C session remote add origin https://github.com/example/session &&
+	git -C session -c protocol.file.allow=always submodule add -q "$PWD/mount-origin" harness &&
+	git -C session/harness remote set-url origin "$origin" && mkdir session/.agents &&
+	printf 'code=^lib/\n' > session/.agents/harness.conf && git -C session add .agents &&
+	git -C session commit -q -m base && git -C session/harness worktree add -q --detach "$PWD/session/scratch/wt/h" || exit 1
+for tree in session/harness session/scratch/wt/h; do
+	echo 'exit 1' >> $tree/tools/x.sh && git -C $tree add tools || exit 1
+done
+mkdir session/tools && echo 'exit 0' > session/tools/y.sh && git -C session add tools || exit 1
+{
+	printf 'cases_harness=%s\ncases_session=%s\n' "$root" "$PWD/session"
+	cat <<'SESSION'
+git() {
+	if [ "$*" = "-C $cases_harness rev-parse --show-superproject-working-tree" ]; then
+		printf '%s\n' "$cases_session"
+	else
+		command git "$@"
+	fi
+}
+SESSION
+} > session.sh
+
