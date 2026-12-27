@@ -11,6 +11,8 @@
 # In C and Lua, a comment inside code is one line, and one statement carries one comment, above it or on its
 # line; a braceless if and the line under it are one statement. A comment worded "not <call>" or "<call> would"
 # names a call the code does not make, and is reported unless it says "<the call made> instead of <the other>".
+# One that opens on "<call> instead of" is reported where neither its line nor, for a comment alone on its
+# line, the line under it holds that call. In all these wordings, <call> is a name that ends in "()" or "_<word>".
 #
 # In C, a comment inside a function goes beside its line where it fits there, but one that gives the range of kernels
 # the line serves. An internal static inline helper and a function's signature line carry no comment. One above
@@ -57,7 +59,10 @@ for file in "$@"; do
 	[ -f "$file" ] || continue
 
 	file="$file" awk -v lang="$lang" -v width="$width" "$comment_awk"'
-	BEGIN { file = ENVIRON["file"] }
+	BEGIN {
+		file = ENVIRON["file"]
+		away = "opens on a call that is not on its line, or under it where the comment stands alone; put it beside the call, or directly above it"
+	}
 	function flag(n, why) { printf "%s:%d: %s\n", file, n, why; found = 1 }
 	function text(s,    at) {
 		# the comment on this line, lowercased, or "" when the line carries none
@@ -81,6 +86,14 @@ for file in "$@"; do
 		return s ~ /^[[:space:]]*#/
 	}
 	function incode() { return lang == "c" ? depth > 0 : seen_code }
+	function bare(s,    at, rest) {	# the line, lowercased and padded, without its comment and strings
+		if ((at = comment(s))) {
+			rest = substr(s, at); s = substr(s, 1, at - 1)
+			if (rest ~ /^\/\*/ && match(rest, /\*\//)) s = s substr(rest, RSTART + 2)
+		}
+		gsub("\"([^\"\\\\]|\\\\.)*\"|\047([^\047\\\\]|\\\\.)*\047|\\[=*\\[[^]]*\\]=*\\]", "", s)
+		return " " tolower(s) " "
+	}
 	{
 		line = $0
 		t = text(line)
@@ -116,6 +129,20 @@ for file in "$@"; do
 				flag(NR, "a comment line past " width " columns inside code; one reason, in words that fit the line")
 		}
 
+		# a comment that opens on "<call> instead of" sits on the line of that call, or alone directly above it
+		if (owed != "" && bare(line) !~ owed) { flag(NR - 1, away); stray = NR - 1 }
+		owed = ""
+		if (lang != "sh" && (seen_code || !whole(line)) && t != "" && match(t, "^ *" call " instead of")) {
+			name = substr(t, 1, RLENGTH)
+			gsub(/^ *|(\(\))? instead of$/, "", name)
+			gsub(/\./, "[.]", name)
+			whose = "[^a-z0-9_]" name "[^a-z0-9_]"
+			if (bare(line) !~ whose) {
+				if (bare(line) ~ /^[[:space:]]*$/) owed = whose
+				else flag(NR, away)
+			}
+		}
+
 		# one comment per statement
 		if (lang == "c" || lang == "lua") {
 			trailing = t != "" && !whole(line)
@@ -124,7 +151,7 @@ for file in "$@"; do
 				flag(NR, "two comments on one statement, above it and on its line; one reason, at the site that needs it")
 			cond = "^[[:space:]]*(\\}[[:space:]]*)?(else[[:space:]]+)?(if|while)[[:space:]]*\\("
 			braceless = lang == "c" && line ~ cond && line !~ /[{;][[:space:]]*$/ && lone == NR - 1 ? NR : 0
-			if (lang == "c" && lone == NR - 1 && above && incode() && t == "" && line !~ /^[[:space:]]*([}#]|$)|:[[:space:]]*$/ && length(line) + size <= width)
+			if (lang == "c" && lone == NR - 1 && lone != stray && above && incode() && t == "" && line !~ /^[[:space:]]*([}#]|$)|:[[:space:]]*$/ && length(line) + size <= width)
 				flag(lone, "a comment above a line it fits beside; put it on the line")
 			above = line ~ /^[[:space:]]*\/\*/ && t !~ release	# the range a line serves goes above it
 			size = length(line) - match(line, /[^[:space:]]/) + 2

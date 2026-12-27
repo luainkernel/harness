@@ -26,7 +26,8 @@ paths:
 * A comment is read by someone who has that line and the code around it and nothing else: each thing it
   names is a name that code carries, no label the writer coined, and its reason says what runs and what
   that would break. A line that moves takes its comment rewritten against what it now sits beside.
-* A comment about a specific call goes on that call's line, not above the function signature, and
+* A comment about a specific call goes on that call's line, or, where it does not fit there, directly above the
+  call, on no other line of the statement (`comment-style.sh`) and not above the function signature, and
   the call is the one the fact is about: `%pe keeps the sign` is about the `snprintf` that formats
   the errno, and the `buf + 1` on the line below reads on from it; put on the `lua_pushstring`
   instead, it reads as a note about pushing a string.
