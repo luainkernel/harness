@@ -18,6 +18,7 @@
 #              own; link links a rule to the mount
 #   grows, grows-new, shrinks, removes  list review-pr: the change appends a line to its SKILL.md, adds a
 #              file to its directory, drops a line from SKILL.md, deletes SKILL.md
+#   undiffed-grows, undiffed-shrinks  grows and shrinks, whose attributes mark a Markdown file -diff
 #   key-added, key-both, key-first, key-shrunk  the change adds a name to the key that the layer does not
 #              carry, adds a file with its name, introduces the key over what the layer carries at HEAD,
 #              and drops a file with its name
@@ -123,6 +124,9 @@ layer key-first layer=yes yes .agents/skills/review-pr/SKILL.md tools/checks/foo
 printf 'layer=yes\nconverging=.agents/skills/review-pr tools/checks/foo.sh\n' > key-first/.agents/harness.conf
 for name in grows grows-new shrinks removes key-added key-both key-shrunk key-first; do
 	git -C "$name" add -A -- . ':(exclude)harness' || exit 1
+done
+for name in grows shrinks; do
+	cp -r "$name" "undiffed-$name" && echo '*.md -diff' > "undiffed-$name/.git/info/attributes" || exit 1
 done
 
 

@@ -26,6 +26,9 @@ fails	grows
 fails	grows-new
 silent	shrinks
 silent	removes
+# the lines of a listed file count the same where its attributes hide its diff
+fails	undiffed-grows
+silent	undiffed-shrinks
 # a name added to the key that the layer carries nothing under, one added with the file it names, and the key that opens over what the layer carries at its commit
 fails	key-added
 fails	key-both

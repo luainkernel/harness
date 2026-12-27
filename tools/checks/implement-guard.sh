@@ -27,6 +27,7 @@
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+. "$(dirname "$0")/added.sh"
 
 case "$(command_words "$input")" in
 	*"git "*commit*) ;;
@@ -50,9 +51,9 @@ changed() {
 	mapfile -t paths
 	mapfile -t fresh < <(printf '%s\n' "${paths[@]}" | grep -xF -- "$2")
 	{
-		git -C "$1" --literal-pathspecs diff --cached --numstat --no-renames -- "${paths[@]}"
+		GIT_LITERAL_PATHSPECS=1 difflines "$1" --cached -- "${paths[@]}"
 		[ ${#fresh[@]} -eq 0 ] || {
-			git -C "$1" --literal-pathspecs diff --numstat --no-renames -- "${fresh[@]}"
+			GIT_LITERAL_PATHSPECS=1 difflines "$1" -- "${fresh[@]}"
 			git -C "$1" --literal-pathspecs ls-files -o --exclude-standard -z -- "${fresh[@]}" |
 				(cd "$1" && xargs -0 -r cat --) | awk 'END { print NR, 0 }'
 		}
