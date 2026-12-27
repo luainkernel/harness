@@ -18,3 +18,20 @@ pass	{"scriptPath":"review-pr/review.js","args":{"pr":7}}
 # a launch by name hands the hook no script, and a file the args name is no script
 pass	{"name":"review-pr","args":{"pr":7}}
 pass	{"script":"return args.files","args":{"files":[".agents/skills/review-pr/review.js"]}}
+# an issue is launched where it is assigned to the account the session writes with, another person's on the
+# maintainer's words alone (luainkernel/harness#473)
+# gh user: lneto
+# gh repos/o/r/issues/1: lneto
+# gh repos/o/r/issues/2: other
+# gh repos/o/r/issues/3: other\nLneto
+# gh repos/o/r/issues/4: \n
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":1}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":2}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":2,"assigned":" "}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":2,"assigned":"pode implementar a 2"}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":3}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":4}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":4,"assigned":"pode implementar a 4"}}
+# one GitHub does not answer passes, and a review of the issue's pull request launches nothing on it
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":5}}
+pass	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","issue":2}}
