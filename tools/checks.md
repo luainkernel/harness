@@ -123,7 +123,7 @@ its hooks too, from the workspace's top:
 - `commands-test.sh`: Holds each guard that sources tools/checks/commands.sh to refusing the call, exit 2, where its awk writes to its standard error, which no case of tools/checks/cases/ can build, since a case runs the awk of the host
 - `commands.sh`: Sourced by the command guards: what a tool command runs, read from the raw hook input, which embeds the command verbatim
 - `comment-siblings.sh`: Names a comment a change adds to one definition of a block whose other definitions carry none: a run of #define lines, the members of a struct or a union, or a run of Lua `local NAME <const>` lines
-- `comment-style.sh`: The comment rules of .agents/rules/comments.md read over C, Lua and shell alike: a comment describes the present, not the history
+- `comment-style.sh`: The comment rules of .agents/rules/comments.md that a read of the line can check, over C, Lua and shell: a comment describes the present, not the history
 - `comment.sh`: Sourced by the file checks that read a line's comment, whose awk program $comment_awk opens: comment(s) is where the comment of a line of the awk variable lang, c, lua or sh, opens outside the strings that open on the line, or 0 when it carries none
 - `context-budget.sh`: Holds to a ceiling of bytes the sum of what a session of the checkout <dir> loads before its first turn, and again on every request
 - `context.sh`: Names a session's transcript whose last request carried 300k tokens of context or more, or the limit the second argument names, what the request read from the cache, wrote to it and took uncached: every request past that carries all of it again, and a thread cleared at a boundary carries none

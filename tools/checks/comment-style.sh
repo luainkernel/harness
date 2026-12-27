@@ -3,23 +3,26 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# The comment rules of .agents/rules/comments.md read over C, Lua
-# and shell alike: a comment describes the present, not the history; a release it
-# names is the range the code serves, above the entry it applies to; it says why
-# the code is what it is, not what would happen if something changed; inside code
-# it is one line; and it does not push the line past the tree's width. In C, an
-# internal static inline helper and a function's signature line carry none; in all
-# three, no comment names the file or function that reads a value. A comment above
-# an internal function-like macro, a predicate among them, is named too: the rule
-# allows the one reason its name and expansion cannot give. What each arm of it reads is the commit
-# body's to say. In C and Lua, one statement carries one comment, above it or on its line. The file
-# header, LDoc blocks and doc-only comments are outside the rules; so are the
-# unindented notes between Lua functions, and a shell script's narrative, which
-# the Tests rules ask for. A braceless if and the line under it are one statement, and a comment opens at the
-# first opener outside the strings of its line (comment.sh).
+# The comment rules of .agents/rules/comments.md that a read of the line can check, over C, Lua and shell: a
+# comment describes the present, not the history; a release it names is the range the code serves, above the
+# entry it applies to; it says why the code is what it is, not what would happen if something changed; it does
+# not push the line past the width; and it does not name the file or function that reads a value.
 #
-# A comment on a condition that says what it tests is a predicate not named yet, which no read of the line
-# tells from one that gives the branch its reason, so the review reads each.
+# In C and Lua, a comment inside code is one line, and one statement carries one comment, above it or on its
+# line; a braceless if and the line under it are one statement. A comment worded "not <call>" or "<call> would"
+# names a call the code does not make, and is reported unless it says "<the call made> instead of <the other>".
+#
+# In C, a comment inside a function goes beside its line where it fits there, but one that gives the range of kernels
+# the line serves. An internal static inline helper and a function's signature line carry no comment. One above
+# an internal function-like macro is reported for the reader to judge: it may give the one reason the macro's
+# name and expansion cannot.
+#
+# The file header, LDoc blocks and doc-only comments are outside the rules, and the one-line rule leaves out the
+# unindented notes between Lua functions and every shell comment. A comment opens at the first opener outside the
+# strings of its line (comment.sh).
+#
+# Not checked: a comment that says what a condition tests, where the condition should be a named predicate. No
+# read of the line tells it from one that gives the branch its reason, so that is left to the review.
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Prints
 # one finding per line and exits 1 when there are any; files outside its scope
@@ -104,8 +107,11 @@ for file in "$@"; do
 			reader = "(read|used|called|consumed) by (the )?([a-z0-9_./-]*\\.(lua|sh|c|h)|[a-z0-9_]+\\(\\))"
 			if (seen_code && t ~ reader)
 				flag(NR, "names who reads it; the reader is the code, and the list rots with the next one")
+			call = "[a-z_][a-z0-9_.:]*(_[a-z0-9_]+|\\(\\))"
+			if (lang != "sh" && incode() && (t ~ "^ *not " call || t ~ call " (here )?would ") && t !~ /instead of/)
+				flag(NR, "names a call the code does not make and not the choice; open on it, \"<the call made> instead of <the other>: <reason>\"")
 			if (!whole(line) && length(line) > width)
-				flag(NR, "trailing comment past " width " columns; one reason, and if it still does not fit, on its own line above the code, not cut until it fits")
+				flag(NR, "trailing comment past " width " columns; keep the problem itself, not how the code gets to it, and if that still does not fit, on its own line above the code")
 			else if (whole(line) && (lang == "c" ? depth > 0 : line ~ /^[[:space:]]/) && length(line) > width)
 				flag(NR, "a comment line past " width " columns inside code; one reason, in words that fit the line")
 		}
@@ -118,6 +124,10 @@ for file in "$@"; do
 				flag(NR, "two comments on one statement, above it and on its line; one reason, at the site that needs it")
 			cond = "^[[:space:]]*(\\}[[:space:]]*)?(else[[:space:]]+)?(if|while)[[:space:]]*\\("
 			braceless = lang == "c" && line ~ cond && line !~ /[{;][[:space:]]*$/ && lone == NR - 1 ? NR : 0
+			if (lang == "c" && lone == NR - 1 && above && incode() && t == "" && line !~ /^[[:space:]]*([}#]|$)|:[[:space:]]*$/ && length(line) + size <= width)
+				flag(lone, "a comment above a line it fits beside; put it on the line")
+			above = line ~ /^[[:space:]]*\/\*/ && t !~ release	# the range a line serves goes above it
+			size = length(line) - match(line, /[^[:space:]]/) + 2
 			lone = whole(line) && t != "" && (lang == "lua" || line ~ /\*\/[[:space:]]*$/) && line !~ /\*\*/ ? NR : 0
 		}
 
