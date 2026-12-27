@@ -7,7 +7,8 @@
 # layer's own among them.
 
 # the lines of <file> with each line that <held> holds blank, so a line keeps its number, where a line that
-# <held> holds once clears one copy. With the argument call, <file> is the text of a shell command that passes
+# <held> holds once clears one copy. The line of a code fence stays, held or not, since a check reads by it
+# whether an added line is code. With the argument call, <file> is the text of a shell command that passes
 # the body inline, so a line that <held> holds may end in the quote of its text and what follows it there: a
 # flag, a number, a redirection, or an operator and the next command
 unheld() {
@@ -19,7 +20,7 @@ unheld() {
 		for (i = 2; call && !(held[line] > 0) && i <= length($0); i++)
 			if (substr($0, i) ~ /^["\047]([ \t]+[-0-9]|[ \t]*([;&|<>)]|$))/)
 				line = substr($0, 1, i - 1)
-		print (held[line]-- > 0 ? "" : $0)
+		print (held[line]-- > 0 && line !~ /^[ \t]*(```|~~~)/ ? "" : $0)
 	}' "$1" "$2"
 }
 

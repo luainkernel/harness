@@ -247,7 +247,8 @@ reading of the shapes, for your step 2, and what it read:
 ${JSON.stringify({ shapes: groomed.shapes, sources: groomed.sources }, null, 2)}
 `
 
-const LEAVE = `goes in findings_left with a body that can be filed as it stands, its severity the label
+const LEAVE = `goes in findings_left with a body that can be filed as it stands${keeps('solution') ? `, with
+no fix, which an issue leaves to whoever implements it` : ''}, its severity the label
 ${H}.agents/skills/review-pr/process.md "Findings" names, read against the contract the entry quotes, and its
 home the open issue it belongs to, where one exists; nothing is left in prose alone.`
 

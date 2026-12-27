@@ -50,7 +50,7 @@
 # that JSON twice; a file of one newline, one of blanks, tabs and line ends, the JSON whose body is a newline,
 # null and a line of text; for gh api's other endpoints, a JSON array of labels, a workflow dispatch whose inputs
 # name a title and a gist. The gh on stub/ answers the .agents/harness.conf of example/titled, which replaces the decision,
-# title and merge conventions, and titled/ is a clone of it carrying that file, and those of example/footed, which
+# title, merge and solution conventions, and titled/ is a clone of it carrying that file, and those of example/footed, which
 # replaces footer, and example/formed, body, footed/ and formed/ their clones; the gh on once/ answers that of
 # example/once, a repository the conf lists too, at its first call alone. Beside them bodies with a footer, with
 # five paragraphs, an em dash, a Test plan section and a session link. For a merge, the JSON gh api sends
@@ -171,6 +171,12 @@ printf 'A fifo.\n\nThe fifo test is a flake.\n' > fifo.md
 printf 'A table.\n\nThe table test is a flake.\n' > table.md
 { cat fifo.md; printf '\nThe fifo test is a flake.\n'; } > twice.md
 printf 'A fifo.\n\nThe buffer holds a page.\n' > new.md
+printf '## Design\n\nThe buffer holds a page.\n' > design.md
+# the body of #7, one fenced block, the edit that adds a comment inside it and the one that adds a heading after a
+# block of its own
+printf 'A fifo.\n\n```sh\nmake\n```\n' > fenced.md
+printf 'A fifo.\n\n```sh\nmake\n# change the size\n```\n' > fenced-code.md
+printf 'A fifo.\n\n```lua\nfifo.new()\n```\n\n## Design\n\n```sh\nmake\n```\n' > fenced-design.md
 printf 'The test machines revert slowly.\n\nThe maintainer asked the administrator to revert them. Nothing a script calls changes.\n' > third.md
 printf 'The test machines revert slowly.\n\nsudo -n true failed: Permission denied. Ask the administrator, @alice, to revert them. Nothing a script calls changes.\n' > third-named.md
 # the open issues the gh on stub/ answers, a page a file, and the closed ones
@@ -205,12 +211,14 @@ case "\$*" in
 		jq -s -r "add[] | select(.number == \$number) | \$4" "$PWD/open.json" "$PWD/open-next.json" "$PWD/others.json" ;;
 	*"/lunatik/issues/5 --jq .body"|*"{repo}/issues/5 --jq .body") cat "$PWD/fifo.md" ;;
 	*"/lua/issues/5 --jq .body") cat "$PWD/table.md" ;;
+	*"{repo}/issues/7 --jq .body") cat "$PWD/fenced.md" ;;
+	*"{repo}/issues/7 --jq .pull_request != null") echo false ;;
 	*"{repo}/issues/29 --jq .body")
 		[ "\$(git remote get-url origin)" = https://github.com/luainkernel/lunatik.git ] && cat "$PWD/fifo.md" || cat "$PWD/table.md" ;;
 	*"{repo}/issues/29 --jq .pull_request != null") echo false ;;
 	*"repos/forker/harness --jq .parent"*) echo luainkernel/harness ;;
 	*"repos/luainkernel/lunatik --jq .parent"*) echo upstream/lunatik ;;
-	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title merge' ;;
+	*"repos/example/titled/contents/.agents/harness.conf"*) echo 'replaces=decision title merge solution' ;;
 	*"repos/example/footed/contents/.agents/harness.conf"*) echo 'replaces=footer' ;;
 	*"repos/example/formed/contents/.agents/harness.conf"*) echo 'replaces=body' ;;
 	*"repos/example/typed/contents/.agents/harness.conf"*) printf 'replaces=title\\ntypes=feat fix docs\\n' ;;
@@ -243,7 +251,7 @@ git init -q other && git -C other remote add origin https://github.com/luainkern
 git init -q -b one typed && git -C typed remote add origin https://github.com/example/typed.git && mkdir typed/.agents &&
 	printf 'replaces=title\ntypes=feat fix docs\n' > typed/.agents/harness.conf || exit 1
 git init -q titled && git -C titled remote add origin https://github.com/example/titled.git || exit 1
-mkdir titled/.agents && printf 'replaces=decision title merge\n' > titled/.agents/harness.conf
+mkdir titled/.agents && printf 'replaces=decision title merge solution\n' > titled/.agents/harness.conf
 for words in footed:footer formed:body; do
 	dir=${words%:*}
 	git init -q $dir && git -C $dir remote add origin https://github.com/example/$dir.git || exit 1

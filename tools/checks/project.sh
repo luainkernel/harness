@@ -89,7 +89,10 @@
 #              workflows take for it, which a launch passes this value for: smallest (a mechanism past
 #              the small shape kept only with a source), complexity (the label) and mechanism (a change
 #              split into two pull requests), or the file whole, conventions, which tools/claude-md.sh
-#              leaves out of the project's CLAUDE.md
+#              leaves out of the project's CLAUDE.md; and the rules of an issue the project keeps its own in
+#              place of, by the word each opens with in the pr-prep skill's issues.md: solution (solution.sh,
+#              under the key of the repository the body is written to), scope, links and evidence, which the
+#              reader of an issue body is told
 #   omits      what the project leaves out of its mounts, each by name: a rule of the harness, or of a layer over
 #              it, that it does not link under .claude/rules, by its file name, and a skill under .claude/skills,
 #              by its directory, as c.md and review-pr, and an agent under .claude/agents, by its file name,

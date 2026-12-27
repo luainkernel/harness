@@ -3,10 +3,11 @@
 # SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# PreToolUse (Bash) hook: a pull request body is posted only when pr-body.sh passes on
-# it, an issue body only when untraced.sh does, since the paragraphs and the Closes
-# line are a pull request's, and a release's notes only when release-body.sh does, since
-# they run as long as the release. This blocks (exit 2) a gh write to pulls, issues or
+# PreToolUse (Bash) hook: a pull request body is posted only when pr-body.sh passes on it, an issue body only
+# when untraced.sh does and, in the checkout's repository, the harness's or another the project names
+# (gh_family), solution.sh too, and a release's notes only when release-body.sh does. Neither an issue body
+# nor a release's notes are held to pr-body.sh, whose rules on paragraphs and the Closes line are for a pull
+# request. This blocks (exit 2) a gh write to pulls, issues or
 # releases whose body, a file named by -F body=@, --body-file, --notes-file, -F or
 # --input, the check fails on,
 # printing the findings; silent (exit 0) on everything else. It also blocks a body of white
@@ -207,8 +208,8 @@ check() {
 		scan=$file
 		[ -z "$3" ] || { scan=$tmp/added; issue_added "$(gh_number "$post")" "$file" "" asked "$post" > "$scan"; }
 		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$scan")
-		# pr-body.sh reads the replaces key of the repository the body is written to
-		[ "${2##*/}" != pr-body.sh ] || gh_replaces "$input" "$post"
+		# pr-body.sh and solution.sh read the replaces key of the repository the body is written to
+		case ${2##*/} in pr-body.sh|solution.sh) gh_replaces "$input" "$post" ;; esac
 		files=() checkout=.
 		[ "${2##*/}" != pr-body.sh ] || changed "$post"
 		# the check tells the harness's files by the checkout it runs in, so it runs in the one the change was read in
@@ -690,6 +691,9 @@ issues=$(project_conf issues "$project")
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/untraced.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/decision.sh" added
 check "$(gh_writes "$cmds" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$")" "$(dirname "$0")/own-access.sh" added
+# solution.sh reads an issue body in the family's repositories alone, and not the edit of a pull request through the
+# issues endpoint, whose body is no issue's
+check "$(ours "$(gh_writes "$parts" 'issue (create|new|edit)' "$repo/issues(/[0-9]+)?\$" | grep -vxF -f "$tmp/prs")" "$family")" "$(dirname "$0")/solution.sh" added
 # a new issue is a finding, read for a stimulus out of contract where the project names one, its stimulus key;
 # an edit or a comment may argue about one
 stimulus=$(project_conf stimulus "$project")
