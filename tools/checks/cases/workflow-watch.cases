@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory workflow-watch.fixture.sh builds, each case the run watched, `named` where the watch opens
+# with the line EXPECT
+# args
+# env: CLAUDE_CONFIG_DIR=claude
+# env: BASH_ENV=once.sh
+# a run resumed in another session is read in its newest journal, whichever session holds it
+# env: EXPECT=wf_ab: watching; running after (last: no log)
+named	wf_ab
+# env: EXPECT=wf_ba: watching; running after (last: no log)
+named	wf_ba
+# a run that no session holds
+# env: BASH_ENV=
+status 2	wf_none
