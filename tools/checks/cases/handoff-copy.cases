@@ -37,3 +37,18 @@ fails	Fetch it:\n\n```\nscp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 silent	Fetch it:\n\n```\nscp vm:/srv/out/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf .\n```
 # what else handoff.sh asks of a step is not read here: whose the write is, and the length of a "! " line
 silent	Delete the branch:\n\n```\n! gh api -X DELETE repos/o/r/git/refs/heads/a-branch-with-a-long-name\n```
+# a line of more than 100 characters of a command other than scp or rsync (luainkernel/harness#1086), in a block marked
+# as shell, or in one with no mark where the command opens with a program or a prompt; the line that continues a command
+# counts on its own, so one broken into lines within 100 passes
+fails	Log in:\n\n```\nssh -o ServerAliveInterval=60 me@vm qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+fails	Run it:\n\n```sh\n./configure --prefix=/srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+fails	Run it:\n\n```\n$ ./configure --prefix=/srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+fails	Run it:\n\n```\nLC_ALL=C sudo dmesg --file /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+fails	Run it:\n\n```\nssh me@vm \x5c\n  cat /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+silent	Run it:\n\n```\nssh -o ServerAliveInterval=60 me@vm \x5c\n  cat /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+# a listing and an output as long pass
+silent	It reads:\n\n```lua\nlocal path = "/srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"\n```
+silent	It reads:\n\n```sh\n#!/bin/bash\necho /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
+silent	It reads:\n\n```sh\nif true; then\n\techo /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nfi\n```
+silent	It said:\n\n```\nmake: *** No rule to make target /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq. Stop.\n```
+silent	It said:\n\n```\n[  12.345678] lunatik: /srv/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n```
