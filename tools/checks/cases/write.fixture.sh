@@ -25,6 +25,10 @@
 # printed.sh, which a case names as its BASH_ENV, prints matched where the route prints, on either stream, a line
 # holding EXPECT.
 #
+# For agent-review it answers the lookup of the commit <sha> of example/review, that no pull request holds that commit,
+# the posting account and the write of the status, and builds under claude/ a run of one reviewer at high effort for
+# each commit write.cases names.
+#
 # Usage: bash tools/checks/cases/write.fixture.sh <dir>
 
 fixture=$(readlink -f "$0")
@@ -77,6 +81,12 @@ case "${GH_REPO-} $*" in
 	"example/"*" api repos/{owner}/{repo}/compare/v0.1.9..."*) echo ahead; exit ;;
 	"example/"*" api repos/{owner}/{repo}/actions/workflows/checks.yml/runs?head_sha="*) echo 'completed success'; exit ;;
 	"example/"*" api repos/{owner}/{repo}/commits/"*"/status?per_page=100 "*) echo success; exit ;;
+esac
+case "$*" in
+	"api repos/example/review/commits/"*"/pulls --jq "*) exit 0 ;;
+	"api repos/example/review/commits/"*" --jq "*) n=${2##*/}; printf '%s\ttree-%s\n' "$n" "$n"; exit ;;
+	"api user --jq .login") echo cases; exit ;;
+	"api -X POST repos/example/review/statuses/"*) echo success; exit ;;
 esac
 case "$*" in
 	"api repos/example/"*"/contents/.github/workflows/release.yml?ref=6666"*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
@@ -136,6 +146,27 @@ run_of wf_5 example/new 2026-01-03T00:00:00Z one 'f f.sh pass'
 run_of wf_6 example/new 2026-01-04T00:00:00Z one 'f f.sh refuse'
 run_of wf_7 example/other 2026-01-05T00:00:00Z one 'g g.sh pass'
 run_of wf_8 example/new 2026-01-06T00:00:00Z one 'h h.sh'
+
+# <digit> <replaces> <basis>: a run whose reviewer returned ready the commit of the digit, one mechanism kept with
+# a source on that basis, or on none where the basis is empty, as an older record holds it
+reviewed() {
+	local run=wf_r$1 journal=claude/projects/cases/one/subagents/workflows/wf_r$1 tip
+	tip=$(printf "%040d" 0 | tr 0 "$1")
+	mkdir -p "$journal" claude/projects/cases/one/workflows || exit 1
+	jq -nc --arg replaces "$2" '{timestamp: "2026-01-01T00:00:00Z", args: {github: "example/review", replaces: $replaces}}' \
+		> "claude/projects/cases/one/workflows/$run.json"
+	{
+		jq -nc --arg id "$1" '{type: "started", agentId: $id, label: "review:1"}'
+		jq -nc --arg id "$1" --arg tip "$tip" --arg basis "$3" '{type: "result", agentId: $id,
+			result: {ready: true, tip: $tip, fit: {whole: true},
+			smallest: {beyond: [{mechanism: "m", source: "s", verdict: "kept"} + if $basis == "" then {} else {basis: $basis} end]}}}'
+	} > "$journal/journal.jsonl"
+	jq -nc '{type: "assistant", effort: "high"}' > "$journal/agent-$1.jsonl"
+}
+reviewed 1 '' maintainer
+reviewed 2 '' unsettled
+reviewed 4 smallest unsettled
+reviewed 6 '' ''
 
 # checkouts that mount the harness, by the name this checkout's origin gives it: mounted/, unfetched/, which holds
 # none of the files a reader reads, and layered/, which mounts it through a layer

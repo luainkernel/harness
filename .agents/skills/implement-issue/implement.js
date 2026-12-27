@@ -23,8 +23,8 @@
 //   trunk       the branch the repository merges into, default master
 //   base        the branch the work starts from and the pull request targets, default trunk
 //   branch      the branch the implementer creates, default one it names for the change
-//   notes       what the launching session adds for the implementer, in its own words
-//   focus       what the review is for, default notes
+//   notes       what the launching session adds for the implementer and the reviewer, in its own words
+//   focus       what the review is for, in the maintainer's words, default none
 //   model       the model of every agent agents does not name, the GitHub's, the host's and the
 //               verifier's aside, which runs on opus at high; default opus, and sonnet for an issue of the
 //               harness, a github whose name is harness
@@ -481,7 +481,7 @@ const SMALLEST = { type: 'object', properties: {
   diff: { type: 'integer', description: 'the lines the pull request adds and removes' },
   beyond: { type: 'array', items: { type: 'object', properties: {
     mechanism: { type: 'string' }, buys: { type: 'string', description: 'what it buys that the smallest shape does not' },
-    source: { type: 'string', description: 'the defect the smallest shape leaves reachable, with its trace, or the need the issue or the maintainer stated, quoted with where; empty when it has neither' },
+    source: { type: 'string', description: 'the defect the smallest shape leaves reachable, with its trace, or the need the maintainer stated, quoted with where; empty when it has neither' },
   }, required: ['mechanism', 'buys', 'source'] } },
 }, required: ['shape', 'lines', 'diff', 'beyond'] }
 
@@ -568,7 +568,7 @@ const VERIFIED = { type: 'object', properties: {
 
 const reviewArgs = (impl, extra) => ({
   pr: 0, branch: impl.branch, base: impl.base, scratch: a.scratch, validated: null, examples: impl.examples, defects: impl.defects,
-  focus: a.focus || a.notes, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
+  focus: a.focus, notes: a.notes, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
   issue: a.issue, update: groomed?.update || '', cases: impl.cases, ceiling: a.ceiling,
   agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, project: a.project, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, confirmed: a.confirmed, ...extra,
@@ -674,12 +674,12 @@ if (implemented?.branch && a.push !== false) {
     head = build?.head || head
   }
   const missing = unrun(implemented, build)
-  const unsourced = review?.unsourced || []
+  const unready = review?.unready || []
   const unclear = [review, ...reruns].flatMap(r => r?.unclear || [])
   // a review without its reviewer read no body, which the Open phase reads
   const unread = a.reviewer !== false && !review?.read?.passed
   const dead = review && a.reviewer !== false && !review.reviewer
-  if (review && !dead && passed(build) && !missing.length && !unsourced.length && !unclear.length && !unread && a.gh !== false) {
+  if (review && !dead && passed(build) && !missing.length && !unready.length && !unclear.length && !unread && a.gh !== false) {
     phase('Open')
     const unrelated = fixes.filter(f => f && !f.caused).map(f => f.notes)
     const title = review?.read?.title || review?.reviewer?.title || implemented.title
@@ -706,7 +706,7 @@ if (implemented?.branch && a.push !== false) {
       why = 'no reader passed the body'
   } else
     why ||= dead ? 'the reviewer died' : !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
-      : unsourced.length ? `the review kept ${unsourced.map(b => b.mechanism).join('; ')} without a source`
+      : unready.length ? `the review is not ready: ${unready.join(' and ')}`
       : unclear.length ? `no reader followed the comment at ${unclear.map(c => c.where).join(', ')}`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
 } else

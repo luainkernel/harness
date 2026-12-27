@@ -107,7 +107,7 @@ that "already reviewed it" — is reviewed against the code, not against the rat
 * A review runs, as passes of their own over the diff and not only by the rules it can cite, the
   simplification pass, field by field and helper by helper, asking what each buys over the minimal shape and
   keeping it, where the project keeps the source rule of `.agents/rules/shape.md` only for a reachable defect
-  or a stated need, with its source, and the shape pass, grepping the file's own siblings for the form the
+  or a maintainer's need, with its source, and the shape pass, grepping the file's own siblings for the form the
   tree uses: a predicate written as a function in a header of macros, a comment on one member of a struct
   whose members carry none, a wrapper a vararg made unnecessary, a field the accessor could read from
   `current`, and, for a C function added to a module that Lua calls, the rule of `.agents/rules/code.md` on

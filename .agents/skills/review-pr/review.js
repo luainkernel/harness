@@ -41,6 +41,7 @@
 //               of the issue, as implement-issue's implementer writes them; the build plants each once
 //               the suite passed
 //   focus       what this round is for, in the maintainer's words
+//   notes       what the launching session adds, in its own words, which the reviewer reads as the session's
 //   reviewed    the head the maintainer read, when head is a rebase or a split of it meant to change no
 //               content: the reviewer reads the range-diff of that head against head and the files both
 //               the branch and the base's new commits touch, in place of the packet, and nothing else
@@ -112,8 +113,9 @@
 //
 // It returns each phase's answer and findings_left, every finding a phase leaves as an issue,
 // with a title and a body that can be filed as they stand, read, the reader's last answer, with the
-// file that holds the body it read, the title and the body it read and whether it passed, and unclear, each
-// comment its reader did not follow.
+// file that holds the body it read, the title and the body it read and whether it passed, unclear, each
+// comment its reader did not follow, and unready, what the script refuses of the reviewer's answer, a line for each
+// reason, on which implement.js opens no pull request.
 
 export const meta = {
   name: 'review-pr',
@@ -220,6 +222,7 @@ ENVIRONMENT:
 - ${OWN_FILES}
 
 ${a.focus ? 'THIS ROUND, in the maintainer\'s words: ' + a.focus : ''}
+${a.notes ? 'FROM THE SESSION THAT LAUNCHED THIS: ' + a.notes : ''}
 `
 
 // a requirement nobody held the diff to closes with the issue, met or not
@@ -270,8 +273,8 @@ a helper, a name), write the smaller change that would leave the same defect unr
 taken${keeps('smallest') ? `; where correctness is equal and the shape is smaller, that is a finding, shipped as the fixup that
 makes it` : ''}. Your answer's smallest is that reading of the whole diff: the smallest shape, its size beside the
 diff's, and what each mechanism past it buys. Each one, the implementer's included, is kept or removed${keeps('smallest') ? `: it
-stays only with a source, a defect the smallest shape leaves reachable, traced, or a need the issue or the
-maintainer stated, quoted (${H}.agents/rules/shape.md), and one without is removed by a fixup and
+stays only with a source, a defect the smallest shape leaves reachable, traced, or a need the maintainer
+stated, quoted (${H}.agents/rules/shape.md), and one without is removed by a fixup and
 answered removed` : ` as the project's AGENTS.md weighs it, one removed by a fixup and answered removed`}.${a.smallest ? `
 The implementer's own reading, which yours is not bound by: ${JSON.stringify(a.smallest)}` : ''}${a.body && !a.pr ? `
 The pull request opens with this body once the build passes; read it with the commit bodies, and your answer's
@@ -460,9 +463,10 @@ const SMALLEST = { type: 'object', properties: {
   diff: { type: 'integer', description: 'the lines the pull request adds and removes' },
   beyond: { type: 'array', items: { type: 'object', properties: {
     mechanism: { type: 'string' }, buys: { type: 'string', description: 'what it buys that the smallest shape does not' },
-    source: { type: 'string', description: 'the defect the smallest shape leaves reachable, with its trace, or the need the issue or the maintainer stated, quoted with where; empty when it has neither' },
+    source: { type: 'string', description: 'the defect the smallest shape leaves reachable, with its trace, or the need the maintainer stated, quoted with where; empty when it has neither' },
+    basis: { type: 'string', enum: ['defect', 'maintainer', 'unsettled'], description: 'what source is: a traced defect, the maintainer\'s words, a record of his answer or what a rule of AGENTS.md, CONVENTIONS.md or .agents/rules/ asks, or a text he did not settle, an Update: a session or a groomer wrote among them' },
     verdict: { type: 'string', enum: ['kept', 'removed'], description: keeps('smallest') ? 'removed by a fixup when it has no source' : 'removed by a fixup' },
-  }, required: ['mechanism', 'buys', 'source', 'verdict'] } },
+  }, required: ['mechanism', 'buys', 'source', 'basis', 'verdict'] } },
 }, required: ['shape', 'lines', 'diff', 'beyond'] }
 
 const FIT = { type: 'object', properties: {
@@ -645,10 +649,15 @@ else if (!a.validated || changed || unrun.length) {
   log(`build skipped: head ${a.head} already validated (${a.validated.suite}, core ${a.validated.core}, examples ${(a.validated.examples || []).join(' ') || 'none'}) and no fixup changed it`)
 }
 
-const unsourced = !keeps('smallest') ? [] : (reviewer?.smallest?.beyond || []).filter(b => b.verdict === 'kept' && !(b.source || '').trim())
-if (unsourced.length) {
+// what the script refuses of the reviewer's answer, a row for each reason: its words, the name in replaces that lifts it,
+// and the mechanisms or the commits it holds the review for
+const unready = [
+  ['kept without a source', 'smallest', (reviewer?.smallest?.beyond || [])
+    .filter(b => b.verdict === 'kept' && (!(b.source || '').trim() || b.basis === 'unsettled')).map(b => b.mechanism)],
+].flatMap(([why, name, of]) => keeps(name) && of.length ? [`${why}: ${of.join('; ')}`] : [])
+if (unready.length) {
   reviewer.ready = false
-  log(`not ready: kept without a source: ${unsourced.map(b => b.mechanism).join('; ')}`)
+  log(`not ready: ${unready.join(' and ')}`)
 }
 if (reviewer?.fit && !reviewer.fit.whole) {
   reviewer.ready = false
@@ -658,5 +667,5 @@ if (reviewer?.fit && !reviewer.fit.whole) {
 const findings_left = [reviewer, build].flatMap(p => p?.findings_left || [])
 // a tip that failed had its base measured, and a later build of the caller's compares with that
 const baseline = a.baseline || ((build?.failed || []).length ? build.base_failed || [] : undefined)
-return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unsourced, read, unclear }
+return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unready, read, unclear }
 
