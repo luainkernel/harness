@@ -24,7 +24,7 @@
 # which the commit gate fails on, so a file edited after staging is not what is read. A file outside
 # those paths, one of the harness's own checkout and tools/checks/copyright-exempt, a list of globs and no
 # passage, are skipped silently, so callers can pass any path. Where the project sets the copyright key, the
-# <!-- --> line of a Markdown file that holds its SPDX-FileCopyrightText is no passage either (copyright.sh).
+# <!-- --> line of a Markdown file that holds its SPDX-FileCopyrightText is no passage either.
 # The harness a file is read against is the one its checkout holds, a worktree's own (project_harness), and
 # where that holds no checkout the file is not read, which it says on stderr.
 #

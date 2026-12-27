@@ -13,7 +13,8 @@
 # or a rev-range (bash tools/checks/harness-mixed.sh origin/master..HEAD), default HEAD.
 # Besides the shape it is for, it fires on a change that moves a line of AGENTS.md or a
 # workflow with what that line describes, as a new directory's Layout row does. A commit's
-# tools/checks/copyright-exempt is not read, since a pattern lands with the file it names (copyright.sh).
+# tools/checks/copyright-exempt, a list of globs over the project's files, counts as neither
+# harness nor other, since a glob lands in the commit of the file it names.
 # Heuristic: it nudges a review, it does not rewrite.
 #
 # With --outside, reads paths on stdin and prints those that are not the harness, which
