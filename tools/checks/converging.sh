@@ -25,6 +25,7 @@
 # Usage: bash tools/checks/converging.sh [<dir>]
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
+. "$(dirname "$(readlink -f "$0")")/added.sh"
 
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
 
@@ -58,9 +59,9 @@ while read -r path; do
 	[ -n "$path" ] && ! project_listed "$own" "$key" "$path" && found+="converging: $path is a path the mount ($mount) holds"$'\n'
 done < <(git -c core.quotePath=false ls-files -s -- "${paths[@]}" | carried)
 
-while IFS=$'\t' read -r added _ path; do
-	[ "$added" != 0 ] && project_listed "" "$key" "$path" && found+="converging: $path is listed, and the change adds lines to it"$'\n'
-done < <(git -c core.quotePath=false diff --cached --numstat --no-renames)
+while IFS= read -r -d '' path; do
+	project_listed "" "$key" "$path" && [[ $(difflines . --cached -- ":(literal)$path") != 0\ * ]] && found+="converging: $path is listed, and the change adds lines to it"$'\n'
+done < <(plaindiff . --cached --name-only --no-renames -z)
 
 carriedhead=$(git -c core.quotePath=false ls-tree -r HEAD -- "${paths[@]}" 2> /dev/null | carried)
 

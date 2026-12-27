@@ -67,7 +67,7 @@ mkdir nojq && printf '#!/bin/sh\nexit 127\n' > nojq/jq && chmod +x nojq/jq || ex
 
 # run/, a project whose one commit an agent's run wrote, whose session stages a correction of 20 lines and
 # leaves in the tree a file of 21 lines that no commit holds; and redesign/, the same with 21 lines staged,
-# of which a file of a test holds 10
+# of which a file of a test holds 10; and undiffed/, redesign/ whose attributes mark a Lua file -diff
 for tree in run redesign; do
 	git init -q -b master $tree && mkdir $tree/.agents $tree/lib $tree/tests $tree/doc &&
 		printf 'code=^(lib|tests)/\n' > $tree/.agents/harness.conf && echo 'return 1' > $tree/lib/daemon.lua &&
@@ -77,6 +77,7 @@ seq 20 | sed 's/^/-- /' >> run/lib/daemon.lua && git -C run add lib/daemon.lua &
 	seq 21 | sed 's/^/-- /' > run/lib/new.lua && seq 90 > run/doc/x.md || exit 1
 seq 11 | sed 's/^/-- /' >> redesign/lib/daemon.lua && seq 10 | sed 's/^/-- /' > redesign/tests/daemon.lua &&
 	git -C redesign add lib tests || exit 1
+cp -r redesign undiffed && echo '*.lua -diff' > undiffed/.git/info/attributes || exit 1
 
 # checkouts of the harness, with the origin of the checkout the guard runs from and no .agents/harness.conf:
 #   harness-code/       a script staged

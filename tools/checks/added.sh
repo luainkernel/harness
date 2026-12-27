@@ -66,6 +66,16 @@ added() {
 		awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }'
 }
 
+# the count of the lines git -C <dir> diff <args> adds, then of those it removes, read from its hunks: --numstat
+# counts none of a file whose attributes hide its diff, --text or not
+difflines() {
+	local dir=$1
+	shift
+	plaindiff "$dir" --no-renames -U0 "$@" |
+		awk '/^@@/ { for (f = 2; f < 4; f++) { split($f, h, ","); n[f] += h[2] == "" ? 1 : h[2] } }
+			END { print n[3] + 0, n[2] + 0 }'
+}
+
 # whether <file> is Lua, by its name or, where that has no extension, by its first line
 islua() {
 	[[ $1 == *.lua ]] || [[ ${1##*/} != *.* && $(head -n 1 "$1" 2> /dev/null) =~ ^#!.*[/\ ]lua ]]
