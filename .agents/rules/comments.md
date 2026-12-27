@@ -19,8 +19,10 @@ paths:
 * A comment is one line carrying the reason the code is not obvious, nothing the code below already
   says. State the why; the what and the how are the code's job. A second clause defending the choice,
   or walking the mechanism a second time, is neither and reads as doubt: `/* a bottom-half unlock with
-  IRQs off runs the pending softirqs inline, inside a kprobe handler */` gives the reason and stops. One
-  that does not fit beside its code moves above it and is not cut down until it fits.
+  IRQs off runs the pending softirqs inline, inside a kprobe handler */` gives the reason and stops. It
+  goes beside its code (`comment-style.sh`): one that does not fit there keeps the problem the reader would
+  meet and drops how the code gets to it, `the monitor would blame self` and not `the monitor would take one
+  off the number and blame self`, and moves above the code only where that still does not fit.
 * A comment is read by someone who has that line and the code around it and nothing else: each thing it
   names is a name that code carries, no label the writer coined, and its reason says what runs and what
   that would break. A line that moves takes its comment rewritten against what it now sits beside.
@@ -40,10 +42,11 @@ paths:
 * An invariant is worded in the direction it binds, naming the side that is bounded: "one runtime per
   CPU".
 * A comment that points at a document names the file and never a section number, which renumbers.
-* When the surprise is the call itself, a `put` where the tree would `stop`, the comment on the
-  call's line gives the one reason it is not the expected call, `/* last reference: a stop would
-  lock, and this can run in softirq */`; when the alternative is the other arm of the same `if`,
-  the reason alone, `else /* this arm may sleep */`.
+* When the surprise is the call itself, the comment opens on the choice and then gives its reason,
+  `/* lunatik_putobject instead of lunatik_stop: a stop would lock, and this can run in softirq */`: a
+  reason that names the call not made and leaves the choice unsaid sends the reader looking for that call
+  (`comment-style.sh`). When the alternative is the other arm of the same `if`, the reason alone,
+  `else /* this arm may sleep */`.
 * A condition that needs a comment to say what it tests, has three tests or more, or runs onto the next
   line is a predicate that has not been named yet: it takes a name, defined where its reader is, with the
   line of reason on the definition and nothing on the use.

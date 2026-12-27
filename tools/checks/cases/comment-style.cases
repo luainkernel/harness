@@ -7,10 +7,23 @@ silent	local function f()\n\t-- why\n\tlocal cmd = 'a\' --b'\nend\n
 silent	local function f()\n\t-- why\n\tlocal cmd = [==[a ]] --b]==]\nend\n
 fails	local function f()\n\t-- why\n\tlocal cmd = [[ " ]] -- and why "\nend\n
 fails	local function f()\n\t-- why\n\tlocal cmd = "a\" --b" -- and why\nend\n
+fails	local function f()\n\t-- string.find() would read a pattern\n\tlocal at = plain(s)\nend\n
 # file: body.c
-silent	void f(void)\n{\n\t/* why */\n\tg("a /* b */ // c");\n}\n
-silent	void f(void)\n{\n\t/* why */\n\tg('"', "a /* b */");\n}\n
+silent	void f(void)\n{\n\t/* v6.8 and later: why */\n\tg("a /* b */ // c");\n}\n
+silent	void f(void)\n{\n\t/* v6.8 and later: why */\n\tg('"', "a /* b */");\n}\n
 fails	void f(void)\n{\n\t/* why */\n\tg("a"); /* and why */\n}\n
+# a comment that opens on "not <call>" or says "<call> would" fails, unless it says "<the call made> instead of <the other>"
+fails	void f(void)\n{\n\t/* luaL_argerror would blame self for the first object */\n\tluaL_error(L, "x");\n}\n
+fails	void f(void)\n{\n\t/* not luaL_argerror, whose number counts self */\n\tluaL_error(L, "x");\n}\n
+fails	void f(void)\n{\n\t/* kfree() here would sleep */\n\tluaL_error(L, "x");\n}\n
+silent	void f(void)\n{\n\tluaL_error(L, "x"); /* luaL_error instead of luaL_argerror: the monitor would blame self */\n}\n
+silent	void f(void)\n{\n\tluaL_error(L, "x"); /* a stop would lock */\n}\n
+silent	void f(void)\n{\n\tluaL_error(L, "x"); /* luaL_error raises the name alone */\n}\n
+# a comment goes above its line only where it does not fit beside it, or gives the range the line serves
+fails	void f(void)\n{\n\t/* the monitor would blame self */\n\tluaL_error(L, "x");\n}\n
+silent	void f(void)\n{\n\t/* the monitor would blame self */\n\tluaL_error(L, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");\n}\n
+silent	void f(void)\n{\n\t/* v6.8 and later: the monitor would blame self */\n\tluaL_error(L, "x");\n}\n
+silent	void f(void)\n{\n\t*p = q; /* before g exposes it */\n\tg(p);\n}\n
 # file: body.sh
 silent	echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx #123"\n
 silent	echo 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"\" #1"\n
