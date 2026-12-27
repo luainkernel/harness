@@ -10,7 +10,9 @@
 # comments and literals left out, made of K-token sequences both functions spell and no other C file
 # of the tree does: a sequence the tree spells elsewhere is its own idiom, a call of the Lua API or of
 # the kernel's, not a copy. A function under a note `based on <function>() @ <path>` follows that
-# method on purpose and is not named for it. The files read are those the code key names (project.sh),
+# method on purpose and is not named for the run it shares with it. Where a header of the vendored code
+# declares <function>, the function under the note is named whatever it spells, since it can call <function>
+# instead of following it. The files checked are those the code key names (project.sh),
 # less the tests key's.
 #
 # Heuristic: it annotates, since a run can be the one way to write a loop. Reads the functions whose lines
@@ -79,6 +81,8 @@ copied() {
 	{
 		# ./ keeps a path from being read as name=value, which an operand of awk may be
 		(cd "$top" && functions "${forks[@]/#/./}") | sed 's/^/F\t/'
+		(cd "$top" && printf '%s\0' "${forks[@]/#/./}" | grep -z '\.h$' | xargs -0r grep -hoE '[A-Za-z_][A-Za-z0-9_]*\)? *\(') |
+			sed -E 's/\)? *\($//; s/^/H\t/'
 		functions "${others[@]}" | sed 's/^/B\t/'
 		functions < "$file" | sed 's/^/T\t/'
 	} | src="$file" awk -F '\t' -v K=$K -v RUN=$RUN -v added="$lines" '
@@ -98,6 +102,7 @@ copied() {
 		for (i = first - 3; i < first; i++) if (i > 0 && match(text[i], /based on [A-Za-z_0-9]+\(\) @ [^ *]+/)) return substr(text[i], RSTART + 9, RLENGTH - 9)
 		return ""
 	}
+	$1 == "H" { declared[$2] = 1; next }
 	{
 		n = split($6, t, " ")
 		if ($1 == "T") { if (touched($4, $5)) { at[++nt] = $4; fn[nt] = $3; note[nt] = noted($4); size[nt] = n; for (i = 1; i <= n; i++) tok[nt, i] = t[i] } next }
@@ -109,6 +114,12 @@ copied() {
 	}
 	END {
 		for (x = 1; x <= nt; x++) {
+			callee = note[x]; sub(/\(.*/, "", callee)
+			if (callee in declared) {
+				printf "%s:%d: %s follows %s(), which a header declares: call it, in the frame or with the arguments that make its answer right (.agents/rules/code.md)\n", src, at[x], fn[x], callee
+				found = 1
+				continue
+			}
 			delete cov; delete from
 			for (i = 1; i + K - 1 <= size[x]; i++) {
 				g = tok[x, i]; for (j = i + 1; j < i + K; j++) g = g " " tok[x, j]
