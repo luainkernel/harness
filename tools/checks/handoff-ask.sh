@@ -34,7 +34,7 @@ $notice"
 	exit 0
 fi
 
-carries="the open decisions by their IDs, the runs in flight with their scratch directories, the pull requests that wait, the items of the queue the session that continues launches first, and each hold or limit of his still in force, in his words with what ends it, one he lifted left out"
+carries="the open decisions by their IDs, the runs in flight with their scratch directories, the pull requests that wait, the items of the queue the session that continues launches first, with the skill or the workflow that runs each queued issue, and each hold or limit of his still in force, in his words with what ends it, one he lifted left out"
 # a rule of his whose pull request is open passes the turn and is carried, and so is a task whose issue is open
 orders=$(bash "$checks/orders.sh" --carried "$(bash "$checks/session-dir.sh" "$transcript")" "$transcript")
 [ -z "$orders" ] || carries+=", and his orders still open, each rule until its pull request merges and each task, with all that is left of it, read in its issue and not only the part under way ($orders)"
