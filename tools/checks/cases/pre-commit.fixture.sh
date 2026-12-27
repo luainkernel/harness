@@ -37,6 +37,7 @@
 #   submodule  a script committed and staged as a gitlink, beside a clean file
 #   binname, bintree, binstaged  a script with its header and no trailing blank line, staged: named binary.sh,
 #            written over as binary in the working tree, and holding a byte no text does
+#   undiffed a text file that holds a conflict marker, staged, whose attributes mark it -diff
 #   hooked/  the checkouts of hook.sh, which commit through their hook
 #   oddleak, oddmarker, oddblank, oddlicense, oddclean  a file at each of a path with a space, one with a byte
 #            past ASCII, one that opens with 0: and one with a *, which only another file of the work tree then
@@ -133,6 +134,7 @@ bare='#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Iden
 staged binname binary.sh "$bare"
 staged bintree run.sh "$bare" && printf '\0\n' > run.sh
 staged binstaged run.sh "$bare"'\1'
+staged undiffed notes.txt '<<<<<<< ours\n' && echo '*.txt -diff' > .git/info/attributes || exit 1
 
 # <repo> <extension> <content>: a file of the format <content> at each of four paths, c*.<extension> in the index
 # alone, with cx.<extension> in the work tree for its * to match

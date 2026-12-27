@@ -115,6 +115,9 @@ fails	binname
 fails	bintree
 # cwd: binstaged
 silent	binstaged
+# a conflict marker is read in a file whose attributes hide its diff
+# cwd: undiffed
+fails	undiffed
 
 # a clean change passes a commit through the linked hook of a checkout of hook.sh, in each form of a commit, in the main checkout and a worktree
 # of a project, and in one that mounts a layer over the harness

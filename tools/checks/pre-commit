@@ -33,7 +33,7 @@ pinned=$(project_harness .)/tools/checks/pre-commit
 [ ! -f "$pinned" ] || [ "$pinned" -ef "$0" ] || exec bash "$pinned" "$@"
 
 # every list is read -z into an array, so that each gate is handed the path git holds, whole
-mapfile -d '' -t conflicted < <(git diff --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
+mapfile -d '' -t conflicted < <(plaindiff . --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
 if [ ${#conflicted[@]} -gt 0 ]; then
 	echo "ERROR: Files staged with conflict markers:"
 	printf '  %s\n' "${conflicted[@]}"
