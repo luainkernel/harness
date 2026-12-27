@@ -151,6 +151,13 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pull
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/111/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/112/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/113/merge -f merge_method=rebase
+# review.js and new-files.js, whose runs the agent-review and new-files statuses are set from, merge on their proof
+# with the cases that run them, implement-test.cases, and with no other's
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/120/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/121/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/122/merge -f merge_method=rebase
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/123/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/124/merge -f merge_method=rebase
 # the merge tools/write/merge.sh hands the guard, the head named and the token in GH_TOKEN, as the script exports it
 # env: GH_TOKEN=cases
 pass	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567

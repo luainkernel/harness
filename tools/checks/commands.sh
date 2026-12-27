@@ -2826,19 +2826,20 @@ gh_passed() {
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
 }
 
-# whether the pull request <number> of the repository <repo> changes none of the files that decide whether
-# the session posts to GitHub, pushes, merges, releases or rewrites, the guards, what they source or run to read a
-# leak or the harness, write.sh, which runs every guarded write, and every route under write/, the harness.conf a
-# repository declares its merges by, its own or the one a workspace holds for it, the settings that wire
-# the guards and the CLAUDE.md files a session of a project loads, or, in the harness's own repository, which
-# tracks no CLAUDE.md and whose Checks workflow runs wired.sh over the settings, that check, that workflow
-# and the action it calls, the workflows that publish its release, and .claude/settings.local.json, which Claude Code reads over the settings and no
-# check holds, unless it changes one with its cases, as a port of a guard and a guard's fix that brings
-# the cases it reads right do: a guard with its own cases file, the parser and project.sh with any, hooks.sh
-# with those of wired.sh or settings.sh, and never write.sh, a route, merge-guard.sh or a harness.conf, which decide
-# the merge itself, the settings, a CLAUDE.md or a workflow, which no cases file runs, nor one it removes or
-# renames, which leaves the names read here; and a comment of the account <login> on it names its head <sha>,
-# the proof it merges on in place of review.js (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN
+# whether the pull request <number> of the repository <repo> merges on a proof in place of review.js
+# (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN: a comment of the account <login> on it names its
+# head <sha>, and it changes none of the files that decide a post, a push, a merge, a release or a rewrite, or
+# changes one with its cases. Those files are the ones harness_gates lists, every route under tools/write/, the
+# harness.conf a repository declares its merges by, its own or the one a workspace holds for it,
+# .claude/settings.local.json, which Claude Code reads over the settings and no check holds, and what wires the
+# guards: .claude/settings.json and the CLAUDE.md files a session of a project loads, or, in the harness's own
+# repository, which tracks no CLAUDE.md and whose Checks workflow runs wired.sh over the settings, wired.sh, that
+# workflow, the action it calls and the workflows that publish its release. The cases of a script are the file of
+# its name, of commands.sh and project.sh any cases file, of hooks.sh those of wired.sh or settings.sh, and of
+# review.js and new-files.js implement-test.cases, which runs them. No cases let through a change to write.sh, a
+# route, merge-guard.sh or a harness.conf, which decide the merge itself, nor to the settings, a CLAUDE.md, a
+# workflow or the action, which no cases file runs, nor the removal or the rename of any of these files, which
+# leaves the names read here
 gh_proved() {
 	local files gate cases wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
 	local declared='\.agents/(projects/.+/)?harness\.conf'
@@ -2856,6 +2857,7 @@ gh_proved() {
 		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*|CLAUDE.md) return 1 ;;
 		tools/checks/commands.sh|tools/checks/project.sh) cases='[^/]+' ;;
 		tools/checks/hooks.sh) cases='(settings|wired)' ;;
+		*.js) cases=implement-test ;;
 		*) cases=$(basename "$gate" .sh) ;;
 		esac
 		printf '%s\n' "$files" | grep -qxE "\+?tools/checks/cases/$cases\.cases" || return 1

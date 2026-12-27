@@ -55,9 +55,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
   nobody settled. It launches with `reviewer: false` too, unless `gh_proved` of `tools/checks/commands.sh`
   holds its change to a review, as CONVENTIONS.md, *Patches and commits*, routes its merge: a guard's
-  change with its own cases, and the parser's or `project.sh`'s with any, merge on their proof. A change
-  held in some of its files alone is split: those go in a pull request of their own, the only one a reviewer
-  reads, and the rest merges on its proof. Its
+  change with its own cases, the parser's or `project.sh`'s with any, and `review.js`'s or `new-files.js`'s
+  with `implement-test.cases`, merge on their proof. A change held in some of its files alone is split: those
+  go in a pull request of their own, the only one a reviewer reads, and the rest merges on its proof. Its
   pull request opens on the build and the reader, without the `workflow-reviewed` label, and `merge-guard.sh`
   refuses the merge of one whose change reached such a file after all until `review.js` passes it.
 - An issue of the harness runs `inline` where the launch names none: the run returns the branch it pushed and
