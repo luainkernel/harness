@@ -7,9 +7,9 @@
 # <owner>/<repo>, and only on the record of an agent's review that passed it. A head passes when the
 # newest reviewer at high effort or above, the agent a workflow labels review:<pr or branch> as review.js
 # labels its Review phase, alone or nested in implement-issue, of a tip whose tree is the head's returned
-# ready, with one shape holding the rule its fit names and no mechanism kept without a source, or on a text
-# the maintainer did not settle, unless its run's replaces names smallest (review.js). A run is of the
-# repository its record names in args.github.
+# ready, with one shape holding the rule its fit names, no mechanism kept without a source or on a text the
+# maintainer did not settle, unless its run's replaces names smallest, and no commit that lands on its own,
+# unless it names mechanism (review.js). A run is of the repository its record names in args.github.
 # Where no such reviewer read the head's tree, the head of a pull request passes on the newest such reviewer
 # of that pull request the ceiling did not stop, whatever it returned, when the head changes at most 20 lines
 # of its tip and a comment of the posting account on it names the head: the fix of what that review found,
@@ -43,18 +43,19 @@ tree() {
 }
 
 # each reviewer of the repository's runs, newest first, a line each: when its run ended, whether it
-# returned ready with one shape for its fit and no mechanism kept without a source, or the ceiling stopped
-# it, its tip, its transcript, the checkout its run worked in and its label
+# returned ready as above, or the ceiling stopped it, its tip, its transcript, the checkout its run worked
+# in and its label
 reviewers() {
 	local journal run stamp replaced checkout
-	workflow_runs review: "$repo" '[.timestamp, ([.args.replaces // "" | splits("\\s+")] | any(. == "smallest")), .args.repo // ""] | @tsv' |
+	workflow_runs review: "$repo" '[.timestamp, " \([.args.replaces // "" | splits("\\s+")] | join(" ")) ", .args.repo // ""] | @tsv' |
 	while IFS=$'\t' read -r journal stamp replaced checkout; do
 		run=$(dirname "$journal")
 		jq -rs --arg stamp "$stamp" --arg run "$run" --arg checkout "$checkout" --arg replaced "$replaced" '
 			([.[] | select(.type == "started" and (.label // "" | startswith("review:"))) | {key: .agentId, value: .label}] | from_entries) as $reviewers
 			| [.[] | select(.type == "result" and $reviewers[.agentId] != null and (.result.tip // "") != "")] | reverse[]
-			| (.result.ready == true and .result.fit.whole != false and ($replaced == "true" or
-				([.result.smallest.beyond[]? | select(.verdict == "kept" and (.basis == "unsettled" or ((.source // "") | test("^\\s*$"))))] | length == 0))) as $ready
+			| (.result.ready == true and .result.fit.whole != false
+				and (($replaced | contains(" smallest ")) or ([.result.smallest.beyond[]? | select(.verdict == "kept" and (.basis == "unsettled" or ((.source // "") | test("^\\s*$"))))] | length == 0))
+				and (($replaced | contains(" mechanism ")) or ((.result.apart // []) | length == 0))) as $ready
 			| [$stamp, (if .result.ceiling == true then "stopped" elif $ready then "ready" else "not ready" end), .result.tip, "\($run)/agent-\(.agentId).jsonl", $checkout, $reviewers[.agentId]]
 			| @tsv' "$journal" 2> /dev/null
 	done | sort -s -r -t $'\t' -k 1,1

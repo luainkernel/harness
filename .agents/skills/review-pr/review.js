@@ -109,7 +109,8 @@
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, the conventions
 //               of CONVENTIONS.md it keeps its own in place of, since the runtime reads no file
 //               (tools/checks/project.sh); default none, as in the harness's own checkout. Where it
-//               names smallest, a mechanism past the smallest shape needs no source to stay
+//               names smallest, a mechanism past the smallest shape needs no source to stay, and
+//               mechanism, no commit is held for landing on its own
 //
 // It returns each phase's answer and findings_left, every finding a phase leaves as an issue,
 // with a title and a body that can be filed as they stand, read, the reader's last answer, with the
@@ -499,6 +500,7 @@ const FINDINGS = {
     }, required: ['requirement', 'how', 'case', 'verdict'] }, description: 'empty when the change answers no issue' },
     fit: FIT,
     smallest: SMALLEST,
+    apart: { type: 'array', items: { type: 'string' }, description: `each commit that can land on its own, for files the change does not need (${H}.agents/skills/pr-prep/conventions.md), by SHA and subject; empty when none` },
     body: { type: 'string', description: 'the body the pull request opens with, when one was handed to correct' },
     title: { type: 'string', description: 'the title the pull request opens with, when one was handed to correct' },
     findings_left: LEFT,
@@ -507,7 +509,7 @@ const FINDINGS = {
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'findings_left', 'theirs', 'comments', 'notes'],
+  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'apart', 'findings_left', 'theirs', 'comments', 'notes'],
 }
 
 // sed drops the removed lines: a comment's old wording would tell the reader what the new one fails to say
@@ -654,6 +656,7 @@ else if (!a.validated || changed || unrun.length) {
 const unready = [
   ['kept without a source', 'smallest', (reviewer?.smallest?.beyond || [])
     .filter(b => b.verdict === 'kept' && (!(b.source || '').trim() || b.basis === 'unsettled')).map(b => b.mechanism)],
+  ['commits that land on their own', 'mechanism', reviewer?.apart || []],
 ].flatMap(([why, name, of]) => keeps(name) && of.length ? [`${why}: ${of.join('; ')}`] : [])
 if (unready.length) {
   reviewer.ready = false

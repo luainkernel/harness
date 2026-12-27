@@ -147,10 +147,10 @@ const OWN_FILES = `Write every script, message and other file you hand to a comm
 const REVIEW = `${HARNESS}.agents/skills/review-pr/review.js`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const FIXES = 2
-// what this script reads of a nested review's two answers, each of which review.js names in its refusal of a
-// launch with no github
+// what this script reads of a nested review's two answers, itself or through the review's unready, each of which
+// review.js names in its refusal of a launch with no github
 const READS = {
-  reviewer: ['body', 'comments', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
+  reviewer: ['apart', 'body', 'comments', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
   build: ['cases', 'clean', 'examples', 'fail', 'failed', 'head', 'introduced', 'kernel', 'loaded', 'notes',
     'skipped', 'totals', 'unmet'],
 }

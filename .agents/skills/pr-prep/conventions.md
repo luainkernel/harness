@@ -18,9 +18,9 @@ stay in `CONVENTIONS.md`.
   and one a push moves past its tier, a review's fixups among them, takes the new one in place of the old.
 * A pull request is one mechanism, read in one screen of diff and one paragraph of body. A body that
   needs a section per mechanism describes several pull requests: stack them, each on the one below.
-  A defect master carries that the change fixes on the way, because it reaches the code the defect
-  sits in, is one of those: the fix opens on master, so it lands without waiting on the change's
-  review, and the change stacks on the fix's branch, so its diff is its own commits alone.
+  A commit that can land on its own, for files the change does not need, or a fix of a defect master
+  carries, is one of those: it opens on master, so it lands without waiting on the change's review,
+  and the change stacks on its branch, so its diff is its own commits alone.
   The harness is the exception: the checks, rules and skill steps one incident produces travel in one
   pull request, because they carry one reason and the CI line that runs them is one push. They travel with
   each other, never inside an implementation: a rule that rides in a feature's commit lands unread,
