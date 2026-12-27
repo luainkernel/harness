@@ -13,9 +13,9 @@
 # Usage: bash tools/checks/settled.sh <file>...
 
 settled='(decis(a|ã)o|decision):.*\b(vira(r)?|abr(e|ir|o)|registr(a|ar|o)|file|open)\b( (uma|um|an?|the))? (issue|issues)\b'
-# the Update a run returns is named in code, `Update:`, so this reads the line with its code; a post
-# is any, asked as a verb before its object or the question mark, since the noun, `-X POST` and a
-# hyphen's name, review-post-guard, ask nothing
+# a decision line that asks whether to write an issue's `Update:` line names it in backticks, so this pattern is
+# matched with the text in backticks kept; a post of anything counts, asked as a verb before its object or the
+# question mark, since the noun, `-X POST` and a hyphen's name, review-post-guard, ask nothing
 posted='(decis(a|ã)o|decision):.*(\b(grav(a|ar|o)|append|write)\b.*\b(update|label)\b|(^|[^-[:alnum:]_])(post(a|ar|o)?|publi(ca|car|co|sh))( (o|a|os|as|um|uma|the|this|these|that|it|them|an?|agora|now|j(a|á))\b|[[:space:]]*(\?|$)))'
 launched='\b(posso|devo|quer que eu)( j(a|á)| agora)? (lan(c|ç)|dispar)(ar|o|e)\b[^?]*\?|(^|[.;:!?] +)(lan(c|ç)o|disparo)\b[^.!?]*\?|\b((may|can|shall|should) i|want me to)( now)? (launch|dispatch)\b[^?]*\?'
 

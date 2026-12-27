@@ -28,9 +28,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   maintainer, whose order goes in `assigned` (`tools/checks/workflow-effort-guard.sh`).
 - `notes` carries what only the session knows: what the maintainer asked for, what was already traced,
   what the issue leaves out. A rule pasted there is a copy of AGENTS.md its next change does not reach.
-  A shape of the API the session settled after filing goes into the issue, under an `Update:` line, before the
+  The API the maintainer settled after filing goes into the issue, under an `Update:` line, before the
   launch, and the notes never restate it: the implementer reads both, and where they differ the review
-  hands the difference back as a decision.
+  hands the difference back as a decision. A shape the session or the groomer proposes stays out of the issue
+  (`.agents/skills/pr-prep/issues.md`).
 - `replaces` is the `replaces` key of the project's `.agents/harness.conf` as it spells it, which the
   session copies from it, since the workflow reads no file: where it names `smallest` the review keeps a
   mechanism past the smallest shape with no source, `complexity` the pull request takes no
@@ -76,10 +77,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - Before it recommends a groomed contract, the session asks what each clause buys
   (`.agents/rules/shape.md`, *A clause of a contract*).
 - A change the pr-prep skill's `conventions.md` splits into two pull requests runs twice on its issue: the
-  groomer's `Update:` says so, the first run's implementer commits the first part alone under `#N, which it
+  groomer's `update` says so, the first run's implementer commits the first part alone under `#N, which it
   does not close`, and the session launches the second with `base` the first's branch and `notes` naming
-  the second part, which the first's notes give; the first review's `differs` on that part is the second
-  run's, not a decision.
+  the second part, which the first's notes give, and the first result's `groomed.update` where a groomer ran,
+  since no issue carries it; the first review's `differs` on that part is the second run's, not a decision.
 - `repo` is the checkout's absolute path, one the session can read. A run that reviews logs
   `review-pr failed: ... args.github is required` from its probe of `review.js`, which is no failure: that
   refusal names what `review.js` answers, and a run is refused before any agent where it does not name all that
@@ -99,8 +100,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   it asserts. A requirement the issue states takes a defect that breaks it, not only the mechanism a
   test covers.
 - The pull request opens only on a head the host run passed and a body the reader passed. Where `push` is
-  false the session pushes and launches `review.js` over the branch, and where `gh` is false it opens the
-  pull request and files what the agents could not.
+  false the session pushes and launches `review.js` over the branch, with the result's `groomed.update` as
+  `update` where a groomer ran, since no issue carries it, and where `gh` is false it opens the pull request
+  and files what the agents could not.
 - `findings_left` is what the run leaves as issues, and the hand-back carries its entries prepared, skipped,
   refuted and unfiled, since a wrong skip leaves a finding no issue holds.
 - The run's agents write nothing to GitHub but the pull request: the auto mode classifier refuses a

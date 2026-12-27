@@ -46,8 +46,8 @@
 //               the branch and the base's new commits touch, in place of the packet, and nothing else
 //   issue       the issue the change answers, whose requirements the review holds the final diff to;
 //               a pull request's are the issues its body closes
-//   update      the Update: a groomer settled for that issue, which binds as the issue does and
-//               reaches it only once the run that launched the review returns
+//   update      what a groomer settled for that issue, which binds as the issue does and is written
+//               to no issue
 //   cases       [{suite, case}], the cases the change adds or changes, as the test prints them;
 //               the build answers the line the suite printed for each
 //   smallest    the implementer's smallest shape, when implement-issue launches the review
@@ -239,10 +239,10 @@ Read the pull request's threads too (\`${api(`repos/${github}/pulls/${a.pr}/comm
 \`${api(`repos/${github}/issues/${a.pr}/comments`)}\`), which record what the maintainer cares about,
 and run ${H}tools/checks/pr-body.sh over its body and the files the change carries, and ${H}tools/checks/title.sh over its
 title.` : ''}${asked ? `
-The change answers ${asked}: read it and its comments${a.update ? `, and the Update the run appends to it, which
+The change answers ${asked}: read it and its comments${a.update ? `, and what the run's groomer settled, which
 binds as the issue does: ${JSON.stringify(a.update)}` : ''}. Your answer's requirements holds the final diff to
-each requirement it states and each point an Update: settles, quoted: how the diff meets it, and the case that
-fails when the diff does not, or why no case can. One the diff meets otherwise than its words say, or in part,
+each requirement it states and each point an Update: or the groomer settles, quoted: how the diff meets it, and
+the case that fails when the diff does not, or why no case can. One the diff meets otherwise than its words say, or in part,
 differs, and goes back to the session as a decision, since an issue closed by a change that narrowed it closes
 narrowed with nobody having decided. One no case can fail on is a missing test, a finding of its own: a case
 that reads no dmesg line a sleep prints proves nothing of a requirement that nothing sleeps.` : ''}
