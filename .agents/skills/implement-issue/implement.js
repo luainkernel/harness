@@ -10,7 +10,8 @@
 // the head that passed. The host runs in an agent of its own, so the implementer's context never
 // waits on a suite. A groomer, when the launch names one, judges the issue's merit and approach first:
 // it settles the API, which the run holds the change to and writes to no issue, and lets the implementer
-// start, or stops the run with the shape it would take instead or the reason to take none.
+// start, or stops the run with the shape it would take instead, the reason to take none, a new name for a
+// script that no words of the maintainer ask for, or a consumer whose code it did not read.
 //
 // Usage: Workflow({scriptPath: '.agents/skills/implement-issue/implement.js', args: {...}})
 //   issue       the issue to implement
@@ -229,8 +230,8 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    An API of variants that differ only by a datum, a constructor for each map type, is weighed as the
    table that holds the datum, and that shape, where it meets the need, is the first of your shapes
    (${H}.agents/rules/code.md).
-3. Your verdict. implement settles, in \`update\`, which the run holds the change to and writes to no issue, the API,
-   the contract and whatever format the issue leaves open, and leaves helpers and loops to the implementer
+3. Your verdict. implement settles, in \`update\`, which the run holds the change to and writes to no issue, the
+   contract and whatever format the issue leaves open, and leaves helpers and loops to the implementer
    (${H}.agents/skills/pr-prep/issues.md, the solution rule). It meets every requirement the issue states, and
    the text says of each, quoted, how: a shape that meets one in part, or otherwise than its words, is a
    reshape, since what an issue asks is narrowed by the maintainer and not by your \`update\`. reshape is a shape
@@ -545,9 +546,14 @@ const GROOMED = { type: 'object', properties: {
     shape: { type: 'string' }, buys: { type: 'string' }, costs: { type: 'string' },
   }, required: ['shape', 'buys', 'costs'] }, description: 'the smallest first, which for a need a consumer states is the one that changes nothing in this tree and for a limit nobody reaches the clause that documents it, then the issue\'s and the alternatives' },
   update: { type: 'string', description: 'for implement, what the run holds the change to beside the issue; empty otherwise' },
+  names: { type: 'array', items: { type: 'object', properties: {
+    name: { type: 'string' },
+    asked: { type: 'string', description: 'the maintainer\'s words that ask for it, quoted with where, or empty; a session\'s text states none' },
+  }, required: ['name', 'asked'] }, description: 'each new function, module, option or field a script gains by the change, whoever chose its name' },
+  consumer_code: { type: 'array', items: { type: 'string' }, description: 'the code you read of the consumer the need comes from, as file:line, or empty' },
   sources: { type: 'array', items: { type: 'string' }, description: 'what was read, as file:line or URL' },
   notes: { type: 'string' },
-}, required: ['verdict', 'merit', 'consumer', 'shapes', 'update', 'sources', 'notes'] }
+}, required: ['verdict', 'merit', 'consumer', 'shapes', 'update', 'names', 'consumer_code', 'sources', 'notes'] }
 
 const PREPARED = { type: 'object', properties: {
   writes: { type: 'array', items: { type: 'object', properties: {
@@ -625,8 +631,11 @@ let groomed = null
 if ((a.agents || {}).groom) {
   phase('Groom')
   groomed = await agent(GROOM, { label: `groom:${a.issue}`, phase: 'Groom', agentType: 'harness-groomer', schema: GROOMED, ...role('groom') })
-  if (groomed?.verdict !== 'implement') {
-    const why = groomed ? `groomed: ${groomed.verdict}` : 'not groomed: the groomer died'
+  const unasked = (groomed?.names || []).filter(n => !n.asked).map(n => n.name)
+  const why = !groomed ? 'not groomed: the groomer died' : groomed.verdict !== 'implement' ? `groomed: ${groomed.verdict}`
+    : unasked.length ? `groomed: no words of the maintainer ask for ${unasked.join(', ')}`
+    : !groomed.consumer_code.length ? 'groomed: the consumer\'s code was not read' : ''
+  if (why) {
     log(`#${a.issue} ${why}; the session reads the result`)
     return { issue: a.issue, groomed, pr: 0, why }
   }
