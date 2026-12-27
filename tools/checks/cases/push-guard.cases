@@ -497,6 +497,20 @@ pass	git -C feature config alias.st status && git -C feature st
 pass	git -C feature config alias.ci commit && git -C feature ci -m x && git -C feature push origin b
 pass	git -C feature config include.path ../x && git -C feature status
 pass	git -C feature config alias.p "$(cat a)" && git -C feature status
+# an alias that moves HEAD, itself, through another or in a shell, moves it for a later push (luainkernel/harness#710)
+block	git -C aliased co master && git -C aliased push origin HEAD
+block	git -C aliased trunk && git -C aliased push origin HEAD
+block	git -C aliased trunk; cd aliased && git push
+block	git -C aliased home && git -C aliased push origin HEAD
+block	git -C feature config alias.co checkout && git -C feature co master && git -C feature push origin HEAD
+block	git -C feature config alias.up 'branch -M master' && git -C feature up && git -C feature push origin HEAD
+block	git -C feature config alias.co checkout && git -C feature co - && git -C feature push origin HEAD
+pass	git -C aliased co other && git -C aliased push origin HEAD
+pass	git -C aliased co -b other && git -C aliased push origin HEAD
+pass	git -C aliased co master && git -C aliased push origin b:b
+pass	git -C aliased lg && git -C aliased push origin HEAD
+pass	git -C aliased st && git -C aliased push origin HEAD
+pass	git -C aliased co master
 
 # a $$ is a parameter, so the ' after it opens a plain quote, where a backslash escapes nothing
 block	echo $$'\x5c'; git pull && git push; echo ''

@@ -39,8 +39,8 @@
 # push of HEAD, @ or no refspec is refused where one of them may leave HEAD on the trunk or on a branch the
 # guard cannot read, a tree the call itself makes included, and one of no refspec or a source alone where one
 # changes a push, remote, branch or include key, adds a mirror remote or, under push.default=upstream or
-# tracking, may set an upstream. A push that names its destination, <src>:<dst>, passes each of these. The
-# guard does not tell one tree from another, and reads no && between a change of branch and a push: git -C
+# tracking, may set an upstream; an alias is read as the commands it runs. A push that names its destination,
+# <src>:<dst>, passes each of these. The guard does not tell one tree from another, and reads no && between a change of branch and a push: git -C
 # <other> checkout master refuses a push of HEAD beside it, and a push of HEAD from a tree on the trunk is
 # refused though the call leaves the trunk first. A push with a word the shell may write over, which
 # commands.sh marks, or one whose program the reader leaves unknown, is refused, and no marker lifts it; a
@@ -125,6 +125,24 @@ follow() {
 		"clone "*|"init "*|"worktree "*|"gh-repo "*) created+=("$name") ;;
 		*) moved+=("$name") ;;
 	esac
+}
+
+# what the git command <words> run in <tree> may change where its verb is an alias: follow reads each command
+# the alias runs, with the words past the verb after it. An alias that opens with ! is run by a shell and not
+# read: where it names a git command that may move HEAD or change the configuration, both count as changed to
+# something the guard cannot read
+follow_alias() {
+	local verb=${1%% *} rest= run
+	[ -n "$verb" ] && [ -n "${aliased[$verb]}" ] || return
+	[[ $1 != *" "* ]] || rest=${1#* }
+	while IFS= read -r run; do
+		if [[ $run != '!'* ]]; then
+			read -r run <<< "$run $rest"
+			follow "$run" "$2"
+		elif [[ $run =~ (^|[^[:alnum:]_.-])(checkout|switch|branch|symbolic-ref|worktree|stash|bisect|clone|init|config|remote)([^[:alnum:]_.-]|$) ]]; then
+			moved+=("?$1") reconfigured="?$1"
+		fi
+	done <<< "${aliased[$verb]%$'\n'}"
 }
 
 # the destination the push of <words> from <tree> writes on the trunk, or a ? and the command of the call
@@ -222,11 +240,14 @@ done < <(printf '%s\n' "$cmds" | grep -E "$git (config|clone) " |
 [ ${#written[@]} -eq 0 ] || lookup=("${written[@]}" config --get-all)
 
 # an alias that runs push hides the words of the push: refused, through the aliases it names, as the
-# tree git runs it in and the call define them; one that runs commit is read as the commit it is
+# tree git runs it in and the call define them; one that runs commit is read as the commit it is.
+# aliased holds, under each alias the call runs, the commands it and the aliases it names stand for, one a
+# line, which follow_alias reads
 commit=commit
+declare -A aliased
 while IFS=$'\t' read -r tree words; do
 	verb=${words%% *} seen=" "
-	names=("$verb")
+	names=("$verb") tails=("")
 	# a tree the call makes is none yet: git reads there what it reads in no repository
 	[ -d "$tree" ] || tree=/
 	if [ -n "$opaque" ] && [ -n "$verb" ] && ! git --list-cmds=main | grep -qxF -- "$verb"; then
@@ -243,7 +264,10 @@ while IFS=$'\t' read -r tree words; do
 		[[ $value =~ (^|[^[:alnum:]_.-])commit([^[:alnum:]_.-]|$) ]] && commit+="|${words%% *}"
 		seen+="$verb "
 		# each value of a name is followed, since a write of the call may run before or after the word
-		while read -r verb _; do names+=("$verb"); done <<< "$value"
+		while read -r verb rest; do
+			names+=("$verb") tails+=("$rest ${tails[i]}")
+			aliased[${words%% *}]+="$verb $rest ${tails[i]}"$'\n'
+		done <<< "$value"
 	done
 done < <(git_runs "$cmds" "$cwd" "" repo)
 
@@ -298,6 +322,7 @@ while IFS=$'\t' read -r tree words; do
 	tree=${tree//$US/ }
 	if [[ "$words " != "push "* ]]; then
 		follow "$words" "$tree"
+		follow_alias "$words" "$tree"
 		continue
 	fi
 	words=${words//$US/ }

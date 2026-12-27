@@ -10,7 +10,9 @@
 # holds a space, and <dir>/feature one on a branch that is not the trunk, <dir>/detached one on no branch,
 # whose push refspec maps a branch onto the trunk.
 # <dir>/mapped, upstream, tracking, matching, mirror and patterned are on a branch b whose configuration
-# maps a push onto the trunk, and <dir>/aliased one whose aliases run push, and ci and cm commit.
+# maps a push onto the trunk. <dir>/aliased is on a branch b too, and its configuration defines aliases: p, q
+# and s run push, s in a shell, ci and cm run commit, co and trunk run checkout, home runs it in a shell, st
+# runs status, lg runs log in a shell, and loop1 and loop2 name each other.
 #
 # Usage: bash tools/checks/cases/push-guard.fixture.sh <dir>
 
@@ -33,7 +35,9 @@ git init -q -b b patterned && git -C patterned config remote.origin.push 'refs/h
 git init -q -b b aliased && git -C aliased config alias.p push && git -C aliased config alias.q 'p origin' &&
 	git -C aliased config alias.s '!git push origin HEAD:master' && git -C aliased config alias.st status &&
 	git -C aliased config alias.loop1 loop2 && git -C aliased config alias.loop2 loop1 &&
-	git -C aliased config alias.ci commit && git -C aliased config alias.cm 'ci -a'
+	git -C aliased config alias.ci commit && git -C aliased config alias.cm 'ci -a' &&
+	git -C aliased config alias.co checkout && git -C aliased config alias.trunk 'co master' &&
+	git -C aliased config alias.home '!git checkout master' && git -C aliased config alias.lg '!git log'
 
 # <dir>/a"b\tc, on a branch that is not the trunk with a rebase in progress, under a name that holds a double
 # quote and a backslash
