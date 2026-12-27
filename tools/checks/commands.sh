@@ -2869,43 +2869,57 @@ gh_passed() {
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
 }
 
-# whether the pull request <number> of the repository <repo> merges on a proof in place of review.js
-# (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN: a comment of the account <login> on it names its
-# head <sha>, and it changes none of the files that decide a post, a push, a merge, a release or a rewrite, or
-# changes one with its cases. Those files are the ones harness_gates lists, every route under tools/write/, the
-# harness.conf a repository declares its merges by, its own or the one a workspace holds for it,
-# .claude/settings.local.json, which Claude Code reads over the settings and no check holds, and what wires the
-# guards: .claude/settings.json and the CLAUDE.md files a session of a project loads, or, in the harness's own
-# repository, which tracks no CLAUDE.md and whose Checks workflow runs wired.sh over the settings, wired.sh, that
-# workflow, the action it calls and the workflows that publish its release. The cases of a script are the file of
-# its name, of commands.sh and project.sh any cases file, of hooks.sh those of wired.sh or settings.sh, and of
-# review.js and new-files.js implement-test.cases, which runs them. No cases let through a change to write.sh, a
-# route, merge-guard.sh or a harness.conf, which decide the merge itself, nor to the settings, a CLAUDE.md, a
-# workflow or the action, which no cases file runs, nor the removal or the rename of any of these files, which
-# leaves the names read here
-gh_proved() {
-	local files gate cases wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
+# the files of a change of the repository <repo> that require a review by review.js, a name a line: where it prints
+# none, the change may merge on a proof (gh_proved). <files> names each file of the change, a line each, an added one
+# after a + and one removed, or renamed from, after a -.
+#
+# The files that require it decide a post, a push, a merge, a release or a rewrite:
+# - the ones harness_gates lists, and every route under tools/write/;
+# - the harness.conf a repository declares its merges by, its own or the one a workspace holds for it;
+# - .claude/settings.local.json, which Claude Code reads over the settings and no check holds;
+# - what wires the guards: .claude/settings.json and the CLAUDE.md files a session of a project loads. The harness's
+#   own repository tracks no CLAUDE.md and its Checks workflow runs wired.sh over the settings, so there it is
+#   wired.sh, that workflow, the action it calls and the workflows that publish its release.
+#
+# A script is not printed where the change also holds its cases: the cases file of its name, for commands.sh and
+# project.sh any cases file, for hooks.sh that of wired.sh or settings.sh, and for review.js and new-files.js
+# implement-test.cases, which runs them. No cases exempt write.sh, a route, merge-guard.sh or a harness.conf, which
+# decide the merge itself, nor the settings, a CLAUDE.md, a workflow or the action, which no cases file runs. Nor do
+# they exempt the removal or the rename of any of these files, since later changes to it are no longer matched by
+# the names listed here
+gh_unproved() {
+	local gate cases wiring=".claude/settings.json CLAUDE.md .claude/CLAUDE.md"
 	local declared='\.agents/(projects/.+/)?harness\.conf'
-	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
-		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
-			else .filename, "-" + (.previous_filename // empty) end') ||
-		return 1
 	gh_harness "$1" && wiring="tools/checks/wired.sh .github/actions/checks/action.yml
 		.github/workflows/checks.yml .github/workflows/release.yml .github/workflows/release-call.yml"
-	printf '%s\n' "$files" | grep -qE "^[-+]?(tools/write/|$declared$)" && return 1
+	printf '%s\n' "$2" | grep -E "^[-+]?(tools/write/|$declared$)" | sed 's/^[-+]//'
 	for gate in $(harness_gates) $wiring .claude/settings.local.json; do
-		printf '%s\n' "$files" | grep -qxF -- "-$gate" && return 1
-		printf '%s\n' "$files" | grep -qxE "\+?${gate//./\\.}" || continue
+		if printf '%s\n' "$2" | grep -qxF -- "-$gate"; then
+			echo "$gate"
+			continue
+		fi
+		printf '%s\n' "$2" | grep -qxE "\+?${gate//./\\.}" || continue
 		case $gate in
-		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*|CLAUDE.md) return 1 ;;
+		tools/write.sh|tools/checks/merge-guard.sh|.claude/*|.github/*|CLAUDE.md) echo "$gate"; continue ;;
 		tools/checks/commands.sh|tools/checks/project.sh) cases='[^/]+' ;;
 		tools/checks/hooks.sh) cases='(settings|wired)' ;;
 		*.js) cases=implement-test ;;
 		*) cases=$(basename "$gate" .sh) ;;
 		esac
-		printf '%s\n' "$files" | grep -qxE "\+?tools/checks/cases/$cases\.cases" || return 1
+		printf '%s\n' "$2" | grep -qxE "\+?tools/checks/cases/$cases\.cases" || echo "$gate"
 	done
-	gh_proof "$@"
+}
+
+# whether the pull request <number> of the repository <repo> merges on a proof in place of review.js
+# (CONVENTIONS.md, "Patches and commits"), asked with GH_TOKEN: it changes no file that holds it to a review
+# (gh_unproved), and a comment of the account <login> on it names its head <sha>
+gh_proved() {
+	local files
+	files=$(gh api "repos/$1/pulls/$2/files?per_page=100" --paginate \
+		--jq '.[] | if .status == "added" then "+" + .filename elif .status == "removed" then "-" + .filename
+			else .filename, "-" + (.previous_filename // empty) end') ||
+		return 1
+	[ -z "$(gh_unproved "$1" "$files")" ] && gh_proof "$@"
 }
 
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names the
