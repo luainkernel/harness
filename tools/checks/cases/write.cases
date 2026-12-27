@@ -90,3 +90,17 @@ status 1	new-files example/new 2 key
 # env: BASH_ENV=../printed.sh
 # env: EXPECT=,"mount":"harness",
 fails	new-files example/new 2 key
+# delete-branch deletes a branch that is the head of a merged pull request, and refuses it where an open pull
+# request has it as its head or its base, naming that pull request, or where GitHub does not answer whether one does
+# cwd: kept
+# env: PATH=../deleting:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=
+status 1	delete-branch example/branches unread-head key
+status 1	delete-branch example/branches unread-base key
+# env: BASH_ENV=../printed.sh
+# env: EXPECT=:refs/heads/merged
+named	delete-branch example/branches merged key
+# env: EXPECT=branches head is the head of #31, which is open
+fails	delete-branch example/branches head key
+# env: EXPECT=branches base is the base of #32, which is open
+fails	delete-branch example/branches base key

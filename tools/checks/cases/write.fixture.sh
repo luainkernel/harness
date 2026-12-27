@@ -11,6 +11,10 @@
 # named by GH_REPO, which the commits 4444 and 6666 alone pass, shows the Release workflow at every commit but
 # 6666, and creates the tag v0.2.0 on any.
 #
+# For delete-branch, deleting/ holds a git that prints its arguments and a gh for example/branches, where every branch
+# is at the head of a merged pull request: head is the head of the open #31 too, base the base of the open #32,
+# and GitHub does not answer which open pull requests have unread-head as their head or unread-base as their base.
+#
 # For new-files it answers the head of the pull request <n> of example/new, its number in forty digits, its files,
 # and the status alone of new-files on that head: #1 adds a.sh and b.sh, #2 a.sh and c.sh, #3 a.sh with another
 # blob, #4 to #7 and #10 one file each, #8 a.sh alone and #9 edits a.sh and adds none. It builds under
@@ -18,7 +22,8 @@
 # d.sh, one refused e.sh and a later one passed it, one passed f.sh and a later one refused it, one of another
 # repository passed g.sh, and one whose reader of h.sh answered nothing; the record of the first sits in the
 # session after the one that holds its journal. mounted/, unfetched/ and layered/ mount the harness, and
-# printed.sh, which a case names as its BASH_ENV, prints matched where the script prints a line holding EXPECT.
+# printed.sh, which a case names as its BASH_ENV, prints matched where the route prints, on either stream, a line
+# holding EXPECT.
 #
 # Usage: bash tools/checks/cases/write.fixture.sh <dir>
 
@@ -84,6 +89,25 @@ case "$*" in
 esac
 STUB
 
+mkdir deleting && printf '#!/bin/sh\necho "$*"\n' > deleting/git && cat > deleting/gh <<'STUB' &&
+#!/bin/sh
+tip=4444444444444444444444444444444444444444
+case "$*" in
+	"api --paginate repos/example/branches/git/matching-refs/heads/"*)
+		printf '[{"ref": "refs/heads/%s", "object": {"sha": "%s"}}]\n' "${3##*/}" $tip ;;
+	"api user "*) echo cases ;;
+	"api -X GET repos/example/branches/pulls -f head=example:"*" -f state=closed "*)
+		printf '[{"number": 30, "merged_at": "2026-01-01T00:00:00Z", "user": {"login": "cases"},
+			"head": {"repo": {"full_name": "example/branches"}, "ref": "%s", "sha": "%s"}}]\n' "${6#*:}" $tip ;;
+	*" -f head=example:head -f state=open "*) echo 31 ;;
+	*" -f base=base -f state=open "*) echo 32 ;;
+	*" -f head=example:unread-head -f state=open "*|*" -f base=unread-base -f state=open "*) exit 1 ;;
+	"api -X GET repos/example/branches/pulls -f "*" -f state=open "*) ;;
+	*) exit 1 ;;
+esac
+STUB
+chmod +x deleting/git deleting/gh || exit 1
+
 # the blob of the file whose content is <letter>, as the stub answers it
 blob_of() {
 	echo "$1" | git hash-object --stdin
@@ -141,11 +165,14 @@ git init -q layered && git init -q layered/harness && git init -q layered/harnes
 	mounting layered https://github.com/example/layer.git && fetched layered || exit 1
 
 cat > printed.sh <<'PRINTED'
-# write.sh, which BASH_ENV reaches first, execs the route and would take no trap with it
-case $0 in */new-files.sh)
+# write.sh execs the route, so the trap goes in the second bash reached: on bash 5.1 $0 is bash here and names neither
+if [ -z "${REACHED-}" ]; then
+	export REACHED=1
+else
+	unset BASH_ENV
 	printed=$(mktemp)
-	exec 3>&1 > "$printed"
-	trap 'exec >&3; ! grep -qF -- "$EXPECT" "$printed" || echo matched; rm -f "$printed"' EXIT ;;
-esac
+	exec 3>&1 > "$printed" 2>&1
+	trap 'exec >&3; ! grep -qF -- "$EXPECT" "$printed" || echo matched; rm -f "$printed"' EXIT
+fi
 PRINTED
 
