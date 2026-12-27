@@ -74,8 +74,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   it through `land.js`.
 - `ceiling` stops the implementer, a fix and the reviewer at that many tokens of context, and a launch names
   one only to bound a run it expects to outgrow its window: none is set by default.
-- A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run. The session
-  brings a `reshape` with its merit first and, among the options, the shape that changes nothing in this tree.
+- A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run, as do a new
+  name for a script that no words of the maintainer ask for and a consumer whose code it did not read. The session
+  brings a `reshape`, or such a stop, with its merit first and, among the options, the shape that changes nothing
+  in this tree.
   That nobody uses a route sets the priority of a limit and not its merit: a limit whose premise stands is
   no `decline`, the clause that documents it goes where the API states
   its contract, and its issue stays in the backlog.
