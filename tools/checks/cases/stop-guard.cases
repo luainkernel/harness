@@ -27,6 +27,19 @@ pass	{"task_id": "c9d1"}
 block	{"task_id": "b7k2"}
 # transcript: result.jsonl
 block	{"task_id": "b7k2"}
+# a run that a tool result shows the session launched stops with no question where a reply of the session, with no message
+# of the maintainer's after it, holds the line `superseded: <task id>, <what replaced it>` (luainkernel/harness#1150)
+# transcript: replaced.jsonl
+pass	{"task_id": "b7k2"}
+block	{"task_id": "b7"}
+# transcript: spoken.jsonl
+block	{"task_id": "b7k2"}
+# transcript: bare.jsonl
+block	{"task_id": "b7k2"}
+# transcript: serving.jsonl
+block	{"task_id": "b7k2"}
+# transcript: foreign.jsonl
+block	{"task_id": "b7k2"}
 # transcript: missing.jsonl
 pass	{"task_id": "b7k2"}
 # transcript: unanswered.jsonl
@@ -53,6 +66,8 @@ pass	echo kill 4243
 pass	git log --grep kill
 # transcript: unanswered.jsonl
 block	kill 4242
+# transcript: replaced.jsonl
+block	pkill b7k2
 # transcript: asked.jsonl
 # agent: sub
 pass	kill 4243
