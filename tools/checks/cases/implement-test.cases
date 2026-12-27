@@ -135,6 +135,8 @@ fails	{"workflow": "review", "args": {"pr": 0}, "prompted": {"review": ["a line 
 # the fixups of a round on another author's pull request go on a branch named for the head they sit on, one a round (luainkernel/harness#353)
 silent	{"workflow": "review", "args": {"head": "1111111112222222222333333333344444444445"}, "prompted": {"review": ["the fixups go to `refs/heads/review/1-fixups-111111111` in its place"]}}
 silent	{"workflow": "review", "args": {"head": "5555555552222222222333333333344444444445"}, "prompted": {"review": ["the fixups go to `refs/heads/review/1-fixups-555555555` in its place"]}}
+# a phase's worktree sits two components under the scratch directory, where scratch-guard.sh lets it be removed (luainkernel/harness#754)
+silent	{"workflow": "review", "prompted": {"review": ["a worktree of your own, /scratch/wt/review-name-1-<phase>,"], "build": ["a worktree of your own, /scratch/wt/review-name-1-build,"]}}
 # a run of the reader alone names no head
 silent	{"workflow": "review", "args": {"head": null, "reviewer": false, "build": false, "body": "x"}, "launched": ["read"]}
 # the reader and the writer of review.js are handed the files of rules a launch names beside body.md, and a launch

@@ -211,10 +211,9 @@ for your phase before you return, so a death between your last tool call and the
 the verdict on disk.
 
 ENVIRONMENT:
-- Work in a worktree of your own under ${a.scratch}/, created with an ABSOLUTE path
-  (\`(cd ${repo} && bash ${H}tools/worktree.sh add <abs path> <ref>)\`),
-  named ${unit}-<phase>. A worktree that has the branch checked out is the launching session's, with its
-  work in progress, and no phase commits, rebases or checks out there. The worktrees and the stash are
+- Work in a worktree of your own, ${a.scratch}/wt/${unit}-<phase>, created with that ABSOLUTE path
+  (\`(cd ${repo} && bash ${H}tools/worktree.sh add <abs path> <ref>)\`). A worktree that has the
+  branch checked out is the launching session's, with its work in progress, and no phase commits, rebases or checks out there. The worktrees and the stash are
   shared, as AGENTS.md "Build, install, test" says, and the host as the project's AGENTS.md and the guards say.
 - GitHub reads go through \`${api('<path>')}\`. DO NOT POST ANYTHING TO GITHUB.
 - A command the host's policy refuses is written in the checkpoint and not tried again.
@@ -346,7 +345,7 @@ ${a.machine ? 'THIS MACHINE: ' + a.machine : 'Root commands run as `sudo <cmd>`;
 ${NAMED([tip, asks && since], 'build nothing: answer clean false')}
 ${OWN_FILES}
 
-In a worktree of your own under ${a.scratch}/ at \`${tip}\`, the tip of \`${a.branch}\` with every fixup
+In a worktree of your own, ${a.scratch}/wt/${unit}-build, at \`${tip}\`, the tip of \`${a.branch}\` with every fixup
 (\`(cd ${repo} && bash ${H}tools/worktree.sh add <abs path> ${tip})\`): ${typeof a.build === 'string' ? `${a.build}
 Your answer's clean says whether that run passed.` : `the build clean, then the install, the reload and the whole suite through ${H}tools/lunatik-host,
 as the project's AGENTS.md asks them, which you read in your worktree, since you load no CLAUDE.md, then the

@@ -38,6 +38,6 @@ roots=$(printf '%s\n' "$(commands "$input")" | awk '
 	}')
 [ -n "$roots" ] || exit 0
 
-echo "scratch-guard: $(printf '%s' "$roots" | tr '\n' ' ')is a workflow's scratch directory, where every phase keeps its checkpoints, defect patches and worktrees: remove your own worktree (rm -rf <scratch>/<tree> && git worktree prune), never the directory beside it; SCRATCH_OK=1, as a prefix of the rm, removes one known to hold nothing of another run's." >&2
+echo "scratch-guard: $(printf '%s' "$roots" | tr '\n' ' ')is a workflow's scratch directory, where every phase keeps its checkpoints, defect patches and worktrees: remove your own worktree (rm -rf <scratch>/wt/<tree> && git worktree prune), never the directory beside it; SCRATCH_OK=1, as a prefix of the rm, removes one known to hold nothing of another run's." >&2
 exit 2
 
