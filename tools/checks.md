@@ -84,7 +84,7 @@ its hooks too, from the workspace's top:
 - `push-guard.sh`: a push publishes whatever HEAD is when it runs
 - `release-guard.sh`: the session publishes no release by a command of its own, so this blocks (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by
 - `review-body-guard.sh`: the reader of review.js passes a body and a title that pr-body.sh and title.sh then fail at the post, so the session rewrites the text and spends another run of the reader on it
-- `review-post-guard.sh`: a GitHub review, a review body, or a comment on a pull request or an issue references a fixup by its full commit URL, since a backtick'd SHA renders as code and does not link
+- `review-post-guard.sh`: a GitHub review, a review body, or a comment on a pull request, an issue or a commit references a fixup by its full commit URL, since a backtick'd SHA renders as code and does not link
 - `rewrite-guard.sh`: a force-push rewrites history, and every branch started from the one being rewritten keeps the commits it drops
 - `scratch-guard.sh`: a workflow's scratch directory holds every phase's checkpoints, defect patches and worktrees, and a phase removes its own worktree, never the directory beside it
 - `scratchpad-guard.sh`: the agents a session launches share its scratchpad, where one commits with the message, or runs the script, that another wrote under the same name
@@ -252,7 +252,8 @@ a merge went to him as a script once the classifier refused the session's `MERGE
 `/clear` had started, which held none of his order, and he answered "vc deveria ter feito a estrutural de
 inicio e nao tentar contorna-la me empurrando trabalho" (2026-11-29). A bump of the mount, a pull request whose one file is the
 submodule, carries no status of its own: the commit it pins does, on the harness's trunk, where the
-merged skill sets it after the merge, with the workflow runs the push to that trunk started, all passed,
+merged skill sets it after the merge, with the workflow runs the push to that trunk started, all passed, or,
+where it has none, a comment on it that holds the line of the local gate its repository declares (`gh_gated`),
 and a tag of the harness names that commit, since a mount pins a release and nothing between two:
 the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik and luaebpf through
 some forty pull requests each (D259 C). The settings and the `CLAUDE.md` that the bump writes beside the

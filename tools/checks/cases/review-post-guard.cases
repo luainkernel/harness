@@ -3,6 +3,10 @@
 # run in the directory review-post-guard.fixture.sh writes
 pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@note.md
 block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@late.md
+# a comment on a commit is read as one on an issue is
+pass	gh api -X POST repos/luainkernel/lunatik/commits/0123abc/comments -F body=@note.md
+block	gh api -X POST repos/luainkernel/lunatik/commits/0123abc/comments -F body=@line.md
+block	gh api repos/luainkernel/lunatik/commits/0123abc/comments -f body=x
 block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@third.md
 pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@third-named.md
 block	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@line.md

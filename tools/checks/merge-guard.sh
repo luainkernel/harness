@@ -26,8 +26,10 @@
 # machine's environment stand for it.
 # A bump of the mount,
 # whatever it changes beside it, pins a commit on the harness's trunk that a release tag names, that carries the
-# agent-review status and that passed every workflow run of its own (the merged skill, section 5). That review stands
-# for the one of its head where its one file is the submodule, or where the settings and the CLAUDE.md beside it
+# agent-review status and that passed every workflow run of its own (the merged skill, section 5), or, where it has no
+# run, a comment of the posting account with the line, over that commit, that the local gate its repository declares
+# prints on a pass (gh_gated). The review of the pinned commit stands for the one of the bump's head where the bump's
+# one file is the submodule, or where the settings and the CLAUDE.md beside it
 # are what the scripts of the pinned commit write over the project, the settings over those of the
 # base; a bump that changes them otherwise, or another file, wants its head's too, as any pull request.
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
@@ -350,7 +352,9 @@ while IFS= read -r merge; do
 		GH_TOKEN=$token gh_ontrunk "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is not on the trunk of $upstream"
 		tagged "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is no release tag of $upstream"
 		GH_TOKEN=$token gh_reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
-		GH_TOKEN=$token gh_passed "$upstream" "$pin" || refuse "the CI of ${pin:0:9}, which #$number pins, has not passed"
+		GH_TOKEN=$token gh_passed "$upstream" "$pin" ||
+			{ [ $? -eq 2 ] && held=$(GH_TOKEN=$token gh_declared "$upstream") && GH_TOKEN=$token gh_gated "$upstream" "$pin" "$held"; } ||
+			refuse "the CI of ${pin:0:9}, which #$number pins, has not passed, nor does a comment on it hold the line of a local gate $upstream declares"
 	fi
 	# with no review of the head on record, only the harness alone merges, on a proof or as a bump its pin's review
 	# covers, the mount and what its scripts write, and in a judged repository only the labelled one above

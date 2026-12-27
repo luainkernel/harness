@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: a GitHub review, a review body, or a comment on a pull
-# request or an issue references a fixup by its full commit URL, since a backtick'd
+# request, an issue or a commit references a fixup by its full commit URL, since a backtick'd
 # SHA renders as code and does not link. This blocks (exit 2) a gh write to
 # reviews/comments that carries a backtick'd SHA or whose text fails the checks
 # below, and a review whose body links a fixup that changes a line of the diff and
@@ -113,7 +113,7 @@ if [ -n "$acts" ] && ! marked ACT_OK '^([^ ]*/)?gh (pr (review|comment)|issue (c
 fi
 
 posts=$(gh_writes "$cmds" 'pr (review|comment)|issue comment' \
-	'^repos/[^/]+/[^/]+/(pulls|issues)/([0-9]+/)?(reviews|comments)(/|$)')
+	'^repos/[^/]+/[^/]+/((pulls|issues)/([0-9]+/)?(reviews|comments)|commits/[^/]+/comments)(/|$)')
 [ -n "$posts" ] || exit 0
 
 files=

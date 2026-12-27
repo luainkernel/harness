@@ -85,7 +85,11 @@
 # and adds only what no reader reads, #304 moves a test into tools/, #305 adds a hook under .claude/hooks/ and #306
 # a rule under .agents/, #307 is #302 with no key, #308 and #309 are #302 and #301 of example/replacednew, which
 # replaces the merge convention too, #309's head with no agent-review status, #310 is #302 of example/newjudged,
-# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. new/ is a checkout
+# judged too, labelled harness and named by a comment, and gh fails to list the files of #311. #401 to #406 bump the
+# mount, harness, to a released commit with the agent-review status, of layer/harness, whose harness.conf declares a
+# gate, but #406's of keyless/harness, which declares none: a comment of the posting account on the pin holds the
+# gate's line over it, but on #402's, where another account's does, on #403's, whose line names another commit, and on
+# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. new/ is a checkout
 # of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
@@ -188,6 +192,7 @@ absent() {
 # the harness.conf a repository declares on a ref, none but for these
 declared() {
 	case "$*" in
+		*repos/layer/harness/contents/*/harness.conf\ *) echo 'gate=^gates: passed at [0-9a-f]{40}$' ;;
 		*repos/example/gated/contents/*/harness.conf\ *|*repos/example/loosened/contents/*/harness.conf\ *)
 			echo 'gate=gates: pass:[0-9]+ fail:0' ;;
 		*repos/example/loosened/contents/*\?ref=203*) echo 'gate=gates:' ;;
@@ -219,6 +224,23 @@ case "$*" in
 	# the repository gh fills the placeholders of an endpoint with, by the origin of the directory it runs in
 	'api repos/{owner}/{repo} --jq .full_name'|'api repos/:owner/:repo --jq .full_name')
 		git remote get-url origin 2> /dev/null | sed 's#^https://github.com/##; s#\.git$##' | grep . || echo example/session ;;
+	*/pulls/40[1-6]\ *) n=${*#*/pulls/}; n=${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/pulls/40[1-6]/files*) echo harness ;;
+	*/pulls/40[1-6]/commits*) echo 'harness: bump the mount' ;;
+	*/contents/harness\?ref=40[1-6]40[1-6]*) n=${*#*ref=40}; n=${n%"${n#?}"} owner=layer
+		[ "$n" != 6 ] || owner=keyless
+		printf 'submodule\t%s\thttps://github.com/%s/harness.git\n' "$(printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10)" "$owner" ;;
+	*/layer/harness/tags*|*/keyless/harness/tags*) for n in 1 2 3 4 5 6; do printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10; echo; done ;;
+	*/actions/runs\?head_sha=ca05*) printf 'success\nfailure\n' ;;
+	*/actions/runs\?head_sha=ca0*) ;;
+	*/commits/ca0*/comments*) sha=${*#*/commits/}; sha=${sha%%/*} login=cases line=passed
+		case $sha in
+		ca02*) login=other ;;
+		ca03*) sha=ca01ca01ca01ca01ca01ca01ca01ca01ca01ca01 ;;
+		ca04*) line=failed ;;
+		esac
+		printf '[{"user": {"login": "%s"}, "body": "The local gate:\\n\\ngates: %s at %s"}]\n' "$login" "$line" "$sha" | comments "$@" ;;
 	*/pulls/30[0-9]\ *|*/pulls/31[01]\ *) n=${*#*/pulls/}; n=${n%% *}
 		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
 	*/pulls/30[12789]/files*|*/pulls/310/files*) printf '[%s]\n' "$(file added tools/checks/new.sh)" | comments "$@" ;;

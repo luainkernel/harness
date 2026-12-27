@@ -712,7 +712,10 @@ block	gh api -X POST repos/luainkernel/lunatik/forks --raw-field=title=fifo
 block	gh api -X POST repos/luainkernel/lunatik/forks --input=text-body.json
 block	gh api -X POST repos/luainkernel/lunatik/forks --input good-title.json
 block	EP=repos/luainkernel/lunatik/forks; gh api "$EP" -f body=fifo
-block	gh api repos/luainkernel/lunatik/commits/0123abc/comments -F body=@new.md
+block	gh api repos/luainkernel/lunatik/commits/0123abc -F body=@new.md
+# a comment on a commit is review-post-guard's, which reads its text, and its edit no guard's
+pass	gh api repos/luainkernel/lunatik/commits/0123abc/comments -F body=@new.md
+block	gh api -X PATCH repos/luainkernel/lunatik/comments/7 -F body=@new.md
 block	gh api orgs/luainkernel/projectsV2/1/drafts -f title=T -f body=B
 # in another case or with an escape no route reads, where one without a text passes
 block	gh api -X PATCH REPOS/luainkernel/lunatik/PULLS/5 -F body=@named.md

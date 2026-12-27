@@ -47,6 +47,12 @@ status 1	gate v1.3.11 1111
 status 1	gate v1.2.11 dddd
 # env: EXPECT=release: eeee is not past v1.2.10, the newest release
 status 1	gate v1.2.11 eeee
+# next checks only that the version is the next one and that the commit is past the newest release, so it passes a
+# commit with no Checks run, and it prints nothing on a pass
+# env: EXPECT=
+silent	next v1.2.11 5555
+# env: EXPECT=release: v1.2.12 is not the next patch, minor or major version after v1.2.10, the newest release
+status 1	next v1.2.12 5555
 # env: RELEASED=
 # no Checks run, one in progress, and one whose newest run failed after a pass
 # env: EXPECT=release: the newest Checks run of 5555 is absent, not completed success
@@ -126,12 +132,12 @@ silent	notes v1.2.3 2d1a8ced0956 ../first.json
 # env: EXPECT=release: nothing is no commit
 status 1	notes v1.2.3 nothing ../later.json
 # no command, one with an argument missing or past it, and one that does not exist
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2	gate v1.2.3
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2	facts two two
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2	refuse x
 

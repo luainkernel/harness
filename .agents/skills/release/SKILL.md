@@ -54,9 +54,21 @@ tag, and the run of that tag fails on the release that exists: the session delet
 run by hand that failed is started again, and passes, or is deleted, before the tag, since the gate refuses that
 version once it is released.
 
-The release ends with the propagate skill, which the session that pushed the tag runs in the same turn that
-finds the release published: what started the release covers the bumps to it. The report carries the notes
-whole, as the release holds them, and what that skill reports.
+A harness whose Actions starts no job, as where its organization has no minutes left, is released from the machine.
+The cut is a commit with no workflow run, so a run that started no job there, as a Checks run started by hand, is
+deleted first, `gh run delete <run id>`. A comment on the cut holds, under the note that an LLM wrote it, the line its
+local gate prints on a pass, which the `gate` key of its `.agents/harness.conf` matches and which names the cut by its
+full SHA:
+
+    gh api -X POST repos/<owner>/<repo>/commits/<sha>/comments -F body=@<file that holds the note and the line>
+
+`tools/release.sh facts` and `notes` write the notes, step 5 below creates the draft, and its `release-publish` route
+publishes it. GitHub creates the tag, whose push starts a run of the Release workflow, where that workflow is not
+disabled, that fails with no job, and the session deletes that run, `gh run delete <run id>`, before the bumps.
+
+The release ends with the propagate skill, which the session that pushed the tag or published the draft runs in the
+same turn that finds the release published: what started the release covers the bumps to it. The report carries the
+notes whole, as the release holds them, and what that skill reports.
 
 # 1. The milestone
 
@@ -128,9 +140,9 @@ where the maintainer ordered it, by:
 
     RELEASE_OK=1 gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
 
-A release of a repository that declares `judged=yes` in its `.agents/harness.conf`, and is no harness, is
-published by the line below, where `<write.sh>` is the path of `tools/write.sh` the `permissions.allow` rule
-names:
+A release of a repository that declares `judged=yes` in its `.agents/harness.conf`, and is no harness, or of a
+harness whose Actions starts no job, is published by the line below, where `<write.sh>` is the path of
+`tools/write.sh` the `permissions.allow` rule names:
 
     bash <write.sh> release-publish <owner>/<repo> <id> <tag> <file that holds the token>
 

@@ -7,7 +7,7 @@
 # (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit
 # --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to
 # releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by. A harness,
-# a repository of the harness's own name, publishes a release by the push of its tag alone (write/release-tag.sh).
+# a repository of the harness's own name, publishes a release by the push of its tag (write/release-tag.sh).
 # A release of a repository that is neither a harness nor a judged one, whose harness.conf on its default
 # branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged key (gh_judged), which the
 # route below does not serve, passes under RELEASE_OK=1, an assignment before the write (marked,
@@ -20,8 +20,10 @@
 # a release of a judged repository that is no harness, only when the draft carries the tag the write names,
 # a v<major>.<minor>.<patch> no ref of the repository holds yet, and is cut on a full SHA of the
 # repository's default branch whose workflow runs did not fail, a repository with none passing (the release
-# skill, step 5). It asks for no agent-review status. Blocks (exit 2) such a write otherwise, or where GitHub,
-# asked with the credential the command carries, does not answer.
+# skill, step 5). It asks for no agent-review status. A harness whose Actions starts no job publishes this way too,
+# only as the next version, cut on a commit with no workflow run that carries the agent-review status and a comment
+# that holds the line of the local gate it declares (gh_gated). Blocks (exit 2) such a write otherwise, or where
+# GitHub, asked with the credential the command carries, does not answer.
 
 input=$(cat)
 
@@ -93,14 +95,14 @@ if ! jq -e 'has("hook_event_name") | not' <<< "$input" > /dev/null 2>&1; then
 				{ echo "release-guard: the lookup of the harness.conf $repo declares by failed, so RELEASE_OK=1 lifts nothing: run the write again once GitHub answers." >&2; exit 2; }
 			! gh_judged "$repo" "$declared" && continue
 		fi
-		echo "release-guard: this write publishes a release. A harness's is published by the push of its tag, through tools/write.sh release-tag, and a judged repository's through tools/write.sh release-publish (the release skill); another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
+		echo "release-guard: this write publishes a release. A harness's is published by the push of its tag, through tools/write.sh release-tag, or, where its Actions starts no job, through tools/write.sh release-publish, and a judged repository's through tools/write.sh release-publish (the release skill); another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
 		exit 2
 	done <<< "$publishing"
 	exit 0
 fi
 
 refuse() {
-	echo "release-guard: $1. The session publishes this way only a judged repository's release cut on a commit of the trunk whose CI did not fail (the release skill, step 5)." >&2
+	echo "release-guard: $1. The session publishes this way only a release cut on a commit of the trunk, a judged repository's whose CI did not fail (the release skill, step 5) or a harness's whose local gate passed where Actions starts no job." >&2
 	exit 2
 }
 
@@ -112,15 +114,23 @@ github() {
 	answer=$(GH_TOKEN=$token gh api "$@") && printf '%s' "$answer"
 }
 
+# refuses the release <tag> of the harness <repo>, cut on the commit <sha> with no workflow run, unless <sha> carries
+# the agent-review status and a comment that holds the line of the local gate the harness.conf <declared> declares,
+# and <tag> is the next version after the newest release
+ungated() {
+	GH_TOKEN=$token gh_reviewed "$1" "$3" || refuse "${3:0:9} carries no agent-review status"
+	GH_TOKEN=$token gh_gated "$1" "$3" "$4" || refuse "no comment on ${3:0:9} holds the line of a local gate $1 declares"
+	GH_TOKEN=$token GH_REPO=$1 bash "$(dirname "$0")/../release.sh" next "$2" "$3" || refuse "$2 is not the next release of $1"
+}
+
 while IFS= read -r publish; do
 	[ "$(printf '%s' "$publish" | awk '{ print $2 }')" = api ] || refuse "a release is published through gh api, as tools/write/release-publish.sh writes it"
 	repo=$(gh_repo "$publish")
 	id=$(printf '%s\n' "$publish" | grep -oE 'releases/[0-9]+' | head -n 1)
 	tag=$(gh_field "$publish" tag_name)
 	[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "the write names ${tag:+the tag $tag, }no v<major>.<minor>.<patch> tag"
-	! gh_harness "$repo" || refuse "$repo is a harness, whose release the push of its tag publishes"
 	declared=$(GH_TOKEN=$token gh_declared "$repo") || refuse "the lookup of the harness.conf $repo declares by failed"
-	gh_judged "$repo" "$declared" || refuse "$repo is not a judged repository"
+	gh_harness "$repo" || gh_judged "$repo" "$declared" || refuse "$repo is neither a harness nor a judged repository"
 
 	IFS=$'\t' read -r draft named cut <<< "$(github "repos/$repo/$id" --jq '[.draft, .tag_name, .target_commitish] | @tsv')"
 	[ -n "$draft" ] || refuse "the lookup of the release ${id#releases/} of $repo failed"
@@ -131,8 +141,10 @@ while IFS= read -r publish; do
 	! printf '%s\n' "$refs" | grep -qxF "refs/tags/$tag" || refuse "$repo already holds the tag $tag"
 
 	GH_TOKEN=$token gh_ontrunk "$repo" "$cut" || refuse "${cut:0:9} is not on the trunk of $repo"
-	GH_TOKEN=$token gh_passed "$repo" "$cut" || case $? in
-		2) ;;
+	GH_TOKEN=$token gh_passed "$repo" "$cut"
+	case $? in
+		0) ! gh_harness "$repo" || refuse "Actions ran on ${cut:0:9} of $repo, a harness, whose release the push of its tag publishes" ;;
+		2) ! gh_harness "$repo" || ungated "$repo" "$tag" "$cut" "$declared" ;;
 		3) refuse "GitHub did not answer for the workflow runs of ${cut:0:9}" ;;
 		*) refuse "the CI of ${cut:0:9} has not passed" ;;
 	esac

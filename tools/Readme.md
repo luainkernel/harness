@@ -157,7 +157,9 @@ GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
 The steps of the release of a harness, which `.github/workflows/release-call.yml` runs once a tag is pushed:
 `gate` passes the version next after the newest release on a commit of master past it, whose newest Checks run and
 `agent-review` status passed,
-`facts` prints as JSON what the notes take from GitHub and `notes` renders them with git-cliff and `cliff.toml`.
+`next` checks that version and that the commit is past the newest release, for `checks/release-guard.sh` where no
+workflow runs, `facts` prints as JSON what the notes take from GitHub and `notes` renders them with git-cliff and
+`cliff.toml`.
 Its header says what each reads and refuses.
 
 ```sh
@@ -385,9 +387,9 @@ is refused.
 - `delete-branch` deletes a merged branch on GitHub, or the branch of a pull request the posting
   account opened and closed unmerged, and only where its tip is the head the pull request merged or
   closed with and no open pull request has it as its head or its base (the merged skill, section 4).
-- `release-publish` publishes a draft release of a judged repository under its tag, made the latest,
-  only where `checks/release-guard.sh` passes the write, and prints the tag and the release's page (the
-  release skill, step 5).
+- `release-publish` publishes a draft release of a judged repository, or of a harness whose Actions starts no
+  job, under its tag, made the latest, only where `checks/release-guard.sh` passes the write, and prints the tag
+  and the release's page (the release skill, step 5).
 - `release-tag` creates the tag that publishes a harness's release, on a commit of master, only where
   the commit holds the Release workflow and `release.sh gate` passes it, and prints the gate's line and the ref
   (the release skill, "A release of a harness").
@@ -400,7 +402,7 @@ bash tools/write.sh merge luainkernel/harness 35 d743e120753d332e8be73475bd1119f
 bash tools/write.sh delete-branch luainkernel/lunatik checks-held-edit-repo <token file>
 # delete-branch: luainkernel/lunatik checks-held-edit-repo deleted at <tip>, the head #2440 merged with
 bash tools/write.sh release-publish luainkernel/harness 468060877 v0.1.1 <token file>
-# release-guard: luainkernel/harness is a harness, whose release the push of its tag publishes. ...
+# release-guard: the release 468060877 of luainkernel/harness is no draft. ...
 bash tools/write.sh release-tag luainkernel/harness v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c <token file>
 # release-tag: GitHub shows no .github/workflows/release.yml at 3f51849abd9c44126363734d26b5b1f965962a1c, whose tag would publish nothing
 ```

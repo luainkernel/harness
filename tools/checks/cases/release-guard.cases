@@ -6,12 +6,23 @@
 # env: HARNESS_JUDGED=
 # the input tools/write/release-publish.sh hands it
 # event: none
-# a harness releases by the push of its tag, so no publish of its draft passes, its own or one of a layer
-# that shares its name, whatever HARNESS_JUDGED names
+# a harness releases by the push of its tag: where it declares no local gate, the publish of its draft is refused, for
+# luainkernel/harness and for another owner's repository named harness alike, whatever HARNESS_JUDGED names
 block	gh api -X PATCH repos/luainkernel/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # env: HARNESS_JUDGED=luainkernel/harness\nExample/Harness\nExample/Judged
 block	gh api -X PATCH repos/luainkernel/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# one that declares a gate publishes a draft where Actions ran nothing on its cut, which carries the agent-review status
+# and a comment of the posting account with the gate's line over it, under the next version
+pass	gh api -X PATCH repos/layer/harness/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a cut whose CI passed, whose tag publishes it, and one whose CI failed
+block	gh api -X PATCH repos/layer/harness/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/layer/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# the line in another account's comment, the line of another commit, no agent-review status and a version skipped
+block	gh api -X PATCH repos/layer/harness/releases/12 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/layer/harness/releases/13 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/layer/harness/releases/14 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/layer/harness/releases/15 -f tag_name=v0.1.4 -F draft=false -f make_latest=true
 # a draft of a judged repository cut on a commit of the trunk whose CI passed, or with no workflow run, its
 # CI suspended
 pass	gh api -X PATCH repos/example/judged/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
