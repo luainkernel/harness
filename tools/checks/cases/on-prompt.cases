@@ -30,6 +30,8 @@ silent	merge 2214
 inject	merge 2214
 # env: FOUND=past.jsonl'
 inject	merge 2214
+# env: FOUND=the skill or the workflow that runs each queued issue
+inject	merge 2214
 # env: FOUND=findings.sh
 # transcript: ended.jsonl
 silent	<task-notification>\n<status>completed</status>
