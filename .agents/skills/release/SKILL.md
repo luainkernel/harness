@@ -62,7 +62,9 @@ full SHA:
 
     gh api -X POST repos/<owner>/<repo>/commits/<sha>/comments -F body=@<file that holds the note and the line>
 
-Where that key is `none`, no gate runs and no comment is asked.
+Where that key is `none`, no gate runs and its line is not asked. A minor or a major release asks too for the whole
+suite, run on the machine over the cut: a comment holds the line it prints on a pass, which the `suite` key matches
+and which names the cut by its full SHA, and a key left out or `none` refuses the release.
 
 `tools/release.sh facts` and `notes` write the notes, step 5 below creates the draft, and its `release-publish` route
 publishes it. GitHub creates the tag, whose push starts a run of the Release workflow, where that workflow is not

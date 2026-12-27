@@ -64,6 +64,9 @@
 #              commit has no run of, for the publish of the release and for a bump of a mount to it (gh_gated in
 #              commands.sh, which reads this key alone, no line of HARNESS_LOCAL_GATES). none asks for no such line,
 #              in a repository whose CI runs no job and whose maintainer asks for no run of its suites
+#   suite      the line the repository's whole suite prints on a pass, an extended regex, which release-guard.sh reads
+#              in a comment on the commit of a minor or a major release of a harness whose Actions starts no job, a
+#              line that names that commit (gh_gated); a key left out or none passes no such release
 #   queue      the file that holds the project's queue, a path from its root: where it names one, a reply that
 #              says why a turn that merged launched nothing passes only in a turn that read it (merge-idle.sh)
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its
@@ -121,8 +124,8 @@
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
-# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate, judged and
-# newfiles are read of the repository a write goes into, as GitHub answers its default branch, and not of a checkout
+# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate, suite, judged
+# and newfiles are read of the repository a write goes into, as GitHub answers its default branch, and not of a checkout
 # (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a gate or a judged key a
 # repository does not declare yet.
 
