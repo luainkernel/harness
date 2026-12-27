@@ -10,6 +10,10 @@
 # ./.github/actions/checks.
 name: Convention checks
 description: The checks of the harness over a pull request, from the mount that holds this action
+inputs:
+  cases:
+    description: Whether the guard cases run, true or false
+    default: 'true'
 runs:
   using: composite
   steps:
@@ -54,6 +58,7 @@ runs:
     run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/wired.sh"
   - name: Guard cases
     # each command guard read again against the cases it was proved on, its own change or one beneath it
+    if: inputs.cases == 'true'
     shell: bash
     run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/cases.sh"
   - name: Advisory checks

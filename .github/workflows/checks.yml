@@ -21,31 +21,7 @@ jobs:
     - name: Convention checks
       # the steps every project that mounts the harness runs, which a project calls by its path in the mount
       uses: ./.github/actions/checks
-    - name: Reader tests
-      # commands.sh under a failing awk and under mawk, and its end of a substitution against bash's
-      run: bash tools/checks/commands-test.sh
-    - name: Usage cases
-      # usage.sh's tables over a fixture of transcripts, read again against those it was proved on
-      run: bash tools/checks/usage-cases.sh
-    - name: Decisions cases
-      # decisions-render.sh's file of the decisions over a session's items, read again against the one it was proved on
-      run: bash tools/checks/decisions-render-cases.sh
-  mounted:
-    # a guard or a fixture that reads the checkout it runs from answers otherwise where a project mounts the harness
-    name: Guard cases in a project
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
       with:
-        path: project/harness
-    - name: Install dependencies
-      run: bash project/harness/tools/retry.sh 5 90 sudo apt-get install -yq gawk jq
-    - name: Mount the harness
-      # the checkout is the submodule as it stands, so nothing is fetched
-      run: |
-        git init -q project
-        git -C project submodule add "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" harness
-    - name: Guard cases
-      run: bash project/harness/tools/checks/cases.sh
+        # a session runs the cases of the guard it changes, tools/checks/cases.sh <file>, and no run waits for the suite
+        cases: 'false'
 

@@ -62,6 +62,8 @@ full SHA:
 
     gh api -X POST repos/<owner>/<repo>/commits/<sha>/comments -F body=@<file that holds the note and the line>
 
+Where that key is `none`, no gate runs and no comment is asked.
+
 `tools/release.sh facts` and `notes` write the notes, step 5 below creates the draft, and its `release-publish` route
 publishes it. GitHub creates the tag, whose push starts a run of the Release workflow, where that workflow is not
 disabled, that fails with no job, and the session deletes that run, `gh run delete <run id>`, before the bumps.

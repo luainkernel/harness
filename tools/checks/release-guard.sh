@@ -22,8 +22,9 @@
 # repository's default branch whose workflow runs did not fail, a repository with none passing (the release
 # skill, step 5). It asks for no agent-review status. A harness whose Actions starts no job publishes this way too,
 # only as the next version, cut on a commit with no workflow run that carries the agent-review status and a comment
-# that holds the line of the local gate it declares (gh_gated). Blocks (exit 2) such a write otherwise, or where
-# GitHub, asked with the credential the command carries, does not answer.
+# that holds the line of the local gate it declares, or no comment where it declares none (gh_gated).
+# Blocks (exit 2) such a write otherwise, or where GitHub, asked with the credential the command carries, does not
+# answer.
 
 input=$(cat)
 

@@ -24,7 +24,7 @@
 # repository, but merges with no status on no proof and no pin. Where a repository declares no such key, a
 # line "<owner>/<name> <ERE>" of $HARNESS_LOCAL_GATES and a line "<owner>/<name>" of $HARNESS_JUDGED in the
 # machine's environment stand for it.
-# A bump of the mount,
+# A gate key of none asks for no such comment, on a head or on a pinned commit. A bump of the mount,
 # whatever it changes beside it, pins a commit on the harness's trunk that a release tag names, that carries the
 # agent-review status and that passed every workflow run of its own (the merged skill, section 5), or, where it has no
 # run, a comment of the posting account with the line, over that commit, that the local gate its repository declares
@@ -189,10 +189,11 @@ naming() {
 # whether a comment of the account <login> on the pull request <number> of the repository <repo> names
 # the head <sha> and holds a line that the gate key of its harness.conf, $declared, matches, or, where it has no
 # such key, the one local-gate.sh prints on a pass over <sha> in the harness's own repository, and the ERE after
-# <repo> on a line of $HARNESS_LOCAL_GATES in another
+# <repo> on a line of $HARNESS_LOCAL_GATES in another. A gate key of none asks for no comment
 gated() {
 	local gate
 	gate=$(project_value gate <<< "$declared")
+	[ "$gate" != none ] || return 0
 	[ -n "$gate" ] || [ "${1,,}" != "$(project_repo "$(harness_root)" | tr '[:upper:]' '[:lower:]')" ] ||
 		gate="^local-gate: passed at $4: cases ([0-9]+) of \\1\$"
 	[ -n "$gate" ] || gate=$(printf '%s\n' "$HARNESS_LOCAL_GATES" | awk -v repo="$1" '

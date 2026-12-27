@@ -23,6 +23,10 @@ block	gh api -X PATCH repos/layer/harness/releases/12 -f tag_name=v0.1.2 -F draf
 block	gh api -X PATCH repos/layer/harness/releases/13 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/layer/harness/releases/14 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/layer/harness/releases/15 -f tag_name=v0.1.4 -F draft=false -f make_latest=true
+# a gate key of none asks for no line, and still for the agent-review status and for no failed run
+pass	gh api -X PATCH repos/ungated/harness/releases/13 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/ungated/harness/releases/14 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/ungated/harness/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 # a draft of a judged repository cut on a commit of the trunk whose CI passed, or with no workflow run, its
 # CI suspended
 pass	gh api -X PATCH repos/example/judged/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
