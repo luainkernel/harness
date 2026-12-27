@@ -168,8 +168,10 @@ that "already reviewed it" — is reviewed against the code, not against the rat
   the branch's own code is done now, not deferred.
 * A fixup reaches the pull request's branch only where the posting account opened it. On one another
   account opened, from a fork or from a branch of the repository alike, the fixups go on
-  `review/<N>-fixups`, a branch of ours, and each comment offers its fixup there as a suggestion: the
-  author's branch is theirs to change, and the author takes or answers what the review found.
+  `review/<N>-fixups-<head>`, a branch of ours, and each comment offers its fixup there as a suggestion: the
+  author's branch is theirs to change, and the author takes or answers what the review found. `<head>` is the
+  first nine digits of the author's head the fixups sit on, so each round has a branch of its own and no push
+  of a later one moves a commit an earlier one linked.
 * A script or command handed to the author is one you ran, not one you syntax-checked or copied from a
   doc. `bash -n` passing is not the script working, and "it is the README's own command" is not "it
   runs here". If the environment cannot verify it — a stale module, a skewed signature in the way —

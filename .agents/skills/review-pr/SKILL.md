@@ -34,8 +34,8 @@ comments, after a round. Follow it whole; this card is only the GitHub mechanics
   `gh api repos/.../pulls/<N>/commits` is what says it is on the pull request, since the pull request
   lists that branch alone. A fixup left unpushed is invisible there. On a pull request another
   person opened, whose `user.login` in `gh api repos/.../pulls/<N>` is not the one `gh api user`
-  gives, the fixup goes to `HEAD:refs/heads/review/<N>-fixups` and never to the author's branch
-  (`process.md`, "Fixups"), and its message ends with
+  gives, the fixup goes to `HEAD:refs/heads/review/<N>-fixups-<head>`, the first nine digits of the
+  author's head it sits on, and never to the author's branch (`process.md`, "Fixups"), and its message ends with
   `Co-Authored-By: <name> <email>` of the posting account's owner, as `git config user.name` and
   `user.email` give them: squashed, an `amend!` leaves the commit with its first author, and the
   trailer is all that keeps the fixup's. The push is a command of its own, never chained after a rebase: one that
@@ -98,7 +98,7 @@ note that an LLM wrote them, which `review-post-guard.sh` spells.
   GitHub resolves each `line` against the diff of `commit_id`, so a line only a fixup touches
   anchors at the head, not at the author's commit.
 - On a pull request another account opened, `commit_id` is its head and each `line` the one there, as
-  `review.js` answers it, never the line at the tip of `review/<N>-fixups`. A review whose body links a
+  `review.js` answers it, never the line at the tip of `review/<N>-fixups-<head>`. A review whose body links a
   fixup that changes a line of the diff, and that no inline comment links, is refused by
   `review-post-guard.sh`, which names the line.
 - A failure the branch's suite showed is in the journal before it is in the review
