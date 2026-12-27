@@ -8,17 +8,16 @@
 # and clean/, whose message names none; beside them vault/, a clone the cases list in LUNATIK_CONSUMERS.
 # Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
 # which only reads and names a write in a comment, and one for each other write, exec.sh run by its
-# path; outer.sh, enter.sh and sub/run.sh, which run a script with a write, wrap.sh, which runs read.sh and the
-# script its argument names, and ping.sh and pong.sh, which run each other; delete.sh, view.sh and pr-repo.sh, a
-# gh delete, view and merge with -R or --repo past the noun, attached.sh, a merge with the value of -R attached, outer-quoted.sh and
-# pipes.sh, which run quoted.sh, the second into a shell, optional.sh, which
-# sources a file that is not there,
-# and prog, a file with a NUL byte, as a program's binary holds, and a line of a write; quoted.sh, which only
-# quotes a write; own, a link to this
-# checkout of the harness; and mount/, a project that mounts a harness at
-# harness/, with a write under its tools/ tracked, one untracked and one untracked whose name is a pattern the
-# tracked one matches, which pattern.sh links to, and a write under the project's own
-# tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
+# path; outer.sh, enter.sh and sub/run.sh, which run a script with a write, wrap.sh, which runs read.sh and
+# the script its argument names, ping.sh and pong.sh, which run each other, outer-old.sh, which runs old.sh, a
+# script of no write, delete.sh, view.sh and pr-repo.sh, a gh delete, view and merge with -R or --repo past
+# the noun, attached.sh, a merge with the value of -R attached, outer-quoted.sh and pipes.sh, which run
+# quoted.sh, the second into a shell, optional.sh, which sources a file that is not there, and prog, a file
+# with a NUL byte, as a program's binary holds, and a line of a write; into/, whose post.sh writes nothing;
+# quoted.sh, which only quotes a write; own, a link to this checkout of the harness; and mount/, a project
+# that mounts a harness at harness/, with a write under its tools/ tracked, one untracked and one untracked
+# whose name is a pattern the tracked one matches, which pattern.sh links to, and a write under the project's
+# own tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
 # double quote and a backslash.
 #
 # Usage: bash tools/checks/cases/leak-guard.fixture.sh <dir>
@@ -80,6 +79,9 @@ printf 'bash post.sh\n' > outer.sh
 printf 'bash read.sh\nbash "$1"\n' > wrap.sh
 printf 'bash pong.sh\n' > ping.sh
 printf 'bash ping.sh\n' > pong.sh
+printf 'ls\n' > old.sh
+mkdir into && cp old.sh into/post.sh || exit 1
+printf 'bash old.sh\n' > outer-old.sh
 printf 'gh issue -R o/r delete 5\n' > delete.sh
 printf 'gh pr --repo=o/r view 1\n' > view.sh
 printf 'gh pr --repo=o/r merge 1\n' > pr-repo.sh

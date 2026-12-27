@@ -2516,12 +2516,16 @@ gh_writes() {
 # the files the command of the hook input <input> writes by name, one a line, as realpath reads each under
 # the directory it is written from: the word of a redirection, the last operand of a cp, mv, ln or install or the
 # directory its -t names, each word of a tee, a truncate or a sed -i, and the of= of a dd; / where a job goes to
-# the background, which may write any file while gh runs. A write a program makes of itself is not read
+# the background, which may write any file while gh runs. With a second argument, the files the programs write
+# alone, with no redirection and no job. A write a program makes of itself is not read
 call_writes() {
-	shell_commands "$1" "" "" "" 1 "" "" 1 | dir=$(input_cwd "$1") awk -F "$US" "$UNDER"'
+	shell_commands "$1" "" "" "" 1 "" "" 1 | dir=$(input_cwd "$1") programs=$2 awk -F "$US" "$UNDER"'
 	function put(p) {
 		sub(/^(~|[$]HOME|[$][{]HOME[}])\//, ENVIRON["HOME"] "/", p)
 		print under(at, p)
+	}
+	ENVIRON["programs"] != "" && ($0 == "&" || /^>\t/) {
+		next
 	}
 	$0 == "&" {
 		print "/"
@@ -3483,23 +3487,23 @@ script_harness() {
 # with a shell's shebang, and each script it runs is read in turn. Of what a pipe feeds a shell, the words of
 # the commands ahead of the pipe are read, and each file they name. A script the call writes by a redirection,
 # and one a shell is given that is no file yet, is read in the call's own text, where a heredoc or an echo
-# holds what it will. One whose name the shell writes, or whose directory a cd the guard cannot read leaves
-# unknown, is refused where a shell or a . is given it, or where the program word ends in a spelled name that
-# ends in .sh (spelled_script).
+# holds what it will. One that is there and that the call writes by a program, as cp, mv, tee or sed -i
+# (call_writes), by its name or under a directory, is refused. So is one whose name the shell writes, or whose
+# directory a cd the guard cannot read leaves unknown, where a shell or a . is given it, or where the program
+# word ends in a spelled name that ends in .sh (spelled_script).
 # Not read: what a pipe feeds a shell from no file and no word of the call, as curl; a shell past the first
 # command of a group or a loop a pipe feeds; a file named ahead of a pipe by a glob or by a variable the call
 # does not give a value, or as /dev/stdin; a script that the text a pipe feeds runs, echo 'bash post.sh' |
 # bash, or that a script the call makes runs; the text a substitution writes into a -c string, an eval or a
 # here-string; a script that another program runs, as find -exec, ssh, python or make; another program word
 # the guard cannot read; inside a script, a script it names by a variable or a directory the guard cannot
-# read, and one it writes and then runs; a file already there that the same call writes by cp, mv, tee or sed
-# -i; one the call makes of a text it does not hold, git show <ref>:post.sh > post.sh or cp post.sh new.sh; a
-# program word that is no file yet and that no redirection writes, as one tee makes; a write no line shows,
-# "$GH" api or one spread over an array; a push whose host is GitHub only by a value the script reads from the
-# environment or a command, by an alias of the ssh configuration or by an insteadOf of git's; and the
-# submodules that git's submodule.recurse or push.recurseSubmodules adds to a push
+# read, and one it writes and then runs; one the call makes of a text it does not hold, git show <ref>:post.sh
+# > post.sh or cp post.sh new.sh; a program word that is no file yet and that no redirection writes, as one
+# tee makes; a write no line shows, "$GH" api or one spread over an array; a push whose host is GitHub only by
+# a value the script reads from the environment or a command, by an alias of the ssh configuration or by an
+# insteadOf of git's; and the submodules that git's submodule.recurse or push.recurseSubmodules adds to a push
 script_guard() {
-	local SCRIPT_CALL=$1 SCRIPT_GUARD=$2 SCRIPT_READ=$'\n' SCRIPT_WRITTEN SCRIPT_TEXTS=() SCRIPT_WORDS=()
+	local SCRIPT_CALL=$1 SCRIPT_GUARD=$2 SCRIPT_READ=$'\n' SCRIPT_WRITTEN SCRIPT_MOVED SCRIPT_TEXTS=() SCRIPT_WORDS=()
 	case $(command_words "$SCRIPT_CALL") in
 		*sh|*sh[\ \<\;\&\|\)]*|*". "*|*"source "*|*/*) ;;
 		*) return 0 ;;
@@ -3567,6 +3571,12 @@ script_file() {
 	[ "$kind" != fed ] || grep -qI . "$path" 2> /dev/null || return 0
 	[ "$kind" != run ] || head -c 128 "$path" 2> /dev/null | head -n 1 | grep -qE '^#!.*[/ ](ba|da)?sh( |$)' || return 0
 	! script_harness "$path" || return 0
+	[ -n "${SCRIPT_MOVED+x}" ] || SCRIPT_MOVED=$(call_writes "$SCRIPT_CALL" programs)
+	while IFS= read -r file; do
+		[[ -n $file && $path/ == "${file%/}"/* ]] || continue
+		echo "$SCRIPT_GUARD: this command writes the script $word by a program, as cp or sed -i, so the guard cannot read what will run: write it in a command of its own." >&2
+		exit 2
+	done <<< "$SCRIPT_MOVED"
 	script=$(tr -d '\0' < "$path")
 	script_text "$script" "$word${by:+, which $by runs,}"
 	# not again below itself in one directory, so two scripts that run each other end

@@ -146,6 +146,17 @@ pass	tools/p*.sh
 pass	tools/p[o]st.sh
 pass	tools/`echo x`.sh
 block	cd "$D" && ./read.sh
+# one the call writes by a program, as cp or sed -i, is refused, whether the call runs it or a script the call runs does
+block	cp post.sh old.sh && bash old.sh
+block	cp post.sh old.sh\nbash old.sh \n
+block	mv post.sh old.sh; bash old.sh
+block	cat post.sh | tee old.sh; bash old.sh
+block	sed -i s/ls/pwd/ old.sh && bash old.sh
+block	cp post.sh old.sh && bash outer-old.sh
+block	cp post.sh into && bash into/post.sh
+pass	cp post.sh copy.sh; bash read.sh
+pass	bash old.sh &
+pass	cd into && echo ls > post.sh && bash post.sh
 # gh takes -R on either side of the noun
 block	bash delete.sh
 block	bash pr-repo.sh
