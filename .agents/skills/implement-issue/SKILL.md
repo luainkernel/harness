@@ -39,17 +39,21 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   in two, as CONVENTIONS.md asks only of a project that keeps it. A project whose key names none, the
   harness's own checkout among them, passes none and keeps every convention.
 - A launch that names no profile takes the row of its change as `effort` and `agents`, the groomer's cell
-  where the launch runs one: a change to a binding, the core or the compiler takes the second row, its
-  tests and documents included, unless its issue is labelled `severity: low`, and a change to the harness
-  the third, whatever its label, which `implement.js` runs with no profile named. xhigh is what a launch
-  names for one issue:
+  where the launch runs one: a change to the harness takes the last row, whatever it holds, which
+  `implement.js` runs with no profile named, and a change of tests alone the first, whatever they test.
+  xhigh is what a launch names for one issue, and fable runs only where the maintainer asks for it, his
+  words in `confirmed` (`tools/checks/workflow-effort-guard.sh`):
 
   | The change | groom | implement | review |
   |---|---|---|---|
-  | tests, documents, or an issue labelled `severity: low` | opus, high | opus, high | opus, high |
-  | a binding, the core, the compiler | fable, high | opus, high | fable, high |
+  | tests alone | sonnet, high | sonnet, high | sonnet, high |
+  | any other | opus, high | opus, high | opus, high |
   | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
 
+- Tests that stand on their own, a new suite, several scenarios or the coverage of code that works already,
+  are a sub-issue of the issue that needs them, launched on the first row once the code's branch is pushed,
+  with that branch as `base`. The sub-issue names each behaviour the tests hold, and the run proves each test
+  on its defect planted. The case that proves a change is written with the change, by its implementer.
 - An issue of the harness that needs a design, a contract no case pins or more than one mechanism is a
   candidate for opus, which the maintainer confirms and `confirmed` carries.
 - `review.js` holds the reviewer of the harness to that row, launched by itself too: another model than

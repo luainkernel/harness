@@ -26,8 +26,8 @@
 //   notes       what the launching session adds for the implementer, in its own words
 //   focus       what the review is for, default notes
 //   model       the model of every agent agents does not name, the GitHub's, the host's and the
-//               verifier's aside, which runs on opus at high; default the session's, and sonnet for the
-//               implementer and the fix of an issue of the harness, a github whose name is harness
+//               verifier's aside, which runs on opus at high; default opus, and sonnet for an issue of the
+//               harness, a github whose name is harness
 //   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
 //               model and effort; fix defaults to implement's, and build and github to their agents'
 //               definitions, sonnet; build's type, review.js's own, is the agent the build runs in.
@@ -114,12 +114,13 @@ const TREE = a.project ? `${a.repo}/${a.project}` : a.repo
 // whose worktree an agent works in, where that is not the checkout's own repository
 const OF = a.project ? ` of the repository of \`${TREE}\`` : ''
 const effort = a.effort || (harness ? 'high' : undefined)
+const model = a.model || (harness ? 'sonnet' : 'opus')
 // an agent's model and effort: its own under agents, else the fallback, else its definition's
-const role = (name, fallback = { model: a.model, effort }) => {
+const role = (name, fallback = { model, effort }) => {
   const own = { ...fallback, ...((a.agents || {})[name] || {}) }
   return { ...(own.model ? { model: own.model } : {}), ...(own.effort ? { effort: own.effort } : {}) }
 }
-const implementer = role('implement', { model: a.model || (harness ? 'sonnet' : undefined), effort })
+const implementer = role('implement')
 const fixer = role('fix', implementer)
 const reviewer = role('review')
 const githubber = role('github', { effort: 'low' })
