@@ -44,9 +44,10 @@
 #              its repositories in mounts.sh, and the post guards match none by it
 #   reader     the agent type whose pass of a pull request body the post guard reads (body-read.sh),
 #              harness-body-reader where it names none
-#   issues     the file that holds the project's rules for an issue, a path from its root: an issue body posted to
-#              a repository of the family waits for a reader that read it against that file (pr-body-guard.sh,
-#              body-read.sh), which review.js takes as args.issues; none reads no issue body
+#   issues     the file that holds the project's rules for an issue, a path from its root, which review.js takes as
+#              args.issues: an issue body posted to a repository of the family waits for a reader that read it
+#              against that file and the pr-prep skill's issues.md (pr-body-guard.sh, body-read.sh); with no key
+#              no issue body waits for a reader
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of

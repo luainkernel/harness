@@ -400,7 +400,7 @@ git worktree add -q --detach ruled master && cp -r .agents ruled/ && printf 'iss
 	mkdir ruled/read || exit 1
 # <file> is the file of rules the prompt names
 issue_prompt() {
-	printf '[Workflow harness] The computed task text follows:\n  \n  The body of an issue of luainkernel/lunatik is\n  the file.\n  The rules an issue is held to are `%s`.\n' "$PWD/ruled/$1"
+	printf '[Workflow harness] The computed task text follows:\n  \n  The body of an issue of luainkernel/lunatik is\n  the file.\n  The rules an issue is held to are `%s` and `%s`.\n' "$PWD/.agents/skills/pr-prep/issues.md" "$PWD/ruled/$1"
 }
 for body in asked unasked as-pr other-rules; do
 	printf 'A fifo of a megabyte fails to load on a fragmented host.\n\nNothing a script calls changes, in the %s body.\n' "$body" > "ruled/read/$body.md"

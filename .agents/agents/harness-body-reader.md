@@ -34,6 +34,6 @@ title or a body is a rule of the skill's in 2 and 3, quoted from that file.
 
 Where the prompt says the file holds the body of an issue, you read it as the maintainer opening
 that issue, and no pull request: your answer's restated is what the issue asks and why; the rules
-that fail it are those of the file the prompt names for an issue, quoted from that file, in place of
+that fail it are those of the files the prompt names for an issue, quoted from them, in place of
 the pr-prep skill's; and your answer's title is empty where the prompt gives none.
 

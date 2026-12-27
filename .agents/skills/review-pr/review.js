@@ -60,9 +60,10 @@
 //               or beside the file issues names, a rule of theirs failing a title, a body or an issue as one of
 //               that file does; default none
 //   issues      the issues key of the project's .agents/harness.conf, the file that holds its rules for an issue, when
-//               body is an issue's, in a run of neither phase: the reader reads it as an issue against that file
-//               and those of rules, once, with no writer, and branch names the text, under whose directory the
-//               reader writes it
+//               body is an issue's, in a run of neither phase. The reader reads it once, with no writer, against
+//               three sources: the pr-prep skill's issues.md, but for the rules the replaces key names; the file
+//               issues names; and the files of rules. With no pr, branch is a name for the text, and the reader
+//               writes the body to <scratch>/review-<branch>/body.md
 //   reads       how many times the reader reads the title and the body, a writer rewriting them between two reads,
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
 //   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
@@ -404,9 +405,11 @@ const READ = (title, text) => `
 The body of ${a.issues ? `an issue of ${github}` : `${a.pr ? `pull request #${a.pr}` : `the pull request the branch \`${a.branch}\` opens`} on ${github}`} is
 the file ${bodyFile}, which you write first with your Write tool, exactly as this text: ${JSON.stringify(text)}.${title ? `
 Its title is ${JSON.stringify(title)}.` : ''}
-The checkout is at \`${repo}\`; ${a.issues ? `the project keeps its rules for an issue in one file of it.
-The rules an issue is held to are \`${repo}/${a.issues}\`.${!(a.rules || []).length ? '' : `
-What these files state of an issue fails it as a rule of that file does: ${a.rules.map(f => `\`${f}\``).join(', ')}.`}` : `the rules a title and a body are held to are
+The checkout is at \`${repo}\`; ${a.issues ? `an issue is held to the rules every project shares and
+to those the project keeps in a file of its own.
+The rules an issue is held to are \`${HARNESS}.agents/skills/pr-prep/issues.md\` and \`${repo}/${a.issues}\`.${!a.replaces ? '' : `
+The project's replaces key names \`${a.replaces}\`: a rule of the first that opens with one of these words is not the project's.`}${!(a.rules || []).length ? '' : `
+What these files state of an issue fails it as a rule of those files does: ${a.rules.map(f => `\`${f}\``).join(', ')}.`}` : `the rules a title and a body are held to are
 ${RULES()}.${Object.keys(OWN).filter(word => !keeps(word)).map(word => `\n${OWN[word]}`).join('')}`}
 `
 
