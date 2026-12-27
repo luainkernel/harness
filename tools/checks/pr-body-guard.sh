@@ -115,19 +115,27 @@ unnumbered() {
 	[ "$(printf '%s' "$1" | awk '{ print $2, $3 }')" = "pr edit" ] && [ -z "$(gh_number "$1")" ]
 }
 
-# the files of the change of the pull request the write <post> to the checkout's repository opens or edits,
-# which pr-body.sh reads the body against, left in files; none where the checkout cannot read the change
+# the files of the change of the pull request the write <post> to the checkout's repository or to the harness's
+# opens or edits, which pr-body.sh reads the body against, left in files; none where no checkout can read the
+# change. A change of the harness is read in the harness's own checkout, left in checkout, since a project that
+# mounts it does not hold its commits
 changed() {
-	local target head change
+	local target head change harness tree=$project
 	files=()
-	gh_ours "$1" "$self" "$input" || return 0
+	harness=$(project_repo "$(harness_root)" | tr '[:upper:]' '[:lower:]')
+	if [ -n "$harness" ] && [ "$(gh_target "$1" "$input")" = "$harness" ] &&
+		[ "$(project_repo "$project" | tr '[:upper:]' '[:lower:]')" != "$harness" ]; then
+		checkout=$(harness_root) tree=$checkout
+	else
+		gh_ours "$1" "$self" "$input" || return 0
+	fi
 	if unnumbered "$1"; then
 		echo "pr-body-guard: the edit names no one pull request or issue by its number or URL, so its body is read against no changed file: write one number an edit, as gh pr edit <number> --body-file <file>." >&2
 		exit 2
 	fi
 	read -r target head <<< "$(gh_refs "$input" "$1")"
 	[ -n "$head" ] || return 0
-	change=$(gh_change "$input" "$1" "$target" "$head" "$project") || return 0
+	change=$(gh_change "$input" "$1" "$target" "$head" "$tree") || return 0
 	eval "files=($change)"
 	files=("${files[@]:1}")
 }
@@ -147,7 +155,7 @@ hidden() {
 # each body among the writes <writes> goes through machine-leak.sh, then through the check at the path
 # <check>; with <added>, only what an edit adds to the body GitHub has
 check() {
-	local post body file shown scan leaked findings private files
+	local post body file shown scan leaked findings private files checkout read script
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
 		body=$(gh_body "$post")
@@ -201,11 +209,13 @@ check() {
 		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$scan")
 		# pr-body.sh reads the replaces key of the repository the body is written to
 		[ "${2##*/}" != pr-body.sh ] || gh_replaces "$input" "$post"
-		files=()
+		files=() checkout=.
 		[ "${2##*/}" != pr-body.sh ] || changed "$post"
-		findings=$(TARGET_REPLACES=$REPLACED bash "$2" "$scan" "${files[@]}")
+		# the check tells the harness's files by the checkout it runs in, so it runs in the one the change was read in
+		read=$(realpath "$scan") script=$(realpath "$2")
+		findings=$(cd "$checkout" && TARGET_REPLACES=$REPLACED bash "$script" "$read" "${files[@]}")
 		leaked=${leaked//$scan/$shown}
-		findings=${findings//$scan/$shown}
+		findings=${findings//$read/$shown}
 		if [ -n "$leaked" ]; then
 			echo "pr-body-guard: the body carries what belongs to the machine it was written on:" >&2
 			echo "$leaked" >&2

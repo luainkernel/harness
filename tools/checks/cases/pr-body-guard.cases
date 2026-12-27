@@ -174,6 +174,16 @@ pass	LAYER_OK=1 gh issue create -R example/mounted --title 'The check skips a mu
 block	gh issue create -R example/mounted --title 'The check skips a mutant' --body-file mount.md --label 'severity: low' # LAYER_OK=1
 # a write to a repository of no one the project mounts is another guard's
 pass	gh issue create -R example/elsewhere --title 'The check skips a mutant' --body-file mount.md --label 'severity: low'
+# cwd:
+# a pull request of the harness opened from a project's session is read against the files the harness's checkout has of its
+# change, CONVENTIONS.md among them, so its body may say cell (luainkernel/harness#354); one whose head that checkout
+# does not hold, and one of the project, stay refused
+# env: BASH_ENV=mounted.env
+pass	gh api repos/luainkernel/harness/pulls -f title='rules: a cell names its case' -f head=guarded -f base=master -F body=@backstage.md
+pass	cd mounted/harness && gh pr create --title 'rules: a cell names its case' --head guarded --base master --body-file ../../backstage.md
+block	gh api repos/luainkernel/harness/pulls -f title='rules: a cell names its case' -f head=absent -f base=master -F body=@backstage.md
+block	gh api repos/luainkernel/lunatik/pulls -f title='rules: a cell names its case' -f head=fifo-test -f base=master -F body=@backstage.md
+# env: BASH_ENV=
 # layered/, whose harness/ is the layer example/layer, with the harness at harness/base/: the layer holds the files
 # of harness/ and the harness the files of harness/base/
 # cwd: layered
