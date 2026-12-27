@@ -453,6 +453,8 @@ pass	gh api repos/luainkernel/lunatik/merges --input other.json > answer.json
 # env: HARNESS_JUDGED=
 pass	gh api -X PUT repos/example/gated/pulls/201/merge -f merge_method=rebase -f sha=2012012012012012012012012012012012012012
 block	gh api -X PUT repos/example/gated/pulls/202/merge -f merge_method=rebase -f sha=2022022022022022022022022022022022022022
+# a gate key of none asks for no line of a gate
+pass	gh api -X PUT repos/example/ungated/pulls/202/merge -f merge_method=rebase -f sha=2022022022022022022022022022022022022022
 pass	gh api -X PUT repos/luainkernel/harness/pulls/210/merge -f merge_method=rebase -f sha=2102102102102102102102102102102102102102
 block	gh api -X PUT repos/luainkernel/harness/pulls/211/merge -f merge_method=rebase -f sha=2112112112112112112112112112112112112112
 # not the line of another head, nor in a repository of that name another owner holds

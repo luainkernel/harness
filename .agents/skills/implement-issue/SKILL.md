@@ -59,8 +59,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - `review.js` holds the reviewer of the harness to that row, launched by itself too: another model than
   sonnet, or an effort below high, waits for his words in `confirmed`.
 - An issue of the harness launched whole, `inline: false`, names in `build` the run of its own checks, each step
-  `.github/workflows/checks.yml` runs, `tools/checks/cases.sh` among them, over the branch against its
-  base, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
+  `.github/workflows/checks.yml` runs over the branch against its base, and `tools/checks/cases.sh` over the
+  cases files of the guards it changes alone, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
   nobody settled. It launches with `reviewer: false` too, unless `gh_proved` of `tools/checks/commands.sh`
   holds its change to a review, as CONVENTIONS.md, *Patches and commits*, routes its merge: a guard's
   change with its own cases, the parser's or `project.sh`'s with any, and `review.js`'s or `new-files.js`'s

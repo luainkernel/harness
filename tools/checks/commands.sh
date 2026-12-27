@@ -2839,10 +2839,11 @@ gh_reviewed() {
 
 # whether a comment on the commit <sha> of the repository <repo>, by the account that asks, holds a line that names
 # <sha> and that the gate key of the harness.conf <declared> matches, the one its local gate prints on a pass, asked
-# with GH_TOKEN: a release has no pull request that would hold it
+# with GH_TOKEN: a release has no pull request that would hold it. A gate key of none asks for no line
 gh_gated() {
 	local gate login
 	gate=$(project_value gate <<< "$3")
+	[ "$gate" != none ] || return 0
 	[ -n "$gate" ] && login=$(gh api user --jq .login) && [ -n "$login" ] || return 1
 	gh api "repos/$1/commits/$2/comments?per_page=100" --paginate --jq ".[] | select(.user.login == \"$login\") | .body" |
 		grep -E -- "$gate" | grep -qF -- "$2"

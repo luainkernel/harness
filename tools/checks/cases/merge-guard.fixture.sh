@@ -67,7 +67,7 @@
 # lua. The project's tree at each head and the mount at the pinned commit are tarballs, as GitHub answers for
 # them, the mount's from the scripts of this checkout, and a request for the tarball of lua or of the commit #67 pins, whose
 # scripts the guard must not run, leaves fetched, after which the gh fails. A filter handed to --jq runs over their comments.
-# A repository declares no harness.conf but these, each on its default branch: example/gated a gate key,
+# A repository declares no harness.conf but these, each on its default branch: example/gated a gate key, example/ungated one of none,
 # example/adds none while the head of #204 and #205 declares a gate and judged=yes, example/loosened a gate the head
 # of #203 loosens, example/judges judged=yes, example/unjudged judged=no, example/replaced replaces=merge, and
 # example/workspace replaces=merge for its project plain, an answer GitHub does not give where CASES_DOWN is set, and,
@@ -196,6 +196,7 @@ declared() {
 		*repos/example/gated/contents/*/harness.conf\ *|*repos/example/loosened/contents/*/harness.conf\ *)
 			echo 'gate=gates: pass:[0-9]+ fail:0' ;;
 		*repos/example/loosened/contents/*\?ref=203*) echo 'gate=gates:' ;;
+		*repos/example/ungated/contents/*/harness.conf\ *) echo gate=none ;;
 		*repos/example/adds/contents/*\?ref=20[45]*) printf 'gate=gates:\njudged=yes\n' ;;
 		*repos/example/judges/contents/*/harness.conf\ *) echo judged=yes ;;
 		*repos/example/unjudged/contents/*/harness.conf\ *) echo judged=no ;;

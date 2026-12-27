@@ -62,7 +62,8 @@
 #              place of a CI its head has no run of; local-gate.sh's, the harness's own, it knows with no key. A
 #              comment on a release's commit that holds the line this key matches also stands in place of the CI that
 #              commit has no run of, for the publish of the release and for a bump of a mount to it (gh_gated in
-#              commands.sh, which reads this key alone, no line of HARNESS_LOCAL_GATES)
+#              commands.sh, which reads this key alone, no line of HARNESS_LOCAL_GATES). none asks for no such line,
+#              in a repository whose CI runs no job and whose maintainer asks for no run of its suites
 #   queue      the file that holds the project's queue, a path from its root: where it names one, a reply that
 #              says why a turn that merged launched nothing passes only in a turn that read it (merge-idle.sh)
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its

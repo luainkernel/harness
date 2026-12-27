@@ -13,7 +13,7 @@
 # workflow runs has not ended; 11 on bbbb..., whose workflow runs GitHub refuses; 12 to 14 on cccc..., dddd... and
 # eeee..., which have none, and 15 as 8, tagged v0.1.4. The newest release is v0.1.1. A comment of the account cases on
 # 1111..., 7777..., 8888... and eeee... holds the line of a gate over that commit, one of another account does on
-# cccc..., and that on dddd... names 8888...; each commit but eeee... carries the agent-review status. A repository declares no harness.conf on its default branch but layer/harness, a gate, example/declares, judged=yes,
+# cccc..., and that on dddd... names 8888...; each commit but eeee... carries the agent-review status. A repository declares no harness.conf on its default branch but layer/harness, a gate, ungated/harness, a gate of none, example/declares, judged=yes,
 # example/undeclares, judged=no, and example/unread, whose lookup fails. A filter handed to --jq runs over what it prints.
 #
 # Usage: bash tools/checks/cases/release-guard.fixture.sh <dir>
@@ -40,6 +40,7 @@ release() {
 }
 case "$*" in
 	*repos/layer/harness/contents/.agents/harness.conf\ *) echo 'gate=^gates: passed at [0-9a-f]{40}$' ;;
+	*repos/ungated/harness/contents/.agents/harness.conf\ *) echo gate=none ;;
 	*repos/example/declares/contents/.agents/harness.conf\ *) echo judged=yes ;;
 	*repos/example/undeclares/contents/.agents/harness.conf\ *) echo judged=no ;;
 	*repos/example/unread/contents/.agents/harness.conf\ *) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;

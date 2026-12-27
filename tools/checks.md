@@ -239,7 +239,8 @@ The `tests` key of a project is not what the guard reads its tests by, since it 
 suite, not the `README.md`, the C sources and the Makefiles a test's pull request changes beside them.
 A repository whose CI runs no job, its workflows suspended,
 passes on its local gate where its head has no workflow run and it declares the gate's line, the `gate` key of its
-harness.conf (`project.sh`): a comment of the posting account that names the head holds that line.
+harness.conf (`project.sh`): a comment of the posting account that names the head holds that line, and a key of
+`none` asks for no comment.
 Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
 the classifier refused the session's `MERGE_OK=1` merge after his "ok". A judged repository
@@ -337,8 +338,8 @@ Control alone, which `remoteControlAtStartup` turns on as a process starts.
 
 ## The local gate
 
-`tools/checks/local-gate.sh` runs on a machine what the `Checks` workflow runs over a pull request of this
-repository (luainkernel/harness#813), from the checkout of the harness that holds the change, against the base it
+`tools/checks/local-gate.sh` runs on a machine the form checks and the suites over a pull request of this
+repository, from the checkout of the harness that holds the change, against the base it
 merges into:
 
     bash tools/checks/local-gate.sh origin/master
@@ -347,11 +348,10 @@ It merges the base into the head, as the workflow runs the merge of the two, in 
 there, in an environment of its own, since a session exports variables the guards read, `HARNESS_JUDGED` among
 them, it runs `pre-commit` over the change staged against the base, `wired.sh`, the cases of the files the change
 touches, `commands-test.sh`, `usage-cases.sh` and `decisions-render-cases.sh`, and then those cases again from a
-project that mounts the merge, as the workflow's second job does. A script another one sources, as `commands.sh`,
+project that mounts the merge. A script another one sources, as `commands.sh`,
 runs every case; any other with a cases file of its name, that file and its fixture run those cases, and one with
 none the cases that name it or whose fixture does. A document, a workflow or a settings file runs none. What the
-change breaks in the cases of a script it does not touch, the run on master names, which the release and the bump
-of a mount read. `cases.sh` runs the cases in parts, as many at once as the machine has processors.
+change breaks in the cases of a script it does not touch, a run of `cases.sh` with no file names. `cases.sh` runs the cases in parts, as many at once as the machine has processors.
 
 A run that passes prints one line,
 
@@ -359,7 +359,7 @@ A run that passes prints one line,
 
 and one that fails prints what failed and no such line; a tree with something uncommitted is not run. One
 that runs every case took from 15 minutes to an hour on a machine of six processors that
-other sessions load, as its load went, where the workflow takes 10 to 14 minutes.
+other sessions load, as its load went. No merge asks for it where the `Checks` workflow runs.
 
 Of what the workflow runs it leaves out the install of `gawk` and `jq`, which the machine carries; the leak gate's
 own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a pending fixup, since
@@ -379,8 +379,6 @@ since nothing of the mount exists before that step, installs what its own checks
 `uses: ./<mount>/.github/actions/checks`, a path of its checkout, which keeps the one pin the bump of the mount
 moves where a reusable workflow, `luainkernel/harness/...@<tag>`, would add a second; the steps that are the
 project's own, a check of its own tree, follow. The harness's own workflow calls it as `./.github/actions/checks`
-and keeps after it the steps of the scripts only it holds. Its second job runs `cases.sh` from a project that
-mounts the commit, since a guard and a fixture that read the checkout they run from answer otherwise there: a
-case of `merge-guard.cases` passed in the harness's checkout and failed in every project at the bump
-(luainkernel/harness#683). `gh_proved` lists the action beside the workflow, since
+with `cases: 'false'`, so no pull request, release or bump of the harness waits for a run of its suites: the
+session runs `cases.sh` over the cases file of the guard it changes. `gh_proved` lists the action beside the workflow, since
 a change to it is a change to the run of `wired.sh` that a change to the settings merges on.
