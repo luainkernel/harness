@@ -38,3 +38,37 @@ block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"issues":"",
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed","base":"master","head":"one","title":"feat: a ring wakes"}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed","base":"master","head":"one","title":"feat: a buffer wakes"}}
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed","title":"feat: a buffer wakes"}}
+
+# on a repository named harness, a launch that runs the reviewer passes only over a change with a file gh_unproved
+# (commands.sh) names, as a guard changed without its own cases file, and with no other script beside it: cases,
+# fixtures, commands.sh, project.sh, hooks.sh, Markdown and data may go with it (luainkernel/harness#785)
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"held"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"guard"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"conf"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"removed"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"harness"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"text"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"proved"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"js"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"awk"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"hook"}}
+# a repository not named harness, a launch with no reviewer, and the maintainer's words pass it, blank words do not
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/lunatik","repo":".","base":"master","head":"sh"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","reviewer":false}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","reviewer":false,"build":false,"issues":"doc/issues.md","body":"One."}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","issues":"doc/issues.md","body":"One."}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","confirmed":"revisa tudo"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","confirmed":"revisa tudo"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","confirmed":" "}}
+# args as a string of JSON are read as the object it holds
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":"{\"github\":\"luainkernel/harness\",\"repo\":\".\",\"base\":\"master\",\"head\":\"sh\"}"}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":"{\"github\":\"luainkernel/harness\",\"repo\":\".\",\"base\":\"master\",\"head\":\"held\"}"}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":"{\"github\":\"luainkernel/harness\",\"repo\":\".\",\"base\":\"master\",\"head\":\"sh\",\"reviewer\":false}"}
+# a change the guard cannot read: no repo, base or head, or a commit git does not hold there
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","base":"master","head":"held"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","head":"held"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master"}}
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"nohead"}}
+# a change the reviewer may read still has its body read
+block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"held","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive."}}
