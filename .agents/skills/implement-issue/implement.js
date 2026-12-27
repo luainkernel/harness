@@ -402,16 +402,18 @@ fixed by an open pull request is skipped too. A skipped entry is held by that pu
 Entries that report one defect, the implementer's and the review's or those of builds that fail on it again,
 are one: prepare the fullest once and name every index it stands for. For each other entry:
 - write its text with your Write tool to exactly ${a.scratch}/${unit}/entry<index>.md and run
-  ${H}tools/checks/machine-leak.sh and ${H}tools/checks/untraced.sh over it; a line either one names is rewritten;
+  ${H}tools/checks/machine-leak.sh and ${H}tools/checks/untraced.sh over it, and
+  ${H}tools/checks/solution.sh over one that opens an issue; a line any of them names is rewritten;
 - an entry whose body carries \`Decision:\` or \`Decision D<n>:\`, or whose home is an epic (a title that starts with \`Epic:\`),
   opens an issue of its own, whatever it reports, and its body ends with \`Part of #<home>.\` when it has a
   home;
 - no entry goes to #${a.issue}, which the pull request of this change closes, whoever opens it, and what is
   appended to it closes unread with it: one that belongs there opens an issue of its own, whose body ends with
   \`Found while implementing #${a.issue}.\`;
-- an entry whose home is an open issue is appended to that issue: its file holds the text the session adds
-  after the issue's body and a blank line, opening with a line \`Update: <title> (#${source})\`, with that
-  number as it stands, and the issue keeps one severity label, the higher of its own and the entry's;
+- an entry whose home is an open issue is appended to that issue: its file holds the comment the session
+  posts there, opening with GitHub's note that an LLM wrote it, as ${H}tools/checks/review-post-guard.sh
+  spells it, then a line \`<title> (#${source})\`, with that number as it stands, and the issue keeps one
+  severity label, the higher of its own and the entry's;
 - an entry that reports what an open issue already reports, read in that issue and not guessed from its
   title, goes to it the same way;
 - an entry about a file under a harness mount, the project's \`harness/\` or a layer mounted inside it, is never
