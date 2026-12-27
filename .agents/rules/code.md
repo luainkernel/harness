@@ -26,11 +26,11 @@ every mechanism past it is named with what it buys that the small one does not. 
 answer the kernel offers is not the smaller one by being structural. Write the small shape down first,
 even when the larger one is chosen, so the choice is a comparison and not a default.
 
-Code another project wrote is reused, not copied. A function that still follows another's method names
-it in a note of one line above it, `/* based on math_random() @ lua/lmathlib.c */` in Lunatik's
-`lib/lualinux.c`, `-- based on bpf_core_calc_field_relo() @ tools/lib/bpf/relo_core.c` in the compiler's
-`vmlinux.lua`; the copyright lines of a header name who wrote the file, and a third party's does not go
-there.
+Code another project wrote is reused, not copied. A function that follows the method of one it cannot
+call, a `static` one, names it (`copied.sh`) in a note of one line above it,
+`/* based on math_random() @ lua/lmathlib.c */` in Lunatik's `lib/lualinux.c`,
+`-- based on bpf_core_calc_field_relo() @ tools/lib/bpf/relo_core.c` in the compiler's `vmlinux.lua`; the
+copyright lines of a header name who wrote the file, and a third party's does not go there.
 
 A C module that Lua calls exposes the calls of the library or kernel API it wraps, and what decides,
 walks or refuses by policy is the Lua that calls it: the C keeps the checks that stop a wrong argument

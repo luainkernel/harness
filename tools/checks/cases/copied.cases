@@ -10,6 +10,8 @@ silent	spelled/lib/copy.c
 # the same function under a note that says it follows that method, one of its own, and the idiom the tree
 # already spells
 silent	tree/lib/note.c
+# a note that names a function a vendored header declares, which the code can call
+fails	tree/lib/callable.c
 silent	tree/lib/own.c
 silent	tree/lib/idiom.c
 # the copy in a test, in the vendored code itself and in a project whose conf names no vendored code
