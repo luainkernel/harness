@@ -190,7 +190,8 @@ function canon(p,   part, out, i, k, m) {
 # escape a newline. With a tenth, given the fourth as well, each line holds in place of the words of its
 # command what the command runs, its kind and its word joined by US: sh and the script a shell or
 # a . reads, a < among them, else run and the program word; and the place is the directory the cds
-# before it reach, empty where one is unreadable.
+# before it reach, empty where one is unreadable. A shell that reads its stdin prints a line of its own:
+# sh and the file a < gives it, or, past a pipe, fed and the words of the commands ahead of the pipe.
 #
 # Without a fourth argument, the directory a command runs in is the cwd the input names, moved by each cd,
 # pushd and popd of its shell that bash runs as a builtin, whether or not it runs, as one after && or in an
@@ -215,6 +216,7 @@ shell_commands() {
 		}
 		if (redirect) {
 			if ((reads || runs) && redirect == "<") {
+				inp = w
 				A[++n] = 0
 				W[n] = w
 				X[n] = written
@@ -620,9 +622,9 @@ shell_commands() {
 	# the place it is in, which it moves only when keep says it runs in this shell, as an eval does, and
 	# under the GH_REPO repo and the GIT_DIR git of the command that runs it, where it gives them, and
 	# under the assignments ld of the command that runs it, as prelude prints them
-	function nested(s, keep, repo, git, ld,   d, t, hb, he, hl, r, k, pd, po, ps, pr, pg, pa, e, pl) {
+	function nested(s, keep, repo, git, ld,   d, t, hb, he, hl, r, k, pd, po, ps, pr, pg, pa, e, pl, pf) {
 		d = wanted; t = tab; hb = hr; he = hn; hl = hc; k = depth; pa = pattern; e = eot
-		pd = dir; po = old; ps = stack; pr = xrepo; pg = xgit; pl = xlead
+		pd = dir; po = old; ps = stack; pr = xrepo; pg = xgit; pl = xlead; pf = feed
 		xlead = xlead ld
 		xrepo = repo != "" ? repo : xrepo
 		xgit = git != "" ? git : xgit
@@ -631,7 +633,7 @@ shell_commands() {
 		r = parse(s)
 		nest--
 		# a heredoc s leaves open has no body here
-		wanted = d; tab = t; hr = hb; hn = he; hc = hl; depth = k; pattern = pa; eot = e; xlead = pl
+		wanted = d; tab = t; hr = hb; hn = he; hc = hl; depth = k; pattern = pa; eot = e; xlead = pl; feed = pf
 		if (!keep) {
 			dir = pd; old = po; stack = ps
 		}
@@ -641,10 +643,26 @@ shell_commands() {
 		return r
 	}
 	# reads as commands each here-string of a command, from from to to, which a shell that reads its
-	# stdin runs
-	function fed(from, to, repo, git, ld,   j) {
+	# stdin runs; with runs, prints what else it reads there: the file a < gives it, or else, past a pipe,
+	# the words of the commands ahead
+	function fed(from, to, repo, git, ld, file, ahead,   j) {
 		for (j = from; j <= to; j++)
 			nested(HSTR[j], "", repo, git, ld)
+		if (runs && (file != "" || ahead != "")) {
+			gsub(/[\t\n]/, " ", ahead) # a quoted one is no new field and no new line
+			keep_line(dir, repo, git, file != "" ? "sh" us file : "fed" us ahead)
+		}
+	}
+	# holds the line of a command until its line of the call ends, as flush prints it, after its place:
+	# the directory here, the GH_REPO r and the GIT_DIR g
+	function keep_line(here, r, g, line) {
+		HP[++nh] = here "\t" (lost ? "?" : (r != "" ? "GH_REPO=" r : "") \
+			(r != "" && g != "" ? us : "") (g != "" ? "GIT_DIR=" g : "")) "\t"
+		# a tab, a newline or US in the directory or in a value would move the fields of the
+		# line, so its place is unknown
+		if (index(here r g, "\t") || index(here r g, "\n") || index(here r g, us))
+			HP[nh] = "\t?\t"
+		H[nh] = line
 	}
 	# the assignments before the word i of the command, each NAME=value and a US, but a GH_REPO and a
 	# GIT_DIR, which r and g carry
@@ -672,8 +690,11 @@ shell_commands() {
 	# GH_REPO or GIT_DIR and a GH_TOKEN, literal or read by $(cat <path>), which selects a credential
 	# alone; odd says so
 	function command(   i, k, c, stdin, line, first, last, r, g, here, to, j, mine, hf, pre, a, assign, script, shell,
-		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran, at, was, piped) {
+		lead, unknown, redirected, sf, se, p, long, t, m, risky, later, guess, rd, ac, ran, at, was, piped,
+		file, ahead) {
 		word()
+		file = inp
+		inp = ""
 		redirected = redirs
 		redirs = 0
 		# a list of && and || opens where none of them, nor a |, stands before the command
@@ -718,6 +739,16 @@ shell_commands() {
 		stdin = after
 		after = 0
 		piped = op ~ /(^|[^|])\|&?\n*$/
+		# feed gathers the words of the commands so far, and ahead takes them for a command that a | leads into, with or
+		# without a ( after the |; a command outside any group that no | leads into empties feed first
+		if (runs) {
+			if (op ~ /(^|[^|])\|&?[\n(]*$/)
+				ahead = feed
+			else if (gd == bottom && (n || term == "("))
+				feed = ""
+			if (n)
+				feed = feed (feed != "" ? us : "") join(1, us)
+		}
 		if (n && !K[1] && W[1] ~ /^(\}|fi|done|esac)$/) {
 			# a group that a pipe or a & runs moved in a shell of its own
 			if (gd > bottom && GK[gd] != "" && (fork || GK[gd] == "piped"))
@@ -855,7 +886,7 @@ shell_commands() {
 				lost = 1 # as a source, since its words are expanded twice
 				# a command of the words that reads its commands from stdin reads the stdin of the eval
 				if ((rd = nested(join(i + 1, " "), 1, r, g, prelude(i))))
-					fed(sf, se, r, g, prelude(i))
+					fed(sf, se, r, g, prelude(i), file, ahead)
 				return rd
 			}
 			else if (k ~ /^(ba|da)?sh$/) {
@@ -924,7 +955,7 @@ shell_commands() {
 					# a shell with no -c and no script reads its commands from stdin, and a command of a -c
 					# string that reads its commands from stdin reads the stdin of the shell
 					if ((rd = !c || line != "" && nested(line, "", r, g, prelude(p))))
-						fed(sf, se, r, g, prelude(p))
+						fed(sf, se, r, g, prelude(p), file, ahead)
 					if (was != "")
 						dir = was
 					return rd
@@ -1058,22 +1089,15 @@ shell_commands() {
 			}
 			if (start == "" && !texts)
 				emit((writes ? "\t" : "") line)
-			else if (start != "") { # held until its line of the call ends, as flush prints it
-				HP[++nh] = here "\t" (lost ? "?" : (r != "" ? "GH_REPO=" r : "") \
-					(r != "" && g != "" ? us : "") (g != "" ? "GIT_DIR=" g : "")) "\t"
-				# a tab, a newline or US in the directory or in a value would move the fields of the
-				# line, so its place is unknown
-				if (index(here r g, "\t") || index(here r g, "\n") || index(here r g, us))
-					HP[nh] = "\t?\t"
-				H[nh] = line
-			}
+			else if (start != "")
+				keep_line(here, r, g, line)
 			op = ""
 		}
 		n = 0
 		if (later != "" && nested(later, "", r, g, prelude(i)))
 			stdin = 1
 		if (stdin)
-			fed(sf, se, r, g, prelude(i))
+			fed(sf, se, r, g, prelude(i), file, ahead)
 		if (was != "") # what an env -C moved is the command env ran alone
 			dir = was
 		# a ${ cmd; } moves the commands after the one that holds it
@@ -1681,7 +1705,7 @@ shell_commands() {
 	function parse(s,   i, c, d, j, r, b, k, end, t) {
 		n = quoted = redirect = wanted = redirs = written = splits = brace = bracket = pattern = 0
 		plain = dot = -1
-		w = ""
+		w = inp = ""
 		b = bottom
 		GS[bottom = ++gd] = 0 # the level of s, under the groups it opens
 		save(LP, gd)
@@ -3449,64 +3473,88 @@ script_harness() {
 
 # refuses, as the guard <guard>, a command of the hook input <input> that runs a shell script file which
 # writes to GitHub, where no guard reads the write, naming its line, but a script of the harness
-# (script_harness) and one whose writes are each a quoted text that no shell runs (quoted_only). A program
-# word that is a path is read where it is a script a shell's shebang opens. A
-# script the call writes or makes before it runs is no file to read yet, so the call's own text is read in
-# its place, where a heredoc or an echo holds what the script will. One whose name the shell writes, or whose
-# directory a cd the guard cannot read leaves unknown, is refused.
-# Not read: a script that a script runs; one a pipe feeds, or bash -s with a <; one that another program runs, as
-# find -exec, python or make; a path the shell writes that no shell is given, "$D"/post.sh; a file already there
-# that the same call writes by cp, mv, tee or sed -i; one the call makes of a text it does not hold, git show
-# <ref>:post.sh > post.sh; a write no line shows, "$GH" api or one spread over an array; a push whose host is
-# GitHub only by a value the script reads from the environment or a command, by an alias of the ssh
-# configuration or by an insteadOf of git's; and the submodules that git's submodule.recurse or
-# push.recurseSubmodules adds to a push
+# (script_harness) and one whose writes are each a quoted text that no shell runs (quoted_only). A script is
+# read where a shell or a . is given it, a < or a pipe feeds it to one, or a program word that is a path opens
+# with a shell's shebang. Of what a pipe feeds a shell, the words of the commands ahead of the pipe are read,
+# and each file they name. A script the call writes by a redirection, and one a shell is given that is no file
+# yet, is read in the call's own text, where a heredoc or an echo holds what it will. One whose name the shell
+# writes, or whose directory a cd the guard cannot read leaves unknown, is refused where a shell or a . is
+# given it.
+# Not read: a script that a script runs; what a pipe feeds a shell from no file and no word of the call, as
+# curl; a shell past the first command of a group or a loop a pipe feeds; a file named ahead of a pipe by a
+# glob or by a variable the call does not give a value, or as /dev/stdin; the text a substitution writes into
+# a -c string, an eval or a here-string; a script that another program runs, as find -exec, ssh, python or
+# make; a path the shell writes that no shell is given, "$D"/post.sh; a file already there that the same call
+# writes by cp, mv, tee or sed -i; one the call makes of a text it does not hold, git show <ref>:post.sh >
+# post.sh or cp post.sh new.sh; a program word that is no file yet and that no redirection writes, as one tee
+# makes; a write no line shows, "$GH" api or one spread over an array; a push whose host is GitHub only by a
+# value the script reads from the environment or a command, by an alias of the ssh configuration or by an
+# insteadOf of git's; and the submodules that git's submodule.recurse or push.recurseSubmodules adds to a push
 script_guard() {
-	local input=$1 guard=$2 cwd written command dir kind word run path file why script github mutation found
-	case $(command_words "$input") in
-		*sh[\ \<]*|*". "*|*"source "*|*/*) ;;
+	local SCRIPT_CALL=$1 SCRIPT_GUARD=$2 SCRIPT_WRITTEN command dir kind word fed file
+	case $(command_words "$SCRIPT_CALL") in
+		*sh|*sh[\ \<\;\&\|\)]*|*". "*|*"source "*|*/*) ;;
 		*) return 0 ;;
 	esac
-	cwd=$(input_cwd "$input")
 	while IFS= read -r command; do
 		dir=${command%%$'\t'*}
 		word=${command##*$'\t'}
 		kind=${word%%"$US"*}
 		word=${word#*"$US"}
 		case $kind:$word in
-			sh:?*|run:*/*) ;;
-			*) continue ;;
+			sh:?*|run:*/*) script_file "$kind" "$word" "$dir" ;;
+			fed:?*)
+				# a \n that a printf writes, left as typed, would join the word after it, as in ngh
+				fed=${word//"$US"/ }
+				script_text "${fed//\\n/ }" "what a pipe feeds a shell"
+				IFS=$US read -ra fed <<< "$word"
+				for file in "${fed[@]}"; do
+					script_file fed "$file" "$dir"
+				done ;;
 		esac
-		why=
-		run=$word
-		[[ $word != "~/"* ]] || word=$HOME${word#\~}
-		path=$word
-		[[ $path == /* ]] || { [ -n "$dir" ] && path=$dir/$path; } || why="the directory it runs in is unknown"
-		[[ $word != *[\$\`*?[]* && $word != "<("* ]] || why="the shell writes its name"
-		if [ -n "$why" ]; then
-			[ "$kind" = sh ] || continue
-			echo "$guard: the script $word cannot be read before it runs, $why: the guard reads the command before the shell runs it, so spell the script's path out." >&2
-			exit 2
-		fi
-		path=$(realpath -m -- "$path" 2> /dev/null)
-		[ -n "${written+x}" ] ||
-			written=$(redirections "$input" | while IFS= read -r file; do (cd "$cwd" 2> /dev/null; realpath -m -- "$file"); done)
-		if grep -qxF -- "$path" <<< "$written" || { [ "$kind" = sh ] && [ ! -f "$path" ]; }; then
-			script=$(command_text "$input")
-			word="$word, which this command makes,"
-		elif [ "$kind" = sh ] || head -c 128 "$path" 2> /dev/null | head -n 1 | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then
-			! script_harness "$path" || continue
-			script=$(tr -d '\0' < "$path")
-		else
-			continue
-		fi
-		github=$({ grep -v '^[[:space:]]*#' <<< "$script"; command_text "$input"; } | grep -ci github)
-		mutation=$(grep -qw mutation <<< "$script" && echo 1)
-		found=$(awk -v mutation="$mutation" -v github="$github" "$SCRIPT_WRITE" <<< "$script") || continue
-		! quoted_only "$script" "$input" "$run" "$mutation" "$github" || continue
-		echo "$guard: $word writes to GitHub where no guard reads it, at line $found" >&2
-		echo "$guard: type the write in a command of its own, so the guards read it; the line may only quote the write, which passes where the guard can tell that no shell runs it." >&2
+	done <<< "$(shell_commands "$SCRIPT_CALL" "" "" "$(input_cwd "$SCRIPT_CALL")" "" "" "" 1 "" 1)"
+}
+
+# reads for script_guard the script <word> that a command of <kind> runs in <dir>, empty where unknown: sh for a
+# shell or a . , run for a program word, fed for a word ahead of a pipe, read where it names a file
+script_file() {
+	local kind=$1 word=$2 dir=$3 path why file script
+	[[ $word != "~/"* ]] || word=$HOME${word#\~}
+	path=$word
+	[[ $path == /* ]] || { [ -n "$dir" ] && path=$dir/$path; } || why="the directory it runs in is unknown"
+	[[ $word != *[\$\`*?[]* && $word != "<("* ]] || why="the shell writes its name"
+	if [ -n "$why" ]; then
+		[ "$kind" = sh ] || return 0
+		echo "$SCRIPT_GUARD: the script $word cannot be read before it runs, $why: the guard reads the command before the shell runs it, so spell the script's path out." >&2
 		exit 2
-	done <<< "$(shell_commands "$input" "" "" "$cwd" "" "" "" 1 "" 1)"
+	fi
+	path=$(realpath -m -- "$path" 2> /dev/null)
+	[ -n "${SCRIPT_WRITTEN+x}" ] ||
+		SCRIPT_WRITTEN=$(redirections "$SCRIPT_CALL" |
+			while IFS= read -r file; do (cd "$(input_cwd "$SCRIPT_CALL")" 2> /dev/null; realpath -m -- "$file"); done)
+	if grep -qxF -- "$path" <<< "$SCRIPT_WRITTEN" || { [ "$kind" = sh ] && [ ! -f "$path" ]; }; then
+		script_text "$(command_text "$SCRIPT_CALL")" "$word, which this command makes," "$2"
+		return 0
+	fi
+	[ -f "$path" ] || return 0
+	# a word ahead of a pipe may name a program, whose binary is no script
+	[ "$kind" != fed ] || grep -qI . "$path" 2> /dev/null || return 0
+	[ "$kind" != run ] || head -c 128 "$path" 2> /dev/null | head -n 1 | grep -qE '^#!.*[/ ](ba|da)?sh( |$)' || return 0
+	! script_harness "$path" || return 0
+	script=$(tr -d '\0' < "$path")
+	script_text "$script" "$word" "$2"
+}
+
+# refuses for script_guard the text <script>, named <name>, where a line of it writes to GitHub, unless each write
+# is a quoted text that no shell runs, the call running it as <word>
+script_text() {
+	local github mutation found
+	github=$({ grep -v '^[[:space:]]*#' <<< "$1"; command_text "$SCRIPT_CALL"; } | grep -ci github)
+	mutation=$(grep -qw mutation <<< "$1" && echo 1)
+	found=$(awk -v mutation="$mutation" -v github="$github" "$SCRIPT_WRITE" <<< "$1") || return 0
+	! quoted_only "$1" "$SCRIPT_CALL" "$3" "$mutation" "$github" || return 0
+	echo "$SCRIPT_GUARD: $2 writes to GitHub where no guard reads it, at line $found" >&2
+	echo "$SCRIPT_GUARD: type the write in a command of its own, so the guards read it; the line may only quote the write, which passes where the guard can tell that no shell runs it." >&2
+	exit 2
 }
 

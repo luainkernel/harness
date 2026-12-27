@@ -9,9 +9,9 @@
 # Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
 # which only reads and names a write in a comment, and one for each other write, exec.sh run by its
 # path; delete.sh, view.sh and pr-repo.sh, a gh delete, view and merge with -R or --repo
-# past the noun, and attached.sh, a merge with the value of -R attached; quoted.sh, which only
-# quotes a write; own, a link to this checkout of the
-# harness; and mount/, a project that mounts a harness at
+# past the noun, attached.sh, a merge with the value of -R attached, and prog, a file with a NUL byte, as a
+# program's binary holds, and a line of a write; quoted.sh, which only
+# quotes a write; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
 # harness/, with a write under its tools/ tracked, one untracked and one untracked whose name is a pattern the
 # tracked one matches, which pattern.sh links to, and a write under the project's own
 # tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
@@ -73,6 +73,7 @@ printf 'gh issue -R o/r delete 5\n' > delete.sh
 printf 'gh pr --repo=o/r view 1\n' > view.sh
 printf 'gh pr --repo=o/r merge 1\n' > pr-repo.sh
 printf 'gh -Ro/r pr merge 1\n' > attached.sh
+printf '#!ELF\0\ngh pr merge 1\n' > prog && chmod +x prog
 cp "$harness/tools/checks/cases/quoted.sh" . || exit 1
 cp -r leak 'a"b\tc' && cp post.sh read.sh 'a"b\tc/' || exit 1
 ln -s "$harness" own || exit 1
