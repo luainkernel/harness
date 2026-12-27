@@ -88,7 +88,9 @@
 # api sends for it, one passed as a pull request's, one passed as an issue's against another file and a second
 # append no reader passed.
 #
-# Among them post.sh, a script that patches an issue, and read.sh, one that only reads.
+# In <dir> itself, the scripts the cases run, among them post.sh, which patches an issue, read.sh, which only reads,
+# quoted.sh, which only quotes a write, and those that may run the write they quote, or whose write the guard
+# cannot tell from one that runs.
 #
 # Beside them decided.md, the body of an issue that posts a decision, its item in asked.items, which a reader
 # of session.jsonl passed, and edited after the read in unread.items.
@@ -456,6 +458,32 @@ printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].t
 printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
 printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
 printf 'git push origin HEAD\n' > push.sh
+# quoted.sh, and the scripts that may run the write they quote, or whose write the guard cannot tell from one that
+# runs, as heredoc's: one a line, its name and its text, whose escapes printf %b reads
+cp "$cases/quoted.sh" . || exit 1
+while read -r name text; do
+	printf '%b\n' "$text" > "$name.sh"
+done <<'SCRIPTS'
+dash-c bash -c "git push origin HEAD"
+evaled eval echo "x; git push origin HEAD"
+aliased alias echo=eval\necho "x; git push origin HEAD"
+trapped f() {\n\techo "git push origin HEAD"\n}\ntrap 'f | sh' EXIT
+lastword echo "git push origin HEAD"\n$_
+remote ssh host echo "x; git push origin HEAD"
+piped echo "git push origin HEAD" | sh
+runs run() { sh -c "$1"; }\nrun "git push origin HEAD"
+twice run() { jq -n "$1"; }\nrun() { $1; }\nrun "git push origin HEAD"
+shadowed echo() { $1; }\necho "git push origin HEAD"
+captured f() {\n\techo "git push origin HEAD"\n}\nx=$(f); $x
+substituted echo "$(git push origin HEAD)"
+sourced f() {\n\techo "git push origin HEAD"\n}\n. <(f)
+filed echo "git push origin HEAD" > run.sh\nbash run.sh
+kept coproc echo "git push origin HEAD"\nread -r x <&"${COPROC[0]}"\n$x
+formatted printf -v cmd "git push origin HEAD"\n$cmd
+stored run() { printf -v cmd "%s" "$1"; }\nrun "git push origin HEAD"\n$cmd
+spanned x="\necho " ; git push origin HEAD; echo ""
+heredoc cat <<'E'\nrun git push origin HEAD\nE
+SCRIPTS
 
 # the decision an issue body posts, the reader's run that passed its item, and the item edited after it
 printf '%s\n\n' 'Decision D733: whether a stop holds.' >decided.md || exit 1

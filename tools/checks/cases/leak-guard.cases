@@ -42,6 +42,8 @@ block	bash mutation.sh
 block	bash comment.sh
 block	bash curl.sh
 block	bash push.sh
+# a script that only quotes a write runs
+pass	bash quoted.sh
 # a push to a path or to a host that is not GitHub, the host a variable's too, is no write to GitHub
 pass	bash ship.sh me@host
 pass	bash local.sh

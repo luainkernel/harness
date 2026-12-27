@@ -165,7 +165,9 @@ function canon(p,   part, out, i, k, m) {
 # it writes, and past a tab the directory it is written from, where that is not the cwd the input
 # names: >, >>, >|, &>, &>> and <> write the file their word names, and so does >& with a
 # word that names no descriptor, as >& out does and >&2 does not; a redirection to /dev/null
-# writes no file. With a sixth argument, each word that the shell may write over opens with
+# writes no file. With a fifth of 2, each | that forks prints a line |, one into a shell that reads its
+# stdin among them, whose command the reader prints no line of. With a sixth argument, each word that the
+# shell may write over opens with
 # RW: a word that holds a $ or a backquote that the shell expands, bare or in a double quote,
 # a substitution, a *, a ? or a [ that a bare ] closes, which file names may replace, a brace
 # whose , or .. it expands before a later }, a ~ that opens the word or follows the = or a :
@@ -1822,6 +1824,8 @@ shell_commands() {
 					c == "&" && substr(s, i + 1, 1) !~ /[&|]/ && substr(s, i - 1, 1) !~ /[&|]/
 				if (writes && fork && c == "&")
 					print "&"
+				if (writes > 1 && fork && c == "|")
+					print "|"
 				# a command before a pipe, a & or a parenthesis runs in another shell, and one past && or || may not run
 				surely = surely && index(";\n", c)
 				term = c # the character that ends the command
@@ -3227,7 +3231,9 @@ landings() {
 # push. The words of a push to a remote's name or to a whole repository the shell writes do not show that, nor
 # do those of one with an option whose value may be the next word, as --receive-pack <program> and not
 # --receive-pack=<program>, or with --recurse-submodules, which pushes each submodule to its own remote. A line
-# that only quotes a write is printed too
+# that only quotes a write is printed too. With quotes set, each quoted text that holds a write is first replaced by
+# a word QUOTEDWRITE<n>_, but a double quoted one that holds a substitution; where no line then writes, the script
+# is printed with those words in it, and the status is 1
 SCRIPT_WRITE='
 # the words of s up to the first |, ; or & outside quotes, each quote dropped and each blank in one read as _
 function words(s,   i, c, q, out) {
@@ -3291,9 +3297,35 @@ function writes(s,   t, c) {
 	return c ~ /api\.github\.com/ &&
 		(method(c) && other || c ~ /(^|[ \t])(-[A-Za-z]*[dFT]|--data|--json|--form|--upload-file)/)
 }
+# whether the text q of a double quote holds a substitution, which the shell runs
+function substitutes(q) {
+	return q ~ /`|[$]([(]|[{][ \t|])/
+}
+# s with each quoted text in it that holds a write, and no substitution that the shell runs, replaced by a word
+# QUOTEDWRITE<n>_ of its own
+function marked(s,   out, q, i, len) {
+	while (match(s, /\047[^\047]*\047|"([^"\\]|\\.)*"/)) {
+		i = RSTART
+		len = RLENGTH
+		q = substr(s, i + 1, len - 2)
+		if (writes(q) && (substr(s, i, 1) == "\047" || !substitutes(q)))
+			q = "QUOTEDWRITE" (++marks) "_"
+		else
+			q = substr(s, i, len)
+		out = out substr(s, 1, i - 1) q
+		s = substr(s, i + len)
+	}
+	return out s
+}
 {
 	n = n ? n : NR
-	line = line $0
+	part = $0
+	if (quotes) {
+		if ((line $0) !~ /^[ \t]*#/)
+			part = marked($0)
+		out = out part "\n"
+	}
+	line = line part
 	if (sub(/\\$/, "", line))
 		next
 	if (line !~ /^[ \t]*#/ && writes(line)) {
@@ -3305,8 +3337,100 @@ function writes(s,   t, c) {
 	n = 0
 }
 END {
+	if (quotes && !found)
+		printf "%s", out
 	exit !found
 }'
+
+# the programs that print or take as data each word they are given, and run none of it, nor of their input
+DATA_PROGRAMS='echo printf jq grep head tail'
+
+# whether nothing the hook input <input> runs hands a shell what another command prints, as the parser reads it:
+# no file is written, no job runs in the background, no process is substituted, each pipe feeds one of
+# <data>, no substitution holds a word of <held>, and the <marks> words that marked() left are each a word of one
+# of <data> that no substitution holds
+feeds_no_shell() {
+	shell_commands "$1" 1 1 "" 2 | marks=$2 data=$3 held=$4 awk -v us="$US" '
+	# whether the word w may hand a shell what a command prints
+	function hands(w) {
+		return w ~ /[<>][(]/ || F[2] != "" && w in HELD
+	}
+	# whether the word w, which holds a mark, is one of a command that takes it as data
+	function taken(w) {
+		return w ~ /^QUOTEDWRITE[0-9]+_$/ && W[1] in DATA && F[2] == ""
+	}
+	BEGIN {
+		split(ENVIRON["data"], T, " ")
+		for (i in T)
+			DATA[T[i]]
+		split(ENVIRON["held"], T, "\n")
+		for (i in T)
+			HELD[T[i]]
+	}
+	$0 == "|" {
+		pipes++
+		next
+	}
+	/^>\t/ || $0 == "&" {
+		fed = 1
+		next
+	}
+	{
+		split($0, F, "\t") # F[1] is empty, F[2] the mark of a command inside a substitution, F[3] a | past a pipe or a && past a &&
+		sub(/^\t[^\t]*\t[^\t]*\t/, "")
+		n = split($0, W, us)
+		if (F[3] == "|" && W[1] in DATA)
+			filtered++
+		if (W[1] == "printf" && W[2] ~ /^-v/)
+			fed = 1
+		for (i = 1; i <= n; i++) {
+			if (hands(W[i]))
+				fed = 1
+			if (!index(W[i], "QUOTEDWRITE"))
+				continue
+			if (taken(W[i]))
+				SEEN[W[i]]
+			else
+				fed = 1
+		}
+	}
+	END {
+		for (i in SEEN)
+			seen++
+		exit fed || pipes > filtered || seen + 0 < ENVIRON["marks"] + 0
+	}'
+}
+
+# whether the shell text <code> defines <name> on one line that holds it whole: one of DATA_PROGRAMS over quoted
+# or plain words, a double quoted one expanding parameters alone
+data_function() {
+	local code=$1 name=$2 line
+	line='^[[:space:]]*'${name//./\\.}'[[:space:]]*\(\)[[:space:]]*\{[[:space:]]+('${DATA_PROGRAMS// /|}')'
+	line+='([[:space:]]+([A-Za-z0-9_.,:=/-]+|'\''[^'\'']*'\''|"([^"`$\\]|\\.|\$[{]?[A-Za-z_0-9@*#?]+[}]?)*"))*'
+	line+='[[:space:]]*;[[:space:]]*\}[[:space:]]*$'
+	grep -qE "$line" <<< "$code"
+}
+
+# whether each write of the shell script <script>, which the hook input <input> runs as <word>, is a quoted text
+# that the script prints or takes as data, <mutation> and <github> what SCRIPT_WRITE reads of the script. It errs
+# to no: a shell reads again the words of an eval, a trap, an alias or an ssh, and in $_ the word before it
+quoted_only() {
+	local script=$1 input=$2 word=$3 marked code defined name data=$DATA_PROGRAMS
+	marked=$(awk -v quotes=1 -v mutation="$4" -v github="$5" "$SCRIPT_WRITE" <<< "$script") && return 1
+	code=$(grep -v '^[[:space:]]*#' <<< "$marked")
+	! grep -qwE 'eval|trap|alias|ssh|[$][{]?_' <<< "$code" || return 1
+	defined=$(grep -oE '[A-Za-z_][A-Za-z_0-9:.-]*[[:space:]]*\([[:space:]]*\)|(^|[;&|{([:space:]])function[[:space:]]+[A-Za-z_][A-Za-z_0-9:.-]*' <<< "$code" |
+		sed -E 's/[[:space:]]*\(.*//; s/.*function[[:space:]]+//')
+	for name in $defined; do
+		if [ "$(grep -cxF -- "$name" <<< "$defined")" = 1 ] && data_function "$code" "$name"; then
+			data+=" $name"
+		else
+			[[ " $DATA_PROGRAMS " != *" $name "* ]] || return 1
+		fi
+	done
+	feeds_no_shell "$(jq -Rs '{command: .}' <<< "$marked")" "$(grep -o 'QUOTEDWRITE[0-9]*_' <<< "$marked" | wc -l)" \
+		"$data" "$defined" && feeds_no_shell "$input" 0 "$DATA_PROGRAMS" "$word"
+}
 
 # whether git tracks the file <path> under tools/ of a checkout of the harness or of a layer over it, whose
 # scripts write to GitHub by design, as tools/write.sh and the routes under tools/write/ do
@@ -3320,7 +3444,8 @@ script_harness() {
 
 # refuses, as the guard <guard>, a command of the hook input <input> that runs a shell script file which
 # writes to GitHub, where no guard reads the write, naming its line, but a script of the harness
-# (script_harness). A program word that is a path is read where it is a script a shell's shebang opens. A
+# (script_harness) and one whose writes are each a quoted text that no shell runs (quoted_only). A program
+# word that is a path is read where it is a script a shell's shebang opens. A
 # script the call writes or makes before it runs is no file to read yet, so the call's own text is read in
 # its place, where a heredoc or an echo holds what the script will. One whose name the shell writes, or whose
 # directory a cd the guard cannot read leaves unknown, is refused.
@@ -3332,7 +3457,7 @@ script_harness() {
 # configuration or by an insteadOf of git's; and the submodules that git's submodule.recurse or
 # push.recurseSubmodules adds to a push
 script_guard() {
-	local input=$1 guard=$2 cwd written command dir kind word path file why script github found
+	local input=$1 guard=$2 cwd written command dir kind word run path file why script github mutation found
 	case $(command_words "$input") in
 		*sh[\ \<]*|*". "*|*"source "*|*/*) ;;
 		*) return 0 ;;
@@ -3348,6 +3473,7 @@ script_guard() {
 			*) continue ;;
 		esac
 		why=
+		run=$word
 		[[ $word != "~/"* ]] || word=$HOME${word#\~}
 		path=$word
 		[[ $path == /* ]] || { [ -n "$dir" ] && path=$dir/$path; } || why="the directory it runs in is unknown"
@@ -3370,10 +3496,11 @@ script_guard() {
 			continue
 		fi
 		github=$({ grep -v '^[[:space:]]*#' <<< "$script"; command_text "$input"; } | grep -ci github)
-		found=$(awk -v mutation="$(grep -qw mutation <<< "$script" && echo 1)" -v github="$github" \
-			"$SCRIPT_WRITE" <<< "$script") || continue
+		mutation=$(grep -qw mutation <<< "$script" && echo 1)
+		found=$(awk -v mutation="$mutation" -v github="$github" "$SCRIPT_WRITE" <<< "$script") || continue
+		! quoted_only "$script" "$input" "$run" "$mutation" "$github" || continue
 		echo "$guard: $word writes to GitHub where no guard reads it, at line $found" >&2
-		echo "$guard: type the write in a command of its own, so the guards read it." >&2
+		echo "$guard: type the write in a command of its own, so the guards read it; the line may only quote the write, which passes where the guard can tell that no shell runs it." >&2
 		exit 2
 	done <<< "$(shell_commands "$input" "" "" "$cwd" "" "" "" 1 "" 1)"
 }

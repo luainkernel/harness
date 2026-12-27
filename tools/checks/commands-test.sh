@@ -31,9 +31,10 @@
 # names one, fails.
 #
 # It also holds the place shell_commands prints with a fourth argument, which no check here reads and a
-# project that mounts the harness does, to a table of the place each command of a call prints, and
-# push_read to reading a push longer than a pipe holds where no write to a file succeeds. Prints each
-# case that fails and a count, and exits 1 when one fails.
+# project that mounts the harness does, to a table of the place each command of a call prints;
+# push_read to reading a push longer than a pipe holds where no write to a file succeeds; and the refusal
+# script_guard prints of a script that pipes a quoted write into a shell to saying that the line may only
+# quote the write. Prints each case that fails and a count, and exits 1 when one fails.
 #
 # Usage: bash tools/checks/commands-test.sh
 
@@ -275,6 +276,14 @@ read_args=$(trap '' XFSZ; ulimit -f 0; . "$dir/commands.sh"
 [ "$read_args" = "origin topic" ] || {
 	failed=$((failed + 1))
 	echo "commands-test: push_read of a long push where no file can be written reads '$read_args'; wants 'origin topic'"
+}
+
+total=$((total + 1))
+printf 'echo "git push origin HEAD" | sh\n' > "$scratch/away/quoted.sh"
+said=$(. "$dir/commands.sh"; script_guard "$(call 'bash quoted.sh')" guard 2>&1)
+[[ $said == *"may only quote"* ]] || {
+	failed=$((failed + 1))
+	echo "commands-test: the refusal of a quoted write a shell runs reads '$said'; wants it to say the line may only quote it"
 }
 
 echo "commands-test: $((total - failed)) of $total"

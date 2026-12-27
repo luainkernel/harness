@@ -8,7 +8,7 @@
 # and clean/, whose message names none; beside them vault/, a clone the cases list in LUNATIK_CONSUMERS.
 # Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
 # which only reads and names a write in a comment, and one for each other write, exec.sh run by its
-# path; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
+# path; quoted.sh, which only quotes a write; own, a link to this checkout of the harness; and mount/, a project that mounts a harness at
 # harness/, with a write under its tools/ tracked, one untracked and one untracked whose name is a pattern the
 # tracked one matches, which pattern.sh links to, and a write under the project's own
 # tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
@@ -64,6 +64,7 @@ SCRIPT
 printf 'git push /srv/mirror.git HEAD --recurse-submodules=on-demand\n' > submodules.sh
 printf 'git push /srv/mirror.git HEAD; gh pr merge 1\n' > after.sh
 printf '#!/usr/bin/env bash\ngh pr merge 1 --rebase\n' > exec.sh
+cp "$harness/tools/checks/cases/quoted.sh" . || exit 1
 cp -r leak 'a"b\tc' && cp post.sh read.sh 'a"b\tc/' || exit 1
 ln -s "$harness" own || exit 1
 # <repo> with the files <file> tracked
