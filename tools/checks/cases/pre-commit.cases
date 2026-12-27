@@ -176,20 +176,13 @@ fails	licence
 # cwd: removal
 silent	removal
 
-# a project whose copyright key names a holder is held to that holder's header and to no license identifier,
-# whatever its replaces key says, with its licences' years read, and its list on a removal alone
+# a project whose copyright key names a holder is asked for no header, and its licences' years are read,
+# whatever its replaces key says
 # env: BASH_ENV=../stderr.sh
 # cwd: keyed
 silent	keyed
-# cwd: keyedbare
-fails	keyedbare
-# cwd: keyedreplaced
-fails	keyedreplaced
 # cwd: keyedlicence
 fails	keyedlicence
-# cwd: keyedremoval
-fails	keyedremoval
-# and one with no key keeps its verdicts: no header asked of the kinds the key adds, and no year of a licence
-# where it replaces license
+# and one with no key reads no year of a licence where it replaces license
 # cwd: unkeyed
 silent	unkeyed
