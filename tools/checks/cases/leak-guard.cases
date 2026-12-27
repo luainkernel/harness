@@ -90,6 +90,11 @@ block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1\nEOF\nbash new.sh
 block	echo 'gh pr merge 1' > read.sh; . ./read.sh
 block	echo 'gh pr merge 1' > new.sh; chmod +x new.sh; ./new.sh
 block	echo 'gh pr merge 1' | tee new.sh; bash new.sh
+# gh takes -R on either side of the noun
+block	bash delete.sh
+block	bash pr-repo.sh
+block	bash attached.sh
+pass	bash view.sh
 # the harness's own scripts write by design, run from its checkout or a project's mount of it, by a relative
 # path or an absolute one, as /proc/self/cwd spells it
 pass	bash own/tools/write.sh merge o/r 1 abc token

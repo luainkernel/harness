@@ -3276,13 +3276,16 @@ function elsewhere(s,   n, i, w, name, word) {
 	return w ~ /^((~|\.\.?)?\/|file:\/\/)/ ||
 		w ~ ("^((ssh|git|https?)://([^/]*@)?" name "(:" name ")?/|(" name "@)?" name ":/?[^:/])")
 }
-function writes(s,   t, c) {
+function writes(s,   t, c, repo) {
 	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])git([ \t]+(-[Cc][ \t]+[^ \t]+|-[^ \t]+))*[ \t]+push([^A-Za-z0-9_.-]|$)/); ) {
 		t = substr(t, RSTART + RLENGTH - 1)
 		if (!elsewhere(t))
 			return 1
 	}
-	if (s ~ /(^|[^A-Za-z0-9_.-])gh[ \t]+((-R|--repo)[ \t=]+[^ \t]+[ \t]+)?(pr|issue|release)[ \t]+(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)([^A-Za-z0-9_-]|$)/)
+	# gh reads -R before the noun or after it
+	repo = "((-R|--repo)[ \t=]*[^ \t]+[ \t]+)*"
+	if (s ~ ("(^|[^A-Za-z0-9_.-])gh[ \t]+" repo "(pr|issue|release)[ \t]+" repo \
+		"(create|new|edit|merge|review|comment|close|reopen|ready|delete|upload)([^A-Za-z0-9_-]|$)"))
 		return 1
 	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])gh[ \t]+api[ \t]/); ) {
 		t = substr(t, RSTART + RLENGTH)
