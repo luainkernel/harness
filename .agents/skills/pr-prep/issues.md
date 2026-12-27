@@ -14,7 +14,10 @@ project keeps a rule of its own in place of one here where the `replaces` key of
   that names a solution. A decision brought to him as an issue is the exception: it takes the form
   `CONVENTIONS.md` gives one, its options and its recommendation.
 * `scope`: an issue states the need one pull request delivers. Work that takes more than one, or whose
-  parts can land apart, is an epic, and each part is a sub-issue that states one need.
+  parts can land apart, is an epic, and each part is a sub-issue that states one need. Tests that stand
+  on their own are such a part from the moment the issue is written, not only when it is launched: an issue
+  that moves or changes code asks for the case that proves the change, and a new suite, or the coverage of
+  code that works already, is a sub-issue of it (the implement-issue skill).
 * `links`: a wait or an epic the text of an issue names is also a link of GitHub, set in the turn that
   writes the text, since a board reads the link and not the text:
   `gh api -X POST repos/<owner>/<repo>/issues/<N>/dependencies/blocked_by -F issue_id=<id>` for a wait,
