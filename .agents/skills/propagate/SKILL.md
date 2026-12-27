@@ -61,12 +61,26 @@ the project's CI and on the review of the commit it pins; `merge-guard.sh` says 
 project's AGENTS.md or its own merge rule gives the merge to another person, the pull request stays open and
 ready, and the session tells that person.
 
-A branch cut before the bump fails its commits once the project's checks name a script that its mount does
-not hold yet. After a bump merges, the session tells each session that holds an open branch of the project
-to rebase it and to run `git submodule update --init --recursive` there.
+# 5. The sessions
 
-# 5. Report
+A session goes on with the harness its checkout holds until it is told, and a branch cut before the bump fails
+its commits once the project's checks name a script that its mount does not hold yet. The session that
+propagates sends the notice, once a project's bump merges and not at the release, to each session `ListAgents`
+shows at work on that project or on one its workspace holds. It names the bump's pull request, and so needs no
+issue of its own, and says:
+
+- the bump is merged and the receiver opens no pull request for it, since one session makes every bump;
+- at the next break, with no run in flight stopped, since a run reads the scripts of the mount, the receiver
+  brings its checkout to the default branch, runs `git submodule update --init --recursive` and rebases its open
+  branches;
+- what the notes ask of a session, and to whom it reports what breaks.
+
+Where the maintainer orders the notice before the bump merged, it says who makes the bump, and goes again with
+the number at the merge.
+
+# 6. Report
 
 The lines `tools/mounts.sh` prints after the last merge, and for each project not at the release, its open
-pull request and who merges it, or the layer's release it waits for. A project is done at the release or with
+pull request and who merges it, or the layer's release it waits for. It names the sessions told, and those
+`ListAgents` shows offline, which are told when they return. A project is done at the release or with
 its pull request open: a message that it is behind is neither.
