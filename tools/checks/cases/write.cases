@@ -90,6 +90,16 @@ status 1	new-files example/new 2 key
 # env: BASH_ENV=../printed.sh
 # env: EXPECT=,"mount":"harness",
 fails	new-files example/new 2 key
+# agent-review sets the status on a head its review returned ready, and refuses one that keeps a mechanism on a text
+# the maintainer did not settle, unless the run's replaces names smallest; a record with no basis is read by its
+# source alone
+# cwd: mounted
+# env: BASH_ENV=
+# env: EXPECT=
+named	agent-review example/review 1111111111111111111111111111111111111111 key
+status 1	agent-review example/review 2222222222222222222222222222222222222222 key
+named	agent-review example/review 4444444444444444444444444444444444444444 key
+named	agent-review example/review 6666666666666666666666666666666666666666 key
 # delete-branch deletes a branch that is the head of a merged pull request, and refuses it where an open pull
 # request has it as its head or its base, naming that pull request, or where GitHub does not answer whether one does
 # cwd: kept
