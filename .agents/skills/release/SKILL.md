@@ -35,18 +35,23 @@ moves to its tag. A minor release closes the milestone of the planned work it
 carries, steps 1 and 7. A private one may ask for more before its tag, as its own skill says.
 
 The workflow publishes only a commit of `master` past the newest release, whose newest Checks run succeeded and
-whose `agent-review` status is success, under the next patch, minor or major version. The session pushes the
-tag, a command of its own, `<write.sh>` as in step 5:
+whose `agent-review` status is success, under the next patch, minor or major version. A minor or a major release, a
+tag that ends in `.0`, waits for the whole suite of the harness too, which no pull request, bump or patch release
+asks: the Release workflow of this repository runs it on the tag and publishes nothing where it fails, and a private
+harness whose Actions runs jobs runs its own suite in its `release.yml`, on such a tag alone, in a job that the one
+calling `release-call.yml` needs under the condition of `release.yml`'s own. The session pushes the tag, a command
+of its own, `<write.sh>` as in step 5:
 
     bash <write.sh> release-tag <owner>/<repo> <tag> <sha> <file that holds the token>
 
-The route refuses a commit the workflow would, or one that holds no Release workflow, before it leaves a tag. A
-tag a person pushes passes the same gate on GitHub, and the message of an annotated one opens the notes. Where the
-run refused the commit, the session does what is missing and starts the same run again, `gh run rerun <run id>`,
-with no new tag. A run that no rerun passes, of a version that is not the next one or of a commit that stays
-refused, is deleted, `gh run delete <run id>`, since `merge-guard.sh` refuses every bump to a commit one of whose
-runs failed. The tag that started it goes too, `git push origin :refs/tags/<tag>`, only where
-`gh release view <tag>` shows no published release, since the next release may take that version.
+The route refuses a commit the workflow's gate would, or one that holds no Release workflow, before it leaves a tag;
+the suite runs only once the tag is pushed. A tag a person pushes passes the same gate on GitHub, and the message of
+an annotated one opens the notes. Where the run refused the commit, the session does what is missing and starts the
+same run again, `gh run rerun <run id>`, with no new tag. A run that no rerun passes, of a version that is not the
+next one, of a commit that stays refused or whose suite fails, is deleted, `gh run delete <run id>`, since
+`merge-guard.sh` refuses every bump to a commit one of whose runs failed. The tag that started it goes too,
+`git push origin :refs/tags/<tag>`, only where `gh release view <tag>` shows no published release, since the next
+release may take that version.
 
 `gh workflow run release.yml -f version=<tag>` writes the notes of the tip of `master` in a draft and
 publishes nothing, to read them before the tag. Nobody publishes that draft, since GitHub then creates the

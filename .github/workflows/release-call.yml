@@ -7,7 +7,11 @@
 # mounts this one call, with the gate, the script and the cliff.toml of the commit of this file. The github
 # context is the caller's, so its event sets the run: the push of a tag publishes its release, a run by hand
 # creates a draft, and a pull request renders the notes only. The caller triggers on those it takes, hands a run
-# by hand its version, and grants contents: write, issues: read, actions: read and statuses: read.
+# by hand its version, and grants contents: write, issues: read, actions: read and statuses: read. A caller may run
+# its suite first, in a job it skips for a release that asks none. Its calling job then needs that job under the
+# condition of release.yml's release job, so that a failed or cancelled suite publishes nothing and a skipped one
+# holds nothing back: a job after a skipped one, a called job among them, runs only under a status function, which
+# each job here has too.
 name: Release call
 on:
   workflow_call:
@@ -22,7 +26,7 @@ permissions:
 jobs:
   gate:
     name: Gate
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -118,7 +122,8 @@ jobs:
   publish:
     name: Publish
     needs: [gate, notes]
-    if: github.event_name != 'pull_request'
+    # the gate is skipped on a pull request, so nothing is published there
+    if: ${{ !cancelled() && needs.gate.result == 'success' && needs.notes.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # the one job that writes: it checks nothing out and runs nothing that the work fetches

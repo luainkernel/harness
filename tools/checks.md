@@ -379,6 +379,7 @@ since nothing of the mount exists before that step, installs what its own checks
 `uses: ./<mount>/.github/actions/checks`, a path of its checkout, which keeps the one pin the bump of the mount
 moves where a reusable workflow, `luainkernel/harness/...@<tag>`, would add a second; the steps that are the
 project's own, a check of its own tree, follow. The harness's own workflow calls it as `./.github/actions/checks`
-with `cases: 'false'`, so no pull request, release or bump of the harness waits for a run of its suites: the
-session runs `cases.sh` over the cases file of the guard it changes. `gh_proved` lists the action beside the workflow, since
-a change to it is a change to the run of `wired.sh` that a change to the settings merges on.
+with `cases: 'false'`, so no pull request, bump or patch release of the harness waits for a run of its suites: the
+session runs `cases.sh` over the cases file of the guard it changes. A minor or a major release waits for them all,
+which `release.yml` runs on the push of its tag (the release skill). `gh_proved` lists the action beside the
+`Checks` workflow, since a change to it is a change to the run of `wired.sh` that a change to the settings merges on.

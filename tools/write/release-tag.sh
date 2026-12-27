@@ -6,8 +6,9 @@
 # Creates the tag <tag> on the commit <sha> of the harness <owner>/<repo>, whose push publishes its release
 # through .github/workflows/release.yml, only where <repo> is a harness, <sha> holds that workflow, which GitHub
 # reads at the commit of the tag, and release.sh gate, which it runs again, passes the commit, so no tag is left
-# on a commit the run refuses or that starts no run. The session runs it through tools/write.sh: the auto mode
-# classifier refuses a publish the session runs itself. Prints the gate's line and the ref.
+# on a commit the run's gate refuses or that starts no run. The suite of a minor or a major release runs only in
+# that run, so one that fails leaves the tag with no release. The session runs it through tools/write.sh: the auto
+# mode classifier refuses a publish the session runs itself. Prints the gate's line and the ref.
 #
 # Usage: bash tools/write.sh release-tag <owner>/<repo> <tag> <sha> <file that holds the token>
 

@@ -22,6 +22,7 @@ jobs:
       # the steps every project that mounts the harness runs, which a project calls by its path in the mount
       uses: ./.github/actions/checks
       with:
-        # a session runs the cases of the guard it changes, tools/checks/cases.sh <file>, and no run waits for the suite
+        # the guards' test cases do not run here: whoever changes a guard runs its own, tools/checks/cases.sh <its cases
+        # file>, and release.yml runs them all on the tag of a minor or a major release
         cases: 'false'
 
