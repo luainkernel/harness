@@ -458,6 +458,8 @@ printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].t
 printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
 printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
 printf 'git push origin HEAD\n' > push.sh
+printf '# see the next line \\\ngit push origin HEAD\n' > hidden.sh
+printf '# gh api \\\n# git push origin HEAD\n' > commented.sh
 # quoted.sh, and the scripts that may run the write they quote, or whose write the guard cannot tell from one that
 # runs, as heredoc's: one a line, its name and its text, whose escapes printf %b reads
 cp "$cases/quoted.sh" . || exit 1

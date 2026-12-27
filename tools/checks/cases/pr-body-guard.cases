@@ -800,6 +800,9 @@ pass	sh missing.sh
 pass	bash ship.sh me@host
 pass	bash local.sh
 block	bash push.sh
+# the shell runs the line after a comment that ends in a backslash
+block	bash hidden.sh
+pass	bash commented.sh
 # a script that only quotes a write, one it prints or hands as data to a program that does not run it, runs
 pass	bash quoted.sh
 pass	bash quoted.sh 2>&1 | tail -5

@@ -42,6 +42,9 @@ block	bash mutation.sh
 block	bash comment.sh
 block	bash curl.sh
 block	bash push.sh
+# the shell runs the line after a comment that ends in a backslash
+block	bash hidden.sh
+pass	bash commented.sh
 # a script that only quotes a write runs
 pass	bash quoted.sh
 # a push to a path or to a host that is not GitHub, the host a variable's too, is no write to GitHub
