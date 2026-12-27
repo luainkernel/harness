@@ -92,9 +92,9 @@ own=$(cd "$project" 2> /dev/null && pwd)/tools/checks
 # the GraphQL mutations the skills run, none of which carries text a guard would read
 textless='markPullRequestReadyForReview|createProjectV2|addProjectV2ItemById|linkProjectV2ToRepository'
 
-# the endpoints a gh api write may give a body, a title or an --input of any content to, spelled as route reads
-# them: where this guard reads the text, where review-post-guard does, unread's graphql, a milestone, whose title
-# is a name, and the upload of a release's asset, whose --input is the file
+# the endpoints a gh api write may give a body, a title or an --input of any content to, as unguarded refuses one
+# to any other: those whose text this guard reads, the reviews and comments review-post-guard reads, graphql, whose
+# calls are checked apart, and the upload of a release's asset, whose --input is the file
 at='repos/[^/ ]+/[^/ ]+'
 guarded="graphql|$at/(pulls|issues|releases)(/[0-9]+)?|$at/(pulls|issues)(/[0-9]+)?/(reviews|comments)(/[^ ]*)?"
 guarded="$guarded|$at/milestones(/[0-9]+)?|https://uploads[.]github[.]com/$at/releases/[0-9]+/assets"
@@ -482,6 +482,60 @@ taken() {
 	exit 2
 }
 
+# sets text to what GitHub gets of the value <value> of the field <field>, its file's where it names one, and
+# refuses one that the shell expands, the same command writes or gh reads from its stdin
+spelled() {
+	text=$1
+	case $text in
+	*'$('*|*'${'*|*'$'[A-Za-z_]*)
+		echo "pr-body-guard: the $2 carries what the shell expands, which arrives here unexpanded: spell it out, or pass gh api the file that holds it, -F $2=@<file>." >&2
+		exit 2 ;;
+	@-|@/*)
+		if [ ! -f "${text#@}" ]; then
+			echo "pr-body-guard: a $2 is read from the file -F $2=@ names, and ${text#@} is not one. The guard reads the command before it runs, so a $2 the same command writes, or gh reads from its stdin, is not read: write it in a command of its own first." >&2
+			exit 2
+		fi
+		text=$(cat "${text#@}") ;;
+	esac
+}
+
+# the text <text> the write <post> gives as its <field> is refused where machine-leak.sh or hidden names it
+leaks() {
+	local leaked private
+	private=$(gh_private "$1" "$input")
+	printf '%s\n' "$2" > "$tmp/title"
+	leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$tmp/title")
+	if [ -n "$leaked" ]; then
+		echo "pr-body-guard: the $3 carries what belongs to the machine it was written on:" >&2
+		echo "${leaked//"$tmp/title"/the $3}" >&2
+		echo "pr-body-guard: rewrite the $3 and re-run." >&2
+		exit 2
+	fi
+	hidden "$1" "$tmp/title" "the $3"
+}
+
+# the title and the description each write of <writes>, a line each, gives a milestone, as a field or in the JSON of
+# --input, go through leaks
+milestones() {
+	local post body field value text
+	while IFS= read -r post; do
+		[ -n "$post" ] || continue
+		body=$(gh_body "$post")
+		for field in title description; do
+			if [ "${body%% *}" = input ]; then
+				text=$(jq -r --arg field "$field" '.[$field] // empty' "${body#* }" 2> /dev/null)
+				[ -z "$text" ] || leaks "$post" "$text" "$field"
+				continue
+			fi
+			while IFS= read -r value; do
+				[ -n "$value" ] || continue
+				spelled "${value//$'\037'/ }" "$field"
+				leaks "$post" "$text" "$field"
+			done <<< "$(gh_fields "$post" "$field")"
+		done
+	done <<< "$1"
+}
+
 # the title each write of <writes>, as words prints them, gives a pull request, an issue or a release goes through machine-leak.sh,
 # and one a pull request of <bound>, the writes of the family, is given passes title.sh too where the repository it
 # is written to keeps the title convention (gh_keeps) or lists its types (gh_conf), then with the subjects of its
@@ -489,7 +543,7 @@ taken() {
 # JSON gh api sends; gh pr create is given one, and one the guard cannot read, which the shell expands, the same
 # command writes or gh reads from its stdin, is refused
 titles() {
-	local post body title findings leaked bound private types commits
+	local post body title text findings bound types commits
 	while IFS= read -r post; do
 		[ -n "$post" ] || continue
 		bound=
@@ -498,20 +552,10 @@ titles() {
 		if [ "${body%% *}" = input ]; then
 			title=$(jq -r '.title // empty' "${body#* }" 2> /dev/null)
 		else
-			title=$(gh_title "$post")
-			case $title in
-			*'$('*|*'${'*|*'$'[A-Za-z_]*)
-				echo "pr-body-guard: the title carries what the shell expands, which arrives here unexpanded: spell it out, or pass gh api the file that holds it, -F title=@<file>." >&2
-				exit 2 ;;
-			esac
+			spelled "$(gh_title "$post")" title
+			title=$text
 		fi
 		case $title in
-		@-|@/*)
-			if [ ! -f "${title#@}" ]; then
-				echo "pr-body-guard: a title is read from the file -F title=@ names, and ${title#@} is not one. The guard reads the command before it runs, so a title the same command writes, or gh reads from its stdin, is not read: write it in a command of its own first." >&2
-				exit 2
-			fi
-			title=$(cat "${title#@}") ;;
 		"")
 			# gh pr create makes the title of a commit's subject, or of the branch's name, when it is given none, as --fill asks
 			case $bound$(printf '%s' "$post" | awk '{ print $2, $3 }') in
@@ -521,16 +565,7 @@ titles() {
 			esac
 			continue ;;
 		esac
-		private=$(gh_private "$post" "$input")
-		printf '%s\n' "$title" > "$tmp/title"
-		leaked=$(LUNATIK_CONSUMERS=$private bash "$(dirname "$0")/machine-leak.sh" "$tmp/title")
-		if [ -n "$leaked" ]; then
-			echo "pr-body-guard: the title carries what belongs to the machine it was written on:" >&2
-			echo "${leaked//"$tmp/title"/the title}" >&2
-			echo "pr-body-guard: rewrite the title and re-run." >&2
-			exit 2
-		fi
-		hidden "$post" "$tmp/title" "the title"
+		leaks "$post" "$title" title
 		taken "$post" "$title"
 		[ -n "$bound" ] || continue
 		gh_conf "$input" "$post" types
@@ -642,6 +677,7 @@ parts=$parts$'\n'$pulled
 check "$(gh_writes "$cmds" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$(dirname "$0")/pr-body.sh"
 titles "$(gh_writes "$parts" 'pr (create|new|edit)|issue (create|new|edit)|release (create|new|edit)' "$repo/(pulls|issues|releases)(/[0-9]+)?\$")" \
 	"$(ours "$(gh_writes "$parts" 'pr (create|new|edit)' "$repo/pulls(/[0-9]+)?\$")" "$family")"
+milestones "$(gh_writes "$parts" '' "$repo/milestones(/[0-9]+)?\$")"
 marked EXAMPLES_OK '^([^ ]*/)?gh (pr (create|new)|api repos/[^/ ]+/[^/ ]+/pulls)( |$)' "$input" ||
 	examples "$(ours "$(gh_writes "$cmds" 'pr (create|new)' "$repo/pulls\$")" "$self")"
 # an issue edit, which pulls reads as a pull request's, is read by the reader too

@@ -724,6 +724,16 @@ pass	gh api -X POST repos/luainkernel/lunatik/check-runs/1/rerequest
 pass	gh api -X PUT repos/luainkernel/lunatik/contents/fifo.md -f message=fifo -f content=ZmlmbwA= -f sha=0123abc
 # where another guard reads the text, or the field is a name or the upload's file
 pass	gh api repos/luainkernel/lunatik/milestones -f title=5.3
+pass	gh api repos/luainkernel/lunatik/milestones -f title=5.3 -f description='The probe reads a file'
+pass	gh api -X PATCH repos/luainkernel/lunatik/milestones/5 -f state=closed
+# a milestone's title and description are read for what belongs to the machine (luainkernel/harness#883)
+block	gh api -X POST repos/luainkernel/lunatik/milestones -f title='5.3 of \x2fhome/u/notes'
+block	gh api -X POST repos/luainkernel/lunatik/milestones -f title=5.3 -f description='The probe reads \x2fhome/u/notes'
+block	gh api -X PATCH repos/luainkernel/lunatik/milestones/5 --raw-field=description='The probe reads \x2fhome/u/notes'
+block	gh api repos/luainkernel/lunatik/milestones -f title=5.3 -F description=@leak.title
+block	gh api repos/luainkernel/lunatik/milestones --input leak-milestone.json
+block	gh api repos/luainkernel/lunatik/milestones -f title=5.3 -f description="$(cat leak.title)"
+block	gh api repos/luainkernel/lunatik/milestones -f title=5.3 -F description=@absent.md
 pass	gh api -X POST https://uploads.github.com/repos/luainkernel/lunatik/releases/1/assets -f name=fifo.txt --input fifo.md
 pass	gh api repos/luainkernel/lunatik/pulls/5/reviews -f event=COMMENT -F body=@new.md
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/comments/5 -F body=@new.md
