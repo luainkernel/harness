@@ -114,7 +114,8 @@ is a line of the plan. An issue of the plan itself, the epic or one of its phase
   the text before it directs, and work already ordered goes on.
 * A reply says what each `#N` is, another repository's as `owner/repo#N`.
 * A session does not stop what it started and runs, a workflow, an agent, a suite, on its own reading: it
-  asks the maintainer, and waits for his answer (`tools/checks/stop-guard.sh`).
+  asks the maintainer, and waits for his answer. A task it launched that no longer serves it stops with no
+  question, its text saying `superseded: <task id>, <what replaced it>` (`tools/checks/stop-guard.sh`).
 * A fact the maintainer states is taken as given and acted on, not verified back. A state you assert
   yourself falls under *Verify, do not assume*: read it before writing it. A limit a summary gives as his
   without his words or their source is the session's own.

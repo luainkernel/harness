@@ -92,7 +92,7 @@ its hooks too, from the workspace's top:
 - `session-dir-guard.sh`: a session keeps the items of its decisions for the maintainer in /tmp/session-<name>, the directory session-dir.sh names from the last title of its transcript, and an untitled session, after a compaction, may take another session's directory from its summary and write its decisions over the file the maintainer has open
 - `stacked-guard.sh`: a pull request opened on a base other than the trunk, the branch its repository merges into (gh_trunk), opens as a draft, and one moved onto such a base is a draft already
 - `stage-guard.sh`: a commit is staged by purpose, never by working tree
-- `stop-guard.sh`: a session stops what runs only after it asked the maintainer and he answered
+- `stop-guard.sh`: a session stops what runs only after it asked the maintainer and he answered, a task of its own that no longer serves aside
 - `workflow-effort-guard.sh`: a script whose agent() calls name no effort runs every agent at the session's default, the mistake agent-guard.sh exists for, and a review nested in a call without args.github is one tools/write.sh agent-review does not count
 - `worktree-guard.sh`: a session enters a worktree only with no workflow and no background agent of its own in flight, since Claude Code holds every subagent of a session that enters one to its isolation, those already running among them, which lose their shell
 
