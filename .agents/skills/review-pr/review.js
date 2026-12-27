@@ -24,8 +24,8 @@
 // Usage: Workflow({scriptPath: '.agents/skills/review-pr/review.js', args: {...}})
 //   pr          the pull request, or 0 for a branch none opened yet, which has no conversation to read
 //   branch      the author's branch, fetched by name, and pushed by name only where the posting account opened
-//               the pull request: on another author's, the fixups go on review/<pr>-fixups and the build waits
-//               for the author's answer to them
+//               the pull request: on another author's, the fixups go on review/<pr>-fixups-<head>, the
+//               first nine digits of head, and the build waits for the author's answer to them
 //   head, base  the head to review and the base it sits on, as full or short SHAs
 //   scratch     an absolute directory for worktrees and the checkpoint
 //   validated   {suite: "pass:N fail:0 skip:0", core: "<srcversion>", examples: [...]} when the exact
@@ -183,8 +183,9 @@ this machine, CLAUDE.local.md says how it pushes), and your answer's tip is the 
 const THEIRS = !a.pr ? '' : ` Read who opened the pull request before your first fixup, or before your answer where you
 make none, \`user.login\` of \`${api(`repos/${github}/pulls/${a.pr}`)}\`, against the account that posts, \`login\` of
 \`${api('user')}\`: where they differ, or the account cannot be read, \`${a.branch}\` is the author's and takes nothing
-from this review, and the fixups go to \`refs/heads/review/${a.pr}-fixups\` in its place, a branch of ours the review
-links as suggestions. Your answer's theirs says so. The review is then posted on \`${a.head}\`, so each finding's
+from this review, and the fixups go to \`refs/heads/review/${a.pr}-fixups-${`${a.head}`.slice(0, 9)}\` in its place, a branch
+of ours the review links as suggestions, named for the head it sits on, so that a later round moves no commit an
+earlier one linked. Your answer's theirs says so. The review is then posted on \`${a.head}\`, so each finding's
 file and line in your answer are that commit's, a line a hunk of \`git diff ${a.base}...${a.head}\` adds or keeps,
 never your tip's.`
 

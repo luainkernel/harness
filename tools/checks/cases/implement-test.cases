@@ -132,6 +132,11 @@ fails	{"workflow":"land","args":{"agents":{"land":{"model":"haiku"}}},"options":
 # nothing of it (luainkernel/harness#356)
 silent	{"workflow": "review", "prompted": {"review": ["The review is then posted on `h`, so each finding's", "a line a hunk of `git diff b0...h` adds or keeps"]}}
 fails	{"workflow": "review", "args": {"pr": 0}, "prompted": {"review": ["a line a hunk of `git diff b0...h` adds or keeps"]}}
+# the fixups of a round on another author's pull request go on a branch named for the head they sit on, one a round (luainkernel/harness#353)
+silent	{"workflow": "review", "args": {"head": "1111111112222222222333333333344444444445"}, "prompted": {"review": ["the fixups go to `refs/heads/review/1-fixups-111111111` in its place"]}}
+silent	{"workflow": "review", "args": {"head": "5555555552222222222333333333344444444445"}, "prompted": {"review": ["the fixups go to `refs/heads/review/1-fixups-555555555` in its place"]}}
+# a run of the reader alone names no head
+silent	{"workflow": "review", "args": {"head": null, "reviewer": false, "build": false, "body": "x"}, "launched": ["read"]}
 # the reader and the writer of review.js are handed the files of rules a launch names beside body.md, and a launch
 # that names none hands them the skill's alone (luainkernel/harness#497)
 silent	{"workflow": "review", "args": {"reviewer": false, "build": false, "body": "x", "rules": ["/layer/commits.md", "/repo/AGENTS.md"]}, "prompted": {"read": ["`/repo/.agents/skills/pr-prep/body.md`, and what these files", "`/layer/commits.md`, `/repo/AGENTS.md`."], "write": ["`/layer/commits.md`, `/repo/AGENTS.md`."]}, "read": {"verdict": "fail", "problems": []}, "write": {"title": "", "body": "y"}}
