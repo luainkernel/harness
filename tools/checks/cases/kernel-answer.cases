@@ -18,3 +18,8 @@ silent	HEAD
 # a bool beside an embedded hlist_node, whatever the body cites, is named with what the node records
 # cwd: field
 fails	HEAD
+# and is named the same where the attributes hide the file's diff or git colours it
+# cwd: undiffed
+fails	HEAD
+# cwd: coloured
+fails	HEAD

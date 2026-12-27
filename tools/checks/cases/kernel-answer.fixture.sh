@@ -9,7 +9,8 @@
 # call adds the lock call alone to a function the base has, which is no mechanism; locking adds a function
 # that takes a spinlock, under a body that says nothing; refcount adds one that takes a kref, under a body
 # that names the kref page; and field adds a bool beside an embedded hlist_node, under a body that
-# names the page of the lists.
+# names the page of the lists. undiffed, coloured are field in a repository whose attributes mark a C file -diff
+# and in one that sets color.ui to always.
 #
 # Usage: bash tools/checks/cases/kernel-answer.fixture.sh <dir>
 
@@ -32,6 +33,8 @@ repository cited 'walk: read under RCU' 'static void reader(void)\n{\n\trcu_read
 repository locking 'walk: serialise the table' 'static void writer(void)\n{\n\tspin_lock(&lock);\n}\n' 'A writer of the table.'
 repository refcount 'walk: hold the item' 'static void hold(struct kref *k)\n{\n\tkref_get(k);\n}\n' 'Documentation/core-api/kref.rst is the page for the count.'
 repository field 'item: remember the unlink' '\nstruct flag {\n\tstruct hlist_node node;\n\tbool unlinked;\n};\n' 'Documentation/RCU/listRCU.rst, for the walk.'
+cp -r field undiffed && echo '*.c -diff' > undiffed/.git/info/attributes || exit 1
+cp -r field coloured && git -C coloured config color.ui always || exit 1
 
 git init -q -b master call && cd call || exit 1
 printf 'static void walk(void)\n{\n}\n' > file.c
