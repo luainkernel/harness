@@ -12,7 +12,8 @@
 # transcript of a session whose calls were refused, each in one of the words Claude Code or sudo writes, or
 # were not. repair.jsonl, blocks.jsonl, repaired.jsonl, echoed.jsonl and printed.jsonl are those of a session
 # that read a guard's command for the person: with other refusals after it, in blocks, with a call that ran after
-# it, repeated from the refused call, and printed by a command that failed.
+# it, repeated from the refused call, and printed by a command that failed. long.jsonl and terminal.jsonl hold a
+# command longer than handoff-copy.sh passes, the second one he runs in a terminal.
 #
 # Usage: bash tools/checks/cases/handoff.fixture.sh <dir>
 
@@ -73,4 +74,7 @@ call Bash "$(shell ls)" "$named" true blocks > blocks.jsonl
 { call Bash "$(shell ls)" "$named"; call Bash "$(shell ls)" ok false; } > repaired.jsonl
 call Bash "$(shell "echo '$mount'")" "$named" > echoed.jsonl
 call Bash "$(shell 'cat log')" $'Exit code 1\n'"$named" > printed.jsonl
+hook='PreToolUse:Bash hook error: [command hook 1]: '
+call Bash "$(shell ls)" "${hook}nested lost its files. Every tool call is refused until the person runs ! git -C vendor/harness submodule update --init --force nested && git submodule update --init --recursive -- vendor in Claude Code, or the command without the ! in a terminal." > long.jsonl
+call Bash "$(shell ls)" "${hook}vendor/harness has a damaged git directory. Every tool call is refused until the person runs mv '/srv/handoff-cases/checkout/.git/modules/vendor/harness' '/srv/handoff-cases/checkout/.git/modules/vendor/harness.damaged' in a terminal, with no !, and then the command that the next refusal names." > terminal.jsonl
 
