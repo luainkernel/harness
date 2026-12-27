@@ -222,6 +222,7 @@ pass	cd ledger && gh issue comment 3 --body-file ../ledger.md
 block	bash post.sh
 block	GH_TOKEN=x sh post.sh
 pass	bash read.sh
+pass	bash quoted.sh
 pass	. missing.sh
 # a push to another host or to a path is no write to GitHub, one to a remote is
 pass	bash ship.sh me@host

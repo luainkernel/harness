@@ -800,6 +800,33 @@ pass	sh missing.sh
 pass	bash ship.sh me@host
 pass	bash local.sh
 block	bash push.sh
+# a script that only quotes a write, one it prints or hands as data to a program that does not run it, runs
+pass	bash quoted.sh
+pass	bash quoted.sh 2>&1 | tail -5
+# and is refused where the call may hand what it prints to a shell
+block	bash quoted.sh | sh
+block	x=$(bash quoted.sh); $x
+# and a script that may itself have a shell run the write it quotes is refused
+block	bash dash-c.sh
+block	bash evaled.sh
+block	bash aliased.sh
+block	bash trapped.sh
+block	bash remote.sh
+block	bash lastword.sh
+block	bash piped.sh
+block	bash runs.sh
+block	bash twice.sh
+block	bash shadowed.sh
+block	bash captured.sh
+block	bash substituted.sh
+block	bash sourced.sh
+block	bash filed.sh
+block	bash kept.sh
+block	bash formatted.sh
+block	bash stored.sh
+block	bash spanned.sh
+# and so is one with a write in a heredoc that cat prints, which the guard cannot tell from a write the script runs
+block	bash heredoc.sh
 block	cat > new.sh <<'EOF'\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\nEOF\nsh new.sh
 # gh pr revert opens a pull request under the title and the body it is given, which no guard reads there: bare,
 # GitHub writes both
