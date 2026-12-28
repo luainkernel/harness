@@ -53,7 +53,9 @@ paths:
   never a bare function; that return is for builders like `class` and `struct`. The object holds its
   underlying handle in a named field — `socket`, `tfm` — not one prefixed with an underscore, and its
   constructor is the one `api.md` gives it, never a metatable wrapped around the module to make it callable.
-  The instance metatable is named for what it is, not `mt`.
+  The instance metatable is named for what it is, not `mt`. A module that holds only its objects' methods
+  and fields is the class itself, as `socket.inet`; one with functions or constants of its own keeps the
+  class in a local, as `MailBox` in `mailbox`, never in a field of the module nor in a file apart.
 * A packet path builds no closure, concatenation or table per packet, and returns early on what it does
   not handle.
 * A proxy's metamethods do not allocate per access. `bpf.map`'s `view` resolves a key in one lookup;
