@@ -11,7 +11,8 @@
 # which is a named local function; an if that returns nil and a value above a return of what it
 # tested, which is one return whose value is the choice; a module a file requires twice, which one local
 # holds, as lib/socket and lib/netlink/nl80211 did for each field of a linux.* table they read; an append
-# spelled t[#t + 1] = v, which is table.insert; a function or a table of a module the file holds, or of the
+# spelled t[#t + 1] = v, which is table.insert; a format the change adds called on a string literal,
+# ("..."):format(v), which is string.format; a function or a table of a module the file holds, or of the
 # standard library, aliased in a local of its top level in a file of the Lua that runs once on the host,
 # which the host key of the project's .agents/harness.conf names, and the change adds against CHECK_BASE,
 # since a cache buys nothing in code that runs once; an if over one value whose arms are one assignment each,
@@ -31,7 +32,8 @@
 # means something is, and is answered with that. A row's field compared, called or indexed is not named, nor
 # one read through a local that holds the row; a row that keeps a state and not a kind, runs[id].done, is
 # named, and is answered with that. A one letter name already in the file is not named, and a parameter list
-# split over several lines is not read.
+# split over several lines is not read. A format called on a variable or on what a call returns is not named, nor
+# one on parentheses that end in either, ("%d" .. suffix):format(v).
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Prints
 # one finding per line and exits 1 when there are any; files outside its scope
@@ -110,6 +112,8 @@ for file in "$@"; do
 		if (added == "all") every = 1
 		else { m = split(added, a, "\n"); for (i = 1; i <= m; i++) mine[a[i]] = 1 }
 		m = split("string table math debug os io utf8 coroutine", a, " "); for (i = 1; i <= m; i++) stdlib[a[i]] = 1
+		# the words a ( follows without calling them
+		m = split("and do else elseif end if in not or repeat return then until while", a, " "); for (i = 1; i <= m; i++) keywords[a[i]] = 1
 		PATH = "[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*|\\[[^]]*\\])*"
 	}
 	function flag(n, why) { printf "%s:%d: %s\n", file, n, why; found = 1 }
@@ -215,7 +219,20 @@ for file in "$@"; do
 				flag(n, "a parameter or a local named " v "; a name is the word for what it holds, `sock` and not `s` (.agents/rules/lua.md)")
 		}
 	}
-	# the line outside long brackets, whose text is a chunk the file hands elsewhere or a comment
+	# the parentheses may close lines below where they open, and those of a call, codec("I4"):format(v), are no literal
+	function literalformat(s, n, fresh,   token) {
+		gsub(/"([^"\\]|\\.)*"|\047([^\047\\]|\\.)*\047/, "\"\"", s)
+		while (match(s, /[A-Za-z_][A-Za-z0-9_]*|""|[^[:space:]]/)) {
+			token = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+			if (token == "(") calls[++parens] = (last ~ /^([])]|[A-Za-z_])/ && !(last in keywords))
+			# a quote left alone closes a string that a line above opened
+			else if (token == ")") literal = !calls[parens--] && last ~ /^["\047]/
+			else if (token == "format" && last == ":" && before == ")" && literal && fresh)
+				flag(n, "a literal is formatted by string.format, never (\"...\"):format (.agents/rules/lua.md)")
+			before = last; last = token
+		}
+	}
+	# the line without the text of its long brackets, an empty literal where each one opens
 	function own(s,   out, ends, i) {
 		while (s != "") {
 			if (inlong) {
@@ -224,7 +241,7 @@ for file in "$@"; do
 				s = substr(s, i + length(ends)); inlong = 0
 			}
 			else if (match(s, /\[=*\[/)) {
-				out = out substr(s, 1, RSTART - 1); level = substr(s, RSTART + 1, RLENGTH - 2); inlong = 1
+				out = out substr(s, 1, RSTART - 1) "\"\""; level = substr(s, RSTART + 1, RLENGTH - 2); inlong = 1
 				s = substr(s, RSTART + RLENGTH)
 			}
 			else return out s
@@ -234,6 +251,7 @@ for file in "$@"; do
 	{
 		code = own($0); if (cut = comment(code)) code = substr(code, 1, cut - 1)
 		bare = code
+		literalformat(bare, NR, every || (NR in mine))
 		while (match(code, /require[[:space:]]*\(?[[:space:]]*"[^"]+"/)) {
 			module = substr(code, RSTART, RLENGTH); sub(/^[^"]*"/, "", module); sub(/"$/, "", module)
 			if (module in required)

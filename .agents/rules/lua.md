@@ -17,6 +17,7 @@ paths:
 * `require("x")` with parentheses, once, into a local: `local genl = require("linux.genl")`, then `genl.id`
   and `genl.ctrl`, never `require("foo").method()` nor a `require` per field.
 * Use `table.insert`, not `t[#t+1] = v`.
+* Use `string.format("%d", v)`, not `("%d"):format(v)`, tests and generators included (`lua-style.sh`).
 * No nested function definitions; helpers go at module level.
 * A function past thirty lines, nested past two blocks or branching more than four ways is split: its steps
   are helpers, and a dispatch is a table of handlers (`function-shape.sh`).
