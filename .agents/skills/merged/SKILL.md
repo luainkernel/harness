@@ -63,6 +63,16 @@ Run from a checkout of the repository that holds the head and the mount, it prin
 reads each added file, one reader a file, and, run again once that run returned, sets the status where it
 refused none. A file it refuses changes, or is dropped, and the route is run again.
 
+Where the `.agents/harness.conf` of the repository merged into sets the `packet` key, a pull request of code
+merges only with the proof packet of its head, however it merges otherwise, the maintainer's word and
+`MERGE_OK=1` included, and whichever project the session runs in:
+
+    GH_TOKEN=... bash tools/proof-packet.sh <owner>/<repo> <N> <parts file>
+
+It prints the packet from the parts its header lists, and the session posts it as a comment. A head pushed
+after it asks for another, so it is built once the fixups are folded, and a merge into that repository names
+the head, as those below do, or `--match-head-commit <head>` of `gh pr merge`.
+
 A pull request of tests and documentation alone, every file it changes or moves under `tests/` or `doc/` or a
 Markdown file at the root, merges without the maintainer (`CONVENTIONS.md`, *Patches and commits*). The
 session that reviewed it, its own or a contributor's, merges it once nothing that review asked is open, its
