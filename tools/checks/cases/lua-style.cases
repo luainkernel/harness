@@ -14,6 +14,36 @@ fails	local first = require("a")\nlocal second = require("a")\n
 # file: append.lua
 fails	local text = [[a --b]]; t[#t + 1] = text\n
 silent	local text = [[a]] -- t[#t + 1] = text\n
+# file: format.lua
+# a format called as a method of a literal, in each spelling of one, and of a literal joined to another value
+fails	print(("%d"):format(count))\n
+fails	local text = ('%s'):format(name)\n
+fails	return ("%d"):format(count)\n
+fails	local text = ([[%d]]):format(count)\n
+fails	local text = ("%s: " .. suffix .. "%d") : format (name, count)\n
+fails	local text = (prefix .. "%d"):format(count)\n
+# the same with the parentheses, the literal or the call going on to a later line
+fails	local text = ("a"\n\t.. "%d"):format(count)\n
+fails	local text = ([[\n%d\n]]):format(count)\n
+fails	local text = ("a \x5cz\n\t%d"):format(count)\n
+fails	local text = ("%d")\n\t:format(count)\n
+# string.format, and format called on a variable, on what a call returns or on a joined value that ends in one
+silent	local text = string.format("%d", count)\n
+silent	local text = LINES:format(root)\n
+silent	local text = (template):format(count)\n
+silent	local text = ("%d" .. suffix):format(count)\n
+silent	local text = codec("I4"):format(value)\n
+silent	local text = codec("I4" .. order):format(value)\n
+silent	local text = codec(order .. "I4"):format(value)\n
+silent	local text = codec(order\n\t.. "I4"):format(value)\n
+silent	local text = kinds["I4"]("I4"):format(value)\n
+silent	local text = ("%d"):rep(2):format(count)\n
+# in a comment and in the text of a string, short or long
+silent	local count = 1 -- ("%d"):format(count)\n
+silent	local text = '("%d"):format(count)'\n
+silent	local chunk = [[return ("%d"):format(count)]]\n
+silent	local chunk = [[\nreturn ("%d"):format(count)\n]]\n
+silent	--[[\nlocal text = ("%d"):format(count)\n]]\n
 # file: default.lua
 # a value with a default: `not x` and `x == nil` over the target the arm assigns, in three lines and in one
 fails	if not x then\n\tx = {}\nend\n
@@ -110,6 +140,9 @@ silent	if name == "kinds[kind].keyless" then -- kinds[kind].keyless\n\tskip()\ne
 # args
 silent	tree/kept/mod.lua
 fails	tree/added/mod.lua
+# a format on a literal that the file carries is not named, one the change adds is
+silent	tree/carried/mod.lua
+fails	tree/formatted/mod.lua
 # a relative name of the shape name=value, which awk reads as an assignment where it is an operand
 fails	c=d.lua
 fails	a=b/y.lua
