@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory proof-packet.fixture.sh writes, whose gh comes first; each case reads what the script prints as
+# EXPECT holds it, so `silent` is those lines and the exit 0, `status 1` those of a parts file it refuses and `status 2`
+# those of what it cannot read
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=lines.sh
+# env: GH_TOKEN=cases
+# args
+# the parts the key names, in one order whatever the order of the key and of the file, and the head GitHub answers; a
+# file is counted under the name that matches, its old one where it moved out, and a name is text of the table alone
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## summary\n\nThe guard asks for it.\n\n## requirements\n\n- met: 1\n- different: 2, by a table\n\n## defects\n\n- the marker lifts it\n  - a marked merge is refused\n\n## gates\n\nlocal-gate: passed at 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567: cases 2 of 2\n\n## lines\n\n| path | files | added | removed |\n| --- | ---: | ---: | ---: |\n| `src/core/` | 2 | 11 | 2 |\n| `src/api/` | 1 | 3 | 3 |\n| `boot??$(touch fetched)??.c` | 1 | 4 | 0 |
+silent	example/all 7 whole
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## summary\n\nThe guard asks for it.\n\n## requirements\n\n- met: 1\n- different: 2, by a table\n\n## defects\n\n- the marker lifts it\n  - a marked merge is refused\n\n## gates\n\nlocal-gate: passed at 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567: cases 2 of 2\n\n## lines\n\n| path | files | added | removed |\n| --- | ---: | ---: | ---: |\n| `src/core/` | 2 | 11 | 2 |\n| `src/api/` | 1 | 3 | 3 |\n| `boot??$(touch fetched)??.c` | 1 | 4 | 0 |
+silent	example/all 7 swapped
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## summary\n\nThe guard asks for it.\n\n## requirements\n\n- met: 1\n- different: 2, by a table\n\n## defects\n\n- the marker lifts it\n  - a marked merge is refused\n\n## gates\n\nlocal-gate: passed at 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567: cases 2 of 2\n\n## lines\n\n| path | files | added | removed |\n| --- | ---: | ---: | ---: |\n| `src/core/` | 2 | 11 | 2 |\n| `src/api/` | 1 | 3 | 3 |\n| `boot??$(touch fetched)??.c` | 1 | 4 | 0 |
+silent	example/all 7 crlf
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## summary\n\nThe guard asks for it.\n\n## requirements\n\n- met: 1\n- different: 2, by a table\n\n## defects\n\n- the marker lifts it\n  - a marked merge is refused\n\n## gates\n\nlocal-gate: passed at 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567: cases 2 of 2
+silent	example/four 7 whole
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## lines\n\n| path | files | added | removed |\n| --- | ---: | ---: | ---: |\n| `src/core/` | 2 | 11 | 2 |\n| `src/api/` | 1 | 3 | 3 |
+silent	example/lines 7 /dev/null
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## lines\n\nNo path whose whole diff the maintainer reads changes.
+silent	example/lines 8 /dev/null
+# a part the key names and the file lacks, or holds blank, is refused by its name
+# env: EXPECT=proof-packet: nosummary lacks the part summary, which the packet key of example/four names: write it under a line "## summary"
+status 1	example/four 7 nosummary
+# env: EXPECT=proof-packet: norequirements lacks the part requirements, which the packet key of example/four names: write it under a line "## requirements"
+status 1	example/four 7 norequirements
+# env: EXPECT=proof-packet: nodefects lacks the part defects, which the packet key of example/four names: write it under a line "## defects"
+status 1	example/four 7 nodefects
+# env: EXPECT=proof-packet: nogates lacks the part gates, which the packet key of example/four names: write it under a line "## gates"
+status 1	example/four 7 nogates
+# env: EXPECT=proof-packet: blankgates lacks the part gates, which the packet key of example/four names: write it under a line "## gates"
+status 1	example/four 7 blankgates
+# and so is a part that is not of its form: five lines of a summary pass, blank ones aside, and six do not
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## summary\n\n1\n2\n\n3\n4\n5
+silent	example/summary 7 five
+# env: EXPECT=proof-packet: the part summary has more than five lines
+status 1	example/summary 7 six
+# env: EXPECT=proof-packet: the part requirements holds an item that is neither "- met: " nor "- different: ": - done: 1
+status 1	example/requirements 7 done
+# env: EXPECT=proof-packet: the part requirements holds no item "- met: <requirement>" or "- different: <requirement>, <how>"
+status 1	example/requirements 7 prose
+# env: EXPECT=proof-packet: the part defects names no case that failed on a defect, in an item indented under it: - two
+status 1	example/defects 7 uncased
+# env: EXPECT=proof-packet: the part defects holds no item for a defect, "- <defect>"
+status 1	example/defects 7 untold
+# the gates of another commit prove nothing of the head, one that names the head among others does, and one that names
+# none counts as it stands
+# env: EXPECT=proof-packet: the part gates names another commit and not the head, 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567
+status 1	example/gates 7 staged
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## gates\n\nmy-gate: passed at 0a1b2c3d4, on 1b2c3d4e5
+silent	example/gates 7 short
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## gates\n\nmy-gate: passed
+silent	example/gates 7 bare
+# the heading of a part in the text of another stands for no part, in a fence, and is refused out of one
+# env: EXPECT=proof-packet: quoted lacks the part defects, which the packet key of example/four names: write it under a line "## defects"
+status 1	example/four 7 quoted
+# env: EXPECT=proof-packet: headed holds the part gates twice
+status 1	example/two 7 headed
+# env: EXPECT=proof-packet: the part summary leaves a code fence open, which would take in the parts after it
+status 1	example/two 7 open
+# env: EXPECT=proof-packet: stray holds a section "Results", which is no part the packet key of example/summary asks it for: a line of a part's text that opens with ## stands in a code fence
+status 1	example/summary 7 stray
+# env: EXPECT=proof-packet: whole holds a section "requirements", which is no part the packet key of example/summary asks it for: a line of a part's text that opens with ## stands in a code fence
+status 1	example/summary 7 whole
+# env: EXPECT=proof-packet: counted holds a section "summary", which is no part the packet key of example/lines asks it for: a line of a part's text that opens with ## stands in a code fence
+status 1	example/lines 7 counted
+# env: EXPECT=proof-packet: counted holds a section "lines", which is no part the packet key of example/summary asks it for: a line of a part's text that opens with ## stands in a code fence
+status 1	example/summary 7 counted
+# env: EXPECT=proof-packet: above opens with text under no part: Written on Friday.
+status 1	example/summary 7 above
+# the head of the packet is the one GitHub answers, whatever a part says
+# env: EXPECT=> [!NOTE]\n> This comment was written by an LLM, not a human.\n\nproof-packet: 0a1b2c3d4e5f60718293a4b5c6d7e8f901234567\n\n## summary\n\nproof-packet: 1b2c3d4e5f60718293a4b5c6d7e8f901234567a0
+silent	example/summary 7 other
+# a harness.conf that asks for no packet, or for one that cannot be built, and what GitHub does not answer
+# env: EXPECT=proof-packet: the .agents/harness.conf of example/none sets no packet key, so it asks for no packet
+status 2	example/none 7 whole
+# env: EXPECT=proof-packet: the .agents/harness.conf of example/unknown names the part proof under its packet key, which is none of summary requirements defects gates lines
+status 2	example/unknown 7 whole
+# env: EXPECT=proof-packet: the .agents/harness.conf of example/starred names the part * under its packet key, which is none of summary requirements defects gates lines
+status 2	example/starred 7 whole
+# env: EXPECT=proof-packet: the .agents/harness.conf of example/nocode sets the packet key and no code key, which names the paths that are code
+status 2	example/nocode 7 whole
+# env: EXPECT=proof-packet: the .agents/harness.conf of example/nowhole names the part lines under its packet key and sets no whole key, which names the paths it counts
+status 2	example/nowhole 7 whole
+# env: EXPECT=proof-packet: the .agents/harness.conf of example/broken sets the tests key to ^(tests/, which is no extended regex
+status 2	example/broken 7 whole
+# env: EXPECT=proof-packet: GitHub does not answer the .agents/harness.conf of example/unread
+status 2	example/unread 7 whole
+# env: EXPECT=proof-packet: GitHub does not answer #10 of example/summary
+status 2	example/summary 10 five
+# env: EXPECT=proof-packet: GitHub does not answer the files of #9 of example/lines, or lists 3000, past which it lists none
+status 2	example/lines 9 /dev/null
+# env: EXPECT=proof-packet: GitHub does not answer the files of #6 of example/lines, or lists 3000, past which it lists none
+status 2	example/lines 6 /dev/null
+# env: EXPECT=proof-packet: the file absent cannot be read
+status 2	example/summary 7 absent
+# env: EXPECT=usage: bash tools/proof-packet.sh <owner>/<repo> <N> <parts file>
+status 2	example/summary 7

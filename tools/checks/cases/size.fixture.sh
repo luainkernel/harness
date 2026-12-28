@@ -7,14 +7,12 @@
 # of 10 lines of code, a worktree beside it for each branch a case runs on, off/, zero/, word/, nocode/ and
 # badcode/, whose harness.conf leaves the limit out, gives it a value that is no positive integer, names no code
 # or names it by what is no regex, and a gh on stub/ that answers the open pull requests that the file $PULLS
-# holds, through the filter the command hands --jq, and fails where there is no such file. It writes beside them
-# lines.sh, which a case names as its BASH_ENV, so that bash reads it before size.sh: what the script prints is
-# set aside and, as it ends, the difference of it from the lines EXPECT holds is printed and the exit is 3, so a
-# case reads `silent`, `status 1` or `status 2` where there is none.
+# holds, through the filter the command hands --jq, and fails where there is no such file. lines.sh compares what
+# the script prints with the lines EXPECT holds.
 #
 # Usage: bash tools/checks/cases/size.fixture.sh <dir>
 
-cd "$1" || exit 1
+cp "$(dirname "$0")/lines.sh" "$1" && cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.com GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.com
 mkdir -p stub pulls repo/.agents repo/src
 run() {
@@ -117,9 +115,4 @@ done
 jq -r "\$filter" "$PWD/pulls/\$PULLS"
 STUB
 chmod +x stub/gh
-cat > lines.sh <<'LINES'
-printed=$(mktemp)
-exec 3>&1 > "$printed" 2>&1
-trap 'ended=$? status=; exec >&3; diff <(printf "%s${EXPECT:+\n}" "$EXPECT") "$printed" || status=3; rm -f "$printed"; exit ${status:-$ended}' EXIT
-LINES
 
