@@ -308,23 +308,36 @@ retargets='query($owner: String!, $name: String!, $number: Int!) { repository(ow
 			... on AutomaticBaseChangeSucceededEvent { createdAt was: oldBase }
 } } } } }'
 
+# whether an approval qualified by <qualifier>, none, <owner>/<name> or the name alone, is of the repository <repo>
+of_repo() {
+	[[ -z $2 || $1 == "$2" || ( $2 != */* && ${1##*/} == "$2" ) ]]
+}
+
 # why no message of the maintainer's approves #<number> of <repo> at <head>, to merge into <trunk>; nothing where
-# one does: the latest that names the number holds only the pull request and aprovado, aprovada or approved, and
-# <head> carries the patch the pull request had when he typed it. A latest message that holds any other word, as a
-# condition or a withdrawal, approves nothing
+# one does: the latest that names the number holds only approvals, one a line, each a pull request and aprovado,
+# aprovada or approved, and <head> carries the patch the pull request had when he typed it. A latest message that
+# holds any other word, as a condition or a withdrawal, approves nothing, not even what its other lines name
 unapproved() {
-	local said at cwd re qualifier family other when created closed source branch base approved now
+	local said at cwd re line named qualifier family other when created closed source branch base approved now
 	said=$(latest "$2")
 	at=${said%%$'\n'*}
 	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
 	said=${said#*$'\n'}
 	cwd=${said%%$'\n'*}
 	shopt -s nocasematch
-	re="^[[:space:]]*(https://github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/pull/$2(/changes|/files)?"
-	re+="|((([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+)?#)?$2)[[:space:]]+(->[[:space:]]*)?(aprovad[oa]|approved)[.!]*[[:space:]]*\$"
-	[[ ${said#*$'\n'} =~ $re ]] || { echo "his latest message naming $2, of $at, is not \"$2 aprovado\""; return; }
-	qualifier=${BASH_REMATCH[2]}${BASH_REMATCH[5]}
-	[[ -z $qualifier || $1 == "$qualifier" || ( $qualifier != */* && ${1##*/} == "$qualifier" ) ]] ||
+	re='^[[:space:]]*((-|\*|•|◦)[[:space:]]+)?(https://github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/pull/'
+	re+='|((([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+)?#)?)([0-9]+)(/changes|/files)?[[:space:]]+(->[[:space:]]*)?'
+	re+='(aprovad[oa]|approved)[.!]*[[:space:]]*$'
+	while read -r line; do
+		[ -n "$line" ] || continue
+		[[ $line =~ $re ]] || { named=; break; }
+		# a list may name #<number> of two repositories, so a line of <repo> stands over one of another
+		[ "${BASH_REMATCH[8]}" != "$2" ] || { [ -n "$named" ] && of_repo "$1" "$qualifier"; } ||
+			{ named=1 qualifier=${BASH_REMATCH[4]}${BASH_REMATCH[6]}; }
+	done <<< "${said#*$'\n'}"
+	[ -n "$named" ] ||
+		{ echo "his latest message naming $2, of $at, is not \"$2 aprovado\", alone or in a list of approvals, one a line"; return; }
+	of_repo "$1" "$qualifier" ||
 		{ echo "his approval of $at is of $qualifier#$2"; return; }
 	# with no owner named, the number is of the one repository, among those of the checkout he typed it in, that
 	# had it open then: the directory the merge runs in is the session's to choose

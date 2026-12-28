@@ -527,6 +527,11 @@ block	gh api -X PUT repos/example/unread/pulls/208/merge -f merge_method=rebase 
 pass	gh api -X PUT repos/example/approved/pulls/501/merge -f merge_method=rebase -f sha=5015015015015015015015015015015015015015
 pass	gh api -X PUT repos/example/approved/pulls/502/merge -f merge_method=rebase -f sha=5025025025025025025025025025025025025025
 pass	gh api -X PUT repos/example/approved/pulls/503/merge -f merge_method=rebase -f sha=5035035035035035035035035035035035035035
+# each pull request of a list of approvals
+pass	gh api -X PUT repos/example/approved/pulls/529/merge -f merge_method=rebase -f sha=5295295295295295295295295295295295295295
+pass	gh api -X PUT repos/example/approved/pulls/530/merge -f merge_method=rebase -f sha=5305305305305305305305305305305305305305
+# and one whose number the list names in another repository too
+pass	gh api -X PUT repos/example/approved/pulls/533/merge -f merge_method=rebase -f sha=5335335335335335335335335335335335335335
 # a head that moved since his approval merges where its patch is the one he approved: past a rebase, and past a
 # retarget and a restack
 pass	gh api -X PUT repos/example/approved/pulls/505/merge -f merge_method=rebase -f sha=5055055055055055055055055055055055055055
@@ -556,6 +561,13 @@ block	gh api -X PUT repos/example/approved/pulls/514/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/515/merge -f merge_method=rebase -f sha=5155155155155155155155155155155155155155
 # env: NEEDLE=is not "516 aprovado"
 block	gh api -X PUT repos/example/approved/pulls/516/merge -f merge_method=rebase -f sha=5165165165165165165165165165165165165165
+# nor does a list where a line holds another word, for any pull request it names
+# env: NEEDLE=is not "531 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/531/merge -f merge_method=rebase -f sha=5315315315315315315315315315315315315315
+# env: NEEDLE=is not "532 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/532/merge -f merge_method=rebase -f sha=5325325325325325325325325325325325325325
+# env: NEEDLE=is not "534 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/534/merge -f merge_method=rebase -f sha=5345345345345345345345345345345345345345
 # env: BASH_ENV=
 pass	gh api -X PUT repos/example/approved/pulls/517/merge -f merge_method=rebase -f sha=5175175175175175175175175175175175175175
 # env: BASH_ENV=needle.sh
