@@ -445,7 +445,7 @@ sed -i "s#@DIR@#$PWD/tars#" stub/gh && chmod +x stub/gh
 
 # what the cases of the maintainer's approval read, of example/approved: a gh on approvals/ that answers from the
 # files under answers/, and the transcripts Claude Code keeps, under claude/
-mkdir -p approvals answers/diffs claude/projects/p twin/.agents nowhere || exit 1
+mkdir -p approvals answers claude/projects/p twin/.agents nowhere || exit 1
 # the checkouts he types in: two of example/approved, of which twin reads example/twin too, and one of another
 for checkout in own:approved twin:approved other:other; do
 	git init -q "${checkout%:*}" &&
@@ -463,20 +463,48 @@ pushed() {
 	[ "$2" = "$3" ] || moved="{\"timestamp\": \"2026-12-23T00:00:00Z\", \"after\": \"$3\"},"
 	answer "$1" activity "[$moved {\"timestamp\": \"2026-12-20T00:00:00Z\", \"after\": \"$2\"}]"
 }
-# <base> <head> <line of the patch> [<blob> [<line number>]]: the diff GitHub answers for <base>...<head>
-diffed() {
-	printf 'diff --git a/x b/x\nindex %s..2 100644\n--- a/x\n+++ b/x\n@@ -%s +%s @@ f\n-a\n+%s\n' \
-		"${4:-1}" "${5:-1}" "${5:-1}" "$3" > "answers/diffs/$1...$2"
+# answers/repo holds the commits GitHub does, each under refs/at/<the name a case gives it>
+git init -q answers/repo && git -C answers/repo config user.name cases &&
+	git -C answers/repo config user.email cases@example.com && git -C answers/repo config core.hooksPath /dev/null || exit 1
+# <name> <parent> <command>...: the commit <name>, what <command>, run in the work tree, makes of the files of <parent>
+commit() {
+	local name=$1 parent=$2
+	shift 2
+	[ -z "$parent" ] || git -C answers/repo checkout -qf --detach "refs/at/$parent" || exit 1
+	(cd answers/repo && "$@") && git -C answers/repo add -A && git -C answers/repo commit -qm "$name" &&
+		git -C answers/repo update-ref "refs/at/$name" HEAD || exit 1
 }
-# <number> [<head before>]: a pull request opened on master on 2026-12-01, its one patch at both its heads
+# x, two blocks alike, so a line has the same ones around it in each, and ending in a blank line
+block() {
+	printf '%s {\n\tone\n\ttwo\n\tthree\n\ta\n\tfour\n\tfive\n\tsix\n}\n' "$1"
+}
+blocks() {
+	{ block f; block g; echo; } > x
+}
+# <line> [<word>]: the patch, the line <line> of x made <word>: the a of f is line 5, the a of g line 14
+line() {
+	sed -i "$1s/[a-z].*/${2:-b}/" x
+}
+parent() {
+	echo parent > y
+}
+# the trunk since: the parent merged, and two lines above the a of f changed
+trunk() {
+	parent && line 3 TWO
+}
+commit m0 '' blocks
+commit p1 m0 parent
+commit master p1 trunk
+
+# <number> [<head before>]: a pull request opened on master on 2026-12-01, the a of f changed at both its heads
 pull() {
 	local head
 	head=$(head_of "$1")
 	answer "$1" pull "{\"state\": \"open\", \"created_at\": \"2026-12-01T00:00:00Z\", \"base\": {\"ref\": \"master\"},
 		\"user\": {\"login\": \"cases\"}, \"head\": {\"sha\": \"$head\", \"ref\": \"b$1\", \"repo\": {\"full_name\": \"example/approved\"}}}"
 	pushed "$1" "${2:-$head}" "$head"
-	diffed master "$head" b
-	[ -z "$2" ] || diffed master "$2" b 9 7
+	commit "$head" m0 line 5
+	[ -z "$2" ] || commit "$2" m0 line 5
 }
 # <number> <text> [<jq over the entry>]: a message of the maintainer's on 2026-12-21, as Claude Code keeps one
 said() {
@@ -485,7 +513,7 @@ said() {
 		jq -c "${3:-.}" >> claude/projects/p/s.jsonl
 }
 
-for n in 501 502 503 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 525 526 527 528 529 530 531 532 533 534; do
+for n in 501 502 503 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 525 526 527 528 529 530 531 532 533 534 540; do
 	pull $n
 done
 said 501 '501 aprovado'
@@ -494,24 +522,51 @@ said 502 '' '{type: "attachment", entrypoint, cwd, timestamp, attachment: {type:
 said 503 '#503 -> Aprovada.' '.message.content = [{type: "text", text: .message.content}]'
 # typed while a turn ran, at sentAtMs, and delivered after the push of another patch
 pull 504 "a$(head_of 504 | cut -c 2-)"
-diffed master "a$(head_of 504 | cut -c 2-)" b
-diffed master "$(head_of 504)" c
+commit "$(head_of 504)" m0 line 5 c
 said 504 'example/approved#504 approved' '.promptSource = "queued" | .sentAtMs = 1797854400000 |
 	.timestamp = "2026-12-24T00:00:00.000Z"'
 # the head moved by a rebase, and by one whose patch is another, in its text and in a binary file
-for n in 505 506 507; do
+for n in 505 506 507 535 536 537 538 539; do
 	pull $n "a$(head_of $n | cut -c 2-)"
 	said $n "$n aprovado"
 done
-diffed master "$(head_of 506)" c
-printf 'diff --git a/x b/x\nindex 1..2 100644\nBinary files a/x and b/x differ\n' > "answers/diffs/master...a$(head_of 507 | cut -c 2-)"
-printf 'diff --git a/x b/x\nindex 1..3 100644\nBinary files a/x and b/x differ\n' > "answers/diffs/master...$(head_of 507)"
+# <number> <command>...: the head of <number> before its push, and the head since, what the command makes of the trunk's
+before() {
+	commit "a$(head_of "$1" | cut -c 2-)" m0 "${@:2}"
+}
+since() {
+	commit "$(head_of "$1")" master "${@:2}"
+}
+# moved past what the trunk changed far from the patch, and beside it
+before 505 line 14
+since 505 line 14
+since 535 line 5
+commit "$(head_of 506)" m0 line 5 c
+# <byte>: a file that is binary
+binary() {
+	printf '\0%s\n' "$1" > z
+}
+before 507 binary 1
+commit "$(head_of 507)" m0 binary 2
+# the patch in g, not in f, among the same lines
+since 536 line 14
+# one more file, the patch of a file made executable, and a line beside the patch changed by both
+extra() {
+	line 5 && echo new > z
+}
+executable() {
+	line 5 && chmod +x x
+}
+since 537 extra
+since 538 executable
+before 539 line 4
+since 539 line 4
 # approved while stacked on parent, which then merged by rebase, and the pull request was retargeted and restacked
 pull 508 "a$(head_of 508 | cut -c 2-)"
 said 508 '508 aprovado'
 answer 508 timeline '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": [{"createdAt": "2026-12-22T00:00:00Z", "was": "parent"}]}}}}}'
-diffed p1 "a$(head_of 508 | cut -c 2-)" b
-diffed master "a$(head_of 508 | cut -c 2-)" 'the parent and b'
+commit "a$(head_of 508 | cut -c 2-)" p1 line 14
+since 508 line 14
 # no message he typed: a peer's, #509, a suggested prompt he accepted, #510, the prompt of a claude -p, #511, and
 # what a tool printed, #512
 said 509 '509 aprovado' '.origin.kind = "peer" | .isMeta = true'
@@ -556,6 +611,8 @@ said 523 '523 aprovado'
 pull 524
 said 524 '524 aprovado'
 answer 524 activity '[]'
+said 540 '540 aprovado'
+touch "answers/cut-$(head_of 540)"
 
 cat > approvals/gh <<'STUB'
 #!/bin/bash
@@ -576,6 +633,10 @@ absent() {
 	echo 'gh: Not Found (HTTP 404)' >&2
 	exit 1
 }
+# the commit of answers/repo that <name> names, a case's name or the object's
+rev() {
+	git -C repo rev-parse -q --verify "refs/at/$1" || { [ -n "$1" ] && git -C repo rev-parse -q --verify "$1^{commit}"; }
+}
 case "$*" in
 	'api user '*) echo cases ;;
 	'api repos/example/approved --jq .default_branch') echo master ;;
@@ -585,14 +646,22 @@ case "$*" in
 	'api repos/example/approved/pulls/'*/files*) echo lib/x.c ;;
 	'api repos/example/approved/pulls/'*) answered "pull-${2##*/}.json" ;;
 	'api repos/example/twin/pulls/'*) [ -e "twin-${2##*/}.json" ] || absent; answered "twin-${2##*/}.json" ;;
-	'api repos/example/approved/git/trees/'*) ;;
+	'api repos/example/approved/git/trees/'*) tree=${2##*/trees/}
+		tree=${tree%\?*}
+		cut=false
+		[ ! -e "cut-$tree" ] || cut=true
+		git -C repo ls-tree -r "$(rev "$tree")" | jq -R 'split("\t") as [$entry, $path] | ($entry | split(" ")) as [$mode, $type, $sha] |
+			{$path, $mode, $type, $sha}' | jq -s --argjson cut $cut '{truncated: $cut, tree: .}' | jq -r "$filter" ;;
+	'api repos/example/approved/git/blobs/'*) git -C repo cat-file blob "${2##*/}" ;;
 	'api -X GET repos/example/approved/activity '*) case $ref in
-		master) answered /dev/null/none '[{"timestamp": "2026-12-20T00:00:00Z", "after": "master"}]' ;;
+		master) answered /dev/null/none '[{"timestamp": "2026-12-20T00:00:00Z", "after": "m0"}]' ;;
 		parent) answered /dev/null/none '[{"timestamp": "2026-12-23T00:00:00Z", "after": "p2"}, {"timestamp": "2026-12-20T00:00:00Z", "after": "p1"}]' ;;
 		*) answered "activity-$ref.json" ;;
 		esac ;;
 	'api graphql '*) answered "timeline-$number.json" '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": []}}}}}' ;;
-	'api repos/example/approved/compare/'*) cat "diffs/${2##*/compare/}" 2> /dev/null || absent ;;
+	'api repos/example/approved/compare/'*) range=${2##*/compare/}
+		was=$(rev "${range%...*}") && head=$(rev "${range#*...}") && base=$(git -C repo merge-base "$was" "$head") || absent
+		printf '{"merge_base_commit": {"sha": "%s"}}\n' "$base" | jq -r "$filter" ;;
 	*) absent ;;
 esac
 STUB

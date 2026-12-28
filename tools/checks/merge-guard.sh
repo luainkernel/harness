@@ -292,12 +292,53 @@ head_at() {
 		--jq ".[] | select(.timestamp <= \"$3\") | .after" | head -n 1
 }
 
-# the patch <head> carries over <base> in <repo>, less what a rebase alone moves: the line numbers and, of a text
-# file, the names of its blobs
-patch_of() {
-	local diff
-	diff=$(github "repos/$1/compare/$2...$3" -H 'Accept: application/vnd.github.diff') || return 1
-	sed -E -e '/^index /{N;/\n(Binary|GIT binary)/!s/^[^\n]*\n//;}' -e 's/^@@ .*/@@/' <<< "$diff"
+# the commit <base> and <head> of <repo> share
+merge_base() {
+	github "repos/$1/compare/$2...$3" --jq .merge_base_commit.sha
+}
+
+# the files of the commit <sha> of <repo>, a line each, tabs between: <side>, the mode and the object, the path as
+# JSON; fails where GitHub cuts the listing
+files_of() {
+	github "repos/$1/git/trees/$2?recursive=1" --jq "if .truncated then error(\"truncated\") else .tree[] |
+		select(.type != \"tree\") | \"$3\\t\\(.mode) \\(.sha)\\t\\(.path | @json)\" end"
+}
+
+# 0 where each file of <head> is what a rebase of <approved> from <base> onto <trunk> leaves: as the one side that
+# changed it has it, or, where both did, as git merge-file merges the two with no conflict, which changes to lines
+# that touch make; 1 where a file is not, 2 where GitHub does not answer for one
+rebased() {  # <repo> <base> <approved> <trunk> <head>
+	local was now commit side=0 files= merges dir old ours theirs held object status=0
+	was=$(merge_base "$1" "$2" "$3") && now=$(merge_base "$1" "$4" "$5") || return 2
+	for commit in "$was" "$3" "$now" "$5"; do
+		side=$((side + 1))
+		files+=$(files_of "$1" "$commit" "$side")$'\n' || return 2
+	done
+	# b, t, o and h are a file at was, approved, now and head; one both changed is merged only as a file of one mode
+	merges=$(awk -F'\t' '$3 != "" { entry[$1, $3] = $2; path[$3] }
+		END { for (p in path) {
+			b = entry[1, p]; t = entry[2, p]; o = entry[3, p]; h = entry[4, p]
+			if (b == t || b == o || o == t) {
+				if (h != (b == t ? o : t)) exit 1
+				continue
+			}
+			m = substr(b, 1, 7)
+			if (m !~ /^100/ || index(t, m) != 1 || index(o, m) != 1 || index(h, m) != 1) exit 1
+			print substr(b, 8), substr(o, 8), substr(t, 8), substr(h, 8)
+		} }' <<< "$files") || return 1
+	dir=$(mktemp -d) || return 2
+	while read -r old ours theirs held; do
+		[ -n "$old" ] || continue
+		# not through github, whose substitution drops the file's last newlines
+		for object in "$old" "$ours" "$theirs"; do
+			GH_TOKEN=$token gh api "repos/$1/git/blobs/$object" -H 'Accept: application/vnd.github.raw+json' \
+				> "$dir/$object" || { status=2; break 2; }
+		done
+		git merge-file -p "$dir/$ours" "$dir/$old" "$dir/$theirs" > "$dir/merged" &&
+			[ "$(git hash-object --no-filters "$dir/merged")" = "$held" ] || { status=1; break; }
+	done <<< "$merges"
+	rm -rf "$dir"
+	return $status
 }
 
 # the bases a pull request was retargeted from, as its timeline records them
@@ -318,7 +359,7 @@ of_repo() {
 # aprovada or approved, and <head> carries the patch the pull request had when he typed it. A latest message that
 # holds any other word, as a condition or a withdrawal, approves nothing, not even what its other lines name
 unapproved() {
-	local said at cwd re line named qualifier family other when created closed source branch base approved now
+	local said at cwd re line named qualifier family other when created closed source branch base
 	said=$(latest "$2")
 	at=${said%%$'\n'*}
 	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
@@ -366,9 +407,12 @@ unapproved() {
 	base=$(github graphql -F number="$2" -f owner="${1%/*}" -f name="${1#*/}" -f query="$retargets" \
 		--jq ".data.repository.pullRequest.timelineItems.nodes | map(select(.createdAt > \"$at\"))[0].was // empty") ||
 		{ echo "the lookup of the retargets of #$2 failed"; return; }
-	approved=$(patch_of "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")") &&
-		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
-	[ "$approved" = "$now" ] || echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"
+	rebased "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")" "$4" "$3"
+	case $? in
+	0) ;;
+	1) echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at" ;;
+	*) echo "GitHub answers no patch of #$2 as it stood at $at" ;;
+	esac
 }
 
 # whether the whole command is the one tools/write.sh merge runs over the head judged of the pull request

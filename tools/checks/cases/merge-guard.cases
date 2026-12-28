@@ -532,9 +532,10 @@ pass	gh api -X PUT repos/example/approved/pulls/529/merge -f merge_method=rebase
 pass	gh api -X PUT repos/example/approved/pulls/530/merge -f merge_method=rebase -f sha=5305305305305305305305305305305305305305
 # and one whose number the list names in another repository too
 pass	gh api -X PUT repos/example/approved/pulls/533/merge -f merge_method=rebase -f sha=5335335335335335335335335335335335335335
-# a head that moved since his approval merges where its patch is the one he approved: past a rebase, and past a
-# retarget and a restack
+# a head that moved since his approval merges where its patch is the one he approved: past a rebase, one over a line
+# the trunk changed beside the patch's among them, and past a retarget and a restack
 pass	gh api -X PUT repos/example/approved/pulls/505/merge -f merge_method=rebase -f sha=5055055055055055055055055055055055055055
+pass	gh api -X PUT repos/example/approved/pulls/535/merge -f merge_method=rebase -f sha=5355355355355355355355355355355355355355
 pass	gh api -X PUT repos/example/approved/pulls/508/merge -f merge_method=rebase -f sha=5085085085085085085085085085085085085085
 # env: BASH_ENV=needle.sh
 # a head whose patch is not the one he approved does not merge
@@ -542,6 +543,12 @@ pass	gh api -X PUT repos/example/approved/pulls/508/merge -f merge_method=rebase
 block	gh api -X PUT repos/example/approved/pulls/504/merge -f merge_method=rebase -f sha=5045045045045045045045045045045045045045
 block	gh api -X PUT repos/example/approved/pulls/506/merge -f merge_method=rebase -f sha=5065065065065065065065065065065065065065
 block	gh api -X PUT repos/example/approved/pulls/507/merge -f merge_method=rebase -f sha=5075075075075075075075075075075075075075
+# nor one whose change landed at another place, the same lines around it, or with one more file, a mode he did not
+# read or a conflict resolved
+block	gh api -X PUT repos/example/approved/pulls/536/merge -f merge_method=rebase -f sha=5365365365365365365365365365365365365365
+block	gh api -X PUT repos/example/approved/pulls/537/merge -f merge_method=rebase -f sha=5375375375375375375375375375375375375375
+block	gh api -X PUT repos/example/approved/pulls/538/merge -f merge_method=rebase -f sha=5385385385385385385385385385385385385385
+block	gh api -X PUT repos/example/approved/pulls/539/merge -f merge_method=rebase -f sha=5395395395395395395395395395395395395395
 # no message of his: a peer's, a suggestion he took, the prompt of claude -p, what a tool printed, a label
 # env: NEEDLE=and no message of the maintainer's names #509
 block	gh api -X PUT repos/example/approved/pulls/509/merge -f merge_method=rebase -f sha=5095095095095095095095095095095095095095
@@ -579,6 +586,7 @@ block	gh api -X PUT repos/example/approved/pulls/527/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/528/merge -f merge_method=rebase -f sha=5285285285285285285285285285285285285285
 # env: NEEDLE=GitHub answers no patch
 block	gh api -X PUT repos/example/approved/pulls/524/merge -f merge_method=rebase -f sha=5245245245245245245245245245245245245245
+block	gh api -X PUT repos/example/approved/pulls/540/merge -f merge_method=rebase -f sha=5405405405405405405405405405405405405405
 # what the guard refuses with an approval still: a fixup!, another method, and a command that names no head or
 # another
 # env: NEEDLE=fixup!
