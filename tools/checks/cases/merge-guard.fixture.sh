@@ -442,3 +442,163 @@ esac
 STUB
 sed -i "s#@DIR@#$PWD/tars#" stub/gh && chmod +x stub/gh
 
+
+# what the cases of the maintainer's approval read, of example/approved: a gh on approvals/ that answers from the
+# files under answers/, and the transcripts Claude Code keeps, under claude/
+mkdir -p approvals answers/diffs claude/projects/p twin/.agents nowhere || exit 1
+# the checkouts he types in: two of example/approved, of which twin reads example/twin too, and one of another
+for checkout in own:approved twin:approved other:other; do
+	git init -q "${checkout%:*}" &&
+		git -C "${checkout%:*}" remote add origin "https://github.com/example/${checkout#*:}.git" || exit 1
+done
+echo repos=example/twin > twin/.agents/harness.conf || exit 1
+
+# <number> <file> <JSON>: what GitHub answers about the pull request <number>
+answer() {
+	printf '%s\n' "$3" > "answers/$2-$1.json"
+}
+# <number> <head before> <head>: the head its branch had before 2026-12-23, and the one it has from then on
+pushed() {
+	local moved=
+	[ "$2" = "$3" ] || moved="{\"timestamp\": \"2026-12-23T00:00:00Z\", \"after\": \"$3\"},"
+	answer "$1" activity "[$moved {\"timestamp\": \"2026-12-20T00:00:00Z\", \"after\": \"$2\"}]"
+}
+# <base> <head> <line of the patch> [<blob> [<line number>]]: the diff GitHub answers for <base>...<head>
+diffed() {
+	printf 'diff --git a/x b/x\nindex %s..2 100644\n--- a/x\n+++ b/x\n@@ -%s +%s @@ f\n-a\n+%s\n' \
+		"${4:-1}" "${5:-1}" "${5:-1}" "$3" > "answers/diffs/$1...$2"
+}
+# <number> [<head before>]: a pull request opened on master on 2026-12-01, its one patch at both its heads
+pull() {
+	local head
+	head=$(head_of "$1")
+	answer "$1" pull "{\"state\": \"open\", \"created_at\": \"2026-12-01T00:00:00Z\", \"base\": {\"ref\": \"master\"},
+		\"user\": {\"login\": \"cases\"}, \"head\": {\"sha\": \"$head\", \"ref\": \"b$1\", \"repo\": {\"full_name\": \"example/approved\"}}}"
+	pushed "$1" "${2:-$head}" "$head"
+	diffed master "$head" b
+	[ -z "$2" ] || diffed master "$2" b 9 7
+}
+# <number> <text> [<jq over the entry>]: a message of the maintainer's on 2026-12-21, as Claude Code keeps one
+said() {
+	jq -nc --arg text "$2" --arg cwd "$PWD/own" '{type: "user", entrypoint: "cli", isSidechain: false, cwd: $cwd,
+		promptSource: "typed", origin: {kind: "human"}, timestamp: "2026-12-21T12:00:00.000Z", message: {content: $text}}' |
+		jq -c "${3:-.}" >> claude/projects/p/s.jsonl
+}
+
+for n in 501 502 503 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 525 526 527 528; do
+	pull $n
+done
+said 501 '501 aprovado'
+said 502 '' '{type: "attachment", entrypoint, cwd, timestamp, attachment: {type: "queued_command",
+	origin, prompt: "https://github.com/example/approved/pull/502/changes approved"}}'
+said 503 '#503 -> Aprovada.' '.message.content = [{type: "text", text: .message.content}]'
+# typed while a turn ran, at sentAtMs, and delivered after the push of another patch
+pull 504 "a$(head_of 504 | cut -c 2-)"
+diffed master "a$(head_of 504 | cut -c 2-)" b
+diffed master "$(head_of 504)" c
+said 504 'example/approved#504 approved' '.promptSource = "queued" | .sentAtMs = 1797854400000 |
+	.timestamp = "2026-12-24T00:00:00.000Z"'
+# the head moved by a rebase, and by one whose patch is another, in its text and in a binary file
+for n in 505 506 507; do
+	pull $n "a$(head_of $n | cut -c 2-)"
+	said $n "$n aprovado"
+done
+diffed master "$(head_of 506)" c
+printf 'diff --git a/x b/x\nindex 1..2 100644\nBinary files a/x and b/x differ\n' > "answers/diffs/master...a$(head_of 507 | cut -c 2-)"
+printf 'diff --git a/x b/x\nindex 1..3 100644\nBinary files a/x and b/x differ\n' > "answers/diffs/master...$(head_of 507)"
+# approved while stacked on parent, which then merged by rebase, and the pull request was retargeted and restacked
+pull 508 "a$(head_of 508 | cut -c 2-)"
+said 508 '508 aprovado'
+answer 508 timeline '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": [{"createdAt": "2026-12-22T00:00:00Z", "was": "parent"}]}}}}}'
+diffed p1 "a$(head_of 508 | cut -c 2-)" b
+diffed master "a$(head_of 508 | cut -c 2-)" 'the parent and b'
+# no message he typed: a peer's, #509, a suggested prompt he accepted, #510, the prompt of a claude -p, #511, and
+# what a tool printed, #512
+said 509 '509 aprovado' '.origin.kind = "peer" | .isMeta = true'
+said 510 '510 aprovado' '.promptSource = "suggestion_accepted"'
+said 511 '' '{type: "attachment", entrypoint: "sdk-cli", cwd, timestamp, attachment: {type: "queued_command",
+	origin, prompt: "511 aprovado"}}'
+said 512 '' '.message.content = [{type: "tool_result", content: "{\"kind\":\"human\"} 512 aprovado"}] | del(.origin, .promptSource)'
+# approvals with other words beside them, #514 and #515, one he later takes back, #516, and a hold his later
+# approval lifts, #517
+said 514 'resolvendo essas questoes, 514 ta aprovada sem passar por mim novamente'
+said 515 '515 aprovado com a mudanca'
+said 516 '516 aprovado'
+# a line of NULs, as a crash leaves one, past which his take back is read
+printf '\0\0\0\n' >> claude/projects/p/s.jsonl
+said 516 'segura a PR516' '.timestamp = "2026-12-22T00:00:00.000Z"'
+said 517 '517 aprovado' '.timestamp = "2026-12-22T00:00:00.000Z"'
+said 517 'segura a 517'
+# before the pull request was opened
+said 518 '518 aprovado' '.timestamp = "2026-11-01T00:00:00.000Z"'
+# example/twin had #519 open then and had closed #520, and each of the others names its owner
+for n in 519 520 521; do
+	answer $n twin "{\"created_at\": \"2026-12-01T00:00:00Z\", \"closed_at\": null}"
+done
+answer 520 twin '{"created_at": "2026-12-01T00:00:00Z", "closed_at": "2026-12-20T00:00:00Z"}'
+for n in '519 519' '520 520' '521 example/approved#521' '522 example/twin#522'; do
+	said ${n% *} "${n#* } aprovado" '.cwd |= sub("own$"; "twin")'
+done
+# typed in a checkout of another repository, and in a directory that is no checkout
+said 525 '525 aprovado' '.cwd |= sub("own$"; "other")'
+said 526 '526 aprovado' '.cwd |= sub("own$"; "nowhere")'
+# a lookup GitHub does not answer, of the retargets and of the number in example/twin
+said 527 '527 aprovado'
+answer 527 timeline 'no answer'
+answer 528 twin 'no answer'
+said 528 '528 aprovado' '.cwd |= sub("own$"; "twin")'
+# a fixup! on an approved pull request, and one of whose branch GitHub records no push
+said 523 '523 aprovado'
+pull 524
+said 524 '524 aprovado'
+answer 524 activity '[]'
+
+cat > approvals/gh <<'STUB'
+#!/bin/bash
+filter= prev= ref= number=
+for arg; do
+	[ "$prev" = --jq ] && filter=$arg
+	[[ $arg == ref=refs/heads/b* ]] && ref=${arg#ref=refs/heads/b}
+	[[ $arg == ref=refs/heads/[!b]* ]] && ref=${arg#ref=refs/heads/}
+	[[ $arg == number=* ]] && number=${arg#number=}
+	prev=$arg
+done
+cd "$(dirname "$0")/../answers" || exit 1
+# <file> [<default>]: the answer in <file>, or <default>, through the filter
+answered() {
+	{ cat "$1" 2> /dev/null || printf '%s\n' "$2"; } | jq -r "$filter"
+}
+absent() {
+	echo 'gh: Not Found (HTTP 404)' >&2
+	exit 1
+}
+case "$*" in
+	'api user '*) echo cases ;;
+	'api repos/example/approved --jq .default_branch') echo master ;;
+	'api repos/example/approved/issues/513/labels '*) echo approved ;;
+	'api repos/example/approved/pulls/'*/commits*) n=${2#*/pulls/}
+		[ "${n%%/*}" != 523 ] && echo 'code: change' || printf 'code: change\nfixup! code: change\n' ;;
+	'api repos/example/approved/pulls/'*/files*) echo lib/x.c ;;
+	'api repos/example/approved/pulls/'*) answered "pull-${2##*/}.json" ;;
+	'api repos/example/twin/pulls/'*) [ -e "twin-${2##*/}.json" ] || absent; answered "twin-${2##*/}.json" ;;
+	'api repos/example/approved/git/trees/'*) ;;
+	'api -X GET repos/example/approved/activity '*) case $ref in
+		master) answered /dev/null/none '[{"timestamp": "2026-12-20T00:00:00Z", "after": "master"}]' ;;
+		parent) answered /dev/null/none '[{"timestamp": "2026-12-23T00:00:00Z", "after": "p2"}, {"timestamp": "2026-12-20T00:00:00Z", "after": "p1"}]' ;;
+		*) answered "activity-$ref.json" ;;
+		esac ;;
+	'api graphql '*) answered "timeline-$number.json" '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": []}}}}}' ;;
+	'api repos/example/approved/compare/'*) cat "diffs/${2##*/compare/}" 2> /dev/null || absent ;;
+	*) absent ;;
+esac
+STUB
+chmod +x approvals/gh
+
+# a case takes no expected message, so needle.sh, sourced through BASH_ENV before the guard, turns into a pass a
+# refusal that does not hold $NEEDLE
+cat > needle.sh <<'NEEDLE'
+unset BASH_ENV
+exec 2> refusal
+trap 'code=$?; [ $code != 2 ] || grep -qF -- "$NEEDLE" refusal || code=0; exit $code' EXIT
+NEEDLE
+

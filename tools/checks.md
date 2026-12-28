@@ -277,6 +277,14 @@ reads them. A commit status is GitHub's answer to a merge gated on a reviewed
 head, the check branch protection requires; the guard reads it itself, since branch protection is the
 maintainer's setting and would gate his own merges. `MERGE_OK=1` merges one he ordered merged in his
 own words.
+A pull request the maintainer approved passes in place of the paths, the review and the CI, on the one
+command `tools/write.sh merge` runs, since a session a `/clear` started holds no word of his, and there the
+classifier refuses the session's own `MERGE_OK=1` merge. His approval is read in the transcripts Claude Code
+keeps, not in the `orders.txt` of `orders.sh`, which takes entries the session writes, and the head is held to
+the patch the pull request had when he typed it, from the heads GitHub records of its branch and of the base it
+had then. A transcript entry written by hand, a prompt a session puts to an interactive `claude` it runs, as its
+argument or through a pty, which the transcript marks as typed, or a `CLAUDE_CONFIG_DIR` or a `HOME` set before
+the route, passes this guard: what stands before each is the auto mode classifier, which judges that command.
 It refuses too a branch merge, a `gh api` write of `repos/<owner>/<name>/merges`, which puts a merge commit on its
 `base` with no pull request and under whatever message it is given: where that base is the default branch GitHub
 answers for the repository, or one it cannot read: a call that holds a `$` or a backtick, whose word the shell may

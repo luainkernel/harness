@@ -37,8 +37,10 @@
 # tools/, .claude/hooks/ or .agents/ (gh_added) only where its head carries the new-files status, which
 # tools/write.sh new-files sets, the judged and the replaced merges below among them. This blocks
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
-# the credential the command carries, does not answer is such a pull request. It blocks too a branch merge, a gh
-# api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is the
+# the credential the command carries, does not answer is such a pull request. One the maintainer approved passes
+# in place of the paths, the review and the CI, whatever its files (unapproved), as the one command
+# tools/write.sh merge runs. It blocks too a branch merge, a gh api write of repos/<owner>/<name>/merges, which
+# writes its base with no pull request, where the base is the
 # default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Those two spellings,
 # gh pr merge and the REST endpoints named with their repository, are the ones it judges, with no query string and
 # no --auto, and it blocks every other it knows of a merge: a write to another endpoint or gh command that names
@@ -163,8 +165,10 @@ if [ -n "$replacing" ]; then
 	[ -n "$merges$branches$others" ] || exit 0
 fi
 
+# why is what keeps the maintainer's approval from merging the pull request being judged
+why=
 refuse() {
-	echo "merge-guard: $1. The session merges only a pull request of the harness, tests and documentation that review.js passed, or a harness one on its proof (CONVENTIONS.md, \"Patches and commits\"); one the maintainer ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
+	echo "merge-guard: $1${why:+, and $why}. The session merges only a pull request the maintainer approved (the merged skill, section 0), one of the harness, tests and documentation that review.js passed, or a harness one on its proof (CONVENTIONS.md, \"Patches and commits\"); one he ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
 	exit 2
 }
 
@@ -262,6 +266,103 @@ bases() {
 	gh_fields "$1" base
 }
 
+# the time, the directory and, under them, the text of the latest message the maintainer typed that names the
+# number <n>, in any transcript Claude Code keeps: an entry of human origin, of the interactive cli and of no
+# sidechain, typed or queued while a turn ran, so no peer's message, no suggestion he accepted and no prompt of a
+# claude -p
+latest() {
+	# without -a, grep prints no line past the NULs a crash left in a transcript, and a later message of his
+	# there would be missed
+	grep -ahF '"kind":"human"' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl 2> /dev/null |
+		jq -Rnr --arg named "(^|[^0-9])$1([^0-9]|\$)" '[inputs | fromjson? |
+			select(.entrypoint == "cli" and .isSidechain != true) |
+			if .type == "user" and .origin.kind == "human" and (.promptSource | . == "typed" or . == "queued") then
+				[(.sentAtMs | if . then . / 1000 | floor | todate else null end) // .timestamp, .cwd, .message.content]
+			elif .attachment.type? == "queued_command" and .attachment.origin.kind == "human" then
+				[.timestamp, .cwd, .attachment.prompt]
+			else empty end |
+			.[2] |= (if type == "array" then map(.text? // empty) | join("\n") else . end) |
+			select(.[2] | test($named)) | .[0] |= .[0:19] + "Z"] | max_by(.[0]) // empty | .[]'
+}
+
+# the head the branch <branch> of <repo> had at <time>, by the pushes and merges GitHub records of it, newest
+# first; not through github, which holds every page before it prints the first
+head_at() {
+	GH_TOKEN=$token gh api -X GET "repos/$1/activity" -f ref="refs/heads/$2" -f per_page=100 --paginate \
+		--jq ".[] | select(.timestamp <= \"$3\") | .after" | head -n 1
+}
+
+# the patch <head> carries over <base> in <repo>, less what a rebase alone moves: the line numbers and, of a text
+# file, the names of its blobs
+patch_of() {
+	local diff
+	diff=$(github "repos/$1/compare/$2...$3" -H 'Accept: application/vnd.github.diff') || return 1
+	sed -E -e '/^index /{N;/\n(Binary|GIT binary)/!s/^[^\n]*\n//;}' -e 's/^@@ .*/@@/' <<< "$diff"
+}
+
+# the bases a pull request was retargeted from, as its timeline records them
+retargets='query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) {
+	pullRequest(number: $number) {
+		timelineItems(first: 100, itemTypes: [BASE_REF_CHANGED_EVENT, AUTOMATIC_BASE_CHANGE_SUCCEEDED_EVENT]) { nodes {
+			... on BaseRefChangedEvent { createdAt was: previousRefName }
+			... on AutomaticBaseChangeSucceededEvent { createdAt was: oldBase }
+} } } } }'
+
+# why no message of the maintainer's approves #<number> of <repo> at <head>, to merge into <trunk>; nothing where
+# one does: the latest that names the number holds only the pull request and aprovado, aprovada or approved, and
+# <head> carries the patch the pull request had when he typed it. A latest message that holds any other word, as a
+# condition or a withdrawal, approves nothing
+unapproved() {
+	local said at cwd re qualifier family other when created closed source branch base approved now
+	said=$(latest "$2")
+	at=${said%%$'\n'*}
+	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
+	said=${said#*$'\n'}
+	cwd=${said%%$'\n'*}
+	shopt -s nocasematch
+	re="^[[:space:]]*(https://github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/pull/$2(/changes|/files)?"
+	re+="|((([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+)?#)?$2)[[:space:]]+(->[[:space:]]*)?(aprovad[oa]|approved)[.!]*[[:space:]]*\$"
+	[[ ${said#*$'\n'} =~ $re ]] || { echo "his latest message naming $2, of $at, is not \"$2 aprovado\""; return; }
+	qualifier=${BASH_REMATCH[2]}${BASH_REMATCH[5]}
+	[[ -z $qualifier || $1 == "$qualifier" || ( $qualifier != */* && ${1##*/} == "$qualifier" ) ]] ||
+		{ echo "his approval of $at is of $qualifier#$2"; return; }
+	# with no owner named, the number is of the one repository, among those of the checkout he typed it in, that
+	# had it open then: the directory the merge runs in is the session's to choose
+	if [[ $qualifier != */* ]]; then
+		[ -n "$(project_repo "$cwd")" ] ||
+			{ echo "$cwd, where he typed it at $at, is no checkout now, so he names it $1#$2 or by its URL"; return; }
+		family=$(gh_family "$(jq -nc --arg cwd "$cwd" '{cwd: $cwd}')")
+		grep -qixF -- "$1" <<< "$family" ||
+			{ echo "the checkout he typed it in at $at, $cwd, reads no $1, so he names it $1#$2 or by its URL"; return; }
+		while read -r other; do
+			[[ -n $other && $other != "$1" && ( -z $qualifier || ${other##*/} == "$qualifier" ) ]] || continue
+			if when=$(github "repos/$other/pulls/$2" --jq '[.created_at, .closed_at // "9999"] | @tsv' 2>&1); then
+				read -r created closed <<< "$when"
+				[[ $created > $at || $closed < $at ]] ||
+					{ echo "$other#$2 was open too at $at, so he names it $1#$2 or by its URL"; return; }
+			elif [[ $when != *"HTTP 404"* ]]; then
+				echo "the lookup of $other#$2 failed"
+				return
+			fi
+		done <<< "$family"
+	fi
+
+	read -r created source branch <<< "$(github "repos/$1/pulls/$2" --jq '[.created_at, .head.repo.full_name, .head.ref] | @tsv')"
+	[[ -n $branch && ! $created > $at ]] || { echo "GitHub shows no #$2 open at $at"; return; }
+	# its base then is the one the first retarget after names, else the trunk
+	base=$(github graphql -F number="$2" -f owner="${1%/*}" -f name="${1#*/}" -f query="$retargets" \
+		--jq ".data.repository.pullRequest.timelineItems.nodes | map(select(.createdAt > \"$at\"))[0].was // empty") ||
+		{ echo "the lookup of the retargets of #$2 failed"; return; }
+	approved=$(patch_of "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")") &&
+		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
+	[ "$approved" = "$now" ] || echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"
+}
+
+# whether the whole command is the one tools/write.sh merge runs over the head judged of the pull request
+routed() {
+	[ "$(command_text "$input")" = "gh api -X PUT repos/$repo/pulls/$number/merge -f merge_method=rebase -f sha=$head" ]
+}
+
 # a branch merge writes its base with no pull request, so one on the trunk is refused as a merge is, and one whose
 # base the guard cannot read with it: a $ or a backtick anywhere in the call, whose word the shell may write as
 # the base, a base gh fills or reads from a file, or none at all; so is one whose repository gh fills
@@ -292,6 +393,7 @@ done <<< "$branches"
 checks=$(cd "$(dirname "$0")" && pwd)
 
 while IFS= read -r merge; do
+	why=
 	repo=$(merged_into "$merge") ||
 		refuse "a merge that names no repository, in a command that sets GH_REPO or GIT_DIR or in a directory GitHub answers no repository for: name it with -R or in the endpoint"
 	number=$(gh_number "$merge")
@@ -320,6 +422,14 @@ while IFS= read -r merge; do
 	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
 		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
 
+	# his approval stands for the paths, the review and the CI, on the one command that names the head judged, so a
+	# push before gh merges fails it
+	why=$(unapproved "$repo" "$number" "$head" "$trunk")
+	if [ -z "$why" ]; then
+		routed && continue
+		why="he approved it, which merges as tools/write.sh merge $repo $number $head <token file> alone"
+	fi
+
 	if [ "$author" = "$login" ] && gh_judged "$repo" "$declared" && { gh_harness "$repo" || labelled "$repo" "$number"; }; then
 		[ -n "$(naming "$repo" "$number" "$login" "$head")" ] ||
 			refuse "no comment of the posting account on #$number names its head, ${head:0:9}, the evaluation it merges on"
@@ -345,7 +455,7 @@ while IFS= read -r merge; do
 	if [ "$author" != "$login" ]; then
 		[ "$outside" = "$paths" ] ||
 			refuse "#$number, which another account opened, changes the harness: $(echo $(grep -vxF -- "$outside" <<< "$paths"))"
-		[ "$(command_text "$input")" = "gh api -X PUT repos/$repo/pulls/$number/merge -f merge_method=rebase -f sha=$head" ] ||
+		routed ||
 			refuse "the author of #$number, another account, may push before the merge, so it merges as tools/write.sh merge $repo $number $head <token file> alone"
 	fi
 

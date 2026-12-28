@@ -72,12 +72,20 @@ harness alone, waits for the maintainer. One that changes any other file waits f
 test of a change that is still open.
 
 A pull request the maintainer reviewed and approved in his own words (`CONVENTIONS.md`, *Patches and
-commits*) merges by rebase, the head named, with `MERGE_OK=1` in place of the review's status. A GitHub
+commits*) merges through the `merge` route, in the session he wrote them in or any after it. A GitHub
 approval is not that word: one posted at his order says nothing of the merge, and a pull request of his own
 account can carry none. Its fixups are folded, `git rebase -i --autosquash`, into a head whose tree is the one
 he read, the messages re-read against it, and it waits for no CI and runs no suite:
 
-    MERGE_OK=1 gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f merge_method=rebase -f sha=<head>
+    bash <write.sh> merge <owner>/<repo> <N> <head> <file that holds the token>
+
+`merge-guard.sh` reads the approval in Claude Code's transcripts. The latest message he typed that names the
+number holds only the pull request, as `<N>`, `#<N>`, `<repo>#<N>`, `<owner>/<repo>#<N>` or its URL, then
+`aprovado`, `aprovada` or `approved`, with or without `->` between them: any other word beside them, a
+condition among them, is not read. A number with no owner is read among the repositories of the checkout he
+typed it in, and not where another of them had it open too. The head merged carries the patch the pull request
+had when he wrote, past a rebase or a fold of fixups. `MERGE_OK=1` before a typed merge remains for one he
+orders merged that the route does not read, in the session that holds his words.
 
 A project whose `replaces` key names `merge` keeps a rule of its own in place of this one and of that of tests
 and documentation. A merge its rule gives into a repository whose default branch on GitHub names `merge` in its
