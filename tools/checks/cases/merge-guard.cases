@@ -37,6 +37,8 @@ pass	gh pr view 7
 # is named from there too
 # env: PATH=stub:../stub:../../stub:/usr/local/bin:/usr/bin:/bin
 # env: GH_TOKEN=
+# the transcripts Claude Code keeps are the fixture's, and none of the machine's
+# env: CLAUDE_CONFIG_DIR=claude
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
 block	GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/8/merge -f merge_method=rebase
@@ -517,3 +519,74 @@ block	gh api -X PUT repos/example/unjudged/pulls/207/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/unread/pulls/208/merge -f merge_method=rebase -f sha=2082082082082082082082082082082082082082
 # env: HARNESS_LOCAL_GATES=
 # env: HARNESS_JUDGED=
+# the maintainer's approval, read in his message as Claude Code keeps it, merges the pull request it names,
+# whatever its files and with no review on record
+# env: PATH=approvals:/usr/local/bin:/usr/bin:/bin
+# env: GH_TOKEN=cases
+# cwd:
+pass	gh api -X PUT repos/example/approved/pulls/501/merge -f merge_method=rebase -f sha=5015015015015015015015015015015015015015
+pass	gh api -X PUT repos/example/approved/pulls/502/merge -f merge_method=rebase -f sha=5025025025025025025025025025025025025025
+pass	gh api -X PUT repos/example/approved/pulls/503/merge -f merge_method=rebase -f sha=5035035035035035035035035035035035035035
+# a head that moved since his approval merges where its patch is the one he approved: past a rebase, and past a
+# retarget and a restack
+pass	gh api -X PUT repos/example/approved/pulls/505/merge -f merge_method=rebase -f sha=5055055055055055055055055055055055055055
+pass	gh api -X PUT repos/example/approved/pulls/508/merge -f merge_method=rebase -f sha=5085085085085085085085085085085085085085
+# env: BASH_ENV=needle.sh
+# a head whose patch is not the one he approved does not merge
+# env: NEEDLE=does not carry the patch
+block	gh api -X PUT repos/example/approved/pulls/504/merge -f merge_method=rebase -f sha=5045045045045045045045045045045045045045
+block	gh api -X PUT repos/example/approved/pulls/506/merge -f merge_method=rebase -f sha=5065065065065065065065065065065065065065
+block	gh api -X PUT repos/example/approved/pulls/507/merge -f merge_method=rebase -f sha=5075075075075075075075075075075075075075
+# no message of his: a peer's, a suggestion he took, the prompt of claude -p, what a tool printed, a label
+# env: NEEDLE=and no message of the maintainer's names #509
+block	gh api -X PUT repos/example/approved/pulls/509/merge -f merge_method=rebase -f sha=5095095095095095095095095095095095095095
+# env: NEEDLE=and no message of the maintainer's names #510
+block	gh api -X PUT repos/example/approved/pulls/510/merge -f merge_method=rebase -f sha=5105105105105105105105105105105105105105
+# env: NEEDLE=and no message of the maintainer's names #511
+block	gh api -X PUT repos/example/approved/pulls/511/merge -f merge_method=rebase -f sha=5115115115115115115115115115115115115115
+# env: NEEDLE=and no message of the maintainer's names #512
+block	gh api -X PUT repos/example/approved/pulls/512/merge -f merge_method=rebase -f sha=5125125125125125125125125125125125125125
+# env: NEEDLE=and no message of the maintainer's names #513
+block	gh api -X PUT repos/example/approved/pulls/513/merge -f merge_method=rebase -f sha=5135135135135135135135135135135135135135
+# an approval with a condition or any other word beside it approves nothing, and his latest message that names the
+# number decides
+# env: NEEDLE=is not "514 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/514/merge -f merge_method=rebase -f sha=5145145145145145145145145145145145145145
+# env: NEEDLE=is not "515 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/515/merge -f merge_method=rebase -f sha=5155155155155155155155155155155155155155
+# env: NEEDLE=is not "516 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/516/merge -f merge_method=rebase -f sha=5165165165165165165165165165165165165165
+# env: BASH_ENV=
+pass	gh api -X PUT repos/example/approved/pulls/517/merge -f merge_method=rebase -f sha=5175175175175175175175175175175175175175
+# env: BASH_ENV=needle.sh
+# env: NEEDLE=GitHub shows no #518 open
+block	gh api -X PUT repos/example/approved/pulls/518/merge -f merge_method=rebase -f sha=5185185185185185185185185185185185185185
+# env: NEEDLE=the lookup of the retargets of #527 failed
+block	gh api -X PUT repos/example/approved/pulls/527/merge -f merge_method=rebase -f sha=5275275275275275275275275275275275275275
+# env: NEEDLE=the lookup of example/twin#528 failed
+block	gh api -X PUT repos/example/approved/pulls/528/merge -f merge_method=rebase -f sha=5285285285285285285285285285285285285285
+# env: NEEDLE=GitHub answers no patch
+block	gh api -X PUT repos/example/approved/pulls/524/merge -f merge_method=rebase -f sha=5245245245245245245245245245245245245245
+# what the guard refuses with an approval still: a fixup!, another method, and a command that names no head or
+# another
+# env: NEEDLE=fixup!
+block	gh api -X PUT repos/example/approved/pulls/523/merge -f merge_method=rebase -f sha=5235235235235235235235235235235235235235
+# env: NEEDLE=by rebase
+block	gh api -X PUT repos/example/approved/pulls/501/merge -f merge_method=squash -f sha=5015015015015015015015015015015015015015
+# env: NEEDLE=merges as tools/write.sh merge
+block	gh pr merge 501 --rebase -R example/approved
+block	gh api -X PUT repos/example/approved/pulls/501/merge -f merge_method=rebase -f sha=5025025025025025025025025025025025025025
+# a bare number is of the repositories of the checkout he typed it in, wherever the merge runs
+# env: NEEDLE=reads no example/approved
+block	gh api -X PUT repos/example/approved/pulls/525/merge -f merge_method=rebase -f sha=5255255255255255255255255255255255255255
+# env: NEEDLE=is no checkout now
+block	gh api -X PUT repos/example/approved/pulls/526/merge -f merge_method=rebase -f sha=5265265265265265265265265265265265265265
+# two repositories with one number: a bare one is of the one that had it open then, and owner/repo names it
+# env: NEEDLE=example/twin#519 was open too
+block	gh api -X PUT repos/example/approved/pulls/519/merge -f merge_method=rebase -f sha=5195195195195195195195195195195195195195
+# env: NEEDLE=is of example/twin#522
+block	gh api -X PUT repos/example/approved/pulls/522/merge -f merge_method=rebase -f sha=5225225225225225225225225225225225225225
+# env: BASH_ENV=
+pass	gh api -X PUT repos/example/approved/pulls/520/merge -f merge_method=rebase -f sha=5205205205205205205205205205205205205205
+pass	gh api -X PUT repos/example/approved/pulls/521/merge -f merge_method=rebase -f sha=5215215215215215215215215215215215215215
+# env: NEEDLE=
