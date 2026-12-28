@@ -485,7 +485,7 @@ said() {
 		jq -c "${3:-.}" >> claude/projects/p/s.jsonl
 }
 
-for n in 501 502 503 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 525 526 527 528; do
+for n in 501 502 503 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 525 526 527 528 529 530 531 532 533 534; do
 	pull $n
 done
 said 501 '501 aprovado'
@@ -529,6 +529,10 @@ printf '\0\0\0\n' >> claude/projects/p/s.jsonl
 said 516 'segura a PR516' '.timestamp = "2026-12-22T00:00:00.000Z"'
 said 517 '517 aprovado' '.timestamp = "2026-12-22T00:00:00.000Z"'
 said 517 'segura a 517'
+# a list of approvals, as he pastes one back with its bullets, and one with a condition between two of its lines
+said 529 $'◦ approved#529 aprovado\n  ◦ approved#530 aprovado\n\n- https://github.com/example/approved/pull/601 approved'
+said 531 $'531 aprovado\n532 aprovado com a mudanca\n534 aprovado'
+said 533 $'example/approved#533 aprovado\nexample/twin#533 aprovado'
 # before the pull request was opened
 said 518 '518 aprovado' '.timestamp = "2026-11-01T00:00:00.000Z"'
 # example/twin had #519 open then and had closed #520, and each of the others names its owner
