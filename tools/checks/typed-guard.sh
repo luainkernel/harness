@@ -93,7 +93,7 @@ WORDS='
 prompts() {
 	local config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 	[ ! -f "$config/history.jsonl" ] || jq -rR 'fromjson? | .display // empty | select(startswith("!") | not) |
-		gsub("[\\n\\r\\t]+"; " ") | gsub("\\[(Pasted text|Image) #[0-9]+[^]]*\\]"; "\n")' "$config/history.jsonl"
+		gsub("[\\n\\r\\t]+"; " ")' "$config/history.jsonl"
 	grep -shF '"kind":"human"' "$config"/projects/*/*.jsonl | jq -rR 'fromjson? |
 		if .type == "user" and .origin.kind == "human" and (.isSidechain | not) then .message.content
 		elif .type == "attachment" and .attachment.type == "queued_command" and .attachment.origin.kind == "human"
