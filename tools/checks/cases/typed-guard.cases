@@ -46,6 +46,9 @@ block	git -C message push
 block	cd message && git push -u origin HEAD:refs/heads/work
 block	git -C added push origin HEAD
 block	git -C tagged push origin v1
+block	git -C tagged push --follow-tags origin HEAD
+block	git -C tagged push origin --tags
+pass	git -C tagged push origin HEAD
 block	git -C clean push origin HEAD:refs/heads/paint-the-purple-lighthouse-before-the-storm
 block	git -C message push https://github.com/o/message.git HEAD
 block	git -C message push --all origin

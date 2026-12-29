@@ -283,6 +283,11 @@ while IFS=$'\t' read -r dir line; do
 	case " ${PUSH_OPTS[*]} " in *" --all "*|*" --mirror "*|*" --branches "*) revs+=(--branches) ;; esac
 	case " ${PUSH_OPTS[*]} " in *" --tags "*|*" --mirror "*) revs+=(--tags) ;; esac
 	[ ${#revs[@]} -gt 0 ] || [ ${#PUSH_ARGS[@]} -gt 1 ] || revs=(HEAD)
+	# which of the annotated tags these send is the remote's to say, so all are read
+	case " ${PUSH_OPTS[*]} " in *" --tags "*|*" --mirror "*|*" --follow-tags "*)
+		git -C "$dir" for-each-ref --format='%(if:equals=tag)%(objecttype)%(then)%(contents)%(end)' refs/tags > "$tmp/tag"
+		text "the message of a tag" "$tmp/tag" ;;
+	esac
 	[ ${#revs[@]} -eq 0 ] ||
 		git -C "$dir" log $DIFF -p --remerge-diff --format=$'\001%h%n%B%n\002' "${revs[@]}" --not \
 			--remotes="$name" -- 2> /dev/null | added
