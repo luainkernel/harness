@@ -11,7 +11,8 @@
 # message holds a run, added/, whose added line does, and header/, which adds the published line to a new
 # file; private/, message/ with an origin the cases have GitHub answer as private; local/, message/ with an
 # origin that is a path; tagged/, with an annotated tag whose message holds a run; staged/, with a run staged,
-# and untracked/, with a run in a file nothing tracks. body.md and private-body.md hold a run, plain.md none.
+# untracked/, with a run in a file nothing tracks; and dirty/, with a run in a tracked file, not staged, beside a
+# staged file that holds none. body.md and private-body.md hold a run, plain.md none.
 #
 # Usage: bash tools/checks/cases/typed-guard.fixture.sh <dir>
 
@@ -55,6 +56,7 @@ repo local "$PWD/mirror.git" && past local "lamp: $run" || exit 1
 github tagged && git -C tagged tag -a v1 -m "$run" || exit 1
 github staged && echo "$run" >> staged/README.md && git -C staged add README.md || exit 1
 github untracked && echo "$run" > untracked/new.md || exit 1
+github dirty && echo "$run" >> dirty/README.md && echo dusk > dirty/lamp.txt && git -C dirty add lamp.txt || exit 1
 
 echo "We $run." > body.md
 echo "We $run." > private-body.md

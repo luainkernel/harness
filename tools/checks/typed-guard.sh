@@ -229,11 +229,20 @@ while IFS=$'\t' read -r verb dir line; do
 		text "the message file" "$file"
 	done
 	[ "$verb" = commit ] || { judge "$repo" "$dir"; continue; }
-	{ git -C "$dir" diff $DIFF --cached; git -C "$dir" diff $DIFF; } 2> /dev/null | added
+	git -C "$dir" diff $DIFF --cached 2> /dev/null | added
+	adds=$(printf '%s\n' "$staged" | dir=$dir awk -F '\t' '$1 == ENVIRON["dir"] { print $2 }')
+	# past the index: every tracked file with -a, else those its words and the call's git add name; one diff
+	# a word, since a word outside the tree fails its diff
+	read -ra A <<< "$line ${adds//$'\n'/ }"
+	[[ $adds != *'$'* ]] || A+=(-a)
+	for word in "${A[@]}"; do
+		[[ ! $word =~ ^-[a-zA-Z]*[aAu] && $word != --all && $word != --update ]] || word=:/
+		[[ $word == -* ]] || git -C "$dir" diff $DIFF -- "${word//$US/ }" 2> /dev/null
+	done | added
 	top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null)
 	while IFS= read -r path; do
 		git -C "$top" ls-files --error-unmatch -- "$path" > /dev/null 2>&1 || text "$path" "$top/$path"
-	done < <(printf '%s\n' "$staged" | dir=$dir awk -F '\t' '$1 == ENVIRON["dir"] { print $2 }' | while read -ra A; do
+	done < <(printf '%s' "${adds:+$adds$'\n'}" | while read -ra A; do
 		git -C "$dir" add -n --ignore-missing "${A[@]//$US/ }" 2> /dev/null
 	done | sed -n "s/^add '\(.*\)'\$/\1/p")
 	judge "$repo" "$dir"
