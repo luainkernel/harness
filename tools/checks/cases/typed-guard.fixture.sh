@@ -6,14 +6,14 @@
 # Builds, in the empty directory <dir>, what typed-guard.cases reads. Every prompt is invented. config/ is a
 # configuration of Claude Code: its history.jsonl holds three typed prompts, one of them in Portuguese, and a
 # ! command, and its one transcript a prompt queued while a turn ran, a task's notification, a turn's own prompt
-# in each form of its content and one of a subagent's thread. The
-# repositories each have their trunk at origin/master, which holds a line that a typed prompt holds too, as a
-# license header: clean/, with nothing past it, and beside it, each one commit past it, message/, whose commit
-# message holds a run, added/, whose added line does, and header/, which adds the published line to a new
-# file; private/, message/ with an origin the cases have GitHub answer as private; local/, message/ with an
-# origin that is a path; tagged/, with an annotated tag whose message holds a run; staged/, with a run staged,
-# untracked/, with a run in a file nothing tracks; and dirty/, with a run in a tracked file, not staged, beside a
-# staged file that holds none. body.md and private-body.md hold a run, plain.md none.
+# in each form of its content and one of a subagent's thread. The repositories each have their trunk at
+# origin/master, which holds a line that a typed prompt holds too, as a license header: clean/, with nothing past
+# it, and beside it, each one commit past it, message/, whose commit message holds a run, added/, whose added line
+# does, and header/, which adds the published line to a new file; private/, message/ with an origin the cases have
+# GitHub answer as private; local/, message/ with an origin that is a path; tagged/, with an annotated tag whose
+# message holds a run; staged/, with a run staged; untracked/, with a run in a file nothing tracks; and dirty/,
+# with a run in a tracked file, not staged, beside a staged file that holds none. body.md and private-body.md hold
+# a run, plain.md none.
 #
 # Usage: bash tools/checks/cases/typed-guard.fixture.sh <dir>
 
