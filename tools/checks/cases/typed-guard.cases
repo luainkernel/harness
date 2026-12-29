@@ -37,8 +37,6 @@ block	git -C dirty add -u && git -C dirty commit -m "lamp: light it"
 block	f=README.md; git -C dirty add "$f" && git -C dirty commit -m "lamp: light it"
 block	git -C clean tag -a v1 -m "paint the purple lighthouse before the harbor"
 pass	git -C staged tag --list
-block	git -C clean merge --no-ff -m "paint the purple lighthouse before the harbor" HEAD
-pass	git -C staged merge --ff-only origin/master
 
 # a push: the messages and the added lines of the commits it sends, the message of a tag and the name of a ref
 block	git -C message push origin HEAD

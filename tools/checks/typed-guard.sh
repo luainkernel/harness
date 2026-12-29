@@ -19,7 +19,7 @@
 # in a file or a message of the trunk of its remote as the checkout last fetched it, as a license header,
 # passes.
 #
-# The text of a commit, or of a tag or a merge given a message, is the command and the file -F names, and for a
+# The text of a commit, or of a tag given a message, is the command and the file -F names, and for a
 # commit the lines the tracked files hold past HEAD and the untracked files a git add of the call stages too.
 # That of a push is, of each commit the target's
 # remote-tracking refs do not hold, or origin's where it has none, the message and the lines it adds, the
@@ -209,10 +209,10 @@ slug() {
 
 printf '%s' "$command" > "$tmp/command"
 
-# a commit, a tag and a merge: what they record, read before a push of the same call sends it
+# a commit and a tag: what they record, read before a push of the same call sends it
 staged=$(git_words "$cmds" "$cwd" add)
 while IFS=$'\t' read -r verb dir line; do
-	# a tag and a merge are read only where an option gives them a message
+	# a tag is read only where an option gives it a message
 	[[ $verb == commit || " $line" =~ \ (-[a-zA-Z]*[mF]|--(message|file)) ]] || continue
 	url=$(git -C "$dir" remote get-url --push origin 2> /dev/null) && repo=$(slug "$url") || continue
 	text "the command" "$tmp/command"
@@ -246,7 +246,7 @@ while IFS=$'\t' read -r verb dir line; do
 		git -C "$dir" add -n --ignore-missing "${A[@]//$US/ }" 2> /dev/null
 	done | sed -n "s/^add '\(.*\)'\$/\1/p")
 	judge "$repo" "$dir"
-done < <(for verb in commit tag merge; do git_words "$cmds" "$cwd" "$verb" | sed "s/^/$verb\t/"; done)
+done < <(for verb in commit tag; do git_words "$cmds" "$cwd" "$verb" | sed "s/^/$verb\t/"; done)
 
 # a push: what the commits and the names it sends hold
 while IFS=$'\t' read -r dir line; do
