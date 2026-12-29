@@ -234,7 +234,7 @@ while IFS=$'\t' read -r verb dir line; do
 	# past the index: every tracked file with -a, else those its words and the call's git add name; one diff
 	# a word, since a word outside the tree fails its diff
 	read -ra A <<< "$line ${adds//$'\n'/ }"
-	[[ $adds != *'$'* ]] || A+=(-a)
+	[[ $adds != *[\$\{]* ]] || A+=(-a) # the paths the shell writes are not these words
 	for word in "${A[@]}"; do
 		[[ ! $word =~ ^-[a-zA-Z]*[aAu] && $word != --all && $word != --update ]] || word=:/
 		[[ $word == -* ]] || git -C "$dir" diff $DIFF -- "${word//$US/ }" 2> /dev/null

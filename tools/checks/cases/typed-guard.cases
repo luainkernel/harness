@@ -38,6 +38,7 @@ block	git -C dirty commit -am "lamp: light it"
 block	git -C dirty commit -m "lamp: light it" README.md
 block	git -C dirty add README.md && git -C dirty commit -m "lamp: light it"
 block	git -C dirty add -u && git -C dirty commit -m "lamp: light it"
+block	git -C dirty add {README,NOTES}.md && git -C dirty commit -m "lamp: light it"
 block	f=README.md; git -C dirty add "$f" && git -C dirty commit -m "lamp: light it"
 block	git -C clean tag -a v1 -m "paint the purple lighthouse before the harbor"
 pass	git -C staged tag --list
