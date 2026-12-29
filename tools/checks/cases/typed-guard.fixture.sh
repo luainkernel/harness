@@ -5,7 +5,8 @@
 #
 # Builds, in the empty directory <dir>, what typed-guard.cases reads. Every prompt is invented. config/ is a
 # configuration of Claude Code: its history.jsonl holds three typed prompts, one of them in Portuguese, and a
-# ! command, and its one transcript a prompt queued while a turn ran and a task's notification. The
+# ! command, and its one transcript a prompt queued while a turn ran, a task's notification, a turn's own prompt
+# in each form of its content and one of a subagent's thread. The
 # repositories each have their trunk at origin/master, which holds a line that a typed prompt holds too, as a
 # license header: clean/, with nothing past it, and beside it, each one commit past it, message/, whose commit
 # message holds a run, added/, whose added line does, and header/, which adds the published line to a new
@@ -34,6 +35,12 @@ jq -cn '{type: "attachment", attachment: {type: "queued_command", origin: {kind:
 	prompt: "also water the seven bonsai trees on the north balcony"}}' > config/projects/p/s.jsonl
 jq -cn '{type: "user", origin: {kind: "task-notification"},
 	message: {content: "the nightly sweep of the cellar found nothing to report"}}' >> config/projects/p/s.jsonl
+jq -cn '{type: "user", origin: {kind: "human"},
+	message: {content: "sweep the winding staircase of the northern tower"}}' >> config/projects/p/s.jsonl
+jq -cn '{type: "user", origin: {kind: "human"},
+	message: {content: [{type: "text", text: "polish every brass handle on the eastern doors"}]}}' >> config/projects/p/s.jsonl
+jq -cn '{type: "user", origin: {kind: "human"}, isSidechain: true,
+	message: {content: "count the empty bottles under the western stairs"}}' >> config/projects/p/s.jsonl
 
 # the repository <name> of the origin <url>, its trunk one commit that holds the published line
 repo() {

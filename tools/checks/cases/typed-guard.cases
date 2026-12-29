@@ -20,6 +20,10 @@ block	git -C clean commit --allow-empty -m "nao quero que o relogio da estacao"
 block	git -C clean commit --allow-empty -m "also water the seven bonsai trees"
 pass	git -C clean commit --allow-empty -m "tar czf the old boxes of the attic"
 pass	git -C clean commit --allow-empty -m "the nightly sweep of the cellar found nothing"
+# and so is the prompt that opens a turn, its content a string or parts, but on the thread of a subagent
+block	git -C clean commit --allow-empty -m "sweep the winding staircase of the northern tower"
+block	git -C clean commit --allow-empty -m "polish every brass handle on the eastern doors"
+pass	git -C clean commit --allow-empty -m "count the empty bottles under the western stairs"
 # what the trunk already publishes passes
 pass	git -C clean commit --allow-empty -m "every lantern of the pier belongs to the keeper"
 # the files of a commit: staged, or added by the call
