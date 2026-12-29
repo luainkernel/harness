@@ -30,6 +30,9 @@ of its own tree. Each kind of change has one place, and the check that holds it:
 * What belongs to one machine, a path in a home directory, a credential, a private repository's name,
   goes to its untracked files, `CLAUDE.local.md` or the environment, which `machine-leak.sh` holds.
 
+A change of the harness is the least that meets its problem: before it merges, the session cuts from the
+diff what the problem does not need, with no word of the maintainer's.
+
 ## What a passage holds
 
 The harness's text is loaded by sessions of every project, which were at none of the work that taught it:
