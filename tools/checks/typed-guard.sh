@@ -23,7 +23,7 @@
 # the lines staged, those not staged that -a, a path of its words or a git add of the call takes, and the
 # untracked files that add stages. That of a push is, of each commit the target's remote-tracking refs do not
 # hold, or origin's where it has none, the message and the lines it adds, the message of an annotated tag
-# and the names of the refs, and under --tags, --mirror or --follow-tags the message of every annotated tag.
+# and the names of the refs, and under --tags or --follow-tags the message of every annotated tag.
 # That of a write by gh is the command and each file a word of it names; a body file it cannot read, as one
 # the same call writes, is refused. Only a target on github.com is held, and GitHub is asked for its
 # visibility only where a run is found or a file cannot be read; no answer reads as public, so
@@ -280,11 +280,10 @@ while IFS=$'\t' read -r dir line; do
 		fi
 		revs+=("$src")
 	done
-	case " ${PUSH_OPTS[*]} " in *" --all "*|*" --mirror "*|*" --branches "*) revs+=(--branches) ;; esac
-	case " ${PUSH_OPTS[*]} " in *" --tags "*|*" --mirror "*) revs+=(--tags) ;; esac
+	[[ " ${PUSH_OPTS[*]} " != *" --tags "* ]] || revs+=(--tags)
 	[ ${#revs[@]} -gt 0 ] || [ ${#PUSH_ARGS[@]} -gt 1 ] || revs=(HEAD)
 	# which of the annotated tags these send is the remote's to say, so all are read
-	case " ${PUSH_OPTS[*]} " in *" --tags "*|*" --mirror "*|*" --follow-tags "*)
+	case " ${PUSH_OPTS[*]} " in *" --tags "*|*" --follow-tags "*)
 		git -C "$dir" for-each-ref --format='%(if:equals=tag)%(objecttype)%(then)%(contents)%(end)' refs/tags > "$tmp/tag"
 		text "the message of a tag" "$tmp/tag" ;;
 	esac

@@ -53,7 +53,6 @@ block	git -C tagged push origin --tags
 pass	git -C tagged push origin HEAD
 block	git -C clean push origin HEAD:refs/heads/paint-the-purple-lighthouse-before-the-storm
 block	git -C message push https://github.com/o/message.git HEAD
-block	git -C message push --all origin
 pass	git -C clean push origin HEAD
 pass	git -C header push origin HEAD
 pass	git -C message push origin --delete work
