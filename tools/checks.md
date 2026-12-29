@@ -83,7 +83,7 @@ its hooks too, from the workspace's top:
 - `pr-body-guard.sh`: a pull request body is posted only when pr-body.sh passes on it, an issue body only when untraced.sh does and, in the checkout's repository, the harness's or another the project names (gh_family), solution.sh too, and a release's notes only when release-body.sh does
 - `push-guard.sh`: a push publishes whatever HEAD is when it runs
 - `release-guard.sh`: the session publishes no release by a command of its own, so this blocks (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by
-- `review-body-guard.sh`: blocks (exit 2) a launch of the review-pr skill's review.js whose body or title would fail at the post, and one that runs the reviewer on a change of the harness that should not go to it
+- `review-body-guard.sh`: blocks (exit 2) a launch of the review-pr skill's review.js whose body or title would fail at the post
 - `review-post-guard.sh`: a GitHub review, a review body, or a comment on a pull request, an issue or a commit references a fixup by its full commit URL, since a backtick'd SHA renders as code and does not link
 - `rewrite-guard.sh`: a force-push rewrites history, and every branch started from the one being rewritten keeps the commits it drops
 - `rule-guard.sh`: Claude Code loads a rule of .claude/rules when the Read or the Edit tool opens a file its paths match, and a shell command loads none
