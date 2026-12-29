@@ -368,7 +368,14 @@ the mount, which `tools/settings.sh` writes from the headers of the scripts that
 `.claude/rules/`, `.claude/skills/` and `.claude/agents/` link to the rules, skills and agents of both, which
 `tools/checks/unlinked.sh --write` makes; nothing there holds logic of its own. A project that mounts the
 harness through a layer takes all three from what it, the layer and the harness declare, by the same
-commands.
+commands. The harness's own checkout tracks links in place of a project's links and of its import of
+`CONVENTIONS.md`, so that a clone loads what the harness gains with no step: `.claude/agents` to its agents,
+`.claude/commands` to its skills, `.claude/rules/harness-clone` to its rules and `.claude/AGENTS.md` to
+`CONVENTIONS.md`. A
+project that mounts the harness loads nothing through them: Claude Code reads no `.claude/agents`,
+`.claude/commands` or `.claude/AGENTS.md` of a directory below the one a session starts in (it would read a
+`.claude/skills` or a `CLAUDE.md`, so the checkout tracks neither), and the project's settings exclude
+`harness-clone`, which it would read too (`tools/settings.sh`).
 
 Those files, and an untracked `settings.local.json` beside them, bind every session opened on the checkout
 rather than the one that wrote them: a `permissions.deny` added there to sandbox one session's agents denies

@@ -250,7 +250,9 @@ the `omits` key names left out, each `# <event> (<tools>) hook:` or `adapter`, a
 declares, one of a mount's that names no script under `"$CLAUDE_PROJECT_DIR"` left to the mount's own checkout.
 It sets `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` in `env` too, so that a `cd` ends with its shell call. The
 other keys of the settings stay. Run from the project's root by the bump of the mount, which stages the settings
-with it; with `--check`, which `pre-commit` runs, it names settings that differ and exits 1.
+with it; with `--check`, which `pre-commit` runs, it names settings that differ and exits 1. Where there is a
+mount it also excludes, under `claudeMdExcludes`, the mount's `.claude/rules/harness-clone`, whose rules
+the project would load a second time.
 Its header says what it writes.
 
 ```sh

@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: Claude Code loads a rule of .claude/rules when the Read or the Edit tool opens a
 # file its paths match, and a shell command loads none. This refuses (exit 2) a command that writes such a
 # file while the context that runs it has not loaded the rule, and names each rule. The rules are those of
-# the nearest .claude/rules above the file, unless that is the one of $HOME; where a link there dangles, as in
-# a worktree whose mount is not filled, the rule of that name under $CLAUDE_PROJECT_DIR stands for it. A rule
-# is loaded where the transcript of the call, an agent's own, holds past its last compaction a nested_memory
-# attachment or a Read of a rule of its file name, in any checkout; a cat loads none. Silent (exit 0) on a
-# command that writes no covered file and where there is no transcript to read. The files written are those
-# call_writes of commands.sh names and, where one is a directory, or the call holds a mkdir that may make it
-# one, the names a cp, mv, ln or install lands there. A write a program makes of itself, as python, and the
-# files under a directory copied whole are not read. Of a glob in the paths list of the front matter, only
-# **, * and . are read.
+# the nearest .claude/rules above the file, its harness-clone/ among them, unless that is the one of $HOME;
+# where a link there dangles, as in a worktree whose mount is not filled, the rule of that name under
+# $CLAUDE_PROJECT_DIR stands for it. The .claude/rules of a mounted harness, which the project's settings
+# exclude (settings.sh), counts as none. A rule is loaded where the transcript of the call, an agent's own,
+# holds past its last compaction a nested_memory attachment or a Read of a rule of its file name, in any
+# checkout; a cat loads none. Silent (exit 0) on a command that writes no covered file and where there is no
+# transcript to read. The files written are those call_writes of commands.sh names and, where one is a
+# directory, or the call holds a mkdir that may make it one, the names a cp, mv, ln or install lands there. A
+# write a program makes of itself, as python, and the files under a directory copied whole are not read. Of a
+# glob in the paths list of the front matter, only **, * and . are read.
 
 input=$(cat)
 
@@ -44,11 +45,12 @@ paths {
 # the rules whose paths match the file <path>
 covering() {
 	local dir=${1%/*} rule rules=()
-	while [[ $dir && ! -d $dir/.claude/rules ]]; do
+	while [[ $dir && ( ! -d $dir/.claude/rules || -d $dir/.claude/rules/harness-clone &&
+			-n $(git -C "$dir" rev-parse --show-superproject-working-tree 2> /dev/null) ) ]]; do
 		dir=${dir%/*}
 	done
 	[[ $dir && $dir != "$HOME" ]] || return 0
-	for rule in "$dir"/.claude/rules/*.md; do
+	for rule in "$dir"/.claude/rules/{,harness-clone/}*.md; do
 		[ -e "$rule" ] || rule=$CLAUDE_PROJECT_DIR/.claude/rules/${rule##*/}
 		[ ! -e "$rule" ] || rules+=("$rule")
 	done

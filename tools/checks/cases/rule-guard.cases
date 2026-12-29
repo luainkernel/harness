@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory rule-guard.fixture.sh builds
 # a shell write of a covered file, with no rule loaded
@@ -53,3 +53,10 @@ block	echo x > w/x.lua
 # transcript: loaded.jsonl
 pass	echo x > w/x.lua
 pass	echo x > p/scratch/wt/x.lua
+# a file of m is held to the rules of m, and under mounts/harness to those of mounts alone
+# env:
+# transcript: none.jsonl
+block	sed -i s/a/b/ m/x.lua
+# transcript: loaded.jsonl
+pass	sed -i s/a/b/ m/x.lua
+block	sed -i s/a/b/ mounts/harness/x.lua
