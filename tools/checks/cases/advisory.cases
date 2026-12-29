@@ -56,3 +56,6 @@ silent	neither-base neither-head
 silent	escaped-base escaped-head
 # cwd: pattern
 silent	pattern-base pattern-head
+# the commits of a change that each carry code and a test are annotated
+# cwd: proofs
+named	proofs-base proofs-head

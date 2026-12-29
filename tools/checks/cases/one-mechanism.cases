@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories one-mechanism.fixture.sh builds, a change handed by its tags
+# args
+# cwd: proj
+# two commits that each change code and a test are named
+fails	base..two
+# a test a fixup adds counts with the commit it names
+fails	base..late
+# a change and its fixups are one
+silent	base..fixups
+# a refactor carries no test of its own
+silent	base..refactor
+# a commit of the tests alone changes no code
+silent	base..suite
+# and a project that names no tests key has no commit named
+# cwd: keyless
+silent	base..two
