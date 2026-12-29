@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory rule-guard.fixture.sh builds
+# a shell write of a covered file, with no rule loaded
+# transcript: none.jsonl
+block	sed -i s/a/b/ p/x.lua
+block	cat > p/x.lua <<'EOF'\nx\nEOF
+block	echo x | tee p/lib/a.txt
+block	cd p && cp ../a.lua .
+block	cp a.txt p/lib
+block	mkdir p/new && cp a.lua p/new/
+# no covered file written
+pass	git status
+pass	echo x > p/a.txt
+pass	cat p/x.lua
+pass	sed -n 1p p/x.lua 2> /dev/null | grep x
+pass	cp p/x.lua /dev/null
+pass	echo x > x.lua
+pass	cd p && sed -i 's|/lib/modules|/x|' a.txt
+# the rule loaded, or read; two rules cover p/lib/x.lua, and one of them loaded is not enough
+# transcript: loaded.jsonl
+pass	sed -i s/a/b/ p/x.lua
+block	sed -i s/a/b/ p/lib/x.lua
+# transcript: both.jsonl
+pass	sed -i s/a/b/ p/lib/x.lua
+# transcript: read.jsonl
+pass	sed -i s/a/b/ p/x.lua
+# a cat of the rule loads nothing
+# transcript: cat.jsonl
+block	sed -i s/a/b/ p/x.lua
+# a compaction drops what was loaded before it
+# transcript: compacted.jsonl
+block	sed -i s/a/b/ p/x.lua
+# transcript: reloaded.jsonl
+pass	sed -i s/a/b/ p/x.lua
+# no transcript to read
+# transcript: gone.jsonl
+pass	sed -i s/a/b/ p/x.lua
+# a subagent is judged by its own transcript, a workflow's agent or not
+# transcript: s.jsonl
+# agent: bare
+block	sed -i s/a/b/ p/x.lua
+# transcript: n.jsonl
+# agent: own
+pass	sed -i s/a/b/ p/x.lua
+# agent:
+block	sed -i s/a/b/ p/x.lua
+# a worktree, its mount filled or not
+# env: CLAUDE_PROJECT_DIR=p
+# transcript: none.jsonl
+block	echo x > p/scratch/wt/lib/a.txt
+block	echo x > w/x.lua
+# transcript: loaded.jsonl
+pass	echo x > w/x.lua
+pass	echo x > p/scratch/wt/x.lua

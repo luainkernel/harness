@@ -86,6 +86,7 @@ its hooks too, from the workspace's top:
 - `review-body-guard.sh`: blocks (exit 2) a launch of the review-pr skill's review.js whose body or title would fail at the post, and one that runs the reviewer on a change of the harness that should not go to it
 - `review-post-guard.sh`: a GitHub review, a review body, or a comment on a pull request, an issue or a commit references a fixup by its full commit URL, since a backtick'd SHA renders as code and does not link
 - `rewrite-guard.sh`: a force-push rewrites history, and every branch started from the one being rewritten keeps the commits it drops
+- `rule-guard.sh`: Claude Code loads a rule of .claude/rules when the Read or the Edit tool opens a file its paths match, and a shell command loads none
 - `scratch-guard.sh`: a workflow's scratch directory holds every phase's checkpoints, defect patches and worktrees, and a phase removes its own worktree, never the directory beside it
 - `scratchpad-guard.sh`: the agents a session launches share its scratchpad, where one commits with the message, or runs the script, that another wrote under the same name
 - `send-guard.sh`: an agent a workflow launched is not messaged while the workflow waits on it
