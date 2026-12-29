@@ -93,16 +93,7 @@ written=$(call_writes "$input")
 words=$(fields "$input")
 # what a symbolic ln makes, as its last word spells it: a link into the mount is no copy
 links=$(awk '$1 ~ /(^|\/)ln$/ && / -([A-Za-z]*s|-symbolic)/ { sub(/^\.\//, "", $NF); print $NF }' <<< "$words")
-# the names the files of a cp, mv, install or hard ln keep where they land in a directory
-names=$(awk '
-	$1 !~ /(^|\/)(cp|mv|ln|install)$/ || $1 ~ /ln$/ && / -([A-Za-z]*s|-symbolic)/ { next }
-	{
-		for (i = 2; i <= NF; i++) {
-			sub(/\/+$/, "", $i)
-			sub(/.*\//, "", $i)
-			print $i
-		}
-	}' <<< "$words")
+names=$(landed "$words")
 while IFS= read -r file; do
 	# a directory that still holds an expansion, as "$D"/tools/, is known to the shell alone, so its file is passed
 	[[ ${file%/*} != *[\$\`]* ]] || continue

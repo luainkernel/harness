@@ -2513,6 +2513,20 @@ gh_writes() {
 	}'
 }
 
+# the names the files of a cp, mv, install or hard ln of <words>, as fields prints them, keep where they land
+# in a directory
+landed() {
+	awk '
+	$1 !~ /(^|\/)(cp|mv|ln|install)$/ || $1 ~ /ln$/ && / -([A-Za-z]*s|-symbolic)/ { next }
+	{
+		for (i = 2; i <= NF; i++) {
+			sub(/\/+$/, "", $i)
+			sub(/.*\//, "", $i)
+			print $i
+		}
+	}' <<< "$1"
+}
+
 # the files the command of the hook input <input> writes by name, one a line, as realpath reads each under
 # the directory it is written from: the word of a redirection, the last operand of a cp, mv, ln or install or the
 # directory its -t names, each word of a tee, a truncate or a sed -i, and the of= of a dd; / where a job goes to
