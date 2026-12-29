@@ -5,13 +5,13 @@
 #
 # The heuristic checks over a change, which annotate a pull request and do not fail it. They are the file
 # checks over the files it adds, modifies, renames or changes the type of, links and submodules aside,
-# read in the working tree against <base>, and the commit checks over each of its commits, the harness's
+# read in the working tree against <base>, the commit checks over each of its commits, the harness's
 # and those the advisory and commit keys of the project's .agents/harness.conf name under its tools/checks
-# (project.sh). Prints each check's lines under its name; --github prints them as the Checks workflow's
-# annotations instead. It hands title.sh the subjects alone, with no pull request's title, and so skips its
-# rules on a pull request's commits. Where the project's conf names no code key, a change of C or Lua is told
-# that the checks that read the project's own code read none of it. tools/review-packet.sh hands a review the
-# same lines.
+# (project.sh), and one-mechanism.sh over its commits as a whole. Prints each check's lines under its name;
+# --github prints them as the Checks workflow's annotations instead. It hands title.sh the subjects alone,
+# with no pull request's title, and so skips its rules on a pull request's commits. Where the project's conf
+# names no code key, a change of C or Lua is told that the checks that read the project's own code read none
+# of it. tools/review-packet.sh hands a review the same lines.
 #
 # Usage: bash tools/checks/advisory.sh [--github] <base> <head>
 
@@ -48,7 +48,7 @@ done
 # an empty code key names no file, which reads as a change that repeats nothing and defers nothing
 [ -n "$(project_conf code)" ] || for file in "${files[@]}"; do
 	[[ $file == *.[ch] ]] || islua "$file" || continue
-	report code "kthread, copied, deferral and core-helper read none of this change: .agents/harness.conf names no code key"
+	report code "kthread, copied, deferral, core-helper and one-mechanism read none of this change: .agents/harness.conf names no code key"
 	break
 done
 
@@ -57,6 +57,7 @@ for check in $(project_conf commit); do
 	report "$check" "$(for commit in $commits; do bash "$own/$check.sh" "$commit" 2>&1; done)"
 done
 report kernel-answer "$(for commit in $commits; do bash "$dir/kernel-answer.sh" "$commit" 2>&1; done)"
+report one-mechanism "$(bash "$dir/one-mechanism.sh" "$base..$head" 2>&1)"
 report title "$(git log --reverse --format=%s "$base..$head" | bash "$dir/title.sh" 2>&1)"
 true
 

@@ -14,7 +14,8 @@
 # accented, bracketed and dashed, each an ab.c joined by a C file with the long function, named with a space, with
 # a byte past ASCII, with a glob that matches ab.c and with a hyphen that opens it; and
 # dashedshort, dashed with a short one. And keyless, whose change adds a short C file, and neither, whose change
-# adds a text, neither with a conf; the checkouts of C the cases expect silent name a code key.
+# adds a text, neither with a conf; the checkouts of C the cases expect silent name a code key. And proofs, whose
+# conf has a code and a tests key and whose two commits each add code and a test, so one-mechanism.sh alone reports.
 #
 # Usage: bash tools/checks/cases/advisory.fixture.sh <dir>
 
@@ -89,6 +90,13 @@ adds() {
 }
 adds keyless a.c <<< "$short"
 adds neither notes.txt <<< 'a note'
+git init -q -b master proofs && cd proofs && mkdir lib tests .agents &&
+	printf 'code=^lib/\ntests=^tests/\n' > .agents/harness.conf && echo base > README && git add README &&
+	git commit -q -m 'lesson: start' && git tag proofs-base || exit 1
+for fix in one two; do
+	echo "$fix" > lib/$fix.txt && echo "$fix" > tests/$fix.txt && git add lib tests && git commit -q -m "lesson: fix $fix" || exit 1
+done
+git tag proofs-head && cd .. || exit 1
 for repo in long linkadd dashedshort escaped; do
 	mkdir -p "$repo/.agents" && printf 'code=.\n' > "$repo/.agents/harness.conf" || exit 1
 done

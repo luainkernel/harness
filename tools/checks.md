@@ -172,6 +172,7 @@ its hooks too, from the workspace's top:
 - `merges.sh`: Sourced, after turn.sh and commands.sh, by a check that reads the merges a turn landed: `merges` prints the command of each call of the turn that merged a pull request, one a line
 - `next-idle.sh`: A turn that names the session's own next item as ready takes it: a turn that ends there, with nothing waiting, leaves the work stopped until the maintainer asks
 - `no-decision-claim.sh`: A wait on the maintainer is a decision the file of the decisions holds by its ID (CONVENTIONS.md, *Deciding what to change*): a reply that tells him no decision is open and then lists a pull request as waiting for his agreement, with no ID, hides one
+- `one-mechanism.sh`: Names the commits of a rev-range that each change code and a test, where two or more do, with the lines each adds and removes in every file of code, and exits 1
 - `orders.sh`: A rule the maintainer gives lands in the harness
 - `own-access.sh`: What the work runs on, a host, a lab or a service, is done with the access the session holds, as far as it reaches (AGENTS.md, *Deciding what to change*): a text that plans a step on a third party hands over work the session could have done itself, and an ask filed where that party does not read reaches no one
 - `pinned.sh`: With lunatik_run gone no Lunatik state is left to hold a module, so a reference a Lunatik module keeps past its holders is one Lunatik cannot drop, and a build whose symbols differ cannot load beside it
