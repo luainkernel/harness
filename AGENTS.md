@@ -55,8 +55,7 @@ build, the install or the suite reads, and when it names none the change goes ou
 
 ### Checks
 
-`tools/checks/` holds the mechanical checks, and `tools/checks.md` lists the shared ones. What a check, a
-script or a hook can do is done there, and a session does by hand only what needs judgment.
+`tools/checks/` holds the mechanical checks, and `tools/checks.md` lists the shared ones.
 
 ### Skills
 
@@ -86,6 +85,8 @@ is written or judged.
 What an issue states, and what it leaves to whoever implements it: the pr-prep skill's `issues.md`, read
 before an issue is opened or its body edited.
 
+* Add only what the problem needs and write a thing once. What a check, a script or a hook
+  can do is done there.
 * A decision taken with the maintainer is not reversed alone. When the investigation that follows points
   the other way, that is a question to bring back, not a conclusion to announce. Bring the finding, say what it would change, and wait.
 * A step the session can take it takes, and a write to GitHub is one: it posts what its work writes, a body,

@@ -30,9 +30,6 @@ of its own tree. Each kind of change has one place, and the check that holds it:
 * What belongs to one machine, a path in a home directory, a credential, a private repository's name,
   goes to its untracked files, `CLAUDE.local.md` or the environment, which `machine-leak.sh` holds.
 
-A change of the harness is the least that meets its problem: before it merges, the session cuts from the
-diff what the problem does not need, with no word of the maintainer's.
-
 ## What a passage holds
 
 The harness's text is loaded by sessions of every project, which were at none of the work that taught it:
@@ -45,7 +42,6 @@ The harness's text is loaded by sessions of every project, which were at none of
   session's spend, is in Portuguese, or in English where the machine's environment sets `HARNESS_LANG=en`.
 * A passage changes what a session would do without it. What a capable agent does anyway is not written, nor
   is a case that carries no rule.
-* What a program can hold is a check, a guard or a hook, whose message says what to do, and the text names it
-  at most.
-* A thing is said once, in the file its reader has open, and any other file names that one.
+* A check's message says what to do, and the text names the check at most.
+* A passage stands in the file its reader has open, and any other file names that one.
 * A bound is one the maintainer stated or the machine imposes. A number a session measured is no rule.
