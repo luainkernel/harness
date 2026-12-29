@@ -502,7 +502,7 @@ const FINDINGS = {
     }, required: ['requirement', 'how', 'case', 'verdict'] }, description: 'empty when the change answers no issue' },
     fit: FIT,
     smallest: SMALLEST,
-    apart: { type: 'array', items: { type: 'string' }, description: `each commit that can land on its own, for files the change does not need (${H}.agents/skills/pr-prep/conventions.md), by SHA and subject; empty when none` },
+    apart: { type: 'array', items: { type: 'string' }, description: `each commit that can land on its own, for files the change does not need or as a fix of another defect master carries, in a file the change edits too or not (${H}.agents/skills/pr-prep/conventions.md), by SHA and subject; empty when none` },
     body: { type: 'string', description: 'the body the pull request opens with, when one was handed to correct' },
     title: { type: 'string', description: 'the title the pull request opens with, when one was handed to correct' },
     findings_left: LEFT,
