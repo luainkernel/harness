@@ -31,9 +31,9 @@ A subject line, a pull request's label and its scope, the copyright years and th
 pr-prep skill's `conventions.md`, read before a commit or a pull request.
 
 * A harness pull request the session opened, `.github/` alone included, merges without the maintainer, on its
-  CI and a proof, a comment that names its head with what it did before and after. One that changes what
-  decides a post, a push, a merge or a rewrite, but as a port or a fix that brings its cases, passes
-  `review.js` at `high` first. The merged skill, section 0, says how each merges.
+  CI and the review `implement.js` runs by default, or a proof if no reviewer read it. One that changes what
+  decides a post, a push, a merge or a rewrite passes `review.js` at `high` first, unless it is a port or a
+  fix that brings its cases. The merged skill, section 0, says how each merges.
 * A pull request of code reaches master only once the maintainer has reviewed it and approved it in his own
   words. The answer to a decision, an approval he orders posted, a green CI and a clean `review.js` are not
   that review: the session lists it as waiting for his, and does not ask whether to merge it. One of tests,

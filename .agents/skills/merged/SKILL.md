@@ -25,10 +25,10 @@ memory and the report stay with the session, which runs them from that result.
 
 # 0. Merge a harness pull request
 
-A harness pull request the session opened that changes a file `gh_proved` of `tools/checks/commands.sh`
-names, but as a port or a fix with its cases, merges without the maintainer (CONVENTIONS.md, "Patches and
-commits") once `review.js`, the review-pr skill's workflow, ran over it at `high` and returned it ready, its
-fixups folded and pushed, `git push origin <new head>:refs/heads/<branch>
+A change of the harness is reviewed by default (the implement-issue skill). A harness pull request the
+session opened merges without the maintainer (CONVENTIONS.md, "Patches and commits") once `review.js`, the
+review-pr skill's workflow, ran over it at `high` and returned it ready, its fixups folded and pushed,
+`git push origin <new head>:refs/heads/<branch>
 --force-with-lease=refs/heads/<branch>:<head read>`, and the CI passed on the head that carries them. The CI
 is waited for in the background:
 
@@ -46,12 +46,14 @@ with no `GH_TOKEN=` before it, which no rule matches past. A fix of what the rev
 lines, needs no second review once a comment of the session on the pull request names the head with its proof
 (`tools/write/agent-review.sh`).
 
-Any other harness pull request, one that changes a project's `.github/` alone among them, merges on a proof
-in place of the review, with no status: a comment on it, posted by the pr-prep skill's `post.js`, opened by
-GitHub's note that an LLM wrote it, that names its head beside the command that shows the defect before, its
-result after and the case still refused, or, for text no command reads, the passage it replaces beside the new
-one. What the review left as issues is filed before the merge, as the implement-issue skill files the `writes` of a
-run. The steps below follow either merge.
+A harness pull request no reviewer read, as one launched with `reviewer: false` or `inline: true`, merges on a
+proof in place of the review, with no status. One that changes a file `gh_unproved` of `tools/checks/commands.sh`
+names waits for the review instead, unless the change is a port or a fix that brings its cases, which merges on
+its proof too. The proof is a comment on it,
+posted by the pr-prep skill's `post.js`, which opens with a note that an LLM wrote it and names the head
+beside the command that shows the defect before, its result after and a case still refused, or, for text no
+command reads, the passage it replaces beside the new one. What the review left as issues is filed before the
+merge, as the implement-issue skill files the `writes` of a run. The steps below follow either merge.
 
 Where the repository's `.agents/harness.conf` says `newfiles=yes`, a pull request that adds a file under
 `tools/`, `.claude/hooks/` or `.agents/`, cases, fixtures and test suites aside, merges only with the

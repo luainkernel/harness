@@ -62,8 +62,8 @@
 //   build       what the host runs in place of the suite and the examples, review.js's own argument:
 //               a change whose done criteria are a run of its own tool spells that run here
 //   reviewer    false to run the review's build and its reader without its reviewer, review.js's own
-//               argument, as an issue of the harness launches where its change reaches no file that
-//               merge-guard.sh holds to a review (CONVENTIONS.md, "Patches and commits")
+//               argument; CONVENTIONS.md, "Patches and commits", says how a change of the harness that no
+//               reviewer read merges
 //   ceiling     the tokens of context past which tools/checks/ceiling-guard.sh stops the implementer, a
 //               fix and the reviewer, review.js's own argument too: the agent closes its checkpoint and
 //               returns, and the same prompt is launched again for one that reads it first; default
@@ -72,11 +72,11 @@
 //               title and body it drafted, its smallest and its fit, before any review, build, pull request or
 //               filing, for a session that reads the diff, runs the gates and opens the pull request itself;
 //               every other argument keeps its meaning, and agents.groom, agents.review and agents.build,
-//               none of which runs, refuse the launch; default true for an issue of the harness, which
-//               false runs whole
-//   confirmed   the maintainer's words that ask, for an issue of the harness, for another model or effort of its
-//               implementer or its fix, for a groomer or for a reviewer; a launch of any of them without his words
-//               is refused before an agent runs, and review.js is handed them for its own refusal
+//               none of which runs, refuse the launch; default false
+//   confirmed   the maintainer's words that ask, for an issue of the harness, for another model or effort than
+//               sonnet at high of its implementer, its fix or its reviewer, or for a groomer; a launch of any of
+//               them without his words is refused before an agent runs, and review.js is handed them for its own
+//               refusal
 //   settled     where the design was settled, an answer of the maintainer's, a passage of the issue or a document,
 //               which the result carries; outside the harness, a launch whose implementer is not on sonnet and
 //               that gives neither it nor agents.groom is refused before an agent runs
@@ -115,10 +115,10 @@ const a = args || {}
 const harness = /\/harness$/.test(a.github)
 for (const key of ['issue', 'github', 'scratch', 'repo'])
   if (!a[key]) throw new Error(`implement-issue: args.${key} is required`)
-const inline = a.inline ?? harness
+const inline = a.inline
 for (const key of ['groom', 'review', 'build'])
   if (inline && (a.agents || {})[key])
-    throw new Error(`implement-issue: args.agents.${key} is refused with args.inline, the default on the harness, which runs no ${key}`)
+    throw new Error(`implement-issue: args.agents.${key} is refused with args.inline, which runs no ${key}`)
 
 const trunk = a.trunk || 'master'
 const base = a.base || trunk
@@ -151,14 +151,13 @@ if (unnamed.length)
 // the maintainer's profile for the harness, which a rule in the card alone did not hold: any other run of
 // one of its issues is refused before an agent launches, unless the launch gives his words for it
 const beyond = !harness ? [] : [
-  ...Object.entries({ implementer, ...(inline ? {} : { fix: fixer }) })
+  ...Object.entries({ implementer, ...(inline ? {} : { fix: fixer, ...(a.reviewer === false ? {} : { reviewer }) }) })
     .filter(([, own]) => !/sonnet/.test(own.model) || own.effort !== 'high')
     .map(([name, own]) => `its ${name} on ${own.model} at ${own.effort}`),
   ...((a.agents || {}).groom ? ['a groomer'] : []),
-  ...(inline || a.reviewer === false ? [] : ['a reviewer']),
 ]
 if (beyond.length && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
-  throw new Error(`implement-issue: an issue of the harness runs its implementer alone, on sonnet at high; ${beyond.join(' and ')} waits for the maintainer, whose words go in args.confirmed`)
+  throw new Error(`implement-issue: an issue of the harness runs its agents on sonnet at high; ${beyond.join(' and ')} waits for the maintainer, whose words go in args.confirmed`)
 if (beyond.length) log(`the maintainer confirmed ${beyond.join(' and ')}: ${a.confirmed}`)
 if (![a.reason, a.confirmed].some(said => typeof said === 'string' && said.trim()) && Object.values(running).some(own => /opus/.test(own.model)))
   throw new Error('implement-issue: this launch runs an agent on opus and says no reason: args.reason says why the change needs it')
