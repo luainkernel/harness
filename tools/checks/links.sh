@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names each link under .claude/ that the index of the checkout <dir> tracks, mode 120000, whose target
@@ -11,7 +11,7 @@
 # tracked link, not the ones a commit changes, since the commit that moves the mount changes the mount
 # and no link; the target is the one the index records, resolved against the checkout as a session
 # reads it, through the mount at the commit it holds. A link the index does not track is not read,
-# and a checkout that tracks none under .claude/, as the harness's own, passes.
+# and a checkout that tracks none under .claude/ passes.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's
 # gate. The run stages a pull request's diff over its head's tree, so a commit made past the hook, whose
 # link a later one repairs, is read by neither.

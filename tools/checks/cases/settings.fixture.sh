@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the projects settings.cases writes the settings of, and beside them
@@ -13,7 +13,7 @@
 #            settings and one of its env, written.json, the same by another key order, stale.json, full.json
 #            without the hook of the mount and with one that no script declares, star.json, full.json with the
 #            matcher "*" for the hook that names no tool, and moves.json, full.json without the variable the
-#            script sets
+#            script sets, and unexcluded.json, full.json without the exclusion of the mount's rules
 #   own      one hook and the file .agents/hooks.json, a hook no script declares at an event of the scripts
 #            and at another, with the settings expected.json
 #   bare     no script and no settings
@@ -130,7 +130,7 @@ mkdir -p "$dir/exact/tools/checks" "$dir/exact/mount/tools/checks" "$dir/exact/.
 header '# PreToolUse (Bash) hook: a guard of a shell call.' > tools/checks/a-guard.sh
 header '# PreToolUse (Write and Edit) hook: a guard of a write.' > mount/tools/checks/e-guard.sh
 jq -nc '{Stop: [{hooks: [{type: "command", command: "echo after"}]}]}' > .agents/hooks.json
-printf '{"attribution":{"sessionUrl":false},"hooks":{}}\n' > settings.json
+printf '{"attribution":{"sessionUrl":false},"hooks":{},"claudeMdExcludes":["**/own.md"]}\n' > settings.json
 cat > expected.json <<'BYTES'
 {
   "attribution": {
@@ -168,6 +168,10 @@ cat > expected.json <<'BYTES'
       }
     ]
   },
+  "claudeMdExcludes": [
+    "**/own.md",
+    "**/.claude/rules/harness-clone/**"
+  ],
   "env": {
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
   }
@@ -178,6 +182,11 @@ BYTES
 for settings in "$dir"/{project,own,spaced,twice,order}/*.json "$dir"/{converging,omits}/*/*.json; do
 	jq '.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1"' "$settings" > "$settings.new" && mv "$settings.new" "$settings" || exit 1
 done
+# the others hold no mount, and the script excludes nothing there
+for settings in "$dir"/project/*.json "$dir"/{converging,omits}/*/*.json; do
+	jq '.claudeMdExcludes = ["**/.claude/rules/harness-clone/**"]' "$settings" > "$settings.new" && mv "$settings.new" "$settings" || exit 1
+done
+jq 'del(.claudeMdExcludes)' "$dir/project/full.json" > "$dir/project/unexcluded.json" || exit 1
 jq 'del(.env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR)' "$dir/project/full.json" > "$dir/project/moves.json" || exit 1
 
 cd "$dir/badown" || exit 1

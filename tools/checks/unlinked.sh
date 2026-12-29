@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names each rule of .agents/rules, each skill of .agents/skills and each agent of .agents/agents that the
@@ -20,11 +20,11 @@
 # mount, as to the harness's where the layer came to carry a copy; it leaves a file or a directory there, a
 # link to anything else and a .claude/rules, .claude/skills or .claude/agents that is itself a link, names
 # what it left and exits 1. A second run writes nothing. A project that tracks nothing under .claude/rules
-# and .claude/skills does not load its rules through Claude Code, whatever it tracks under .claude/agents, and
-# the harness's own checkout loads none through links, so each passes the check silent. The harness it reads is
-# the directory <harness> where one is given, else, of a checkout of the project's repository, a worktree of it
-# among them, the one that checkout mounts at the path the project does, since a worktree's commit runs the
-# hooks of the main checkout and links into its own mount, and of any other checkout the one this script is in.
+# and .claude/skills does not load its rules through Claude Code, whatever it tracks under .claude/agents, so
+# it passes the check silent, as does the harness's own checkout. The harness it reads is the directory <harness> where one is given,
+# else, of a checkout of the project's repository, a worktree of it among them, the one that checkout mounts at
+# the path the project does, since a worktree's commit runs the hooks of the main checkout and links into its
+# own mount, and of any other checkout the one this script is in.
 # Where a checkout holds no mount there, it compares nothing, says so on stderr and passes, and --write exits 1.
 # pre-commit runs it, so it fails each commit and the `Checks` run of every tree that runs the mount's gate, as
 # a bump of the mount that adds one of them fails until the project links it or names it; the bump runs it with
@@ -37,6 +37,7 @@ write=
 [ "${1:-}" = --write ] && { write=1; shift; }
 cd "${1:-.}" && top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
 harness=${2:-$(project_harness "$top")}
+# it links each directory of .agents/ whole
 [ "$top" -ef "$harness" ] && exit 0
 
 tracked=$(git ls-files -- .claude/rules .claude/skills .claude/agents | sed -E 's#^(\.claude/[^/]+(/[^/]+)?).*#\1#')

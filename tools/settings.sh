@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Writes the hooks of a project's .claude/settings.json: in a list each project keeps by hand, a guard the
@@ -21,6 +21,8 @@
 # EnterWorktree: a cd that outlived its call left the session in a scratch worktree, which Claude Code then
 # refuses to remove. worktree-guard.sh refuses that entry while a run is in flight. The other keys stay as they
 # are, and a hook of the settings that no header and no .agents/hooks.json declares is dropped with no word.
+# Where the checkout holds the mount it also lists **/.claude/rules/harness-clone/** under claudeMdExcludes,
+# beside what the settings list there.
 # Run from the root of the project, the settings its first argument, default .claude/settings.json, and the
 # mount its second, the path project_mount gives where none is named, as wired.sh reads them; the bump of the
 # mount runs it, and pre-commit runs it with --check, which names a settings file that differs from what it
@@ -41,6 +43,10 @@ script=$(project_chain "$mount" | tail -n 1)
 script=${script:+$script/}tools/settings.sh
 
 hook_refused settings "$mount" || exit 1
+
+# without it a session that reads a file of the mount loads the rules the project omits
+exclude=
+[ ! -d "$mount" ] || exclude='**/.claude/rules/harness-clone/**'
 
 # the hooks no header declares, those of the .agents/hooks.json of the project and of each mount, a command of
 # a mount's naming its own script under "$CLAUDE_PROJECT_DIR", which the mount's path follows here; one that
@@ -70,14 +76,15 @@ done | jq -Rn --slurpfile own <(printf '%s' "$own") '
 	| group_by(.event) | map({key: .[0].event, value: map(.group)}) | from_entries
 	| reduce ($own[] | to_entries[]) as $added (.; .[$added.key] += $added.value)') || exit 1
 
-write='.hooks = $hooks | .env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1"'
+write='.hooks = $hooks | .env.CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR = "1" |
+	if $exclude == "" or (.claudeMdExcludes | index($exclude)) then . else .claudeMdExcludes += [$exclude] end'
 if [ -n "$check" ]; then
 	[ -f "$settings" ] || exit 0
-	[ "$(jq --argjson hooks "$hooks" ". == ($write)" "$settings" 2> /dev/null)" = true ] && exit 0
+	[ "$(jq --argjson hooks "$hooks" --arg exclude "$exclude" ". == ($write)" "$settings" 2> /dev/null)" = true ] && exit 0
 	echo "settings: $settings is not what $script writes: run bash $script"
 	exit 1
 fi
 
 mkdir -p "$(dirname "$settings")" || exit 1
-{ cat "$settings" 2> /dev/null || echo '{}'; } | jq --argjson hooks "$hooks" "$write" > "$settings.new" && mv "$settings.new" "$settings" || { rm -f "$settings.new"; exit 1; }
+{ cat "$settings" 2> /dev/null || echo '{}'; } | jq --argjson hooks "$hooks" --arg exclude "$exclude" "$write" > "$settings.new" && mv "$settings.new" "$settings" || { rm -f "$settings.new"; exit 1; }
 

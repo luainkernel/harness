@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory settings.fixture.sh builds, each case the settings the script is handed and the
 # directory of the mount it reads beside the project's own scripts, the project's root the working directory,
@@ -15,6 +15,8 @@ fails	--check stale.json mount
 fails	--check star.json mount
 # settings that hold every hook and let a cd move the session
 fails	--check moves.json mount
+# and settings that hold every hook and load the rules of the mount beside the project's
+fails	--check unexcluded.json mount
 silent	--check missing.json mount
 fails	--check full.json
 # the hooks written over a file that has none, and over one that keeps a key, in the order of the first
