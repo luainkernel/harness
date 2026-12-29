@@ -44,7 +44,7 @@ pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"repo":"typed
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"proved"}}
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"mixed"}}
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"mixed","reviewer":false}}
-# a reviewer of the harness has its launch's body read
+# a launch over the harness that gives a body has it checked as any other does
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"proved","body":"One.\n\nTwo.\n\nThree.\n\nFour.\n\nFive."}}
 # args as a string of JSON are read as the object it holds
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":"{\"body\":\"One.\\n\\nTwo.\\n\\nThree.\\n\\nFour.\\n\\nFive.\"}"}

@@ -53,7 +53,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   | `mechanical` | a rule settles each edit and nothing behaves otherwise, a fixup of that sort included | none | sonnet, high | sonnet, high |
   | `prototyped` | the design is settled, and a prototype of its core ran and was measured | none | sonnet, high | opus, high |
   | `design` | any other | opus, high | opus, medium | opus, high |
-  | `harness` | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
+  | `harness` | the harness | none | sonnet, high | sonnet, high |
 
 - A launch that runs an agent on opus says why in `reason`, which the guard shows the maintainer beside the
   model before it starts, and the script refuses one that gives neither it nor `confirmed`.
@@ -68,18 +68,18 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   candidate for opus, which the maintainer confirms and `confirmed` carries.
 - `review.js` holds the reviewer of the harness to the `harness` row, launched by itself too: another model
   than sonnet, or an effort below high, waits for his words in `confirmed`.
-- An issue of the harness launched whole, `inline: false`, names in `build` the run of its own checks, each step
-  `.github/workflows/checks.yml` runs over the branch against its base, and `tools/checks/cases.sh` over the
-  cases files of the guards it changes alone, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
-  nobody settled. It launches with `reviewer: false` too, unless `gh_proved` of `tools/checks/commands.sh`
-  holds its change to a review, as CONVENTIONS.md, *Patches and commits*, routes its merge: a guard's
-  change with its own cases, the parser's or `project.sh`'s with any, and `review.js`'s or `new-files.js`'s
-  with `implement-test.cases`, merge on their proof. Its pull request opens on the build and the reader,
-  without the `workflow-reviewed` label, and `merge-guard.sh` refuses the merge of one whose change reached
-  such a file after all until `review.js` passes it.
-- An issue of the harness runs `inline` where the launch names none: the run returns the branch it pushed and
-  its drafts, and the session reads the diff, runs the gates and the reader, opens the pull request and lands
-  it through `land.js`.
+- An issue of the harness is reviewed unless its launch says otherwise: the run opens the pull request after
+  `review.js` and labels it `workflow-reviewed`. The launch names in `build` each step that
+  `.github/workflows/checks.yml` runs, over the branch against its base, and `tools/checks/cases.sh` over the
+  cases files of the guards the change touches, no others. It names a groomer only where the issue carries a
+  design nobody settled.
+- A launch may leave the reviewer out, with `reviewer: false` or `inline: true`, without the maintainer's words
+  for it. Its change then merges on a proof in place of the review (CONVENTIONS.md, *Patches and commits*),
+  unless `gh_unproved` of `tools/checks/commands.sh` names a file of it, which waits for `review.js`. With
+  `reviewer: false` the pull request opens once the build and the reader pass, without the `workflow-reviewed`
+  label.
+- `inline: true` runs the implementer alone: the run returns the branch it pushed and its drafts, and the
+  session reads the diff, runs the gates and the reader, opens the pull request and lands it through `land.js`.
 - `ceiling` stops the implementer, a fix and the reviewer at that many tokens of context, and a launch names
   one only to bound a run it expects to outgrow its window: none is set by default.
 - Outside the harness, a launch whose implementer is not on sonnet, as that of any other change in the table,
