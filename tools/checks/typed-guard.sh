@@ -19,19 +19,21 @@
 # in a file or a message of the trunk of its remote as the checkout last fetched it, as a license header,
 # passes.
 #
-# The text of a commit, or of a tag given a message, is the command and the file -F names, and for a
-# commit the lines the tracked files hold past HEAD and the untracked files a git add of the call stages too.
-# That of a push is, of each commit the target's
-# remote-tracking refs do not hold, or origin's where it has none, the message and the lines it adds, the
-# message of an annotated tag and the names of the refs. That of a write by gh is the command and each file a
-# word of it names; a body file it cannot read, as one the same call writes, is refused. Only a target on
-# github.com is held, and GitHub is asked for its visibility only where a run is found or a file cannot be
-# read; no answer reads as public, so GH_TOKEN=$(cat <file>) before the command lets a private one be told.
+# The text of a commit, or of a tag given a message, is the command and the file -F names, and for a commit
+# the lines staged, those not staged that -a, a path of its words or a git add of the call takes, and the
+# untracked files that add stages. That of a push is, of each commit the target's remote-tracking refs do not
+# hold, or origin's where it has none, the message and the lines it adds, the message of an annotated tag
+# and the names of the refs, and under --tags, --mirror or --follow-tags the message of every annotated tag.
+# That of a write by gh is the command and each file a word of it names; a body file it cannot read, as one
+# the same call writes, is refused. Only a target on github.com is held, and GitHub is asked for its
+# visibility only where a run is found or a file cannot be read; no answer reads as public, so
+# GH_TOKEN=$(cat <file>) before the command lets a private one be told.
 #
 # Not seen: a run shorter than RUN, a paraphrase or a translation; words typed as the answer to a question
 # tool or as the reason of a refused call, or typed on another host; a write by a tool that is not Bash; a
 # text the shell or a program writes into a gh command, which pr-body-guard.sh refuses; the writes a script
-# of the harness makes; and a private repository made public later.
+# of the harness makes; what a command of the call writes or checks out ahead of its own commit or push,
+# since the tree is read before the call runs; and a private repository made public later.
 
 input=$(cat)
 
