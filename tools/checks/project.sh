@@ -391,13 +391,13 @@ project_repo() {
 	git -C "${1:-.}" remote get-url origin 2> /dev/null | sed -E 's#\.git$##; s#/+$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#'
 }
 
-# the branch the repository of the checkout <dir> merges into: the one origin's HEAD names, else master
-# or main as origin carries it, else master
+# the branch the repository of the checkout <dir> merges into, as <remote>, origin by default, has it: the one
+# its HEAD names, else master or main as it carries it, else master
 project_trunk() {
-	local ref
-	ref=$(git -C "${1:-.}" symbolic-ref -q --short refs/remotes/origin/HEAD 2> /dev/null) && { printf '%s\n' "${ref#origin/}"; return; }
+	local ref remote=${2:-origin}
+	ref=$(git -C "${1:-.}" symbolic-ref -q --short "refs/remotes/$remote/HEAD" 2> /dev/null) && { printf '%s\n' "${ref#"$remote"/}"; return; }
 	for ref in master main; do
-		git -C "${1:-.}" rev-parse -q --verify "refs/remotes/origin/$ref" > /dev/null 2>&1 && { printf '%s\n' "$ref"; return; }
+		git -C "${1:-.}" rev-parse -q --verify "refs/remotes/$remote/$ref" > /dev/null 2>&1 && { printf '%s\n' "$ref"; return; }
 	done
 	echo master
 }

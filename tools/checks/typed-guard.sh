@@ -158,13 +158,11 @@ published() {
 	local remote url ref
 	for remote in $(git -C "$1" remote 2> /dev/null); do
 		url=$(git -C "$1" remote get-url "$remote") && url=$(slug "$url") && [ "${url,,}" = "${2,,}" ] || continue
-		for ref in HEAD master main; do
-			ref=refs/remotes/$remote/$ref
-			git -C "$1" rev-parse -q --verify "$ref" > /dev/null || continue
-			git -C "$1" grep -h -I -e '' "$ref" -- ':/'
-			git -C "$1" log --format=%B "$ref" --
-			return
-		done
+		ref=refs/remotes/$remote/$(project_trunk "$1" "$remote")
+		git -C "$1" rev-parse -q --verify "$ref" > /dev/null || continue
+		git -C "$1" grep -h -I -e '' "$ref" -- ':/'
+		git -C "$1" log --format=%B "$ref" --
+		return
 	done
 }
 
