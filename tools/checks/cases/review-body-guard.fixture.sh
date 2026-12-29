@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the repository review-body-guard.cases reads: master, and the
@@ -10,11 +10,8 @@
 # formed, a checkout whose .agents/harness.conf replaces body, and typed, one whose lists types, with a
 # branch one of one commit, feat: a ring wakes.
 #
-# The cases of a launch that runs the reviewer read more branches over master. Some hold a file that
-# gh_unproved (commands.sh) names, one whose change needs a review: held adds write.sh with the files that
-# may go with it, guard a guard without its cases, conf a harness.conf, and removed removes a guard. text
-# and proved, a guard with its cases, hold none. sh, js, awk and hook add write.sh beside another script:
-# a .sh, a .js, an .awk and a git hook with no extension.
+# The cases of a launch over the harness read two more branches over master: proved, which adds a guard with its
+# cases, and mixed, which adds tools/write.sh beside them.
 #
 # Usage: bash tools/checks/cases/review-body-guard.fixture.sh <dir>
 
@@ -49,20 +46,8 @@ branch() {
 }
 
 build tools/x.sh || exit 1
-mkdir tools/checks && printf 'exit 0\n' > tools/checks/push-guard.sh &&
-	git add tools/checks && git commit -q -m gate || exit 1
-branch held tools/write.sh tools/checks/{commands,project,hooks}.sh tools/checks/cases/{write,wired}.cases \
-	tools/checks/cases/write.fixture.sh README.md REUSE.toml || exit 1
-branch guard tools/checks/leak-guard.sh || exit 1
-branch conf .agents/harness.conf || exit 1
-git checkout -q master -b removed && git rm -q tools/checks/push-guard.sh && git commit -q -m removed &&
-	git checkout -q master || exit 1
-branch text README.md tools/checks/commands.sh tools/checks/cases/leak-guard.cases || exit 1
 branch proved tools/checks/leak-guard.sh tools/checks/cases/leak-guard.cases || exit 1
-branch sh tools/write.sh tools/checks/leak-guard.sh tools/checks/cases/leak-guard.cases || exit 1
-branch js tools/write.sh .agents/skills/implement-issue/implement.js || exit 1
-branch awk tools/write.sh tools/checks/x.awk || exit 1
-branch hook tools/write.sh tools/checks/pre-commit || exit 1
+branch mixed tools/write.sh tools/checks/leak-guard.sh tools/checks/cases/leak-guard.cases || exit 1
 git init -q -b master formed && mkdir formed/.agents && printf 'replaces=body\n' > formed/.agents/harness.conf || exit 1
 git init -q -b master typed && mkdir typed/.agents && printf 'types=feat fix\n' > typed/.agents/harness.conf &&
 	git -C typed add .agents && git -C typed commit -q -m base && git -C typed checkout -q -b one &&
