@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory waits.fixture.sh writes, whose gh comes first, over the issues it answers for; each
+# case reads the lines the script prints, as EXPECT names them, a | for each tab, so `silent` is those lines
+# and the exit 0, and `status 1` those and the exit 1
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=lines.sh
+# args
+# a repository with no issue that carries the label prints nothing
+# env: ORIGIN=example/project
+# env: EXPECT=
+silent
+# each open issue with the label is listed with its person, milestone and action; an assigned issue with no
+# label, a pull request and a closed issue with the label are not
+# env: ORIGIN=example/waits
+# env: EXPECT=example/waits#9|Alice|M1|answer D1\nexample/waits#10|bob|M2|run the step
+silent
+# a login lists the issues of that person alone, in any case
+# env: EXPECT=example/waits#9|Alice|M1|answer D1
+silent	alice
+# env: EXPECT=example/waits#10|bob|M2|run the step
+silent	BOB
+# an assignee the issue's action line does not name is not the person it waits for: carol, assigned to
+# example/waits#10 beside bob, gets an empty list
+# env: EXPECT=
+silent	carol
+# each repository and owner the repos key names is read too, one an owner and a name give read once
+# env: REPOS=example/second example-org Example/Waits
+# env: EXPECT=example-org/a#1|alice|M1|a repository of the owner\nexample/second#1|alice|M1|the second repository\nexample/waits#9|Alice|M1|answer D1\nexample/waits#10|bob|M2|run the step
+silent
+# env: ORIGIN=example/project
+# env: REPOS=example-org/a example-org
+# env: EXPECT=example-org/a#1|alice|M1|a repository of the owner
+silent
+# env: REPOS=
+# a workspace is read with its projects
+# env: SPACE=1
+# env: EXPECT=example/space#1|alice|M1|the workspace\nexample/space-sub#1|alice|M1|a project of the workspace
+silent
+# env: SPACE=
+# an issue with no assignee, milestone or action line, or whose line names no assignee, is named
+# env: ORIGIN=example/bad
+# env: EXPECT=flag: example/bad#1: no assignee\nflag: example/bad#2: no milestone\nflag: example/bad#3: no action line\nflag: example/bad#4: dave of the action line is no assignee\nflag: example/bad#5: no assignee, no milestone, no action line
+status 1
+status 1	alice
+# a login hides the flag of an issue that is another person's, and none that cannot be given to a person
+# env: EXPECT=flag: example/bad#1: no assignee\nflag: example/bad#3: no action line\nflag: example/bad#4: dave of the action line is no assignee\nflag: example/bad#5: no assignee, no milestone, no action line
+status 1	bob
+# the wait is over once the person comments after the label was set: #1, #6 with the login in another case, #7
+# with a comment that only quotes the note saying an LLM wrote it, and #8, which also lacks a milestone. It is
+# not over at a comment before the label (#2), one that opens with that note (#3), one of another account (#4)
+# or of a deleted account (#9), or one before the label was set again (#5), nor where the label is written in
+# another case and the comment came before it (#10). The flags follow the list
+# env: ORIGIN=example/over
+# env: EXPECT=example/over#2|alice|M1|run it\nexample/over#3|alice|M1|run it\nexample/over#4|alice|M1|run it\nexample/over#5|alice|M1|run it\nexample/over#9|alice|M1|run it\nexample/over#10|alice|M1|run it\nflag: example/over#1: the wait is over, alice commented: remove the label and the line\nflag: example/over#6: the wait is over, alice commented: remove the label and the line\nflag: example/over#7: the wait is over, alice commented: remove the label and the line\nflag: example/over#8: the wait is over, alice commented: remove the label and the line
+status 1
+# a tab or an escape sequence in a milestone or an action breaks no line, and a percent sign is text
+# env: ORIGIN=example/text
+# env: EXPECT=example/text#1|alice|M [31m 100%s|a b [2J 50% %n
+silent
+# a read GitHub does not answer is said and exits 1, and what the others answer is printed: a repository or
+# an owner it cannot search, incomplete results and a timeline
+# env: ORIGIN=example/waits
+# env: REPOS=example/gone
+# env: EXPECT=waits: the waits of example/gone cannot be read\nexample/waits#9|Alice|M1|answer D1\nexample/waits#10|bob|M2|run the step
+status 1
+# env: ORIGIN=example/project
+# env: REPOS=example-gone
+# env: EXPECT=waits: the waits of example-gone cannot be read
+status 1
+# env: REPOS=example/slow
+# env: EXPECT=waits: the waits of example/slow cannot be read
+status 1
+# env: REPOS=example/broken
+# env: EXPECT=waits: the timeline of example/broken#1 cannot be read
+status 1
+# env: REPOS=
+# a checkout with no origin names no repository, which is not an empty list
+# env: ORIGIN=
+# env: EXPECT=waits: no origin names the repository of this checkout
+status 1
+# two words are a usage error
+# env: BASH_ENV=
+# args
+status 2	alice bob

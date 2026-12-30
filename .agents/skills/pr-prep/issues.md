@@ -23,7 +23,10 @@ project keeps a rule of its own in place of one here where the `replaces` key of
   `gh api -X POST repos/<owner>/<repo>/issues/<N>/dependencies/blocked_by -F issue_id=<id>` for a wait,
   `gh api -X POST repos/<owner>/<repo>/issues/<epic>/sub_issues -F sub_issue_id=<id>` for a part, where
   `<id>` is what `gh api repos/<owner>/<repo>/issues/<M> --jq .id` prints for the other issue, not its
-  number. A wait no link records, as one on a person or a release, stays in the body.
+  number. A wait no link records, as one on a person or a release, stays in the body. A wait on a person
+  is also state: the label `waits: person`, the person assigned, the milestone that needs the action, and a
+  line `Action for <login>: <question or step>` in the body, with no @. The session that reads the answer
+  removes the label and the line in the same turn.
 * `evidence`: the body holds the current state of the problem. The evidence that opens the issue goes
   into it and each later piece is a comment, and the session rewrites the body when the evidence changes
   the problem or the requirements.

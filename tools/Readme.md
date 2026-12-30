@@ -81,6 +81,18 @@ GH_TOKEN=... bash tools/issues.sh 657     # the fsnotify epic and its phases
 GH_TOKEN=... bash tools/issues.sh 1001    # one issue and the pull requests that name it
 ```
 
+## waits.sh
+
+Lists the open issues that wait for an action of one person, the label `waits: person`, in the
+checkout's repository and those the `repos` key names: a line each with the person, the milestone and
+the action, of one person where a login is given. It flags an issue in that state that lacks an
+assignee, a milestone or its action line, and one whose person commented since, whose wait is over.
+
+```sh
+GH_TOKEN=... bash tools/waits.sh            # every wait
+GH_TOKEN=... bash tools/waits.sh <login>    # what waits for one person
+```
+
 ## issue-packet.sh
 
 Prints what a groomer and an implementer read of an issue before they judge it: its body and comments,
