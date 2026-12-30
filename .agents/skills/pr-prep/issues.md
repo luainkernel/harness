@@ -27,3 +27,6 @@ project keeps a rule of its own in place of one here where the `replaces` key of
 * `evidence`: the body holds the current state of the problem. The evidence that opens the issue goes
   into it and each later piece is a comment, and the session rewrites the body when the evidence changes
   the problem or the requirements.
+* `complexity`: an open issue carries one `complexity:` label before its work starts, so a sprint is planned
+  on what each issue takes. The descriptions of the labels say which class fits. The pull request's label is
+  still the one `tools/complexity.sh` writes (`conventions.md`).
