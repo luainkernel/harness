@@ -255,6 +255,24 @@ bash harness/tools/settings.sh --check    # settings: .claude/settings.json is n
 bash layer/harness/tools/settings.sh      # behind a layer at layer/: the hooks of the project, of layer/ and of layer/harness/
 ```
 
+## sprint.sh
+
+A sprint is an iteration of the board that the key `board` of `.agents/harness.conf` names, so one sprint holds
+issues of every repository of the board. With no board it is a milestone of the repository. `sprint.sh` prints one
+line for each issue of a sprint: the repository and number, the state, the severity, the complexity and the model,
+a dash where the issue has no label for one. It prints the current sprint, or the one you name by its title,
+`@current`, `@previous` or `@next`. With no board you name the title of a milestone.
+
+At the end of a sprint, `--close` records on the board, as a status update, the issues planned, closed and to move.
+Run it before you move the open issues to the next iteration, or clear it from them, since they then leave the
+sprint. The update of a public board counts an issue of a private repository and does not name it.
+
+```sh
+GH_TOKEN=... bash tools/sprint.sh                          # example/tool#12	open	high	small	-
+GH_TOKEN=... bash tools/sprint.sh @next
+GH_TOKEN=... bash tools/sprint.sh --close 'Iteration 3'    # board example/7: status update recorded
+```
+
 ## stale-branches.sh
 
 Lists the branches a merge left on GitHub, in one call, writing nothing: a line for each branch `write.sh
