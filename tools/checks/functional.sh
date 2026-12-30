@@ -55,13 +55,7 @@ code() {
 
 status=0
 while IFS= read -r -d '' path; do
-	[ -n "$unread" ] && [[ $path =~ $unread ]] && continue
-	[ -n "$mount" ] && [ "$path" = "$mount" ] && continue
-	# the project's tools under the harness's directories, which the host may read
-	[ -n "$tools" ] && [[ $path =~ $tools ]] ||
-	case "$path" in
-		*.md|.agents/*|.claude/*|.github/*|tools/*|.gitignore|*/.gitignore) continue ;;
-	esac
+	project_unread "$unread" "$tools" "$mount" "$path" && continue
 	[ "$(code "$base" "$path")" = "$(code "$head" "$path")" ] && continue
 	echo "$path"
 	status=1

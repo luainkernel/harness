@@ -303,6 +303,20 @@ project_family() {
 	project_conf repos "$workspace" | tr ' ' '\n'
 }
 
+# whether the host cycle reads nothing of <path>, by its name alone: what the <unread> regex names, the mount
+# <mount>, and a document, a .gitignore or one of the harness's own directories, where the <tools> regex does not
+# name it as the project's own tool, which the host may read
+project_unread() {
+	local unread=$1 tools=$2 mount=$3 path=$4
+	[[ -n $unread && $path =~ $unread ]] && return
+	[ -n "$mount" ] && [ "$path" = "$mount" ] && return
+	[[ -n $tools && $path =~ $tools ]] && return 1
+	case $path in
+		*.md|.agents/*|.claude/*|.github/*|tools/*|.gitignore|*/.gitignore) return 0 ;;
+	esac
+	return 1
+}
+
 # the value of <key> among the lines of a harness.conf on stdin, that of the last line that sets it
 project_value() {
 	sed -n "s/^$1=//p" | tail -n 1
