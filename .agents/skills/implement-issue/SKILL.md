@@ -44,7 +44,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   xhigh is what a launch names for one issue, and fable runs only where the maintainer asks for it, his
   words in `confirmed` (`tools/checks/workflow-effort-guard.sh`):
 
-  | The change | groom | implement | review |
+  | The change | groom, only for a design nobody settled | implement | review |
   |---|---|---|---|
   | tests alone | sonnet, high | sonnet, high | sonnet, high |
   | mechanical, a fixup too: a rule settles each edit and nothing behaves otherwise | none | sonnet, high | sonnet, high |
