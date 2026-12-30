@@ -19,7 +19,8 @@
 //               required, since a run on one project's issue writes to that project alone
 //   effort      the reasoning effort of every agent agents does not name, the GitHub's, the host's and
 //               the verifier's aside; required, since an agent that names none runs at the session's
-//               default, but for an issue of the harness, high by default
+//               default, but for an issue of the harness, high by default. Outside the harness, an
+//               implementer on opus takes medium for high, where agents.implement names no effort
 //   scratch     an absolute directory for worktrees and the checkpoints
 //   trunk       the branch the repository merges into, default master
 //   base        the branch the work starts from and the pull request targets, default trunk
@@ -30,9 +31,9 @@
 //               verifier's aside, which runs on opus at high; default opus, and sonnet for an issue of the
 //               harness, a github whose name is harness
 //   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
-//               model and effort; fix defaults to implement's, and build and github to their agents'
-//               definitions, sonnet; build's type, review.js's own, is the agent the build runs in.
-//               groom runs a groomer before the implementer, only when named
+//               model and effort; fix defaults to implement's model at effort, and build and github to
+//               their agents' definitions, sonnet; build's type, review.js's own, is the agent the build
+//               runs in. groom runs a groomer before the implementer, only when named
 //   push        false where a push from an agent is refused on this machine: the implementer leaves
 //               its commits on the branch, and no review runs
 //   repo        the checkout's absolute path, where review.js is read and its phases work; required, since
@@ -121,8 +122,11 @@ const role = (name, fallback = { model, effort }) => {
   const own = { ...fallback, ...((a.agents || {})[name] || {}) }
   return { ...(own.model ? { model: own.model } : {}), ...(own.effort ? { effort: own.effort } : {}) }
 }
-const implementer = role('implement')
-const fixer = role('fix', implementer)
+// an issue of code, which opus at high marks
+const code = !harness && effort === 'high' && /opus/.test(role('implement').model)
+const implementer = role('implement', { model, effort: code ? 'medium' : effort })
+// the launch's effort, so the fix does not take the implementer's medium
+const fixer = role('fix', { model: implementer.model, effort })
 const reviewer = role('review')
 const githubber = role('github', { effort: 'low' })
 // the maintainer's profile for the harness, which a rule in the card alone did not hold: any other run of

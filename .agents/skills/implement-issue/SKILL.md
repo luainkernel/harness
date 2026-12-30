@@ -48,7 +48,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   |---|---|---|---|
   | tests alone | sonnet, high | sonnet, high | sonnet, high |
   | mechanical, a fixup too: a rule settles each edit and nothing behaves otherwise | none | sonnet, high | sonnet, high |
-  | any other | opus, high | opus, high | opus, high |
+  | any other | opus, high | opus, medium | opus, high |
   | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
 
 - Tests that stand on their own, a new suite, several scenarios or the coverage of code that works already,
