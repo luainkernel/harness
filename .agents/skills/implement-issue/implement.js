@@ -31,9 +31,10 @@
 //               verifier's aside, which runs on opus at high; default opus, and sonnet for an issue of the
 //               harness, a github whose name is harness
 //   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
-//               model and effort; fix defaults to implement's model at effort, and build and github to
-//               their agents' definitions, sonnet; build's type, review.js's own, is the agent the build
-//               runs in. groom runs a groomer before the implementer, only when named
+//               model and effort; fix defaults to implement's model at effort, github to haiku at high, and
+//               build to its agent's definition, on sonnet. agents.build is handed to review.js as it is, and
+//               may also hold type, the agent the build runs in. groom runs a groomer before the implementer,
+//               only when named
 //   push        false where a push from an agent is refused on this machine: the implementer leaves
 //               its commits on the branch, and no review runs
 //   repo        the checkout's absolute path, where review.js is read and its phases work; required, since
@@ -128,7 +129,7 @@ const implementer = role('implement', { model, effort: code ? 'medium' : effort 
 // the launch's effort, so the fix does not take the implementer's medium
 const fixer = role('fix', { model: implementer.model, effort })
 const reviewer = role('review')
-const githubber = role('github', { effort: 'low' })
+const githubber = role('github', { model: 'haiku', effort: 'high' })
 // the maintainer's profile for the harness, which a rule in the card alone did not hold: any other run of
 // one of its issues is refused before an agent launches, unless the launch gives his words for it
 const beyond = !harness ? [] : [
