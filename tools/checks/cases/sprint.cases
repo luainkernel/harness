@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories sprint.fixture.sh writes, whose gh comes first; each case reads the exit status and,
+# through lines.sh, the text EXPECT names, and reads status 9 where the text differs
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=../lines.sh
+# args
+
+# the current sprint, by default and as @current: several pages, three repositories, a closed and archived issue,
+# a dash for an absent label, and a count of the items the credential cannot read
+# env: EXPECT=an-org/alpha#1|open|high|small|sonnet high\nan-org/beta#2|closed|low|large|-\nan-org/alpha#3|open|-|-|-\nan-org/secret#4|open|medium|medium|-\nboard an-org/1: not listed, since the credential cannot read them: 1
+# cwd: private
+silent
+# env: ARG=@current
+silent
+# the previous sprint, and a sprint by its title
+# env: EXPECT=an-org/alpha#9|closed|-|small|-
+# env: ARG=@previous
+silent
+# env: ARG=Sprint 2
+silent
+# a sprint with no issue, and a title the board does not have
+# env: EXPECT=board an-org/1: no issue matches sprint:"Sprint 4"
+# env: ARG=Sprint 4
+silent
+# env: EXPECT=board an-org/1: no sprint Sprint; its sprints: Sprint 3, Sprint 4, Sprint 1, Sprint 2
+# env: ARG=Sprint
+status 1
+
+# a field with a space in its name is named with a hyphen in the filter
+# env: ARG=@previous
+# env: EXPECT=an-org/alpha#9|closed|-|small|-
+# cwd: spaced
+silent
+
+# the record of the end of a sprint: planned, closed and to move; a private board names each repository
+# env: ARG=Sprint 3
+# env: EXPECT=Sprint 3\n\n- planned (4): an-org/alpha#1, an-org/beta#2, an-org/alpha#3, an-org/secret#4\n- closed (1): an-org/beta#2\n- to move (3): an-org/alpha#1, an-org/alpha#3, an-org/secret#4\n\nItems not named here: 1.\nboard an-org/1: status update recorded
+# cwd: private
+silent	--close
+# the update of a public board counts an issue of a private repository and does not name it
+# env: EXPECT=Sprint 3\n\n- planned (3): an-org/alpha#1, an-org/beta#2, an-org/alpha#3\n- closed (1): an-org/beta#2\n- to move (2): an-org/alpha#1, an-org/alpha#3\n\nItems not named here: 2.\nboard an-org/2: status update recorded
+# cwd: public
+silent	--close
+# a row with no issue lists none
+# env: ARG=Sprint 2
+# env: EXPECT=Sprint 2\n\n- planned (1): an-org/alpha#9\n- closed (1): an-org/alpha#9\n- to move (0)\nboard an-org/1: status update recorded
+# cwd: private
+silent	--close
+# a refused update fails
+# env: ARG=Sprint 3
+# env: EXPECT=board an-org/6: GitHub refused the status update
+# cwd: refused
+status 1	--close
+# an empty sprint records nothing, and --close takes a title alone
+# cwd: private
+# env: ARG=Sprint 4
+# env: EXPECT=board an-org/1: no issue matches sprint:"Sprint 4", and nothing is recorded
+status 1	--close
+# env: ARG=@current
+# env: EXPECT=board an-org/1: no sprint @current; its sprints: Sprint 3, Sprint 4, Sprint 1, Sprint 2
+status 1	--close
+
+# a board that gives no sprint: board.sh names the cause where the board cannot be read or the key is malformed,
+# and sprint.sh where the board does not have exactly one iteration field
+# env: ARG=
+# env: EXPECT=board an-org/7: the credential cannot read it; a classic token needs the project scope
+# cwd: unread
+status 1
+# env: EXPECT=board=an-org: not <owner>/<number>, in the key board of .agents/harness.conf
+# cwd: nonumber
+status 1
+# env: EXPECT=board an-org/8: it has 0 iteration fields, and a sprint is an iteration of one
+# cwd: nofield
+status 1
+# env: EXPECT=board an-org/9: it has 2 iteration fields, and a sprint is an iteration of one
+# cwd: twofields
+status 1
+
+# with no board the sprint is a milestone of the repository, its pull requests left out
+# cwd: none
+# env: ARG=v1
+# env: EXPECT=an-org/tool#11|open|high|-|-\nan-org/tool#13|closed|-|medium|-
+silent
+# env: ARG=v9
+# env: EXPECT=an-org/tool has no milestone v9
+status 1
+# env: ARG=v1
+# env: EXPECT=no board is configured to record on: the milestone v1 of an-org/tool keeps its issues
+status 3	--close
+# env: ARG=
+# env: EXPECT=no board is configured, so name a milestone of an-org/tool: sprint.sh <milestone>
+status 2	
+
+# a wrong call
+# cwd: private
+# env: EXPECT=usage: sprint.sh [<sprint>], or sprint.sh --close <sprint>
+status 2	one two
+status 2	--board
+status 2	--close
