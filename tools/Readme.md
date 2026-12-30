@@ -9,11 +9,13 @@ Waits until the CI of a commit ends, every workflow run and every check run comp
 runs with their conclusions, and exits 0 where each passed as `checks/merge-guard.sh` reads a pass (the
 merged skill, section 0). A workflow run that started no job fails it too, and a commit with no workflow run
 and no check run after six polls exits 3. With `--once` it reads once, prints a run not ended as pending and waits
-for nothing.
+for nothing. With `--checks` it reads the runs of `.github/workflows/checks.yml` alone, the wait of a move of the
+mount that changes nothing else the host reads.
 
 ```sh
 bash tools/ci-wait.sh luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>    # success Convention checks
 bash tools/ci-wait.sh --once luainkernel/harness 039dbbecfc400e53109a404bd9e4cdb5c71e12be <token file>
+bash tools/ci-wait.sh --checks luainkernel/lunatik f95fc1b040abcae7c9bb916ebd40183d9776f30b <token file>    # success Checks
 ```
 
 ## bump.sh
