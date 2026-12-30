@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory triage.fixture.sh writes, its stub gh first on PATH. lines.sh, the BASH_ENV, compares what
+# the script prints, then each write it made and each packet, with the lines of EXPECT, and prints only the
+# difference: `silent` is no difference and the exit 0, `status <n>` no difference and the exit <n>.
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=lines.sh
+# args
+# a placed issue, its severity xhigh
+# env: EXPECT=untriaged: 0
+silent	example/placed
+# each field missing alone
+# env: EXPECT=example/fields#1 misses milestone: no milestone\nexample/fields#2 misses parent: no parent\nexample/fields#3 misses severity: no severity\nexample/fields#4 misses complexity: no complexity\nexample/fields#5 misses triaged: no triage\nuntriaged: 5
+status 1	example/fields
+# an epic, by its label, its title and its sub-issues, misses no parent
+# env: EXPECT=untriaged: 0
+silent	example/epic-label
+# env: EXPECT=untriaged: 0
+silent	example/epic-title
+# env: EXPECT=untriaged: 0
+silent	example/epic-sub
+# the title of a stranger makes no epic, for the gate and as a parent
+# env: EXPECT=example/stranger#1 misses parent: Epic: mine\nexample/stranger#2 misses parent: no parent\nuntriaged: 2
+status 1	example/stranger
+# env: EXPECT=example/stranger#2: refused parent "example/stranger#1"
+status 1	--set set/stranger.json example/stranger
+# the checkout's repository by default, whose exempt label misses no milestone and no parent, and still its severity
+# env: EXPECT=example/project#3 misses severity: unweighed\nexample/project#4 misses milestone, parent: asked\nuntriaged: 2
+status 1	
+# the same label in a repository that declares no key
+# env: EXPECT=example/nokey#2 misses milestone, parent: exempt\nuntriaged: 1
+status 1	example/nokey
+# each repository of a call is read with its own key
+# env: EXPECT=example/project#3 misses severity: unweighed\nexample/project#4 misses milestone, parent: asked\nexample/own#1 misses milestone, parent: idea\nuntriaged: 3
+status 1	example/project example/own
+# a key that is no regex, and a key that cannot be read, print no count and exit 2
+# env: EXPECT=grep: Unmatched ( or \( \ntriage.sh: the exempt key of example/badkey is no extended regex\ntriage.sh: example/badkey cannot be read
+status 2	example/badkey
+# env: EXPECT=triage.sh: example/noconf cannot be read
+status 2	example/noconf
+# an issue on the second page
+# env: EXPECT=example/pages#101 misses parent: on the second page\nuntriaged: 1
+status 1	example/pages
+# a read that fails prints no count, on the first page, on the second and after a repository that was read
+# env: EXPECT=gh: Could not resolve to a Repository\ntriage.sh: example/down cannot be read
+status 2	example/down
+# env: EXPECT=triage.sh: example/half cannot be read
+status 2	example/half
+# env: EXPECT=gh: Could not resolve to a Repository\ntriage.sh: example/down cannot be read
+status 2	example/placed example/down
+# a title is printed as data, its control characters as blanks
+# env: EXPECT=example/text#1 misses parent: 100% %s [31mred end\nuntriaged: 1
+status 1	example/text
+# env: EXPECT=triage.sh: not an <owner>/<repo>: 'not-a-repository'
+status 2	not-a-repository
+# env: EXPECT=triage.sh: --set takes a path
+status 2	--set
+# a packet holds the issues the gate names, and the milestones and epics of each repository of the call
+# env: EXPECT=./out/triage-1.json\n{"count":2,"first":{"issue":"example/set#1","title":"new","labels":[],"milestone":null,"parent":null,"misses":["milestone","parent","severity","complexity","triaged"],"body":["what it asks"]},"repositories":[{"repository":"example/set","milestones":[{"title":"v1","description":["the first"]}],"epics":[{"epic":"example/set#9","title":"Epic: sprint","milestone":"v1","body":["what it asks"]}]},{"repository":"example/epic-title","milestones":[{"title":"v1","description":["the first"]}],"epics":[{"epic":"example/epic-title#1","title":"Epic: sprint","milestone":"v1","body":["what it asks"]}]}]}
+silent	--packet out example/set example/epic-title
+# 25 issues a file, and a long body cut
+# env: EXPECT=./out/triage-1.json\n./out/triage-2.json\n{"count":25,"first":{"issue":"example/many#1","title":"one of many","labels":["severity: low","complexity: small","triaged"],"milestone":"v1","parent":null,"misses":["parent"],"body":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","[the text is cut here]"]},"repositories":[{"repository":"example/many","milestones":[{"title":"v1","description":["the first"]}],"epics":[]}]}\n{"count":1,"first":{"issue":"example/many#26","title":"one of many","labels":["severity: low","complexity: small","triaged"],"milestone":"v1","parent":null,"misses":["parent"],"body":["what it asks"]},"repositories":[{"repository":"example/many","milestones":[{"title":"v1","description":["the first"]}],"epics":[]}]}
+silent	--packet out example/many
+# --set writes each field an issue misses, and triaged last
+# env: EXPECT=example/set#1: wrote milestone, parent, severity, complexity, triaged\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=severity: high\nPOST repos/example/set/issues/1/labels labels[]=complexity: large\nPOST repos/example/set/issues/1/labels labels[]=triaged
+silent	--set set/all.json example/set
+# from the record of the run, its result an object or a string
+# env: EXPECT=example/set#1: wrote milestone, parent, severity, complexity, triaged\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=severity: high\nPOST repos/example/set/issues/1/labels labels[]=complexity: large\nPOST repos/example/set/issues/1/labels labels[]=triaged
+silent	--set set/record.json example/set
+# env: EXPECT=example/set#1: wrote milestone, parent, severity, complexity, triaged\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=severity: high\nPOST repos/example/set/issues/1/labels labels[]=complexity: large\nPOST repos/example/set/issues/1/labels labels[]=triaged
+silent	--set set/string.json example/set
+# a field the issue holds is not replaced
+# env: EXPECT=example/set#2: wrote severity, triaged\nPOST repos/example/set/issues/2/labels labels[]=severity: high\nPOST repos/example/set/issues/2/labels labels[]=triaged
+silent	--set set/two.json example/set
+# a field with no value leaves triaged off
+# env: EXPECT=example/set#1: wrote milestone, parent, severity\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=severity: high
+silent	--set set/null.json example/set
+# each value is checked before its write
+# env: EXPECT=example/set#1: wrote parent, severity, complexity; refused milestone "v9"\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=severity: high\nPOST repos/example/set/issues/1/labels labels[]=complexity: large
+status 1	--set set/milestone.json example/set
+# env: EXPECT=example/set#1: wrote milestone, severity, complexity; refused parent "example/set#3"\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/1/labels labels[]=severity: high\nPOST repos/example/set/issues/1/labels labels[]=complexity: large
+status 1	--set set/parent.json example/set
+# env: EXPECT=example/set#1: wrote milestone, parent, complexity; refused severity "xhigh"\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=complexity: large
+status 1	--set set/severity.json example/set
+# env: EXPECT=example/set#1: wrote milestone, parent, severity; refused complexity "huge"\nPATCH repos/example/set/issues/1 milestone=3\nPOST repos/example/set/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/set/issues/1/labels labels[]=severity: high
+status 1	--set set/complexity.json example/set
+# an issue the gate does not name, and one placed twice
+# env: EXPECT=example/set#3: refused the issue, which the gate does not name
+status 1	--set set/outside.json example/set
+# env: EXPECT=example/set#1: refused the issue, placed 2 times
+status 1	--set set/twice.json example/set
+# a write GitHub refuses leaves triaged off
+# env: EXPECT=example/deny#1: wrote milestone, parent, complexity; failed to write severity\nPATCH repos/example/deny/issues/1 milestone=3\nPOST repos/example/deny/issues/9/sub_issues sub_issue_id=101\nPOST repos/example/deny/issues/1/labels labels[]=severity: high\nPOST repos/example/deny/issues/1/labels labels[]=complexity: large
+status 1	--set set/deny.json example/deny
+# the parent is an epic of another repository of the call
+# env: EXPECT=example/set#1: wrote parent\nPOST repos/example/epic-title/issues/1/sub_issues sub_issue_id=101
+silent	--set set/across.json example/set example/epic-title
+# a read that fails writes nothing, and so does a file that is no record
+# env: EXPECT=triage.sh: example/half cannot be read
+status 2	--set set/all.json example/set example/half
+# env: EXPECT=triage.sh: set/broken.json holds no placements
+status 2	--set set/broken.json example/set
+# --estimates reads the closed issues against their cost, summed over the lines of an issue, by class
+# env: EXPECT=issue\tclass\truns\ttokens\tUS$\nexample/project#1\tsmall\t3\t2000\t0.75\nexample/project#2\tmedium\t1\t3000\t1.25\nexample/project#4\tnone\t1\t20\t0.02\nexample/project#5\tsmall\t1\t500\t0.1\nexample/project#6\tsmall\t1\t900\t0.2\n\nclass\tissues\tUS$ lowest\tmedian\thighest\ttokens lowest\tmedian\thighest\nsmall\t3\t0.1\t0.2\t0.75\t500\t900\t2000\nmedium\t1\t1.25\t1.25\t1.25\t3000\t3000\t3000\nnone\t1\t0.02\t0.02\t0.02\t20\t20\t20
+silent	--estimates
+# an issue that cannot be read gives no table
+# env: EXPECT=triage.sh: example/unrelated#1 cannot be read
+status 2	--estimates example/unrelated

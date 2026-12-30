@@ -290,6 +290,22 @@ runs `gh`, so it wants the session's token; the header of `decision-read.sh` say
 GH_TOKEN=... bash tools/decision-packet.sh /tmp/session-harness D19 ~/lunatik    # prints the Workflow launch
 ```
 
+## triage.sh
+
+Names each open issue that lacks its milestone, its parent, its severity, its complexity or the label
+`triaged`, then the count, and exits 1 where it names one. An epic needs no parent, and the `exempt` key of
+a repository's `.agents/harness.conf` names the labels that need no milestone and no parent. `--packet`
+writes what the agents of the triage skill read, `--set` writes the placements a run returned into the
+fields that an issue lacks, and `--estimates` reads the cost of each closed issue against its complexity
+label. Each form takes the repositories to read, by default the one of the checkout.
+
+```sh
+bash tools/triage.sh                                        # untriaged: 0
+bash tools/triage.sh --packet scratch/triage owner/a owner/b
+bash tools/triage.sh --set placements.json owner/a owner/b
+bash tools/usage.sh --issues | bash tools/triage.sh --estimates
+```
+
 ## usage.sh
 
 Measures where the tokens go, from the transcripts and the run records Claude Code keeps for the
