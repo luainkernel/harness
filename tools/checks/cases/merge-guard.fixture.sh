@@ -89,7 +89,14 @@
 # mount, harness, to a released commit with the agent-review status, of layer/harness, whose harness.conf declares a
 # gate, but #406's of keyless/harness, which declares none: a comment of the posting account on the pin holds the
 # gate's line over it, but on #402's, where another account's does, on #403's, whose line names another commit, and on
-# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. new/ is a checkout
+# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. #701 to
+# #711 move a submodule to the commit #10 pins, mount or not, each with one workflow run pending or failed: a run of
+# checks.yml passed at the head of each, but at #703's, where it failed, at #704's, which has none, and at #710's,
+# whose lookup gh fails. #701, #703, #704 and #710 change the mount, harness, alone, and #702 the settings and the
+# CLAUDE.md its scripts write beside it, the heads of the five with no agent-review status; the others carry it:
+# #705 changes a test beside the mount, #706 and #708 a style sheet under doc/, #707 the script tools/shade.sh, #709
+# the README and the settings with no mount, and #711 the submodule lua alone, of luainkernel/harness. example/keys
+# names doc/ unread and tools/shade.sh a tool of its own. new/ is a checkout
 # of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
@@ -169,6 +176,7 @@ variant 6666666666666666666666666666666666666666 rm .claude/settings.json
 variant 6767676767676767676767676767676767676767 true
 variant 6868686868686868686868686868686868686868 true
 variant 7676767676767676767676767676767676767676 sh -c "echo @NOTES.md >> CLAUDE.md"
+variant "$(head_of 702)" true
 tar -czf tars/2020202020202020202020202020202020202020.tgz --transform 's,^pin,mount,' pin
 cat > stub/gh <<'STUB'
 #!/bin/sh
@@ -193,6 +201,7 @@ absent() {
 declared() {
 	case "$*" in
 		*repos/layer/harness/contents/*/harness.conf\ *) echo 'gate=^gates: passed at [0-9a-f]{40}$' ;;
+		*repos/example/keys/contents/*/harness.conf\ *) printf 'unread=^doc/\ntools=^tools/shade[.]sh$\n' ;;
 		*repos/example/gated/contents/*/harness.conf\ *|*repos/example/loosened/contents/*/harness.conf\ *)
 			echo 'gate=gates: pass:[0-9]+ fail:0' ;;
 		*repos/example/loosened/contents/*\?ref=203*) echo 'gate=gates:' ;;
@@ -235,6 +244,26 @@ case "$*" in
 	*/layer/harness/tags*|*/keyless/harness/tags*) for n in 1 2 3 4 5 6; do printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10; echo; done ;;
 	*/actions/runs\?head_sha=ca05*) printf 'success\nfailure\n' ;;
 	*/actions/runs\?head_sha=ca0*) ;;
+	*/pulls/70[1-9]\ *|*/pulls/71[01]\ *) n=${*#*/pulls/}; n=${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/pulls/70[1-9]/commits*|*/pulls/71[01]/commits*) echo 'harness: bump the mount' ;;
+	*/pulls/70[134]/files*|*/pulls/710/files*) echo harness ;;
+	*/pulls/702/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/705/files*) printf 'harness\ntests/unit/check.sh\n' ;;
+	*/pulls/70[68]/files*) printf 'harness\ndoc/style/check.css\n' ;;
+	*/pulls/707/files*) printf 'harness\ntools/shade.sh\n' ;;
+	*/pulls/709/files*) printf 'README.md\n.claude/settings.json\n' ;;
+	*/pulls/711/files*) echo lua ;;
+	*/contents/harness\?ref=7[01][0-9]7[01]*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/lua\?ref=711*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/lua.git\n' ;;
+	*/luainkernel/lua/tags*) echo 2020202020202020202020202020202020202020 ;;
+	*/commits/70[1-4]70[1-4]*/status\ *|*/commits/710710*/status\ *) ;;
+	*/actions/runs\?head_sha=70[134]70*|*/actions/runs\?head_sha=710710*) printf 'success\npending\n' ;;
+	*/actions/runs\?head_sha=70[25-9]70*|*/actions/runs\?head_sha=711711*) printf 'success\nfailure\n' ;;
+	*/actions/workflows/checks.yml/runs\?head_sha=703703*) echo failure ;;
+	*/actions/workflows/checks.yml/runs\?head_sha=704704*) ;;
+	*/actions/workflows/checks.yml/runs\?head_sha=710710*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
+	*/actions/workflows/checks.yml/runs\?*) echo success ;;
 	*/commits/ca0*/comments*) sha=${*#*/commits/}; sha=${sha%%/*} login=cases line=passed
 		case $sha in
 		ca02*) login=other ;;

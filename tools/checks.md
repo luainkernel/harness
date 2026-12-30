@@ -270,6 +270,12 @@ where neither file is beside it.
 Outside a bump no proof merges a project's `CLAUDE.md` or `.claude/CLAUDE.md` either, which decide what its sessions
 load (luainkernel/harness#703); the harness's own repository tracks neither, and its sessions load its `AGENTS.md`,
 which merges on a proof.
+A move of the harness that changes beside it only what the host reads nothing of waits for no build and no suite:
+where not every run of the head passed, it merges once each run of `.github/workflows/checks.yml` at the head
+passed, which is what reads the mount and what the move writes, and a head with no such run waits for them all.
+With no checkout of the head, the guard reads the paths alone, by the list `functional.sh` reads
+(`project_unread`), with the `unread` and `tools` keys of the repository's default branch, so a path that list does
+not name waits for every run, a change of its comments alone among them. The pinned commit is asked what it was.
 What a bump asks of its pin it asks whatever file is beside the mount: read as any pull request, a bump off the
 harness's trunk merged on the review of its head in a project, while the harness's own checkout, which knows no
 mount, refused the path `harness` and hid it from the cases (luainkernel/harness#683).

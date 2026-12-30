@@ -57,7 +57,9 @@ reader, as the pr-prep skill runs it, reads it once, `reads: 1` beside the args 
 fails is fixed on each point the failure names and posted with `BODY_OK=1`.
 
 It merges as the merged skill's section 0 merges a harness pull request, through `tools/write.sh merge`, on
-the project's CI and on the review of the commit it pins; `merge-guard.sh` says what it lacks. Where the
+the project's CI and on the review of the commit it pins; `merge-guard.sh` says what it lacks. Where the move
+changes nothing else the host reads, the CI it waits for is the runs of the project's `checks.yml` alone, and
+not its build or its suite. Where the
 project's AGENTS.md or its own merge rule gives the merge to another person, the pull request stays open and
 ready, and the session tells that person.
 
