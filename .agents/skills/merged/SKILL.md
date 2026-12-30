@@ -35,7 +35,9 @@ is waited for in the background:
     bash <checkout>/<mount>/tools/ci-wait.sh <owner>/<repo> <head> <file that holds the token>
 
 and its exit 0, or 3 for a head with no run, opens the two calls below: the review's pass goes on that head as
-a commit status, and the merge names the head:
+a commit status, and the merge names the head. A move of the harness that changes nothing else the host reads is
+waited for with `ci-wait.sh --checks`, the runs of the project's `checks.yml` alone, which `merge-guard.sh` merges
+it on, and no one waits for its build or its suite:
 
     bash <write.sh> agent-review <owner>/<repo> <head> <file that holds the token>
     bash <write.sh> merge <owner>/<repo> <N> <head> <file that holds the token>

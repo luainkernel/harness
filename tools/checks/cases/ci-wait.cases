@@ -31,6 +31,14 @@ status 3	--once luainkernel/harness 9999999999999999999999999999999999999999 key
 status 1	luainkernel/harness 6666666666666666666666666666666666666666 key
 status 1	luainkernel/harness 7777777777777777777777777777777777777777 key
 status 1	luainkernel/harness 1111111111111111111111111111111111111111 wrong
+# --checks reads the runs of the Checks workflow alone: passed past a failed check run and a run pending of
+# another workflow, failed where one of its own failed, waited for, 3 with none, and 1 where GitHub answers none
+named	--checks luainkernel/harness 2222222222222222222222222222222222222222 key
+named	--once --checks luainkernel/harness dddddddddddddddddddddddddddddddddddddddd key
+fails	--checks luainkernel/harness cccccccccccccccccccccccccccccccccccccccc key
+named	--checks luainkernel/harness 3333333333333333333333333333333333333333 key
+status 3	--checks luainkernel/harness 9999999999999999999999999999999999999999 key
+status 1	--checks luainkernel/harness 6666666666666666666666666666666666666666 key
 # an argument that is not a repository, a full SHA or a readable file, or a count of them other than three
 status 2	luainkernel 1111111111111111111111111111111111111111 key
 status 2	luainkernel/harness 1111111 key
