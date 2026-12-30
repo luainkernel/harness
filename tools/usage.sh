@@ -66,10 +66,17 @@
 # and of its fixups, a dash where the record holds none. A second table sums them by repository and role, a run
 # counting once for each role that took part in it, its ready out of the runs that hold an outcome.
 #
+# --issues prints in their place, for the runs of the window or those given, what each issue cost, one tab separated
+# line an issue: owner/repo#N, the count of its runs, their tokens of all four kinds, and what they weigh in US dollars.
+# A run belongs to the issue its args name in github and issue, and one that names no such pair is left out. The cost
+# is that of the agents of the run, and not of the session that launched it. A model with no price weighs nothing and
+# its tokens count; stderr names it.
+#
 # Usage: bash tools/usage.sh [--since <date>] [--until <date>]   (a window, default all it keeps)
 #        bash tools/usage.sh <run id>...                          (these runs, a line each first)
 #        bash tools/usage.sh --agents <run id>... [--since <date>] [--until <date>]
 #        bash tools/usage.sh --reviews [<run id>...] [--since <date>] [--until <date>]
+#        bash tools/usage.sh --issues [<run id>...] [--since <date>] [--until <date>]
 #        bash tools/usage.sh --ceiling <K> <R%> [--since <date>] [--until <date>]
 #        bash tools/usage.sh --session <id> [--until <date>]
 #        bash tools/usage.sh --context [--session <id>] [--since <date>] [--until <date>]
@@ -101,9 +108,9 @@ while [ $# -gt 0 ]; do
 			[[ ${2-} =~ ^[A-Za-z0-9_-]+$ ]] || { echo "usage.sh: --session takes a session id" >&2; exit 2; }
 			session=$2; shift 2 ;;
 		--context) context=1; shift ;;
-		--agents|--reviews) report=${1#--}; shift ;;
+		--agents|--reviews|--issues) report=${1#--}; shift ;;
 		wf_*) runs+=("$1"); shift ;;
-		*) echo "usage: $0 [--ceiling <K> <R%> | --agents | --reviews] [--since <date>] [--until <date>] [<run id>...]" \
+		*) echo "usage: $0 [--ceiling <K> <R%> | --agents | --reviews | --issues] [--since <date>] [--until <date>] [<run id>...]" \
 			"| --session <id> [--until <date>] | --context [--session <id>] [--since <date>] [--until <date>]" >&2
 			exit 2 ;;
 	esac
@@ -183,7 +190,7 @@ printf '%s\0' "${files[@]}" | xargs -0 awk 'FNR == 1 { print "\036" FILENAME } 1
 			["R", .runId, (.workflowName // "-"), (.status // "-"),
 			 (.startTime // 0), (.args.github? // "-"), ((.result | objects | .pr | numbers) // 0), (.timestamp // ""),
 			 ($o.ready | if . == null then $none else . end), ($o.findings | arrays | length) // "-",
-			 ($o.fixups | arrays | length) // "-"]
+			 ($o.fixups | arrays | length) // "-", (.args.issue? // "-")]
 		elif .type == "result" and .agentId then ["J", .agentId]
 		elif .timestamp == null then empty
 		elif .type == "assistant" then
@@ -409,6 +416,14 @@ function agents(q,  a, at, latest, end, start, c, class, held, sum, i, order) {
 		attemptrow(c, "total", "", "", "", sum[c, 1], sum[c, 2], sum[c, 3], sum[c, 4], sum[c, 5], sum[c, 6])
 }
 
+# what the runs of each issue of ISSUE cost, one tab separated line an issue
+function issues(  i) {
+	PROCINFO["sorted_in"] = "@ind_str_asc"
+	for (i in ISSUE) printf "%s\t%d\t%d\t%.2f\n", i, ISSUE[i], ITOK[i], IUSD[i]
+	fflush()
+	if (length(UN)) printf "unpriced, weighed as nothing: %s\n", unpriced() > "/dev/stderr"
+}
+
 # the review runs of REV, then by repository and role, a run counting once for each role that took part in it
 function reviews(  q, f, p, n, k, z, took, runs, judged, yes, findings, fixups) {
 	PROCINFO["sorted_in"] = "@val_num_asc"
@@ -489,7 +504,7 @@ $1 == "M" {
 $1 == "R" && report != "" && $8 < ended[$2] { next }
 $1 == "R" {
 	workflow[$2] = $3; status[$2] = $4; started[$2] = $5; repo[$2] = $6; pr[$2] = $7
-	ended[$2] = $8; ready[$2] = $9; found[$2] = $10; fixed[$2] = $11; next
+	ended[$2] = $8; ready[$2] = $9; found[$2] = $10; fixed[$2] = $11; issue[$2] = $12; next
 }
 $1 == "J" { KEPT[run, $2]; next }
 $1 == "U" { if (agent != "") SEEN[agent] = $2; lastu = $2; ukind = $3; tries = 0; if (!requests && $4 != "") ceiling = $4; next }
@@ -517,7 +532,11 @@ END {
 		k = kindof(q); RUNS[k]++; DONE[k] += status[q] == "completed"
 		if (pr[q] > 0) { OPENED[k]++; PRS[repo[q]] = PRS[repo[q]] " #" pr[q] }
 		if (ready[q] ~ /^(true|false)$/ || workflow[q] == "review-pr" && ready[q] == "-") REV[q] = started[q]
+		if (repo[q] != "-" && issue[q] ~ /^[0-9]+$/) {
+			i = repo[q] "#" issue[q]; ISSUE[i]++; ITOK[i] += QIN[q] + QCW[q] + QCR[q] + QOUT[q]; IUSD[i] += QUSD[q]
+		}
 	}
+	if (report == "issues") { issues(); exit }
 	if (report == "reviews") { reviews(); exit }
 	n = split(only, list, " ")
 	for (i = 1; i <= n; i++) {

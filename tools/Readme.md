@@ -305,7 +305,10 @@ runs, it prints under each run's line a row for each of its agents, with its lab
 requests, tokens by kind and their weight, and whether the last attempt of the run ran it, took its result
 from the journal (`replayed`) or paid it again (`lost`), with a total of each where a run holds more than one.
 Given `--reviews`, it prints instead the outcome of each review run of the window, whether it returned ready
-and how many findings and fixups it had, and their sums by repository and role. Given `--session`, it
+and how many findings and fixups it had, and their sums by repository and role. Given `--issues`, it
+prints instead one tab separated line for each issue that a run of the window names in its args, `github`
+and `issue`: the issue, the count of its runs, their tokens and their weight. That cost is of the agents
+of the runs, and not of the session that launched them, and `triage.sh --estimates` reads it. Given `--session`, it
 prints instead the header of a session's spend: its tokens since the start of the project's week,
 its own thread apart from the runs it launched, over the sessions its `/clear`s chain, beside the share of
 the week's ceiling and of the week gone, read from the keys `week` and `cap` of `.agents/harness.conf`,
@@ -334,6 +337,7 @@ bash tools/usage.sh --since 2026-11-27    # every run and session since that day
 bash tools/usage.sh wf_fe988b09-8b6       # a run, its line first
 bash tools/usage.sh --agents wf_fe988b09-8b6              # what each agent of the run cost, and in which attempt
 bash tools/usage.sh --reviews --since 2026-12-11          # how the reviews of the window went
+bash tools/usage.sh --issues --since 2026-12-11           # what each issue cost in the window
 bash tools/usage.sh --session "$id"       # the session's spend this week, against the ceiling
 bash tools/usage.sh --context --session "$id" --since 2026-12-11   # what its requests read since that day
 ```
