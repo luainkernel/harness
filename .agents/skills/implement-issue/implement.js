@@ -302,7 +302,8 @@ ${PACKET}
    runs the test and the cases it should fail: the build plants each after one reload and runs that whole
    suite, never the test alone. A requirement no case of the suite can fail on is said in your notes, and
    not proved by a case of something else. Your answer's cases names each case the change adds or changes,
-   as the test prints it, with its suite.
+   as the test prints it, with its suite and the requirement of the issue it proves. A scenario no
+   requirement asks for is not written: it goes in findings_left.
 5. Run "Before opening a pull request" with the pr-prep skill, which you read at
    \`${HARNESS}.agents/skills/pr-prep/SKILL.md\`, except what needs the host: the suite and
    the examples run once, after the review, in an agent of their own, and a failure comes back to a fix.
@@ -506,7 +507,8 @@ const IMPLEMENTED = {
     defects: DEFECTS,
     cases: { type: 'array', items: { type: 'object', properties: {
       suite: { type: 'string' }, case: { type: 'string', description: 'as the test prints it' },
-    }, required: ['suite', 'case'] } },
+      requirement: { type: 'string', description: 'the requirement of the issue the case proves, or that made the change adjust it, quoted; empty where none does' },
+    }, required: ['suite', 'case', 'requirement'] } },
     title: { type: 'string', description: 'the pull request title, which title.sh passes' },
     body: { type: 'string', description: 'the pull request body, which pr-body.sh passes' },
     fit: FIT,
@@ -646,16 +648,20 @@ const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : ''),
   label: `implement:${a.issue}`, phase: 'Implement', agentType: 'harness-implementer', schema: IMPLEMENTED, ...implementer,
 })
 
+// a case that names no requirement is a scenario past the issue, which no review runs over
+const past = (implemented?.cases || []).filter(c => !c.requirement).map(c => `${c.suite}: ${c.case}`)
+const stray = past.length ? `no requirement of #${a.issue} asks for the cases ${past.join('; ')}` : ''
+
 // the implementer alone: no review, build, pull request or filing, so the session reads what it leaves
 if (inline) {
-  const why = implemented ? 'inline: the implementer alone ran' : 'no review: the implementer died'
+  const why = implemented ? `inline: ${stray || 'the implementer alone ran'}` : 'no review: the implementer died'
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
   return { issue: a.issue, pr: 0, why, implemented }
 }
 
 let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
 const fixes = [], reruns = []
-if (implemented?.branch && a.push !== false) {
+if (implemented?.branch && a.push !== false && !stray) {
   try {
     review = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head: implemented.head, comments: implemented.comments }))
   } catch (e) {
@@ -720,7 +726,7 @@ if (implemented?.branch && a.push !== false) {
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
 } else
   why = !implemented ? 'no review: the implementer died' : !implemented.branch ? 'no review: the issue closes with no change'
-    : 'no review: the session pushes the branch'
+    : `no review: ${stray || 'the session pushes the branch'}`
 if (why)
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
 
