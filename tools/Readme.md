@@ -114,6 +114,21 @@ implement-issue skill runs it before each launch; the commits are read, not obey
 GH_TOKEN=... bash tools/issue-since.sh 2131    # names 097d27e13, which added the case the issue asks for
 ```
 
+## issue-start.sh
+
+Takes an issue as a session starts its work, by a run or by hand, and prints a line for each thing it
+did or left. It assigns an issue nobody holds, to the account of `gh` or to the login given, and reads
+the assignees back. An issue that only others hold gets no write, until the login given names a holder.
+It moves the card of the issue, and that of its open parent, to `In Progress` on each open board that
+holds them. An open issue that no open board holds is added to the board of the `board` key first; a
+parent is added to none. A card it leaves gets a line that says why. It exits 1 where the issue is not
+taken, and 4 where GitHub refused a read or a write of a board, which does not hold a launch.
+
+```sh
+GH_TOKEN=... bash tools/issue-start.sh 753             # #753: assigned to <account>, #753: In Progress on board ...
+GH_TOKEN=... bash tools/issue-start.sh 753 <login>     # the login to assign, or the holder of an issue others hold
+```
+
 ## mounts.sh
 
 Lists each repository that mounts the harness or a layer of it, the checkout's own, or the layer's where
