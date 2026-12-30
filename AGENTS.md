@@ -69,8 +69,8 @@ launch.
 
 Sessions reach one another by message, never by a text the maintainer pastes. A finding, a request or a
 hand-off is an issue of the repository that owns the work, or a comment on the one that covers it, which
-the message names: who takes it assigns it and comments `taken`, its pull request closes it, and the
-sender reads its state there. A message is answered at its `from`.
+the message names: who takes it runs `tools/issue-start.sh` and comments `taken`, its pull request closes
+it, and the sender reads its state there. A message is answered at its `from`.
 
 ## Rules by path
 

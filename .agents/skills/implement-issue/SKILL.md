@@ -23,9 +23,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   answers closes with that commit named, and no agent is launched on it; one a workflow filed that a
   groomer's `decline` shows answered, or its premise false, closes the same way, with the trace as its
   comment and no decision brought to the maintainer.
-- An issue is launched assigned: one nobody holds is assigned first, to the account the session writes with
-  or to whom the project's own rule names, and one another account holds is a decision brought to the
-  maintainer, whose order goes in `assigned` (`tools/checks/workflow-effort-guard.sh`).
+- An issue is launched assigned and moved: before the launch `tools/issue-start.sh <N>` assigns one nobody
+  holds, to the account the session writes with, or to whom the project's own rule names, given as its
+  second argument, and moves its cards. One another account holds is a decision brought to the maintainer,
+  whose order goes in `assigned` (`tools/checks/workflow-effort-guard.sh`).
 - `notes` carries what only the session knows: what the maintainer asked for, what was already traced,
   what the issue leaves out. A rule pasted there is a copy of AGENTS.md its next change does not reach.
   The API the maintainer settled after filing goes into the issue, under an `Update:` line, before the

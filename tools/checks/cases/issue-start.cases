@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repositories issue-start.fixture.sh writes, whose gh comes first; each case reads the exit status and,
+# through lines.sh, the text EXPECT names, with the writes GitHub took after it, and reads status 9 where either
+# differs
+# env: PATH=../stub:/usr/local/bin:/usr/bin:/bin
+# env: BASH_ENV=../lines.sh
+# args
+
+# nobody holds the issue: it is assigned, added to the board of the key board, and moved there
+# cwd: org
+# env: EXPECT=#1: assigned to me\n#1: no open board that this credential reads holds it\n#1: added to board an-org/1\n#1: In Progress on board an-org/1\nwrote: assign 1 to me\nwrote: add I1 to P1\nwrote: set added of P1, field F1, to wip1
+silent	1
+
+# a project that names no board keeps working, and says that none is configured
+# cwd: none
+# env: EXPECT=#1: assigned to me\n#1: no open board that this credential reads holds it\n#1: no board is configured: the key board of .agents/harness.conf names one, as <owner>/<number>\nwrote: assign 1 to me
+silent	1
+
+# GitHub drops the login, which the read back shows
+# env: EXPECT=issue-start: an-org/project#1 did not read back as assigned to ghost: GitHub refuses, or drops with no error, a login that cannot be assigned\nwrote: assign 1 to ghost
+status 1	1 ghost
+
+# the account holds it
+# cwd: org
+# env: EXPECT=#2: held by me, so nobody is assigned\n#2: In Progress on board an-org/1\nwrote: set i1 of P1, field F1, to wip1
+silent	2
+
+# others hold it: nothing is written, until the caller names a holder
+# env: EXPECT=issue-start: an-org/project#3 is held by other third, so nothing was written: bring it to the maintainer, and on his order name the holder, bash tools/issue-start.sh 3 <holder>
+status 1	3
+status 1	3 fourth
+# env: EXPECT=#3: held by other third, so nobody is assigned\n#3: In Progress on board an-org/1\nwrote: set i1 of P1, field F1, to wip1
+silent	3 third
+
+# GitHub does not say who holds it
+# env: EXPECT=gh: HTTP 502\nissue-start: GitHub did not answer who holds an-org/project#99, so nothing was written
+status 1	99
+
+# the card moves on each open board that holds the issue, also on board 2, which spells the option In progress
+# env: EXPECT=#5: held by me, so nobody is assigned\n#5: In Progress on board an-org/1\n#5: In Progress on board an-org/2\nwrote: set i1 of P1, field F1, to wip1\nwrote: set i2 of P2, field F2, to wip2
+silent	5
+
+# what stays as it is, a line saying why
+# env: EXPECT=#6: held by me, so nobody is assigned\n#6: left on board an-org/2: already In Progress
+silent	6
+# env: EXPECT=#7: held by me, so nobody is assigned\n#7: left on board an-org/3: it has no Status field\n#7: left on board an-org/4: it has no option In Progress
+silent	7
+# env: EXPECT=#8: held by me, so nobody is assigned\n#8: left on board an-org/1: the card is archived\n#8: left on board an-org/5: the board is closed
+silent	8
+# env: EXPECT=#13: held by me, so nobody is assigned\n#13: closed, so its cards stay
+silent	13
+
+# a card on a closed board does not hold it, so the board of the key board takes it, where that one is open
+# env: EXPECT=#9: held by me, so nobody is assigned\n#9: left on board an-org/5: the board is closed\n#9: no open board that this credential reads holds it\n#9: added to board an-org/1\n#9: In Progress on board an-org/1\nwrote: add I9 to P1\nwrote: set added of P1, field F1, to wip1
+silent	9
+# cwd: shut
+# env: EXPECT=#9: held by me, so nobody is assigned\n#9: left on board an-org/5: the board is closed\n#9: no open board that this credential reads holds it\n#9: board an-org/5 is closed, so it is not added
+silent	9
+
+# the open parent moves, in this repository or another, and a closed one does not
+# cwd: org
+# env: EXPECT=#10: held by me, so nobody is assigned\n#10: In Progress on board an-org/1\n#90: In Progress on board an-org/1\nwrote: set i1 of P1, field F1, to wip1\nwrote: set i90 of P1, field F1, to wip1
+silent	10
+# env: EXPECT=#16: held by me, so nobody is assigned\n#16: In Progress on board an-org/1\nan-org/epics#94: In Progress on board an-org/2\nwrote: set i1 of P1, field F1, to wip1\nwrote: set i94 of P2, field F2, to wip2
+silent	16
+# env: EXPECT=#11: held by me, so nobody is assigned\n#11: In Progress on board an-org/1\n#91: closed, so its cards stay\nwrote: set i1 of P1, field F1, to wip1
+silent	11
+
+# a parent is added to no board
+# env: EXPECT=#12: held by me, so nobody is assigned\n#12: In Progress on board an-org/1\nan-org/epics#92: no open board that this credential reads holds it\nwrote: set i1 of P1, field F1, to wip1
+silent	12
+
+# what GitHub refuses on a board is named, the rest is done, and the status tells it
+# env: EXPECT=#14: held by me, so nobody is assigned\ngh: Resource not accessible by personal access token\nissue-start: GitHub refused to move #14 on board an-org/1\n#14: In Progress on board an-org/2\nwrote: set i2 of P2, field F2, to wip2
+status 4	14
+# env: EXPECT=#15: held by me, so nobody is assigned\n#15: no open board that this credential reads holds it\ngh: Resource not accessible by personal access token\nissue-start: GitHub refused to add #15 to board an-org/1\n#90: In Progress on board an-org/1\nwrote: set i90 of P1, field F1, to wip1
+status 4	15
+# cwd: unread
+# env: EXPECT=#9: held by me, so nobody is assigned\n#9: left on board an-org/5: the board is closed\n#9: no open board that this credential reads holds it\nissue-start: board an-org/7: the credential cannot read it; a classic token needs the project scope
+status 4	9
+
+# a classic token with no project scope reads no card: a project that names no board needs none
+# env: SCOPE=noscope
+# cwd: none
+# env: EXPECT=#2: held by me, so nobody is assigned\ngh: Your token has not been granted the required scopes\n#2: no board is configured, and this credential reads none
+silent	2
+# cwd: org
+# env: EXPECT=#2: held by me, so nobody is assigned\ngh: Your token has not been granted the required scopes\nissue-start: GitHub did not answer the boards of an-org/project#2
+status 4	2
+
+# GitHub does not answer about the cards
+# env: SCOPE=offline
+# cwd: none
+# env: EXPECT=#2: held by me, so nobody is assigned\ngh: error connecting to api.github.com\nissue-start: GitHub did not answer the boards of an-org/project#2
+status 4	2
+
+# a wrong call
+# env: SCOPE=
+# env: EXPECT=usage: bash tools/issue-start.sh <issue> [<login>]
+status 2	
+status 2	#2
+status 2	2 me more
+
