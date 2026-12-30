@@ -50,3 +50,7 @@ of `tools/checks.md`, and says the rest in that header.
   the pr-prep skill runs its cases again before it merges, as the header of `body-read.sh` says.
 * A check or a rule that lands is run that day over the open pull requests it reaches, and each one it names
   gets a fixup or a reason.
+
+A move of the harness that changes nothing else the host reads is neither built nor tested: `merge-guard.sh`
+merges its pull request on the runs of the project's `checks.yml`, and a project's workflows that build or run
+its suite ignore it, on a pull request and on the push to the default branch.

@@ -2874,12 +2874,14 @@ gh_added() {
 			(.status == "renamed" and (.previous_filename | read | not)))) | "\(.sha) \(.filename)"'
 }
 
-# whether the commit <sha> of the repository <repo> has workflow runs and passed every one, exiting 2 where
-# it has none and 3 where GitHub does not answer for them, asked with GH_TOKEN. The workflow runs and not
-# the check runs: a fine-grained token reads no check run, and a run its concurrency group holds has none yet
+# whether the commit <sha> of the repository <repo> has workflow runs and passed every one, those of the
+# workflow <file> alone where one is given, exiting 2 where it has none and 3 where GitHub does not answer for
+# them, asked with GH_TOKEN. The workflow runs and not the check runs: a fine-grained token reads no check run,
+# and a run its concurrency group holds has none yet
 gh_passed() {
 	local checks
-	checks=$(gh api "repos/$1/actions/runs?head_sha=$2&per_page=100" --jq '.workflow_runs[] | .conclusion // "pending"' 2> /dev/null) ||
+	checks=$(gh api "repos/$1/actions/${3:+workflows/$3/}runs?head_sha=$2&per_page=100" \
+		--jq '.workflow_runs[] | .conclusion // "pending"' 2> /dev/null) ||
 		return 3
 	[ -n "$checks" ] || return 2
 	! printf '%s\n' "$checks" | grep -vqxE 'success|skipped|neutral'
