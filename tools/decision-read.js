@@ -20,9 +20,9 @@ export const meta = {
 const READ_OUT = { type: 'object', properties: {
   reasons: { type: 'array', description: 'one entry for each gain an over line claims and each claim of the ❗ line', items: { type: 'object', properties: {
     line: { type: 'string', enum: ['❗', ...'BCDEFGHIJKLMNOPQRSTUVWXYZ'], description: 'the letter of the option the gain is claimed over, or ❗' },
-    claim: { type: 'string' },
+    claim: { type: 'string', description: 'in the language of the item: who decides may be shown it' },
     searched: { type: 'string' },
-    found: { type: 'string', description: 'what was found, with its path and line, issue or comment' },
+    found: { type: 'string', description: 'what was found, with its path and line, issue or comment, in the language of the item' },
     word: { type: 'string', enum: ['holds', 'given', 'kept', 'false'] },
   }, required: ['line', 'claim', 'searched', 'found', 'word'] } },
   settled: { type: 'array', description: 'each earlier answer or rule that settles the question the item asks, so that nothing is left to ask; one that does not settle it is not listed, and the array is empty where none does', items: { type: 'object', properties: {

@@ -1186,20 +1186,70 @@ over C: a reply with no decision opens no file.
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: no reader has read this item as it stands: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
+<session>/decisions-items.txt:1: D20: no reader has read this decision: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
 exit 1
 $ decisions-render.sh <session>, in a session
 exit 0
 1
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: no reader has read this item as it stands: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
+<session>/decisions-items.txt:1: D20: its question, its options or an `over` line changed after its read, so it is read once more: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
 exit 1
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: the reader refutes it, so it goes back to you and not to the maintainer:
+<session>/decisions-items.txt:1: D20: the reader refutes it:
 <session>/decisions-items.txt:1: D20:   no gain holds over B
 <session>/decisions-items.txt:1: D20:     given: num turno (tools/decisions-render.sh:42)
-<session>/decisions-items.txt:1: D20: check what it says, fix the item, or, where the reader is wrong, add under it `checked <letter or ❗>: <what you checked, with its path and line>`, and read it again
+<session>/decisions-items.txt:1: D20: check what it says and add under the item `checked <letter or ❗>: <what you checked, with its path and line>`, which goes to the maintainer beside the objection and asks no other read
 exit 1
 $ decisions-render.sh <session>, in a session
 exit 0
 1
+D20. Lê o arquivo uma vez?
+==============================================================================
+
+   📌 o script lê os itens
+
+   ❗ cada leitura custa um turno
+
+   🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu;
+      a árvore tem um chamador e nenhum consumidor conhecido a usa
+
+   A) Sim.
+
+   B) Não.
+
+   Recomendo D20A, porque sobre B a sessão lê o arquivo em um turno.
+
+   Objeção do leitor, que fica de pé:
+   - nenhum ganho se sustenta sobre B
+     - já dado: num turno (tools/decisions-render.sh:42)
+
+   Resposta da sessão: B: o turno é o único que lê o arquivo,
+      tools/decisions-render.sh:42
+D20. Lê o arquivo uma vez?
+==============================================================================
+
+   📌 o script lê os itens
+
+   ❗ cada leitura custa um turno
+
+   🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu;
+      a árvore tem um chamador e nenhum consumidor conhecido a usa
+
+   A) Sim.
+
+   B) Não.
+
+   Recommendation: D20A, because over B a sessão lê o arquivo em um turno.
+
+   The reader's objection, which stands:
+   - no gain holds over B
+     - given: num turno (tools/decisions-render.sh:42)
+
+   The session's answer: B: o turno é o único que lê o arquivo,
+      tools/decisions-render.sh:42
+$ decisions-render.sh <session>, in a session
+exit 0
+1
+$ decisions-render.sh <session>, answered
+exit 0
+reads left: 0

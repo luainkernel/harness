@@ -268,7 +268,8 @@ line `Recomendo D<n>A, porque sobre B ...`, whose ID and letter are the item's, 
 that carries `answered: <the answer>` moves, with its answer, to `decisions-respondidas.txt` in the same
 directory and out of the items. An item that breaks the layout is named and nothing is written, and so is one
 `tools/checks/decision.sh` names, which the script runs over the 🔎 line, the options and the
-recommendation it would write, an item no reader passed as it stands among them.
+recommendation it would write, an item no reader read among them. A decision whose reader left an objection
+is written with it and with the session's answer, the item's `checked` line, under its recommendation.
 It writes `decisions.sum` beside `decisions.txt`, the sums of that file and of its items, which
 `tools/checks/session-files.sh` reads to name a `decisions.txt` written by hand.
 What the script writes around the items is in Portuguese, or in English where the machine's environment sets
@@ -283,7 +284,9 @@ bash tools/decisions-render.sh /tmp/session-harness    # writes /tmp/session-har
 
 Gathers what the reader of a decision reads before the decision reaches the maintainer: the item of
 `decisions-items.txt` as it stands and what GitHub says of it, in `read/` under the session's directory, and
-prints the launch of `decision-read.js`, which runs one `harness-decision-reader` agent a decision. The script
+prints the launch of `decision-read.js`, which runs one `harness-decision-reader` agent a decision. It writes
+no packet of a decision that is not due one: a decision is read once, and once more only where its question,
+its options or an `over` line changed. The script
 runs `gh`, so it wants the session's token; the header of `decision-read.sh` says what it reads of the answer.
 
 ```sh

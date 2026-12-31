@@ -13,11 +13,12 @@
 # the answers their bodies hold; the open pull requests with the files each changes; and each comment that
 # holds an answer of the maintainer's, "D<n> answered" or an `Update:`. Then prints the call that launches
 # the reader over them. Exits 1, writing nothing of a decision, where GitHub does not answer: what was not
-# searched is not said to be.
+# searched is not said to be; and where no read of it is due (decision-read.sh).
 #
 # Usage: GH_TOKEN=... bash tools/decision-packet.sh <directory> <ID>[,<ID>...] [<checkout>...]   (default: this one)
 
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
+. "$(dirname "$(readlink -f "$0")")/checks/reader-runs.sh"
 
 tools=$(dirname "$(readlink -f "$0")")
 dir=${1%/}
@@ -106,7 +107,9 @@ packets=()
 for id in $ids; do
 	text=$(bash "$tools/checks/decision-read.sh" --item "$dir/decisions-items.txt" "$id")
 	[ -n "$text" ] || { echo "decision-packet: no item $id in $dir/decisions-items.txt" >&2; exit 1; }
-	packet=$dir/read/$id-$(printf '%s\n' "$text" | sha256sum | cut -c1-16)
+	why=$(bash "$tools/checks/decision-read.sh" --due "$dir/decisions-items.txt" "$(session_transcript)" "$id") ||
+		{ echo "decision-packet: $why" >&2; exit 1; }
+	packet=$dir/read/$id-$(bash "$tools/checks/decision-read.sh" --sum "$dir/decisions-items.txt" "$id")
 	github "$text" > "$tmp/github" ||
 		{ echo "decision-packet: GitHub did not answer, so $id has no packet: run it again when it does" >&2; exit 1; }
 	mv "$tmp/github" "$packet.github.md"
