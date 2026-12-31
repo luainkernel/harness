@@ -128,21 +128,22 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   false the session pushes and launches `review.js` over the branch, with the result's `groomed.update` as
   `update` where a groomer ran, since no issue carries it, and the prototype, where one is named, in `notes`, and
   where `gh` is false it opens the pull request and files what the agents could not.
-- `findings_left` is what the run leaves as issues, and the hand-back carries its entries prepared, skipped,
+- `findings_left` is what the run leaves as issues, and the hand-back carries its entries posted, skipped,
   refuted and unfiled, since a wrong skip leaves a finding no issue holds.
-- The run's agents write nothing to GitHub but the pull request: the auto mode classifier refuses a
-  workflow agent's write. The run returns `writes`, which the session posts in
-  order as soon as it returns, without asking (AGENTS.md, *Deciding what to change*), each read back
-  from GitHub: `label`, the `workflow-reviewed` label on the
-  pull request, and the `complexity:` label `bash tools/complexity.sh --set <N>` writes where the project
-  keeps that convention; `append`, the file as a comment on the issue, and the higher of the issue's severity
-  label and the entry's; `create`, an issue with the title, the file as its body and
-  `severity: <severity>`, linked as `issues.md` of the pr-prep skill says where it names an epic or a wait,
-  posted with `-R <repository>` of the layer that holds the file where it is about a file under a harness
-  mount, which `pr-body-guard.sh` refuses to post to the project; `comment`, the text as a comment on the pull
-  request, one with each requirement the review held it to with its verdict, the matrix and the line each case
-  of the change printed with the kernel it ran on, and one with each text of `unclear`, for whoever merges: the
-  pull request's reader, the issue's author among them, reads none of it in the hand-back.
+- The run posts its writes to GitHub itself, one agent for all of them, after the pull request and the filing,
+  and `posted` names each with the number it landed on. A write is a `label`, the `workflow-reviewed` label on
+  the pull request, and the `complexity:` one where the project keeps that convention; an `append`, the file as
+  a comment on the issue, which keeps the higher of its severity label and the entry's; a `create`, an issue
+  with the title, the file as its body and `severity: <severity>`, linked as `issues.md` of the pr-prep skill
+  says where it names an epic or a wait, in the repository of the layer that holds the file where it is about a
+  file under a harness mount; or a `comment` on the pull request, one with each requirement the review held it
+  to with its verdict, the matrix and the line each case of the change printed with the kernel it ran on, and one
+  with each text of `unclear`, for whoever merges: the pull request's reader, the issue's author among them,
+  reads none of it in the hand-back.
+- What GitHub, the auto mode classifier or a guard refused stays in `writes`, each with its `refusal`, and the
+  session posts it as soon as the run returns, without asking (AGENTS.md, *Deciding what to change*), each read
+  back from GitHub. One that carries a `number` landed in part, and only what its refusal names is left; where the
+  refusal says the agent answered nothing, the session reads GitHub before it posts.
 - The session watches a run with `tools/workflow-watch.sh <run id>` as a Monitor's command, which names
   the agent a quiet run waits on and the last entry of its log. A dead run is resumed as the review-pr
   card says, from `journal.jsonl` and `resumeFromRunId`, after `bash tools/resume-run.sh <run id>`; the
