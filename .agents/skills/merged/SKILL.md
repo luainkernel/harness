@@ -77,7 +77,10 @@ A pull request the maintainer reviewed and approved in his own words (`CONVENTIO
 commits*) merges through the `merge` route, in the session he wrote them in or any after it. A GitHub
 approval is not that word: one posted at his order says nothing of the merge, and a pull request of his own
 account can carry none. Its fixups are folded, `git rebase -i --autosquash`, into a head whose tree is the one
-he read, the messages re-read against it, and it waits for no CI and runs no suite:
+he read, the messages re-read against it, and it waits for no CI and runs no suite, unless the default branch
+changed a file it changes too, a Markdown file aside, since a head it had from its opening on
+forked from it. A head still behind that change `merge-guard.sh` refuses, as of any pull request: the branch moves
+onto the default branch, and merges once its CI passed on the moved head, whenever he typed the approval.
 
     bash <write.sh> merge <owner>/<repo> <N> <head> <file that holds the token>
 

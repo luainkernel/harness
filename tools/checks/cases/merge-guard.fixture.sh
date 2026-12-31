@@ -457,6 +457,7 @@ case "$*" in
 	*/pulls/88/files*) echo lib/README.md ;;
 	*/pulls/89/files*) echo Makefile ;;
 	*/pulls/96/files*) echo tools/checks/cases.sh ;;
+	*/compare/*...master\ --jq\ *files*) ;;
 	*/pulls/97/files*) printf 'tests/unit/check.sh\ntools/checks/cases.sh\n' ;;
 	*/pulls/98/files*) printf '%s\n' '[{"status": "renamed", "filename": "tests/unit/cases.sh", "previous_filename": "tools/checks/cases.sh"}]' | comments "$@" ;;
 	*/pulls/99/files*) echo AGENTS.md ;;
@@ -502,7 +503,7 @@ sed -i "s#@DIR@#$PWD/tars#" stub/gh && chmod +x stub/gh
 
 # what the cases of the maintainer's approval read, of example/approved: a gh on approvals/ that answers from the
 # files under answers/, and the transcripts Claude Code keeps, under claude/
-mkdir -p approvals answers/diffs claude/projects/p twin/.agents nowhere || exit 1
+mkdir -p approvals answers/diffs answers/files claude/projects/p twin/.agents nowhere || exit 1
 # the checkouts he types in: two of example/approved, of which twin reads example/twin too, and one of another
 for checkout in own:approved twin:approved other:other; do
 	git init -q "${checkout%:*}" &&
@@ -520,16 +521,30 @@ pushed() {
 	[ "$2" = "$3" ] || moved="{\"timestamp\": \"2026-12-23T00:00:00Z\", \"after\": \"$3\"},"
 	answer "$1" activity "[$moved {\"timestamp\": \"2026-12-20T00:00:00Z\", \"after\": \"$2\"}]"
 }
+# <number> [<day and hour> <head>]...: the pushes GitHub records of its branch in December 2026, newest first
+recorded() {
+	local n=$1
+	shift
+	answer "$n" activity "$(printf '%s %s\n' "$@" |
+		jq -Rnc '[inputs / " " | {timestamp: "2026-12-\(.[0]):00:00Z", after: .[1]}]')"
+}
 # <base> <head> <line of the patch> [<blob> [<line number>]]: the diff GitHub answers for <base>...<head>
 diffed() {
 	printf 'diff --git a/x b/x\nindex %s..2 100644\n--- a/x\n+++ b/x\n@@ -%s +%s @@ f\n-a\n+%s\n' \
 		"${4:-1}" "${5:-1}" "${5:-1}" "$3" > "answers/diffs/$1...$2"
 }
-# <number> [<head before>]: a pull request opened on master on 2026-12-01, its one patch at both its heads
+# <base> <head> <file>...: the files GitHub lists of <base>...<head>, each <file> a name or, renamed, <old>:<new>;
+# a comparison with no answer under answers/files/ lists none
+changes() {
+	local pair=$1...$2
+	shift 2
+	printf '%s\n' "$@" | jq -Rnc '{files: [inputs / ":" | {filename: last} +
+		if length > 1 then {previous_filename: first} else {} end]}' > "answers/files/$pair.json"
+}
+# <number> [<head before>] [<head>]: a pull request opened on master on 2026-12-20, its one patch at both its heads
 pull() {
-	local head
-	head=$(head_of "$1")
-	answer "$1" pull "{\"state\": \"open\", \"created_at\": \"2026-12-01T00:00:00Z\", \"base\": {\"ref\": \"master\"},
+	local head=${3:-$(head_of "$1")}
+	answer "$1" pull "{\"state\": \"open\", \"created_at\": \"2026-12-20T00:00:00Z\", \"base\": {\"ref\": \"master\"},
 		\"user\": {\"login\": \"cases\"}, \"head\": {\"sha\": \"$head\", \"ref\": \"b$1\", \"repo\": {\"full_name\": \"example/approved\"}}}"
 	pushed "$1" "${2:-$head}" "$head"
 	diffed master "$head" b
@@ -614,6 +629,106 @@ pull 524
 said 524 '524 aprovado'
 answer 524 activity '[]'
 
+# #541, which no message approves, and master both changed lib/x.c since its head forked, and #542 changes the one
+# master renamed since
+for n in 541 542; do
+	pull $n
+done
+said 542 '542 aprovado'
+for n in 541 542; do
+	changes master "$(head_of $n)" lib/x.c
+done
+changes "$(head_of 541)" master lib/x.c
+changes "$(head_of 542)" master lib/x.c:lib/z.c
+# #551, approved while stacked on parent as #508, changes none of the files of parent, which the trunk has since
+old=a$(head_of 551 | cut -c 2-)
+pull 551 $old
+said 551 '551 aprovado'
+answer 551 timeline '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": [{"createdAt": "2026-12-22T00:00:00Z", "was": "parent"}]}}}}}'
+diffed p1 $old b
+diffed master $old 'the parent and b'
+changes master "$(head_of 551)" lib/y.c
+changes master $old lib/x.c lib/y.c
+changes $old master lib/x.c
+# #2936 is luainkernel/lunatik#2936 as it merged: approved at its head before a fold, with the files that it and master
+# had each changed since it forked, and the CI of the folded head passed
+folded=34579a3a83b6a9b4eba70f3a580f4321db4fcb48 unfolded=41c642b7a3176436125cb14f9bafc816ad214a4a
+pull 2936 $unfolded $folded
+said 2936 '2936 aprovado'
+answer 345 runs '{"workflow_runs": [{"conclusion": "success"}]}'
+for head in $unfolded $folded; do
+	changes master $head Makefile bin/lunatik bin/modules.lua doc/guide/02-running-scripts.md tests/README.md \
+		tests/cli/run.sh tests/cli/unload.sh tests/control/status.sh tests/luaebpf/hold.bpf.lua \
+		tests/luaebpf/release.sh tests/luaebpf/run.sh
+	changes $head master .agents/harness.conf .agents/rules/tree.md .github/workflows/build.yaml \
+		.github/workflows/doc.yml .github/workflows/test.yml .gitmodules AGENTS.md Makefile autogen/specs.lua \
+		bin/links.lua bin/lunatik crater doc/guide/02-running-scripts.md examples/gesture/README.md lib/luahid.c \
+		lib/luanetlink.c luaebpf tests/README.md tests/cli/verbs.sh tests/crypto/irqsoff.c tests/crypto/irqsoff.lua \
+		tests/crypto/irqsoff.sh tests/crypto/run.sh tests/device/closing.lua tests/device/closing.sh \
+		tests/device/run.sh tests/device/waiting.sh tests/hid/hardirq.lua tests/hid/hardirq.sh tests/hid/run.sh \
+		tests/hid/transport.c tests/lib.sh tests/linux/constants.lua tests/linux/run.sh tests/luaebpf/stop.sh \
+		tests/luaebpf/undo.sh tests/runtime/close_irqs.sh tools/debian_kernel_postinst_lunatik.sh
+done
+# #543 and #544 were approved at a head whose file master has since changed, and moved onto it, the CI of #543's passing
+# and that of #544's failing
+for n in 543 544; do
+	old=a$(head_of $n | cut -c 2-)
+	pull $n $old
+	said $n "$n aprovado"
+	changes master "$(head_of $n)" lib/x.c
+	changes $old master lib/x.c
+done
+answer 543 runs '{"workflow_runs": [{"conclusion": "success"}]}'
+answer 544 runs '{"workflow_runs": [{"conclusion": "failure"}]}'
+# of the files #545 and master each changed, only documents are common to both, and #546, whose head moved since his
+# approval, has none in common with master
+pull 545
+said 545 '545 aprovado'
+changes master "$(head_of 545)" README.md tests/README.md lib/x.c
+changes "$(head_of 545)" master README.md tests/README.md lib/y.c
+pull 546 "a$(head_of 546 | cut -c 2-)"
+said 546 '546 aprovado'
+for head in "a$(head_of 546 | cut -c 2-)" "$(head_of 546)"; do
+	changes master "$head" lib/x.c
+	changes "$head" master lib/y.c
+done
+# what GitHub does not answer: the files master changed, #547, those the head did, #548, more of master's than the
+# 300 it lists, #549, and those master changed since a head #550 had forked
+for n in 547 548 549; do
+	pull $n
+	said $n "$n aprovado"
+done
+echo 'no answer' > "answers/files/$(head_of 547)...master.json"
+changes "$(head_of 548)" master lib/x.c
+echo 'no answer' > "answers/files/master...$(head_of 548).json"
+changes "$(head_of 549)" master $(printf 'lib/f%s.c ' $(seq 300))
+pull 550 "a$(head_of 550 | cut -c 2-)"
+said 550 '550 aprovado'
+echo 'no answer' > "answers/files/a$(head_of 550 | cut -c 2-)...master.json"
+# he approved #552 to #556 at the head each moved to. Master changed lib/x.c, which they change, since the head that
+# #552, #553 and #554 opened with forked, and the CI of the head they moved to failed, has no run and passed. It did not
+# since the head #555 opened with forked, but did since the next one pushed, which forked from an older master. GitHub
+# records no push of #556 as old as its opening
+for n in 552 553 554 555 556; do
+	pull $n
+	said $n "$n aprovado"
+	changes master "$(head_of $n)" lib/x.c
+	recorded $n 21T00 "$(head_of $n)" 20T00 "a$(head_of $n | cut -c 2-)"
+done
+for n in 552 553 554; do
+	changes "a$(head_of $n | cut -c 2-)" master lib/x.c
+done
+recorded 555 21T00 "$(head_of 555)" 20T06 "b$(head_of 555 | cut -c 2-)" 20T00 "a$(head_of 555 | cut -c 2-)"
+changes "b$(head_of 555 | cut -c 2-)" master lib/x.c
+recorded 556 21T00 "$(head_of 556)"
+answer 552 runs '{"workflow_runs": [{"conclusion": "failure"}]}'
+answer 553 runs '{"workflow_runs": []}'
+answer 554 runs '{"workflow_runs": [{"conclusion": "success"}]}'
+# #557 and master both changed the script that builds the search index of a site, code though it sits under doc/
+pull 557
+changes master "$(head_of 557)" doc/style/search.lua
+changes "$(head_of 557)" master doc/style/search.lua
+
 cat > approvals/gh <<'STUB'
 #!/bin/bash
 filter= prev= ref= number=
@@ -649,7 +764,10 @@ case "$*" in
 		*) answered "activity-$ref.json" ;;
 		esac ;;
 	'api graphql '*) answered "timeline-$number.json" '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": []}}}}}' ;;
+	'api repos/example/approved/compare/'*' --jq '*) answered "files/${2##*/compare/}.json" '{"files": []}' ;;
 	'api repos/example/approved/compare/'*) cat "diffs/${2##*/compare/}" 2> /dev/null || absent ;;
+	'api repos/example/approved/actions/runs?head_sha='*) n=${2#*head_sha=} n=${n:0:3}
+		[ -e "runs-$n.json" ] || absent; answered "runs-$n.json" ;;
 	*) absent ;;
 esac
 STUB

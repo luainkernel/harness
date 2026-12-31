@@ -7,7 +7,10 @@
 # on the repository's default branch, every file of it, under its old name too, is the harness, a test,
 # documentation or a list of specs it only adds to, as the merged skill says which those are, its head
 # carries the agent-review status, it passed every workflow run, and none of its commits waits for a
-# squash, which the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). One
+# squash, which the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). It merges
+# none where the default branch changed, since the head forked from it, a file the head changes too, a
+# Markdown file aside (both_changed), which the maintainer's approval does not lift, and no
+# command merges two pull requests, since it judges each before any has merged. One
 # another account opened changes no file of the harness, and merges as the one command tools/write.sh
 # merge runs, which names the head judged, since its author may push before gh merges. With no such
 # status, one of the posting account's that changes the harness alone merges on a comment of that account
@@ -39,9 +42,10 @@
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
 # the credential the command carries, does not answer is such a pull request. One the maintainer approved passes
 # in place of the paths, the review and the CI, whatever its files (unapproved), as the one command
-# tools/write.sh merge runs. It blocks too a branch merge, a gh api write of repos/<owner>/<name>/merges, which
-# writes its base with no pull request, where the base is the
-# default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Those two spellings,
+# tools/write.sh merge runs; it still waits for the CI where the trunk changed, since a head the pull request had
+# from its opening on forked from it, a file the head changes too, documents aside as above. It blocks too a branch
+# merge, a gh api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is
+# the default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Those two spellings,
 # gh pr merge and the REST endpoints named with their repository, are the ones it judges, with no query string and
 # no --auto, and it blocks every other it knows of a merge: a write to another endpoint or gh command that names
 # one (merging, gh_merge), and a GraphQL call of a mutation that merges, or that queues or schedules a merge. Each
@@ -205,6 +209,30 @@ gated() {
 	[ -n "$gate" ] && naming "$@" | grep -qE -- "$gate"
 }
 
+# whether the CI of <head> of the pull request <number> of the repository <repo> passed, or, where it has no run,
+# a comment holds the line of its local gate
+passed() {
+	GH_TOKEN=$token gh_passed "$1" "$3" || { [ $? -eq 2 ] && gated "$1" "$2" "$login" "$3"; }
+}
+
+# the files of <repo> that <head> changed since it forked from <base>, a renamed one under its old name too; fails
+# where GitHub does not answer, or lists 300, the most it lists of a comparison, past which more may have changed
+changed() {
+	github "repos/$1/compare/$2...$3" --jq 'if (.files | length) >= 300 then error("truncated")
+		else .files[] | .filename, .previous_filename // empty end'
+}
+
+# the files of <repo>, on one line, that <head> changed since it forked from <trunk> and that <trunk> changed since
+# any of the heads <since>, a word each, default <head>, forked from it, Markdown files aside, which it takes no build
+# and no suite to read; fails where changed does
+both_changed() {
+	local theirs ours since
+	theirs=$(for since in ${4-$3}; do changed "$1" "$since" "$2" || exit; echo; done) || return 1
+	[ -n "$theirs" ] || return 0
+	ours=$(changed "$1" "$2" "$3") || return 1
+	grep -xF -f <(printf '%s\n' "$theirs") <<< "$ours" | grep -v '\.md$' | paste -sd ' ' -
+}
+
 # whether the pull request <number> of the repository <repo> carries the label harness
 labelled() {
 	github "repos/$1/issues/$2/labels" --jq '.[].name' | grep -qx harness
@@ -285,11 +313,19 @@ latest() {
 			select(.[2] | test($named)) | .[0] |= .[0:19] + "Z"] | max_by(.[0]) // empty | .[]'
 }
 
-# the head the branch <branch> of <repo> had at <time>, by the pushes and merges GitHub records of it, newest
-# first; not through github, which holds every page before it prints the first
-head_at() {
+# the head the branch <branch> of <repo> had at <time> and each one it had since, newest first, by the pushes and
+# merges GitHub records of it, failing where it records none that old; not through github, which holds every page
+# before it prints the first
+heads_since() {
 	GH_TOKEN=$token gh api -X GET "repos/$1/activity" -f ref="refs/heads/$2" -f per_page=100 --paginate \
-		--jq ".[] | select(.timestamp <= \"$3\") | .after" | head -n 1
+		--jq '.[] | "\(.timestamp) \(.after)"' |
+		awk -v since="$3" '{ print $2 } $1 <= since { found = 1; exit } END { exit !found }'
+}
+
+# the head <branch> of <repo> had at <time>
+head_at() {
+	local heads
+	heads=$(heads_since "$@") && printf '%s' "${heads##*$'\n'}"
 }
 
 # the patch <head> carries over <base> in <repo>, less what a rebase alone moves: the line numbers and, of a text
@@ -315,10 +351,12 @@ of_repo() {
 
 # why no message of the maintainer's approves #<number> of <repo> at <head>, to merge into <trunk>; nothing where
 # one does: the latest that names the number holds only approvals, one a line, each a pull request and aprovado,
-# aprovada or approved, and <head> carries the patch the pull request had when he typed it. A latest message that
-# holds any other word, as a condition or a withdrawal, approves nothing, not even what its other lines name
+# aprovada or approved, <head> carries the patch the pull request had when he typed it, and, where <trunk>
+# changed, since a head the pull request had from its opening on forked from it, a file <head> changes too, the CI
+# of <head> passed. A latest message that holds any other word, as a condition or a withdrawal, approves nothing, not
+# even what its other lines name
 unapproved() {
-	local said at cwd re line named qualifier family other when created closed source branch base approved now
+	local said at cwd re line named qualifier family other when created closed source branch base approved now heads both
 	said=$(latest "$2")
 	at=${said%%$'\n'*}
 	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
@@ -368,7 +406,13 @@ unapproved() {
 		{ echo "the lookup of the retargets of #$2 failed"; return; }
 	approved=$(patch_of "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")") &&
 		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
-	[ "$approved" = "$now" ] || echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"
+	[ "$approved" = "$now" ] || { echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"; return; }
+	# he may have approved <head> after it moved onto a <trunk> that changed its files too, which only its CI tests
+	passed "$1" "$2" "$3" && return
+	heads=$(heads_since "$source" "$branch" "$created") && both=$(both_changed "$1" "$4" "$3" "$heads") ||
+		{ echo "the lookup of the files $4 changed since #$2 opened failed, or one side lists 300, the most GitHub lists, and the CI of ${3:0:9} has not passed"; return; }
+	[ -z "$both" ] ||
+		echo "$4 changed since #$2 opened files it changes too, $both, and the CI of ${3:0:9} has not passed"
 }
 
 # the specs of the list on stdin, a Lua file that returns a list of tables of data: a line of the fields of each,
@@ -482,6 +526,7 @@ done <<< "$branches"
 
 checks=$(cd "$(dirname "$0")" && pwd)
 
+judged=
 while IFS= read -r merge; do
 	why=
 	repo=$(merged_into "$merge") ||
@@ -498,6 +543,9 @@ while IFS= read -r merge; do
 	# the merge of a project that replaces the convention, into a repository that replaces it too, is its own
 	# rule's past the status above
 	[ -z "$replacing" ] || ! project_value replaces <<< "$declared" | project_replaced merge || continue
+	# each merge of a command is judged before any runs, on a default branch those before it have yet to change
+	[ -z "$judged" ] || refuse "#$number merges after #$judged in one command, judged on a default branch #$judged has yet to change: merge one pull request a command"
+	judged=$number
 
 	if [ "$(printf '%s' "$merge" | awk '{ print $2 }')" = pr ]; then
 		printf '%s\n' "$merge" | grep -Eq -- ' (--rebase|-r)( |$)'
@@ -511,6 +559,10 @@ while IFS= read -r merge; do
 	[ -n "$subjects" ] || refuse "the lookup of the commits of #$number failed"
 	! printf '%s\n' "$subjects" | grep -qE '^(fixup|amend|squash)! ' ||
 		refuse "#$number carries a fixup!, amend! or squash! commit, which folds before the merge"
+	# two changes of one file, each passing on its own, may fail together
+	both=$(both_changed "$repo" "$trunk" "$head") || refuse "the lookup of the files #$number and $trunk changed failed, or one side lists 300, the most GitHub lists, which a branch moved onto $trunk clears"
+	[ -z "$both" ] ||
+		refuse "$trunk changed since #$number forked from it files it changes too, $both: move the branch onto $trunk and wait for its CI"
 
 	# his approval stands for the paths, the review and the CI, on the one command that names the head judged, so a
 	# push before gh merges fails it
@@ -574,7 +626,7 @@ while IFS= read -r merge; do
 		{ [ -n "$pin" ] && written "$repo" "$head" "$paths" "$base" "$mount" "$upstream" "$pin"; } ||
 			GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" || refuse "$unreviewed, nor a proof that names it"
 	fi
-	GH_TOKEN=$token gh_passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
+	passed "$repo" "$number" "$head" ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate $repo declares in a comment that names that head"
 done <<< "$merges"
 
