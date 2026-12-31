@@ -29,3 +29,37 @@ pass	make -C /w
 pass	make -C /w
 # agent:
 pass	make -C /w
+# a machine at the least versions passes, bash read from BASH_VERSION, which the file BASH_ENV names sets here
+# env: PATH=floor:/usr/bin:/bin
+# env: BASH_ENV=floor-bash.sh
+pass	ls
+# a machine with one tool below its least version is refused each call a guard judges, and no other
+# env: BASH_ENV=old-bash.sh
+block	ls
+# env:
+# env: PATH=oldjq:/usr/bin:/bin
+block	ls
+# env: PATH=oldgit:/usr/bin:/bin
+block	ls
+# env: PATH=nojq
+block	ls
+# env: PATH=oldjq:/usr/bin:/bin
+# tool: Write
+block	{"file_path": "/w/x.c", "content": "int x;"}
+# tool: Read
+pass	{"file_path": "/w/x.c"}
+# tool: Workflow
+block	{"args": {"command": "sudo apt-get update && sudo apt-get install -y curl && sudo curl -fsSLo /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-$(dpkg --print-architecture) && sudo chmod +x /usr/local/bin/jq"}}
+# tool: Bash
+# the line that upgrades a tool below its least version passes, alone and as it stands, and the line of a tool
+# that is not below it is refused
+pass	sudo apt-get update && sudo apt-get install -y curl && sudo curl -fsSLo /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-$(dpkg --print-architecture) && sudo chmod +x /usr/local/bin/jq
+block	sudo apt-get update && sudo apt-get install -y curl && sudo curl -fsSLo /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-$(dpkg --print-architecture) && sudo chmod +x /usr/local/bin/jq && echo done
+block	sudo apt-get update && sudo apt-get install -y build-essential curl libcurl4-openssl-dev libexpat1-dev libssl-dev zlib1g-dev && cd $(mktemp -d) && curl -fsSL https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.43.7.tar.gz | tar -xz && cd git-2.43.7 && make -j$(nproc) prefix=/usr/local NO_GETTEXT=1 NO_TCLTK=1 && sudo make prefix=/usr/local NO_GETTEXT=1 NO_TCLTK=1 install
+# env: PATH=nojq
+pass	sudo apt-get update && sudo apt-get install -y curl && sudo curl -fsSLo /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-$(dpkg --print-architecture) && sudo chmod +x /usr/local/bin/jq
+# env: PATH=oldgit:/usr/bin:/bin
+pass	sudo apt-get update && sudo apt-get install -y build-essential curl libcurl4-openssl-dev libexpat1-dev libssl-dev zlib1g-dev && cd $(mktemp -d) && curl -fsSL https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.43.7.tar.gz | tar -xz && cd git-2.43.7 && make -j$(nproc) prefix=/usr/local NO_GETTEXT=1 NO_TCLTK=1 && sudo make prefix=/usr/local NO_GETTEXT=1 NO_TCLTK=1 install
+# env: PATH=floor:/usr/bin:/bin
+# env: BASH_ENV=old-bash.sh
+pass	sudo apt-get update && sudo apt-get install -y build-essential curl && cd $(mktemp -d) && curl -fsSL https://ftp.gnu.org/gnu/bash/bash-5.2.37.tar.gz | tar -xz && cd bash-5.2.37 && ./configure && make -j$(nproc) && sudo make install

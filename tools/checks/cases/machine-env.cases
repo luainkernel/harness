@@ -28,3 +28,10 @@ inject	compact
 # env: LUNATIK_CONSUMERS=
 # env: HARNESS_MOUNTS=
 silent	startup
+# a machine below the toolchain is told each tool with the version it has, the one it needs and how to get it:
+# holds.sh prints, in place of what the script printed, each line of EXPECT missing from it, so silent says that
+# none is
+# env: PATH=old:/usr/bin:/bin
+# env: BASH_ENV=holds.sh
+# env: EXPECT=bash 5.1.16, needs 5.2: sudo \njq 1.6, needs 1.7: sudo \ngit 2.34.1, needs 2.43: sudo
+silent	startup

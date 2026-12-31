@@ -6,10 +6,13 @@
 # SessionStart hook: what stays on the machine, since no repository can declare it, is listed here and
 # nowhere else, and a session that starts where one is missing is told which. It
 # prints a line for each variable of the list the environment lacks and one for each path
-# LUNATIK_CONSUMERS names that holds no clone; a variable set empty says the machine has none. Silent
-# otherwise.
+# LUNATIK_CONSUMERS names that holds no clone; a variable set empty says the machine has none. Ahead of them it
+# prints what a machine below the toolchain is told (toolchain.sh). Silent otherwise.
 #
 # Usage: bash tools/checks/machine-env.sh
+
+. "$(dirname "$0")/toolchain.sh"
+toolchain_check || echo "$toolchain_text"
 
 # each variable of the env of ~/.claude/settings.json and what it holds
 while read -r name holds; do
