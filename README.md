@@ -6,6 +6,9 @@ file under `.agents/rules/`, the skills, workflows and agents that commit, revie
 `.agents/`, the command guards and the checks under `tools/checks/`, the tools of the host the suites run
 on under `tools/`, and the Claude Code hooks under `.claude/hooks/`.
 
+It runs on the `bash`, `jq` and `git` of Ubuntu 24.04 LTS or later, whose least versions and how to get them
+`tools/checks/toolchain.sh` holds: on a machine below one, the guards refuse the calls they judge.
+
 A project mounts it as a git submodule, `git submodule add https://github.com/luainkernel/harness
 <mount>`, and then:
 

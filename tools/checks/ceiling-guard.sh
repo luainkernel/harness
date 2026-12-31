@@ -15,8 +15,14 @@
 # a push's URL reads its token with, so the agent is left the calls that write where it is and commit
 # and push what is done. Silent (exit 0) on a call of a session's own thread, of an agent whose
 # prompt sets no ceiling, and below it.
+#
+# Before any of that, on a machine below the toolchain, it blocks (exit 2) each call toolchain_gate refuses
+# (toolchain.sh), a session's own among them: it is the one hook that runs at every call.
 
 input=$(cat)
+
+. "${0%/*}/toolchain.sh"
+toolchain_gate "$input" || exit 2
 
 case "$input" in
 	*'"agent_id"'*) ;;

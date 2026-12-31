@@ -159,8 +159,8 @@ fi
 # from the root of the harness: gh_proved reads them, and hook_refused lets no project leave a hook among them
 # out of its settings
 harness_gates() {
-	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak}.sh tools/{release,write}.sh \
-		tools/checks/{fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh \
+	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak,toolchain}.sh tools/{release,write}.sh \
+		tools/checks/{ceiling,fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh \
 		.agents/skills/review-pr/review.js tools/new-files.js
 }
 
