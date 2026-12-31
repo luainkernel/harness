@@ -41,10 +41,10 @@
 # (exit 2) a gh write that merges a pull request other than by rebase, or one that GitHub, asked with
 # the credential the command carries, does not answer is such a pull request. One the maintainer approved passes
 # in place of the paths, the review and the CI, whatever its files (unapproved), as the one command
-# tools/write.sh merge runs; it still waits for the CI where the trunk changed, since the head he approved forked
-# from it, a file that head changes too, documents aside as above. It blocks too a branch merge, a gh api write of repos/<owner>/<name>/merges, which
-# writes its base with no pull request, where the base is the
-# default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Those two spellings,
+# tools/write.sh merge runs; it still waits for the CI where the trunk changed, since a head the pull request had
+# from its opening on forked from it, a file the head changes too, documents aside as above. It blocks too a branch
+# merge, a gh api write of repos/<owner>/<name>/merges, which writes its base with no pull request, where the base is
+# the default branch GitHub answers or one the guard cannot read, or where gh fills the repository. Those two spellings,
 # gh pr merge and the REST endpoints named with their repository, are the ones it judges, with no query string and
 # no --auto, and it blocks every other it knows of a merge: a write to another endpoint or gh command that names
 # one (merging, gh_merge), and a GraphQL call of a mutation that merges, or that queues or schedules a merge. Each
@@ -221,15 +221,14 @@ changed() {
 		else .files[] | .filename, .previous_filename // empty end'
 }
 
-# the files of <repo>, on one line, that both <trunk> and <head> changed since <head> forked from it, but those no
-# build and no suite reads. Those of <head> are read from <from>, default <trunk>: a stacked head's are those over its
-# base, whose own may be on <trunk> by now
+# the files of <repo>, on one line, that <head> changed since it forked from <trunk> and that <trunk> changed since
+# one of <since>, heads a word each, default <head>, forked from it, but those no build and no suite reads
 both_changed() {
-	local theirs ours
-	theirs=$(changed "$1" "$3" "$2") || return 1
+	local theirs ours since
+	theirs=$(for since in ${4-$3}; do changed "$1" "$since" "$2" || exit; echo; done) || return 1
 	[ -n "$theirs" ] || return 0
-	ours=$(changed "$1" "${4:-$2}" "$3") || return 1
-	grep -xF -f <(printf '%s\n' "$ours") <<< "$theirs" | grep -Ev '\.md$|^doc/' | paste -sd ' ' -
+	ours=$(changed "$1" "$2" "$3") || return 1
+	grep -xF -f <(printf '%s\n' "$theirs") <<< "$ours" | grep -Ev '\.md$|^doc/' | paste -sd ' ' -
 }
 
 # whether the pull request <number> of the repository <repo> carries the label harness
@@ -312,11 +311,19 @@ latest() {
 			select(.[2] | test($named)) | .[0] |= .[0:19] + "Z"] | max_by(.[0]) // empty | .[]'
 }
 
-# the head the branch <branch> of <repo> had at <time>, by the pushes and merges GitHub records of it, newest
-# first; not through github, which holds every page before it prints the first
-head_at() {
+# the head the branch <branch> of <repo> had at <time> and each one it had since, newest first, by the pushes and
+# merges GitHub records of it, failing where it records none that old; not through github, which holds every page
+# before it prints the first
+heads_since() {
 	GH_TOKEN=$token gh api -X GET "repos/$1/activity" -f ref="refs/heads/$2" -f per_page=100 --paginate \
-		--jq ".[] | select(.timestamp <= \"$3\") | .after" | head -n 1
+		--jq '.[] | "\(.timestamp) \(.after)"' |
+		awk -v since="$3" '{ print $2 } $1 <= since { found = 1; exit } END { exit !found }'
+}
+
+# the head <branch> of <repo> had at <time>
+head_at() {
+	local heads
+	heads=$(heads_since "$@") && printf '%s' "${heads##*$'\n'}"
 }
 
 # the patch <head> carries over <base> in <repo>, less what a rebase alone moves: the line numbers and, of a text
@@ -343,10 +350,11 @@ of_repo() {
 # why no message of the maintainer's approves #<number> of <repo> at <head>, to merge into <trunk>; nothing where
 # one does: the latest that names the number holds only approvals, one a line, each a pull request and aprovado,
 # aprovada or approved, <head> carries the patch the pull request had when he typed it, and, where <trunk>
-# changed, since the head it had then forked from it, a file that head changes too, the CI of <head> passed. A latest message that
-# holds any other word, as a condition or a withdrawal, approves nothing, not even what its other lines name
+# changed, since a head the pull request had from its opening on forked from it, a file <head> changes too, the CI
+# of <head> passed. A latest message that holds any other word, as a condition or a withdrawal, approves nothing, not
+# even what its other lines name
 unapproved() {
-	local said at cwd re line named qualifier family other when created closed source branch base had was approved now both
+	local said at cwd re line named qualifier family other when created closed source branch base approved now heads both
 	said=$(latest "$2")
 	at=${said%%$'\n'*}
 	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
@@ -394,16 +402,15 @@ unapproved() {
 	base=$(github graphql -F number="$2" -f owner="${1%/*}" -f name="${1#*/}" -f query="$retargets" \
 		--jq ".data.repository.pullRequest.timelineItems.nodes | map(select(.createdAt > \"$at\"))[0].was // empty") ||
 		{ echo "the lookup of the retargets of #$2 failed"; return; }
-	had=$(head_at "$source" "$branch" "$at")
-	was=$(head_at "$1" "${base:-$4}" "$at")
-	approved=$(patch_of "$1" "$was" "$had") &&
+	approved=$(patch_of "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")") &&
 		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
 	[ "$approved" = "$now" ] || { echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"; return; }
-	# <head> may be the head he approved moved onto a <trunk> that changed its files too, which its CI never tested
-	both=$(both_changed "$1" "$4" "$had" "$was") ||
-		{ echo "the lookup of the files $4 and the head he approved changed failed, or one side lists 300, the most GitHub lists"; return; }
-	[ -z "$both" ] || passed "$1" "$2" "$3" ||
-		echo "$4 changed since the head he approved forked from it files #$2 changes too, $both, and the CI of ${3:0:9} has not passed"
+	# he may have typed past a move off a <trunk> that changed its files, and only the CI of <head> tests the two
+	passed "$1" "$2" "$3" && return
+	heads=$(heads_since "$source" "$branch" "$created") && both=$(both_changed "$1" "$4" "$3" "$heads") ||
+		{ echo "the lookup of the files $4 changed since #$2 opened failed, or one side lists 300, the most GitHub lists, and the CI of ${3:0:9} has not passed"; return; }
+	[ -z "$both" ] ||
+		echo "$4 changed since #$2 opened files it changes too, $both, and the CI of ${3:0:9} has not passed"
 }
 
 # the specs of the list on stdin, a Lua file that returns a list of tables of data: a line of the fields of each,

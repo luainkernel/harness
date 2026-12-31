@@ -654,7 +654,20 @@ block	gh api -X PUT repos/example/approved/pulls/547/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/548/merge -f merge_method=rebase -f sha=5485485485485485485485485485485485485485
 # env: NEEDLE=the lookup of the files #549 and master changed failed
 block	gh api -X PUT repos/example/approved/pulls/549/merge -f merge_method=rebase -f sha=5495495495495495495495495495495495495495
-# env: NEEDLE=the lookup of the files master and the head he approved changed failed
+# env: NEEDLE=the lookup of the files master changed since #550 opened failed
 block	gh api -X PUT repos/example/approved/pulls/550/merge -f merge_method=rebase -f sha=5505505505505505505505505505505505505505
+# an approval he typed on the moved head lifts nothing: where master had changed its file since the pull request
+# opened, or since a head pushed after that forked, it is refused with the CI of the moved head failed or absent, as
+# where GitHub records no push that old
+# env: NEEDLE=since #552 opened files it changes too, lib/x.c, and the CI of 552552552 has not passed
+block	gh api -X PUT repos/example/approved/pulls/552/merge -f merge_method=rebase -f sha=5525525525525525525525525525525525525525
+# env: NEEDLE=and the CI of 553553553 has not passed
+block	gh api -X PUT repos/example/approved/pulls/553/merge -f merge_method=rebase -f sha=5535535535535535535535535535535535535535
+# env: NEEDLE=and the CI of 555555555 has not passed
+block	gh api -X PUT repos/example/approved/pulls/555/merge -f merge_method=rebase -f sha=5555555555555555555555555555555555555555
+# env: NEEDLE=the lookup of the files master changed since #556 opened failed
+block	gh api -X PUT repos/example/approved/pulls/556/merge -f merge_method=rebase -f sha=5565565565565565565565565565565565565565
 # env: BASH_ENV=
 # env: NEEDLE=
+# and it merges once that CI passed
+pass	gh api -X PUT repos/example/approved/pulls/554/merge -f merge_method=rebase -f sha=5545545545545545545545545545545545545545

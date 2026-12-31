@@ -521,6 +521,13 @@ pushed() {
 	[ "$2" = "$3" ] || moved="{\"timestamp\": \"2026-12-23T00:00:00Z\", \"after\": \"$3\"},"
 	answer "$1" activity "[$moved {\"timestamp\": \"2026-12-20T00:00:00Z\", \"after\": \"$2\"}]"
 }
+# <number> [<day and hour> <head>]...: the pushes GitHub records of its branch in December 2026, newest first
+recorded() {
+	local n=$1
+	shift
+	answer "$n" activity "$(printf '%s %s\n' "$@" |
+		jq -Rnc '[inputs / " " | {timestamp: "2026-12-\(.[0]):00:00Z", after: .[1]}]')"
+}
 # <base> <head> <line of the patch> [<blob> [<line number>]]: the diff GitHub answers for <base>...<head>
 diffed() {
 	printf 'diff --git a/x b/x\nindex %s..2 100644\n--- a/x\n+++ b/x\n@@ -%s +%s @@ f\n-a\n+%s\n' \
@@ -534,10 +541,10 @@ changes() {
 	printf '%s\n' "$@" | jq -Rnc '{files: [inputs / ":" | {filename: last} +
 		if length > 1 then {previous_filename: first} else {} end]}' > "answers/files/$pair.json"
 }
-# <number> [<head before>] [<head>]: a pull request opened on master on 2026-12-01, its one patch at both its heads
+# <number> [<head before>] [<head>]: a pull request opened on master on 2026-12-20, its one patch at both its heads
 pull() {
 	local head=${3:-$(head_of "$1")}
-	answer "$1" pull "{\"state\": \"open\", \"created_at\": \"2026-12-01T00:00:00Z\", \"base\": {\"ref\": \"master\"},
+	answer "$1" pull "{\"state\": \"open\", \"created_at\": \"2026-12-20T00:00:00Z\", \"base\": {\"ref\": \"master\"},
 		\"user\": {\"login\": \"cases\"}, \"head\": {\"sha\": \"$head\", \"ref\": \"b$1\", \"repo\": {\"full_name\": \"example/approved\"}}}"
 	pushed "$1" "${2:-$head}" "$head"
 	diffed master "$head" b
@@ -640,7 +647,7 @@ said 551 '551 aprovado'
 answer 551 timeline '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": [{"createdAt": "2026-12-22T00:00:00Z", "was": "parent"}]}}}}}'
 diffed p1 $old b
 diffed master $old 'the parent and b'
-changes p1 $old lib/y.c
+changes master "$(head_of 551)" lib/y.c
 changes master $old lib/x.c lib/y.c
 changes $old master lib/x.c
 # #2936 is luainkernel/lunatik#2936 as it merged: approved at its head before a fold, with the files that it and master
@@ -668,7 +675,7 @@ for n in 543 544; do
 	old=a$(head_of $n | cut -c 2-)
 	pull $n $old
 	said $n "$n aprovado"
-	changes master $old lib/x.c
+	changes master "$(head_of $n)" lib/x.c
 	changes $old master lib/x.c
 done
 answer 543 runs '{"workflow_runs": [{"conclusion": "success"}]}'
@@ -686,7 +693,7 @@ for head in "a$(head_of 546 | cut -c 2-)" "$(head_of 546)"; do
 	changes "$head" master lib/y.c
 done
 # what GitHub does not answer: the files master changed, #547, those the head did, #548, more of master's than the
-# 300 it lists, #549, and those master changed since the head he approved forked, #550
+# 300 it lists, #549, and those master changed since a head #550 had forked
 for n in 547 548 549; do
 	pull $n
 	said $n "$n aprovado"
@@ -698,6 +705,24 @@ changes "$(head_of 549)" master $(printf 'lib/f%s.c ' $(seq 300))
 pull 550 "a$(head_of 550 | cut -c 2-)"
 said 550 '550 aprovado'
 echo 'no answer' > "answers/files/a$(head_of 550 | cut -c 2-)...master.json"
+# he approved #552 to #556 after they moved: #552, #553 and #554 off a master that had changed their file, the CI of
+# the moved head failed, absent and passed, #555 after a push since it opened forked from such a master, older than the
+# one it opened with, and GitHub records no push as old as the opening of #556
+for n in 552 553 554 555 556; do
+	pull $n
+	said $n "$n aprovado"
+	changes master "$(head_of $n)" lib/x.c
+	recorded $n 21T00 "$(head_of $n)" 20T00 "a$(head_of $n | cut -c 2-)"
+done
+for n in 552 553 554; do
+	changes "a$(head_of $n | cut -c 2-)" master lib/x.c
+done
+recorded 555 21T00 "$(head_of 555)" 20T06 "b$(head_of 555 | cut -c 2-)" 20T00 "a$(head_of 555 | cut -c 2-)"
+changes "b$(head_of 555 | cut -c 2-)" master lib/x.c
+recorded 556 21T00 "$(head_of 556)"
+answer 552 runs '{"workflow_runs": [{"conclusion": "failure"}]}'
+answer 553 runs '{"workflow_runs": []}'
+answer 554 runs '{"workflow_runs": [{"conclusion": "success"}]}'
 
 cat > approvals/gh <<'STUB'
 #!/bin/bash

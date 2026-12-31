@@ -288,9 +288,11 @@ comparison of the two in each direction, a renamed one under both names, a mount
 Markdown file and one under `doc/` are left out, which no build and no suite reads; a document a check does
 read, as the index of this file, is missed by that rule, and so are two changes that break each other and share
 no file. A comparison of 300 files is refused, the most GitHub lists of one. The branch then moves onto the
-default branch and waits for its CI. A head moved since its approval is told from one that shares no file by the
-patch the branch carried over its base when he typed it: where the default branch has since changed a file of that
-patch too, the head that merges waits for its CI, and where it has not, as past a fold, it does not.
+default branch and waits for its CI. The maintainer may type his approval on the moved head, so his approval too
+merges a head whose CI has not passed only where the default branch changed none of the head's files since any head
+the pull request had from its opening on forked from it, read from the pushes GitHub records of its branch, and not
+where those or a comparison cannot be read. So one moved or folded off no such change waits for no CI, and one folded
+once the CI of the moved head passed waits for its own.
 A pull request the maintainer approved passes in place of the paths, the review and the CI, on the one
 command `tools/write.sh merge` runs, since a session a `/clear` started holds no word of his, and there the
 classifier refuses the session's own `MERGE_OK=1` merge. His approval is read in the transcripts Claude Code
