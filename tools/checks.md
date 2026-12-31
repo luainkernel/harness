@@ -270,6 +270,9 @@ where neither file is beside it.
 Outside a bump no proof merges a project's `CLAUDE.md` or `.claude/CLAUDE.md` either, which decide what its sessions
 load (luainkernel/harness#703); the harness's own repository tracks neither, and its sessions load its `AGENTS.md`,
 which merges on a proof.
+A move of the harness with only what `tools/bump.sh` writes beside it waits for `checks.yml` alone, since no build
+or suite reads those files. A page under `doc/`, a file under `tools/` or a workflow beside the mount is read by
+another run, so it waits for every one, and what is asked of the pinned commit does not change.
 What a bump asks of its pin it asks whatever file is beside the mount: read as any pull request, a bump off the
 harness's trunk merged on the review of its head in a project, while the harness's own checkout, which knows no
 mount, refused the path `harness` and hid it from the cases (luainkernel/harness#683).

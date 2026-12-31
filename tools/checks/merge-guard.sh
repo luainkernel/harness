@@ -7,10 +7,12 @@
 # on the repository's default branch, every file of it, under its old name too, is the harness, a test
 # or documentation, as the merged skill says which those are, its head carries the agent-review status,
 # it passed every workflow run, and none of its commits waits for a squash, which the Checks run warns
-# of without failing (CONVENTIONS.md, "Patches and commits"). One another account opened changes no file
-# of the harness, and merges as the one command tools/write.sh merge runs, which names the head judged,
-# since its author may push before gh merges. With no such status, one of the posting account's that
-# changes the harness alone merges on a comment of that account that names the head, where it changes no
+# of without failing (CONVENTIONS.md, "Patches and commits"). For a move of the harness whose other files are
+# under .claude/ or are CLAUDE.md, as tools/bump.sh writes them, the runs of .github/workflows/checks.yml at its
+# head stand for all its workflow runs. A pull request another account opened changes no file of the harness, and
+# merges as the one command tools/write.sh merge runs, which names the head judged, since its author may push
+# before gh merges. With no agent-review status, one of the posting account's that changes the harness alone
+# merges on a comment of that account that names the head, where it changes no
 # file gh_proved names, but as a port or a fix with its cases. What a repository asks beyond this, it
 # declares in the .agents/harness.conf of its default branch, or in the one its workspace holds for it,
 # which GitHub answers (gh_declared), never in the pull request's head, and a lookup GitHub does not answer
@@ -252,6 +254,11 @@ pinned() {
 	printf '%s %s %s\n' "$url" "$pin" "$mount"
 }
 
+# whether the pull request moves the harness and changes beside it nothing but what tools/bump.sh writes
+moves_harness_alone() {
+	gh_harness "$upstream" && ! grep -vxF -- "$mount" <<< "$paths" | grep -qvE '^(\.claude/|CLAUDE\.md$)'
+}
+
 # the base of each branch the merge <write> names, one a line: that of the JSON of its --input, which gh sends
 # as the body, and of every base field, which gh then sends in the query string; nothing where it names none, or
 # an --input holds none it can read
@@ -490,6 +497,7 @@ while IFS= read -r merge; do
 			GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" || refuse "$unreviewed, nor a proof that names it"
 	fi
 	GH_TOKEN=$token gh_passed "$repo" "$head" || { [ $? -eq 2 ] && gated "$repo" "$number" "$login" "$head"; } ||
+		{ moves_harness_alone && GH_TOKEN=$token gh_passed "$repo" "$head" checks.yml; } ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate $repo declares in a comment that names that head"
 done <<< "$merges"
 

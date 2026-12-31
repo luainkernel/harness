@@ -18,6 +18,9 @@ before the edit and changes them in the same commit. A new one opens its header 
 that says what it does, up to a period or a semicolon, which `tools/checks-index.sh` writes into the index
 of `tools/checks.md`, and says the rest in that header.
 
+A move of the harness that changes beside it nothing the build or the suite reads is neither built nor tested: a
+project's workflows that build or run its suite ignore it, on a pull request and on the push to the default branch.
+
 ## Writing a check
 
 * A file check takes file paths and skips silently what is outside its scope, so a caller passes any path;

@@ -89,7 +89,13 @@
 # mount, harness, to a released commit with the agent-review status, of layer/harness, whose harness.conf declares a
 # gate, but #406's of keyless/harness, which declares none: a comment of the posting account on the pin holds the
 # gate's line over it, but on #402's, where another account's does, on #403's, whose line names another commit, and on
-# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. new/ is a checkout
+# #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed.
+# #701 to #711 each have a workflow run pending or failed, and a run of checks.yml passed at the head of each but
+# three: #704's failed, #705 has none and gh fails to look up #706's. #701 to #709 move the mount, harness, to the
+# commit #10 pins: #701, #704, #705 and #706 change it alone, #702 the settings and the CLAUDE.md beside it, #703 a
+# link under .claude/rules, #707 a style sheet under doc/, #708 the script tools/shade.sh and #709 checks.yml. The
+# head of #701 carries no agent-review status, and the others' carry it. #710 changes the settings and the CLAUDE.md
+# and moves no submodule, and #711, a pull request of luainkernel/harness, moves the submodule lua alone. new/ is a checkout
 # of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
@@ -235,6 +241,27 @@ case "$*" in
 	*/layer/harness/tags*|*/keyless/harness/tags*) for n in 1 2 3 4 5 6; do printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10; echo; done ;;
 	*/actions/runs\?head_sha=ca05*) printf 'success\nfailure\n' ;;
 	*/actions/runs\?head_sha=ca0*) ;;
+	*/pulls/70[1-9]\ *|*/pulls/71[01]\ *) n=${*#*/pulls/}; n=${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/pulls/70[1-9]/commits*|*/pulls/71[01]/commits*) echo 'harness: bump the mount' ;;
+	*/pulls/70[1456]/files*) echo harness ;;
+	*/pulls/702/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/703/files*) printf 'harness\n.claude/rules/b.md\n' ;;
+	*/pulls/707/files*) printf 'harness\ndoc/style/check.css\n' ;;
+	*/pulls/708/files*) printf 'harness\ntools/shade.sh\n' ;;
+	*/pulls/709/files*) printf 'harness\n.github/workflows/checks.yml\n' ;;
+	*/pulls/710/files*) printf '.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/711/files*) echo lua ;;
+	*/contents/harness\?ref=70[1-9]70*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
+	*/contents/lua\?ref=711*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/lua.git\n' ;;
+	*/luainkernel/lua/tags*) echo 2020202020202020202020202020202020202020 ;;
+	*/commits/701701*/status\ *) ;;
+	*/actions/runs\?head_sha=70[1-6]70*|*/actions/runs\?head_sha=71[01]71*) printf 'success\npending\n' ;;
+	*/actions/runs\?head_sha=70[789]70*) printf 'success\nfailure\n' ;;
+	*/actions/workflows/checks.yml/runs\?head_sha=704704*) echo failure ;;
+	*/actions/workflows/checks.yml/runs\?head_sha=705705*) ;;
+	*/actions/workflows/checks.yml/runs\?head_sha=706706*) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
+	*/actions/workflows/checks.yml/runs\?*) echo success ;;
 	*/commits/ca0*/comments*) sha=${*#*/commits/}; sha=${sha%%/*} login=cases line=passed
 		case $sha in
 		ca02*) login=other ;;
