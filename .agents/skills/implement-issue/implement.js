@@ -173,7 +173,7 @@ const FIXES = 2
 // what this script reads of a nested review's two answers, itself or through the review's unready, each of which
 // review.js names in its refusal of a launch with no github
 const READS = {
-  reviewer: ['apart', 'body', 'comments', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
+  reviewer: ['apart', 'body', 'coverage', 'findings', 'findings_left', 'requirements', 'tip', 'title'],
   build: ['cases', 'clean', 'examples', 'fail', 'failed', 'head', 'introduced', 'kernel', 'loaded', 'notes',
     'skipped', 'totals', 'unmet'],
 }
@@ -517,8 +517,6 @@ const DEFECTS = { type: 'array', items: { type: 'object', properties: {
   requirement: { type: 'string', description: 'the requirement of the issue the defect breaks, quoted, or empty where it disables a test\'s own mechanism' },
 }, required: ['patch', 'suite', 'fails'] } }
 
-const COMMENTED = { type: 'boolean', description: 'true when a commit of yours adds or rewrites a comment in code' }
-
 const IMPLEMENTED = {
   type: 'object',
   properties: {
@@ -537,21 +535,19 @@ const IMPLEMENTED = {
     fit: FIT,
     smallest: SMALLEST,
     findings_left: LEFT,
-    comments: COMMENTED,
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['branch', 'head', 'base', 'commits', 'examples', 'defects', 'cases', 'title', 'body', 'fit', 'smallest', 'findings_left', 'comments', 'notes'],
+  required: ['branch', 'head', 'base', 'commits', 'examples', 'defects', 'cases', 'title', 'body', 'fit', 'smallest', 'findings_left', 'notes'],
 }
 
 const FIXED = { type: 'object', properties: {
   head: { type: 'string', description: 'the full SHA of the branch tip after the fix' },
   caused: { type: 'boolean', description: 'false when the failure is not the change\'s' },
   findings_left: LEFT,
-  comments: COMMENTED,
   notes: { type: 'string' },
   ...STOPPED,
-}, required: ['head', 'caused', 'findings_left', 'comments', 'notes'] }
+}, required: ['head', 'caused', 'findings_left', 'notes'] }
 
 const COMPOSED = { type: 'object', properties: {
   body: { type: 'string', description: 'the text the file holds' },
@@ -692,7 +688,7 @@ let review = null, build = null, pr = 0, complexity = null, head = implemented?.
 const fixes = [], reruns = []
 if (implemented?.branch && a.push !== false && !stray) {
   try {
-    review = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head: implemented.head, comments: implemented.comments }))
+    review = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head: implemented.head }))
   } catch (e) {
     why = `the review did not run: ${e.message}`
   }
@@ -711,7 +707,7 @@ if (implemented?.branch && a.push !== false && !stray) {
     if (!fix) break
     // a failure the change does not cause, a test that fails on a busy host among them, is read once more
     head = fix.head || head
-    const rerun = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head, reviewer: false, body, baseline, comments: fix.comments }))
+    const rerun = await workflow({ scriptPath: REVIEW }, reviewArgs(implemented, { head, reviewer: false, body, baseline }))
     reruns.push(rerun)
     baseline = rerun?.baseline || baseline
     build = rerun?.build
@@ -737,7 +733,7 @@ if (implemented?.branch && a.push !== false && !stray) {
     }
     if (added || !read)
       read = text && (await workflow({ scriptPath: REVIEW },
-        reviewArgs(implemented, { head, reviewer: false, build: false, body: text, title })))?.read
+        reviewArgs(implemented, { head, reviewer: false, build: false, body: text, title, added: '' })))?.read
     if (read?.passed) {
       const opened = await agent(OPEN({ ...implemented, title: read.title || title }, head, read.file), {
         label: `open:${a.issue}`, phase: 'Open', agentType: 'harness-github', schema: OPENED, ...githubber,
@@ -751,7 +747,7 @@ if (implemented?.branch && a.push !== false && !stray) {
   } else
     why ||= dead ? 'the reviewer died' : !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unready.length ? `the review is not ready: ${unready.join(' and ')}`
-      : unclear.length ? `no reader followed the comment at ${unclear.map(c => c.where).join(', ')}`
+      : unclear.length ? `no reader followed the text at ${unclear.map(t => t.where).join(', ')}`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
 } else
   why = !implemented ? 'no review: the implementer died' : !implemented.branch ? 'no review: the issue closes with no change'

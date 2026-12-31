@@ -11,11 +11,12 @@
 // Between them a reader with none of the change's history, the harness-body-reader agent, reads the title
 // and the body the run returns, and a writer rewrites the ones it fails on its problems before it reads
 // them again. With neither phase the reader also reads the body of an issue, args.issues naming the project's rules.
-// Another reader with none of that history reads each comment the change adds or rewrites, where the reviewer
-// answers that there is one, or args.comments says so where no reviewer ran; one it cannot follow is returned in
-// unclear with its rewrite. Its cases are .agents/agents/cases/comment-reader/, a file each, whose front matter
-// gives the verdict expected for the comment it names; each runs as args.comments, the text under it, with
-// reviewer and build false, after a change to the reader's prompt.
+// Another reader with none of that history reads each comment the change adds or rewrites, and each passage of a
+// README or of a page under doc/, where tools/checks/prose.sh finds one in what base...tip adds, which an agent
+// runs since this script reads no file; one it cannot follow is returned in unclear with its rewrite. Its cases
+// are .agents/agents/cases/comment-reader/, a file each, whose front matter gives the verdict expected for the
+// comment or the passage it names; each runs as args.added, the text under it, with reviewer and build false,
+// after a change to the reader's prompt.
 //
 // Every phase appends what it finds to a checkpoint file the moment it finds it, so a phase that
 // dies leaves its findings on disk and its successor continues from them instead of reading the
@@ -67,10 +68,11 @@
 //               writes the body to <scratch>/review-<branch>/body.md
 //   reads       how many times the reader reads the title and the body, a writer rewriting them between two reads,
 //               default 3; 1 for a case of the reader, whose verdict is the first read's
-//   reviewer    false to run the build phase alone, as implement-issue does after a fix, and with build
-//               false too the reader of body alone, as the pr-prep skill runs it on a body the session posts
-//   comments    where no reviewer ran, true when base...head adds or rewrites a comment, which launches their
-//               reader, or a string, which that reader reads in place of the diff, as a case of it does
+//   reviewer    false to run without the reviewer, as implement-issue does after a fix, and with build false too
+//               the readers alone, as the pr-prep skill runs them on a body the session posts
+//   added       lines, each one added opening with `+`, which the reader of comments and passages reads in place of
+//               the diff, as each of its cases hands them; '' launches no such reader, for a head another run
+//               read; default none, which reads what base...tip adds
 //   effort      the reviewer's reasoning effort, default "high"
 //   model       the model the reviewer runs on, default opus, and sonnet for the reviewer of the
 //               harness, a github whose name is harness
@@ -115,8 +117,8 @@
 // It returns each phase's answer and findings_left, every finding a phase leaves as an issue,
 // with a title and a body that can be filed as they stand, read, the reader's last answer, with the
 // file that holds the body it read, the title and the body it read and whether it passed, unclear, each
-// comment its reader did not follow, and unready, what the script refuses of the reviewer's answer, a line for each
-// reason, on which implement.js opens no pull request.
+// comment or passage its reader did not follow, or a row saying that nothing was read, and unready, what the script
+// refuses of the reviewer's answer, a line for each reason, on which implement.js opens no pull request.
 
 export const meta = {
   name: 'review-pr',
@@ -505,33 +507,45 @@ const FINDINGS = {
     title: { type: 'string', description: 'the title the pull request opens with, when one was handed to correct' },
     findings_left: LEFT,
     theirs: { type: 'boolean', description: 'true when the pull request was opened by an account other than the one that posts, or the account could not be read; false for a branch with no pull request' },
-    comments: { type: 'boolean', description: 'true when the diff of your tip over the base adds or rewrites a comment in code, your fixups included' },
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'apart', 'findings_left', 'theirs', 'comments', 'notes'],
+  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'apart', 'findings_left', 'theirs', 'notes'],
 }
 
-// sed drops the removed lines: a comment's old wording would tell the reader what the new one fails to say
-const COMMENTS = (tip) => `
-You read the comments a change of ${github} adds or rewrites, knowing nothing of why it was made: read no issue, pull
-request, commit message or log. ${typeof a.comments === 'string' ? `Its lines follow, each one it adds opening with \`+\`:
-${a.comments}` : `Its lines are what \`git -C ${repo} diff -U20 ${a.base}...${tip} | sed '/^-/d'\` prints, each one it adds opening
-with \`+\`; run it a file at a time where it is long, and where a comment's code runs past a hunk, read the file with
-\`git -C ${repo} show ${tip}:<file>\`.`}
-Answer for each comment in code that an added line adds or rewrites, a doc block as one, reading it as someone who has
-it and the code around it and nothing else: open no other file, branch or worktree and search for no name, since what a
-search tells you the comment does not. Its says is what it tells you, in your own words. It does not pass where you
-cannot say that without guessing, or where a word of it names nothing in that code; its rewrite is then the comment as
-it should stand, true to that code, or empty where the code says it already.
+// sed drops the removed lines: a text's old wording would tell the reader what the new one fails to say
+const TEXTS = (tip) => `
+You read what a change of ${github} adds or rewrites of comments in code and of documentation, knowing nothing of why
+it was made: read no issue, pull request, commit message or log. ${a.added ? `Its lines follow, each one it adds
+opening with \`+\`:
+${a.added}` : `Its lines are what \`git -C ${repo} diff -U20 ${a.base}...${tip} | sed '/^-/d'\` prints, each one it adds opening
+with \`+\`; run it a file at a time where it is long, and where a comment's code or a passage's page runs past a hunk,
+read the file with \`git -C ${repo} show ${tip}:<file>\`.`}
+Answer for each comment in code that an added line adds or rewrites, a doc block as one, and for each passage of a
+README or of a page under doc/ that one adds or rewrites, a paragraph, a list item or a table as one. Read a comment as
+someone who has it and the code around it and nothing else, and a passage as the person its page is for, who has that
+page and nothing else: open no other file, branch or worktree and search for no name, since what a search tells you the
+text does not. Its says is what it tells you, and for a passage what it asks you to do, in your own words. It does not
+pass where you cannot say that without guessing; nor a comment where a word of it names nothing in that code, nor a
+passage that gives a reason and leaves what it asks of you to be inferred from it. What a passage could also cover or
+explain fails nothing. Its rewrite is then the text as it should stand, true to that code or page, or empty where the
+code says a comment already.
 `
 
-const COMMENTS_OUT = { type: 'object', properties: {
-  comments: { type: 'array', items: { type: 'object', properties: {
-    where: { type: 'string', description: 'file:line' }, comment: { type: 'string' }, says: { type: 'string' },
+const TEXTS_OUT = { type: 'object', properties: {
+  texts: { type: 'array', items: { type: 'object', properties: {
+    where: { type: 'string', description: 'file:line' }, text: { type: 'string' }, says: { type: 'string' },
     passes: { type: 'boolean' }, rewrite: { type: 'string' },
-  }, required: ['where', 'comment', 'says', 'passes', 'rewrite'] } },
-}, required: ['comments'] }
+  }, required: ['where', 'text', 'says', 'passes', 'rewrite'] } },
+}, required: ['texts'] }
+
+// the script reads no file, so an agent runs the program that says whether there is anything to read
+const PROSE = (tip) => `
+Run \`cd ${repo} && bash ${H}tools/checks/prose.sh ${a.base} ${tip}; echo $?\` and nothing else. Your answer's status
+is the number on the last line it prints.
+`
+
+const PROSE_OUT = { type: 'object', properties: { status: { type: 'integer' } }, required: ['status'] }
 
 const BUILD_OUT = {
   type: 'object',
@@ -622,18 +636,29 @@ if (handed) {
 }
 
 let unclear = []
-if (reviewer?.comments ?? a.comments) {
+const ranged = typeof a.added !== 'string' && a.base && tip && !a.issues
+let prose = null
+if (ranged) {
   phase('Read')
-  const answer = await agent(COMMENTS(tip), {
-    label: `comments:${a.pr || a.branch}`, phase: 'Read', agentType: 'Explore', model: 'opus', effort: 'high', schema: COMMENTS_OUT,
+  prose = await agent(PROSE(tip), {
+    label: `prose:${a.pr || a.branch}`, phase: 'Read', agentType: 'Explore', model: 'haiku', effort: 'low', schema: PROSE_OUT,
+  })
+}
+// prose.sh exits 0 where it names no file and 1 where it names one; any other answer, or none, compared nothing
+if (ranged && !(prose?.status <= 1))
+  unclear = [{ where: 'every file', says: 'tools/checks/prose.sh did not run' }]
+else if (a.added || prose?.status === 1) {
+  phase('Read')
+  const answer = await agent(TEXTS(tip), {
+    label: `texts:${a.pr || a.branch}`, phase: 'Read', agentType: 'Explore', model: 'opus', effort: 'high', schema: TEXTS_OUT,
   })
   // a reader that died read nothing
-  unclear = answer ? answer.comments.filter(c => !c.passes) : [{ where: 'every comment', says: 'the reader died' }]
-  if (unclear.length) {
-    if (reviewer)
-      reviewer.ready = false
-    log(`not ready: no reader followed the comment at ${unclear.map(c => c.where).join(', ')}`)
-  }
+  unclear = answer ? answer.texts.filter(t => !t.passes) : [{ where: 'every text', says: 'the reader died' }]
+}
+if (unclear.length) {
+  if (reviewer)
+    reviewer.ready = false
+  log(`not ready: no reader followed the text at ${unclear.map(t => t.where).join(', ')}`)
 }
 
 const changed = a.reviewer !== false && (!reviewer || reviewer.fixups.length > 0)

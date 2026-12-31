@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the repository prose.fixture.sh builds, each case the base and the head of a change
+# env: GIT_CONFIG_GLOBAL=/dev/null
+# env: GIT_CONFIG_NOSYSTEM=1
+# args
+# a paragraph added to README.md, to a README spelled another way or to a page under doc/ is named
+fails	base readme
+fails	base nested
+fails	base page
+# a blank line added to a page, a line removed from one and a line added to a rule under .agents/ are not named
+silent	base blank
+silent	base removed
+silent	base rule
+# a comment of C, on its line or one of a block that opens with *, of Lua with no extension and of shell
+fails	base c
+fails	opened ccontinued
+fails	base lua
+fails	base sh
+# and no code, an opener in a string, a shebang line or a file of no language
+silent	base code
+silent	base pointer
+silent	base string
+silent	base luacode
+silent	base shcode
+silent	base shebang
+silent	base json
+# a file moved with no line added is not named, and one that adds a line is
+silent	base moved
+fails	base edited
+# and the user's diff.renames decides nothing
+# env: GIT_CONFIG_COUNT=1
+# env: GIT_CONFIG_KEY_0=diff.renames
+# env: GIT_CONFIG_VALUE_0=false
+silent	base moved
