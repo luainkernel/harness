@@ -75,6 +75,10 @@
 //   settled     where the design was settled, an answer of the maintainer's, a passage of the issue or a document,
 //               which the result carries; outside the harness, a launch whose implementer is not on sonnet and
 //               that gives neither it nor agents.groom is refused before an agent runs
+//   mechanical  the part of the issue that is mechanical, a move, a rename, a removal or a bump, and the launch on
+//               sonnet that takes it, or why the issue has none; the implementer is told it and the result carries
+//               it. Outside the harness, a launch whose implementer is not on sonnet and that does not give it is
+//               refused before an agent runs
 //   prototype   {file, measured, leaves_out}, a prototype of the change's core as a groomer answers it: its
 //               absolute path, what was measured with it and what it leaves out, which the implementer and the
 //               reviewer are told. Outside the harness, a launch with its implementer on sonnet and its reviewer on
@@ -154,6 +158,9 @@ if (beyond.length) log(`the maintainer confirmed ${beyond.join(' and ')}: ${a.co
 if (!harness && !/sonnet/.test(implementer.model) && !(a.agents || {}).groom
     && !(typeof a.settled === 'string' && a.settled.trim()))
   throw new Error('implement-issue: this launch neither names a groomer nor says where the design was settled: name one in args.agents.groom where the design is open, or say in args.settled where it was settled, an answer of the maintainer\'s, a passage of the issue or a document')
+// one run has one implementer, so a launch that takes the model of its hardest part gives it the mechanical one too
+if (!harness && !/sonnet/.test(implementer.model) && !(typeof a.mechanical === 'string' && a.mechanical.trim()))
+  throw new Error('implement-issue: this launch does not say which part of the issue is mechanical, a move, a rename, a removal or a bump, which a launch of its own implements on sonnet: launch that part apart and name it and its launch in args.mechanical, or say there why the issue has none')
 // whether the file exists is workflow-effort-guard.sh's to read, since this script reads none
 const named = ['file', 'measured', 'leaves_out'].every(key => typeof a.prototype?.[key] === 'string' && a.prototype[key].trim())
 const sonnetAlone = !harness && /sonnet/.test(implementer.model) && !/sonnet/.test(reviewer.model)
@@ -282,7 +289,7 @@ You implement issue #${a.issue} of ${a.github}, in a worktree${OF} of your own u
 ${a.branch ? `the branch \`${a.branch}\`` : 'a branch named for the change'}, started from \`origin/${base}\` as
 fetched now. GitHub is read through its REST API, ${github}.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
-CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-prep/commits.md, "Patches and commits", on work an
+${a.mechanical ? 'THE MECHANICAL PART of the issue, not yours where another launch is named for it: ' + a.mechanical + '\n' : ''}CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-prep/commits.md, "Patches and commits", on work an
 agent does for a workflow). If it exists, read it first and continue from it. Append a line per step as
 you take it, what you read, decided, committed and measured, and your answer before you return.
 ${OWN_FILES}
@@ -681,7 +688,7 @@ const stray = past.length ? `no requirement of #${a.issue} asks for the cases ${
 if (inline) {
   const why = implemented ? `inline: ${stray || 'the implementer alone ran'}` : 'no review: the implementer died'
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
-  return { issue: a.issue, settled: a.settled, pr: 0, why, implemented }
+  return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, pr: 0, why, implemented }
 }
 
 let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
@@ -794,5 +801,5 @@ const writes = [
   ...(pr && review?.reviewer ? [{ action: 'comment', issue: pr, text: held(review.reviewer, build) }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-return { issue: a.issue, settled: a.settled, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
+return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
 

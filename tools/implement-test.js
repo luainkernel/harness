@@ -11,7 +11,7 @@ const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const skills = path.join(__dirname, '..', '.agents', 'skills')
 // each workflow's script and what a launch of it names beyond github, scratch and repo
 const workflows = {
-  implement: ['implement-issue/implement.js', { issue: 1, effort: 'low', settled: 's' }],
+  implement: ['implement-issue/implement.js', { issue: 1, effort: 'low', settled: 's', mechanical: 'none' }],
   land: ['implement-issue/land.js', { pr: 1, permission: 'p' }],
   review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0' }],
   'new-files': ['../../tools/new-files.js', { checkout: '/repo', mount: 'harness', files: [{ blob: 'b1', path: 'tools/a.sh' }] }],
