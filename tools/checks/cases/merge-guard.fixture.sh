@@ -90,7 +90,16 @@
 # gate, but #406's of keyless/harness, which declares none: a comment of the posting account on the pin holds the
 # gate's line over it, but on #402's, where another account's does, on #403's, whose line names another commit, and on
 # #404's, whose line is not one of a pass; the pins have no workflow run, but #405's, one of which failed. new/ is a checkout
-# of example/new. Under replaced/, a checkout of example/replaced whose
+# of example/new. #700 to #709 bump a layer, layer/harness, which the project mounts at harness/ and which mounts dep
+# and, at harness/, the harness, their heads carrying no agent-review status. #700 to #703 and #707 to #709 pin a release
+# of the layer that mounts the harness at the commit #10 pins: #701 carries the settings and the CLAUDE.md that the
+# writers of that harness write in a checkout that mounts the layer, over the base's, whose comment its CLAUDE.md
+# keeps, and the others of those are #701 changed by hand: #702 a hook in the settings, #703 an import in the
+# CLAUDE.md, #707 a comment in it, #708 a brace after the settings' JSON, and #709 and #700 the CLAUDE.md and the
+# settings as a link to the file the guard writes to compare it with. #704 pins a release that mounts the harness
+# at a commit with the same writers and no agent-review status, #705 one that mounts it at the commit #67 pins, and
+# #706 one with no harness.conf, so that it is no layer, and with no writer. Under replaced/, a checkout of
+# example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
 # repository example/gone. #601 to #619 are of example/listed, whose harness.conf names the lists of specs under
@@ -182,14 +191,17 @@ cp "$harness"/tools/{settings,claude-md}.sh pin/tools/ && cp "$harness"/tools/ch
 printf '#!/bin/bash\n#\n# PreToolUse (Bash) hook: a guard of a shell call.\n' > pin/tools/checks/mount-guard.sh
 printf '#!/bin/bash\n#\n# PreToolUse (Write and Edit) hook: a guard of a write.\n' > work/tools/checks/own-guard.sh
 printf '{"attribution": {"sessionUrl": false}, "hooks": {}}\n' > base.json
+echo '<!-- of the project -->' > base.md
 cp base.json work/settings.json
+cp base.md work/CLAUDE.md
 mkdir -p work/.claude work/harness && cp -r pin/. work/harness/ && mv work/settings.json work/.claude/settings.json || exit 1
 (cd work && bash harness/tools/settings.sh .claude/settings.json harness && bash harness/tools/claude-md.sh CLAUDE.md harness) > /dev/null || exit 1
 rm -rf work/harness
-# the project at the head <sha>, a tarball under the directory GitHub names it by; the edit the function reads is run in its tree
+# <sha> <command>...: writes tars/<sha>.tgz, the project at the head <sha>, under one top directory as in GitHub's
+# tarballs: a copy of the directory $from, default work, once <command> ran in it
 variant() {
 	local sha=$1
-	rm -rf "tree/$sha" && mkdir -p "tree/$sha" && cp -r work "tree/$sha/project" || return 1
+	rm -rf "tree/$sha" && mkdir -p "tree/$sha" && cp -r "${from:-work}" "tree/$sha/project" || return 1
 	shift
 	(cd "tree/$sha/project" && "$@") && tar -czf "tars/$sha.tgz" -C "tree/$sha" project
 }
@@ -206,6 +218,46 @@ variant 6767676767676767676767676767676767676767 true
 variant 6868686868686868686868686868686868686868 true
 variant 7676767676767676767676767676767676767676 sh -c "echo @NOTES.md >> CLAUDE.md"
 tar -czf tars/2020202020202020202020202020202020202020.tgz --transform 's,^pin,mount,' pin
+# the harness #704's layer mounts holds the writers too, so that its merge would pass were they run
+cp tars/2020202020202020202020202020202020202020.tgz tars/2121212121212121212121212121212121212121.tgz
+
+# in release/, a layer with a guard of its own and the harness it mounts; in layered/, a checkout that mounts the layer
+# at harness/, and so the harness at harness/harness, whose scripts write the settings and the CLAUDE.md of the checkout
+# as a bump does, for the heads of #700 to #709
+mkdir -p release/layer/.agents release/layer/tools/checks && cp -r pin release/harness || exit 1
+echo layer=yes > release/layer/.agents/harness.conf
+printf '#!/bin/bash\n#\n# PreToolUse (Bash) hook: a guard of the layer.\n' > release/layer/tools/checks/layer-guard.sh
+# <dir>: a repository that commits what <dir> holds
+committed() { git init -q "$1" && git -C "$1" add -A && git -C "$1" commit -q -m base; }
+# <dir> <url> <mount>: mounts <url> at <mount> in <dir>
+submodule() { git -C "$1" -c protocol.file.allow=always submodule add -q "$2" "$3"; }
+committed release/harness && git init -q release/layer && submodule release/layer "$PWD/release/harness" harness &&
+	committed release/layer && git init -q layered && submodule layered "$PWD/release/layer" harness &&
+	git -C layered -c protocol.file.allow=always submodule update -q --init --recursive || exit 1
+mkdir layered/.claude && cp base.json layered/.claude/settings.json && cp base.md layered/CLAUDE.md || exit 1
+(cd layered && bash harness/harness/tools/settings.sh .claude/settings.json harness &&
+	bash harness/harness/tools/claude-md.sh CLAUDE.md harness) > /dev/null || exit 1
+mkdir -p bumped/.claude bumped/harness && cp layered/.claude/settings.json bumped/.claude/ && cp layered/CLAUDE.md bumped/ || exit 1
+from=bumped variant 7017017017017017017017017017017017017017 true
+from=bumped variant 7027027027027027027027027027027027027027 sh -c "jq '.hooks.Stop = [{hooks: [{type: \"command\", command: \"echo stale\"}]}]' .claude/settings.json > s.new && mv s.new .claude/settings.json"
+from=bumped variant 7037037037037037037037037037037037037037 sh -c "echo @NOTES.md >> CLAUDE.md"
+for n in 704 705 706; do
+	from=bumped variant "$(head_of $n)" true
+done
+from=bumped variant 7077077077077077077077077077077077077077 sh -c "echo '<!-- of the head -->' >> CLAUDE.md"
+from=bumped variant 7087087087087087087087087087087087087087 sh -c "echo } >> .claude/settings.json"
+from=bumped variant 7097097097097097097097097097097097097097 ln -sf written.md CLAUDE.md
+from=bumped variant 7007007007007007007007007007007007007007 ln -sf ../written.json .claude/settings.json
+# the tarballs of four releases of the layer, a1 to a4, each with a .gitmodules that gives the path of the harness in it:
+# the stub answers the commit at which a1 to a3 mount the harness, and a4 has no harness.conf, so it is no layer
+mkdir -p release-tree/layer/harness release-tree/layer/dep &&
+	cp -r release/layer/.agents release/layer/tools release-tree/layer/ || exit 1
+printf '[submodule "%s"]\n\tpath = %s\n\turl = https://github.com/%s.git\n' \
+	dep dep example/dep harness harness luainkernel/harness > release-tree/layer/.gitmodules
+for n in 1 2 3 4; do
+	[ $n != 4 ] || rm -r release-tree/layer/.agents
+	tar -czf "tars/$(printf "a$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20).tgz" -C release-tree layer || exit 1
+done
 cat > stub/gh <<'STUB'
 #!/bin/sh
 # the entry of a pull request's files for <name> with the status <status>, moved from <from>
@@ -289,7 +341,19 @@ case "$*" in
 	*/contents/harness\?ref=40[1-6]40[1-6]*) n=${*#*ref=40}; n=${n%"${n#?}"} owner=layer
 		[ "$n" != 6 ] || owner=keyless
 		printf 'submodule\t%s\thttps://github.com/%s/harness.git\n' "$(printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10)" "$owner" ;;
-	*/layer/harness/tags*|*/keyless/harness/tags*) for n in 1 2 3 4 5 6; do printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10; echo; done ;;
+	*/layer/harness/tags*|*/keyless/harness/tags*) for n in 1 2 3 4 5 6; do printf "ca0$n%.0s" 1 2 3 4 5 6 7 8 9 10; echo; done
+		for n in 1 2 3 4; do printf "a$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; echo; done ;;
+	*/pulls/70[0-9]\ *) n=${*#*/pulls/}; n=${n%% *}
+		printf 'open\tmaster\tcases\t%s\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/pulls/70[0-9]/files*) printf 'harness\n.claude/settings.json\nCLAUDE.md\n' ;;
+	*/pulls/70[0-9]/commits*) echo 'harness: bump the mount' ;;
+	*/commits/70[0-9]70[0-9]*/status\ *) ;;
+	*/contents/harness\?ref=70[0-9]70[0-9]*) n=${*#*ref=70}; n=${n%"${n#?}"}
+		case $n in [0-3789]) n=1 ;; *) n=$((n - 2)) ;; esac
+		printf 'submodule\t%s\thttps://github.com/layer/harness.git\n' "$(printf "a$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)" ;;
+	*/layer/harness/contents/harness\?ref=a*) n=${*#*ref=a}; n=${n%"${n#?}"}
+		case $n in 2) n=21 ;; 3) n=22 ;; *) n=20 ;; esac
+		printf 'submodule\t%s\thttps://github.com/luainkernel/harness.git\n' "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20)" ;;
 	*/actions/runs\?head_sha=ca05*) printf 'success\nfailure\n' ;;
 	*/actions/runs\?head_sha=ca0*) ;;
 	*/commits/ca0*/comments*) sha=${*#*/commits/}; sha=${sha%%/*} login=cases line=passed
@@ -487,6 +551,7 @@ case "$*" in
 	*/contents/lua\?ref=6868*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/lua.git\n' ;;
 	*/contents/harness\?ref=[56][0-9]*|*/contents/harness\?ref=7[456]7[456]*) printf 'submodule\t2020202020202020202020202020202020202020\thttps://github.com/luainkernel/harness.git\n' ;;
 	*/contents/.claude/settings.json\?ref=master*) cat @DIR@/../base.json ;;
+	*/contents/CLAUDE.md\?ref=master*) [ -z "$CASES_DOWN" ] || exit 1; cat @DIR@/../base.md ;;
 	*repos/luainkernel/lua/tarball/*|*/tarball/2222*) touch "@DIR@/../fetched"; exit 1 ;;
 	*/tarball/*) cat "@DIR@/${*##*/}.tgz" ;;
 	*/commits/7[0345]7[0345]*/status\ *|*/commits/5[89]5[89]*/status\ *|*/commits/6[0-6]6[0-6]*/status\ *|*/commits/6868*/status\ *|*/commits/6969*/status\ *|*/commits/7[6-9]7[6-9]*/status\ *|*/commits/8[0-2]8[0-2]*/status\ *) ;;

@@ -269,12 +269,16 @@ the 69 merges of the harness from 2026-11-26 to 2026-12-03 reached Lunatik and l
 some forty pull requests each (D259 C). The settings and the `CLAUDE.md` that the bump writes beside the
 mount are part of it where each is what `settings.sh` and `claude-md.sh` of the pinned commit write: the
 guard reads the project's tree at the head and the mount at the pin from their tarballs, runs those scripts
-over them, once the pin passed what a bump asks of it, and compares, the settings
-with what `settings.sh` writes over the base's; a release that adds a
-guard otherwise cost each project a review at high effort of its bump, which the pin's review already
-covers (D723 A, luainkernel/harness#619). Any other change to those two files wants the review of the bump's head
-too, since `gh_proved` never merges them on a proof, and another file of the harness wants that review, or a proof
-where neither file is beside it.
+over them, once the pin passed what a bump asks of it, and compares each of the two files with what its script writes
+over the base's. Without that, a release that adds a guard would cost each project a review at high effort of its bump,
+which the pin's review already covers. Leave both as the scripts write them: a bump where either differs, by a line
+added by hand or a comment in the `CLAUDE.md` too, merges only once the head of the bump is reviewed as well, since
+`gh_proved` never merges those files on a proof. Another file of the harness in the bump wants that review too, or a
+proof where neither of the two is beside it. Where the project mounts a layer, a
+repository that itself mounts the harness, the pin is a commit of the layer and holds neither script: the guard runs
+those of the harness the layer mounts, at the commit the layer's tree records, once that commit too passed what a bump
+asks of a pin. It unpacks each tree as a submodule of the one above it, since the scripts find the project through git.
+Where the guard cannot compare a file with what its script writes, its refusal says so and why.
 Outside a bump no proof merges a project's `CLAUDE.md` or `.claude/CLAUDE.md` either, which decide what its sessions
 load (luainkernel/harness#703); the harness's own repository tracks neither, and its sessions load its `AGENTS.md`,
 which merges on a proof.

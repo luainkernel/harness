@@ -33,8 +33,10 @@
 # run, a comment of the posting account with the line, over that commit, that the local gate its repository declares
 # prints on a pass (gh_gated). The review of the pinned commit stands for the one of the bump's head where the bump's
 # one file is the submodule, or where the settings and the CLAUDE.md beside it
-# are what the scripts of the pinned commit write over the project, the settings over those of the
-# base; a bump that changes them otherwise, or another file, wants its head's too, as any pull request.
+# are what the scripts of the pinned commit write over the project, each over the base's file. Where the pinned commit
+# is of a layer, a repository that itself mounts the harness, the scripts are those of the harness that commit mounts,
+# whose own commit must pass all that is asked of a pin above. A bump that changes the two files otherwise, or changes
+# another file, wants the review of its head too, as any pull request.
 # A pull request of the harness's own repository, by the name its checkout's origin gives, is the
 # harness whole. A repository whose harness.conf says newfiles=yes merges a pull request that adds a file under
 # tools/, .claude/hooks/ or .agents/ (gh_added) only where its head carries the new-files status, which
@@ -238,28 +240,77 @@ labelled() {
 	github "repos/$1/issues/$2/labels" --jq '.[].name' | grep -qx harness
 }
 
-# whether the files <paths> of the pull request <repo> opens at <head> are the submodule <mount> alone, or beside it
-# those the scripts of a mount write over a project, its .claude/settings.json and its CLAUDE.md, each what settings.sh
-# and claude-md.sh of the commit <pin> of <upstream>, which sits at <mount>, write in the project's tree at <head>,
-# the settings over those the branch <base> holds; read from the tarballs of both commits, which GitHub answers with
-# no checkout of the session's. It runs those scripts, so the pin is held first
+# why a mount may not move to the commit <pin> of <upstream>, which <by> pins; nothing where it may: the commit is on
+# the trunk of <upstream>, a release tag names it, it carries the agent-review status, and it passed its workflow runs
+# or, where it has none, the local gate its repository declares
+unheld() {
+	local held
+	GH_TOKEN=$token gh_ontrunk "$1" "$2" || { echo "${2:0:9}, which $3 pins, is not on the trunk of $1"; return; }
+	tagged "$1" "$2" || { echo "${2:0:9}, which $3 pins, is no release tag of $1"; return; }
+	GH_TOKEN=$token gh_reviewed "$1" "$2" || { echo "${2:0:9}, which $3 pins, carries no agent-review status"; return; }
+	GH_TOKEN=$token gh_passed "$1" "$2" ||
+		{ [ $? -eq 2 ] && held=$(GH_TOKEN=$token gh_declared "$1") && GH_TOKEN=$token gh_gated "$1" "$2" "$held"; } ||
+		echo "the CI of ${2:0:9}, which $3 pins, has not passed, nor does a comment on it hold the line of a local gate $1 declares"
+}
+
+# unpacks the tree of the commit <sha> of <repo>, which GitHub answers as a tarball, at <path> of the repository
+# <parent>, as a submodule of it, since the scripts of a mount find the project through git
+mounted() {
+	mkdir -p "$1/$2" && GH_TOKEN=$token gh api "repos/$3/tarball/$4" | tar -xz -C "$1/$2" --strip-components=1 &&
+		git -C "$1/$2" init -q && git -C "$1" update-index --add --cacheinfo "160000,$4,$2"
+}
+
+# unpacks under the layer at <dir> the harness that the commit <pin> of <layer> mounts, once held as a pin is, and
+# prints its path there; where it cannot, prints why and fails
+layered() {
+	local name path under sha why
+	name=$(project_repo "$(harness_root)")
+	path=$(gitmodules_path "${name##*/}" -f "$1/.gitmodules") &&
+		read -r under sha _ <<< "$(pinned "$2" "$3" "$path")" && [ -n "$sha" ] ||
+		{ echo "GitHub answers no harness that ${3:0:9} of $2 mounts"; return 1; }
+	why=$(unheld "$under" "$sha" "${3:0:9} of $2")
+	[ -z "$why" ] || { echo "$why"; return 1; }
+	mounted "$1" "$path" "$under" "$sha" || { echo "GitHub answers no tree of ${sha:0:9} of $under"; return 1; }
+	echo "$path"
+}
+
+# whether the files <paths> that the pull request of <repo> changes at <head> are the submodule <mount> alone, or beside
+# it the project's .claude/settings.json, its CLAUDE.md or both, each as the harness's settings.sh or claude-md.sh writes
+# it over the file the branch <base> holds, since both writers keep what the project wrote there. The scripts run in the
+# project's tree at <head>, with the commit <pin> of <upstream> unpacked at <mount>: they are that commit's own, or,
+# where it is a layer, those of the harness the layer mounts. Each tree comes from the tarball GitHub answers, so the
+# session needs no checkout of it. Since the scripts are run, the caller calls this only on a pin that passed unheld, and
+# layered asks the same of the harness under a layer. Fails where a file differs or is a symbolic link, which would read
+# as the file it points at, and where it cannot compare the files prints why too
 written() {
-	local tree base status
+	local tree base md status
 	[ "$3" != "$5" ] || return 0
 	! grep -qvxF -e "$5" -e .claude/settings.json -e CLAUDE.md <<< "$3" || return 1
-	tree=$(mktemp -d) || return 1
+	tree=$(mktemp -d) || { echo "mktemp fails"; return 1; }
 	base=$(github "repos/$1/contents/.claude/settings.json?ref=$4" -H 'Accept: application/vnd.github.raw+json')
-	GH_TOKEN=$token gh api "repos/$1/tarball/$2" | tar -xz -C "$tree" --strip-components=1 &&
-	mkdir -p "$tree/$5" && GH_TOKEN=$token gh api "repos/$6/tarball/$7" | tar -xz -C "$tree/$5" --strip-components=1 &&
+	md=$(github "repos/$1/contents/CLAUDE.md?ref=$4" -H 'Accept: application/vnd.github.raw+json')
 	(
-		cd "$tree" && git init -q || exit 1
-		if grep -qxF .claude/settings.json <<< "$3"; then
-			[ -n "$base" ] && printf '%s\n' "$base" > written.json &&
-				bash "$5/tools/settings.sh" written.json "$5" > /dev/null &&
-				[ "$(jq -S . .claude/settings.json)" = "$(jq -S . written.json)" ] || exit 1
+		GH_TOKEN=$token gh api "repos/$1/tarball/$2" | tar -xz -C "$tree" --strip-components=1 && git -C "$tree" init -q &&
+			mounted "$tree" "$5" "$6" "$7" || { echo "GitHub answers no tree of ${2:0:9} or of ${7:0:9} of $6"; exit 1; }
+		harness=$5
+		if project_layer "$tree/$5"; then
+			path=$(layered "$tree/$5" "$6" "$7") || { echo "$path"; exit 1; }
+			harness=$5/$path
 		fi
-		! grep -qxF CLAUDE.md <<< "$3" ||
-			{ bash "$5/tools/claude-md.sh" written.md "$5" > /dev/null && cmp -s CLAUDE.md written.md; } || exit 1
+		cd "$tree" || exit 1
+		if grep -qxF .claude/settings.json <<< "$3"; then
+			[ -n "$base" ] || { echo "GitHub answers no .claude/settings.json of $4"; exit 1; }
+			printf '%s\n' "$base" > written.json && bash "$harness/tools/settings.sh" written.json "$5" > /dev/null ||
+				{ echo "$harness/tools/settings.sh fails over the project"; exit 1; }
+			# slurped, a file that is not JSON throughout prints nothing, not the values jq read before the error
+			[ ! -L .claude/settings.json ] && [ "$(jq -sS . .claude/settings.json)" = "$(jq -sS . written.json)" ] || exit 1
+		fi
+		! grep -qxF CLAUDE.md <<< "$3" || {
+			[ -n "$md" ] || { echo "GitHub answers no CLAUDE.md of $4"; exit 1; }
+			printf '%s\n' "$md" > written.md && bash "$harness/tools/claude-md.sh" written.md "$5" > /dev/null ||
+				{ echo "$harness/tools/claude-md.sh fails over the project"; exit 1; }
+			[ ! -L CLAUDE.md ] && cmp -s CLAUDE.md written.md
+		}
 	)
 	status=$?
 	rm -rf "$tree"
@@ -615,12 +666,8 @@ while IFS= read -r merge; do
 	fi
 
 	if [ -n "$pin" ]; then
-		GH_TOKEN=$token gh_ontrunk "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is not on the trunk of $upstream"
-		tagged "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, is no release tag of $upstream"
-		GH_TOKEN=$token gh_reviewed "$upstream" "$pin" || refuse "${pin:0:9}, which #$number pins, carries no agent-review status"
-		GH_TOKEN=$token gh_passed "$upstream" "$pin" ||
-			{ [ $? -eq 2 ] && held=$(GH_TOKEN=$token gh_declared "$upstream") && GH_TOKEN=$token gh_gated "$upstream" "$pin" "$held"; } ||
-			refuse "the CI of ${pin:0:9}, which #$number pins, has not passed, nor does a comment on it hold the line of a local gate $upstream declares"
+		unpinned=$(unheld "$upstream" "$pin" "#$number")
+		[ -z "$unpinned" ] || refuse "$unpinned"
 	fi
 	# with no review of the head on record, only the harness alone merges, on a proof or as a bump its pin's review
 	# covers, the mount and what its scripts write, and in a judged repository only the labelled one above
@@ -628,8 +675,13 @@ while IFS= read -r merge; do
 		unreviewed="the head of #$number, ${head:0:9}, carries no agent-review status"
 		[ -z "$outside" ] || refuse "$unreviewed, which a pull request that changes a test, documentation or a list of specs merges on"
 		! gh_judged "$repo" "$declared" || refuse "$unreviewed, and one of $repo, which is judged, merges without it only where it is labelled harness"
-		{ [ -n "$pin" ] && written "$repo" "$head" "$paths" "$base" "$mount" "$upstream" "$pin"; } ||
-			GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" || refuse "$unreviewed, nor a proof that names it"
+		uncompared=
+		{ [ -n "$pin" ] && uncompared=$(written "$repo" "$head" "$paths" "$base" "$mount" "$upstream" "$pin"); } ||
+			GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" || {
+			[ -z "$uncompared" ] ||
+				refuse "the guard cannot compare what #$number changes with what ${pin:0:9}, which it pins, writes: $uncompared"
+			refuse "$unreviewed, nor a proof that names it"
+		}
 	fi
 	passed "$repo" "$number" "$head" ||
 		refuse "the CI of ${head:0:9} has not passed, nor a local gate $repo declares in a comment that names that head"
