@@ -24,8 +24,23 @@ On top of it:
   failure read, not argued from the header.
 - The hand-back says of each example the project's `tools/checks/examples-touched.sh` lists whether it ran
   through its own setup and cleanup, only loaded or was not run, and why.
-- A body the session posts, opening a pull request or editing one, is read first by a reader with none
-  of the change's history, the `harness-body-reader` agent, which `review.js` runs with neither phase:
+- A new issue, a comment, a label or a new pull request is posted by one launch of `post.js`, beside this
+  card, whose header says each argument, and by no command or script of the session's:
+
+        Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/pr-prep/post.js',
+              args: {github: '<owner>/<name>', scratch: '<absolute dir>', repo: '<checkout>', mount: '<mount>',
+                     replaces: '<the replaces key>', issues: '<the issues key>',
+                     machine: '<how this machine authenticates gh>',
+                     writes: [{action: 'pull', title: '<title>', body: '<text>', branch: '<branch>', head: '<sha>'},
+                              {action: 'create', title: '<title>', body: '<text>', severity: '<level>'}]}})
+
+  It has a reader with none of the change's history read a pull request's title and body, and an issue's body
+  where `issues` names a file, before it posts them. Its `writes` holds what did not land, with why, and the
+  session passes those alone again. The hand-back carries the reader's restatement, in `read`, and the branch
+  takes each rewrite `unclear` returns, an empty one removing the comment.
+
+- A body the session edits is read first by the same reader, the `harness-body-reader` agent, which
+  `review.js` runs with neither phase:
 
         Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/review-pr/review.js',
               args: {pr: <N, or 0 before it opens>, branch: '<branch>', head: '<sha>', base: '<sha>',
@@ -42,7 +57,7 @@ On top of it:
   layer's own, and a rule of theirs fails a title or a body as one of the skill does.
 
   Where the project's `issues` key names a file, its rules for an issue, the body of an issue the session
-  posts is read the same way, in a launch of its own:
+  edits is read the same way, in a launch of its own:
   `{pr: 0, branch: '<a name for the text>', scratch, repo, mount, github, body: '<the text>',
   issues: '<the issues key>', replaces: '<the replaces key>', reviewer: false, build: false}`. The reader
   reads it once, as an issue, against `issues.md`, that file and those `rules` names, and no writer

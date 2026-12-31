@@ -32,9 +32,10 @@ Each bump is a harness pull request of its project, started by one command from 
 
     (cd <project checkout> && bash <checkout>/<mount>/tools/bump.sh <file that holds the token>)
 
-The header of `tools/bump.sh` says what it moves, carries, refuses and names. The session runs the write it
-prints, the push of the branch or the project's issue of a failed move. A gate the project's AGENTS.md names
-for a bump is named in the `movegate` key of its `.agents/harness.conf`, which the command runs.
+The header of `tools/bump.sh` says what it moves, carries, refuses and names. The session runs the push it
+prints, or posts through the pr-prep skill's `post.js` the project's issue of a failed move. A gate the
+project's AGENTS.md names for a bump is named in the `movegate` key of its `.agents/harness.conf`, which the
+command runs.
 A line the command prints that names a workflow run of the last move names a project that does not ignore a move
 yet (`.agents/rules/checks.md`): the session files it on that project, where no open issue of it holds it.
 
