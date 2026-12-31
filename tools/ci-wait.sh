@@ -16,20 +16,29 @@
 # Under --once it reads the CI once and waits for nothing, as tools/release-packet.sh takes it: a run not ended
 # prints as pending and exits 1, as does a commit whose workflow runs have no check run yet, and one with
 # neither run exits 3 at once.
-# Usage: bash tools/ci-wait.sh [--once] <owner>/<repo> <sha> <file that holds the token>
+# Under --checks it reads the runs of .github/workflows/checks.yml alone, a line for each, the ones merge-guard.sh
+# merges a move of the harness on where each file beside it is one bump.sh writes.
+# Usage: bash tools/ci-wait.sh [--once] [--checks] <owner>/<repo> <sha> <file that holds the token>
 
-once=
+once= workflow=
 [ "$1" != --once ] || { once=1; shift; }
+[ "$1" != --checks ] || { workflow=workflows/checks.yml/; shift; }
 repo=$1 sha=$2
 [[ $# -eq 3 && $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $sha =~ ^[0-9a-f]{40}$ && -r $3 ]] ||
-	{ echo "usage: $0 [--once] <owner>/<repo> <full sha> <token file>" >&2; exit 2; }
+	{ echo "usage: $0 [--once] [--checks] <owner>/<repo> <full sha> <token file>" >&2; exit 2; }
 
 # whether every workflow run of the commit and every check run, at least one, completed, leaving a
 # "<conclusion> <name>" line for each workflow run in $workflows and for each check run in $runs
 ended() {
-	workflows=$(gh api --paginate "repos/$repo/actions/runs?head_sha=$sha&per_page=100" \
+	workflows=$(gh api --paginate "repos/$repo/actions/${workflow}runs?head_sha=$sha&per_page=100" \
 		--jq '.workflow_runs[] | "\(.conclusion // "pending") \(.name)"') || exit 1
 	[ -n "$once" ] || ! grep -q '^pending ' <<< "$workflows" || return 1
+	# no check run names its workflow, so under --checks the workflow's own runs are the verdict
+	if [ -n "$workflow" ]; then
+		runs=$workflows
+		[ -n "$runs" ] && ! grep -q '^pending ' <<< "$runs"
+		return
+	fi
 	runs=$(gh api --paginate "repos/$repo/commits/$sha/check-runs?per_page=100" \
 		--jq '.check_runs[] | "\(.conclusion // "pending") \(.name)"') || exit 1
 	# with no check run, the workflow runs that ended without passing, which started no job, are the verdict

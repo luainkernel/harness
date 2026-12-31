@@ -46,6 +46,10 @@ with no `GH_TOKEN=` before it, which no rule matches past. A fix of what the rev
 lines, needs no second review once a comment of the session on the pull request names the head with its proof
 (`tools/write/agent-review.sh`).
 
+A move of the harness with only what `tools/bump.sh` writes beside it is waited for with `ci-wait.sh --checks`,
+the runs of the project's `checks.yml` alone, and merges where that exits 0: its build and its suite are not
+waited for.
+
 Any other harness pull request, one that changes a project's `.github/` alone among them, merges on a proof
 in place of the review, with no status: a comment on it, opened by GitHub's note that an LLM wrote it, that
 names its head beside the command that shows the defect before, its result after and the case still refused,
