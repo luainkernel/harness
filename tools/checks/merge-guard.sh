@@ -297,7 +297,7 @@ bases() {
 # the time, the directory and, under them, the text of the latest message the maintainer typed that names the
 # number <n>, in any transcript Claude Code keeps: an entry of human origin, of the interactive cli and of no
 # sidechain, typed or queued while a turn ran, so no peer's message, no suggestion he accepted and no prompt of a
-# claude -p
+# claude -p. The lines Claude Code opens and closes a paste with are no text of his, and their ids hold digits
 latest() {
 	# without -a, grep prints no line past the NULs a crash left in a transcript, and a later message of his
 	# there would be missed
@@ -309,7 +309,8 @@ latest() {
 			elif .attachment.type? == "queued_command" and .attachment.origin.kind == "human" then
 				[.timestamp, .cwd, .attachment.prompt]
 			else empty end |
-			.[2] |= (if type == "array" then map(.text? // empty) | join("\n") else . end) |
+			.[2] |= (if type == "array" then map(.text? // empty) | join("\n") else . end |
+				split("\n") | map(select(test("^</?pasted_content id=\"[0-9a-f]+\">$") | not)) | join("\n")) |
 			select(.[2] | test($named)) | .[0] |= .[0:19] + "Z"] | max_by(.[0]) // empty | .[]'
 }
 
@@ -350,31 +351,35 @@ of_repo() {
 }
 
 # why no message of the maintainer's approves #<number> of <repo> at <head>, to merge into <trunk>; nothing where
-# one does: the latest that names the number holds only approvals, one a line, each a pull request and aprovado,
-# aprovada or approved, <head> carries the patch the pull request had when he typed it, and, where <trunk>
-# changed, since a head the pull request had from its opening on forked from it, a file <head> changes too, the CI
-# of <head> passed. A latest message that holds any other word, as a condition or a withdrawal, approves nothing, not
-# even what its other lines name
+# one does: the latest that names the number holds only approvals, <head> carries the patch the pull request had when
+# he typed it, and, where <trunk> changed, since a head the pull request had from its opening on forked from it, a
+# file <head> changes too, the CI of <head> passed. An approval is a line of a pull request and aprovado, aprovada or
+# approved, or, below a line of one of those words alone, a colon after it or none, a line of a pull request alone. A
+# latest message that holds any other line, as a condition or a withdrawal, approves nothing, not even what its other
+# lines name
 unapproved() {
-	local said at cwd re line named qualifier family other when created closed source branch base approved now heads both
+	local said at cwd word re line headed named qualifier family other when created closed source branch base approved now heads both
 	said=$(latest "$2")
 	at=${said%%$'\n'*}
 	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
 	said=${said#*$'\n'}
 	cwd=${said%%$'\n'*}
 	shopt -s nocasematch
+	word='(aprovad[oa]|approved)'
 	re='^[[:space:]]*((-|\*|•|◦)[[:space:]]+)?(https://github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/pull/'
-	re+='|((([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+)?#)?)([0-9]+)(/changes|/files)?[[:space:]]+(->[[:space:]]*)?'
-	re+='(aprovad[oa]|approved)[.!]*[[:space:]]*$'
+	re+='|((([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+)?#)?)([0-9]+)(/changes|/files)?'
+	re+="([[:space:]]+(->[[:space:]]*)?${word}[.!]*)?[[:space:]]*\$"
 	while read -r line; do
 		[ -n "$line" ] || continue
-		[[ $line =~ $re ]] || { named=; break; }
+		[[ $line =~ ^${word}:?[[:space:]]*$ ]] && { headed=1; continue; }
+		# a line of a pull request with no word on it counts only below a line of the word alone
+		[[ $line =~ $re && -n $headed${BASH_REMATCH[10]} ]] || { named=; break; }
 		# a list may name #<number> of two repositories, so a line of <repo> stands over one of another
 		[ "${BASH_REMATCH[8]}" != "$2" ] || { [ -n "$named" ] && of_repo "$1" "$qualifier"; } ||
 			{ named=1 qualifier=${BASH_REMATCH[4]}${BASH_REMATCH[6]}; }
 	done <<< "${said#*$'\n'}"
 	[ -n "$named" ] ||
-		{ echo "his latest message naming $2, of $at, is not \"$2 aprovado\", alone or in a list of approvals, one a line"; return; }
+		{ echo "his latest message naming $2, of $at, is not \"$2 aprovado\", or \"$2\" under a line \"approved:\", alone or in a list of approvals, one a line"; return; }
 	of_repo "$1" "$qualifier" ||
 		{ echo "his approval of $at is of $qualifier#$2"; return; }
 	# with no owner named, the number is of the one repository, among those of the checkout he typed it in, that

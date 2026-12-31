@@ -566,6 +566,23 @@ pass	gh api -X PUT repos/example/approved/pulls/529/merge -f merge_method=rebase
 pass	gh api -X PUT repos/example/approved/pulls/530/merge -f merge_method=rebase -f sha=5305305305305305305305305305305305305305
 # and one whose number the list names in another repository too
 pass	gh api -X PUT repos/example/approved/pulls/533/merge -f merge_method=rebase -f sha=5335335335335335335335335335335335335335
+# each pull request a list names alone, in every spelling, below a line that holds only aprovado, aprovada or
+# approved
+pass	gh api -X PUT repos/example/approved/pulls/560/merge -f merge_method=rebase -f sha=5605605605605605605605605605605605605605
+pass	gh api -X PUT repos/example/approved/pulls/561/merge -f merge_method=rebase -f sha=5615615615615615615615615615615615615615
+pass	gh api -X PUT repos/example/approved/pulls/562/merge -f merge_method=rebase -f sha=5625625625625625625625625625625625625625
+pass	gh api -X PUT repos/example/approved/pulls/563/merge -f merge_method=rebase -f sha=5635635635635635635635635635635635635635
+pass	gh api -X PUT repos/example/approved/pulls/564/merge -f merge_method=rebase -f sha=5645645645645645645645645645645645645645
+pass	gh api -X PUT repos/example/approved/pulls/565/merge -f merge_method=rebase -f sha=5655655655655655655655655655655655655655
+pass	gh api -X PUT repos/example/approved/pulls/566/merge -f merge_method=rebase -f sha=5665665665665665665665665665665665665665
+pass	gh api -X PUT repos/example/approved/pulls/567/merge -f merge_method=rebase -f sha=5675675675675675675675675675675675675675
+pass	gh api -X PUT repos/example/approved/pulls/568/merge -f merge_method=rebase -f sha=5685685685685685685685685685685685685685
+# what he pastes is read as what he types, the <pasted_content> lines Claude Code puts around it aside
+pass	gh api -X PUT repos/example/approved/pulls/583/merge -f merge_method=rebase -f sha=5835835835835835835835835835835835835835
+pass	gh api -X PUT repos/example/approved/pulls/584/merge -f merge_method=rebase -f sha=5845845845845845845845845845845845845845
+# and the id in a <pasted_content> line names no pull request, so a later paste whose id holds the digits of an
+# approved one leaves its approval standing
+pass	gh api -X PUT repos/example/approved/pulls/586/merge -f merge_method=rebase -f sha=5865865865865865865865865865865865865865
 # a head that moved since his approval merges where its patch is the one he approved: past a rebase, and past a
 # retarget and a restack
 pass	gh api -X PUT repos/example/approved/pulls/505/merge -f merge_method=rebase -f sha=5055055055055055055055055055055055055055
@@ -602,6 +619,35 @@ block	gh api -X PUT repos/example/approved/pulls/531/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/532/merge -f merge_method=rebase -f sha=5325325325325325325325325325325325325325
 # env: NEEDLE=is not "534 aprovado"
 block	gh api -X PUT repos/example/approved/pulls/534/merge -f merge_method=rebase -f sha=5345345345345345345345345345345345345345
+# a line of any other text in a list voids the pull requests above that line and those below it, and a line that
+# holds more than aprovado, aprovada or approved opens no list
+# env: NEEDLE=is not "569 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/569/merge -f merge_method=rebase -f sha=5695695695695695695695695695695695695695
+# env: NEEDLE=is not "571 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/571/merge -f merge_method=rebase -f sha=5715715715715715715715715715715715715715
+# env: NEEDLE=is not "572 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/572/merge -f merge_method=rebase -f sha=5725725725725725725725725725725725725725
+# env: NEEDLE=is not "573 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/573/merge -f merge_method=rebase -f sha=5735735735735735735735735735735735735735
+# nor is a list approved with no line of the word above it
+# env: NEEDLE=is not "575 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/575/merge -f merge_method=rebase -f sha=5755755755755755755755755755755755755755
+# env: NEEDLE=is not "576 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/576/merge -f merge_method=rebase -f sha=5765765765765765765765765765765765765765
+# env: NEEDLE=is not "578 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/578/merge -f merge_method=rebase -f sha=5785785785785785785785785785785785785785
+# env: NEEDLE=is not "579 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/579/merge -f merge_method=rebase -f sha=5795795795795795795795795795795795795795
+# a list under the word is held to who typed it, the repository of the number and the patch the head carries
+# env: NEEDLE=and no message of the maintainer's names #580
+block	gh api -X PUT repos/example/approved/pulls/580/merge -f merge_method=rebase -f sha=5805805805805805805805805805805805805805
+# env: NEEDLE=is of example/twin#581
+block	gh api -X PUT repos/example/approved/pulls/581/merge -f merge_method=rebase -f sha=5815815815815815815815815815815815815815
+# env: NEEDLE=does not carry the patch
+block	gh api -X PUT repos/example/approved/pulls/582/merge -f merge_method=rebase -f sha=5825825825825825825825825825825825825825
+# a pasted list approves nothing where the message holds a line of other text beside it
+# env: NEEDLE=is not "585 aprovado"
+block	gh api -X PUT repos/example/approved/pulls/585/merge -f merge_method=rebase -f sha=5855855855855855855855855855855855855855
 # env: BASH_ENV=
 pass	gh api -X PUT repos/example/approved/pulls/517/merge -f merge_method=rebase -f sha=5175175175175175175175175175175175175175
 # env: BASH_ENV=needle.sh
