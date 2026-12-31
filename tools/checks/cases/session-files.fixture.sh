@@ -5,7 +5,8 @@
 #
 # Builds, in the empty directory <dir>, the directories of a session the cases of session-files.cases
 # name: one a render left, one for each way the file of the decisions leaves its render, written by hand,
-# edited after it, or with its items edited after or gone, and one a session left a status.txt in.
+# edited after it, or with its items edited after or gone, one a session left a status.txt in, and those of
+# the list of pull requests, as a render leaves it, edited, written by hand and beside rendered decisions.
 #
 # Usage: bash tools/checks/cases/session-files.fixture.sh <dir>
 
@@ -35,4 +36,18 @@ printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 defeito: uma leitur
 bash "$tools/tools/decisions-render.sh" "$dir/answered" || exit 1
 mkdir "$dir/empty"
 printf 'items\n' > "$dir/empty/decisions-items.txt"
+# the list of pull requests of <name>, as a render leaves it, with no GitHub to read
+prs() {
+	mkdir -p "$dir/$1" && printf 'PRs\n' > "$dir/$1/prs.txt" && printf '# items\n' > "$dir/$1/prs-items.txt" &&
+		printf '1\n' > "$dir/$1/prs.state" && (cd "$dir/$1" && sha256sum prs.txt prs-items.txt prs.state > prs.sum) ||
+		exit 1
+}
+prs prsrendered
+prs prsedited
+echo "outra, escrita à mão" >> "$dir/prsedited/prs.txt"
+mkdir "$dir/prsbyhand"
+printf 'PRs\n' > "$dir/prsbyhand/prs.txt"
+# each file is checked by its own sums: rendered decisions beside a list of pull requests written by hand
+decisions both
+printf 'PRs\n' > "$dir/both/prs.txt"
 
