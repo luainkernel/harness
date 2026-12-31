@@ -209,6 +209,10 @@ still waits on a decision of his named with it;
 the memory's notes retired and archived; and, after a merge of the harness, the release that is ready, or
 the harness pull requests it waits for.
 
+`GH_TOKEN=... bash <checkout>/<mount>/tools/waits.sh` lists the issues that wait on a person, and the report names each
+with its person and its action. The session reads the comment of a wait it says is over: an answer takes the label and
+the line off in the same turn, and any other comment has the label taken off and set again.
+
 Where the pull request is part of an epic or answers an issue, `GH_TOKEN=... bash <checkout>/<mount>/tools/issues.sh <N>`, over
 that epic or issue, says what the merge closed, what stays open and what to flag. What the merge finished and
 GitHub left open, an issue the pull request named without a closing keyword or an epic whose issues are all
