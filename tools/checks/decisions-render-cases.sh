@@ -5,8 +5,10 @@
 #
 # Runs tools/decisions-render.sh over the items of a session this writes. It takes a first render, the render
 # after an answer, one over items it refuses, one of them in a directory whose name holds a | and a &,
-# one with nothing open and two in English, before an answer and after it, then, as a session does, one over an item no reader read, one read, one edited
-# after the read and one the reader refutes, and compares what each prints and the decisions.txt,
+# one with nothing open and two in English, before an answer and after it, then, as a session does, one over
+# an item no reader read, one read, one edited after the read, one the reader refutes, one whose objection the
+# session answered, one read twice and changed since and one answered, and compares what each prints and the
+# decisions.txt,
 # decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
 # cases/decisions-render.txt: the layout is the one the maintainer took, and no verdict of
 # cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
@@ -51,7 +53,7 @@ gate() {
 	rm -f "$session/decisions.txt"
 	bash "$render" "$session" 2>&1
 	echo "exit $?"
-	grep -c -e '^D20\.' -e '^checked' "$session/decisions.txt" 2> /dev/null
+	grep -c -e '^D20\.' "$session/decisions.txt" 2> /dev/null
 }
 
 # a run of the reader over the item <id> as it stands, that gives the gain over B the word <word>
@@ -142,9 +144,21 @@ run() {
 	gate
 	read_item D20 given
 	gate
+	# the session's answer goes to the file beside the objection, with no read
 	echo 'checked B: o turno é o único que lê o arquivo, tools/decisions-render.sh:42' >> "$session/decisions-items.txt"
-	read_item D20 holds
 	gate
+	sed -n '/^D20\./,$p' "$session/decisions.txt"
+	HARNESS_LANG=en bash "$render" "$session" 2>&1
+	sed -n '/^D20\./,$p' "$session/decisions.txt"
+	# a decision read twice is read no more, and its later read stands for what changed since
+	sed -i 's/em um turno/num turno, e só um/' "$session/decisions-items.txt"
+	gate
+	# an answered decision keeps no read for one that takes its ID later
+	echo 'answered: A' >> "$session/decisions-items.txt"
+	echo '$ decisions-render.sh <session>, answered'
+	bash "$render" "$session" 2>&1
+	echo "exit $?"
+	echo "reads left: $(find "$session/read" -type f | wc -l)"
 } | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|${render%/*}/decision-packet.sh|<packet>|g" \
 	-e 's/^[0-9a-f]\{64\}  /<sum>  /' -e 's/^\(Decisões\|Decisions\): .*/\1: <now>/' -e 's/^\(D[0-9]* \)([0-9/ :-]*)/\1(<now>)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/decisions-render.txt") "$scratch/got" && echo "decisions-render-cases: same"

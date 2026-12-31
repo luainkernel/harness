@@ -16,10 +16,11 @@
 # beats it>` for each option but the first; a line that opens with none of them continues the line above
 # it, and a line opening with # is a comment.
 # `answered: <the answer>` under an item moves it, with its question and the answer, to
-# decisions-respondidas.txt, and out of the items. A decision already shown keeps its letters, so the
-# recommended option is the first of the items, always `A)`, and a decision rewritten with another
-# recommended one takes a new ID. A `checked <letter or ❗>: <what>` line, the session's answer to a reader
-# that refuted the item (tools/checks/decision-read.sh), stays in the items and is laid out nowhere. An item
+# decisions-respondidas.txt, and out of the items, its reads removed from read/. A decision already shown
+# keeps its letters, so the recommended option is the first of the items, always `A)`, and a decision
+# rewritten with another recommended one takes a new ID. A `checked <letter or ❗>: <what>` line, the
+# session's answer to a reader that refuted the item (tools/checks/decision-read.sh), is laid out under the
+# recommendation beside the objection it answers, where that one stands, and nowhere otherwise. An item
 # whose ID the decisions.txt the last render wrote does not show moves to the top of the items, under the
 # lines that open the file, those new in one render in their order: a decision enters at the top, where the
 # maintainer reads first, whatever line the session wrote it on, and an item already shown keeps the place
@@ -34,9 +35,10 @@
 # hand.
 # Prints each item it cannot lay out, an ID repeated, a missing question, 📌 or ❗, fewer than two options,
 # letters that do not run from A, an option with no `over`, and what tools/checks/decision.sh, which it
-# runs over the 🔎 line, the options and the recommendation it would write, names, an item no reader passed
-# as it stands among them (CLAUDE_CODE_SESSION_ID, tools/decision-packet.sh), and exits 1 without
-# writing a file; exits 2 without a readable decisions-items.txt.
+# runs over the 🔎 line, the options and the recommendation it would write, names, and exits 1 without
+# writing a file; exits 2 without a readable decisions-items.txt. Where CLAUDE_CODE_SESSION_ID names a
+# session, decision.sh also names an item tools/checks/decision-read.sh does not pass, one no reader read
+# among them, whose packet tools/decision-packet.sh writes.
 #
 # Usage: bash tools/decisions-render.sh <directory>
 
@@ -52,6 +54,7 @@ if [ "$HARNESS_LANG" = en ]; then
 	legend='Legend: 📌 what it is about · ❗ why it matters · 🔎 reach and use · ⏸ why it stopped'
 	kept='The answered ones are in' none='No open decision.'
 	log='Decisions answered, in the order they were answered'
+	objected="The reader's objection, which stands:" replied="The session's answer: "
 	answer='Answer: ' recommend='Recommendation: ' because=', because ' than='over ' also=' and '
 else
 	title="Decisões: $(date '+%Y-%m-%d, %Hh%M')" now=$(date '+%d/%m %H:%M')
@@ -59,13 +62,14 @@ else
 	legend='Legenda: 📌 do que se trata · ❗ por que importa · 🔎 alcance e uso · ⏸ por que parou'
 	kept='As respondidas ficam em' none='Nenhuma decisão aberta.'
 	log='Decisões respondidas, na ordem em que foram respondidas'
+	objected='Objeção do leitor, que fica de pé:' replied='Resposta da sessão: '
 	answer='Resposta: ' recommend='Recomendo ' because=', porque ' than='sobre ' also=' e '
 fi
 # the reader of each decision ran in the session, which Claude Code names to each command; outside it there is
 # no reader, and decision.sh reads the form alone
+. "$(dirname "$(readlink -f "$0")")/checks/reader-runs.sh"
 if [ -n "$CLAUDE_CODE_SESSION_ID" ]; then
-	for DECISION_TRANSCRIPT in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl; do break; done
-	export DECISION_TRANSCRIPT DECISION_ITEMS=$items
+	export DECISION_TRANSCRIPT=$(session_transcript) DECISION_ITEMS=$items
 fi
 
 tmp=$(mktemp -d) || exit 1
@@ -75,10 +79,17 @@ trap 'rm -rf "$tmp"' EXIT
 shown=$(grep -oE '^D[0-9]+\.' "$dir/decisions.txt" 2> /dev/null | tr -d . | tr '\n' ' ')
 [ -f "$dir/decisions.txt" ] && first=0 || first=1
 
+# the objections that stand, laid out beside their decisions
+if [ -n "$DECISION_TRANSCRIPT" ]; then
+	bash "$(dirname "$(readlink -f "$0")")/checks/decision-read.sh" --standing "$items" "$DECISION_TRANSCRIPT" \
+		$(sed -nE 's/^[[:space:]]*(D[0-9]+)\..*/\1/p' "$items" | sort -u)
+fi > "$tmp/standing"
+
 # in the C locale awk reads a byte at a time, as mawk does: a column is a byte that continues none, two for an emoji
 LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
 	-v shown="$shown" -v firstrender=$first -v answer="$answer" -v recommend="$recommend" \
-	-v because="$because" -v than="$than" -v also="$also" '
+	-v because="$because" -v than="$than" -v also="$also" \
+	-v standing="$tmp/standing" -v objected="$objected" -v replied="$replied" '
 	function columns(s,   wide) { wide = gsub(/[\360-\364]|❗|⏸|✅/, "&", s); return length(s) - gsub(/[\200-\277]/, "", s) + wide }
 	function rule(   s, i) { for (i = 0; i < width; i++) s = s "="; return s }
 	# a continuation stands under the text past the mark or the letter its line opens with, and flat under the line
@@ -132,6 +143,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
 			wrap("", id " (" now "): " f["q"], out "/answered")
 			wrap("   ", answer f["answered"], out "/answered")
 			print "" > out "/answered"
+			print id > out "/gone"
 		} else {
 			fresh = !firstrender && !(id in was)
 			if (fresh) {
@@ -157,6 +169,18 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
 				why = why (why == "" ? "" : also) than l " " reason(f["over" l])
 			}
 			wrap("   ", recommend id "A" because why ".", o, 1)
+			if (id in said) {
+				print "" > o
+				wrap("   ", objected, o)
+				for (i = 1; i <= said[id]; i++)
+					if (kind[id, i] == "o")
+						# a reason under the option it is given over keeps its indent
+						wrap(word[id, i] ~ /^  / ? "     " : "   ", "- " word[id, i], o)
+					else {
+						print "" > o
+						wrap("   ", replied word[id, i], o)
+					}
+			}
 			# what decision.sh reads of a decision: its ID, its merit, its options and its recommendation
 			dec = out "/decision-" first
 			print id ". " f["q"] "\n" > dec
@@ -174,7 +198,15 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
 		split("", f)
 		split("", over)
 	}
-	BEGIN { n = split(shown, ids, " "); for (i = 1; i <= n; i++) was[ids[i]] = 1 }
+	BEGIN {
+		n = split(shown, ids, " "); for (i = 1; i <= n; i++) was[ids[i]] = 1
+		while ((getline got < standing) > 0) {
+			split(got, t, "\t")
+			said[t[1]]++
+			kind[t[1], said[t[1]]] = t[2]
+			word[t[1], said[t[1]]] = t[3]
+		}
+	}
 	{ line = $0; sub(/^[[:space:]]+/, "", line); sub(/[[:space:]]+$/, "", line) }
 	line ~ /^D[0-9]+\./ {
 		flush()
@@ -261,6 +293,8 @@ open=$(grep -m 1 -oE '^D[0-9]+' "$tmp/open" 2> /dev/null)
 if [ -s "$tmp/answered" ]; then
 	[ -f "$answered" ] || printf '%s\n\n' "$log" > "$answered"
 	cat "$tmp/answered" >> "$answered"
+	# an answered decision's reads are not those of one that takes its ID later
+	while read -r id; do rm -f "$dir/read/$id"-*; done < "$tmp/gone"
 fi
 if [ -s "$tmp/new" ]; then
 	# the item that stood above a new one at the end of the file keeps no blank line under it

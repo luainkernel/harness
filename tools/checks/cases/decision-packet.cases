@@ -9,3 +9,8 @@ named	. D3
 # a thread GitHub does not answer for leaves no packet, and an ID with no item none either
 status 1	. D2
 status 1	. D4
+# in a session, a read is due where the decision changed, and refused where it did not
+# env: CLAUDE_CODE_SESSION_ID=cases
+# env: CLAUDE_CONFIG_DIR=claude
+status 1	. D8
+named	. D9

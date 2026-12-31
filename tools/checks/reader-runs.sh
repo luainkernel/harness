@@ -6,13 +6,22 @@
 # Sourced by the scripts that read the pass of a reader from its own run, in the transcript Claude Code
 # keeps beside the session's, <session>/subagents/workflows/<run>/agent-<id>.jsonl, with
 # agent-<id>.meta.json naming the agent's type, so no agent records a pass: body-read.sh and
-# decision-read.sh. runs.sh sources it too, for session_chain.
+# decision-read.sh. runs.sh sources it too, for session_chain, and decisions-render.sh and decision-packet.sh
+# for session_transcript.
 #
 # reader_runs <session transcript> <agent type> [<hours>] prints each run of an agent of that type, its
 # agent-<id>.jsonl, a tab and the bound the run's last entry is read against, a line each. With <hours>,
 # the runs of the session and of one a /clear ended, with no bound, then those of every session of the same
 # directory, which is the checkout's, last written within them; with none, those of every session of the
 # directory, which holds the others, so no transcript is walked.
+
+# the transcript of the session Claude Code names to each command; nothing outside one
+session_transcript() {
+	local transcript
+	[ -n "$CLAUDE_CODE_SESSION_ID" ] || return 0
+	for transcript in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl; do break; done
+	printf '%s\n' "$transcript"
+}
 
 # of the meta files on stdin, the runs of the agent type <type>, each with the bound <since>
 reader_typed() {
