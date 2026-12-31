@@ -88,11 +88,13 @@ that waits, stacked on another, takes the label `approved`, which the list of `t
 `merge-guard.sh` reads the approval in Claude Code's transcripts. The latest message he typed that names the
 number holds only approvals, one a line, after a bullet or none, each a pull request, as `<N>`, `#<N>`,
 `<repo>#<N>`, `<owner>/<repo>#<N>` or its URL, then `aprovado`, `aprovada` or `approved`, with or without
-`->` between them: where any other word stands in it, a condition among them, none of it is read. A number
-with no owner is read among the repositories of the checkout he typed it in, and not where another of them
-had it open too. The head merged carries the patch the pull request had when he wrote, past a rebase or a
-fold of fixups. `MERGE_OK=1` before a typed merge remains for one he orders merged that the route does not read, in
-the session that holds his words.
+`->` between them, or, below a line that holds one of those words alone, a colon after it or none, a pull
+request alone: where any other word stands in it, a condition among them, none of it is read. The guard skips the
+`<pasted_content>` lines Claude Code puts around what he pastes, and reads what he pasted as what he typed.
+A number with no owner is read among the repositories of the checkout he typed it in, and not where another of
+them had it open too. The head merged carries the patch the pull request had when he wrote, past a rebase or a
+fold of fixups. `MERGE_OK=1` before a typed merge remains for one he orders merged that the route does not read,
+in the session that holds his words.
 
 A project whose `replaces` key names `merge` keeps a rule of its own in place of this one and of that of tests
 and documentation. A merge its rule gives into a repository whose default branch on GitHub names `merge` in its

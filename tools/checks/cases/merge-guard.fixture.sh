@@ -605,6 +605,38 @@ said 517 'segura a 517'
 said 529 $'◦ approved#529 aprovado\n  ◦ approved#530 aprovado\n\n- https://github.com/example/approved/pull/601 approved'
 said 531 $'531 aprovado\n532 aprovado com a mudanca\n534 aprovado'
 said 533 $'example/approved#533 aprovado\nexample/twin#533 aprovado'
+# lists under a line of the word alone: links, as he pastes them, #560 and #561, then each spelling of a pull request
+# under the word with no colon, #562 to #567, and under another of the words, #568
+for n in $(seq 560 586); do
+	pull $n
+done
+said 560 $'approved:\nhttps://github.com/example/approved/pull/560\nhttps://github.com/example/approved/pull/561'
+said 562 $'Aprovado\n\n562\n#563\napproved#564\nexample/approved#565\n- https://github.com/example/approved/pull/566/changes\n◦ https://github.com/example/approved/pull/567/files'
+said 568 $'aprovada:\n568'
+# a list with a condition on one of its lines, #569 to #571, and words that open no list, as a condition, #572, or a
+# denial, #573
+said 569 $'approved:\n569\n570 mas so depois da CI\n571'
+said 572 $'aprovado depois da CI:\n572'
+said 573 $'nao aprovado:\n573'
+# no line of the word above the list: none at all, #574 and #575, one below it, #576 and #577, and one between two
+# lines of it, #578 and #579
+said 574 $'574\n575'
+said 576 $'576\n577\napproved'
+said 578 $'578\napproved:\n579'
+# a list another session sent, #580, one of another repository, #581, and one whose head moved to another patch, #582
+said 580 $'approved:\n580' '.origin.kind = "peer" | .isMeta = true'
+said 581 $'approved:\nexample/twin#581'
+pull 582 "a$(head_of 582 | cut -c 2-)"
+diffed master "$(head_of 582)" c
+said 582 $'approved:\n582'
+# what he pastes, as Claude Code keeps it between two lines of its tags: the whole list, #583, links under a word he
+# typed, #584, and a list below a line of other text, #585
+said 583 $'<pasted_content id="cd1e">\napproved:\n583\n</pasted_content id="cd1e">'
+said 584 $'approved:\n\n<pasted_content id="9ee4">\nhttps://github.com/example/approved/pull/584\n</pasted_content id="9ee4">'
+said 585 $'segura\n\n<pasted_content id="71dc">\n585 aprovado\n</pasted_content id="71dc">'
+# a later paste whose tag holds the digits of #586
+said 586 '586 aprovado'
+said 586 $'veja\n<pasted_content id="586a">\nlog\n</pasted_content id="586a">' '.timestamp = "2026-12-22T12:00:00.000Z"'
 # before the pull request was opened
 said 518 '518 aprovado' '.timestamp = "2026-11-01T00:00:00.000Z"'
 # example/twin had #519 open then and had closed #520, and each of the others names its owner
