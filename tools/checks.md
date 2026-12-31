@@ -96,6 +96,7 @@ its hooks too, from the workspace's top:
 - `stop-guard.sh`: a session stops what runs only after it asked the maintainer and he answered, a task of its own that no longer serves aside
 - `workflow-effort-guard.sh`: a script whose agent() calls name no effort runs every agent at the session's default, the mistake agent-guard.sh exists for, and a review nested in a call without args.github is one tools/write.sh agent-review does not count
 - `worktree-guard.sh`: a session enters a worktree only with no workflow and no background agent of its own in flight, since Claude Code holds every subagent of a session that enters one to its isolation, those already running among them, which lose their shell
+- `write-guard.sh`: a route of tools/write.sh gets past the auto mode classifier only as the bare command the permissions.allow rule spells
 
 ### PostToolUse
 
