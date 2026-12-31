@@ -75,6 +75,10 @@
 //   settled     where the design was settled, an answer of the maintainer's, a passage of the issue or a document,
 //               which the result carries; outside the harness, a launch whose implementer is not on sonnet and
 //               that gives neither it nor agents.groom is refused before an agent runs
+//   prototype   {file, measured, leaves_out}, a prototype of the change's core as a groomer answers it: its
+//               absolute path, what was measured with it and what it leaves out, which the implementer and the
+//               reviewer are told. Outside the harness, a launch with its implementer on sonnet and its reviewer on
+//               another model that names none is refused before an agent runs
 //   assigned    the maintainer's words that order this launch where the issue is already assigned to another
 //               account and not to the session's; workflow-effort-guard.sh refuses such a launch without them
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
@@ -150,6 +154,11 @@ if (beyond.length) log(`the maintainer confirmed ${beyond.join(' and ')}: ${a.co
 if (!harness && !/sonnet/.test(implementer.model) && !(a.agents || {}).groom
     && !(typeof a.settled === 'string' && a.settled.trim()))
   throw new Error('implement-issue: this launch neither names a groomer nor says where the design was settled: name one in args.agents.groom where the design is open, or say in args.settled where it was settled, an answer of the maintainer\'s, a passage of the issue or a document')
+// whether the file exists is workflow-effort-guard.sh's to read, since this script reads none
+const named = ['file', 'measured', 'leaves_out'].every(key => typeof a.prototype?.[key] === 'string' && a.prototype[key].trim())
+const sonnetAlone = !harness && /sonnet/.test(implementer.model) && !/sonnet/.test(reviewer.model)
+if (!named && (a.prototype || sonnetAlone))
+  throw new Error('implement-issue: args.prototype is {file, measured, leaves_out}, the absolute path of the prototype of the core, what was measured with it and what it leaves out, and a launch with its implementer on sonnet beside a reviewer on another model names it: pass it where a prototype ran, or else take the row of the change in .agents/skills/implement-issue/SKILL.md')
 // the repositories that share the harness share no numbering, so the directory carries the repository's name
 const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
@@ -226,8 +235,9 @@ An issue is a request, not a decision to implement it. Judge it before you shape
    documentation of what it calls and the contract the project's AGENTS.md states; and what leaving it undone costs. That nobody
    uses the route sets the issue's priority and not its merit (${H}.agents/skills/implement-issue/SKILL.md, on the groomer): a limit whose premise
    stands is no decline, and the clause that documents it is among its shapes. An experiment, a
-   build or a measurement is for a shape whose merit stands. A private clone is named in nothing the run
-   publishes.
+   build or a measurement is for a shape whose merit stands. A prototype of the core that you write is left
+   under ${a.scratch}/${unit}/, outside your worktree, and answered in prototype. A private clone is named in
+   nothing the run publishes.
 2. Its approach: the rule of the module the issue lands in that a fix makes hold, and the paths of the
    defect's family the module has, so that no shape holds one path and leaves the rest to another issue
    (${H}.agents/skills/review-pr/process.md, on a fix read against its module); then the smallest shape that
@@ -567,6 +577,9 @@ const GROOMED = { type: 'object', properties: {
   }, required: ['name', 'asked'] }, description: 'each new function, module, option or field a script gains by the change, whoever chose its name' },
   consumer_code: { type: 'array', items: { type: 'string' }, description: 'the code you read of the consumer the need comes from, as file:line, or empty' },
   sources: { type: 'array', items: { type: 'string' }, description: 'what was read, as file:line or URL' },
+  prototype: { type: 'object', properties: {
+    file: { type: 'string', description: 'its absolute path' }, measured: { type: 'string' }, leaves_out: { type: 'string' },
+  }, required: ['file', 'measured', 'leaves_out'], description: 'the prototype of the core you wrote, absent where you wrote none' },
   notes: { type: 'string' },
 }, required: ['verdict', 'merit', 'consumer', 'shapes', 'update', 'names', 'consumer_code', 'sources', 'notes'] }
 
@@ -589,7 +602,7 @@ const VERIFIED = { type: 'object', properties: {
 
 const reviewArgs = (impl, extra) => ({
   pr: 0, branch: impl.branch, base: impl.base, scratch: a.scratch, validated: null, examples: impl.examples, defects: impl.defects,
-  focus: a.focus, notes: a.notes, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
+  focus: a.focus, notes: (a.notes || '') + prototyped, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
   issue: a.issue, update: groomed?.update || '', cases: impl.cases, ceiling: a.ceiling,
   agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, project: a.project, github: a.github, machine: a.machine, gh: a.gh,
   replaces: a.replaces, confirmed: a.confirmed, ...extra,
@@ -656,8 +669,11 @@ if ((a.agents || {}).groom) {
   }
 }
 
+const prototype = a.prototype || groomed?.prototype
+const prototyped = !prototype ? '' : `\nPROTOTYPE of the change's core: ${prototype.file}. Measured with it: ${prototype.measured}. It leaves out: ${prototype.leaves_out}.\n`
+
 phase('Implement')
-const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : ''), checkpoint, {
+const implemented = await ceiled(IMPLEMENT + (groomed ? GROOMING(groomed) : '') + prototyped, checkpoint, {
   label: `implement:${a.issue}`, phase: 'Implement', agentType: 'harness-implementer', schema: IMPLEMENTED, ...implementer,
 })
 

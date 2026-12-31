@@ -48,3 +48,7 @@ pass	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"opus","notes":"
 pass	return await agent('no agent runs on fable', {model: 'opus', effort: 'high'})
 # the args of an issue's launch are read in a string of JSON too
 block	{"scriptPath":"implement-issue/implement.js","args":"{\"github\":\"o/r\",\"issue\":2}"}
+# a launch's prototype is a file that exists, named by its absolute path (luainkernel/harness#1253)
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"/dev/null"}}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"/nonexistent/prototype"}}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"."}}}

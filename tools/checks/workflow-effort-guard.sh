@@ -16,6 +16,7 @@
 # GitHub does not answer who holds the issue, the launch is not blocked for it, and additionalContext says so.
 # Blocks too a launch that names fable under a model key, anywhere in its args or as a quoted string in its script,
 # unless args.confirmed carries the maintainer's words that ask for it; a model the script computes is not read.
+# Blocks too a launch whose args.prototype.file is no absolute path of a file that exists.
 # Reads the tool call on stdin.
 
 # args a launch passes as a string of JSON are read as the object it holds
@@ -39,6 +40,13 @@ if { printf '%s' "$input" | jq -r '.tool_input.args? | .. | objects | .model? | 
 	printf '%s' "$code" | grep -oE "model['\"]?[[:space:]]*:[[:space:]]*['\"\`][^'\"\`]*"; } | grep -qi fable &&
 	! printf '%s' "$input" | jq -e '.tool_input.args.confirmed? // "" | test("[^[:space:]]")' > /dev/null 2>&1; then
 	echo "workflow-effort-guard: this launch runs an agent on fable, which only the maintainer asks for: name opus, or sonnet for tests and the harness (.agents/skills/implement-issue/SKILL.md, *Launching agents*), or launch it with his words in args.confirmed." >&2
+	exit 2
+fi
+
+# implement.js reads no file, so whether the prototype a launch names exists is read here
+prototype=$(printf '%s' "$input" | jq -r '.tool_input.args.prototype.file? // empty' 2> /dev/null)
+if [ -n "$prototype" ] && ! { [[ $prototype == /* ]] && [ -e "$prototype" ]; }; then
+	echo "workflow-effort-guard: args.prototype.file, $prototype, names no file: give the absolute path of the prototype where it stands on this machine, or take the row of a change with none (.agents/skills/implement-issue/SKILL.md)." >&2
 	exit 2
 fi
 
