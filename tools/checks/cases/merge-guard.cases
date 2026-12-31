@@ -245,6 +245,34 @@ block	gh api -X PUT repos/luainkernel/lunatik/pulls/98/merge -f merge_method=reb
 block	gh api -X PUT repos/luainkernel/lunatik/pulls/99/merge -f merge_method=rebase -f sha=9999999999999999999999999999999999999999
 block	gh api -X PUT repos/luainkernel/harness/pulls/84/merge -f merge_method=rebase -f sha=8484848484848484848484848484848484848484
 block	gh api -X PUT repos/luainkernel/lunatik/pulls/94/merge -f merge_method=rebase -f sha=5858585858585858585858585858585858585858
+# a pull request that only adds to a list its repository's specs key names merges as one of tests does: #601 adds a
+# name at the end of an include, which rewrites its line, and a new spec, beside a test, a document and a check, #615
+# adds a new list, and #612, which another account opened, adds a name and merges only by the gh api command that
+# names its head
+pass	gh api -X PUT repos/example/listed/pulls/601/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/listed/pulls/615/merge -f merge_method=rebase
+pass	gh api -X PUT repos/example/listed/pulls/612/merge -f merge_method=rebase -f sha=6126126126126126126126126126126126126126
+block	gh pr merge 612 --rebase -R example/listed
+# and not one that removes a name, a spec or the list, renames a name or changes a spec
+block	gh api -X PUT repos/example/listed/pulls/602/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/603/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/611/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/604/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/605/merge -f merge_method=rebase
+# nor one with code beside the addition, in the list, past a comment's \r or in another file
+block	gh api -X PUT repos/example/listed/pulls/607/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/608/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/609/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/610/merge -f merge_method=rebase
+# nor one whose list is a symbolic link, whose target a later change edits unread, holds code after a NUL or is in
+# no tree GitHub answers whole
+block	gh api -X PUT repos/example/listed/pulls/617/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/618/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/619/merge -f merge_method=rebase
+# nor one with no review of its head or a failed workflow run, nor one of a repository that names no list
+block	gh api -X PUT repos/example/listed/pulls/613/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/listed/pulls/614/merge -f merge_method=rebase
+block	gh api -X PUT repos/example/unlisted/pulls/601/merge -f merge_method=rebase
 # a repository HARNESS_JUDGED names merges an unlabelled one of tests as any repository does, and neither an unlabelled
 # one of the harness on a proof nor another account's labelled one
 # env: HARNESS_JUDGED=example/judged

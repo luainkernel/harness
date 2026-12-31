@@ -4,17 +4,17 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: the session merges a pull request without the maintainer only when it is open
-# on the repository's default branch, every file of it, under its old name too, is the harness, a test
-# or documentation, as the merged skill says which those are, its head carries the agent-review status,
-# it passed every workflow run, and none of its commits waits for a squash, which the Checks run warns
-# of without failing (CONVENTIONS.md, "Patches and commits"). One another account opened changes no file
-# of the harness, and merges as the one command tools/write.sh merge runs, which names the head judged,
-# since its author may push before gh merges. With no such status, one of the posting account's that
-# changes the harness alone merges on a comment of that account that names the head, where it changes no
-# file gh_proved names, but as a port or a fix with its cases. What a repository asks beyond this, it
-# declares in the .agents/harness.conf of its default branch, or in the one its workspace holds for it,
-# which GitHub answers (gh_declared), never in the pull request's head, and a lookup GitHub does not answer
-# refuses. A repository whose CI runs no job, which declares a gate key, passes where its head has no
+# on the repository's default branch, every file of it, under its old name too, is the harness, a test,
+# documentation or a list of specs it only adds to, as the merged skill says which those are, its head
+# carries the agent-review status, it passed every workflow run, and none of its commits waits for a
+# squash, which the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits"). One
+# another account opened changes no file of the harness, and merges as the one command tools/write.sh
+# merge runs, which names the head judged, since its author may push before gh merges. With no such
+# status, one of the posting account's that changes the harness alone merges on a comment of that account
+# that names the head, where it changes no file gh_proved names, but as a port or a fix with its cases.
+# What a repository asks beyond this, it declares in the .agents/harness.conf of its default branch, or in the
+# one its workspace holds for it, which GitHub answers (gh_declared), never in the pull request's head, and a
+# lookup GitHub does not answer refuses. A repository whose CI runs no job, which declares a gate key, passes where its head has no
 # workflow run on a comment of the posting account that names the head and holds a line the key matches, the
 # one its local gate prints on a pass, as one of the harness's own repository does with no key on the line
 # local-gate.sh prints over that head. A repository that declares judged=yes, where the maintainer ordered
@@ -168,7 +168,7 @@ fi
 # why is what keeps the maintainer's approval from merging the pull request being judged
 why=
 refuse() {
-	echo "merge-guard: $1${why:+, and $why}. The session merges only a pull request the maintainer approved (the merged skill, section 0), one of the harness, tests and documentation that review.js passed, or a harness one on its proof (CONVENTIONS.md, \"Patches and commits\"); one he ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
+	echo "merge-guard: $1${why:+, and $why}. The session merges only a pull request the maintainer approved (the merged skill, section 0), one of the harness, tests, documentation and added specs that review.js passed, or a harness one on its proof (CONVENTIONS.md, \"Patches and commits\"); one he ordered merged in his own words takes MERGE_OK=1 as a prefix of the merge." >&2
 	exit 2
 }
 
@@ -371,6 +371,83 @@ unapproved() {
 	[ "$approved" = "$now" ] || echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"
 }
 
+# the specs of the list on stdin, a Lua file that returns a list of tables of data: a line of the fields of each,
+# the names of its include aside, and one of that line and each name. Fails on any other text, comments aside,
+# since the build runs a list it reads
+spec_rows() {
+	awk '{ text = text $0 "\n" }
+	function expect(word) { if (token[i++] != word) exit 1 }
+	# past the comma after an element of a table, which the last may leave out
+	function separated() { if (token[i] == ",") i++; else if (token[i] != "}") exit 1 }
+	END {
+		while (text != "") {
+			# a long comment ends at its bracket, any other at a \r too, past which Lua reads code
+			if (match(text, /^--\[=*\[/)) {
+				end = "]" substr(text, 4, RLENGTH - 4) "]"
+				at = index(substr(text, RLENGTH + 1), end)
+				if (!at) exit 1
+				text = substr(text, RLENGTH + at + length(end))
+			} else if (match(text, /^(--[^\n\r]*|[ \t\n\r\f\v]+)/))
+				text = substr(text, RLENGTH + 1)
+			else if (match(text, /^("([^"\\\n\r]|\\[^\n\r])*"|\047([^\047\\\n\r]|\\[^\n\r])*\047|[A-Za-z0-9_]+|[{}=,])/)) {
+				token[++n] = substr(text, 1, RLENGTH)
+				text = substr(text, RLENGTH + 1)
+			} else
+				exit 1
+		}
+		i = 1
+		expect("return")
+		expect("{")
+		while (token[i] == "{") {
+			i++
+			spec = ""
+			names = 0
+			while (token[i + 1] == "=") {
+				key = token[i]
+				value = token[i + 2]
+				i += 3
+				if (value == "{") {
+					while (token[i] ~ /^["\047]/) {
+						if (key == "include") name[++names] = token[i]
+						else value = value token[i] ","
+						i++
+						separated()
+					}
+					expect("}")
+				}
+				spec = spec key "=" value " "
+				separated()
+			}
+			expect("}")
+			separated()
+			print spec
+			for (j = 1; j <= names; j++) print spec name[j]
+		}
+		expect("}")
+		if (i <= n) exit 1
+	}'
+}
+
+# the rows of the list <path> the repository <repo> holds at <ref>, nothing where it holds none; fails where GitHub
+# truncates the tree or <path> is no regular file. Read through the tree and the blob, and not as the raw file: gh
+# rewrites each control character of a raw answer in caret notation, and so the text \u001d a file spells out, and
+# GitHub answers a symbolic link with the file it points at
+rows_at() {
+	local blob
+	blob=$(LIST=$2 github "repos/$1/git/trees/$3?recursive=1" --jq 'if .truncated then error("truncated") else .tree[] |
+		select(.path == env.LIST) | if .mode[:3] == "100" then .sha else error("no regular file") end end') || return 1
+	[ -n "$blob" ] || return 0
+	blob=$(github "repos/$1/git/blobs/$blob" --jq .content) || return 1
+	base64 -d <<< "$blob" | spec_rows
+}
+
+# whether the list <path> of the repository <repo> holds at <head> every spec, and every name of one, it holds at <base>
+kept() {
+	local old new
+	old=$(rows_at "$1" "$2" "$3") && new=$(rows_at "$1" "$2" "$4") &&
+		{ [ -z "$old" ] || ! grep -qvxF -f <(printf '%s\n' "$new") <<< "$old"; }
+}
+
 # whether the whole command is the one tools/write.sh merge runs over the head judged of the pull request
 routed() {
 	[ "$(command_text "$input")" = "gh api -X PUT repos/$repo/pulls/$number/merge -f merge_method=rebase -f sha=$head" ]
@@ -460,11 +537,19 @@ while IFS= read -r merge; do
 		outside=$(printf '%s\n' "$paths" | (cd / && bash "$checks/harness-mixed.sh" --outside))
 		! gh_harness "$upstream" || outside=$(grep -vxF -- "$mount" <<< "$outside")
 		other=$(grep -vE "$tested" <<< "$outside")
-		[ -z "$other" ] || refuse "#$number changes what is neither the harness, a test nor documentation: $(echo $other)"
+		lists=$(project_value specs <<< "$declared")
+		if [ -n "$lists" ] && grep -qE -- "$lists" <<< "$other"; then
+			fork=$(github "repos/$repo/compare/$base...$head" --jq .merge_base_commit.sha) && [ -n "$fork" ] ||
+				refuse "the lookup of the merge base of #$number failed"
+			other=$(while IFS= read -r path; do
+				[[ $path =~ $lists ]] && kept "$repo" "$path" "$fork" "$head" < /dev/null || printf '%s\n' "$path"
+			done <<< "$other")
+		fi
+		[ -z "$other" ] || refuse "#$number changes what is neither the harness, a test, documentation nor an addition of specs: $(echo $other)"
 	fi
-	# another account's merges on tests and documentation alone, by the whole text of the command that names the head
-	# judged: its author may push before gh merges, and among the words of another command a sha= may be a header or
-	# a subject, or one that a second, or a word xargs appends, writes over
+	# another account's merges on tests, documentation and added specs alone, by the whole text of the command
+	# that names the head judged: its author may push before gh merges, and among the words of another command a
+	# sha= may be a header or a subject, or one that a second, or a word xargs appends, writes over
 	if [ "$author" != "$login" ]; then
 		[ "$outside" = "$paths" ] ||
 			refuse "#$number, which another account opened, changes the harness: $(echo $(grep -vxF -- "$outside" <<< "$paths"))"
@@ -484,7 +569,7 @@ while IFS= read -r merge; do
 	# covers, the mount and what its scripts write, and in a judged repository only the labelled one above
 	if ! GH_TOKEN=$token gh_reviewed "$repo" "$head"; then
 		unreviewed="the head of #$number, ${head:0:9}, carries no agent-review status"
-		[ -z "$outside" ] || refuse "$unreviewed, which a pull request that changes a test or documentation merges on"
+		[ -z "$outside" ] || refuse "$unreviewed, which a pull request that changes a test, documentation or a list of specs merges on"
 		! gh_judged "$repo" "$declared" || refuse "$unreviewed, and one of $repo, which is judged, merges without it only where it is labelled harness"
 		{ [ -n "$pin" ] && written "$repo" "$head" "$paths" "$base" "$mount" "$upstream" "$pin"; } ||
 			GH_TOKEN=$token gh_proved "$repo" "$number" "$login" "$head" || refuse "$unreviewed, nor a proof that names it"

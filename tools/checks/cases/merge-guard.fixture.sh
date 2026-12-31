@@ -93,7 +93,14 @@
 # of example/new. Under replaced/, a checkout of example/replaced whose
 # .agents/harness.conf replaces the merge convention, under added/ one of example/adds that does, and under workspace/
 # the one of workspace.sh, whose checkout holds that key for its projects plain and project. The gh fails for the
-# repository example/gone. master.json, other.json and nobase.json are the bodies
+# repository example/gone. #601 to #619 are of example/listed, whose harness.conf names the lists of specs under
+# gen/, the head of each its number repeated, the list each holds there the one of the merge base, lists/fork,
+# edited by the script beside its number, where it has one; master holds one spec more. #601 adds a name and a
+# spec beside a test, a document and a check, #611 drops the list, another account's #612 adds a name, #613 and #614 one
+# with no agent-review status, a comment naming its head, and with a failed workflow run, #615 adds a list the
+# merge base lacks, #617 adds a name to a list its head holds as a symbolic link, #618 adds one beside code a NUL
+# hides from a text read into a variable and #619 adds a list its head's truncated tree does not name. master.json,
+# other.json and nobase.json are the bodies
 # a branch merge sends with --input, and merge.graphql, read.graphql and merge.json the queries a GraphQL call reads.
 #
 # Usage: bash tools/checks/cases/merge-guard.fixture.sh <dir>
@@ -140,7 +147,36 @@ commented 216 "local-gate: passed at $(head_of 216): cases 12 of 12"
 for n in 212 213 214 217; do
 	commented $n 'The defect before and the case after'
 done
-mkdir -p stub tars pin/tools/checks work/tools/checks || exit 1
+mkdir -p stub tars lists pin/tools/checks work/tools/checks || exit 1
+cat > lists/fork <<'LIST'
+-- Input of a generator; the { } in this comment is no spec.
+--[[ return os.exit() ]]
+return {
+	{ header = "a.h", prefix = "A_", module = "a",
+		desc = "A constants (`A_ONE`, ...).",
+		include = { "ONE", "TWO" } },
+	{ header = "b.h", struct = "b", module = "b", fields = { "size" } },
+}
+LIST
+sed 's/^}$/\t{ header = "new.h", prefix = "N_", module = "new" },\n}/' lists/fork > lists/master
+# <number> <script>: the list the head of the pull request <number> holds, that of the merge base edited by <script>
+listed() {
+	sed "$2" lists/fork > "lists/$1"
+}
+added='s/"TWO"/&, "THREE"/'
+listed 601 "$added"'; s/^}$/\t{ header = "c.h", prefix = "C_", module = "c", strip = false, optional = true, },\n}/'
+listed 602 's/, "TWO"//'
+listed 603 '/header = "b.h"/d'
+listed 604 's/"TWO"/"TOO"/'
+listed 605 's/module = "b",/& exclude = "B_X",/'
+listed 607 "$added"'; s/^return {$/os.exit()\n&/'
+listed 608 's/^}$/\t{ header = "c.h", prefix = os.getenv("C"), module = "c" },\n}/'
+listed 609 "$added"'; s/^-- Input.*/&\ros.exit()/'
+for n in 610 612 613 614 617; do
+	listed $n "$added"
+done
+echo 'return { { header = "d.h", prefix = "D_", module = "d" } }' > lists/615
+{ printf -- '--\000[[\nos.exit()\n--]]\n'; sed "$added" lists/fork; } > lists/618
 # the mount at the commit #58 to #66 pin: the scripts that write the settings and the CLAUDE.md, and one hook
 cp "$harness"/tools/{settings,claude-md}.sh pin/tools/ && cp "$harness"/tools/checks/{project,hooks}.sh pin/tools/checks/ || exit 1
 printf '#!/bin/bash\n#\n# PreToolUse (Bash) hook: a guard of a shell call.\n' > pin/tools/checks/mount-guard.sh
@@ -192,6 +228,7 @@ absent() {
 # the harness.conf a repository declares on a ref, none but for these
 declared() {
 	case "$*" in
+		*repos/example/listed/contents/*/harness.conf\ *) printf '%s\n' 'specs=^gen/[a-z_]*\.lua$' ;;
 		*repos/layer/harness/contents/*/harness.conf\ *) echo 'gate=^gates: passed at [0-9a-f]{40}$' ;;
 		*repos/example/gated/contents/*/harness.conf\ *|*repos/example/loosened/contents/*/harness.conf\ *)
 			echo 'gate=gates: pass:[0-9]+ fail:0' ;;
@@ -222,6 +259,26 @@ declared() {
 }
 case "$*" in
 	*/contents/.agents/*harness.conf*) declared "$@" ;;
+	*/pulls/60[1-9]\ *|*/pulls/61[0-9]\ *) n=${*#*/pulls/}; n=${n%% *} author=cases
+		[ "$n" != 612 ] || author=other
+		printf 'open\tmaster\t%s\t%s\n' "$author" "$(printf "$n%.0s" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 | cut -c 1-40)" ;;
+	*/pulls/60[1-9]/commits*|*/pulls/61[0-9]/commits*) echo 'specs: add a constant' ;;
+	*/pulls/601/files*) printf 'gen/specs.lua\ntests/unit/check.sh\nREADME.md\ntools/checks/cases.sh\n' ;;
+	*/pulls/610/files*) printf 'gen/specs.lua\nlib/check.lua\n' ;;
+	*/pulls/615/files*|*/pulls/619/files*) echo gen/more.lua ;;
+	*/pulls/60[2-9]/files*|*/pulls/61[1-478]/files*) echo gen/specs.lua ;;
+	*/compare/master...6*\ --jq\ .merge_base_commit.sha) echo fork ;;
+	# a list's entry in the tree of a ref and its blob, which the ref names
+	*/example/listed/git/trees/*) ref=${*#*git/trees/} ref=${ref%%\?*} name=specs mode=100644
+		case $ref in fork|master) ;; *) ref=${ref%"${ref#???}"} ;; esac
+		case $ref in 611|619) name=gone ;; 615) name=more ;; 617) mode=120000 ;; esac
+		[ "$ref" != 619 ] || cut='"truncated": true, '
+		printf '{%s"tree": [{"path": "gen/%s.lua", "mode": "%s", "sha": "%s"}]}' "$cut" "$name" "$mode" "$ref" | comments "$@" ;;
+	*/example/listed/git/blobs/*) ref=${*#*git/blobs/} ref=${ref%% *}
+		printf '{"content": "%s"}' "$(base64 -w 0 "@DIR@/../lists/$ref")" | comments "$@" ;;
+	*/commits/613613*/status\ *) ;;
+	*/issues/613/comments*) echo 'The defect before and the case after, on 613613613' ;;
+	*/actions/runs\?head_sha=614614*) echo failure ;;
 	# the repository gh fills the placeholders of an endpoint with, by the origin of the directory it runs in
 	'api repos/{owner}/{repo} --jq .full_name'|'api repos/:owner/:repo --jq .full_name')
 		git remote get-url origin 2> /dev/null | sed 's#^https://github.com/##; s#\.git$##' | grep . || echo example/session ;;
