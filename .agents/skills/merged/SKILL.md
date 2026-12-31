@@ -47,11 +47,11 @@ lines, needs no second review once a comment of the session on the pull request 
 (`tools/write/agent-review.sh`).
 
 Any other harness pull request, one that changes a project's `.github/` alone among them, merges on a proof
-in place of the review, with no status: a comment on it, opened by GitHub's note that an LLM wrote it, that
-names its head beside the command that shows the defect before, its result after and the case still refused,
-or, for text no command reads, the passage it replaces beside the new one. What the review left as issues is
-filed before the merge, as the implement-issue skill files the `writes` of a run. The steps below follow
-either merge.
+in place of the review, with no status: a comment on it, posted by the pr-prep skill's `post.js`, opened by
+GitHub's note that an LLM wrote it, that names its head beside the command that shows the defect before, its
+result after and the case still refused, or, for text no command reads, the passage it replaces beside the new
+one. What the review left as issues is filed before the merge, as the implement-issue skill files the `writes` of a
+run. The steps below follow either merge.
 
 Where the repository's `.agents/harness.conf` says `newfiles=yes`, a pull request that adds a file under
 `tools/`, `.claude/hooks/` or `.agents/`, cases, fixtures and test suites aside, merges only with the

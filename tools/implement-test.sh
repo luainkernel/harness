@@ -24,8 +24,10 @@
 # of the agent that lands the pull request and read to the reader's, absent where either died, and throws maps
 # either word to the message its run throws with. A file that names "workflow": "review" runs review.js, whose
 # args hold pr, branch, head and base beside github, scratch and repo, and review maps to the answer of the
-# agent that reviews. A file that names "workflow": "new-files" runs new-files.js, whose args hold checkout, mount and
-# one file, and prompted and options read its readers under new-file, the label among the options. A result maps fields of the run's result to the JSON they
+# agent that reviews. A file that names "workflow": "post" runs post.js, whose args hold writes beside github,
+# scratch and repo, post maps to the answer of the agent that posts and review to what review.js returns to it; a
+# run of implement.js runs the post.js it nests over the same answers. A file that names "workflow": "new-files"
+# runs new-files.js, whose args hold checkout, mount and one file, and prompted and options read its readers under new-file, the label among the options. A result maps fields of the run's result to the JSON they
 # must hold, and the script exits 1 and prints each that differs.
 #
 # Usage: bash tools/implement-test.sh <answers.json>

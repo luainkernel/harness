@@ -109,9 +109,8 @@ note that an LLM wrote them, which `review-post-guard.sh` spells.
 - Fix a submitted review's body: `gh api -X PUT repos/.../pulls/<N>/reviews/<id> -F body=@file`.
 - A submitted review cannot be deleted, only dismissed. Getting the placement wrong means
   editing the body down to the verdict and re-posting each finding inline — rework, not repair.
-- Once the review is posted, label the pull request as read end to end:
-  `gh api -X POST repos/.../issues/<N>/labels -f 'labels[]=workflow-reviewed'`; `tools/pr-status.sh`
-  reads that label as the sign that someone read it. Where the project keeps the `complexity`
-  convention, `bash tools/complexity.sh --set <N>` then writes the label the review's fixups moved, or
-  the one it lacks, in place of the old (the pr-prep skill's `conventions.md`).
+- Once the review is posted, label the pull request `workflow-reviewed` through the pr-prep skill's
+  `post.js`; `tools/pr-status.sh` reads that label as the sign that someone read it end to end. Where the
+  project keeps the `complexity` convention, a `complexity:` label in the same launch writes the one the
+  review's fixups moved, or the one it lacks, in place of the old (the pr-prep skill's `conventions.md`).
 

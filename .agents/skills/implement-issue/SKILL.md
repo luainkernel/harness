@@ -130,10 +130,11 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   where `gh` is false it opens the pull request and files what the agents could not.
 - `findings_left` is what the run leaves as issues, and the hand-back carries its entries posted, skipped,
   refuted and unfiled, since a wrong skip leaves a finding no issue holds.
-- The run posts its writes to GitHub itself, one agent for all of them, after the pull request and the filing,
-  and `posted` names each with the number it landed on. A write is a `label`, the `workflow-reviewed` label on
-  the pull request, and the `complexity:` one where the project keeps that convention; an `append`, the file as
-  a comment on the issue, which keeps the higher of its severity label and the entry's; a `create`, an issue
+- The run posts its writes to GitHub itself, through the pr-prep skill's `post.js`, after the pull request and
+  the filing, and `posted` names each with the number it landed on. A write is a `label`, the
+  `workflow-reviewed` label on the pull request, and the `complexity:` one where the project keeps that
+  convention; an `append`, the file as a comment on the issue, which keeps the higher of its severity label and the
+  entry's; a `create`, an issue
   with the title, the file as its body and `severity: <severity>`, linked as `issues.md` of the pr-prep skill
   says where it names an epic or a wait, in the repository of the layer that holds the file where it is about a
   file under a harness mount; or a `comment` on the pull request, one with each requirement the review held it
@@ -141,9 +142,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   with each text of `unclear`, for whoever merges: the pull request's reader, the issue's author among them,
   reads none of it in the hand-back.
 - What GitHub, the auto mode classifier or a guard refused stays in `writes`, each with its `refusal`, and the
-  session posts it as soon as the run returns, without asking (AGENTS.md, *Deciding what to change*), each read
-  back from GitHub. One that carries a `number` landed in part, and only what its refusal names is left; where the
-  refusal says the agent answered nothing, the session reads GitHub before it posts.
+  session posts it through `post.js` as soon as the run returns, without asking (AGENTS.md, *Deciding what to
+  change*), each read back from GitHub. One that carries a `number` landed in part, and only what its refusal
+  names is left; where the refusal says the agent answered nothing, the session reads GitHub before it posts.
 - The session watches a run with `tools/workflow-watch.sh <run id>` as a Monitor's command, which names
   the agent a quiet run waits on and the last entry of its log. A dead run is resumed as the review-pr
   card says, from `journal.jsonl` and `resumeFromRunId`, after `bash tools/resume-run.sh <run id>`; the

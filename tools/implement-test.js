@@ -3,7 +3,7 @@
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
-// Runs implement.js, land.js, review.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
+// Runs implement.js, land.js, review.js, post.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
 const fs = require('fs')
 const path = require('path')
@@ -14,6 +14,7 @@ const workflows = {
   implement: ['implement-issue/implement.js', { issue: 1, effort: 'low', settled: 's', mechanical: 'none' }],
   land: ['implement-issue/land.js', { pr: 1, permission: 'p' }],
   review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0' }],
+  post: ['pr-prep/post.js', {}],
   'new-files': ['../../tools/new-files.js', { checkout: '/repo', mount: 'harness', files: [{ blob: 'b1', path: 'tools/a.sh' }] }],
 }
 const [script, named] = workflows[answers.workflow || 'implement']
