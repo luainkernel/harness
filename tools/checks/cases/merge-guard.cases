@@ -75,7 +75,7 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 # and only where a release tag names that commit
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/40/merge -f merge_method=rebase
 # a bump that carries the settings and the CLAUDE.md the mount's scripts write is the same bump, where both are what the
-# scripts of the commit it pins write over the project, the settings over those of the base; any other
+# scripts of the commit it pins write over the project, each over the base's file; any other
 # change to them is a change to what wires the guards, which waits for the review of the head
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/58/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/59/merge -f merge_method=rebase
@@ -93,6 +93,36 @@ block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pull
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/67/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/68/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/69/merge -f merge_method=rebase
+# behind a layer the scripts are those of the harness that the pinned release of the layer mounts, a commit that must
+# pass what a pin must, and they write the layer's hooks and the harness's; a line of the head's file that is neither in
+# the base's nor written by the script, a hook, an import or a comment of the CLAUDE.md, blocks the merge, and so does
+# one that leaves the settings no JSON, or either file a symbolic link
+pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/701/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/702/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/703/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/707/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/708/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/709/merge -f merge_method=rebase
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/700/merge -f merge_method=rebase
+# where the guard cannot compare the files, the refusal says so and why: a CLAUDE.md of the base that GitHub does not
+# answer for, a harness under the layer at a commit with no agent-review status or off the harness's trunk, whose
+# scripts it does not run, a release of the layer that holds no script that writes the files, and a tarball GitHub
+# does not answer for
+# env: BASH_ENV=needle.sh
+# env: NEEDLE=merge-guard: the guard cannot compare what #701 changes with what a1a1a1a1a, which it pins, writes: GitHub answers no CLAUDE.md of master
+# env: CASES_DOWN=1
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/701/merge -f merge_method=rebase
+# env: CASES_DOWN=
+# env: NEEDLE=merge-guard: the guard cannot compare what #704 changes with what a2a2a2a2a, which it pins, writes: 212121212, which a2a2a2a2a of layer/harness pins, carries no agent-review status
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/704/merge -f merge_method=rebase
+# env: NEEDLE=writes: 222222222, which a3a3a3a3a of layer/harness pins, is not on the trunk of luainkernel/harness
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/705/merge -f merge_method=rebase
+# env: NEEDLE=merge-guard: the guard cannot compare what #706 changes with what a4a4a4a4a, which it pins, writes: harness/tools/settings.sh fails over the project
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/706/merge -f merge_method=rebase
+# env: NEEDLE=merge-guard: the guard cannot compare what #69 changes with what 202020202, which it pins, writes: GitHub answers no tree
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/69/merge -f merge_method=rebase
+# env: BASH_ENV=
+# env: NEEDLE=
 # nor does the review of its own head merge it, which #67's carries, nor a proof, where another file is beside the mount,
 # nor either where GitHub does not answer for the submodule
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/lunatik/pulls/70/merge -f merge_method=rebase
