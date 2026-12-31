@@ -17,9 +17,8 @@
 # Blocks too a launch that names fable under a model key, anywhere in its args or as a quoted string in its script,
 # unless args.confirmed carries the maintainer's words that ask for it; a model the script computes is not read.
 # Blocks too a launch whose args.prototype.file is no absolute path of a file that exists.
-# Blocks too a launch of implement.js or review.js by scriptPath whose groomer, implementer, fix or reviewer runs on
-# another model or effort than the agents key of the project it works on names (project.sh), unless args.confirmed
-# carries the maintainer's words that ask for it.
+# A launch of implement.js or review.js by scriptPath whose args name no model or no effort is not blocked: it runs on
+# those the agents key of the project it works on names (project.sh), written into its args through updatedInput.
 # Reads the tool call on stdin.
 
 # args a launch passes as a string of JSON are read as the object it holds
@@ -46,22 +45,15 @@ if { printf '%s' "$input" | jq -r '.tool_input.args? | .. | objects | .model? | 
 	exit 2
 fi
 
-# the model and effort each agent would run at, from the launch or else the scripts' defaults, are compared with
-# those the project's agents key names, and a launch that differs is blocked
+# a launch that names no model or no effort takes the one the project's agents key names, and one it names stands
+filled=null
 if [[ $path =~ (^|/)(implement-issue/implement|review-pr/review)\.js$ ]]; then
 	. "$(dirname "$(readlink -f "$0")")/project.sh"
 	repo=$(printf '%s' "$input" | jq -r '.tool_input.args | (.repo // ".") + "/" + (.project // "")' 2> /dev/null)
 	read -r model effort <<< "$(project_conf agents "$repo")"
-	beyond=$([ -z "$model" ] || printf '%s' "$input" | jq -r --arg model "$model" --arg effort "$effort" '.tool_input.args
-		| select(.confirmed // "" | test("[^[:space:]]") | not)
-		| {model: (.model // "opus"), effort: (.effort // "high")} as $own
-		| [$own, ((.agents // {}) | .groom, .implement, .fix, .review | values | $own + .)
-			| select((.model | contains($model) | not) or .effort != $effort) | "\(.model) at \(.effort)"]
-		| unique | join(" and ")')
-	if [ -n "$beyond" ]; then
-		echo "workflow-effort-guard: the maintainer holds this project's agents to $model at $effort, and this launch runs one on $beyond: launch it with model: '$model' and effort: '$effort', or with his words in args.confirmed." >&2
-		exit 2
-	fi
+	filled=$(printf '%s' "$input" | jq -c --arg model "$model" --arg effort "$effort" '.tool_input
+		| .args as $args | .args = ({$model, $effort} | map_values(select(. != ""))) + $args
+		| select(.args != $args)' 2> /dev/null)
 fi
 
 # implement.js reads no file, so whether the prototype a launch names exists is read here
@@ -80,8 +72,7 @@ assignees() {
 	[ -n "$issue" ] && [ -n "$github" ] || return 0
 	if ! holders=$(timeout 10 gh api "repos/$github/issues/$issue" --jq '.assignees[].login' 2> /dev/null) ||
 		! account=$(timeout 10 gh api user --jq .login 2> /dev/null); then
-		jq -nc --arg text "workflow-effort-guard: GitHub did not answer who $github#$issue is assigned to, so nothing compared it." \
-			'{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $text}}'
+		unread="workflow-effort-guard: GitHub did not answer who $github#$issue is assigned to, so nothing compared it."
 		return
 	fi
 	if [ -z "$holders" ]; then
@@ -93,7 +84,12 @@ assignees() {
 	echo "workflow-effort-guard: $github#$issue is assigned to $(paste -sd ' ' <<< "$holders"), not to $account: bring it to the maintainer as a decision, and launch it once he orders it, his words in args.assigned." >&2
 	exit 2
 }
+unread=
 [[ $path =~ (^|/)implement-issue/implement\.js$ ]] && assignees
+
+jq -nc --arg text "$unread" --argjson filled "${filled:-null}" '
+	{additionalContext: ($text | select(. != "")) } // {} | . + if $filled then {updatedInput: $filled} else {} end
+	| select(. != {}) | {hookSpecificOutput: ({hookEventName: "PreToolUse"} + .)}'
 
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_.])agent\(' || exit 0
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_])effort([^[:alnum:]_]|$)' && exit 0

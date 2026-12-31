@@ -5,7 +5,8 @@
 #
 # Runs the command guards over the cases each one was proved against, so a later change to a guard,
 # or to commands.sh beneath them, is read against them again. tools/checks/cases/<guard>.cases holds
-# one case a line, `block` or `pass`, a tab and the tool input the guard reads, a command, where `\n`
+# one case a line, `block`, `pass` or `rewrite`, which is a pass that replaces the call's input, a tab and
+# the tool input the guard reads, a command, where `\n`
 # is a newline, `\t` a tab and `\xHH` the byte HH, `\x5c` a backslash, as `\x5cn` spells the two characters
 # `\n`, so a cases file spells what a check finds without carrying it, unless
 # a `# tool: Agent` or `# tool: Workflow` line names the subagent
@@ -380,7 +381,8 @@ for cases in "$@"; do
 			*:124) got="no verdict in $limit s, twice" ;;
 			file*) got="status $rc" ;;
 			*:2) got=block ;;
-			PreToolUse:0|none:0) got=pass ;;
+			PreToolUse:0|none:0) got=pass
+				printf '%s' "$out" | jq -e '.hookSpecificOutput.updatedInput' > /dev/null 2>&1 && got=rewrite ;;
 			*:0) got=silent
 				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; }
 				[ -n "$out" ] && [ "$event:$form" = PostToolUse:printed ] && printf '%s' "$out" | jq -e --arg printed "$sent" \
