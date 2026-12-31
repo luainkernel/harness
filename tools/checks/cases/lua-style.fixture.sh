@@ -6,8 +6,9 @@
 # Builds, in the empty directory <dir>, the tree lua-style.cases reads for the lines a change adds: tree/,
 # whose modules kept/mod.lua and added/mod.lua are committed with a parameter and a local of one letter,
 # and uncommitted gain a line each, a local named for what it holds in the first and a local of one letter
-# in the second; and carried/mod.lua and formatted/mod.lua, committed with a ("%d"):format(1), which gain an
-# uncommitted line each, a call of string.format in the first and a second ("%d"):format in the second.
+# in the second; and carried/mod.lua and formatted/mod.lua, committed with a ("%d"):format(1) and an if that
+# only clears a local, which gain an uncommitted line each, a call of string.format in the first and a second
+# ("%d"):format in the second.
 #
 # Usage: bash tools/checks/cases/lua-style.fixture.sh <dir>
 
@@ -20,7 +21,7 @@ for module in kept added; do
 done
 mkdir tree/carried tree/formatted || exit 1
 for module in carried formatted; do
-	printf 'local text = ("%%d"):format(1)\n' > "tree/$module/mod.lua"
+	printf 'local text = ("%%d"):format(1)\nif text and #text > 1 then text = nil end\n' > "tree/$module/mod.lua"
 done
 git -C tree add . && git -C tree commit -q -m base || exit 1
 printf 'local more = string.format("%%d", 2)\n' >> tree/carried/mod.lua

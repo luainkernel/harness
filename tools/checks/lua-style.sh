@@ -16,7 +16,8 @@
 # standard library, aliased in a local of its top level in a file of the Lua that runs once on the host,
 # which the host key of the project's .agents/harness.conf names, and the change adds against CHECK_BASE,
 # since a cache buys nothing in code that runs once; an if over one value whose arms are one assignment each,
-# which is `x or d` or one assignment of the choice, named where the change adds it;
+# which is `x or d` or one assignment of the choice, named where the change adds it; an if the change adds that
+# only clears a local past `x and` a condition that reads it, which is one `and` assignment;
 # an if that tests a field of a table's row, if kinds[kind].keyless, or a local that holds one, which the row
 # answers with the function that does the step, named where the change adds it;
 # a parameter or a local of one letter that the change adds, past the index or the key and value of a for
@@ -28,12 +29,14 @@
 # a long string or a comment is text, and a line's code ends at its comment, found outside the strings
 # (comment.sh). No alias is a constant the module exports, a field in capitals, a module taken as
 # require("linux.xdp").action or a value computed from a field. An if whose arm does more than assign, that
-# tests more than the value or that returns the default is not named; one where a false reaches the value and
-# means something is, and is answered with that. A row's field compared, called or indexed is not named, nor
-# one read through a local that holds the row; a row that keeps a state and not a kind, runs[id].done, is
-# named, and is answered with that. A one letter name already in the file is not named, and a parameter list
-# split over several lines is not read. A format called on a variable or on what a call returns is not named, nor
-# one on parentheses that end in either, ("%d" .. suffix):format(v).
+# returns the default, or that tests more than the value and does not only clear it past `x and` a condition on
+# it, is not named; one where a false reaches the value, or nil is told from false, and means something is, and
+# is answered with that. A row's field compared, called or indexed is not named, nor one read through a local
+# that holds the row; a row that keeps a state and not a kind, runs[id].done, is named, and is answered with
+# that. A one letter name already in the file is not named, and a parameter list split over several lines is
+# not read, nor an if over a value whose test wraps or whose one line goes on past its end. A format called on a
+# variable or on what a call returns is not named, nor one on parentheses that end in either,
+# ("%d" .. suffix):format(v).
 #
 # Heuristic: it nudges at edit time and in review, it does not rewrite. Prints
 # one finding per line and exits 1 when there are any; files outside its scope
@@ -179,10 +182,25 @@ for file in "$@"; do
 		if (!match(s, "^[[:space:]]*" PATH "[[:space:]]*$")) return ""
 		absent = missing; gsub(/[[:space:]]/, "", s); return s
 	}
-	# an if over a value whose arms are one assignment each: its default, or one target set in both
-	function choice(n, test, first, second, arms, fresh,   x) {
+	# whether step only sets the local x to nil or false under a test `x and` a condition that reads x; an `or`
+	# outside parentheses is refused, since it may hold where x is false, which `x = x and keep and x` leaves false
+	function clears(test, x, step) {
+		if (x !~ /^[A-Za-z_][A-Za-z0-9_]*$/ || step !~ ("^" x "[[:space:]]*=[[:space:]]*(nil|false)[[:space:]]*$")) return 0
+		gsub(/"([^"\\]|\\.)*"|\047([^\047\\]|\\.)*\047/, "\"\"", test)
+		if (!sub("^" x "[[:space:]]+and[[:space:]]+", "", test)) return 0
+		if (test !~ ("(^|[^A-Za-z0-9_.:])" x "([^A-Za-z0-9_]|$)")) return 0
+		while (gsub(/\([^()]*\)/, "", test)) ;
+		return test !~ /(^|[^A-Za-z0-9_])or([^A-Za-z0-9_]|$)/
+	}
+	# an if over a value whose arms are one assignment each: its default, one target set in both, or a local cleared
+	function choice(n, test, first, second, arms, fresh, step,   x) {
+		if (first == "" || !fresh) return
 		x = valuetest(test)
-		if (x == "" || first == "" || !fresh) return
+		if (x == "") {
+			if (arms == 1 && clears(test, first, step))
+				flag(n, "an if that only clears " first " is " first " = " first " and keep and " first ", keep the negation of its condition, where false reads as nil does (.agents/rules/lua.md)")
+			return
+		}
 		if (arms == 1 && absent && first == x)
 			flag(n, "an if that gives " x " its default is " x " = " x " or d, where " x " cannot be false (.agents/rules/lua.md)")
 		else if (arms == 2 && second == first)
@@ -207,7 +225,7 @@ for file in "$@"; do
 		if (!i) return 0
 		test = substr(s, 1, i - 1); s = substr(s, i + 6)
 		if (j = index(s, " else ")) choice(n, test, target(substr(s, 1, j - 1)), target(substr(s, j + 6)), 2, fresh)
-		else choice(n, test, target(s), "", 1, fresh)
+		else choice(n, test, target(s), "", 1, fresh, s)
 		return 1
 	}
 	# a parameter or a local of one letter in a list of names: a name is a word whatever idiom its file spells
@@ -319,9 +337,9 @@ for file in "$@"; do
 			if (ifs) {
 				held = 1
 				if (NR in mine) ifresh = 1
-				if (stmt == "end") { choice(ifstart, iftest, iffirst, ifsecond, ifs, ifresh || every); ifs = 0 }
+				if (stmt == "end") { choice(ifstart, iftest, iffirst, ifsecond, ifs, ifresh || every, ifstep); ifs = 0 }
 				else if (ifs == 1 && stmt == "else" && iffirst != "") ifs = 2
-				else if (ifs == 1 && iffirst == "" && (iffirst = target(stmt)) != "") ;
+				else if (ifs == 1 && iffirst == "" && (iffirst = target(stmt)) != "") ifstep = stmt
 				else if (ifs == 2 && ifsecond == "" && (ifsecond = target(stmt)) != "") ;
 				else { ifs = 0; held = 0 }
 			}
