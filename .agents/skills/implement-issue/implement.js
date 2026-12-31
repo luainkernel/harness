@@ -95,9 +95,10 @@
 // the prompts restate none of it.
 //
 // It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
-// opened none, the writes the session posts to GitHub in order, the labels, the comment on the pull request and
-// each entry of findings_left the filing prepared, any entry left unfiled, and each one the tree refuted, with its
-// trace.
+// opened none, unclear, each comment or passage its reader did not follow, which stops no pull request and is
+// settled before its merge, the writes the session posts to GitHub in order, the labels, the comments on the pull
+// request and each entry of findings_left the filing prepared, any entry left unfiled, and each one the tree
+// refuted, with its trace.
 // findings_left holds what the implementer, the review, each fix and each build run again after one left,
 // but for what the tree refuted: the indexes of prepared count in it.
 
@@ -623,14 +624,21 @@ const passed = (build) => a.build === false || build && build.clean && (build.sk
 const unpassed = (build) => uncounted(build) ? 'the host run is not judged: the review answered no build.fail'
   : regressed(build) ? 'the host run did not pass' : (build.failed || []).length
   ? 'the host run did not pass, failing only where its base fails' : 'the host run did not pass, and names no failure'
+const NOTE = ['> [!NOTE]', '> This comment was written by an LLM, not a human.']
 // what the run held the change to, for the pull request's reader, whom the session's hand-back never reaches
 const held = (reviewer, build) => [
-  '> [!NOTE]', '> This comment was written by an LLM, not a human.',
+  ...NOTE,
   ...(reviewer.requirements || []).length ? ['', `What #${a.issue} requires, as the review read the change meeting it:`, '',
     ...reviewer.requirements.map(r => `- ${r.verdict === 'met' ? 'Met' : 'Differs'}: ${r.requirement} ${r.how} Case: ${r.case}`)] : [],
   '', 'The matrix the change is held to:', '', reviewer.coverage,
   ...(build?.cases || []).length ? ['', `The cases the change adds or changes, as the suite printed them on ${build.kernel}:`, '',
     ...build.cases.map(c => `- ${c.suite}: \`${c.line}\``)] : [],
+].join('\n')
+// the texts no reader followed, for whoever merges the pull request
+const unsettled = (texts) => [
+  ...NOTE, '', 'A reader with none of the history of the change did not follow these texts. Each is settled before the merge.',
+  ...texts.flatMap(t => ['', `\`${t.where}\`, which it read as: ${t.says}`, '',
+    ...t.rewrite ? ['The wording it offers:', '', '~~~', t.rewrite, '~~~'] : ['It offers no wording: the comment goes.']]),
 ].join('\n')
 // a case the suite skipped counts as passed in its totals, and proved nothing on the host
 const unproved = (build) => (build?.cases || []).filter(c => /#\s*SKIP/i.test(c.line))
@@ -691,7 +699,7 @@ if (inline) {
   return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, pr: 0, why, implemented }
 }
 
-let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
+let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = '', unclear = []
 const fixes = [], reruns = []
 if (implemented?.branch && a.push !== false && !stray) {
   try {
@@ -722,11 +730,14 @@ if (implemented?.branch && a.push !== false && !stray) {
   }
   const missing = unrun(implemented, build)
   const unready = review?.unready || []
-  const unclear = [review, ...reruns].flatMap(r => r?.unclear || [])
+  // a text its reader did not follow has passes false, and a row with no passes says that nothing was read
+  const texts = [review, ...reruns].flatMap(r => r?.unclear || [])
+  unclear = texts.filter(t => t.passes === false)
+  const unheard = texts.filter(t => t.passes !== false)
   // a review without its reviewer read no body, which the Open phase reads
   const unread = a.reviewer !== false && !review?.read?.passed
   const dead = review && a.reviewer !== false && !review.reviewer
-  if (review && !dead && passed(build) && !missing.length && !unready.length && !unclear.length && !unread && a.gh !== false) {
+  if (review && !dead && passed(build) && !missing.length && !unready.length && !unheard.length && !unread && a.gh !== false) {
     phase('Open')
     const unrelated = fixes.filter(f => f && !f.caused).map(f => f.notes)
     const title = review?.read?.title || review?.reviewer?.title || implemented.title
@@ -754,7 +765,7 @@ if (implemented?.branch && a.push !== false && !stray) {
   } else
     why ||= dead ? 'the reviewer died' : !passed(build) ? unpassed(build) : missing.length ? `the host run left ${missing.join(', ')} unrun`
       : unready.length ? `the review is not ready: ${unready.join(' and ')}`
-      : unclear.length ? `no reader followed the text at ${unclear.map(t => t.where).join(', ')}`
+      : unheard.length ? `no reader followed the text at ${unheard.map(t => t.where).join(', ')}`
       : unread ? 'the reader of its body did not pass it' : 'gh is absent'
 } else
   why = !implemented ? 'no review: the implementer died' : !implemented.branch ? 'no review: the issue closes with no change'
@@ -799,7 +810,8 @@ const writes = [
   ...(pr && review?.reviewer ? [{ action: 'label', issue: pr, label: 'workflow-reviewed' }] : []),
   ...(pr && complexity ? [{ action: 'label', issue: pr, label: complexity }] : []),
   ...(pr && review?.reviewer ? [{ action: 'comment', issue: pr, text: held(review.reviewer, build) }] : []),
+  ...(pr && unclear.length ? [{ action: 'comment', issue: pr, text: unsettled(unclear) }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
+return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, unclear, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
 

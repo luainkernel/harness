@@ -111,6 +111,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   hand-back says.
 - Each requirement of the issue that the review answers `differs` goes to the maintainer as a decision before
   the merge, and the issue takes the outcome under `Update:`.
+- A comment or a passage its reader did not follow does not keep the pull request from opening: the result's
+  `unclear` names each, with what the reader took it to say and the wording it offers. The session settles each
+  before the merge, with that wording, an empty one removing the comment, or its own, and pushes the branch.
 - The implementer writes, for each test the change adds or changes, the defect it is for as a patch,
   and the build plants each once the suite passed, in a call of its own that the project's
   `crash-guard.sh`, where it has one, reads,
@@ -137,9 +140,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   `severity: <severity>`, linked as `issues.md` of the pr-prep skill says where it names an epic or a wait,
   posted with `-R <repository>` of the layer that holds the file where it is about a file under a harness
   mount, which `pr-body-guard.sh` refuses to post to the project; `comment`, the text as a comment on the pull
-  request, each requirement the review held it to with its verdict, the matrix and the line each case of
-  the change printed with the kernel it ran on: the pull request's reader, the issue's author among them,
-  reads none of it in the hand-back.
+  request, one with each requirement the review held it to with its verdict, the matrix and the line each case
+  of the change printed with the kernel it ran on, and one with each text of `unclear`, for whoever merges: the
+  pull request's reader, the issue's author among them, reads none of it in the hand-back.
 - The session watches a run with `tools/workflow-watch.sh <run id>` as a Monitor's command, which names
   the agent a quiet run waits on and the last entry of its log. A dead run is resumed as the review-pr
   card says, from `journal.jsonl` and `resumeFromRunId`, after `bash tools/resume-run.sh <run id>`; the
