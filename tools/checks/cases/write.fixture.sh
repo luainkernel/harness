@@ -198,7 +198,7 @@ git init -q layered && git init -q layered/harness && git init -q layered/harnes
 	mounting layered https://github.com/example/layer.git && fetched layered || exit 1
 
 cat > printed.sh <<'PRINTED'
-# write.sh execs the route, so the trap goes in the second bash reached: on bash 5.1 $0 is bash here and names neither
+# write.sh execs the route, so the trap goes in the second bash reached
 if [ -z "${REACHED-}" ]; then
 	export REACHED=1
 else

@@ -32,9 +32,7 @@ input=$(cat)
 dir=$(cd "$(dirname "$0")" && pwd)
 
 printf '%s' "$input" | jq -e '(.tool_input.scriptPath // "") | test("(^|/)review-pr/review\\.js$")' > /dev/null 2>&1 || exit 0
-# = and not |=, which on jq 1.6 drops the args it rewrites through fromjson?
-input=$(jq -c '[.tool_input.args | strings | fromjson?][0] as $args | if $args then .tool_input.args = $args else . end' \
-	<<< "$input" 2> /dev/null || printf '%s' "$input")
+input=$(jq -c '.tool_input.args |= (fromjson? // .)' <<< "$input" 2> /dev/null || printf '%s' "$input")
 . "$dir/commands.sh"
 
 mapfile -t launch < <(printf '%s' "$input" | jq -r '.cwd // "", (.tool_input.args | .repo // "", .project // "",

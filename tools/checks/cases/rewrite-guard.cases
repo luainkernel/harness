@@ -16,7 +16,7 @@ block	git --shallow-file x push -f origin kept:kept
 block	git --work-tree . push -f origin kept:kept
 block	git --git-dir .git push -f origin kept:kept
 block	git --shallow-file x --attr-source y push -f origin kept:kept
-block	git --namespace n --super-prefix p/ --config-env a.b=V push -f origin kept:kept
+block	git --namespace n --config-env a.b=V push -f origin kept:kept
 block	git -c core.bare push -f origin kept:kept
 block	git -c a.b=-x push -f origin kept:kept
 block	git -c 'a.b=x push' -C on-kept push --force-with-lease origin HEAD
