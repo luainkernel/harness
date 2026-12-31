@@ -96,16 +96,17 @@
 //
 // It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
 // opened none, unclear, each comment or passage its reader did not follow, which stops no pull request and is
-// settled before its merge, the writes the session posts to GitHub in order, the labels, the comments on the pull
-// request and each entry of findings_left the filing prepared, any entry left unfiled, and each one the tree
-// refuted, with its trace.
+// settled before its merge, each entry of findings_left the filing prepared, any entry left unfiled, and each one
+// the tree refuted, with its trace. One agent posts the run's labels, comments and filed entries to GitHub: posted
+// names each with the number it landed on, and writes holds what is left to the session, each with its refusal.
 // findings_left holds what the implementer, the review, each fix and each build run again after one left,
 // but for what the tree refuted: the indexes of prepared count in it.
 
 export const meta = {
   name: 'implement-issue',
   description: 'Implement an issue, review it, run it once on the host, and open its pull request',
-  phases: [{ title: 'Groom' }, { title: 'Implement' }, { title: 'Fix' }, { title: 'Open' }, { title: 'Verify' }, { title: 'File' }],
+  phases: [{ title: 'Groom' }, { title: 'Implement' }, { title: 'Fix' }, { title: 'Open' }, { title: 'Verify' }, { title: 'File' },
+    { title: 'Post' }],
 }
 
 const a = args || {}
@@ -417,16 +418,15 @@ A pull request GitHub already has for the branch is that one, read with
 Its body is the file ${file}, which a reader with none of the change's history passed: change nothing in it, since
 pr-body-guard.sh refuses a text no reader passed, and pass that path spelled out in the command that opens the pull
 request (\`-F body=@${file}\`): the guards before a shell call read the file the command names, and refuse a path
-a shell variable holds. Label nothing${keeps('complexity') ? `: the session labels it, with the label \`bash ${H}tools/complexity.sh <number>\`
-prints, which your answer carries as complexity` : ''}. Your answer is the pull request's number; a write refused goes in
+a shell variable holds. Label nothing: a later agent does${keeps('complexity') ? `, and your answer carries as complexity the label
+\`bash ${H}tools/complexity.sh <number>\` prints` : ''}. Your answer is the pull request's number; a write refused goes in
 notes, word for word.
 `
 
 const FILE = (entries, source, findings, fixes) => `
 ${MACHINE}Prepare what the implementation of issue #${a.issue} and its review left, as issues of ${a.github},
-for the session to post: you write nothing to GitHub, since the auto mode classifier refuses a workflow agent's
-write, and read it through \`gh api\` alone. No entry goes to a pull request: the issues endpoint answers for a
-pull request too, and \`gh api repos/${a.github}/issues/<n>\` carries a \`pull_request\` field when <n> is one.
+for another agent to post: you write nothing to GitHub, and read it through \`gh api\` alone. No entry goes to a
+pull request: the issues endpoint answers for a pull request too, and \`gh api repos/${a.github}/issues/<n>\` carries a \`pull_request\` field when <n> is one.
 
 An entry was written before the run went on, so what the branch did since is read before it is filed. An
 entry a finding of the review below fixed with a commit, or a fix below traced and committed, is skipped, and
@@ -444,15 +444,15 @@ are one: prepare the fullest once and name every index it stands for. For each o
 - no entry goes to #${a.issue}, which the pull request of this change closes, whoever opens it, and what is
   appended to it closes unread with it: one that belongs there opens an issue of its own, whose body ends with
   \`Found while implementing #${a.issue}.\`;
-- an entry whose home is an open issue is appended to that issue: its file holds the comment the session
-  posts there, opening with GitHub's note that an LLM wrote it, as ${H}tools/checks/review-post-guard.sh
+- an entry whose home is an open issue is appended to that issue: its file holds the comment posted
+  there, opening with GitHub's note that an LLM wrote it, as ${H}tools/checks/review-post-guard.sh
   spells it, then a line \`<title> (#${source})\`, with that number as it stands, and the issue keeps one
   severity label, the higher of its own and the entry's;
 - an entry that reports what an open issue already reports, read in that issue and not guessed from its
   title, goes to it the same way;
 - an entry about a file under a harness mount, the project's \`harness/\` or a layer mounted inside it, is never
   appended to an issue of ${a.github}, whatever its home: it opens an issue as the next line spells one,
-  which the session posts to the repository of the layer that holds the file;
+  in the repository of the layer that holds the file, which repo names as owner/name;
 - any other entry opens an issue with its title, its file as the body and the label \`severity: <its severity>\`;
 - the text carries the entry's contract on a line of its own, \`Contract: <contract>\`, the promise its
   severity was read against.
@@ -488,6 +488,33 @@ skips it with that commit, or cuts it to the part the commit leaves.
 
 ENTRIES:
 ${JSON.stringify(entries.map((entry, index) => ({ index, ...entry })), null, 2)}
+`
+
+const POST = (writes) => `
+${MACHINE}Post to GitHub each write of WRITES, which the run on issue #${a.issue} of ${a.github} leaves, in their order,
+through \`gh api\`. A question or a message of the maintainer's that you see beside this prompt is for the session to
+answer: your task is this one alone.
+
+A text goes from a file, the write's or one you write with your Write tool under ${a.scratch}/${unit}/. Spell each
+endpoint, path and label out in the command, with no shell variable: a guard reads it before the shell runs it.
+- label: add \`label\` to \`issue\`; a \`complexity:\` one with
+  \`bash ${HARNESS}tools/complexity.sh --set <issue> ${a.github}\`, which replaces the one it carries;
+- comment: \`text\`, unchanged, as a comment on \`issue\`;
+- append: \`file\` as a comment on \`issue\`, which then keeps one severity label, the higher of its own and
+  \`severity: <severity>\`;
+- create: an issue in \`repo\`, or in ${a.github} where it names none, with the body \`-F body=@<file>\`, the label
+  \`severity: <severity>\` and the title \`-F title=@<path>\`, a file you write it to with no newline, since a title
+  may hold what the shell reads; then set the links its body names, as the \`links\` rule of
+  ${HARNESS}.agents/skills/pr-prep/issues.md spells them.
+
+A write that GitHub, the auto mode classifier or a guard still refuses is answered with that refusal, word for word,
+and the next one is posted all the same. No marker a guard's message names, as \`BODY_OK=1\`, goes before a command.
+
+Your answer is outcomes, one for each write by its index: number, the issue or pull request it landed on, a create's
+the new issue, and refusal where it did not land, or landed in part, which says what is left.
+
+WRITES:
+${JSON.stringify(writes.map((write, index) => ({ index, ...write })), null, 2)}
 `
 
 // the answer of an agent the ceiling stopped
@@ -593,9 +620,18 @@ const PREPARED = { type: 'object', properties: {
     indexes: { type: 'array', items: { type: 'integer' } },
     issue: { type: 'integer', description: 'append: the issue the text goes to; skip: the issue or pull request that holds the entry' },
     title: { type: 'string' }, file: { type: 'string' }, severity: { type: 'string', enum: ['low', 'medium', 'high'] },
+    repo: { type: 'string', description: 'create: the repository it opens in, where that is not the one of the run' },
   }, required: ['action', 'indexes'] } },
   notes: { type: 'string' },
 }, required: ['writes'] }
+
+const POSTED = { type: 'object', properties: {
+  outcomes: { type: 'array', items: { type: 'object', properties: {
+    index: { type: 'integer' },
+    number: { type: 'integer', description: 'the issue or pull request the write landed on, the new issue for a create' },
+    refusal: { type: 'string', description: 'why it did not land, or what of it did not, word for word' },
+  }, required: ['index'] } },
+}, required: ['outcomes'] }
 
 const VERIFIED = { type: 'object', properties: {
   verdicts: { type: 'array', items: { type: 'object', properties: {
@@ -805,7 +841,6 @@ const prepared = (filing?.writes || []).filter(w => !closes(w))
 const unfiled = findings_left.filter((_, index) => !prepared.some(w => w.indexes.includes(index)))
 if (unfiled.length)
   log(`${unfiled.length} of ${findings_left.length} left unfiled: ${unfiled.map(f => f.title).join('; ')}${filing?.notes ? `; ${filing.notes}` : ''}`)
-// a workflow agent's write to GitHub is refused by the auto mode classifier, and the session's is not
 const writes = [
   ...(pr && review?.reviewer ? [{ action: 'label', issue: pr, label: 'workflow-reviewed' }] : []),
   ...(pr && complexity ? [{ action: 'label', issue: pr, label: complexity }] : []),
@@ -813,5 +848,22 @@ const writes = [
   ...(pr && unclear.length ? [{ action: 'comment', issue: pr, text: unsettled(unclear) }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, unclear, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
+let posting = null
+if (writes.length) {
+  phase('Post')
+  posting = await agent(POST(writes), {
+    label: `post:${a.issue}`, phase: 'Post', agentType: 'harness-github', schema: POSTED, ...githubber,
+  })
+}
+const sent = writes.map((write, index) => {
+  const { number, refusal } = (posting?.outcomes || []).find(o => o.index === index) || {}
+  // the agent may have posted the write and died before it answered
+  const why = refusal || (number ? '' : 'the agent that posts answered nothing for it: read GitHub before posting it')
+  return { ...write, ...(number ? { number } : {}), ...(why ? { refusal: why } : {}) }
+})
+const posted = sent.filter(w => !w.refusal)
+const left = sent.filter(w => w.refusal)
+if (left.length)
+  log(`${left.length} of ${writes.length} writes left to the session: ${left.map(w => w.refusal).join('; ')}`)
+return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, unclear, implemented, review, build, fixes, findings_left, refuted, posted, writes: left, prepared, unfiled }
 
