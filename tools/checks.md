@@ -282,6 +282,15 @@ reads them. A commit status is GitHub's answer to a merge gated on a reviewed
 head, the check branch protection requires; the guard reads it itself, since branch protection is the
 maintainer's setting and would gate his own merges. `MERGE_OK=1` merges one he ordered merged in his
 own words.
+No pull request merges where the default branch changed, since its head forked from it, a file the head changes
+too: each side may have passed its CI alone and the two fail together. The files are those GitHub lists for the
+comparison of the two in each direction, a renamed one under both names, a mount both move among them, and a
+Markdown file and one under `doc/` are left out, which no build and no suite reads; a document a check does
+read, as the index of this file, is missed by that rule, and so are two changes that break each other and share
+no file. A comparison of 300 files is refused, the most GitHub lists of one. The branch then moves onto the
+default branch and waits for its CI. A head moved since its approval is told from one that shares no file by the
+patch the branch carried over its base when he typed it: where the default branch has since changed a file of that
+patch too, the head that merges waits for its CI, and where it has not, as past a fold, it does not.
 A pull request the maintainer approved passes in place of the paths, the review and the CI, on the one
 command `tools/write.sh merge` runs, since a session a `/clear` started holds no word of his, and there the
 classifier refuses the session's own `MERGE_OK=1` merge. His approval is read in the transcripts Claude Code

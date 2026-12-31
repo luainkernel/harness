@@ -629,4 +629,32 @@ block	gh api -X PUT repos/example/approved/pulls/522/merge -f merge_method=rebas
 # env: BASH_ENV=
 pass	gh api -X PUT repos/example/approved/pulls/520/merge -f merge_method=rebase -f sha=5205205205205205205205205205205205205205
 pass	gh api -X PUT repos/example/approved/pulls/521/merge -f merge_method=rebase -f sha=5215215215215215215215215215215215215215
+# the head approved before it moved onto a master that had changed its file merges once the CI of the moved one passed
+pass	gh api -X PUT repos/example/approved/pulls/543/merge -f merge_method=rebase -f sha=5435435435435435435435435435435435435435
+# documents that the head and master both changed refuse nothing, and a head that shares no other file with master
+# waits for no CI, whether it moved since the approval or not
+pass	gh api -X PUT repos/example/approved/pulls/545/merge -f merge_method=rebase -f sha=5455455455455455455455455455455455455455
+pass	gh api -X PUT repos/example/approved/pulls/546/merge -f merge_method=rebase -f sha=5465465465465465465465465465465465465465
+# the files of the base a head was stacked on, which the trunk has since, are none of its own, and it waits for no CI
+pass	gh api -X PUT repos/example/approved/pulls/551/merge -f merge_method=rebase -f sha=5515515515515515515515515515515515515515
+# no head merges over a master that changed, since the head forked from it, a file it changes too, under either name
+# of a renamed one, which an approval and a CI that passed do not lift, and the refusal names the files and what to do
+# env: BASH_ENV=needle.sh
+# env: NEEDLE=it changes too, lib/x.c: move the branch onto master and wait for its CI
+block	gh api -X PUT repos/example/approved/pulls/541/merge -f merge_method=rebase -f sha=5415415415415415415415415415415415415415
+block	gh api -X PUT repos/example/approved/pulls/542/merge -f merge_method=rebase -f sha=5425425425425425425425425425425425425425
+# env: NEEDLE=it changes too, Makefile bin/lunatik: move the branch onto master and wait for its CI
+block	gh api -X PUT repos/example/approved/pulls/2936/merge -f merge_method=rebase -f sha=34579a3a83b6a9b4eba70f3a580f4321db4fcb48
+# env: NEEDLE=and the CI of 544544544 has not passed
+block	gh api -X PUT repos/example/approved/pulls/544/merge -f merge_method=rebase -f sha=5445445445445445445445445445445445445445
+# a lookup of the files that GitHub does not answer refuses, as a list it cuts short does
+# env: NEEDLE=the lookup of the files #547 and master changed failed
+block	gh api -X PUT repos/example/approved/pulls/547/merge -f merge_method=rebase -f sha=5475475475475475475475475475475475475475
+# env: NEEDLE=the lookup of the files #548 and master changed failed
+block	gh api -X PUT repos/example/approved/pulls/548/merge -f merge_method=rebase -f sha=5485485485485485485485485485485485485485
+# env: NEEDLE=the lookup of the files #549 and master changed failed
+block	gh api -X PUT repos/example/approved/pulls/549/merge -f merge_method=rebase -f sha=5495495495495495495495495495495495495495
+# env: NEEDLE=the lookup of the files master and the head he approved changed failed
+block	gh api -X PUT repos/example/approved/pulls/550/merge -f merge_method=rebase -f sha=5505505505505505505505505505505505505505
+# env: BASH_ENV=
 # env: NEEDLE=
