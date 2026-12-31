@@ -48,6 +48,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   |---|---|---|---|
   | tests alone | sonnet, high | sonnet, high | sonnet, high |
   | mechanical, a fixup too: a rule settles each edit and nothing behaves otherwise | none | sonnet, high | sonnet, high |
+  | the design is settled, and a prototype of its core ran and was measured | none | sonnet, high | opus, high |
   | any other | opus, high | opus, medium | opus, high |
   | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
 
@@ -79,6 +80,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   names a groomer in `agents.groom` where the design is open, or says in `settled` where it was settled, an answer
   of the maintainer's, a passage of the issue or a document. `implement.js` refuses one with neither before an
   agent runs, and the session corrects it and launches again, with no question to the maintainer.
+- A launch of the prototyped row names its prototype in `prototype`, `{file, measured, leaves_out}`, as a
+  groomer that wrote one answers it. Outside the harness, `implement.js` refuses an implementer on sonnet beside a
+  reviewer on another model that names none, and `workflow-effort-guard.sh` a `file` that does not exist.
 - A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run, as do a new
   name for a script that no words of the maintainer ask for and a consumer whose code it did not read. The session
   brings a `reshape`, or such a stop, with its merit first and, among the options, the shape that changes nothing
@@ -113,8 +117,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   test covers.
 - The pull request opens only on a head the host run passed and a body the reader passed. Where `push` is
   false the session pushes and launches `review.js` over the branch, with the result's `groomed.update` as
-  `update` where a groomer ran, since no issue carries it, and where `gh` is false it opens the pull request
-  and files what the agents could not.
+  `update` where a groomer ran, since no issue carries it, and the prototype, where one is named, in `notes`, and
+  where `gh` is false it opens the pull request and files what the agents could not.
 - `findings_left` is what the run leaves as issues, and the hand-back carries its entries prepared, skipped,
   refuted and unfiled, since a wrong skip leaves a finding no issue holds.
 - The run's agents write nothing to GitHub but the pull request: the auto mode classifier refuses a
