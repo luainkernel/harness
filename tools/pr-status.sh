@@ -17,8 +17,9 @@
 # merged (the merged skill), or GitHub merges it into the stale base.
 #
 # With --ready, lists only what a maintainer can pick up: reviewed by a workflow,
-# green on CI, no unsquashed fixup, mergeable as GitHub has computed it, based on
-# the default branch, not a draft, not on hold, and not replaced by a merged one.
+# green on CI, a skipped or neutral job aside, no unsquashed fixup, mergeable as
+# GitHub has computed it, based on the default branch, not a draft, not on hold,
+# and not replaced by a merged one.
 # With --json, prints each open one as a JSON object a line, its `why` what keeps it
 # from being ready, a word each, for tools/prs-render.sh, and exits 1 where GitHub
 # refuses one of its reads.
@@ -67,7 +68,7 @@ for n in $numbers; do
 	[ "$draft" != true ] || why+=(draft)
 	case $mergeable in true) ;; false) why+=(conflict) ;; *) why+=(unmerged) ;; esac
 	[ "$fixups" = 0 ] || why+=(fixups)
-	[ "$ci" = success ] || why+=(ci)
+	[[ $ci =~ ^(neutral,)?(skipped,)?success$ ]] || why+=(ci)
 	[ -z "$superseded" ] || why+=(superseded)
 	[ "$base" = "$default" ] || why+=(base)
 	case $labels in *workflow-reviewed*) ;; *) why+=(unreviewed) ;; esac

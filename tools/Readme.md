@@ -144,7 +144,8 @@ bash tools/prereboot.sh
 
 Reports the open pull requests as GitHub has them: base and mergeability, commits and unsquashed
 fixups, size, CI conclusion and labels. `--ready` keeps the ones reviewed by a workflow, green on
-CI, with no fixup pending, mergeable, on the default branch, not a draft and not on hold.
+CI, a skipped job aside, with no fixup pending, mergeable, on the default branch, not a draft and
+not on hold.
 
 ```sh
 GH_TOKEN=... bash tools/pr-status.sh            # every open pull request

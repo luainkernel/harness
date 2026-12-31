@@ -6,9 +6,9 @@
 # Runs tools/prs-render.sh over a checkout this writes, of the repository example/one with example/two in its
 # repos key, and a gh that answers from a GitHub this writes: pull requests in each state the list sorts them
 # by. It takes a first list, one after a pull request merged, one in English, one over items it refuses, one
-# where GitHub refuses the search and one where it does not answer, and compares what each run prints and the
-# prs.txt and prs.state it leaves with cases/prs-render.txt, since no verdict of cases.sh reads a file's
-# text. Prints the diff and exits 1 when they differ.
+# where GitHub refuses the search and one where it does not answer, and compares what each run prints, the
+# prs.txt and prs.state it leaves and what pr-status.sh --ready keeps with cases/prs-render.txt, since no
+# verdict of cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
 #
 # Usage: bash tools/checks/prs-render-cases.sh
 
@@ -56,7 +56,7 @@ export PATH=$scratch/bin:$PATH GH_DIR=$scratch/gh
 answer() { jq -n "$2" > "$scratch/gh/$(tr '/?&=:' '_____' <<< "$1").json"; }
 # the head of the pull request <N>
 sha() { printf '%-40s' "${1}abc" | tr ' ' 0; }
-# the pull request <repo> <N> with the fields of <jq>, its commits and its CI <conclusion>
+# the pull request <repo> <N> with the fields of <jq>, its commits and its CI <conclusions>, a jq stream
 pull() {
 	local repo=$1 n=$2
 	answer "repos/$repo/pulls/$n" "{number: $n, title: \"the change of $n\", html_url: \"https://github.com/$repo/pull/$n\",
@@ -64,7 +64,7 @@ pull() {
 		additions: $n, deletions: 1, merged_at: null, state: \"open\", draft: false, body: \"\",
 		user: {login: \"me\"}, labels: [{name: \"workflow-reviewed\"}]} + ($3)"
 	answer "repos/$repo/pulls/$n/commits" '[{commit: {message: "a change"}}]'
-	answer "repos/$repo/commits/$(sha "$n")/check-runs" "{check_runs: [{conclusion: $4}]}"
+	answer "repos/$repo/commits/$(sha "$n")/check-runs" "{check_runs: [($4) | {conclusion: .}]}"
 }
 # the answer to the open pull requests of <repo>: those of the numbers given after it, as pull wrote each
 listed() {
@@ -81,7 +81,7 @@ base() {
 answer user '{login: "me"}'
 answer repos/example/one '{default_branch: "master"}'
 answer repos/example/two '{default_branch: "master"}'
-pull example/one 1 '{body: "Closes #11\nFixes #12"}' '"success"'
+pull example/one 1 '{body: "Closes #11\nFixes #12"}' '"skipped", "success"'
 pull example/one 2 '{draft: true, base: {ref: "b1"}}' '"success"'
 pull example/one 3 '{}' '"failure"'
 pull example/one 4 '{labels: []}' '"success"'
@@ -118,6 +118,9 @@ run() {
 }
 {
 	run ""
+	# what pr-status.sh --ready keeps of the same GitHub, the rule the list reads by
+	echo '$ pr-status.sh --ready 1 2 3 4 5 6 7'
+	LUNATIK_REPO=example/one bash "$top/tools/pr-status.sh" --ready 1 2 3 4 5 6 7
 	# one merges, and leaves the list with no edit of the items; the one stacked on it sits on a merged base
 	pull example/one 1 '{state: "closed", merged_at: "2026-01-02T00:00:00Z"}' '"success"'
 	base example/one 1 '"2026-01-02T00:00:00Z"'

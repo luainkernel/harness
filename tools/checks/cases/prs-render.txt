@@ -86,6 +86,9 @@ held	example/two#1	rascunho; CI rodando; sem revisão de agente (falta o rótulo
 approved	example/one#6	
 approved	example/two#4	
 other	example/two#2	
+$ pr-status.sh --ready 1 2 3 4 5 6 7
+PR     BRANCH                     BASE                     COMM  FIXUPS  SIZE        CI        LABELS
+#1     b1                         master                   1     0       +1/-1       skipped,success workflow-reviewed
 $ prs-render.sh 
 exit 0
 PRs para a sua revisão, lidas do GitHub em <now>
