@@ -5,7 +5,7 @@
 #
 # Builds, in the empty directory <dir>, the scripts workflow-effort-guard.cases launches by scriptPath:
 # review.js and implement.js as the harness carries them, and wrapper.js, which nests the review and spells
-# its github inside the script, and held, a checkout whose agents key holds its agents to sonnet at high.
+# its github inside the script, and held, a checkout whose agents key names sonnet at high.
 #
 # Usage: bash tools/checks/cases/workflow-effort-guard.fixture.sh <dir>
 
