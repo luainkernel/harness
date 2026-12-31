@@ -25,6 +25,10 @@
 # the session that makes the move by hand from the issue.
 # The files the harness writes, the commit and the gate run without the token in their environment, since they run
 # what the move fetched: a gate that reads GitHub does so with a login of its own.
+# A run whose branch is ready names each workflow but checks.yml that ran on the last move of the mount on the
+# trunk, on its pull request or on its push, and that did not change since: it does not ignore a move yet. It
+# names none where that move changed a file the host reads, one that functional.sh names, and says so where
+# GitHub does not answer.
 # It reads GitHub with the token alone, over HTTPS where a remote is spelled for SSH, so a host with no SSH key
 # runs it too.
 # Prints each write as a command of its own for the session to run: the push of the branch, or the issue.
@@ -133,6 +137,29 @@ dropped() {
 
 step() { echo "bump: step $*"; }
 
+# a line for each workflow but checks.yml that ran on the last move of the mount on the trunk, the head of its pull
+# request or its push, where functional.sh names no file of that move and the workflow is the same since; fails where
+# GitHub does not answer
+idle_runs() {
+	local last head sha run runs= path event
+	last=$(git -C "$top" log -1 --format=%H "origin/$trunk" -- "$mount")
+	# the functional.sh of the harness the project mounts, not the one beside this script: it never names the mount it
+	# is run from, so a move that changed nothing else the host reads names no file
+	(cd "$top" && bash "$harness/tools/checks/functional.sh" "$last^" "$last") > /dev/null 2>&1 || return 0
+	head=$(gh api "repos/$repo/commits/$last/pulls" --jq '.[0].head.sha // empty') || return 1
+	for sha in $head $last; do
+		run=$(gh api "repos/$repo/actions/runs?head_sha=$sha&per_page=100" --jq '.workflow_runs[] |
+			select((.event == "pull_request" or .event == "push") and .path != ".github/workflows/checks.yml") |
+			"\(.path) \(.event)"') || return 1
+		runs+=$run$'\n'
+	done
+	while read -r path event; do
+		# one changed since that move may ignore the next
+		[ -n "$path" ] && git -C "$top" diff --quiet "$last" "origin/$trunk" -- "$path" || continue
+		echo "bump: the last move of $mount, ${last:0:9}, which changed nothing the host reads, ran $path on $event"
+	done < <(sort -u <<< "$runs")
+}
+
 move() {
 	local tree before gate
 	step "the worktree"
@@ -186,6 +213,7 @@ status=$?
 if [ $status -eq 0 ]; then
 	remove_tree
 	grep '^bump: ' "$log" | grep -v '^bump: step '
+	idle_runs || echo "bump: GitHub did not answer for the workflow runs of the last move of $mount"
 	echo "bump: $repo moves $mount from ${pin:0:9} to $tag on $branch; push it, as a command of its own:"
 	echo "git -C $top push origin $branch"
 	exit 0
