@@ -12,12 +12,18 @@ on:
 jobs:
   checks:
     name: Convention checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - name: Checkout
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
+    - name: Install the least git
+      # the image carries a newer git than the least one the harness runs on, which is the distribution's;
+      # the package lists it carries may name one the mirrors no longer hold
+      run: |
+        bash tools/retry.sh 5 90 sudo apt-get update -q
+        bash tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades 'git=1:2.43.*' 'git-man=1:2.43.*'
     - name: Convention checks
       # the steps every project that mounts the harness runs, which a project calls by its path in the mount
       uses: ./.github/actions/checks
