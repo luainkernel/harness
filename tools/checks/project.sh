@@ -27,6 +27,9 @@
 #              contract.sh finds in a finding about to be filed and pr-body-guard.sh refuses it for
 #   tests      the scripts of the project's suite, an extended regex over the paths of its tree, which
 #              test-harness.sh reads for what a test cannot detect
+#   specs      the lists of specs a pull request only adds to where it merges as one of tests does, an extended
+#              regex over the paths of its tree, each file a Lua one that returns a list of tables of data
+#              (merge-guard.sh)
 #   deferral   the calls of the project's own that defer work, an extended regex of function names, which
 #              deferral.sh names beside the kernel's own, queue_work and its kin; none names the kernel's alone
 #   helper     the header the helpers of the project's core go in, a path, which core-helper.sh names beside a
@@ -124,9 +127,9 @@
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
-# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. gate, suite, judged
-# and newfiles are read of the repository a write goes into, as GitHub answers its default branch, and not of a checkout
-# (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a gate or a judged key a
+# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. specs, gate, suite,
+# judged and newfiles are read of the repository a write goes into, as GitHub answers its default branch, and
+# not of a checkout (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a gate or a judged key a
 # repository does not declare yet.
 
 # git hands a hook the repository that commits in its environment, and git -C <other> obeys it over the

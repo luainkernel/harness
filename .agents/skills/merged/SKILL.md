@@ -63,8 +63,10 @@ Run from a checkout of the repository that holds the head and the mount, it prin
 reads each added file, one reader a file, and, run again once that run returned, sets the status where it
 refused none. A file it refuses changes, or is dropped, and the route is run again.
 
-A pull request of tests and documentation alone, every file it changes or moves under `tests/` or `doc/` or a
-Markdown file at the root, merges without the maintainer (`CONVENTIONS.md`, *Patches and commits*). The
+A pull request of tests, documentation and additions of specs alone merges without the maintainer
+(`CONVENTIONS.md`, *Patches and commits*): every file it changes or moves is under `tests/` or `doc/`, is a
+Markdown file at the root, or is a list of specs the `specs` key of the repository's `harness.conf` names,
+which keeps every spec it held, names added to an `include` aside, and holds nothing but data. The
 session that reviewed it, its own or a contributor's, merges it once nothing that review asked is open, its
 fixups are folded and the CI passed on its head, through the `agent-review` and `merge` routes above. One of
 the session's own may change files of the harness beside them. A contributor's that changes one, or the

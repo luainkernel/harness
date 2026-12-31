@@ -47,7 +47,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   | The change | groom, only for a design nobody settled | implement | review |
   |---|---|---|---|
   | tests alone | sonnet, high | sonnet, high | sonnet, high |
-  | mechanical, a fixup too: a rule settles each edit and nothing behaves otherwise | none | sonnet, high | sonnet, high |
+  | mechanical, a fixup and added specs too: a rule settles each edit and nothing behaves otherwise | none | sonnet, high | sonnet, high |
   | the design is settled, and a prototype of its core ran and was measured | none | sonnet, high | opus, high |
   | any other | opus, high | opus, medium | opus, high |
   | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |

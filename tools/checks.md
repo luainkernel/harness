@@ -77,7 +77,7 @@ its hooks too, from the workspace's top:
 - `luals-guard.sh`: a push does not publish a name lua-language-server reads as a slip on a line the branch added
 - `lunatik-lock.sh`: one lunatik operation at a time
 - `memory-guard.sh`: a lesson kept in one assistant's notes is one the next contributor pays for again, and a session wrote one into its Claude Code memory, a file under .claude/projects/<project>/memory/, and not into the tree
-- `merge-guard.sh`: the session merges a pull request without the maintainer only when it is open on the repository's default branch, every file of it, under its old name too, is the harness, a test or documentation, as the merged skill says which those are, its head carries the agent-review status, it passed every workflow run, and none of its commits waits for a squash, which the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits")
+- `merge-guard.sh`: the session merges a pull request without the maintainer only when it is open on the repository's default branch, every file of it, under its old name too, is the harness, a test, documentation or a list of specs it only adds to, as the merged skill says which those are, its head carries the agent-review status, it passed every workflow run, and none of its commits waits for a squash, which the Checks run warns of without failing (CONVENTIONS.md, "Patches and commits")
 - `message-guard.sh`: a message git commit takes from an editor is cleaned in strip mode, which drops every line that opens with '#', so a body line that opens with an issue's number vanishes without a word
 - `placement-guard.sh`: an agent that meets a defect of the harness while it works in a project fixes it in the project's own file of the same path, and the fix stays there: the harness never gets it, and the project's file never gets the harness's next fix
 - `pr-body-guard.sh`: a pull request body is posted only when pr-body.sh passes on it, an issue body only when untraced.sh does and, in the checkout's repository, the harness's or another the project names (gh_family), solution.sh too, and a release's notes only when release-body.sh does
@@ -217,16 +217,18 @@ its hooks too, from the workspace's top:
 ## What each one reads
 
 `merge-guard.sh`, wired before a shell call, refuses a merge the session runs unless GitHub answers
-that it is a pull request of the harness, tests and documentation that an agent's review passed, or a
-harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
+that it is a pull request of the harness, tests, documentation and added specs that an agent's review
+passed, or a harness one its proof covers: open on the repository's default branch, as GitHub names it, every file,
 under its old name too, the harness as `harness-mixed.sh --outside` reads it, the mount a bump moves
 among them, any file of the harness's own repository, or a test or a document as the merged skill says
-which those are, under `tests/` or `doc/` or a Markdown file at the root; a head that carries the
+which those are, under `tests/` or `doc/` or a Markdown file at the root, or a list of specs its `specs`
+key names, a regular file that holds at the head every spec, and every name of its `include`, that the merge
+base holds; a head that carries the
 `agent-review` status, which `tools/write.sh agent-review` sets once `review.js` returned that head
 ready, or a fix of at most 20 lines after its review that a comment names; and every workflow run
 passed, and commits none of which is a `fixup!`, `amend!` or `squash!`, which the `Checks` run warns of
-without failing. One another account opened merges so where every file is a test or a document, since the
-maintainer's order of those names no author, and is refused where it changes a file of the harness, one of
+without failing. One another account opened merges so where every file is a test, a document or such a
+list, since the maintainer's order of those names no author, and is refused where it changes a file of the harness, one of
 the harness's own repository or `AGENTS.md` at the root among them, since `CONVENTIONS.md` gives the session
 the harness pull requests it opened (luainkernel/harness#766). Its author may push between the guard's read
 and the merge, and GitHub then merges a head no review read, so the call is held whole to the command

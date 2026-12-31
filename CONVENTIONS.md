@@ -36,5 +36,5 @@ pr-prep skill's `conventions.md`, read before a commit or a pull request.
   `review.js` at `high` first. The merged skill, section 0, says how each merges.
 * A pull request of code reaches master only once the maintainer has reviewed it and approved it in his own
   words. The answer to a decision, an approval he orders posted, a green CI and a clean `review.js` are not
-  that review: the session lists it as waiting for his, and does not ask whether to merge it. One of tests
-  and documentation alone, the session that reviewed it merges on its CI.
+  that review: the session lists it as waiting for his, and does not ask whether to merge it. One of tests,
+  documentation and additions of specs alone, the session that reviewed it merges on its CI.
