@@ -13,6 +13,9 @@
 #   plain     the same with no movegate key
 #   bare      plain, a layer that tracks no CLAUDE.md
 #   stale     plain, its CLAUDE.md short of an import
+#   moved     plain, its last commit a move of the mount from side back to v0.1.0, that commit's pull request and
+#             push each with runs of workflows, checks.yml's among them
+#   layermoved the same behind the layer, its last commit a move of layer/ from v0.2.0 back to v0.1.0
 #   gate      the same, its gate failing with a line of its own, which holds the token where the gate has it, and
 #             a line of a Markdown fence
 #   drop      settings.json holds, beside what settings.sh writes, a hook at tools/live.sh with an argument at two
@@ -26,7 +29,9 @@
 #   layered   mounts the layer at layer/
 #   layergate the same, its gate failing
 # Beside them, data/<owner>/<name>/, what the stub of gh answers for a repository past its releases, which a
-# case writes: release, the latest release's tag, pulls and issues, the JSON of its open pull requests and issues;
+# case writes: release, the latest release's tag, pulls and issues, the JSON of its open pull requests and issues,
+# runs.pull and runs.push, the JSON of the workflow runs of a pull request's head and of a commit, and down, where
+# the lookup of a commit's pull requests fails;
 # stub/gh; and lines.sh, which a case names as its BASH_ENV: it runs BEFORE, keeps of what the script prints the
 # lines that say what it did and the writes it asks for, names each commit by its release and the harness
 # example/harness, adds what AFTER prints and, as the script ends, prints the difference from the lines EXPECT holds.
@@ -107,6 +112,11 @@ project bare "$harness" harness v0.1.0 harness 'layer=yes\n' && git -C src/bare 
 	clone bare harness || exit 1
 project stale "$harness" harness v0.1.0 harness '' && file src/stale/CLAUDE.md '@AGENTS.md\n' && commit src/stale &&
 	clone stale harness || exit 1
+project moved "$harness" harness v0.1.0 harness '' && git -C src/moved/harness checkout -q side && commit src/moved &&
+	git -C src/moved/harness checkout -q v0.1.0 && commit src/moved && clone moved harness || exit 1
+project layermoved "$layer" layer v0.1.0 layer/harness '' && git -C src/layermoved/layer checkout -q v0.2.0 &&
+	commit src/layermoved && git -C src/layermoved/layer checkout -q v0.1.0 && commit src/layermoved &&
+	clone layermoved layer/harness || exit 1
 project gate "$harness" harness v0.1.0 harness 'movegate=bash tools/gate.sh\n' &&
 	file src/gate/tools/gate.sh 'echo the gate says ${GH_TOKEN:-no}\nprintf "\\140\\140\\140\\n"\nexit 1\n' && commit src/gate && clone gate harness || exit 1
 
@@ -136,6 +146,12 @@ project layergate "$layer" layer v0.1.0 layer/harness 'movegate=bash tools/gate.
 # the latest release of the harness and of the layer
 printf 'v0.2.0\n' > "data/$name/release"
 printf 'v0.2.0\n' > data/example/layer/release
+# the workflow runs of the last move of moved, on the head of its pull request and on its push
+run() { printf '{"path": ".github/workflows/%s", "event": "%s"}' "$1" "$2"; }
+printf '{"workflow_runs": [%s, %s]}\n' "$(run checks.yml pull_request)" "$(run build.yaml pull_request)" > data/example/moved/runs.pull
+printf '{"workflow_runs": [%s, %s, %s, %s]}\n' "$(run test.yml push)" "$(run build.yaml push)" "$(run checks.yml push)" \
+	"$(run doc.yml release)" > data/example/moved/runs.push
+cp data/example/moved/runs.p* data/example/layermoved/
 
 # the commits of the releases, which a case's lines name
 for tag in v0.1.0 v0.2.0; do
@@ -143,6 +159,9 @@ for tag in v0.1.0 v0.2.0; do
 	printf 's/%s[0-9a-f]*/layer-%s/g\n' "$(git -C src/layer rev-parse --short=9 "$tag")" "$tag"
 done > shas
 printf 's/%s[0-9a-f]*/side/g\n' "$(git -C src/harness rev-parse --short=9 side)" >> shas
+for name_moved in moved layermoved; do
+	printf 's/%s[0-9a-f]*/%s/g\n' "$(git -C "src/$name_moved" rev-parse --short=9 HEAD)" "$name_moved" >> shas
+done
 # the name this checkout's origin gives the harness, a fork's another
 printf 's#%s#example/harness#g\n' "$name" >> shas
 
@@ -181,6 +200,8 @@ case ${path#repos/"$repo"} in
 "") json='{"default_branch": "master"}' ;;
 /releases/latest) json="{\"tag_name\": \"$(cat "$data/release")\"}" ;;
 /commits/*/status) json="{\"statuses\": [{\"context\": \"agent-review\", \"state\": \"${STUB_REVIEW:-success}\"}]}" ;;
+/commits/*/pulls) [ ! -e "$data/down" ] || exit 1
+	json='[{"head": {"sha": "1111111111111111111111111111111111111111"}}]' ;;
 /commits/*) json="{\"sha\": \"$($git rev-parse "${path##*/}^{commit}")\"}" ;;
 /compare/*)
 	pair=${path##*/}
@@ -190,6 +211,8 @@ case ${path#repos/"$repo"} in
 	elif $git merge-base --is-ancestor "$head" "$base"; then how=behind
 	else how=diverged; fi
 	json="{\"status\": \"$how\"}" ;;
+/actions/runs\?head_sha=1111*) json=$(cat "$data/runs.pull") ;;
+/actions/runs\?*) json=$(cat "$data/runs.push") ;;
 /pulls\?*) json=$(cat "$data/pulls" 2> /dev/null || echo '[]') ;;
 /issues\?*) json=$(cat "$data/issues" 2> /dev/null || echo '[]') ;;
 *) echo "stub: an unexpected call: $*" >&2; exit 1 ;;
@@ -197,7 +220,7 @@ esac
 jq -r "$filter" <<< "$json"
 STUB
 chmod +x stub/gh
-for case in ssh unreviewed green again origin pull current aside plain bare stale gate gate-again hooks keep kept own refused layered layergate past; do
+for case in ssh unreviewed green again origin pull current aside plain bare stale moved down read layermoved gate gate-again hooks keep kept own refused layered layergate past; do
 	printf 'token\n' > "token.$case"
 done
 

@@ -78,6 +78,27 @@ silent	../token.bare
 # env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/stale moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./stale push origin bump_harness_v0.2.0\n.claude/rules/b.md\n.claude/settings.json\nCLAUDE.md\nharness
 silent	../token.stale
 
+# cwd: moved
+# the workflows but checks.yml that ran on the last move of the mount, which changed nothing the host reads, are
+# named, those of its pull request and of its push
+# env: AFTER=
+# env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: the last move of harness, moved, which changed nothing the host reads, ran .github/workflows/build.yaml on pull_request\nbump: the last move of harness, moved, which changed nothing the host reads, ran .github/workflows/build.yaml on push\nbump: the last move of harness, moved, which changed nothing the host reads, ran .github/workflows/test.yml on push\nbump: example/moved moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./moved push origin bump_harness_v0.2.0
+silent	../token.moved
+# a lookup GitHub does not answer is said, and the move stands
+# env: BEFORE=git branch -qD bump_harness_v0.2.0; touch ../data/example/moved/down
+# env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: GitHub did not answer for the workflow runs of the last move of harness\nbump: example/moved moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./moved push origin bump_harness_v0.2.0
+silent	../token.down
+# a last move that changed a file the host reads names none, its suite run for that file
+# env: BEFORE=git branch -qD bump_harness_v0.2.0; rm ../data/example/moved/down; echo 'echo x' > x.sh; git add x.sh; git -c core.hooksPath=/dev/null commit -q --amend --no-edit; git push -qf origin master
+# env: EXPECT=bump: the project names no gate of a move, so it is the checks of the pull request\nbump: example/moved moves harness from v0.1.0 to v0.2.0 on bump_harness_v0.2.0; push it, as a command of its own:\ngit -C ./moved push origin bump_harness_v0.2.0
+silent	../token.read
+# env: BEFORE=
+
+# cwd: layermoved
+# behind a layer the move is the layer's
+# env: EXPECT=bump: example/layer's release v0.2.0 holds example/harness at v0.2.0\nbump: the project names no gate of a move, so it is the checks of the pull request\nbump: the last move of layer, layermoved, which changed nothing the host reads, ran .github/workflows/build.yaml on pull_request\nbump: the last move of layer, layermoved, which changed nothing the host reads, ran .github/workflows/build.yaml on push\nbump: the last move of layer, layermoved, which changed nothing the host reads, ran .github/workflows/test.yml on push\nbump: example/layermoved moves layer from layer-v0.1.0 to v0.2.0 on bump_layer_v0.2.0; push it, as a command of its own:\ngit -C ./layermoved push origin bump_layer_v0.2.0
+silent	../token.layermoved
+
 # cwd: gate
 # a gate that fails, which has no token, leaves its log, no branch nor worktree, and the write of the issue, which
 # names the step
