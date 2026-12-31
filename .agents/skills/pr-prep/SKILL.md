@@ -36,8 +36,7 @@ On top of it:
   Post `read.file` once `read.passed`, under the title `read.title` holds; the hand-back carries the
   reader's restatement of the title and of the body.
 
-  Where the branch adds or rewrites a comment no `review.js` run read, the launch carries `comments: true`, and the
-  branch takes each rewrite its `unclear` returns, an empty one removing the comment, before it is pushed.
+  The branch takes each rewrite the run's `unclear` returns, an empty one removing the comment, before it is pushed.
 
   `rules`, a list of absolute paths, names the files of rules the reader reads beside `body.md`, as a
   layer's own, and a rule of theirs fails a title or a body as one of the skill does.
