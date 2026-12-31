@@ -150,7 +150,6 @@ if [ -n "$session" ]; then
 	id=$session
 	while [ -f "$projects/$id.jsonl" ]; do
 		files+=("$projects/$id.jsonl" "$projects/$id"/subagents/agent-*.jsonl "$projects/$id"/subagents/workflows/*/agent-*.jsonl)
-		# jq 1.6's first() over inputs repeats what it found
 		[[ $(jq -rR 'fromjson? | .timestamp? // empty' "$projects/$id.jsonl" | head -n 1) > $since ]] || break
 		id=$(jq -rR --arg id "$id" 'fromjson? | select(.type? == "derived-from") | .sessions[]? |
 			select(.via == "clear" and .id != $id) | .id' "$projects/$id.jsonl" | head -n 1)

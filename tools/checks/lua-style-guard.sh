@@ -39,7 +39,7 @@ cmds=$(words "$input")
 printf '%s\n' "$cmds" | grep -Eq "$GIT_COMMAND push( |\$)" || exit 0
 marked STYLE_OK "$GIT_COMMAND push( |\$)" "$input" && exit 0
 
-# for every git from here on, the checkers' too; fsmonitor is off by an empty value, since git 2.34 runs false
+# for every git from here on, the checkers' too
 export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0= \
 	GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null
 

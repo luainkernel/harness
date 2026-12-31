@@ -69,8 +69,7 @@ esac
 
 # the verdict the transcript gives for the target $1, newest message first: "ok" at a reply of the
 # session that names it and asks that a message of his follows, or at a message of his that names it
-# beside a word that orders a stop, and "no" at a reply that asks with none after it. The second jq
-# reads no input with a try, which jq 1.6 lets catch the break that ends first(). "ok" too, where $2 is
+# beside a word that orders a stop, and "no" at a reply that asks with none after it. "ok" too, where $2 is
 # true, at a line of the session's that says what superseded $1, with no message of his after it
 confirmed() {
 	tac "$transcript" 2> /dev/null | jq -R --unbuffered -c 'fromjson? | select(.type == "user" or .type == "assistant") |

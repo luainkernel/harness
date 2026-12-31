@@ -131,7 +131,7 @@ pass	echo 'git commit -m x; git push origin b'
 block	git -C stopped push origin b
 block	git -c a.b=x -C stopped push origin b
 block	git -c 'a.b=x push' -C stopped push origin b
-block	git --super-prefix push -C stopped push origin b
+block	git --namespace push -C stopped push origin b
 block	git --work-tree . -C stopped push origin b
 # a directory whose name holds a space, one word to the walk
 block	git -C 'stopped too' push origin b

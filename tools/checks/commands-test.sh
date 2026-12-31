@@ -23,12 +23,9 @@
 # with none. A case marked over is one that the reader is not sure of, or reads more of than bash
 # runs: each label that bash prints past the substitution is read with no $, and each other label
 # that bash runs is read. A case with a ${ that a blank or a | opens runs only where bash is 5.3 or
-# later, which runs it as commands. A case that a bash before 5.2 refuses to parse runs only where
-# bash is 5.2 or later: a bash before it scans a $( for its end, where 5.2 parses it as commands
-# does (NEWS of bash 5.2, 1.c), and refuses some that 5.2 runs, running no label of them. Each case
-# that one of the two skips names, in a third column, the bash it needs, 503 or 502 as major * 100
-# + minor, and a case skipped where its column names no bash newer than the host's, or run where it
-# names one, fails.
+# later, which runs it as commands. Each such case names, in a third column, the bash it needs, 503 as
+# major * 100 + minor, and a case skipped where its column names no bash newer than the host's, or run
+# where it names one, fails.
 #
 # It also holds the place shell_commands prints with a fourth argument, which no check here reads and a
 # project that mounts the harness does, to a table of the place each command of a call prints;
@@ -125,11 +122,7 @@ ends() {
 while IFS=$'\t' read -r want text needs; do
 	printf '%b\nprintf "%%s\\n" "$x" | sed "s/^/IN:/"\n' "${text//\\\"/\"}" > "$scratch/case.sh"
 	skip=
-	if [[ $text == *'${'[\ \|]* ]]; then
-		[ "$bash_version" -lt 503 ] && skip=503
-	elif [ "$bash_version" -lt 502 ] && ! bash -n "$scratch/case.sh" 2> /dev/null; then
-		skip=502
-	fi
+	[[ $text != *'${'[\ \|]* ]] || [ "$bash_version" -ge 503 ] || skip=503
 	[ "$bash_version" -lt "${needs:-0}" ] || needs=
 	if [ "$skip" != "$needs" ]; then
 		total=$((total + 1)) failed=$((failed + 1))
@@ -145,19 +138,19 @@ same	x=$(cat <<'EOF'\na )\nEOF\necho L1\n); echo L2
 same	x=$(cat <<-EOF\n\ta )\n\tEOF\necho L1); echo L2
 same	x=$(cat <<\"E\"OF\na )\nEOF\necho L1); echo L2
 same	x=$(cat 2<<EOF\n)\nEOF\necho L1); echo L2
-same	x=$(cat <<A; cat <<B\n)\nA\n)\nB\necho L1); echo L2	502
-same	x=$(cat <<EOF\nEOF echo L1); echo L2	502
-same	x=$(cat <<EOF\nEOF echo L1; echo \")\"\necho L3\n); echo L2	502
-same	x=$(cat <<EOF\nEOF echo L1 \")\n)\"\necho L3\n); echo L2	502
+same	x=$(cat <<A; cat <<B\n)\nA\n)\nB\necho L1); echo L2
+same	x=$(cat <<EOF\nEOF echo L1); echo L2
+same	x=$(cat <<EOF\nEOF echo L1; echo \")\"\necho L3\n); echo L2
+same	x=$(cat <<EOF\nEOF echo L1 \")\n)\"\necho L3\n); echo L2
 same	x=$(case a in a) echo L1;; esac); echo L2
 same	x=$(case a in (a) echo L1;; esac); echo L2
 same	x=$(case a\nin a) echo L1;; esac); echo L2
 same	x=$(case a in a) echo L1; esac); echo L2
 same	x=$(case a in a) case b in b) echo L1;; esac;; esac); echo L2
 same	x=$(case a in a) echo L1;& b) echo L3;; esac); echo L2
-same	x=$(case a in a|esac) echo L1;; esac); echo L2	502
-same	x=$(! case a in a) echo L1;; esac); echo L2	502
-same	x=$(time -p case a in a) echo L1;; esac); echo L2	502
+same	x=$(case a in a|esac) echo L1;; esac); echo L2
+same	x=$(! case a in a) echo L1;; esac); echo L2
+same	x=$(time -p case a in a) echo L1;; esac); echo L2
 same	x=$([[ a ]] && case a in a) echo L1;; esac); echo L2
 same	x=$(echo L1 # a ) comment\n); echo L2
 same	x=$(echo L1 ')' \")\" \\)); echo L2
@@ -180,7 +173,7 @@ same	x=${ cat <<EOF\n}\nEOF\necho L1; }; echo L2	503
 same	x=${ cat <<EOF\nEOF echo L1; }; echo L2	503
 same	x=${ echo L1 # a } comment\n}; echo L2	503
 same	x=${| REPLY=a; echo L1; }; echo L2	503
-over	x=$(cat <<EOF\nEO\\\nF echo L1); echo L2	502
+over	x=$(cat <<EOF\nEO\\\nF echo L1); echo L2
 over	x=$( (cat <<EOF\n)\nEOF\necho L1) ); echo L2
 over	x=$(echo case; echo L1); echo L2
 over	x=$(case a in b|a) echo L1;; *) echo L3;; esac); echo L2

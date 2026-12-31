@@ -2302,8 +2302,8 @@ unread_push() {
 }
 
 # git's global options that take their value in the next word, as handle_options() in git.c reads
-# them; --super-prefix is one up to git 2.40
-GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--shallow-file|--attr-source'
+# them
+GIT_VALUE_OPTIONS='-C|-c|--git-dir|--work-tree|--namespace|--config-env|--shallow-file|--attr-source'
 
 # git past its global options, each of those with its word, empty as -C '' or not, and -c with its key=value
 # too as commands prints it, with the quotes taken off and so with any space it held, which words keeps in one word

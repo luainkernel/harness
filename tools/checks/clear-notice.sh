@@ -68,7 +68,6 @@ clears='\bpode(m)?( j[aá])? (ser limp|limpar a sess|dar (um )?/?clear)|\b(can|m
 written() {
 	[ -f "$handoff" ] && [ -f "$transcript" ] || return 1
 	local began
-	# head, not jq's first(): jq 1.6's fromjson? catches the break first() stops on, and prints every prompt
 	began=$(tac "$transcript" | jq -Rr 'fromjson? | select(.type == "user" and (.isMeta | not) and
 		(.message.content | type == "string" or all(.[]?; .type != "tool_result"))) | .timestamp' | head -n 1)
 	[ -n "$began" ] && [ "$(date -r "$handoff" +%s)" -ge "$(date -d "$began" +%s)" ]

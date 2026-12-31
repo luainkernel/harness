@@ -84,10 +84,9 @@ turn_open() {
 	trap 'rm -rf "$turn_dir"' EXIT
 	# a file, and no argument of jq: Linux refuses an argument past 128 KiB, and a reply can be longer
 	printf '%s' "$last" > "$turn_dir/last"
-	# the lines that are no JSON drop in a jq of their own: jq 1.6's ? catches the break that ends the turn
-	turn_lines "$turn_transcript" | LC_ALL=C tr -d '\000' | turn_json | jq -cR 'fromjson?' 2> /dev/null |
-		jq -nc "$TURN_DEFS"'label $out |
-		foreach inputs as $entry (null; [$entry, .[0]]; .[0], if '"$cut"'(.[0] | prompt) then break $out else empty end)' 2> /dev/null |
+	turn_lines "$turn_transcript" | LC_ALL=C tr -d '\000' | turn_json |
+		jq -Rnc "$TURN_DEFS"'label $out |
+		foreach (inputs | fromjson?) as $entry (null; [$entry, .[0]]; .[0], if '"$cut"'(.[0] | prompt) then break $out else empty end)' 2> /dev/null |
 		tac > "$turn_dir/turn"
 }
 
