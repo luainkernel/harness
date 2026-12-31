@@ -80,6 +80,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   names a groomer in `agents.groom` where the design is open, or says in `settled` where it was settled, an answer
   of the maintainer's, a passage of the issue or a document. `implement.js` refuses one with neither before an
   agent runs, and the session corrects it and launches again, with no question to the maintainer.
+- An issue whose parts fall on two rows is a launch a part, the mechanical one first and the other with its branch
+  as `base`: one run has one implementer, so the whole issue on opus moves files on opus. A launch outside the
+  harness whose implementer is not on sonnet says in `mechanical` which part a rule settles and the launch that
+  takes it, or why the issue has none, and `implement.js` refuses one that does not.
 - A launch of the prototyped row names its prototype in `prototype`, `{file, measured, leaves_out}`, as a
   groomer that wrote one answers it. Outside the harness, `implement.js` refuses an implementer on sonnet beside a
   reviewer on another model that names none, and `workflow-effort-guard.sh` a `file` that does not exist.
