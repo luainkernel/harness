@@ -27,8 +27,8 @@
 //   branch      the branch the implementer creates, default one it names for the change
 //   notes       what the launching session adds for the implementer and the reviewer, in its own words
 //   focus       what the review is for, in the maintainer's words, default none
-//   model       the model of every agent agents does not name, the GitHub's, the host's and the
-//               verifier's aside, which runs on opus at high; default opus, and sonnet for an issue of the
+//   model       the model of every agent agents does not name, the GitHub's and the host's aside,
+//               and of the verifier, which runs at high; default opus, and sonnet for an issue of the
 //               harness, a github whose name is harness
 //   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
 //               model and effort; fix defaults to implement's model at effort, github to haiku at high, and
@@ -771,7 +771,7 @@ let refuted = []
 if (findings_left.length) {
   phase('Verify')
   const verified = await agent(VERIFY(findings_left, head, implemented.base), {
-    label: `verify:${a.issue}`, phase: 'Verify', agentType: 'harness-reviewer', schema: VERIFIED, model: 'opus', effort: 'high',
+    label: `verify:${a.issue}`, phase: 'Verify', agentType: 'harness-reviewer', schema: VERIFIED, model, effort: 'high',
   })
   const refutation = index => (verified?.verdicts || []).find(v => v.index === index && v.verdict === 'refuted')
   refuted = findings_left.flatMap((f, index) => refutation(index) ? [{ ...f, trace: refutation(index).trace }] : [])

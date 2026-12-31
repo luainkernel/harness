@@ -40,7 +40,8 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   harness's own checkout among them, passes none and keeps every convention.
 - A launch that names no profile takes the row of its change as `effort` and `agents`, the groomer's cell
   where the launch runs one: a change to the harness takes the last row, whatever it holds, which
-  `implement.js` runs with no profile named, and a change of tests alone the first, whatever they test.
+  `implement.js` runs with no profile named, and a change of tests alone the first, whatever they test. A
+  project whose `agents` key names a model and an effort takes those, whatever the change.
   xhigh is what a launch names for one issue, and fable runs only where the maintainer asks for it, his
   words in `confirmed` (`tools/checks/workflow-effort-guard.sh`):
 
