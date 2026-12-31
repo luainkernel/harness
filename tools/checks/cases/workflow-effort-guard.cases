@@ -52,3 +52,16 @@ block	{"scriptPath":"implement-issue/implement.js","args":"{\"github\":\"o/r\",\
 pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"/dev/null"}}}
 block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"/nonexistent/prototype"}}}
 block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"."}}}
+# held is a project whose .agents/harness.conf says agents=sonnet high: a launch on it that runs its groomer,
+# implementer, fix or reviewer on another model or effort is blocked unless args.confirmed carries the maintainer's
+# words, and so is one that names no model, since the scripts default to opus; its github agent may run on another
+# model (luainkernel/harness#1301)
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held"}}
+block	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","repo":"held"}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"opus","effort":"high"}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"sonnet","agents":{"review":{"model":"opus"}}}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"sonnet","effort":"medium"}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"sonnet","effort":"high"}}
+pass	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","repo":"held","model":"claude-sonnet-5-6"}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"sonnet","agents":{"github":{"model":"haiku"}}}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"opus","confirmed":"pode rodar essa em opus"}}

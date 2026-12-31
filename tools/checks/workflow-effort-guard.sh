@@ -17,6 +17,9 @@
 # Blocks too a launch that names fable under a model key, anywhere in its args or as a quoted string in its script,
 # unless args.confirmed carries the maintainer's words that ask for it; a model the script computes is not read.
 # Blocks too a launch whose args.prototype.file is no absolute path of a file that exists.
+# Blocks too a launch of implement.js or review.js by scriptPath whose groomer, implementer, fix or reviewer runs on
+# another model or effort than the agents key of the project it works on names (project.sh), unless args.confirmed
+# carries the maintainer's words that ask for it.
 # Reads the tool call on stdin.
 
 # args a launch passes as a string of JSON are read as the object it holds
@@ -41,6 +44,24 @@ if { printf '%s' "$input" | jq -r '.tool_input.args? | .. | objects | .model? | 
 	! printf '%s' "$input" | jq -e '.tool_input.args.confirmed? // "" | test("[^[:space:]]")' > /dev/null 2>&1; then
 	echo "workflow-effort-guard: this launch runs an agent on fable, which only the maintainer asks for: name opus, or sonnet for tests and the harness (.agents/skills/implement-issue/SKILL.md, *Launching agents*), or launch it with his words in args.confirmed." >&2
 	exit 2
+fi
+
+# the model and effort each agent would run at, from the launch or else the scripts' defaults, are compared with
+# those the project's agents key names, and a launch that differs is blocked
+if [[ $path =~ (^|/)(implement-issue/implement|review-pr/review)\.js$ ]]; then
+	. "$(dirname "$(readlink -f "$0")")/project.sh"
+	repo=$(printf '%s' "$input" | jq -r '.tool_input.args | (.repo // ".") + "/" + (.project // "")' 2> /dev/null)
+	read -r model effort <<< "$(project_conf agents "$repo")"
+	beyond=$([ -z "$model" ] || printf '%s' "$input" | jq -r --arg model "$model" --arg effort "$effort" '.tool_input.args
+		| select(.confirmed // "" | test("[^[:space:]]") | not)
+		| {model: (.model // "opus"), effort: (.effort // "high")} as $own
+		| [$own, ((.agents // {}) | .groom, .implement, .fix, .review | values | $own + .)
+			| select((.model | contains($model) | not) or .effort != $effort) | "\(.model) at \(.effort)"]
+		| unique | join(" and ")')
+	if [ -n "$beyond" ]; then
+		echo "workflow-effort-guard: the maintainer holds this project's agents to $model at $effort, and this launch runs one on $beyond: launch it with model: '$model' and effort: '$effort', or with his words in args.confirmed." >&2
+		exit 2
+	fi
 fi
 
 # implement.js reads no file, so whether the prototype a launch names exists is read here
