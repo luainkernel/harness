@@ -79,7 +79,8 @@ silent	../token.bare
 silent	../token.stale
 
 # cwd: gate
-# a gate that fails leaves its log, no branch nor worktree, and the write of the issue, which names the step
+# a gate that fails, which has no token, leaves its log, no branch nor worktree, and the write of the issue, which
+# names the step
 # env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l; grep 'the gate says' .git/bump/bump_harness_v0.2.0.log; head -n 2 .git/bump/bump_harness_v0.2.0.md; grep -c "$here" .git/bump/bump_harness_v0.2.0.md; grep -c '^    ```' .git/bump/bump_harness_v0.2.0.md
 # env: EXPECT=the gate says no\nbump: the move of harness to v0.2.0 failed at the gate, bash tools/gate.sh; its log is ./gate/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/gate/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./gate/.git/bump/bump_harness_v0.2.0.md\nmaster\n1\nthe gate says no\n> [!NOTE]\n> This issue was written by an LLM, not a human.\n0\n1
 status 1	../token.gate
@@ -110,7 +111,7 @@ silent	../token.kept
 status 1	../token.own
 
 # cwd: refused
-# a commit the hooks of the project refuse fails the move
+# a commit the hooks of the project, which have no token, refuse fails the move
 # env: AFTER=git for-each-ref --format='%(refname:short)' refs/heads; git worktree list | wc -l
 # env: EXPECT=the commit hook refuses\nbump: the move of harness to v0.2.0 failed at the commit; its log is ./refused/.git/bump/bump_harness_v0.2.0.log\nbump: put it on the project, as a command of its own:\nLAYER_OK=1 gh api repos/example/refused/issues -f title='bump: harness to v0.2.0 fails' -f 'labels[]=severity: medium' -F body=@./refused/.git/bump/bump_harness_v0.2.0.md\nmaster\n1
 status 1	../token.refused

@@ -13,12 +13,13 @@
 #   plain     the same with no movegate key
 #   bare      plain, a layer that tracks no CLAUDE.md
 #   stale     plain, its CLAUDE.md short of an import
-#   gate      the same, its gate failing with a line of its own and a line of a Markdown fence
+#   gate      the same, its gate failing with a line of its own, which holds the token where the gate has it, and
+#             a line of a Markdown fence
 #   drop      settings.json holds, beside what settings.sh writes, a hook at tools/live.sh with an argument at two
 #             events, an inline command, the harness's kept.sh under one tool more than its header names and its
 #             old.sh, which v0.2.0 removes
 #   own       .claude/rules/b.md is a file of its own, which unlinked.sh --write leaves
-#   refused   its commit hook refuses, as a check a release adds refuses a tree
+#   refused   its commit hook refuses, as a check a release adds refuses a tree, and says where it has the token
 #   aside     mounts the harness at the commit of the branch no release holds
 #   current   mounts the harness at v0.2.0
 #   past      mounts the harness at a commit of its master past v0.2.0
@@ -107,7 +108,7 @@ project bare "$harness" harness v0.1.0 harness 'layer=yes\n' && git -C src/bare 
 project stale "$harness" harness v0.1.0 harness '' && file src/stale/CLAUDE.md '@AGENTS.md\n' && commit src/stale &&
 	clone stale harness || exit 1
 project gate "$harness" harness v0.1.0 harness 'movegate=bash tools/gate.sh\n' &&
-	file src/gate/tools/gate.sh 'echo the gate says no\nprintf "\\140\\140\\140\\n"\nexit 1\n' && commit src/gate && clone gate harness || exit 1
+	file src/gate/tools/gate.sh 'echo the gate says ${GH_TOKEN:-no}\nprintf "\\140\\140\\140\\n"\nexit 1\n' && commit src/gate && clone gate harness || exit 1
 
 project drop "$harness" harness v0.1.0 harness '' || exit 1
 file src/drop/tools/live.sh 'exit 0\n'
@@ -122,7 +123,7 @@ commit src/drop && clone drop harness || exit 1
 project own "$harness" harness v0.1.0 harness '' && file src/own/.claude/rules/b.md 'a rule of its own\n' &&
 	commit src/own && clone own harness || exit 1
 project refused "$harness" harness v0.1.0 harness '' && clone refused harness || exit 1
-file refused/.git/refuse '#!/bin/sh\necho the commit hook refuses\nexit 1\n' && chmod +x refused/.git/refuse &&
+file refused/.git/refuse '#!/bin/sh\necho the commit hook refuses${GH_TOKEN:+ with the token}\nexit 1\n' && chmod +x refused/.git/refuse &&
 	ln -sf ../refuse refused/.git/hooks/pre-commit || exit 1
 project aside "$harness" harness origin/side harness '' && clone aside harness || exit 1
 project current "$harness" harness v0.2.0 harness '' && clone current harness || exit 1

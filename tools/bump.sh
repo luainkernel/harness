@@ -23,6 +23,8 @@
 # so that a next run starts over, and prints the write of the project's issue of the move, or, where one of its
 # title is open, of a comment on it, with the log. --keep leaves the worktree and the branch of a failure, for
 # the session that makes the move by hand from the issue.
+# The files the harness writes, the commit and the gate run without the token in their environment, since they run
+# what the move fetched: a gate that reads GitHub does so with a login of its own.
 # It reads GitHub with the token alone, over HTTPS where a remote is spelled for SSH, so a host with no SSH key
 # runs it too.
 # Prints each write as a command of its own for the session to run: the push of the branch, or the issue.
@@ -151,6 +153,9 @@ move() {
 			"$(git -C "$harness" describe --tags --exact-match 2> /dev/null || git -C "$harness" rev-parse --short HEAD)"
 	fi
 
+	# nothing past here reads GitHub, and the release's scripts, the commit hooks and the gate run code the move
+	# fetched; the failure's write, past this subshell, still has the token
+	unset GH_TOKEN
 	step "the files the harness writes"
 	bash "$harness/tools/settings.sh"
 	# a tree with no CLAUDE.md, as a layer, has none written
