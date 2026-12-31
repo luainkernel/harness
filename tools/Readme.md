@@ -144,12 +144,25 @@ bash tools/prereboot.sh
 
 Reports the open pull requests as GitHub has them: base and mergeability, commits and unsquashed
 fixups, size, CI conclusion and labels. `--ready` keeps the ones reviewed by a workflow, green on
-CI, with no fixup pending and mergeable.
+CI, with no fixup pending, mergeable, on the default branch, not a draft and not on hold.
 
 ```sh
 GH_TOKEN=... bash tools/pr-status.sh            # every open pull request
 GH_TOKEN=... bash tools/pr-status.sh --ready    # what a maintainer can pick up
 GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
+```
+
+## prs-render.sh
+
+Writes the list of the pull requests that wait on the maintainer, `prs.txt` in the directory of the
+session, from GitHub at each run, over the checkout's repository, the harness's, those of a workspace's
+projects and those of the `repos` key: what can be read now, what cannot yet and why, what he approved
+and waits, and those of other accounts. The session writes only `prs-items.txt` beside it, the order to
+read them in, a title and what he should know, and `tools/checks/prs-reply.sh` holds a reply to the list.
+`tools/checks/prs-render-cases.sh` holds what it prints and writes to the file it was proved on.
+
+```sh
+GH_TOKEN=... bash tools/prs-render.sh /tmp/session-harness    # writes /tmp/session-harness/prs.txt
 ```
 
 ## release.sh

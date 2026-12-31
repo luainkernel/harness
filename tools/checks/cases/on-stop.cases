@@ -245,3 +245,8 @@ silent	A issue da limpeza (example/project#1) espera a revisão da release.
 # a turn that merges, launches nothing and says no reason, which merge-idle.sh reads in the turn
 block	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou.
 silent	prompt: segue\ntool: gh pr merge 7 --rebase\nresult: \nreply: Entrou; a suite segue rodando.
+# a reply that sends him to a pull request the list of the session's directory has as not ready
+# transcript: prs.jsonl
+block	Revise a PR das tabelas (example/one#3).
+silent	A PR das tabelas (example/one#3) ainda não está pronta para a sua revisão.
+# transcript:

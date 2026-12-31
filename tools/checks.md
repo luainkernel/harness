@@ -181,6 +181,8 @@ its hooks too, from the workspace's top:
 - `project.sh`: Sourced by the shared scripts: what they read of the project that mounts the harness, since the same file runs in each project that mounts it
 - `prose.sh`: Names the files where a change adds or rewrites what a person reads, a comment in code or a passage of a README or of a page under doc/
 - `provenance.sh`: Names, in the harness's own text, what says where a passage came from in place of what to do: an issue or a pull request by its number or its URL, a decision by its number, a date, and words in Portuguese, as a quotation of the maintainer carries
+- `prs-render-cases.sh`: Runs tools/prs-render.sh over a checkout this writes, of the repository example/one with example/two in its repos key, and a gh that answers from a GitHub this writes: pull requests in each state the list sorts them by
+- `prs-reply.sh`: The pull requests that wait on the maintainer are listed by tools/prs-render.sh, prs.txt in the directory session-dir.sh names, and a reply sends him to none that the list has as not ready
 - `question.sh`: Names a message to the session that asks rather than directs: one with a question mark, or one that opens with an interrogative, in Portuguese or English
 - `questions-file.sh`: The decisions that wait on the maintainer live in /tmp/session-<name>/decisions.txt, the directory session-dir.sh names, which tools/decisions-render.sh writes from decisions-items.txt beside it (CONVENTIONS.md, *Deciding what to change*): several sessions run at once, and a decision laid out in a reply scrolls away in its terminal
 - `queue-idle.sh`: A session that continues a hand-off takes its queue: a turn that ends with nothing in flight, on a reply that reports the first item and forgets the others, leaves the work stopped until the maintainer asks
@@ -190,7 +192,7 @@ its hooks too, from the workspace's top:
 - `rename-orphaned.sh`: A type renamed to tell it apart from a sibling keeps that name after the sibling is gone, because the squash pass re-reads comments and commit bodies and not identifiers
 - `runs.sh`: Prints the runs a session launched whose end has not reached it, the id of each a line, the oldest first: a workflow and a background command, which the transcript shows launched by the result of the call, "Workflow launched in background
 - `session-dir.sh`: Prints the directory a session keeps its files for the maintainer in, /tmp/session-<name>, <name> the last title its transcript carries, a /rename's
-- `session-files.sh`: The decisions.txt a session keeps for the maintainer in its directory is what tools/decisions-render.sh wrote from the items beside it, and a turn that ends on one written or edited by hand loses the layout the script holds
+- `session-files.sh`: The decisions.txt and the prs.txt a session keeps for the maintainer in its directory are what tools/decisions-render.sh and tools/prs-render.sh wrote, and neither is written or edited by hand
 - `session-prs.sh`: A file that lists pull requests for the maintainer is read against GitHub as it is handed to him, since he picks what to review from it
 - `settled.sh`: A call the conventions settle is made, not handed to the maintainer: a finding goes to an issue, and the reply says its number
 - `shadowed-readers.sh`: A change that adds a field to keep its own copy of a value another field carries has decided that the two can differ

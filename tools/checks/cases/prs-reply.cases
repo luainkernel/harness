@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# args
+# a reply that tells the maintainer to read a pull request the session's list has as not ready
+fails	asked read.jsonl
+fails	waits read.jsonl
+fails	ready read.jsonl
+fails	url read.jsonl
+fails	bare read.jsonl
+fails	under read.jsonl
+fails	heading read.jsonl
+# one that only mentions it, says it is not ready or puts its reading off
+silent	mention read.jsonl
+silent	denied read.jsonl
+silent	later read.jsonl
+silent	without read.jsonl
+silent	english read.jsonl
+silent	underno read.jsonl
+silent	quoted read.jsonl
+silent	over read.jsonl
+silent	ended read.jsonl
+# a pull request the list has ready to read, approved or of another account, or does not name, and a number that
+# another repository has ready; and a reply that names the list or counts pull requests, with nothing pushed since
+silent	now read.jsonl
+silent	approved read.jsonl
+silent	other read.jsonl
+silent	samenumber read.jsonl
+silent	similar read.jsonl
+silent	unlisted read.jsonl
+silent	named read.jsonl
+silent	count read.jsonl
+# no pull request asked of him
+silent	decision nolist.jsonl
+silent	nothing nolist.jsonl
+# a reply that sends him to pull requests with the list not rendered after a push or a merge of the session or of an
+# agent of it, or never rendered; silent are a command that only names a push and a reply that only mentions a
+# pull request
+fails	now pushed.jsonl
+fails	named pushed.jsonl
+fails	count pushed.jsonl
+fails	now agent.jsonl
+silent	now grepped.jsonl
+silent	mention pushed.jsonl
+fails	now nolist.jsonl
+fails	namednone nolist.jsonl
+silent	mention nolist.jsonl
+# a session with no title, and a project that replaces the decision convention
+silent	asked untitled.jsonl
+# cwd: replaced
+silent	../asked ../read.jsonl

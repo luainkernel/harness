@@ -12,3 +12,8 @@ fails	byhand
 fails	edited
 fails	stale
 fails	noitems
+# the list of pull requests, rendered, edited, written by hand, and written by hand beside rendered decisions
+silent	prsrendered
+fails	prsedited
+fails	prsbyhand
+fails	both
