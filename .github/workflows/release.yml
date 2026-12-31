@@ -32,14 +32,17 @@ jobs:
   suite:
     name: Suite
     if: github.event_name == 'push' && endsWith(github.ref_name, '.0')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - name: Checkout
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
     - name: Install dependencies
-      run: bash tools/retry.sh 5 90 sudo apt-get install -yq gawk jq
+      # git as checks.yml installs it, the least one the harness runs on
+      run: |
+        bash tools/retry.sh 5 90 sudo apt-get update -q
+        bash tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades gawk jq 'git=1:2.43.*' 'git-man=1:2.43.*'
     - name: Guard cases
       run: bash tools/checks/cases.sh
     - name: Reader tests
@@ -57,14 +60,17 @@ jobs:
     # a guard or a fixture that reads the checkout it runs from answers otherwise where a project mounts the harness
     name: Guard cases in a project
     if: github.event_name == 'push' && endsWith(github.ref_name, '.0')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - name: Checkout
       uses: actions/checkout@v4
       with:
         path: project/harness
     - name: Install dependencies
-      run: bash project/harness/tools/retry.sh 5 90 sudo apt-get install -yq gawk jq
+      # git as checks.yml installs it, the least one the harness runs on
+      run: |
+        bash project/harness/tools/retry.sh 5 90 sudo apt-get update -q
+        bash project/harness/tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades gawk jq 'git=1:2.43.*' 'git-man=1:2.43.*'
     - name: Mount the harness
       # the checkout is the submodule as it stands, so nothing is fetched
       run: |

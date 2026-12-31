@@ -27,7 +27,7 @@ jobs:
   gate:
     name: Gate
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -63,7 +63,7 @@ jobs:
     needs: gate
     # the gate is skipped on a pull request alone, and a job after a skipped one runs only under a status function
     if: ${{ !cancelled() && (needs.gate.result == 'success' || github.event_name == 'pull_request') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     # this job runs a downloaded program, so it writes nothing
     permissions:
@@ -124,7 +124,7 @@ jobs:
     needs: [gate, notes]
     # the gate is skipped on a pull request, so nothing is published there
     if: ${{ !cancelled() && needs.gate.result == 'success' && needs.notes.result == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     # the one job that writes: it checks nothing out and runs nothing that the work fetches
     permissions:
