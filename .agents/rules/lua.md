@@ -46,7 +46,8 @@ paths:
 * A value with a default is `x or d`, wherever `x` cannot be `false`: where `false` reaches `x` and means
   something other than nil, the `if` stays. An `if` that sets one target in each arm, and two returns that
   differ in one value, are one assignment or one return whose value is that choice, `x and a or b` where `a`
-  cannot be false (`lua-style.sh`).
+  cannot be false, and an `if` that only clears a local its condition turns down is `x and keep and x`, where
+  no reader tells false from nil (`lua-style.sh`).
 * Name variables by role, not by structure: `proxy`, not `tbl`; `openproxy` to pair with `openqueue`,
   not `opentable`.
 * A module that makes objects returns a class or namespace table named for the module, never `M` and

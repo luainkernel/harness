@@ -84,6 +84,26 @@ silent	local value = e\nif value then\n\treturn value\nend\nreturn d\n
 silent	counts[k] = (counts[k] or 0) + 1\nf.aborted = f.aborted or f.code:label()\n
 silent	-- if not x then x = d end\n
 silent	local text = "if not x then x = d end"\n
+# file: clear.lua
+# a local cleared past a test of it and a condition on it, to nil or false, in one line and in three
+fails	local root = rootof(name)\nif root and not exists(root) then root = nil end\n
+fails	if sock and (sock:closed() or force) then\n\tsock = false\nend\n
+# an arm that does more than clear, one that sets another value, and an else
+silent	if root and not exists(root) then\n\troot = nil\n\tlog(name)\nend\n
+silent	if root and not exists(root) then root = nil; log(name) end\n
+silent	if root and not exists(root) then root = fallback end\n
+silent	if root and not exists(root) then\n\troot = nil\nelse\n\tcount = 1\nend\n
+# a field, which is no local
+silent	if map.root and not exists(map.root) then map.root = nil end\n
+# a test that does not read the local it clears, one that reads it with no condition on it, and a condition on
+# it with no `root and` before it
+silent	if dir and not exists(dir) then root = nil end\n
+silent	if root and not exists("root") then root = nil end\n
+silent	if root and opts.root then root = nil end\n
+silent	if not exists(root) then root = nil end\n
+# an `or` after the condition, which may clear a root that is false, where `root = root and keep and root`
+# would leave it false
+silent	if root and not exists(root) or force then root = nil end\n
 # file: names.lua
 # a parameter of one letter, in each spelling of a function
 fails	local function register(f, pc, ins)\n\treturn pc\nend\n
