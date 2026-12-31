@@ -18,6 +18,10 @@ before the edit and changes them in the same commit. A new one opens its header 
 that says what it does, up to a period or a semicolon, which `tools/checks-index.sh` writes into the index
 of `tools/checks.md`, and says the rest in that header.
 
+A project's workflows that build it, run its suite or publish its site ignore a change whose every file is the
+mount, `CLAUDE.md` or under `.claude/`, on a pull request and on the push to the default branch: a move of the
+harness changes nothing they read, and waits for the convention checks alone.
+
 ## Writing a check
 
 * A file check takes file paths and skips silently what is outside its scope, so a caller passes any path;
