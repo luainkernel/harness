@@ -50,6 +50,8 @@ const agent = async (prompt, options) => {
 }
 // a list answers one nested review a call, in order
 const reviews = [].concat(answers.review ?? null)
+// what the Workflow tool throws where a nested script nests another
+const nested = async () => { throw new Error('workflow() cannot be called from within a child workflow') }
 const workflow = async (options, reviewArgs) => {
   // unreadable is the message the tool refuses the scriptPath with, whatever the arguments
   if (answers.unreadable)
@@ -58,6 +60,9 @@ const workflow = async (options, reviewArgs) => {
   // it reached would be listed in launched
   if (!reviewArgs.github)
     return compile(path.join(skills, 'review-pr', 'review.js'))(reviewArgs, agent, workflow, () => {}, () => {})
+  // a nested post.js runs itself, over the same agents, and nests nothing
+  if (options.scriptPath.endsWith('/post.js'))
+    return compile(path.join(skills, 'pr-prep', 'post.js'))(reviewArgs, agent, nested, () => {}, () => {})
   launched.push('review')
   prompted('review', JSON.stringify(reviewArgs))
   const review = reviews.length > 1 ? reviews.shift() : reviews[0]

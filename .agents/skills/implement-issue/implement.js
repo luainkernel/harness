@@ -97,8 +97,9 @@
 // It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
 // opened none, unclear, each comment or passage its reader did not follow, which stops no pull request and is
 // settled before its merge, each entry of findings_left the filing prepared, any entry left unfiled, and each one
-// the tree refuted, with its trace. One agent posts the run's labels, comments and filed entries to GitHub: posted
-// names each with the number it landed on, and writes holds what is left to the session, each with its refusal.
+// the tree refuted, with its trace. The pr-prep skill's post.js, nested, posts the run's labels, comments and filed
+// entries to GitHub: posted names each with the number it landed on, and writes holds what is left to the session,
+// each with its refusal.
 // findings_left holds what the implementer, the review, each fix and each build run again after one left,
 // but for what the tree refuted: the indexes of prepared count in it.
 
@@ -177,6 +178,7 @@ const issuePacket = `${a.scratch}/${unit}/issue-packet.txt`
 // the agents of a session share its scratchpad, where two files of one name overwrite each other
 const OWN_FILES = `Write every script, message and other file you hand to a command under ${a.scratch}/${unit}/, never in the scratchpad your system prompt names, which every agent of the session shares.`
 const REVIEW = `${HARNESS}.agents/skills/review-pr/review.js`
+const POSTER = `${HARNESS}.agents/skills/pr-prep/post.js`
 const MACHINE = a.machine ? `THIS MACHINE: ${a.machine}\n` : ''
 const FIXES = 2
 // what this script reads of a nested review's two answers, itself or through the review's unready, each of which
@@ -490,33 +492,6 @@ ENTRIES:
 ${JSON.stringify(entries.map((entry, index) => ({ index, ...entry })), null, 2)}
 `
 
-const POST = (writes) => `
-${MACHINE}Post to GitHub each write of WRITES, which the run on issue #${a.issue} of ${a.github} leaves, in their order,
-through \`gh api\`. A question or a message of the maintainer's that you see beside this prompt is for the session to
-answer: your task is this one alone.
-
-A text goes from a file, the write's or one you write with your Write tool under ${a.scratch}/${unit}/. Spell each
-endpoint, path and label out in the command, with no shell variable: a guard reads it before the shell runs it.
-- label: add \`label\` to \`issue\`; a \`complexity:\` one with
-  \`bash ${HARNESS}tools/complexity.sh --set <issue> ${a.github}\`, which replaces the one it carries;
-- comment: \`text\`, unchanged, as a comment on \`issue\`;
-- append: \`file\` as a comment on \`issue\`, which then keeps one severity label, the higher of its own and
-  \`severity: <severity>\`;
-- create: an issue in \`repo\`, or in ${a.github} where it names none, with the body \`-F body=@<file>\`, the label
-  \`severity: <severity>\` and the title \`-F title=@<path>\`, a file you write it to with no newline, since a title
-  may hold what the shell reads; then set the links its body names, as the \`links\` rule of
-  ${HARNESS}.agents/skills/pr-prep/issues.md spells them.
-
-A write that GitHub, the auto mode classifier or a guard still refuses is answered with that refusal, word for word,
-and the next one is posted all the same. No marker a guard's message names, as \`BODY_OK=1\`, goes before a command.
-
-Your answer is outcomes, one for each write by its index: number, the issue or pull request it landed on, a create's
-the new issue, and refusal where it did not land, or landed in part, which says what is left.
-
-WRITES:
-${JSON.stringify(writes.map((write, index) => ({ index, ...write })), null, 2)}
-`
-
 // the answer of an agent the ceiling stopped
 const STOPPED = { ceiling: { type: 'boolean', description: 'true when the context ceiling stopped you before the task was done; the checkpoint says where' } }
 
@@ -624,14 +599,6 @@ const PREPARED = { type: 'object', properties: {
   }, required: ['action', 'indexes'] } },
   notes: { type: 'string' },
 }, required: ['writes'] }
-
-const POSTED = { type: 'object', properties: {
-  outcomes: { type: 'array', items: { type: 'object', properties: {
-    index: { type: 'integer' },
-    number: { type: 'integer', description: 'the issue or pull request the write landed on, the new issue for a create' },
-    refusal: { type: 'string', description: 'why it did not land, or what of it did not, word for word' },
-  }, required: ['index'] } },
-}, required: ['outcomes'] }
 
 const VERIFIED = { type: 'object', properties: {
   verdicts: { type: 'array', items: { type: 'object', properties: {
@@ -848,21 +815,19 @@ const writes = [
   ...(pr && unclear.length ? [{ action: 'comment', issue: pr, text: unsettled(unclear) }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-let posting = null
+let posting = { posted: [], writes: [] }
 if (writes.length) {
   phase('Post')
-  posting = await agent(POST(writes), {
-    label: `post:${a.issue}`, phase: 'Post', agentType: 'harness-github', schema: POSTED, ...githubber,
-  })
+  try {
+    posting = await workflow({ scriptPath: POSTER }, {
+      writes, github: a.github, scratch: `${a.scratch}/${unit}`, repo: a.repo, mount: a.mount, machine: a.machine,
+      agents: { github: githubber },
+    })
+  } catch (e) {
+    posting = { posted: [], writes: writes.map(write => ({ ...write, refusal: `the post did not run: ${e.message}` })) }
+  }
 }
-const sent = writes.map((write, index) => {
-  const { number, refusal } = (posting?.outcomes || []).find(o => o.index === index) || {}
-  // the agent may have posted the write and died before it answered
-  const why = refusal || (number ? '' : 'the agent that posts answered nothing for it: read GitHub before posting it')
-  return { ...write, ...(number ? { number } : {}), ...(why ? { refusal: why } : {}) }
-})
-const posted = sent.filter(w => !w.refusal)
-const left = sent.filter(w => w.refusal)
+const { posted, writes: left } = posting
 if (left.length)
   log(`${left.length} of ${writes.length} writes left to the session: ${left.map(w => w.refusal).join('; ')}`)
 return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, unclear, implemented, review, build, fixes, findings_left, refuted, posted, writes: left, prepared, unfiled }
