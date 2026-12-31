@@ -75,6 +75,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   it through `land.js`.
 - `ceiling` stops the implementer, a fix and the reviewer at that many tokens of context, and a launch names
   one only to bound a run it expects to outgrow its window: none is set by default.
+- Outside the harness, a launch whose implementer is not on sonnet, as that of any other change in the table,
+  names a groomer in `agents.groom` where the design is open, or says in `settled` where it was settled, an answer
+  of the maintainer's, a passage of the issue or a document. `implement.js` refuses one with neither before an
+  agent runs, and the session corrects it and launches again, with no question to the maintainer.
 - A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run, as do a new
   name for a script that no words of the maintainer ask for and a consumer whose code it did not read. The session
   brings a `reshape`, or such a stop, with its merit first and, among the options, the shape that changes nothing

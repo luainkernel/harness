@@ -72,6 +72,9 @@
 //   confirmed   the maintainer's words that ask, for an issue of the harness, for another model or effort of its
 //               implementer or its fix, for a groomer or for a reviewer; a launch of any of them without his words
 //               is refused before an agent runs, and review.js is handed them for its own refusal
+//   settled     where the design was settled, an answer of the maintainer's, a passage of the issue or a document,
+//               which the result carries; outside the harness, a launch whose implementer is not on sonnet and
+//               that gives neither it nor agents.groom is refused before an agent runs
 //   assigned    the maintainer's words that order this launch where the issue is already assigned to another
 //               account and not to the session's; workflow-effort-guard.sh refuses such a launch without them
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
@@ -142,6 +145,11 @@ const beyond = !harness ? [] : [
 if (beyond.length && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
   throw new Error(`implement-issue: an issue of the harness runs its implementer alone, on sonnet at high; ${beyond.join(' and ')} waits for the maintainer, whose words go in args.confirmed`)
 if (beyond.length) log(`the maintainer confirmed ${beyond.join(' and ')}: ${a.confirmed}`)
+// outside the harness, an implementer on another model than sonnet needs a groomer or the place its design was
+// settled: with neither, it would settle the design itself and the result would not say so
+if (!harness && !/sonnet/.test(implementer.model) && !(a.agents || {}).groom
+    && !(typeof a.settled === 'string' && a.settled.trim()))
+  throw new Error('implement-issue: this launch neither names a groomer nor says where the design was settled: name one in args.agents.groom where the design is open, or say in args.settled where it was settled, an answer of the maintainer\'s, a passage of the issue or a document')
 // the repositories that share the harness share no numbering, so the directory carries the repository's name
 const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
@@ -661,7 +669,7 @@ const stray = past.length ? `no requirement of #${a.issue} asks for the cases ${
 if (inline) {
   const why = implemented ? `inline: ${stray || 'the implementer alone ran'}` : 'no review: the implementer died'
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
-  return { issue: a.issue, pr: 0, why, implemented }
+  return { issue: a.issue, settled: a.settled, pr: 0, why, implemented }
 }
 
 let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = ''
@@ -774,5 +782,5 @@ const writes = [
   ...(pr && review?.reviewer ? [{ action: 'comment', issue: pr, text: held(review.reviewer, build) }] : []),
   ...prepared.filter(w => w.action !== 'skip'),
 ]
-return { issue: a.issue, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
+return { issue: a.issue, settled: a.settled, groomed, pr, why, implemented, review, build, fixes, findings_left, refuted, writes, prepared, unfiled }
 

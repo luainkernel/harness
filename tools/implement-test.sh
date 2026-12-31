@@ -11,7 +11,7 @@
 # to the message every nested call throws, as the Workflow tool refuses a scriptPath the session cannot read, or
 # a review.js of another revision refuses a launch of no arguments, a call that names no github otherwise running
 # review.js itself, neither one listed in launched; args to what
-# the launch passes over issue, github, effort, scratch and repo; and prompted maps such a
+# the launch passes over issue, github, effort, settled, scratch and repo; and prompted maps such a
 # word, or review, to the strings the agent's prompt, or the arguments of a nested review as JSON, carries,
 # where it exits 1 too and prints each one they lack; options maps such a word to the model and effort
 # its agent runs at, where it exits 1 and prints each that differs; requires maps such a word to the fields the
