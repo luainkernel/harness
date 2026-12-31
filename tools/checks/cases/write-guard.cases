@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run through the guard of the mount write-guard.fixture.sh builds, whose route is under /proc/self/cwd/co
+# env: BASH_ENV=mounted.sh
+# the bare run of a route, which the permissions.allow rule passes
+pass	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+pass	bash /proc/self/cwd/co/harness/tools/write.sh delete-branch luainkernel/harness claude_x /w/gh-token\n
+# a command that runs no route and only names the script
+pass	cat harness/tools/write.sh
+pass	echo "bash tools/write.sh merge o/r 7"
+pass	cat > /tmp/merge.sh <<'EOF'\nbash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token\nEOF
+pass	bash harness/tools/checks/comment-style.sh harness/tools/write.sh
+# a pipe, a redirection or another command, each refusal spelling the bare run
+# env: EXPECT=bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token 2>&1 | tail -3
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token > merge.log
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token; echo $?
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token && echo merged
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token\necho $?
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token &
+block	bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token # on his order
+block	git fetch; bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+# a prefix, an assignment or a cd
+block	GH_TOKEN=x bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	timeout 60 bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	cd /w/project && bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	cd co && bash harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	cd co/harness/tools && bash write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	W=/proc/self/cwd/co/harness/tools/write.sh; bash $W merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	bash -c "bash /proc/self/cwd/co/harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token"
+# another spelling of the path, or the copy of another worktree
+block	bash /w/harness/scratch/wt/h/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
+block	bash harness/tools/write.sh merge luainkernel/harness 517 4444444444444444444444444444444444444444 /w/gh-token
