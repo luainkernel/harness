@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the directories of a session the cases of session-files.cases
@@ -16,7 +16,7 @@ tools=$(cd "$(dirname "$0")/../../.." && pwd)
 # the decisions of <name>, rendered from one item
 decisions() {
 	mkdir -p "$dir/$1" || exit 1
-	printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 defeito: uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/$1/decisions-items.txt"
+	printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 defeito: recusa inteira: A; uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/$1/decisions-items.txt"
 	bash "$tools/tools/decisions-render.sh" "$dir/$1" || exit 1
 }
 decisions rendered
@@ -32,7 +32,7 @@ printf 'Decisões\nD1. Qual forma?\n' > "$dir/byhand/decisions.txt"
 decisions noitems
 rm "$dir/noitems/decisions-items.txt"
 mkdir "$dir/answered"
-printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 defeito: uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\nanswered: A\nD2. Outra?\n📌 o arquivo\n❗ o formato\n🔎 defeito: uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/answered/decisions-items.txt"
+printf 'D1. Qual forma?\n📌 o arquivo\n❗ o formato\n🔎 defeito: recusa inteira: A; uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\nanswered: A\nD2. Outra?\n📌 o arquivo\n❗ o formato\n🔎 defeito: recusa inteira: A; uma leitura achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) outro\nover B: o formato é do script.\n' > "$dir/answered/decisions-items.txt"
 bash "$tools/tools/decisions-render.sh" "$dir/answered" || exit 1
 mkdir "$dir/empty"
 printf 'items\n' > "$dir/empty/decisions-items.txt"

@@ -19,6 +19,8 @@
 # defect a script reaches would pass. One whose kind is defect is refused
 # where its recommended option only documents it: it opens with the act of documenting and joins no other act
 # to it. A defect of a page or of a doc block, which writing it fixes, is of the kind text.
+# The line of a defect also says which option refuses, on every path, the input that reaches it, `refused whole:
+# <letter>`, or who needs that input, `refused whole: none, <who>`, where a test alone is nobody.
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
 # without that ID and its letter, letters an option without that ID, brings two without their table,
@@ -66,6 +68,8 @@ absence=$(IFS='|'; echo "${absent[*]}")
 declared="$reach[[:space:]]*(\*\*)?"
 kind="$declared(defect|defeito|limit|limite|need|necessidade|process|processo|text|texto)(\*\*)?:"
 defect="$declared(defect|defeito)(\*\*)?:"
+whole='(refused whole|recusa inteira): *'
+needless="$whole(none|nenhuma), *((only|just|apenas|s(ó|o)|the|os|a|o) +)*([0-9]+|one|two|three|um|dois|tr(ê|e)s)? *(tests?|testes?)([^[:alpha:]]|$)"
 # a row a question the line of the merit answers, `question=what says it`
 answers=(
 	"the kind of the decision, a word and a colon right after the mark, defect:, limit:, need:, process: or text: (defeito:, limite:, necessidade:, processo:, texto:)=$kind"
@@ -92,6 +96,11 @@ joined="([.;,+] *((and|then|also|e|tamb(é|e)m) +)?|(^|[^[:alpha:]])(and|then|pl
 chosen_of() {
 	sed -E 's/^[0-9]+:[^[:alpha:]]*[Rr]ecomm?end[^ ]*//; s/\bD[0-9]+ ?([A-E]([^A-Za-z]|$))/\1/' <<< "$1" |
 		grep -oE '(^|[^A-Za-z])[A-E]([^A-Za-z]|$)' | head -1 | tr -cd 'A-E'
+}
+
+# the letters of the options among the lines read
+letters_of() {
+	grep -iE "$option" | sed -nE 's/^[[:space:]>*-]*(\*\*)?\(?([Dd][0-9]+ ?)?([a-eA-E])\).*/\3/p' | tr 'a-e' 'A-E' | tr -d '\n'
 }
 
 # the text of the option of a letter among the lines read, to the next option, the line of a merit or the
@@ -149,8 +158,7 @@ for file in "$@"; do
 			chosen=$(chosen_of "$paragraph")
 			[ -n "$chosen" ] || continue
 			# the options lettered since the recommendation before, each one it beats; where none, any other
-			offered=$(printf '%s\n' "$said" | sed -n "$((from + 1)),$((previous - 1))p" | grep -iE "$option" |
-				sed -nE 's/^[[:space:]>*-]*(\*\*)?\(?([Dd][0-9]+ ?)?([a-eA-E])\).*/\3/p' | tr 'a-e' 'A-E' | tr -d "$chosen\n")
+			offered=$(printf '%s\n' "$said" | sed -n "$((from + 1)),$((previous - 1))p" | letters_of | tr -d "$chosen")
 			[ -n "$offered" ] && others=$offered || others=$(printf 'ABCDE' | tr -d "$chosen")
 			named=$(printf '%s\n' "$paragraph" | grep -oE "$rival[[:space:]]+(((a|o|à|ao|the) )?(op(ç|c)(ã|a)o|option) )?\(?[$others]([^A-Za-z]|$)" |
 				grep -oE '[A-E]([^A-Za-z]|$)' | tr -cd 'A-E')
@@ -216,6 +224,12 @@ for file in "$@"; do
 				status=1
 			fi
 			grep -qiE "$defect" <<< "$text" || continue
+			offered=$(sed -n "$((from + 1)),$((place - 1))p" <<< "$said" | letters_of)
+			if ! grep -qiE "$whole((D[0-9]+ ?)?[${offered:-A}]([^[:alpha:]]|$)|(none|nenhuma), *[[:alnum:]])" <<< "$text" ||
+				grep -qiE "$needless" <<< "$text"; then
+				echo "$file: the 🔎 line above the recommendation on line $place does not say which option refuses the whole input that reaches the defect; add \"refused whole: <letter>\", offering that option, or \"refused whole: none, <who needs the input>\", where a test alone needs nothing (recusa inteira: <letra>, ou nenhuma, <quem precisa>)"
+				status=1
+			fi
 			chosen=$(chosen_of "$(grep -m 1 "^$place:" <<< "$paragraphs")")
 			[ -n "$chosen" ] || continue
 			recommended=$(sed -n "$((from + 1)),$((place - 1))p" <<< "$said" | option_of "$chosen")

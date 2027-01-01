@@ -32,9 +32,9 @@ printf 'The callback returns the queue and the slice.\n\n%s\n' "$note" > late.md
 printf '(posted by an agent, not by @lneto)\n\nThe callback returns the queue and the slice.\n' > line.md
 printf '%s\n\nThe maintainer asked the administrator of the test machines to revert them.\n' "$note" > third.md
 printf '%s\n\nsudo -n true failed: Permission denied. Ask the administrator, @alice, to revert the test machines.\n' "$note" > third-named.md
-printf '%s\n\nDecision D733: whether a stop holds for a script whose files changed.\n\nD733A) a clause in the guide.\nD733B) a record in the root.\n\n🔎 defect: A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.\n\nRecommendation: D733 A, because over B it adds nothing to the root.\n' "$note" > merit.md
+printf '%s\n\nDecision D733: whether a stop holds for a script whose files changed.\n\nD733A) a clause in the guide.\nD733B) a record in the root.\n\n🔎 defect: refused whole: A; A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.\n\nRecommendation: D733 A, because over B it adds nothing to the root.\n' "$note" > merit.md
 printf '%s\n\nDecision D733: whether a stop holds for a script whose files changed.\n\nD733A) a clause in the guide.\nD733B) a record in the root.\n\nRecommendation: D733 B, because over A the stop takes down the runtime the run started.\n' "$note" > merit-bare.md
-printf '%s\n\nDecision D733: whether a stop holds for a script whose files changed.\n\nD733A) a clause in the guide.\nD733B) a record in the root.\n\n🔎 defect: A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.\n\nRecommendation: D733 B, because over A the stop takes down the runtime the run started.\n' "$note" > merit-line.md
+printf '%s\n\nDecision D733: whether a stop holds for a script whose files changed.\n\nD733A) a clause in the guide.\nD733B) a record in the root.\n\n🔎 defect: refused whole: A; A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.\n\nRecommendation: D733 B, because over A the stop takes down the runtime the run started.\n' "$note" > merit-line.md
 mkdir -p sub
 cp note.md sub/post.md
 # the item of the decision merit-line.md posts, the reader's run that passed it, and the item edited after it
