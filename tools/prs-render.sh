@@ -19,7 +19,8 @@
 # environment sets HARNESS_LANG=en. Writes prs.state beside it, the time of the read and a line
 # for each pull request, which tools/checks/prs-reply.sh reads, and prs.sum, which
 # tools/checks/session-files.sh reads to name a list written by hand. Exits 1 and writes nothing where GitHub
-# does not answer or a line of the items is no item's; exits 2 without <directory>.
+# does not answer, a line of the items is no item's or the note of one to read now says not to read it; exits
+# 2 without <directory>.
 #
 # Usage: GH_TOKEN=... bash tools/prs-render.sh <directory>
 
@@ -118,6 +119,9 @@ jq -n --argjson w "$words" --arg when "$when" --arg read "$read_at" --arg repos 
 	(reduce ($mine | sort_by(($said[.ref | ascii_downcase].at // 1e9), (.repo as $r | $names | index($r)), .number)[])
 		as $p ([]; . + (chain($p.ref) - .)) | map($by[.] | select($said[.ref | ascii_downcase]))) as $order
 	| [$order[] | select((.approved | not) and readable(.ref))] as $now
+	| ([$now[].ref | select($said[ascii_downcase].notes | any(.[];
+		test("n[ãa]o precisa (re)?ler|ser fechada|no need to read|be closed"; "i")))][0]) as $unread
+	| if $unread then error("prs-items.txt: \($unread) is to read now and its note says not to: label it `on hold`") else . end
 	| [$order[] | select((.approved | not) and (readable(.ref) | not))] as $held
 	| [$order[] | select(.approved)] as $done
 	| def title: ($said[.ref | ascii_downcase].title // "") as $said_title

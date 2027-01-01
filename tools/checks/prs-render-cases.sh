@@ -5,10 +5,11 @@
 #
 # Runs tools/prs-render.sh over a checkout this writes, of the repository example/one with example/two in its
 # repos key, and a gh that answers from a GitHub this writes: pull requests in each state the list sorts them
-# by. It takes a first list, one after a pull request merged, one in English, one over items it refuses, one
-# where GitHub refuses the search and one where it does not answer, and compares what each run prints, the
-# prs.txt and prs.state it leaves and what pr-status.sh --ready keeps with cases/prs-render.txt, since no
-# verdict of cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
+# by. It takes a first list, one it refuses because the note of a pull request to read now says not to read
+# it, one after a pull request merged, one in English, one it refuses because a line of prs-items.txt is no
+# item's, one where GitHub refuses the search and one where it does not answer. It compares what each run
+# prints, the prs.txt and prs.state it leaves and what pr-status.sh --ready keeps with cases/prs-render.txt,
+# since no verdict of cases.sh reads a file's text. Prints the diff and exits 1 when they differ.
 #
 # Usage: bash tools/checks/prs-render-cases.sh
 
@@ -109,6 +110,7 @@ example/one#2 o segundo, sobre o primeiro
 example/one#1 o primeiro
 example/one#3
 example/one#5
+  vai ser fechada: não precisa ler
 example/one#6
 example/one#7
 example/two#1
@@ -131,6 +133,11 @@ run() {
 	# what pr-status.sh --ready keeps of the same GitHub, the rule the list reads by
 	echo '$ pr-status.sh --ready 1 2 3 4 5 6 7'
 	LUNATIK_REPO=example/one bash "$top/tools/pr-status.sh" --ready 1 2 3 4 5 6 7
+	cp "$scratch/session/prs.txt" "$scratch/kept"
+	sed -i '/^example.one#1 /a\  vai ser fechada: não precisa ler' "$scratch/session/prs-items.txt"
+	run unread
+	cmp -s "$scratch/kept" "$scratch/session/prs.txt" && echo "prs.txt: as before"
+	sed -i '/^example.one#1 /{n;d}' "$scratch/session/prs-items.txt"
 	# one merges, and leaves the list with no edit of the items; the one stacked on it sits on a merged base
 	pull example/one 1 '{state: "closed", merged_at: "2026-01-02T00:00:00Z"}' '"success"'
 	base example/one 1 '"2026-01-02T00:00:00Z"'

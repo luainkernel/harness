@@ -40,6 +40,7 @@ AINDA NÃO: o motivo está em cada uma
  5) example/one#5 the change of 5
     +5 -1 · head 5abc00000
     ainda não: em espera; conflita com a base
+    vai ser fechada: não precisa ler
     https://github.com/example/one/pull/5
 
  6) example/one#7 the change of 7
@@ -76,6 +77,11 @@ approved	example/two#4
 $ pr-status.sh --ready 1 2 3 4 5 6 7
 PR     BRANCH                     BASE                     COMM  FIXUPS  SIZE        CI        LABELS
 #1     b1                         master                   1     0       +1/-1       skipped,success workflow-reviewed
+$ prs-render.sh unread
+jq: error (at <unknown>): prs-items.txt: example/one#1 is to read now and its note says not to: label it `on hold`
+prs-render: the list could not be laid out; nothing written
+exit 1
+prs.txt: as before
 $ prs-render.sh 
 prs-render: no session lists example/one#8: the one that opened it adds it to its prs-items.txt
 exit 0
@@ -114,6 +120,7 @@ AINDA NÃO: o motivo está em cada uma
  4) example/one#5 the change of 5
     +5 -1 · head 5abc00000
     ainda não: em espera; conflita com a base
+    vai ser fechada: não precisa ler
     https://github.com/example/one/pull/5
 
  5) example/one#7 the change of 7
@@ -184,6 +191,7 @@ NOT YET: each says why
  4) example/one#5 the change of 5
     +5 -1 · head 5abc00000
     not yet: on hold; conflicts with its base
+    vai ser fechada: não precisa ler
     https://github.com/example/one/pull/5
 
  5) example/one#7 the change of 7
