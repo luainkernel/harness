@@ -92,8 +92,11 @@ silent	prompt: go
 block	result: a\nb
 # env: SAYS=select(.tool_input == {command: "echo result: x"} and .tool_response == {}) | {decision: "block"}
 block	echo result: x
-# env: SAYS=.tool_response.stdout | if . == "note" then "note" elif . == "plain" then empty else {hookSpecificOutput: {updatedToolOutput: {stdout: sub("secret"; "x")}}} end
+# env: SAYS=.tool_response.stdout | if . == "note" then "note" elif . == "plain" then empty else {hookSpecificOutput: ({updatedToolOutput: {stdout: sub("secret"; "x")}} + if . == "quiet secret" then {} else {additionalContext: "told"} end)} end
 redact	result: a secret
+redact	result: a secret	a x
+inject	result: a secret	another
+inject	result: quiet secret
 inject	result: same
 inject	result: note
 silent	result: plain
