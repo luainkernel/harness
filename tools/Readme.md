@@ -308,6 +308,17 @@ runs `gh`, so it wants the session's token; the header of `decision-read.sh` say
 GH_TOKEN=... bash tools/decision-packet.sh /tmp/session-harness D19 ~/lunatik    # prints the Workflow launch
 ```
 
+## read-pages.js
+
+Answers questions about external pages in one launch: an agent for each page, which holds WebFetch alone, and one
+entry for each question, `{url, date, question, quote, status}`, the quote exact and the session given no other
+text of the page. Its header says what each status means and which arguments it takes.
+
+```js
+Workflow({scriptPath: '<checkout>/<mount>/tools/read-pages.js', args: {date: '2027-01-01',
+    pages: [{url: 'https://nodejs.org/api/querystring.html', questions: ['Which encoding does parse assume?']}]}})
+```
+
 ## usage.sh
 
 Measures where the tokens go, from the transcripts and the run records Claude Code keeps for the

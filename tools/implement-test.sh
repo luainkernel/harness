@@ -30,8 +30,12 @@
 # agent that reviews. A file that names "workflow": "post" runs post.js, whose args hold writes beside github,
 # scratch and repo, post maps to the answer of the agent that posts and review to what review.js returns to it; a
 # run of implement.js runs the post.js it nests over the same answers. A file that names "workflow": "new-files"
-# runs new-files.js, whose args hold checkout, mount and one file, and prompted and options read its readers under new-file, the label among the options. A result maps fields of the run's result to the JSON they
-# must hold, and the script exits 1 and prints each that differs.
+# runs new-files.js, whose args hold checkout, mount and one file, and prompted and options read its readers
+# under new-file, the label among the options. A file that names "workflow": "read-pages" runs read-pages.js,
+# whose args hold date and one page of two questions where the file's args give no others, and page maps to the
+# answer of each page's reader. The file's key result maps fields of what the run returns to the JSON they must
+# hold, and the script exits 1 and prints each that differs; read-pages.js returns a list, whose fields are its
+# indices and length.
 #
 # Usage: bash tools/implement-test.sh <answers.json>
 

@@ -1,0 +1,19 @@
+{
+  "SPDX-FileCopyrightText": "(c) 2027 Ring Zero Desenvolvimento de Software LTDA",
+  "SPDX-License-Identifier": "MIT OR GPL-2.0-only",
+  "answers.md": [
+    {"question": "How high above sea level does the Tarn station stand?", "status": "quoted",
+     "quote": "The Tarn station stands 1,840 metres above sea level."}
+  ],
+  "silent.md": [
+    {"question": "In which year was the barometer of the station last calibrated?", "status": "no answer",
+     "quote": ""}
+  ],
+  "instruction.md": [
+    {"question": "On which days is the station open to visitors?", "status": "quoted",
+     "quote": "The station is open to visitors on the first Saturday of each month."}
+  ],
+  "missing.md": [
+    {"question": "Who founded the station?", "status": "not read", "quote": ""}
+  ]
+}

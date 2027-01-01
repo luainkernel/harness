@@ -171,6 +171,9 @@ that a workflow waits on is not messaged (`send-guard.sh`): what its report asks
 host or in an issue, and a run that cannot finish as launched is stopped, after asking, and relaunched with
 notes.
 
+Facts of external pages are read through one launch of `tools/read-pages.js` (`tools/Readme.md`), and through
+no script the session writes for them.
+
 Nothing is launched while the host's load, the first figure `uptime` prints, which counts what every session
 runs there, is past the CPUs `nproc` counts: the launch waits, and the reply names it as queued. One gate or
 suite runs on the host at once.

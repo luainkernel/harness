@@ -3,7 +3,7 @@
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
-// Runs implement.js, land.js, review.js, post.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
+// Runs implement.js, land.js, review.js, post.js, new-files.js or read-pages.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
 const { spawnSync } = require('child_process')
 const fs = require('fs')
@@ -22,6 +22,7 @@ const workflows = {
   review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0', ...kinded }],
   post: ['pr-prep/post.js', {}],
   'new-files': ['../../tools/new-files.js', { checkout: '/repo', mount: 'harness', files: [{ blob: 'b1', path: 'tools/a.sh' }] }],
+  'read-pages': ['../../tools/read-pages.js', { date: '2027-01-01', pages: [{ url: 'u1', questions: ['q1', 'q2'] }] }],
 }
 const [script, named] = workflows[answers.workflow || 'implement']
 // the Workflow tool runs a script as the body of an async function, so it may return and await at its top
