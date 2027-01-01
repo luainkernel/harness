@@ -339,6 +339,11 @@ fails	T=xo\x78r-123-456-Ab
 fails	T=x\x61pp-123-456-Ab
 fails	T=x\x77fp-123-456-Ab
 silent	T=xo\x78b-123-456-A
+# and one of each other shape the rule reads
+fails	KEY=gh\x70_0123456789abcdef
+fails	KEY=github\x5fpat_0123456789abcdefghij
+fails	KEY=AKI\x41ABCDEFGHIJKL
+fails	-----BEGIN RSA PRIVATE\x20KEY-----
 
 # a path the project's vendored key names (machine-leak.fixture.sh) is not read for the home of its author,
 # code another project wrote, and a credential committed in it is still committed

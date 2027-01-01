@@ -204,6 +204,9 @@ pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/122/merge -f merge_method=rebase
 pass	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/123/merge -f merge_method=rebase
 block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/124/merge -f merge_method=rebase
+# a change of shapes.sh alone, the token shapes machine-leak.sh sources, waits for the review, as one of
+# machine-leak.sh alone does
+block	tok=$(cat key); GH_TOKEN=$tok gh api -X PUT repos/luainkernel/harness/pulls/125/merge -f merge_method=rebase
 # the merge tools/write/merge.sh hands the guard, the head named and the token in GH_TOKEN, as the script exports it
 # env: GH_TOKEN=cases
 pass	gh api -X PUT repos/luainkernel/lunatik/pulls/7/merge -f merge_method=rebase -f sha=0123456789abcdef0123456789abcdef01234567

@@ -59,6 +59,7 @@
 
 here=$(dirname "$(readlink -f "$0")")
 . "$here/project.sh"
+. "$here/shapes.sh"
 vendored=$(project_conf vendored)
 
 status=0
@@ -181,7 +182,7 @@ for file in "$@"; do
 		'a credential read out of a file; take it from the environment, as GH_TOKEN is taken'
 	scan url-credential '://[^/[:space:]]+:[^/[:space:]@]+@' \
 		'a credential carried inside a URL'
-	scan secret-literal 'gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{12,}|sk-ant-[A-Za-z0-9_-]{16,}|(xox[abepr]|xapp|xwfp)-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+	scan secret-literal "$token_shapes|-----BEGIN [A-Z ]*PRIVATE KEY-----" \
 		'a literal shaped like a credential'
 	[ -n "$consumers" ] && scan consumer-clone "$consumers" \
 		'names a repository from $LUNATIK_CONSUMERS; a clone this tree cannot see is named nowhere in it'
