@@ -18,8 +18,8 @@ written or judged.
   makes the defect unreachable, or, for a need a consumer states, the one that changes nothing in this tree,
   or, for a limit nobody reaches, the clause that documents it, its issue kept open.
 * A recommendation's reason is what the option buys over each other, by its letter, `B, because over A ...
-  and over C ...`. That it keeps an API, is small or changes nothing is no reason: a break is a cost of the
-  option that makes it, weighed with the API's users counted, in the tree and in the known consumers.
+  and over C ...`. That it keeps an API, is small or changes nothing is no reason: a break is a cost, weighed
+  by the API's users in the tree and the known consumers. An option that defeats the API's purpose is out.
 * The decisions that wait on the maintainer live in one file a session, `/tmp/session-<name>/decisions.txt`,
   in his language, which `tools/decisions-render.sh` writes from the `decisions-items.txt` beside it, and the
   reply names the file and the IDs, not the questions. An answer past 30 lines goes the same way to
