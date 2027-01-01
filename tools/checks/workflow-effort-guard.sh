@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Workflow) hook: a script whose agent() calls name no effort runs every agent at the session's
@@ -17,8 +17,15 @@
 # Blocks too a launch that names fable under a model key, anywhere in its args or as a quoted string in its script,
 # unless args.confirmed carries the maintainer's words that ask for it; a model the script computes is not read.
 # Blocks too a launch whose args.prototype.file is no absolute path of a file that exists.
-# A launch of implement.js or review.js by scriptPath whose args name no model or no effort is not blocked: it runs on
-# those the agents key of the project it works on names (project.sh), written into its args through updatedInput.
+# A launch of implement.js, review.js or post.js by scriptPath, or of a run's kept copy of one, names the kind of its
+# change in args.kind, a row of the table of the implement-issue card, which is read here since a workflow's script
+# reads no file: the row, with the model and the effort of the agents key of the project it works on in each cell where
+# it names them (project.sh), is written into args.row through updatedInput, and each agent takes its model from it but
+# where the args name another.
+# Blocks a kind the table lacks, and a launch of implement.js or review.js that names none, but for a review of an
+# issue's body alone, whose reader takes no model of a row. A launch that runs an agent on opus is shown to the
+# maintainer in systemMessage, with its args.reason; and one whose script nests implement.js or review.js and names
+# opus is blocked, since its models are not read into that message.
 # Reads the tool call on stdin.
 
 # args a launch passes as a string of JSON are read as the object it holds
@@ -38,22 +45,68 @@ if ! [[ $path =~ (^|/)review-pr/review\.js$ ]] && printf '%s' "$code" | grep -qF
 	exit 2
 fi
 
-if { printf '%s' "$input" | jq -r '.tool_input.args? | .. | objects | .model? | strings' 2> /dev/null
-	printf '%s' "$code" | grep -oE "model['\"]?[[:space:]]*:[[:space:]]*['\"\`][^'\"\`]*"; } | grep -qi fable &&
-	! printf '%s' "$input" | jq -e '.tool_input.args.confirmed? // "" | test("[^[:space:]]")' > /dev/null 2>&1; then
-	echo "workflow-effort-guard: this launch runs an agent on fable, which only the maintainer asks for: name opus, or sonnet for tests and the harness (.agents/skills/implement-issue/SKILL.md, *Launching agents*), or launch it with his words in args.confirmed." >&2
+# whether a model key anywhere in the args, or a quoted string under one in the script, holds <name>
+names() {
+	{ printf '%s' "$input" | jq -r '.tool_input.args? | .. | objects | .model? | strings' 2> /dev/null
+		printf '%s' "$code" | grep -oE "model['\"]?[[:space:]]*:[[:space:]]*['\"\`][^'\"\`]*"; } | grep -qi "$1"
+}
+refuse() {
+	echo "workflow-effort-guard: $1" >&2
 	exit 2
+}
+
+if names fable && ! printf '%s' "$input" | jq -e '.tool_input.args.confirmed? // "" | test("[^[:space:]]")' > /dev/null 2>&1; then
+	refuse "this launch runs an agent on fable, which only the maintainer asks for: name opus, or sonnet (.agents/skills/implement-issue/SKILL.md, *Launching agents*), or launch it with his words in args.confirmed."
 fi
 
-# a launch that names no model or no effort takes the one the project's agents key names, and one it names stands
-filled=null
-if [[ $path =~ (^|/)(implement-issue/implement|review-pr/review)\.js$ ]]; then
-	. "$(dirname "$(readlink -f "$0")")/project.sh"
+# the workflow a scriptPath launches: the harness's own script, or the copy Claude Code keeps of a run's, which a
+# resume launches
+workflow=
+case $path in
+	*implement-issue/implement.js | *implement-issue-wf_*.js) workflow=implement ;;
+	*review-pr/review.js | *review-pr-wf_*.js) workflow=review ;;
+	*pr-prep/post.js | post-wf_*.js | */post-wf_*.js) workflow=post ;;
+esac
+if [ -z "$workflow" ] && printf '%s' "$code" | grep -qE '(implement-issue/implement|review-pr/review)\.js' && names opus; then
+	refuse "this script nests a workflow on opus, which the maintainer is not shown before it starts: launch implement.js or review.js by its scriptPath, with args.kind and args.reason."
+fi
+
+filled=null shown=
+if [ -n "$workflow" ]; then
+	dir=$(dirname "$(readlink -f "$0")")
+	. "$dir/project.sh"
+	# a line a kind: its name and the cells of the groomer, the implementer and the reviewer
+	rows=$(awk -F '|' '$2 ~ /^ `[a-z]+` $/ { gsub(/[ `]/, "", $2); print $2 "|" $4 "|" $5 "|" $6 }' \
+		"$dir/../../.agents/skills/implement-issue/SKILL.md")
 	repo=$(printf '%s' "$input" | jq -r '.tool_input.args | (.repo // ".") + "/" + (.project // "")' 2> /dev/null)
 	read -r model effort <<< "$(project_conf agents "$repo")"
-	filled=$(printf '%s' "$input" | jq -c --arg model "$model" --arg effort "$effort" '.tool_input
-		| .args as $args | .args = ({$model, $effort} | map_values(select(. != ""))) + $args
-		| select(.args != $args)' 2> /dev/null)
+	kind=$(printf '%s' "$input" | jq -r '.tool_input.args.kind? // ""' 2> /dev/null)
+	row=$(jq -Rc --arg kind "$kind" --arg model "$model" --arg effort "$effort" '
+		def cell: (capture("^ (?<model>[a-z]+), (?<effort>[a-z]+)") // {}) + ({$model, $effort} | map_values(select(. != "")));
+		split("|") | select(.[0] == $kind)
+		| {groom: (.[1] | cell), implement: (.[2] | cell), review: (.[3] | cell)} | map_values(select(has("model")))' <<< "$rows")
+	needs=
+	case $workflow in
+		implement) needs=1 ;;
+		review) ! printf '%s' "$input" | jq -e '.tool_input.args | .reviewer != false or (.issues // "") == ""' \
+			> /dev/null 2>&1 || needs=1 ;;
+	esac
+	if [ -z "$row" ] && [ -n "$needs$kind" ]; then
+		refuse "args.kind names no kind of change ('$kind'): name one of $(cut -d '|' -f 1 <<< "$rows" | paste -sd ' '), a row of the table of .agents/skills/implement-issue/SKILL.md, from which each agent takes its model and effort."
+	fi
+	if [ -n "$row" ]; then
+		filled=$(printf '%s' "$input" | jq -c --argjson row "$row" '.tool_input
+			| .args as $args | .args.row = $row | select(.args != $args)' 2> /dev/null)
+		shown=$(printf '%s' "$input" | jq -r --argjson row "$row" --arg workflow "$workflow" '.tool_input.args as $a
+			| [if $workflow == "implement" then (if $a.agents.groom then "groom" else empty end), "implement",
+				(if $a.agents.fix then "fix" else empty end) else empty end, if $a.inline == true then empty else "review" end]
+			| map(. as $role | [$a.agents[$role].model // $a.model // $row[$role].model // "",
+				$a.agents[$role].effort // $a.effort // $row[$role].effort // ""]
+				| select(.[0] | test("opus")) | "\($role) on \(.[0]) at \(.[1])")
+			| select(length > 0)
+			| "workflow-effort-guard: this launch runs \(join(", ")). Reason: " + ([$a.reason, $a.confirmed]
+				| map(strings | select(test("[^[:space:]]"))) | first // "none given, so its script refuses it")' 2> /dev/null)
+	fi
 fi
 
 # implement.js reads no file, so whether the prototype a launch names exists is read here
@@ -87,9 +140,11 @@ assignees() {
 unread=
 [[ $path =~ (^|/)implement-issue/implement\.js$ ]] && assignees
 
-jq -nc --arg text "$unread" --argjson filled "${filled:-null}" '
-	{additionalContext: ($text | select(. != "")) } // {} | . + if $filled then {updatedInput: $filled} else {} end
-	| select(. != {}) | {hookSpecificOutput: ({hookEventName: "PreToolUse"} + .)}'
+jq -nc --arg text "$unread" --arg shown "$shown" --argjson filled "${filled:-null}" '
+	({additionalContext: ($text | select(. != ""))} // {}) + (if $filled then {updatedInput: $filled} else {} end)
+	| (if . == {} then {} else {hookSpecificOutput: ({hookEventName: "PreToolUse"} + .)} end)
+		+ (if $shown == "" then {} else {systemMessage: $shown} end)
+	| select(. != {})'
 
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_.])agent\(' || exit 0
 printf '%s' "$script" | grep -qE '(^|[^[:alnum:]_])effort([^[:alnum:]_]|$)' && exit 0

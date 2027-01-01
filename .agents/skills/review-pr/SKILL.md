@@ -51,8 +51,8 @@ review he wrote, not of one the session posted from his account under the LLM no
 and the base he read is `git merge-base <head he read> <new base>`, where the new base is the one the
 branch sits on now.
 
-- A round of his remarks is `review.js` with `focus`, in his words, at the model and the effort an
-  implement-issue run gives the review of that change.
+- A round of his remarks is verified by `review.js` with `focus`, his remarks in his words, and `kind`, the kind
+  of what the round changed, not of the whole branch.
 - A rebase that means to change no content is proven by git,
   `git range-diff <base he read>..<head he read> <new base>..<new head>`, and then built and run on the
   host, `review.js` with `reviewed`, the head he read, and no `validated`. Its reviewer reads the hunks
@@ -70,6 +70,8 @@ branch sits on now.
 
 `review.js` beside this card runs a review in phases, each resumable, its findings in a checkpoint:
 `Workflow({scriptPath: '.agents/skills/review-pr/review.js', args})`, with the args its header states.
+`args.kind` names the kind of the change, a row of the table of the implement-issue skill, from which the reviewer
+takes its model and effort, and `args.reason` says why where that is opus.
 A head the suite already passed goes in `args.validated`, and a rebase or a split of a head the
 maintainer read in `args.reviewed` (*After the maintainer's review*).
 

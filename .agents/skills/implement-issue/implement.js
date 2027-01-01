@@ -17,22 +17,27 @@
 //   issue       the issue to implement
 //   github      the repository on GitHub, owner/name, where the issue is and the pull request opens;
 //               required, since a run on one project's issue writes to that project alone
-//   effort      the reasoning effort of every agent agents does not name, the GitHub's, the host's and
-//               the verifier's aside; required, since an agent that names none runs at the session's
-//               default, but for an issue of the harness, high by default. Outside the harness, an
-//               implementer on opus takes medium for high, where agents.implement names no effort
+//   kind        the kind of the change, a row of the table of the implement-issue card, which gives each
+//               agent's model and effort: workflow-effort-guard.sh refuses a launch that names none
+//   row         the row of that kind, {groom, implement, review}, each {model, effort}, which the guard writes
+//               into the launch; a launch of an implementer or a reviewer with no model and effort from it or
+//               from the arguments below is refused before an agent runs, none taking a default
+//   reason      why the change needs opus, which the guard shows the maintainer before the launch; a launch
+//               that runs an agent on opus and gives neither it nor confirmed is refused before an agent runs
+//   effort      the reasoning effort of every agent agents does not name, over the row's, the GitHub's, the
+//               host's and the verifier's aside
 //   scratch     an absolute directory for worktrees and the checkpoints
 //   trunk       the branch the repository merges into, default master
 //   base        the branch the work starts from and the pull request targets, default trunk
 //   branch      the branch the implementer creates, default one it names for the change
 //   notes       what the launching session adds for the implementer and the reviewer, in its own words
 //   focus       what the review is for, in the maintainer's words, default none
-//   model       the model of every agent agents does not name, the GitHub's and the host's aside,
-//               and of the verifier, which runs at high; default opus, and sonnet for an issue of the
-//               harness, a github whose name is harness
+//   model       the model of every agent agents does not name, over the row's, the GitHub's and the host's
+//               aside
 //   agents      {model, effort} per agent, under groom, implement, fix, review, build and github, over
-//               model and effort; fix defaults to implement's model at effort, github to haiku at high, and
-//               build to its agent's definition, on sonnet. agents.build is handed to review.js as it is, and
+//               model, effort and the row; fix defaults to implement's model at review's effort of the row,
+//               github to haiku at high, and build to its agent's definition, on sonnet. The verifier runs on
+//               review's model at high. agents.build is handed to review.js as it is, and
 //               may also hold type, the agent the build runs in. groom runs a groomer before the implementer,
 //               only when named
 //   push        false where a push from an agent is refused on this machine: the implementer leaves
@@ -75,14 +80,9 @@
 //   settled     where the design was settled, an answer of the maintainer's, a passage of the issue or a document,
 //               which the result carries; outside the harness, a launch whose implementer is not on sonnet and
 //               that gives neither it nor agents.groom is refused before an agent runs
-//   mechanical  the part of the issue that is mechanical, a move, a rename, a removal or a bump, and the launch on
-//               sonnet that takes it, or why the issue has none; the implementer is told it and the result carries
-//               it. Outside the harness, a launch whose implementer is not on sonnet and that does not give it is
-//               refused before an agent runs
 //   prototype   {file, measured, leaves_out}, a prototype of the change's core as a groomer answers it: its
 //               absolute path, what was measured with it and what it leaves out, which the implementer and the
-//               reviewer are told. Outside the harness, a launch with its implementer on sonnet and its reviewer on
-//               another model that names none is refused before an agent runs
+//               reviewer are told. A launch of the prototyped kind that names none is refused before an agent runs
 //   assigned    the maintainer's words that order this launch where the issue is already assigned to another
 //               account and not to the session's; workflow-effort-guard.sh refuses such a launch without them
 //   replaces    the replaces key of the project's .agents/harness.conf as it spells it, review.js's own
@@ -113,7 +113,7 @@ export const meta = {
 const a = args || {}
 // an issue of the harness, whose repository carries that name in every layer
 const harness = /\/harness$/.test(a.github)
-for (const key of ['issue', 'github', ...(harness ? [] : ['effort']), 'scratch', 'repo'])
+for (const key of ['issue', 'github', 'scratch', 'repo'])
   if (!a[key]) throw new Error(`implement-issue: args.${key} is required`)
 const inline = a.inline ?? harness
 for (const key of ['groom', 'review', 'build'])
@@ -130,20 +130,24 @@ const HARNESS = a.project ? H : `${a.repo}/${H}`
 const TREE = a.project ? `${a.repo}/${a.project}` : a.repo
 // whose worktree an agent works in, where that is not the checkout's own repository
 const OF = a.project ? ` of the repository of \`${TREE}\`` : ''
-const effort = a.effort || (harness ? 'high' : undefined)
-const model = a.model || (harness ? 'sonnet' : 'opus')
-// an agent's model and effort: its own under agents, else the fallback, else its definition's
-const role = (name, fallback = { model, effort }) => {
+const asked = { ...(a.model ? { model: a.model } : {}), ...(a.effort ? { effort: a.effort } : {}) }
+// an agent's model and effort: its own under agents, else the fallback, which is the launch's over the row's, else its
+// definition's
+const role = (name, fallback = { ...(a.row || {})[name], ...asked }) => {
   const own = { ...fallback, ...((a.agents || {})[name] || {}) }
   return { ...(own.model ? { model: own.model } : {}), ...(own.effort ? { effort: own.effort } : {}) }
 }
-// an issue of code, which opus at high marks
-const code = !harness && effort === 'high' && /opus/.test(role('implement').model)
-const implementer = role('implement', { model, effort: code ? 'medium' : effort })
-// the launch's effort, so the fix does not take the implementer's medium
-const fixer = role('fix', { model: implementer.model, effort })
+const implementer = role('implement')
 const reviewer = role('review')
+// the fix takes the implementer's model and, where the launch names no effort, that of the row's review and not of its
+// implementer
+const fixer = role('fix', { model: implementer.model, effort: a.effort || a.row?.review?.effort })
 const githubber = role('github', { model: 'haiku', effort: 'high' })
+// each of these takes its model and effort from the launch, its row or its arguments, and has no default
+const running = { implementer, ...(inline ? {} : { fix: fixer, reviewer }), ...((a.agents || {}).groom ? { groomer: role('groom') } : {}) }
+const unnamed = Object.entries(running).filter(([, own]) => !own.model || !own.effort).map(([name]) => name)
+if (unnamed.length)
+  throw new Error(`implement-issue: no model and effort for its ${unnamed.join(' and ')}: launch this script by its scriptPath with args.kind, from whose row workflow-effort-guard.sh writes args.row, or name args.model and args.effort`)
 // the maintainer's profile for the harness, which a rule in the card alone did not hold: any other run of
 // one of its issues is refused before an agent launches, unless the launch gives his words for it
 const beyond = !harness ? [] : [
@@ -156,19 +160,17 @@ const beyond = !harness ? [] : [
 if (beyond.length && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
   throw new Error(`implement-issue: an issue of the harness runs its implementer alone, on sonnet at high; ${beyond.join(' and ')} waits for the maintainer, whose words go in args.confirmed`)
 if (beyond.length) log(`the maintainer confirmed ${beyond.join(' and ')}: ${a.confirmed}`)
+if (![a.reason, a.confirmed].some(said => typeof said === 'string' && said.trim()) && Object.values(running).some(own => /opus/.test(own.model)))
+  throw new Error('implement-issue: this launch runs an agent on opus and says no reason: args.reason says why the change needs it')
 // outside the harness, an implementer on another model than sonnet needs a groomer or the place its design was
 // settled: with neither, it would settle the design itself and the result would not say so
 if (!harness && !/sonnet/.test(implementer.model) && !(a.agents || {}).groom
     && !(typeof a.settled === 'string' && a.settled.trim()))
   throw new Error('implement-issue: this launch neither names a groomer nor says where the design was settled: name one in args.agents.groom where the design is open, or say in args.settled where it was settled, an answer of the maintainer\'s, a passage of the issue or a document')
-// one run has one implementer, so a launch that takes the model of its hardest part gives it the mechanical one too
-if (!harness && !/sonnet/.test(implementer.model) && !(typeof a.mechanical === 'string' && a.mechanical.trim()))
-  throw new Error('implement-issue: this launch does not say which part of the issue is mechanical, a move, a rename, a removal or a bump, which a launch of its own implements on sonnet: launch that part apart and name it and its launch in args.mechanical, or say there why the issue has none')
 // whether the file exists is workflow-effort-guard.sh's to read, since this script reads none
 const named = ['file', 'measured', 'leaves_out'].every(key => typeof a.prototype?.[key] === 'string' && a.prototype[key].trim())
-const sonnetAlone = !harness && /sonnet/.test(implementer.model) && !/sonnet/.test(reviewer.model)
-if (!named && (a.prototype || sonnetAlone))
-  throw new Error('implement-issue: args.prototype is {file, measured, leaves_out}, the absolute path of the prototype of the core, what was measured with it and what it leaves out, and a launch with its implementer on sonnet beside a reviewer on another model names it: pass it where a prototype ran, or else take the row of the change in .agents/skills/implement-issue/SKILL.md')
+if (!named && (a.prototype || a.kind === 'prototyped'))
+  throw new Error('implement-issue: args.prototype is {file, measured, leaves_out}, the absolute path of the prototype of the core, what was measured with it and what it leaves out, and a launch of the prototyped kind names it: pass it where a prototype ran, or else name the kind of the change, a row of the table of .agents/skills/implement-issue/SKILL.md')
 // the repositories that share the harness share no numbering, so the directory carries the repository's name
 const unit = `issue-${a.github.split('/')[1]}-${a.issue}`
 const groomCheckpoint = `${a.scratch}/${unit}/GROOM.md`
@@ -293,7 +295,7 @@ You implement issue #${a.issue} of ${a.github}, in a worktree${OF} of your own u
 ${a.branch ? `the branch \`${a.branch}\`` : 'a branch named for the change'}, started from \`origin/${base}\` as
 fetched now. GitHub is read through its REST API, ${github}.
 ${a.notes ? '\nFROM THE SESSION THAT LAUNCHED THIS: ' + a.notes + '\n' : ''}
-${a.mechanical ? 'THE MECHANICAL PART of the issue, not yours where another launch is named for it: ' + a.mechanical + '\n' : ''}CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-prep/commits.md, "Patches and commits", on work an
+CHECKPOINT: ${checkpoint} is your memory across a death (${H}.agents/skills/pr-prep/commits.md, "Patches and commits", on work an
 agent does for a workflow). If it exists, read it first and continue from it. Append a line per step as
 you take it, what you read, decided, committed and measured, and your answer before you return.
 ${OWN_FILES}
@@ -617,7 +619,7 @@ const reviewArgs = (impl, extra) => ({
   focus: a.focus, notes: (a.notes || '') + prototyped, smallest: impl.smallest, body: impl.body, title: impl.title, effort: reviewer.effort, model: reviewer.model, push: a.push,
   issue: a.issue, update: groomed?.update || '', cases: impl.cases, ceiling: a.ceiling,
   agents: { build: (a.agents || {}).build }, build: a.build, reviewer: a.reviewer, repo: a.repo, mount: a.mount, project: a.project, github: a.github, machine: a.machine, gh: a.gh,
-  replaces: a.replaces, confirmed: a.confirmed, ...extra,
+  replaces: a.replaces, confirmed: a.confirmed, kind: a.kind, reason: a.reason, ...extra,
 })
 // a build of the suite that answers no count of its failures is not judged: no run of it is said to have failed
 const uncounted = (build) => typeof a.build !== 'string' && build && !build.skipped && build.fail === undefined
@@ -704,7 +706,7 @@ const stray = past.length ? `no requirement of #${a.issue} asks for the cases ${
 if (inline) {
   const why = implemented ? `inline: ${stray || 'the implementer alone ran'}` : 'no review: the implementer died'
   log(`no pull request for #${a.issue}: ${why}; the session reads the result`)
-  return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, pr: 0, why, implemented }
+  return { issue: a.issue, settled: a.settled, pr: 0, why, implemented }
 }
 
 let review = null, build = null, pr = 0, complexity = null, head = implemented?.head || implemented?.base, why = '', unclear = []
@@ -792,7 +794,7 @@ let refuted = []
 if (findings_left.length) {
   phase('Verify')
   const verified = await agent(VERIFY(findings_left, head, implemented.base), {
-    label: `verify:${a.issue}`, phase: 'Verify', agentType: 'harness-reviewer', schema: VERIFIED, model, effort: 'high',
+    label: `verify:${a.issue}`, phase: 'Verify', agentType: 'harness-reviewer', schema: VERIFIED, model: reviewer.model, effort: 'high',
   })
   const refutation = index => (verified?.verdicts || []).find(v => v.index === index && v.verdict === 'refuted')
   refuted = findings_left.flatMap((f, index) => refutation(index) ? [{ ...f, trace: refutation(index).trace }] : [])
@@ -837,5 +839,5 @@ if (writes.length) {
 const { posted, writes: left } = posting
 if (left.length)
   log(`${left.length} of ${writes.length} writes left to the session: ${left.map(w => w.refusal).join('; ')}`)
-return { issue: a.issue, settled: a.settled, mechanical: a.mechanical, groomed, pr, why, unclear, implemented, review, build, fixes, findings_left, refuted, posted, writes: left, prepared, unfiled }
+return { issue: a.issue, settled: a.settled, groomed, pr, why, unclear, implemented, review, build, fixes, findings_left, refuted, posted, writes: left, prepared, unfiled }
 
