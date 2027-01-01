@@ -126,6 +126,10 @@ that "already reviewed it" — is reviewed against the code, not against the rat
   finding is the smallest shape that holds the rule on every path, which a structural one is not by
   being structural, shipped as the fixups that replace what it subsumes, or the offer refused
   where no such shape exists.
+* Each passage a change adds or rewrites in a file that sessions load as instructions, an AGENTS.md, a CLAUDE.md, a
+  CONVENTIONS.md, a rule, a skill or an agent, is judged alone, whether `added-passage.sh` names it or not: it stays
+  only where a session would do otherwise without it and no other file says it. One that fails is a finding, and its
+  fixup cuts it or moves it to where its reader is.
 * A review holds new code to the conventions AGENTS.md, the `CONVENTIONS.md` the project keeps and `.agents/rules/` record; it does not impose preferences beyond
   them. Where the tree itself is inconsistent and a style seems worth settling, that is an exclusive
   pull request that fixes the whole tree and records the convention here — never a finding on someone's
