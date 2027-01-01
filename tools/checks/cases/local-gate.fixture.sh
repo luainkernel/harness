@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, under the directory <dir>, the checkouts local-gate.cases runs local-gate.sh in: a small harness, its
@@ -42,7 +42,8 @@ stub lib.sh true
 stub loop.sh 'for check in d; do bash "$(dirname "$0")/$check.sh"; done'
 stub lone.sh true
 stub m.sh '[ -z "$(git -C "$(dirname "$0")" rev-parse --show-superproject-working-tree)" ] || exit 2'
-stub e.sh '[ -z "${HARNESS_JUDGED-}" ] && [ "${CASES_LIMIT-}" = 60 ] || exit 2'
+stub e.sh '[ -z "${HARNESS_JUDGED-}" ] && [ "${CASES_LIMIT-}" = 60 ] &&
+	[ "$(git config maintenance.auto)" = false ] || exit 2'
 printf 'pass\techo m\n' > tools/checks/cases/m.cases
 printf 'pass\techo e\n' > tools/checks/cases/e.cases
 printf 'a table\n' > tools/checks/cases/table.txt

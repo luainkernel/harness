@@ -401,10 +401,10 @@ and one that fails prints what failed and no such line; a tree with something un
 that runs every case took from 15 minutes to an hour on a machine of six processors that
 other sessions load, as its load went. No merge asks for it where the `Checks` workflow runs.
 
-Of what the workflow runs it leaves out the install of `gawk`, `jq` and `bubblewrap`, which the machine
-carries; the leak gate's own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a
-pending fixup, since `merge-guard.sh` refuses the merge of one; and `advisory.sh`, whose annotations fail nothing
-and which a review's packet carries.
+Install `gawk`, `jq` and `bubblewrap` on the machine before you run it: the workflow installs them, and
+`local-gate.sh` does not. Of what the workflow runs it also leaves out the leak gate's own step, since `pre-commit`
+runs `machine-leak.sh` over the same files; the warning of a pending fixup, since `merge-guard.sh` refuses the merge
+of one; and `advisory.sh`, whose annotations fail nothing and which a review's packet carries.
 
 ## The Checks workflow
 

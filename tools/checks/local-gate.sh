@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The run of the machine that stands for the Checks workflow on a pull request of the harness, from the
@@ -19,14 +19,56 @@
 # outside cases/ runs none. What a change breaks in the cases of a script it does not touch, the run on master
 # names.
 #
-# Usage: bash tools/checks/local-gate.sh <base>
+# With --reached it runs nothing and prints the cases files that a change of the paths <path>... runs, which
+# security-packet.sh asks.
+#
+# Usage: bash tools/checks/local-gate.sh <base> | --reached <path>...
 
 die() {
 	printf 'local-gate: %s\n' "$*"
 	exit 1
 }
 
-[ $# -eq 1 ] || die "usage: local-gate.sh <base>"
+# the cases files a change to <path> runs, one a line: every one where a script sources it, else its own, else each
+# that names it or whose fixture does
+reached() {
+	local file=${1##*/} name
+	case $1 in
+	tools/checks/cases/*) name=${1#tools/checks/cases/}; name=${name%%/*}; name=${name%.fixture.sh}; name=${name%.cases} ;;
+	*) name=${file%.sh} ;;
+	esac
+	if git grep -qE "^([^#]*[[:space:];&|(])?(\.|source)[[:space:]][^;&|]*/${file//./\\.}\"" -- \
+			':!*.md' ':!*.js' ':!tools/checks/cases/'; then
+		printf '%s\n' tools/checks/cases/*.cases
+	elif [ -f "tools/checks/cases/$name.cases" ]; then
+		echo "tools/checks/cases/$name.cases"
+	else
+		git grep -lF -- "$file" 'tools/checks/cases/*.cases' 'tools/checks/cases/*.fixture.sh' |
+			sed 's/\.fixture\.sh$/.cases/'
+	fi
+}
+
+# the cases files a change of the paths <path>... runs, each once, read in the checkout of the current directory
+touched() {
+	local path file
+	for path; do
+		case $path in
+		tools/checks/cases/*) ;;
+		*.md|*.yml|*.json|*.toml|*.conf|*.gitignore|LICENSE*) continue ;;
+		esac
+		while IFS= read -r file; do
+			[ ! -f "$file" ] || echo "$file"
+		done < <(reached "$path")
+	done | sort -u
+}
+
+if [ "${1-}" = --reached ]; then
+	shift
+	touched "$@"
+	exit
+fi
+
+[ $# -eq 1 ] || die "usage: local-gate.sh <base> | --reached <path>..."
 # git rebase -x and a hook export GIT_DIR, which every git below would obey over the directory it names
 unset $(git rev-parse --local-env-vars)
 top=$(git rev-parse --show-toplevel) || exit 1
@@ -50,6 +92,8 @@ stop() {
 trap stop EXIT
 trap 'exit 130' HUP INT TERM
 mkdir "$run/home" "$run/tmp" "$run/project" || exit 1
+# a commit leaves git's maintenance running, whose lock goes away under a fixture that copies the repository
+HOME=$run/home git config --global maintenance.auto false || exit 1
 # a session exports variables the guards read, HARNESS_JUDGED among them, which a case must not inherit; the
 # runs at once, on a machine other sessions load, outlast the ten seconds cases.sh gives a case
 clean=(env -i "PATH=$PATH" "HOME=$run/home" "TMPDIR=$run/tmp" LANG=C.UTF-8 CASES_LIMIT=60)
@@ -66,37 +110,8 @@ for gate in pre-commit wired.sh; do
 	"${clean[@]}" bash "tools/checks/$gate" || die "failed at $head: $gate"
 done
 
-# the cases files a change to <path> runs, one a line: every one where a script sources it, else its own, else each
-# that names it or whose fixture does
-reached() {
-	local file=${1##*/} name
-	case $1 in
-	tools/checks/cases/*) name=${1#tools/checks/cases/}; name=${name%%/*}; name=${name%.fixture.sh}; name=${name%.cases} ;;
-	*) name=${file%.sh} ;;
-	esac
-	if git grep -qE "^([^#]*[[:space:];&|(])?(\.|source)[[:space:]][^;&|]*/${file//./\\.}\"" -- \
-			':!*.md' ':!*.js' ':!tools/checks/cases/'; then
-		printf '%s\n' tools/checks/cases/*.cases
-	elif [ -f "tools/checks/cases/$name.cases" ]; then
-		echo "tools/checks/cases/$name.cases"
-	else
-		git grep -lF -- "$file" 'tools/checks/cases/*.cases' 'tools/checks/cases/*.fixture.sh' |
-			sed 's/\.fixture\.sh$/.cases/'
-	fi
-}
-
-declare -A picked
 mapfile -d '' -t changed < <(git diff --cached --name-only -z --no-renames)
-for path in "${changed[@]}"; do
-	case $path in
-	tools/checks/cases/*) ;;
-	*.md|*.yml|*.json|*.toml|*.conf|*.gitignore|LICENSE*) continue ;;
-	esac
-	while IFS= read -r file; do
-		[ ! -f "$file" ] || picked[$file]=1
-	done < <(reached "$path")
-done
-files=("${!picked[@]}")
+mapfile -t files < <(touched "${changed[@]}")
 
 procs=$(nproc)
 outputs=()
