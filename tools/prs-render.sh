@@ -1,21 +1,22 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Writes the list of the pull requests that wait on the maintainer, prs.txt in the directory of the session,
-# from what GitHub answers at each run, so a merge or a push asks for a run and no edit. It reads the open
-# pull requests of the checkout's repository, the harness's, those of a workspace's projects and those the
-# repos key of .agents/harness.conf names (tools/checks/project.sh), an owner alone there aside. The posting
-# account's are listed in full, their state read by tools/pr-status.sh, whose --ready rule says which can be
-# read; one of another account takes a line.
-# <directory>/prs-items.txt holds what GitHub does not say: for each pull request, in the order the
-# maintainer reads them, a line `<owner>/<repo>#<N> <title>` and, indented under it, what he should know
-# before reading; a line opening with # is a comment. A run makes the file where there is none.
+# Writes the list of the session's pull requests that wait on the maintainer, prs.txt in its directory, from
+# what GitHub answers at each run, so a merge or a push asks for a run and no edit. It reads the open pull
+# requests the account of GH_TOKEN has in the checkout's repository, the harness's, those of a workspace's
+# projects and those the repos key of .agents/harness.conf names (tools/checks/project.sh), an owner alone
+# there aside, their state by tools/pr-status.sh, whose --ready rule says which can be read.
+# <directory>/prs-items.txt names the session's, and the list holds no other: for each, in the order the
+# maintainer reads them, a line `<owner>/<repo>#<N> <title>`, GitHub's title where it gives none, and,
+# indented under it, what he should know before reading; a line opening with # is a comment. A run makes the
+# file where there is none, and names on stderr each one it read that no prs-items.txt names, in <directory>
+# and the session* directories beside it.
 # The list says when it was read and holds, in this order: what can be read now, one stacked on a pull request
-# that can among them, after it; what cannot yet, with why; what carries the label approved or
-# maintainer-approved, with what it waits for; and those of others. It is in Portuguese, or in English where
-# the machine's environment sets HARNESS_LANG=en. Writes prs.state beside it, the time of the read and a line
+# that can among them, after it; what cannot yet, with why; and what carries the label approved or
+# maintainer-approved, with what it waits for. It is in Portuguese, or in English where the machine's
+# environment sets HARNESS_LANG=en. Writes prs.state beside it, the time of the read and a line
 # for each pull request, which tools/checks/prs-reply.sh reads, and prs.sum, which
 # tools/checks/session-files.sh reads to name a list written by hand. Exits 1 and writes nothing where GitHub
 # does not answer or a line of the items is no item's; exits 2 without <directory>.
@@ -43,11 +44,8 @@ repos=$({
 } | awk '/\// && !seen[tolower($0)]++')
 login=$(gh api user -q .login) && [ -n "$login" ] || die "GitHub does not say whose the session's credential is"
 : > "$tmp/mine"
-: > "$tmp/others"
 for repo in $repos; do
 	open=$(gh api "repos/$repo/pulls?state=open&per_page=100" --paginate) || die "GitHub does not list the pull requests of $repo"
-	jq -c --arg me "$login" --arg repo "$repo" '.[] | select(.user.login != $me)
-		| {ref: "\($repo)#\(.number)", user: .user.login, draft, title, url: .html_url}' <<< "$open" >> "$tmp/others"
 	mine=$(jq -r --arg me "$login" '.[] | select(.user.login == $me) | .number' <<< "$open" | sort -n)
 	[ -z "$mine" ] || LUNATIK_REPO=$repo bash "$tools/pr-status.sh" --json $mine >> "$tmp/mine" ||
 		die "GitHub does not answer for a pull request of $repo"
@@ -55,11 +53,11 @@ done
 
 if [ "$HARNESS_LANG" = en ]; then
 	words='{"title": "Pull requests for your review, read from GitHub on", "repos": "Repositories:",
-		"counts": ["to read now", "not yet", "approved and waiting", "of other people"],
+		"counts": ["to read now", "not yet", "approved and waiting"],
 		"approve": "To approve:", "approved": "approved", "nothing": "Nothing for you now.", "none": "none",
 		"now": "READ NOW, IN THIS ORDER (one stacked on another merges after it)",
 		"held": "NOT YET: each says why", "done": "APPROVED BY YOU: nothing to read again",
-		"others": "OF OTHER PEOPLE", "closes": "closes", "on": "on", "notyet": "not yet: ",
+		"closes": "closes", "on": "on", "notyet": "not yet: ",
 		"waits": "waits for", "merges": "nothing, ready to merge", "draft": "draft", "hold": "on hold",
 		"conflict": "conflicts with its base", "unmerged": "GitHub has not computed whether it merges; run again",
 		"fixups": "fixups to squash", "noci": "no CI", "failed": "CI failed", "running": "CI running",
@@ -68,11 +66,11 @@ if [ "$HARNESS_LANG" = en ]; then
 	when=$(date '+%Y-%m-%d %H:%M %Z')
 else
 	words='{"title": "PRs para a sua revisão, lidas do GitHub em", "repos": "Repositórios:",
-		"counts": ["para ler agora", "que ainda não", "aprovadas à espera", "de outras pessoas"],
+		"counts": ["para ler agora", "que ainda não", "aprovadas à espera"],
 		"approve": "Para aprovar:", "approved": "aprovado", "nothing": "Nada para você agora.", "none": "nenhuma",
 		"now": "LER AGORA, NESTA ORDEM (a que está sobre outra mergeia depois dela)",
 		"held": "AINDA NÃO: o motivo está em cada uma", "done": "JÁ APROVADAS POR VOCÊ: não precisa reler",
-		"others": "DE OUTRAS PESSOAS", "closes": "fecha", "on": "sobre", "notyet": "ainda não: ",
+		"closes": "fecha", "on": "sobre", "notyet": "ainda não: ",
 		"waits": "espera", "merges": "nada, pronta para o merge", "draft": "rascunho", "hold": "em espera",
 		"conflict": "conflita com a base", "unmerged": "o GitHub ainda não calculou se mergeia; rode de novo",
 		"fixups": "fixups a dobrar", "noci": "sem CI", "failed": "CI falhou", "running": "CI rodando",
@@ -82,7 +80,7 @@ else
 fi
 
 jq -n --argjson w "$words" --arg when "$when" --arg read "$read_at" --arg repos "$repos" --rawfile items "$items" \
-	--slurpfile mine "$tmp/mine" --slurpfile others "$tmp/others" '
+	--slurpfile mine "$tmp/mine" '
 	def wrap($lead):
 		reduce (splits("\\s+") | select(. != "")) as $word ([];
 			if length > 0 and ((.[-1] + " " + $word) | length) <= 100 then .[-1] += " " + $word
@@ -118,7 +116,7 @@ jq -n --argjson w "$words" --arg when "$when" --arg read "$read_at" --arg repos 
 			else $w[$why] end),
 			(if .parent and (readable(.parent) | not) then "\($w.waits) \(.parent)" else empty end)] | join("; ");
 	(reduce ($mine | sort_by(($said[.ref | ascii_downcase].at // 1e9), (.repo as $r | $names | index($r)), .number)[])
-		as $p ([]; . + (chain($p.ref) - .)) | map($by[.])) as $order
+		as $p ([]; . + (chain($p.ref) - .)) | map($by[.] | select($said[.ref | ascii_downcase]))) as $order
 	| [$order[] | select((.approved | not) and readable(.ref))] as $now
 	| [$order[] | select((.approved | not) and (readable(.ref) | not))] as $held
 	| [$order[] | select(.approved)] as $done
@@ -139,8 +137,7 @@ jq -n --argjson w "$words" --arg when "$when" --arg read "$read_at" --arg repos 
 		txt: ([
 			"\($w.title) \($when)",
 			("\($w.repos) \($names | join(", "))" | wrap("")),
-			"\($now | length) \($w.counts[0]), \($held | length) \($w.counts[1]), \($done | length) " +
-				"\($w.counts[2]), \($others | length) \($w.counts[3])",
+			"\($now | length) \($w.counts[0]), \($held | length) \($w.counts[1]), \($done | length) \($w.counts[2])",
 			(if $now == [] then $w.nothing else "\($w.approve) \"\($now[0].ref) \($w.approved)\"" end),
 			"",
 			section($w.now), numbered($now; 1; false),
@@ -148,19 +145,18 @@ jq -n --argjson w "$words" --arg when "$when" --arg read "$read_at" --arg repos 
 			section($w.done),
 			(if $done == [] then $w.none, "" else $done[]
 				| (if .parent then "\($w.waits) \(.parent)" elif .why == [] then $w.merges else reason end) as $waits
-				| ("- \(.ref)  \(title): \($waits)" | wrap("")), "  \(.url)", "" end),
-			section($w.others),
-			(if $others == [] then $w.none else $others[]
-				| ("- \(.ref)  \(.user)\(if .draft then ", " + $w.draft else "" end): \(.title)" | wrap("")),
-					"  \(.url)", "" end)
+				| ("- \(.ref)  \(title): \($waits)" | wrap("")), "  \(.url)", "" end)
 		] | join("\n")),
 		state: ([$read,
 			($now[] | "now\t\(.ref)\t"), ($held[] | "held\t\(.ref)\t\(reason)"),
-			($done[] | "approved\t\(.ref)\t"), ($others[] | "other\t\(.ref)\t")] | join("\n"))
+			($done[] | "approved\t\(.ref)\t")] | join("\n"))
 	}' > "$tmp/list" || die "the list could not be laid out"
 
 jq -r .txt "$tmp/list" > "$dir/prs.txt"
 jq -r .state "$tmp/list" > "$dir/prs.state"
 (cd "$dir" && sha256sum prs.txt prs-items.txt prs.state > prs.sum)
+jq -r '"\(.repo)#\(.number)"' "$tmp/mine" |
+	grep -vixFf <(grep -hoE '^[^ #]+#[0-9]+' "$(dirname "$dir")"/session*/prs-items.txt) |
+	sed 's/.*/prs-render: no session lists &: the one that opened it adds it to its prs-items.txt/' >&2
 exit 0
 
