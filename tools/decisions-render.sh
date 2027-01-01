@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Renders the decisions that wait on the maintainer, decisions.txt in the directory of the session, from
@@ -29,7 +29,8 @@
 # machine's environment sets HARNESS_LANG=en: the header with the date, the line he answers by, the legend
 # of the marks and the path of the answered ones, then each decision under two blank lines and
 # a rule of = above its `D<n>. <question>` line and a rule under it, the body indented three spaces with
-# a blank line between its parts and between its options, wrapped at 78 columns, and the line
+# a blank line between its parts and between its options, each option lettered `D<n>A)`, as he answers it,
+# wrapped at 78 columns, and the line
 # `Recomendo D<n>A, porque sobre B ... e sobre C ...`, whose ID and letter are the item's. Writes
 # decisions.sum beside it, which tools/checks/session-files.sh reads to name a decisions.txt written by
 # hand.
@@ -161,7 +162,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
 			part("🔎", "reach", o)
 			part("⏸", "stop", o)
 			for (i = 1; i <= nopt; i++) {
-				wrap("   ", f["let" i] ") " f["opt" i], o)
+				wrap("   ", id f["let" i] ") " f["opt" i], o)
 				print "" > o
 			}
 			for (i = 2; i <= nopt; i++) {
@@ -187,7 +188,7 @@ LC_ALL=C awk -v items="$items" -v width=$WIDTH -v now="$now" -v out="$tmp" \
 			if (f["reach"] != "")
 				print "🔎 " f["reach"] "\n" > dec
 			for (i = 1; i <= nopt; i++)
-				print f["let" i] ") " f["opt" i] > dec
+				print id f["let" i] ") " f["opt" i] > dec
 			print "\n" recommend id "A" because why "." > dec
 			close(dec)
 			print first "\t" id > out "/decisions"

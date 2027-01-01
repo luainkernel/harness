@@ -1,12 +1,13 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sourced by the checks that read a decision in a text, decision.sh, decision-size.sh, questions-file.sh and
 # idle.sh: the lines of one, each a pattern of grep -iE, and the paragraph a recommendation runs over.
 
-# the line of an option, the one that opens a recommendation and the mark that opens the line of the merit
-option='^[[:space:]>*-]*(\*\*)?(\(?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
+# the line of an option, with the ID of its decision or none, the one that opens a recommendation and the
+# mark that opens the line of the merit
+option='^[[:space:]>*-]*(\*\*)?(\(?(d[0-9]+ ?)?[a-e]\)|op(c|ç)(a|ã)o [a-e1-9]|option [a-e1-9])'
 recommendation="^[[:space:]>*-]*(\*\*)?((recommendation|recomenda(ç|c)(ã|a)o)(\*\*)?:|recomendo([^[:alpha:]]|$))"
 reach='^[[:space:]>*-]*🔎'
 

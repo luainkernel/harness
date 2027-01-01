@@ -13,10 +13,10 @@ written or judged.
 * A decision brought to the maintainer is one he takes in one read: an ID, `D1`, `D2`, kept until it is
   answered, and the question in a line; a `🔎` line that opens with its kind, `defect:`, `limit:`, `need:`,
   `process:` or `text:`, and says what reaching the defect takes, whether a run or only a reading showed it,
-  and who uses the path; the options lettered `A)`, `B)`, each with what it changes; and `Recommendation:`
-  with the option and its reason (`tools/checks/decision.sh`). The options include the smallest change that
-  makes the defect unreachable, or, for a need a consumer states, the one that changes nothing in this tree,
-  or, for a limit nobody reaches, the clause that documents it, its issue kept open.
+  and who uses the path; the options, `D1A)`, `D1B)`, each with what it changes; and
+  `Recommendation:` with the option and its reason (`tools/checks/decision.sh`). The options include the
+  smallest change that makes the defect unreachable, or, for a need a consumer states, the one that changes
+  nothing in this tree, or, for a limit nobody reaches, the clause that documents it, its issue kept open.
 * A recommendation's reason is what the option buys over each other, by its letter, `B, because over A ...
   and over C ...`. That it keeps an API, is small or changes nothing is no reason: a break is a cost, weighed
   by the API's users in the tree and the known consumers. An option that defeats the API's purpose is out.
