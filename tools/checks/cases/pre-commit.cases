@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory pre-commit.fixture.sh builds, each case the checkout whose index the hook reads,
 # its stderr read beside its stdout; silent is neither, named is one of them and fails is a refusal
@@ -175,6 +175,17 @@ status 1	copied
 silent	oddclean
 # cwd: licence
 fails	licence
+# a source file a commit stages holds the current year in its copyright, in one holder's line at least
+# cwd: yearold
+fails	yearold
+# cwd: yearedited
+fails	yearedited
+# cwd: yearrange
+silent	yearrange
+# cwd: yearheld
+silent	yearheld
+# cwd: yearkept
+silent	yearkept
 # a commit that stages a removal alone hands the gates nothing to read
 # cwd: removal
 silent	removal

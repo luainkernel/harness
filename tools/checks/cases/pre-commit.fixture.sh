@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the checkouts pre-commit.cases runs the hook in, each with its
@@ -44,6 +44,10 @@
 #            matches, staged: each
 #            naming a home directory, holding a conflict marker, lacking its trailing blank line or its license
 #            line, or nothing of these
+#   yearold, yearrange, yearheld  a script whose copyright ended in a year gone, one whose range reaches this year,
+#            and one of two holders, the second's range reaching it
+#   yearkept, yearedited  a script whose copyright ended in a year gone, committed: left as it was in the first,
+#            which stages another file, and edited and staged in the second
 #   licence  a licence whose name holds a space and a byte past ASCII, its copyright ending in a year gone
 #   removal  a file committed and its removal staged
 #   releases/  crater, a repository with the releases v0.1.0 and v0.9.0, tagged lightweight, the release v0.10.0,
@@ -105,7 +109,8 @@ renamed() {
 		git mv "$2" "$3" && eval "$4" && git add "$3" && rm "$3" || exit 1
 }
 notes=$(printf 'the %s line of notes long enough to stay a rename once edited\n' first second third)
-script=$'#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Identifier: MIT\necho one\necho two\n'
+year=$(date +%Y)
+script=$'#!/bin/bash\n# SPDX-FileCopyrightText: (c) '$year$' cases\n# SPDX-License-Identifier: MIT\necho one\necho two\n'
 rule=$'* A lesson about the kernel that holds for any project.\n\n* Another lesson that holds anywhere.\n\n* And a third one, as wide.'
 renamed renleak notes.txt moved.txt 'printf "see /%s/someone/work\n" home >> moved.txt' <<< "$notes"
 renamed renmarker notes.txt moved.txt 'echo "<<<<<<< ours" >> moved.txt' <<< "$notes"
@@ -137,7 +142,7 @@ changed submodule "$header" 'rm run.sh && mkdir run.sh && echo clean > notes.txt
 staged() {
 	git init -q "$dir/$1" && cd "$dir/$1" && printf "$3" > "$2" && git add "$2" || exit 1
 }
-bare='#!/bin/bash\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Identifier: MIT\necho one\n'
+bare='#!/bin/bash\n# SPDX-FileCopyrightText: (c) '$year' cases\n# SPDX-License-Identifier: MIT\necho one\n'
 staged binname binary.sh "$bare"
 staged bintree run.sh "$bare" && printf '\0\n' > run.sh
 staged binstaged run.sh "$bare"'\1'
@@ -159,6 +164,13 @@ odd oddmarker txt '<<<<<<< ours\n'
 odd oddblank sh "$bare"
 odd oddlicense sh 'echo one\n\n'
 odd oddclean sh "$bare"'\n'
+# prints a script whose header has one copyright line for each <holder>, its years and its name
+held() { printf '#!/bin/bash\n'; printf '# SPDX-FileCopyrightText: (c) %s\n' "$@"; printf '# SPDX-License-Identifier: MIT\necho one\n\n'; }
+staged yearold run.sh "$(held '2000-2001 cases')\n\n"
+staged yearrange run.sh "$(held "2000-$year cases")\n\n"
+staged yearheld run.sh "$(held '2000 another' "2001-$year cases")\n\n"
+changed yearkept "held '2000 cases' > run.sh && echo x > notes.txt" 'echo y > notes.txt'
+changed yearedited "held '2000 cases' > run.sh" "sed -i 's/one/two/' run.sh"
 staged licence 'LICENSE é' 'Copyright (c) 2000 cases\n\n'
 git init -q "$dir/copied" && git -C "$cases" show HEAD:tools/checks/links.sh > "$dir/copied/é.sh" && git -C "$dir/copied" add é.sh || exit 1
 changed removal 'echo x > notes.txt' 'rm notes.txt'
@@ -184,7 +196,7 @@ for name in with without; do
 	mkdir "$dir/$name" && (. "$cases/workspace.sh" "$dir/$name") || exit 1
 	printf 'replaces=blank\n' >> "$dir/$name/workspace/project/.agents/harness.conf"
 	for project in workspace/plain workspace/project project-wt; do
-		printf '// SPDX-FileCopyrightText: (c) 2026 cases\n// SPDX-License-Identifier: MIT\nint c;\n' > "$dir/$name/$project/lib/c.c"
+		printf '// SPDX-FileCopyrightText: (c) %s cases\n// SPDX-License-Identifier: MIT\nint c;\n' "$year" > "$dir/$name/$project/lib/c.c"
 		git -C "$dir/$name/$project" add lib/c.c || exit 1
 	done
 done

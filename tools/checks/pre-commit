@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The gates every commit passes, as git's pre-commit hook. They refuse any staged file that
@@ -18,10 +18,10 @@
 # own text that says where it came from (provenance.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
-# copyright and license header and a licence at the top of the tree whose copyright
-# line ends before the current year. A project whose copyright key names a holder is
-# asked for no license header and has its licences' years read, whatever its replaces
-# key says. A project with a gate of its own runs this
+# copyright and license header, or whose copyright ends before the current year, and a
+# licence at the top of the tree whose copyright line does. A project whose copyright key
+# names a holder has no source file's header read, neither its license nor its years, and has
+# its licences' years read whatever its replaces key says. A project with a gate of its own runs this
 # from its hook, as its own pre-commit's first step. A worktree shares the hook of the main checkout, so
 # each gate below runs from the mount of the checkout that commits, where that mount is checked out: a
 # release read over a tree that pins another refuses a commit for what that tree cannot hold.
@@ -81,7 +81,9 @@ fi
 # a file that cannot carry a header, Markdown, data or a font, is declared in REUSE.toml instead. A project
 # whose copyright key names a holder carries no license identifier, so no header is asked of it
 holder=$(project_conf copyright)
+year=$(date +%Y)
 unlicensed=()
+outdated=()
 [ -z "$holder" ] && project_keeps license && for f in "${texts[@]}"; do
 	case "$f" in
 		*.c|*.h|*.lua|*.ld|*.sh|*.js|*.toml|Makefile|Kbuild|bin/*|tools/checks/*|.github/workflows/*)
@@ -90,6 +92,9 @@ unlicensed=()
 			   ! grep -qE 'SPDX-FileCopyrightText|Copyright' <<< "$header"; then
 				unlicensed+=("$f")
 			fi
+			# the newest year of them all: a file someone else wrote keeps their line, whose year may be old
+			last=$(grep -oE '\(c\) [0-9]{4}(-[0-9]{4})?' <<< "$header" | grep -oE '[0-9]{4}$' | sort -n | tail -n 1)
+			[ -n "$last" ] && [ "$last" -lt "$year" ] && outdated+=("$f")
 			;;
 	esac
 done
@@ -102,7 +107,6 @@ if [ ${#unlicensed[@]} -gt 0 ]; then
 fi
 
 # the copyright line of a licence at the top of the tree reaches the current year, as a modified file's does
-year=$(date +%Y)
 stale=()
 mapfile -d '' -t licences < <(git ls-files -z ':(top)LICENSE*')
 { [ -n "$holder" ] || project_keeps license; } && for f in "${licences[@]}"; do
@@ -125,6 +129,14 @@ if ! copied=$(bash "$(dirname "$(readlink -f "$0")")/copies.sh" . < /dev/null); 
 fi
 
 bash "$(dirname "$(readlink -f "$0")")/converging.sh" || exit 1
+
+# after copies.sh: a copy of a harness file is to be removed, so its year is not first asked for
+if [ ${#outdated[@]} -gt 0 ]; then
+	echo "ERROR: Files whose copyright ends before $year:"
+	printf '  %s\n' "${outdated[@]}"
+	echo "Extend the range of each to $year, as in (c) $((year - 1))-$year: a change of a file is a change of that year."
+	exit 1
+fi
 
 bash "$(dirname "$(readlink -f "$0")")/context-budget.sh" || exit 1
 
