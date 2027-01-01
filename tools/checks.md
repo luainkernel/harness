@@ -201,7 +201,7 @@ its hooks too, from the workspace's top:
 - `session-prs.sh`: A file that lists pull requests for the maintainer is read against GitHub as it is handed to him, since he picks what to review from it
 - `settled.sh`: A call the conventions settle is made, not handed to the maintainer: a finding goes to an issue, and the reply says its number
 - `shadowed-readers.sh`: A change that adds a field to keep its own copy of a value another field carries has decided that the two can differ
-- `shapes.sh`: Sourced by leak-guard.sh and secret-output.sh: what each of them reads as a credential, by patterns that both grep -E and jq take
+- `shapes.sh`: The shapes of a credential, by patterns that both grep -E and jq take, sourced by each script that reads one
 - `solution.sh`: Prints each heading or bold label of an issue's body that names a solution
 - `table.sh`: Names a message to the session that asks for a table, "tabela" or "table", in Portuguese or English
 - `terminator.sh`: A byte written for one reader stays written after that reader goes: a walk that stops reading an entry's key as a C string, strscpy into a buffer, leaves the NUL stored after the key and the byte allocated for it, with nothing in the file that stops at a NUL, and a review reads the store as part of the entry and not as a value with a reader
