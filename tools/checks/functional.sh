@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names the files a change touches in what the host cycle reads, the build, the install and the suite.
@@ -14,6 +14,8 @@
 # read from where the head forked from it, so a base that moved past the fork lends the change none of its later
 # commits, and a file the change moved is named by its old path and its new one. Exits 1 when it names one: the
 # review's build phase runs nothing for a head that moved past the validated one with none named.
+#
+# The Lua compiler is luac5.5, or luac where the host holds it under that name.
 #
 # Usage: bash tools/checks/functional.sh <base> [<head>]   (default head HEAD)
 
@@ -31,6 +33,7 @@ trap 'rm -rf "$tmp"' EXIT
 unread=$(project_conf unread)
 tools=$(project_conf tools)
 mount=$(project_mount)
+luac=$(command -v luac5.5 || command -v luac)
 
 # what the build reads of <path> at <rev>, as a checksum; nothing when the file is not there
 code() {
@@ -44,7 +47,7 @@ code() {
 		*.c|*.h) sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$tmp/file" | gcc -fpreprocessed -dD -E -P -x c - 2> /dev/null |
 			tr -s ' \t\n' ' ' > "$tmp/code" ;;
 		# a stripped chunk keeps the lines each function spans, which its listing's header carries
-		*.lua) luac5.5 -s -o - "$tmp/file" 2> /dev/null | luac5.5 -p -l -l - | sed -E \
+		*.lua) "$luac" -s -o - "$tmp/file" 2> /dev/null | "$luac" -p -l -l - | sed -E \
 			-e 's/^(main|function) <[^>]*> \((.*) at 0x[0-9a-f]+\)$/\1 (\2)/' \
 			-e 's/ for 0x[0-9a-f]+:$/:/' -e 's/(CLOSURE.*; )0x[0-9a-f]+$/\1/' > "$tmp/code" ;;
 		*.sh) sed '1!{/^[[:space:]]*#/d;}' "$tmp/file" | tr -s ' \t\n' ' ' > "$tmp/code" ;;
