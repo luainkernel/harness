@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Names the files a change touches in what the host cycle reads, the build, the install and the suite.
+# Names the files a change touches in what the host cycle reads, the build, the install and the suite,
+# or, with --content, the files it changes in more than comments, headers and spacing.
 # A change to comments and spacing alone, or to a document, the harness, a .gitignore or what the
 # project's .agents/harness.conf names unread (project.sh), alters no module and no script, and the
 # suite would measure what it measured already. A C
@@ -15,14 +16,20 @@
 # commits, and a file the change moved is named by its old path and its new one. Exits 1 when it names one: the
 # review's build phase runs nothing for a head that moved past the validated one with none named.
 #
+# --content asks whether a change holds more than comments, headers and spacing, which review.js reads before
+# an opus reviews it: every file counts, a document and the harness among them, and in each the copyright line,
+# trailing spaces and empty lines count for nothing, and in a .js file a line that is a // comment.
+#
 # The Lua compiler is luac5.5, or luac where the host holds it under that name.
 #
-# Usage: bash tools/checks/functional.sh <base> [<head>]   (default head HEAD)
+# Usage: bash tools/checks/functional.sh [--content] <base> [<head>]   (default head HEAD)
 
 set -o pipefail # a compiler that cannot read the file fails the pipe it feeds
+content=
+[ "$1" != --content ] || { content=1; shift; }
 base=$1
 head=${2:-HEAD}
-[ -n "$base" ] || { echo "usage: $0 <base> [<head>]" >&2; exit 2; }
+[ -n "$base" ] || { echo "usage: $0 [--content] <base> [<head>]" >&2; exit 2; }
 # a base past the fork point, master's tip once it moved, would show its later commits reversed
 base=$(git merge-base "$base" "$head") || exit 2
 
@@ -51,20 +58,26 @@ code() {
 			-e 's/^(main|function) <[^>]*> \((.*) at 0x[0-9a-f]+\)$/\1 (\2)/' \
 			-e 's/ for 0x[0-9a-f]+:$/:/' -e 's/(CLOSURE.*; )0x[0-9a-f]+$/\1/' > "$tmp/code" ;;
 		*.sh) sed '1!{/^[[:space:]]*#/d;}' "$tmp/file" | tr -s ' \t\n' ' ' > "$tmp/code" ;;
+		*.js) if [ -n "$content" ]; then sed '/^[[:space:]]*\/\//d' "$tmp/file"; else cat "$tmp/file"; fi > "$tmp/code" ;;
 		*) cp "$tmp/file" "$tmp/code" ;;
 	esac || { echo "$rev: unreadable"; return; }
+	# the copyright line in the comment of any kind of file, and the spacing a reader skips
+	[ -z "$content" ] || sed -i -E -e '/^[[:space:]]*([#*;]|\/\/|\/\*|--|<!--)?[[:space:]]*SPDX-FileCopyrightText: \(c\) [0-9]/d' \
+		-e 's/[[:space:]]+$//' -e '/^$/d' "$tmp/code"
 	cksum < "$tmp/code"
 }
 
 status=0
 while IFS= read -r -d '' path; do
-	[ -n "$unread" ] && [[ $path =~ $unread ]] && continue
-	[ -n "$mount" ] && [ "$path" = "$mount" ] && continue
-	# the project's tools under the harness's directories, which the host may read
-	[ -n "$tools" ] && [[ $path =~ $tools ]] ||
-	case "$path" in
-		*.md|.agents/*|.claude/*|.github/*|tools/*|.gitignore|*/.gitignore) continue ;;
-	esac
+	if [ -z "$content" ]; then
+		[ -n "$unread" ] && [[ $path =~ $unread ]] && continue
+		[ -n "$mount" ] && [ "$path" = "$mount" ] && continue
+		# the project's tools under the harness's directories, which the host may read
+		[ -n "$tools" ] && [[ $path =~ $tools ]] ||
+		case "$path" in
+			*.md|.agents/*|.claude/*|.github/*|tools/*|.gitignore|*/.gitignore) continue ;;
+		esac
+	fi
 	[ "$(code "$base" "$path")" = "$(code "$head" "$path")" ] && continue
 	echo "$path"
 	status=1
