@@ -15,8 +15,8 @@
 // README or of a page under doc/, where tools/checks/prose.sh finds one in what base...tip adds, which an agent
 // runs since this script reads no file; one it cannot follow is returned in unclear with its rewrite. Its cases
 // are .agents/agents/cases/comment-reader/, a file each, whose front matter gives the verdict expected for the
-// comment or the passage it names; each runs as args.added, the text under it, with reviewer and build false,
-// after a change to the reader's prompt.
+// comment or the passage it names; each runs as args.added, the text under it, with reviewer and build false and
+// kind tests, after a change to the reader's prompt.
 //
 // Every phase appends what it finds to a checkpoint file the moment it finds it, so a phase that
 // dies leaves its findings on disk and its successor continues from them instead of reading the
@@ -68,15 +68,26 @@
 //               issues names; and the files of rules. With no pr, branch is a name for the text, and the reader
 //               writes the body to <scratch>/review-<branch>/body.md
 //   reads       how many times the reader reads the title and the body, a writer rewriting them between two reads,
-//               default 3; 1 for a case of the reader, whose verdict is the first read's
+//               default 3, and 1 on a mechanical change; 1 for a case of the reader, whose verdict is the first read's
+//   kind        the kind of the change, a row of the table of the implement-issue card, which gives the reviewer's
+//               model and effort: workflow-effort-guard.sh refuses a launch that names none, but one that reads an
+//               issue's body alone. On a mechanical change, as the kind names it or as tools/checks/functional.sh
+//               --content finds in a diff of comments, headers and spacing alone, whatever the kind, the readers run
+//               on sonnet and read once
+//   row         the row of that kind, {groom, implement, review}, each {model, effort}, which the guard writes
+//               into the launch
+//   reason      why the change needs opus, which the guard shows the maintainer before the launch; a launch whose
+//               reviewer or writer runs on opus and that gives neither it nor confirmed is refused before an agent
+//               runs, and on a diff of comments, headers and spacing alone a reviewer on opus is refused whatever
+//               the reason, but for the maintainer's words in confirmed
 //   reviewer    false to run without the reviewer, as implement-issue does after a fix, and with build false too
 //               the readers alone, as the pr-prep skill runs them on a body the session posts
 //   added       lines, each one added opening with `+`, which the reader of comments and passages reads in place of
 //               the diff, as each of its cases hands them; '' launches no such reader, for a head another run
 //               read; default none, which reads what base...tip adds
-//   effort      the reviewer's reasoning effort, default "high"
-//   model       the model the reviewer runs on, default opus, and sonnet for the reviewer of the
-//               harness, a github whose name is harness
+//   effort      the reviewer's reasoning effort, over the row's
+//   model       the model the reviewer and the writer run on, over the row's; a launch with no model and effort of
+//               either is refused before an agent runs, none taking a default
 //   confirmed   the maintainer's words that ask, for the reviewer of the harness, for another model than sonnet
 //               or an effort below high; a launch of one without his words is refused before an agent runs,
 //               and one with reviewer false is held to none of it
@@ -130,16 +141,24 @@ export const meta = {
 
 const a = args
 const agents = a.agents || {}
-const effort = agents.review?.effort || a.effort || 'high'
+const effort = agents.review?.effort || a.effort || a.row?.review?.effort
 const builder = { effort: (agents.build || {}).effort || 'medium', ...((agents.build || {}).model ? { model: agents.build.model } : {}) }
 const github = a.github || ''
 // the reviewer of the harness, which the repository's name tells, runs on the maintainer's profile
 const profiled = a.reviewer !== false && /\/harness$/.test(github)
-const model = agents.review?.model || a.model || (profiled ? 'sonnet' : 'opus')
+const model = agents.review?.model || a.model || a.row?.review?.model
+const given = (said) => typeof said === 'string' && said.trim()
+// a run that reads an issue's body alone launches neither a reviewer nor a writer
+const runs = a.reviewer !== false || !a.issues
+// a launch with no github is refused below, which implement.js asks for with no arguments
+if (github && runs && !(model && effort))
+  throw new Error('review-pr: no model and effort for the reviewer and the writer: launch this script by its scriptPath with args.kind, from whose row workflow-effort-guard.sh writes args.row, or name args.model and args.effort')
 const beyond = profiled && (!/sonnet/.test(model) || !/^(high|xhigh|max)$/.test(effort)) ? `its reviewer on ${model} at ${effort}` : ''
-if (beyond && !(typeof a.confirmed === 'string' && a.confirmed.trim()))
+if (beyond && !given(a.confirmed))
   throw new Error(`review-pr: a review of the harness runs its reviewer on sonnet at high; ${beyond} waits for the maintainer, whose words go in args.confirmed`)
 if (beyond) log(`the maintainer confirmed ${beyond}: ${a.confirmed}`)
+if (github && runs && /opus/.test(model) && !given(a.reason) && !given(a.confirmed))
+  throw new Error('review-pr: this launch runs its reviewer or its writer on opus and says no reason: args.reason says why the change needs it')
 // the harness's scripts, under the mount in the tree under review, or in repo's where a project's is
 const H = a.project ? `${a.repo}/${a.mount ? `${a.mount}/` : ''}` : a.mount ? `${a.mount}/` : ''
 const packetTool = a.packet || `${H}tools/review-packet.sh`
@@ -564,6 +583,12 @@ is the number on the last line it prints.
 
 const PROSE_OUT = { type: 'object', properties: { status: { type: 'integer' } }, required: ['status'] }
 
+// as PROSE, for whether the diff holds more than comments, headers and spacing; a fork's head is fetched by its SHA
+const CONTENT = `
+Run \`cd ${repo} && { git fetch -q origin; git fetch -q origin ${a.head}; bash ${H}tools/checks/functional.sh --content ${a.base} ${a.head}; echo $?; }\`
+and nothing else. Your answer's status is the number on the last line it prints.
+`
+
 const BUILD_OUT = {
   type: 'object',
   properties: {
@@ -604,6 +629,23 @@ const untraced = (a.defects || []).filter(d => !(typeof d.survives === 'string' 
 if (untraced.length)
   throw new Error(`review-pr: no survives says why the kernel outlives the defect of ${untraced.map(d => `${d.patch} in ${d.suite}`).join(', ')} (.agents/rules/tests.md)`)
 
+// the readers of a mechanical change run on sonnet and read once: one that touches code is known by its kind alone, and
+// a diff of comments, headers and spacing alone is one whatever the kind
+let mechanical = a.kind === 'mechanical'
+if ((!mechanical || /opus/.test(model)) && (a.reviewer !== false || typeof a.added !== 'string') && a.base && a.head && !a.issues) {
+  phase('Review')
+  const diff = await agent(CONTENT, {
+    label: `content:${a.pr || a.branch}`, phase: 'Review', agentType: 'Explore', model: 'haiku', effort: 'low', schema: PROSE_OUT,
+  })
+  const plain = diff?.status === 0
+  mechanical ||= plain
+  // functional.sh exits 1 where it names a file; any other answer than 0 or 1, or none, compared nothing
+  if (a.reviewer !== false && /opus/.test(model) && diff?.status !== 1 && !given(a.confirmed))
+    throw new Error(plain
+      ? 'review-pr: the diff changes comments, headers or spacing alone, which no reviewer reads on opus: launch it with args.kind mechanical'
+      : 'review-pr: tools/checks/functional.sh --content did not say what the diff changes, so no reviewer reads it on opus')
+}
+
 let reviewer = null, waits = false
 if (a.reviewer !== false) {
   phase('Review')
@@ -636,10 +678,11 @@ if (handed) {
   for (let n = 1; ; n++) {
     const answer = await agent(READ(title, text), {
       label: `read:${a.pr || a.branch}:${n}`, phase: 'Read', agentType: 'harness-body-reader', effort: 'high', schema: READ_OUT,
+      ...(mechanical ? { model: 'sonnet' } : {}),
     })
     read = { passed: answer?.verdict === 'pass', file: bodyFile, title, body: text, answer }
     // the writer reads a branch's change, which an issue has none of
-    if (read.passed || !answer || a.issues || n >= (a.reads || 3))
+    if (read.passed || !answer || a.issues || n >= (a.reads || (mechanical ? 1 : 3)))
       break
     const written = await agent(WRITE(tip, title, text, answer.problems), {
       label: `write:${a.pr || a.branch}:${n}`, phase: 'Read', effort, schema: WRITE_OUT, model,
@@ -671,7 +714,8 @@ if (ranged && !(prose?.status <= 1))
 else if (a.added || prose?.status === 1) {
   phase('Read')
   const answer = await agent(TEXTS(tip), {
-    label: `texts:${a.pr || a.branch}`, phase: 'Read', agentType: 'Explore', model: 'opus', effort: 'high', schema: TEXTS_OUT,
+    label: `texts:${a.pr || a.branch}`, phase: 'Read', agentType: 'Explore', model: mechanical ? 'sonnet' : 'opus', effort: 'high',
+    schema: TEXTS_OUT,
   })
   // a reader that died read nothing
   unclear = answer ? answer.texts.filter(t => !t.passes) : [{ where: 'every text', says: 'the reader died' }]

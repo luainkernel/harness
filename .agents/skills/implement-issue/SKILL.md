@@ -6,7 +6,7 @@ description: Implement an issue through agents, from the issue to a reviewed pul
 AGENTS.md is the authority; `implement.js` beside this card is the workflow that orders the work:
 
         Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/implement-issue/implement.js',
-              args: {issue: <N>, github: '<owner>/<name>', effort: '<effort>', scratch: '<absolute dir>',
+              args: {issue: <N>, github: '<owner>/<name>', kind: '<kind>', scratch: '<absolute dir>',
                      repo: '<checkout>', mount: '<mount>', notes: '<the session's words>',
                      machine: '<how this machine gets root and gh>'}})
 
@@ -38,30 +38,36 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   `complexity:` label, and `mechanism` nothing keeps the harness apart from the code or splits a change
   in two, as CONVENTIONS.md asks only of a project that keeps it. A project whose key names none, the
   harness's own checkout among them, passes none and keeps every convention.
-- A launch that names no profile takes the row of its change as `effort` and `agents`, the groomer's cell
-  where the launch runs one: a change to the harness takes the last row, whatever it holds, which
-  `implement.js` runs with no profile named, and a change of tests alone the first, whatever they test. Where
-  the project's `.agents/harness.conf` sets the key `agents`, a model and an effort, the launch leaves both out,
-  whatever the change, and runs on the key's; it names others only where the maintainer asks for them.
-  xhigh is what a launch names for one issue, and fable runs only where the maintainer asks for it, his
-  words in `confirmed` (`tools/checks/workflow-effort-guard.sh`):
+- A launch of `implement.js`, `review.js` or `post.js` names the kind of its change in `kind`, a row of the
+  table below. `tools/checks/workflow-effort-guard.sh` reads it and writes that row into the launch, and each
+  agent takes its model and effort from the row, none from a default. A change to the harness takes `harness`,
+  whatever it holds, its tests included; in any other project a change of tests alone takes `tests`, whatever
+  they test. Where the project's `.agents/harness.conf` sets the key `agents`, a model and an effort, the guard
+  writes them in place of the row's. Beyond naming a groomer in `agents.groom`, a launch names `model`, `effort`
+  or `agents` only where the maintainer asks for another model or effort than those, or for xhigh on one issue.
+  Fable runs only where he asks for it, his words in `confirmed`:
 
-  | The change | groom, only for a design nobody settled | implement | review |
-  |---|---|---|---|
-  | tests alone | sonnet, high | sonnet, high | sonnet, high |
-  | mechanical, a fixup and added specs too: a rule settles each edit and nothing behaves otherwise | none | sonnet, high | sonnet, high |
-  | the design is settled, and a prototype of its core ran and was measured | none | sonnet, high | opus, high |
-  | any other | opus, high | opus, medium | opus, high |
-  | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
+  | kind | The change | groom, only for a design nobody settled | implement | review |
+  |---|---|---|---|---|
+  | `tests` | tests alone | sonnet, high | sonnet, high | sonnet, high |
+  | `mechanical` | a rule settles each edit and nothing behaves otherwise, a fixup of that sort included | none | sonnet, high | sonnet, high |
+  | `prototyped` | the design is settled, and a prototype of its core ran and was measured | none | sonnet, high | opus, high |
+  | `design` | any other | opus, high | opus, medium | opus, high |
+  | `harness` | the harness | none | sonnet, high | sonnet, high, only for what `gh_proved` holds, below |
 
+- A launch that runs an agent on opus says why in `reason`, which the guard shows the maintainer beside the
+  model before it starts, and the script refuses one that gives neither it nor `confirmed`.
+- On a `mechanical` change, and on a diff that `tools/checks/functional.sh --content` finds to change comments,
+  headers and spacing alone, whatever kind its launch names, `review.js` reads the title and the body once and
+  its readers run on sonnet, and on such a diff it refuses a reviewer on opus.
 - Tests that stand on their own, a new suite, several scenarios or the coverage of code that works already,
   are a sub-issue of the issue that needs them, launched on the first row once the code's branch is pushed,
   with that branch as `base`. The sub-issue names each behaviour the tests hold, and the run proves each test
   on its defect planted. The case that proves a change is written with the change, by its implementer.
 - An issue of the harness that needs a design, a contract no case pins or more than one mechanism is a
   candidate for opus, which the maintainer confirms and `confirmed` carries.
-- `review.js` holds the reviewer of the harness to that row, launched by itself too: another model than
-  sonnet, or an effort below high, waits for his words in `confirmed`.
+- `review.js` holds the reviewer of the harness to the `harness` row, launched by itself too: another model
+  than sonnet, or an effort below high, waits for his words in `confirmed`.
 - An issue of the harness launched whole, `inline: false`, names in `build` the run of its own checks, each step
   `.github/workflows/checks.yml` runs over the branch against its base, and `tools/checks/cases.sh` over the
   cases files of the guards it changes alone, so the run carries a mechanical proof, and with no groomer unless the issue carries a design
@@ -83,12 +89,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   of the maintainer's, a passage of the issue or a document. `implement.js` refuses one with neither before an
   agent runs, and the session corrects it and launches again, with no question to the maintainer.
 - An issue whose parts fall on two rows is a launch a part, the mechanical one first and the other with its branch
-  as `base`: one run has one implementer, so the whole issue on opus moves files on opus. A launch outside the
-  harness whose implementer is not on sonnet says in `mechanical` which part a rule settles and the launch that
-  takes it, or why the issue has none, and `implement.js` refuses one that does not.
-- A launch of the prototyped row names its prototype in `prototype`, `{file, measured, leaves_out}`, as a
-  groomer that wrote one answers it. Outside the harness, `implement.js` refuses an implementer on sonnet beside a
-  reviewer on another model that names none, and `workflow-effort-guard.sh` a `file` that does not exist.
+  as `base`: one run has one implementer, so the whole issue on opus moves files on opus.
+- A `prototyped` launch names its prototype in `prototype`, `{file, measured, leaves_out}`, as a groomer that
+  wrote one answers it: `implement.js` refuses one that names none, and `workflow-effort-guard.sh` a `file`
+  that does not exist.
 - A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run, as do a new
   name for a script that no words of the maintainer ask for and a consumer whose code it did not read. The session
   brings a `reshape`, or such a stop, with its merit first and, among the options, the shape that changes nothing

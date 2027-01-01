@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # tool: Workflow
 pass	return await agent('x', {model: 'sonnet', effort: 'low'})
@@ -13,8 +13,8 @@ pass	{"script":"return await workflow({scriptPath: '/h/.agents/skills/review-pr/
 block	{"scriptPath":"wrapper.js"}
 block	{"script":"return await workflow({scriptPath: args.scriptPath}, args) // review-pr/review.js","args":{"scriptPath":"review-pr/review.js"}}
 pass	{"scriptPath":"wrapper.js","args":{"github":"o/r","repo":"/h","replaces":"smallest"}}
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r"}}
-pass	{"scriptPath":"review-pr/review.js","args":{"pr":7}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r"}}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7}}
 # a launch by name hands the hook no script, and a file the args name is no script
 pass	{"name":"review-pr","args":{"pr":7}}
 pass	{"script":"return args.files","args":{"files":[".agents/skills/review-pr/review.js"]}}
@@ -25,39 +25,73 @@ pass	{"script":"return args.files","args":{"files":[".agents/skills/review-pr/re
 # gh repos/o/r/issues/2: other
 # gh repos/o/r/issues/3: other\nLneto
 # gh repos/o/r/issues/4: \n
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":1}}
-block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":2}}
-block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":2,"assigned":" "}}
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":2,"assigned":"pode implementar a 2"}}
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":3}}
-block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":4}}
-block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":4,"assigned":"pode implementar a 4"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":1}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":2}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":2,"assigned":" "}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":2,"assigned":"pode implementar a 2"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":3}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":4}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":4,"assigned":"pode implementar a 4"}}
 # one GitHub does not answer passes, and a review of the issue's pull request launches nothing on it
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","issue":5}}
-pass	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","issue":2}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","issue":5}}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","github":"o/r","issue":2}}
 # a launch that names fable as a model, in its args, an object or a string of JSON, or in its script, is blocked
 # unless args.confirmed carries the maintainer's words, and one that names it only in a prompt or in the notes
 # passes (luainkernel/harness#1146)
-block	{"scriptPath":"review-pr/review.js","args":{"pr":7,"agents":{"review":{"model":"fable","effort":"high"}}}}
-block	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"claude-fable-5-2","confirmed":" "}}
-block	{"scriptPath":"review-pr/review.js","args":"{\"pr\":7,\"model\":\"fable\"}"}
+block	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"agents":{"review":{"model":"fable","effort":"high"}}}}
+block	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"claude-fable-5-2","confirmed":" "}}
+block	{"scriptPath":"review-pr/review.js","args":"{\"kind\":\"design\",\"pr\":7,\"model\":\"fable\"}"}
 block	return await agent('x', {model: 'fable', effort: 'high'})
-pass	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"fable","confirmed":"pode rodar essa em fable"}}
-pass	{"scriptPath":"review-pr/review.js","args":"{\"pr\":7,\"model\":\"fable\",\"confirmed\":\"pode rodar essa em fable\"}"}
-pass	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"opus","notes":"the model: fable is gone"}}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"fable","confirmed":"pode rodar essa em fable"}}
+rewrite	{"scriptPath":"review-pr/review.js","args":"{\"kind\":\"design\",\"pr\":7,\"model\":\"fable\",\"confirmed\":\"pode rodar essa em fable\"}"}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"opus","notes":"the model: fable is gone"}}
 pass	return await agent('no agent runs on fable', {model: 'opus', effort: 'high'})
 # the args of an issue's launch are read in a string of JSON too
-block	{"scriptPath":"implement-issue/implement.js","args":"{\"github\":\"o/r\",\"issue\":2}"}
+block	{"scriptPath":"implement-issue/implement.js","args":"{\"kind\":\"design\",\"github\":\"o/r\",\"issue\":2}"}
 # a launch's prototype is a file that exists, named by its absolute path (luainkernel/harness#1253)
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"/dev/null"}}}
-block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"/nonexistent/prototype"}}}
-block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","prototype":{"file":"."}}}
-# held is a project whose .agents/harness.conf says agents=sonnet high: a launch on it that names no model or no
-# effort is handed the key's, and one that names both runs as it says, on opus too (luainkernel/harness#1301)
-rewrite	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held"}}
-rewrite	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","repo":"held"}}
-rewrite	{"scriptPath":"implement-issue/implement.js","args":"{\"github\":\"o/r\",\"repo\":\"held\"}"}
-rewrite	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"opus"}}
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"held","model":"opus","effort":"high"}}
-pass	{"scriptPath":"review-pr/review.js","args":{"github":"o/r","repo":"held","model":"sonnet","effort":"medium"}}
-pass	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r","repo":"review-pr"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"prototyped","github":"o/r","prototype":{"file":"/dev/null"}}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"prototyped","github":"o/r","prototype":{"file":"/nonexistent/prototype"}}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"prototyped","github":"o/r","prototype":{"file":"."}}}
+# held is a project whose .agents/harness.conf says agents=sonnet high: a launch on it takes the key's model and effort
+# in each cell of its kind's row, the groomer's among them, and one that names a model or an effort keeps it in its args,
+# which the script reads over the row, on opus too (luainkernel/harness#1301)
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","repo":"held"}}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","github":"o/r","repo":"held"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":"{\"kind\":\"design\",\"github\":\"o/r\",\"repo\":\"held\"}"}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","repo":"held","model":"opus"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","repo":"held","model":"opus","effort":"high"}}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","github":"o/r","repo":"held","model":"sonnet","effort":"medium"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","repo":"review-pr"}}
+# the row of a project's key, with nothing left to write
+pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","repo":"held","row":{"groom":{"model":"sonnet","effort":"high"},"implement":{"model":"sonnet","effort":"high"},"review":{"model":"sonnet","effort":"high"}}}}
+# a launch of implement.js, review.js or post.js by scriptPath names the kind of its change, and the guard writes into it
+# the row of that kind in the table of .agents/skills/implement-issue/SKILL.md: a launch with no kind of the table is
+# blocked, and one that holds the row of its kind already has nothing left to write
+block	{"scriptPath":"implement-issue/implement.js","args":{"github":"o/r"}}
+block	{"scriptPath":"review-pr/review.js","args":{"pr":7}}
+block	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"sonnet","effort":"high"}}
+block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"kind","github":"o/r"}}
+block	{"scriptPath":"pr-prep/post.js","args":{"kind":"refactor","github":"o/r"}}
+rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"tests","github":"o/r"}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"tests","github":"o/r","row":{"groom":{"model":"sonnet","effort":"high"},"implement":{"model":"sonnet","effort":"high"},"review":{"model":"sonnet","effort":"high"}}}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"mechanical","github":"o/r","row":{"implement":{"model":"sonnet","effort":"high"},"review":{"model":"sonnet","effort":"high"}}}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"prototyped","github":"o/r","row":{"implement":{"model":"sonnet","effort":"high"},"review":{"model":"opus","effort":"high"}}}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"design","github":"o/r","row":{"groom":{"model":"opus","effort":"high"},"implement":{"model":"opus","effort":"medium"},"review":{"model":"opus","effort":"high"}}}}
+pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"harness","github":"o/harness","row":{"implement":{"model":"sonnet","effort":"high"},"review":{"model":"sonnet","effort":"high"}}}}
+# a row the launch wrote itself is replaced by its kind's
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"mechanical","pr":7,"row":{"review":{"model":"opus","effort":"high"}}}}
+# a review that reads an issue's body alone and a launch of post.js pass with no kind, and post.js that names one has its
+# row written
+pass	{"scriptPath":"review-pr/review.js","args":{"reviewer":false,"build":false,"body":"x","issues":"doc/issues.md"}}
+pass	{"scriptPath":"pr-prep/post.js","args":{"github":"o/r"}}
+rewrite	{"scriptPath":"pr-prep/post.js","args":{"kind":"tests","github":"o/r"}}
+# the copy Claude Code keeps of a run's script, which a resume launches, is the same workflow
+rewrite	{"scriptPath":"review-pr-wf_1.js","args":{"kind":"mechanical","pr":7,"github":"o/r"}}
+block	{"scriptPath":"review-pr-wf_1.js","args":{"pr":7,"github":"o/r"}}
+rewrite	{"scriptPath":"implement-issue-wf_1.js","args":{"kind":"tests","github":"o/r"}}
+# a script that nests implement.js or review.js on opus is blocked, since the maintainer is shown no model of it before it
+# starts, and one that nests it on sonnet passes
+block	{"scriptPath":"opus-wrapper.js","args":{"github":"o/r"}}
+block	{"scriptPath":"wrapper.js","args":{"github":"o/r","model":"opus"}}
+block	return await workflow({scriptPath: '/h/.agents/skills/implement-issue/implement.js'}, {model: 'claude-opus-5-6', effort: 'high'})
+pass	{"script":"return await workflow({scriptPath: '/h/.agents/skills/review-pr/review.js'}, {github: 'o/r', model: 'sonnet', effort: 'high'})","args":{"github":"o/r"}}

@@ -107,9 +107,9 @@
 #              place of, by the word each opens with in the pr-prep skill's issues.md: solution (solution.sh,
 #              under the key of the repository the body is written to), scope, links and evidence, which the
 #              reader of an issue body is told
-#   agents     the model and the effort a launch of implement.js or review.js on the project takes where it names
-#              none, split at a blank, as sonnet high (workflow-effort-guard.sh); none leaves them to the
-#              implement-issue skill's table
+#   agents     the model and the effort a launch of implement.js, review.js or post.js on the project takes in
+#              place of those of its kind's row, split at a blank, as sonnet high (workflow-effort-guard.sh), where
+#              it names no other; none leaves them to the implement-issue skill's table
 #   omits      what the project leaves out of its mounts, each by name: a rule of the harness, or of a layer over
 #              it, that it does not link under .claude/rules, by its file name, and a skill under .claude/skills,
 #              by its directory, as c.md and review-pr, and an agent under .claude/agents, by its file name,

@@ -1,19 +1,25 @@
 /*
-* SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
 // Runs implement.js, land.js, review.js, post.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
+const { spawnSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const answers = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const skills = path.join(__dirname, '..', '.agents', 'skills')
+// the row a launch holds where its case does not pass it through workflow-effort-guard.sh, which writes it from the table
+// of .agents/skills/implement-issue/SKILL.md
+const row = { groom: { model: 'opus', effort: 'high' }, implement: { model: 'opus', effort: 'medium' },
+  review: { model: 'opus', effort: 'high' } }
+const kinded = { kind: 'design', reason: 'r', row }
 // each workflow's script and what a launch of it names beyond github, scratch and repo
 const workflows = {
-  implement: ['implement-issue/implement.js', { issue: 1, effort: 'low', settled: 's', mechanical: 'none' }],
+  implement: ['implement-issue/implement.js', { issue: 1, settled: 's', ...kinded }],
   land: ['implement-issue/land.js', { pr: 1, permission: 'p' }],
-  review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0' }],
+  review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0', ...kinded }],
   post: ['pr-prep/post.js', {}],
   'new-files': ['../../tools/new-files.js', { checkout: '/repo', mount: 'harness', files: [{ blob: 'b1', path: 'tools/a.sh' }] }],
 }
@@ -22,7 +28,7 @@ const [script, named] = workflows[answers.workflow || 'implement']
 const compile = file => new (Object.getPrototypeOf(async function () {}).constructor)(
   'args', 'agent', 'workflow', 'log', 'phase', 'parallel', fs.readFileSync(file, 'utf8').replace(/^export /m, ''))
 const run = compile(path.join(skills, script))
-const args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...named, ...answers.args }
+let args = { github: 'owner/name', scratch: '/scratch', repo: '/repo', ...named, ...answers.args }
 // what the run hands an agent, its prompt, or a nested review, its arguments as JSON, lacks of the strings
 // prompted lists under the first word of the agent's label or under review
 const lacking = []
@@ -47,7 +53,8 @@ const agent = async (prompt, options) => {
   // throws maps such a word to the message the agent's run throws with
   if ((answers.throws || {})[word])
     throw new Error(answers.throws[word])
-  return answers[word] ?? null
+  // a review's agent that reads whether the diff holds more than comments says it does, unless the case answers for it
+  return 'content' === word && !(word in answers) ? { status: 1 } : answers[word] ?? null
 }
 // a list answers one nested review a call, in order
 const reviews = [].concat(answers.review ?? null)
@@ -71,9 +78,24 @@ const workflow = async (options, reviewArgs) => {
     throw new Error(review)
   return review
 }
+// the launch as workflow-effort-guard.sh hands it to the script, or what it refuses it with
+const guarded = () => {
+  const launch = { tool_input: { scriptPath: path.join(skills, script), args } }
+  const hook = spawnSync('bash', [path.join(__dirname, 'checks', 'workflow-effort-guard.sh')], { input: JSON.stringify(launch) })
+  if (hook.status)
+    throw new Error(hook.stderr.toString().trim())
+  const out = JSON.parse(hook.stdout.toString() || '{}')
+  prompted('guard', out.systemMessage || '')
+  args = out.hookSpecificOutput?.updatedInput?.args || args
+}
 // a run that throws, a launch the script refuses among them, has its message for its why
 const parallel = thunks => Promise.all(thunks.map(thunk => thunk()))
-run(args, agent, workflow, () => {}, () => {}, parallel).catch(e => ({ why: e.message })).then(result => {
+const launch = async () => {
+  if (answers.guard)
+    guarded()
+  return run(args, agent, workflow, () => {}, () => {}, parallel)
+}
+launch().catch(e => ({ why: e.message })).then(result => {
   const why = result.why || '', want = answers.why || ''
   if (want ? !why.startsWith(want) : why) {
     console.log(why || 'no why')

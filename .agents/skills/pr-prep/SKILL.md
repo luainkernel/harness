@@ -29,7 +29,7 @@ On top of it:
 
         Workflow({scriptPath: '<checkout>/<mount>/.agents/skills/pr-prep/post.js',
               args: {github: '<owner>/<name>', scratch: '<absolute dir>', repo: '<checkout>', mount: '<mount>',
-                     replaces: '<the replaces key>', issues: '<the issues key>',
+                     kind: '<the kind of the change>', replaces: '<the replaces key>', issues: '<the issues key>',
                      machine: '<how this machine authenticates gh>',
                      writes: [{action: 'pull', title: '<title>', body: '<text>', branch: '<branch>', head: '<sha>'},
                               {action: 'create', title: '<title>', body: '<text>', severity: '<level>'}]}})
@@ -39,6 +39,9 @@ On top of it:
   session passes those alone again. The hand-back carries the reader's restatement, in `read`, and the branch
   takes each rewrite `unclear` returns, an empty one removing the comment.
 
+  This launch and the next name the kind of the change in `kind`, a row of the table of the implement-issue skill,
+  and `reason` where the review of that row runs on opus; the body of an issue takes neither.
+
 - A body the session edits is read first by the same reader, the `harness-body-reader` agent, which
   `review.js` runs with neither phase:
 
@@ -46,7 +49,7 @@ On top of it:
               args: {pr: <N, or 0 before it opens>, branch: '<branch>', head: '<sha>', base: '<sha>',
                      scratch: '<absolute dir>', repo: '<checkout>', mount: '<mount>',
                      github: '<owner>/<name>', body: '<the text>', title: '<the title>',
-                     replaces: '<the replaces key>', reviewer: false, build: false}})
+                     kind: '<the kind of the change>', replaces: '<the replaces key>', reviewer: false, build: false}})
 
   Post `read.file` once `read.passed`, under the title `read.title` holds; the hand-back carries the
   reader's restatement of the title and of the body.

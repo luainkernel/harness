@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Whether a reader with none of a change's history passed a pull request body, or an issue body.
@@ -27,8 +27,9 @@
 # gives the verdict, the title where it has one, the source and, for an issue, the file of its rules. A change to
 # harness-body-reader.md or to the pr-prep skill runs them again before it merges, each through review.js as the
 # pr-prep skill runs it, with body the text under the front matter, title its title, issues the file it names, repo a
-# checkout of the change, reads 1, so that no writer rewrites a body the case fails, and branch a name that says
-# neither the case's number nor its verdict, since the reader's prompt carries it. A verdict that differs is the
+# checkout of the change, reads 1, so that no writer rewrites a body the case fails, kind tests, whose readers run
+# on their own models, and branch a name that says neither the case's number nor its verdict, since the reader's
+# prompt carries it. A verdict that differs is the
 # change's to fix. The agent is the definition the session's checkout links under .claude/agents, so run the cases
 # of a change to it from a session started in a worktree of the project whose mount is at the change, and do not move
 # the mount of the checkout that sessions start in, which would hand each of them a reader no review passed.

@@ -1,5 +1,5 @@
 /*
-* SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
@@ -34,6 +34,8 @@
 //   issues    the issues key of the project's .agents/harness.conf, where it names one: the body of a create is
 //             then read
 //   replaces, rules  as review.js takes them
+//   kind, row, reason, confirmed  as review.js takes them, which the reader of a pull request's title and body runs
+//             on, workflow-effort-guard.sh writing row from kind
 //   agents    {github: {model, effort}} of the agent that posts
 //
 // It returns posted, each write with the number it landed on; writes, each that did not land, or landed in part,
@@ -124,6 +126,7 @@ const readFirst = async (write, index) => {
         : { branch: `issue-${index}-${write.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`, issues: a.issues }),
       pr: 0, title: write.title, body: write.body, reviewer: false, build: false, github: write.repo || a.github,
       scratch: a.scratch, repo: a.repo, mount: a.mount, project: a.project, replaces: a.replaces, rules: a.rules,
+      kind: a.kind, row: a.row, reason: a.reason, confirmed: a.confirmed,
     })
   } catch (e) {
     refusal = `the reader did not run: ${e.message}`
