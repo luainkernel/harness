@@ -46,7 +46,8 @@
 # assistant's text.
 # What a Bash call printed is a row that opens with `result: ` under `# event: PostToolUse`, the stdout
 # of its tool_response, and one that opens with `failed: ` under `# event: PostToolUseFailure`, its
-# error; the verdict `redact` is that of a hook that replaces that stdout with another.
+# error; the verdict `redact` is that of a hook that replaces that stdout with another and adds a context,
+# the other being the third column of the row where it has one.
 # A turn with a line that cannot be read, a `call: ` that holds no JSON or a `result: ` with no call
 # above it, a row under PostToolUseFailure that does not open with `failed: ` and one under PostToolUse
 # that does are wrong verdicts that say so, and the hook does not run.
@@ -386,7 +387,8 @@ for cases in "$@"; do
 			*:0) got=silent
 				[ -z "$out" ] || { got=inject; printf '%s' "$out" | jq -e '.decision == "block"' > /dev/null 2>&1 && got=block; }
 				[ -n "$out" ] && [ "$event:$form" = PostToolUse:printed ] && printf '%s' "$out" | jq -e --arg printed "$sent" \
-					'.hookSpecificOutput.updatedToolOutput.stdout | strings | . != $printed' > /dev/null 2>&1 && got=redact ;;
+					--arg left "$description" '.hookSpecificOutput | .additionalContext != null and (.updatedToolOutput.stdout |
+					strings | . != $printed and ($left == "" or . == $left))' > /dev/null 2>&1 && got=redact ;;
 			*) got="status $rc" ;;
 		esac
 		total=$((total + 1))
