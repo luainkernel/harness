@@ -1,11 +1,12 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 
 $ prs-render.sh 
+prs-render: no session lists example/one#8: the one that opened it adds it to its prs-items.txt
 exit 0
 PRs para a sua revisão, lidas do GitHub em <now>
 Repositórios: example/one, example/two
-2 para ler agora, 6 que ainda não, 2 aprovadas à espera, 1 de outras pessoas
+2 para ler agora, 5 que ainda não, 2 aprovadas à espera
 Para aprovar: "example/one#1 aprovado"
 
 ====================================================================================================
@@ -36,22 +37,17 @@ AINDA NÃO: o motivo está em cada uma
     ainda não: CI falhou
     https://github.com/example/one/pull/3
 
- 5) example/one#4 the change of 4
-    +4 -1 · head 4abc00000
-    ainda não: sem revisão de agente (falta o rótulo workflow-reviewed)
-    https://github.com/example/one/pull/4
-
- 6) example/one#5 the change of 5
+ 5) example/one#5 the change of 5
     +5 -1 · head 5abc00000
     ainda não: em espera; conflita com a base
     https://github.com/example/one/pull/5
 
- 7) example/one#7 the change of 7
+ 6) example/one#7 the change of 7
     +7 -1 · head 7abc00000 · sobre example/one#3
     ainda não: espera example/one#3
     https://github.com/example/one/pull/7
 
- 8) example/two#1 the change of 1
+ 7) example/two#1 the change of 1
     +1 -1 · head 1abc00000
     ainda não: rascunho; CI rodando; sem revisão de agente (falta o rótulo workflow-reviewed)
     https://github.com/example/two/pull/1
@@ -66,34 +62,26 @@ JÁ APROVADAS POR VOCÊ: não precisa reler
 - example/two#4 the change of 4: sem revisão de agente (falta o rótulo workflow-reviewed)
   https://github.com/example/two/pull/4
 
-====================================================================================================
-DE OUTRAS PESSOAS
-====================================================================================================
-
-- example/two#2 other, rascunho: the change of 2
-  https://github.com/example/two/pull/2
-
 --- prs.state
 <now>
 now	example/one#1	
 now	example/one#2	
 held	example/two#3	a base já entrou e ela continua sobre ela
 held	example/one#3	CI falhou
-held	example/one#4	sem revisão de agente (falta o rótulo workflow-reviewed)
 held	example/one#5	em espera; conflita com a base
 held	example/one#7	espera example/one#3
 held	example/two#1	rascunho; CI rodando; sem revisão de agente (falta o rótulo workflow-reviewed)
 approved	example/one#6	
 approved	example/two#4	
-other	example/two#2	
 $ pr-status.sh --ready 1 2 3 4 5 6 7
 PR     BRANCH                     BASE                     COMM  FIXUPS  SIZE        CI        LABELS
 #1     b1                         master                   1     0       +1/-1       skipped,success workflow-reviewed
 $ prs-render.sh 
+prs-render: no session lists example/one#8: the one that opened it adds it to its prs-items.txt
 exit 0
 PRs para a sua revisão, lidas do GitHub em <now>
 Repositórios: example/one, example/two
-0 para ler agora, 7 que ainda não, 2 aprovadas à espera, 1 de outras pessoas
+0 para ler agora, 6 que ainda não, 2 aprovadas à espera
 Nada para você agora.
 
 ====================================================================================================
@@ -123,22 +111,17 @@ AINDA NÃO: o motivo está em cada uma
     ainda não: CI falhou
     https://github.com/example/one/pull/3
 
- 4) example/one#4 the change of 4
-    +4 -1 · head 4abc00000
-    ainda não: sem revisão de agente (falta o rótulo workflow-reviewed)
-    https://github.com/example/one/pull/4
-
- 5) example/one#5 the change of 5
+ 4) example/one#5 the change of 5
     +5 -1 · head 5abc00000
     ainda não: em espera; conflita com a base
     https://github.com/example/one/pull/5
 
- 6) example/one#7 the change of 7
+ 5) example/one#7 the change of 7
     +7 -1 · head 7abc00000 · sobre example/one#3
     ainda não: espera example/one#3
     https://github.com/example/one/pull/7
 
- 7) example/two#1 the change of 1
+ 6) example/two#1 the change of 1
     +1 -1 · head 1abc00000
     ainda não: rascunho; CI rodando; sem revisão de agente (falta o rótulo workflow-reviewed)
     https://github.com/example/two/pull/1
@@ -153,30 +136,22 @@ JÁ APROVADAS POR VOCÊ: não precisa reler
 - example/two#4 the change of 4: sem revisão de agente (falta o rótulo workflow-reviewed)
   https://github.com/example/two/pull/4
 
-====================================================================================================
-DE OUTRAS PESSOAS
-====================================================================================================
-
-- example/two#2 other, rascunho: the change of 2
-  https://github.com/example/two/pull/2
-
 --- prs.state
 <now>
 held	example/two#3	a base já entrou e ela continua sobre ela
 held	example/one#2	rascunho; a base já entrou e ela continua sobre ela
 held	example/one#3	CI falhou
-held	example/one#4	sem revisão de agente (falta o rótulo workflow-reviewed)
 held	example/one#5	em espera; conflita com a base
 held	example/one#7	espera example/one#3
 held	example/two#1	rascunho; CI rodando; sem revisão de agente (falta o rótulo workflow-reviewed)
 approved	example/one#6	
 approved	example/two#4	
-other	example/two#2	
 $ HARNESS_LANG=en prs-render.sh 
+prs-render: no session lists example/one#8: the one that opened it adds it to its prs-items.txt
 exit 0
 Pull requests for your review, read from GitHub on <now>
 Repositories: example/one, example/two
-0 to read now, 7 not yet, 2 approved and waiting, 1 of other people
+0 to read now, 6 not yet, 2 approved and waiting
 Nothing for you now.
 
 ====================================================================================================
@@ -206,22 +181,17 @@ NOT YET: each says why
     not yet: CI failed
     https://github.com/example/one/pull/3
 
- 4) example/one#4 the change of 4
-    +4 -1 · head 4abc00000
-    not yet: no agent review (lacks the label workflow-reviewed)
-    https://github.com/example/one/pull/4
-
- 5) example/one#5 the change of 5
+ 4) example/one#5 the change of 5
     +5 -1 · head 5abc00000
     not yet: on hold; conflicts with its base
     https://github.com/example/one/pull/5
 
- 6) example/one#7 the change of 7
+ 5) example/one#7 the change of 7
     +7 -1 · head 7abc00000 · on example/one#3
     not yet: waits for example/one#3
     https://github.com/example/one/pull/7
 
- 7) example/two#1 the change of 1
+ 6) example/two#1 the change of 1
     +1 -1 · head 1abc00000
     not yet: draft; CI running; no agent review (lacks the label workflow-reviewed)
     https://github.com/example/two/pull/1
@@ -236,25 +206,16 @@ APPROVED BY YOU: nothing to read again
 - example/two#4 the change of 4: no agent review (lacks the label workflow-reviewed)
   https://github.com/example/two/pull/4
 
-====================================================================================================
-OF OTHER PEOPLE
-====================================================================================================
-
-- example/two#2 other, draft: the change of 2
-  https://github.com/example/two/pull/2
-
 --- prs.state
 <now>
 held	example/two#3	its base merged and it still sits on it
 held	example/one#2	draft; its base merged and it still sits on it
 held	example/one#3	CI failed
-held	example/one#4	no agent review (lacks the label workflow-reviewed)
 held	example/one#5	on hold; conflicts with its base
 held	example/one#7	waits for example/one#3
 held	example/two#1	draft; CI running; no agent review (lacks the label workflow-reviewed)
 approved	example/one#6	
 approved	example/two#4	
-other	example/two#2	
 $ prs-render.sh refused
 jq: error (at <unknown>): prs-items.txt: neither an item, <owner>/<repo>#<N>, nor indented under one: um texto solto
 prs-render: the list could not be laid out; nothing written

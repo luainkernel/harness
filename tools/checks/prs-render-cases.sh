@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs tools/prs-render.sh over a checkout this writes, of the repository example/one with example/two in its
@@ -92,18 +92,28 @@ pull example/two 1 '{labels: [], draft: true}' null
 pull example/two 2 '{user: {login: "other"}, draft: true}' '"success"'
 pull example/two 3 '{base: {ref: "b9"}}' '"success"'
 pull example/two 4 '{labels: [{name: "maintainer-approved"}]}' '"success"'
+pull example/one 8 '{}' '"success"'
 base example/one 1 null
 base example/one 3 null
 base example/two 9 '"2026-01-01T00:00:00Z"'
-listed example/one 1 2 3 4 5 6 7
+listed example/one 1 2 3 4 5 6 7 8
 listed example/two 1 2 3 4
 
+mkdir "$scratch/session-two"
+echo 'Example/One#4 de outra sessão' > "$scratch/session-two/prs-items.txt"
 cat > "$scratch/session/prs-items.txt" << 'ITEMS'
 # in the order he reads them
 example/two#3 a base que já entrou
 example/one#2 o segundo, sobre o primeiro
   muda um nome de opção, veja o README antes de ler, que é longo o bastante para que a linha quebre em duas
 example/one#1 o primeiro
+example/one#3
+example/one#5
+example/one#6
+example/one#7
+example/two#1
+example/two#2 de outra conta
+example/two#4
 ITEMS
 
 # what a run prints and its exit, and the files it leaves where <label> is empty; a <label> names a run that writes none
@@ -124,11 +134,10 @@ run() {
 	# one merges, and leaves the list with no edit of the items; the one stacked on it sits on a merged base
 	pull example/one 1 '{state: "closed", merged_at: "2026-01-02T00:00:00Z"}' '"success"'
 	base example/one 1 '"2026-01-02T00:00:00Z"'
-	listed example/one 2 3 4 5 6 7
+	listed example/one 2 3 4 5 6 7 8
 	run ""
 	HARNESS_LANG=en run ""
 	cp "$scratch/session/prs.txt" "$scratch/kept"
-	echo 'example/one#3' >> "$scratch/session/prs-items.txt"
 	echo 'um texto solto' >> "$scratch/session/prs-items.txt"
 	run refused
 	cmp -s "$scratch/kept" "$scratch/session/prs.txt" && echo "prs.txt: as before"

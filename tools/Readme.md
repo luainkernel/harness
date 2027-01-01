@@ -155,11 +155,11 @@ GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
 
 ## prs-render.sh
 
-Writes the list of the pull requests that wait on the maintainer, `prs.txt` in the directory of the
-session, from GitHub at each run, over the checkout's repository, the harness's, those of a workspace's
-projects and those of the `repos` key: what can be read now, what cannot yet and why, what he approved
-and waits, and those of other accounts. The session writes only `prs-items.txt` beside it, the order to
-read them in, a title and what he should know, and `tools/checks/prs-reply.sh` holds a reply to the list.
+Writes the list of the session's pull requests that wait on the maintainer, `prs.txt` in its directory,
+from GitHub at each run: what can be read now, what cannot yet and why, and what he approved and waits. The
+session writes only `prs-items.txt` beside it, which names its pull requests, in the order to read them, with
+a title and what he should know. A run prints on stderr each open pull request of the account that no session's
+`prs-items.txt` names, for the session that opened it to add. `tools/checks/prs-reply.sh` holds a reply to the list.
 `tools/checks/prs-render-cases.sh` holds what it prints and writes to the file it was proved on.
 
 ```sh
