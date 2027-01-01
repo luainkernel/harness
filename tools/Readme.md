@@ -238,6 +238,16 @@ seconds apart, so a CI job outlasts a mirror or a download that stops answering 
 bash tools/retry.sh 5 90 sudo apt-get install -yq sparse
 ```
 
+## security-box.sh
+
+Runs a command from the root of a checkout with no network, no credential and nothing of the host to write, as a
+security review runs the code of the change it judges. It needs `bubblewrap`, and a host that allows it a user
+namespace, and runs nothing where either lacks.
+
+```sh
+bash tools/security-box.sh <checkout> bash tools/checks/cases.sh <file.cases>
+```
+
 ## settings.sh
 
 Writes the hooks of a project's `.claude/settings.json` from the headers of the scripts under its

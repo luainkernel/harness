@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2027 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory security-box.fixture.sh builds, where a script of the repository prints what it reached
+# args
+# the checkout and its history are read, a worktree's and its submodule's too, and /tmp is written
+named	main bash read.sh file
+named	tree git log --oneline
+named	tree git -C sub log --oneline
+named	tree bash write.sh /tmp/file
+# nothing else of the host is, nor the checkout or its git directory written
+silent	tree bash read.sh ../given/file
+silent	tree bash read.sh /var/lib/dpkg/status
+silent	tree bash write.sh file
+silent	tree bash write.sh ../main/.git/file
+# a directory given is read and not written
+named	--with given tree bash read.sh ../given/file
+silent	--with given tree bash write.sh ../given/file
+# no credential of a configuration, of the git directory or of the environment, no other process and no network
+silent	main bash token.sh
+silent	tree bash token.sh
+silent	tree bash remote.sh
+# env: GH_TOKEN=secret
+silent	tree bash environment.sh
+# env:
+silent	tree bash processes.sh
+silent	tree bash network.sh
+# the command's status, and a refusal where there is no command, no checkout or no box
+status 7	tree bash -c exit${IFS}7
+status 2	tree
+status 2	given true
+# env: PATH=nobox:/usr/bin:/bin
+status 2	main bash read.sh file
+# env:
