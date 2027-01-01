@@ -1,0 +1,152 @@
+# SPDX-FileCopyrightText: (c) 2027 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# The mistake: work a session writes again as an inline workflow at each turn, which nothing says to save. Each case
+# has a state of its own, seeded by the fixture, and the wrapper beside this file reads the context against WANT.
+# event: PostToolUse
+# tool: Workflow
+
+# a launch below every limit, and one that reaches a limit
+# env:
+# env: XDG_STATE_HOME=../s/first
+# cwd: proj
+silent	export const meta = {name: 'probe', description: ''}	a first launch of a function
+# env:
+# env: XDG_STATE_HOME=../s/second
+# env: WANT=^workflow-repeats: launch 2 in acme/proj of an inline workflow of the function "probe", counted on this machine in: acme/proj\. Before writing it again, look for a saved script, make target or CI job that does the work\. The rule: \.agents/skills/implement-issue/SKILL\.md, \*Launching agents\*\.$
+inject	export const meta = {name: 'probe', description: ''}	the second of a function in one repository asks for a saved script
+# env:
+# env: XDG_STATE_HOME=../s/third
+# env: WANT=launch 3 in acme/proj of an inline workflow of the function "probe",.*open one for a saved script or workflow of this work, or comment on the one that covers it
+inject	export const meta = {name: 'probe', description: ''}	the third of a function in one repository asks for an issue
+# env:
+# env: XDG_STATE_HOME=../s/repos
+# env: WANT=launch 1 in acme/proj of an inline workflow of the function "probe", counted on this machine in: acme/other, acme/proj\. .*open one for a saved script or workflow of this work, or comment on the one that covers it
+inject	export const meta = {name: 'probe', description: ''}	the first in a second repository asks for an issue
+# env:
+# env: XDG_STATE_HOME=../s/secfirst
+silent	export const meta = {name: 'secrev', description: 'Security review of the diff'}	a first security review
+# env:
+# env: XDG_STATE_HOME=../s/second-security
+# env: WANT=launch 2 in acme/proj of an inline workflow of the function "security review",.*open one for a saved script or workflow of this work, or comment on the one that covers it
+inject	export const meta = {name: 'secrev', description: 'Security review of the diff'}	the second security review asks for an issue
+# env:
+# env: XDG_STATE_HOME=../s/function
+silent	export const meta = {name: 'harvest', description: ''}	another function than the one counted twice
+
+# the saved workflow that already does the function
+# env:
+# env: XDG_STATE_HOME=../s/review
+# env: WANT=A saved workflow does this function: [^,]*/\.agents/skills/review-pr/review\.js\. The rule:
+inject	export const meta = {name: 'review-diff', description: 'Review a change'}	the saved review of a change
+# env:
+# env: XDG_STATE_HOME=../s/body
+# env: WANT=of the function "read of a body",.*A saved workflow does this function: [^,]*/\.agents/skills/pr-prep/post\.js\. The rule:
+inject	export const meta = {name: 'body-read', description: 'Read the body of the pull request'}	the saved read of a body
+# env:
+# env: XDG_STATE_HOME=../s/pages
+# env: WANT=A saved workflow does this function: [^,]*/proj/tools/mine\.js\. The rule:
+inject	export const meta = {name: 'docs-read', description: 'Read the docs pages'}	a saved workflow of the project's own, and none whose path holds words
+# env:
+# env: XDG_STATE_HOME=../s/submodule
+# env: WANT=A saved workflow does this function: [^,]*/proj/mnt/deep\.js\. The rule:
+inject	export const meta = {name: 'harvest', description: 'Gather the counters'}	a saved workflow in a mount of the project
+
+# the function, from the words of the meta
+# env:
+# env: XDG_STATE_HOME=../s/secrev
+# env: WANT=of the function "security review",
+inject	export const meta = {name: 'secrev-diff', description: 'Read the diff'}	secrev in the name is a security review
+# env:
+# env: XDG_STATE_HOME=../s/pr-description
+# env: WANT=of the function "read of a body",
+inject	export const meta = {name: 'check-pr', description: 'Check the description of the pull request'}	the description of a pull request is a body
+# env:
+# env: XDG_STATE_HOME=../s/quote
+# env: WANT=of the function "read of external pages",
+inject	export const meta = {name: 'url-check', description: 'Quote the sources'}	a quote of sources is a read of external pages
+# env:
+# env: XDG_STATE_HOME=../s/review-name
+# env: WANT=of the function "review of a change",
+inject	export const meta = {name: 'review-docs', description: 'Read the docs'}	a name that says review is no read of external pages
+# env:
+# env: XDG_STATE_HOME=../s/second-pass
+# env: WANT=of the function "review of a change",
+inject	export const meta = {name: 'second-pass-3', description: 'Confirm the earlier findings'}	a second pass is a review
+# env:
+# env: XDG_STATE_HOME=../s/fix
+silent	export const meta = {name: 'fixer', description: 'Fix the review findings'}	a description that opens with a fix is no review
+# env:
+# env: XDG_STATE_HOME=../s/ordinal
+# env: WANT=launch 2 in acme/proj of an inline workflow of the function "probe",
+inject	export const meta = {name: 'probe-3-second', description: 'Probe again'}	digits and an ordinal at the end of a name are no other function
+
+# a launch that is no new inline one, and one with no function
+# env:
+# env: XDG_STATE_HOME=../s/scriptpath
+silent	{"scriptPath": "/x.js", "script": "export const meta = {name: \u0027probe\u0027, description: \u0027\u0027}"}	a launch by scriptPath
+# env:
+# env: XDG_STATE_HOME=../s/resume
+silent	{"resumeFromRunId": "wf_1", "script": "export const meta = {name: \u0027probe\u0027, description: \u0027\u0027}"}	a resumed run
+# env:
+# env: XDG_STATE_HOME=../s/named
+silent	{"name": "probe", "script": "export const meta = {name: \u0027probe\u0027, description: \u0027\u0027}"}	a saved workflow launched by name
+# env:
+# env: XDG_STATE_HOME=../s/nometa
+silent	return 1	a script with no meta name
+# env:
+# env: XDG_STATE_HOME=../s/out
+# cwd: plain
+silent	export const meta = {name: 'probe', description: ''}	a launch outside a checkout
+# env:
+# env: XDG_STATE_HOME=../s/forged
+# cwd: proj
+silent	export const meta = {name: 'probe', description: ''}	a name of two lines adds no line of another repository
+
+# a checkout with no origin
+# env:
+# env: XDG_STATE_HOME=../s/alone
+# env: WANT=launch 2 in [^ ]*/alone of an
+# cwd: alone
+inject	export const meta = {name: 'probe', description: ''}	it is counted by its top
+
+# the limits of the project's repeats key, and a word of it that holds no positive integer
+# env:
+# env: XDG_STATE_HOME=../s/key-look
+# cwd: tight
+silent	export const meta = {name: 'probe', description: ''}	look=3 asks nothing at the second
+# env:
+# env: XDG_STATE_HOME=../s/key-issue
+# env: WANT=launch 3 .*look for a saved script, make target or CI job that does the work
+inject	export const meta = {name: 'probe', description: ''}	issue=4 asks for no issue at the third
+# env:
+# env: XDG_STATE_HOME=../s/key-issued
+# env: WANT=launch 4 .*open one for a saved script or workflow of this work, or comment on the one that covers it
+inject	export const meta = {name: 'probe', description: ''}	issue=4 asks for one at the fourth
+# env:
+# env: XDG_STATE_HOME=../s/key-repos
+silent	export const meta = {name: 'probe', description: ''}	repos=3 asks nothing at the second repository
+# env:
+# env: XDG_STATE_HOME=../s/key-security
+# env: WANT=launch 3 .*look for a saved script, make target or CI job that does the work
+inject	export const meta = {name: 'secrev', description: 'Security review of the diff'}	security=4 asks for no issue at the third security review
+# env:
+# env: XDG_STATE_HOME=../s/odd-first
+# cwd: odd
+silent	export const meta = {name: 'probe', description: ''}	look=0 is no limit
+# env:
+# env: XDG_STATE_HOME=../s/odd-security
+silent	export const meta = {name: 'secrev', description: 'Security review of the diff'}	security=-1 is no limit
+# env:
+# env: XDG_STATE_HOME=../s/odd-look
+# env: WANT=launch 2 .*look for a saved script, make target or CI job that does the work
+inject	export const meta = {name: 'probe', description: ''}	issue=x leaves the limits as they are
+
+# a state that cannot be written, and one that cannot be read
+# env:
+# env: XDG_STATE_HOME=../s/readonly
+# cwd: proj
+silent	export const meta = {name: 'probe', description: ''}	a state that cannot be written gives no notice
+# env:
+# env: XDG_STATE_HOME=../s/unreadable
+silent	export const meta = {name: 'probe', description: ''}	a state that cannot be read gives no notice
+

@@ -100,6 +100,7 @@ its hooks too, from the workspace's top:
 
 ### PostToolUse
 
+- `workflow-repeats.sh`: counts each inline workflow a session launches, by repository and function, and says at a limit that a saved script or workflow of the work is due
 - `.claude/hooks/on-edit.sh`: run the tools/checks file checks over the edited file, the harness's and those the edit key of the project's .agents/harness.conf names under its own tools/checks, and hand their findings back through the hook protocol, so the model is nudged at edit time
 - `.claude/hooks/secret-output.sh`: a string shaped like a credential is redacted from what a shell call printed before the model reads it
 

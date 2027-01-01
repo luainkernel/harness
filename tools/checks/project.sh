@@ -54,6 +54,11 @@
 #              no issue body waits for a reader
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
+#   repeats    the limits of the inline workflows of one function that workflow-repeats.sh counts, words <name>=<n>
+#              split at blanks: look, the launch in one repository from which a saved script is looked for, issue,
+#              the one from which the work gets an issue, repos, the number of repositories from which it gets one,
+#              and security, issue's for a security review; a word left out, or whose n is no positive integer,
+#              leaves its limit as the implement-issue skill's "Launching agents" states it
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of
 #              a session's spend measures from (usage.sh --session)
 #   cap        the ceiling of a week the header's share is of (usage.sh --session), in millions of tokens, or,
@@ -133,7 +138,7 @@
 #              repository's pull requests and issues as the workspace's (project_sub, project_family)
 # unmarked.sh reads the paths its code, api, tools, unread, generated, vendored, host and own keys match, and
 # the checks its edit, advisory, commit and range keys name, as what marks a passage as the project's.
-# A key the project leaves out gives nothing, budget aside: no path, no check, no repository. specs, gate, suite,
+# A key the project leaves out gives nothing, budget and repeats aside: no path, no check, no repository. specs, gate, suite,
 # judged and newfiles are read of the repository a write goes into, as GitHub answers its default branch, and
 # not of a checkout (gh_declared), and a machine's line in HARNESS_LOCAL_GATES or HARNESS_JUDGED stands for a gate or a judged key a
 # repository does not declare yet.

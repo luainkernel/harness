@@ -171,6 +171,17 @@ that a workflow waits on is not messaged (`send-guard.sh`): what its report asks
 host or in an issue, and a run that cannot finish as launched is stopped, after asking, and relaunched with
 notes.
 
+An inline workflow, a launch that carries a `script` and no `scriptPath`, `name` or `resumeFromRunId`, is
+written again each time its work comes back, so its launches are counted by repository and function, and
+`tools/checks/workflow-repeats.sh` says at a limit what is due. Before writing one, ask whether a script, a
+`make` target or a CI job does the work with no model: a workflow is for the part that needs the judgment of a
+model, and it calls the script for the rest. At the second time in one repository, look for a saved script or
+workflow that does the work. At the third time in one repository, or at the first in a second repository, the
+work gets an issue at once, and a security review gets its issue at the second time. The maintainer may ask for
+a saved workflow at any time and name its place, with no count. Its place is the lowest layer that every project
+which needs it shares: what one project alone needs stays in that project, and moves up when a second needs it.
+A project sets other limits in the `repeats` key (`tools/checks/project.sh`).
+
 Nothing is launched while the host's load, the first figure `uptime` prints, which counts what every session
 runs there, is past the CPUs `nproc` counts: the launch waits, and the reply names it as queued. One gate or
 suite runs on the host at once.

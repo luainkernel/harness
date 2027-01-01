@@ -45,7 +45,7 @@
 
 export const meta = {
   name: 'post',
-  description: 'Post issues, comments, labels and pull requests to GitHub, a text that needs a reader read first',
+  description: 'Post issues, comments, labels and pull requests to GitHub, a body or a text that needs a reader read first',
   phases: [{ title: 'Read' }, { title: 'Post' }],
 }
 
