@@ -117,6 +117,7 @@ its hooks too, from the workspace's top:
 
 ### On no event
 
+- `added-passage.sh`: Names each passage a change adds to a Markdown file that sessions load as instructions, which each session that loads it pays for: an AGENTS.md, a CLAUDE.md, a CONVENTIONS.md, or a file under the rules, the skills or the agents of .agents/ or .claude/, but their cases
 - `added.sh`: Sourced by the checks and hooks that read what a change does to one file, a renamed one against the name it had, and by those that list the files a change writes to read them
 - `advisory.sh`: The heuristic checks over a change, which annotate a pull request and do not fail it
 - `author-email.sh`: Names a commit whose author email is not the one the base uses most for that author's name: a rebase or a squash done from another checkout signs the result with that checkout's git identity, an address the history of the project barely knows

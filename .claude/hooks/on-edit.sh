@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PostToolUse (Write|Edit) adapter: run the tools/checks file checks over the
@@ -48,7 +48,7 @@ own=$dir/tools/checks
 git -C "$dir" check-ignore -q "$file" && exit 0
 
 # a tree older than a check lacks it, and runs the checks it has
-findings=$(for check in machine-leak comment-style comment-siblings lua-style luals inline-code shadowed-readers cppcheck-tests guard-removed test-harness kthread copied hardcoded deferral core-helper unmarked provenance; do
+findings=$(for check in machine-leak comment-style comment-siblings lua-style luals inline-code shadowed-readers cppcheck-tests guard-removed test-harness kthread copied hardcoded deferral core-helper unmarked provenance added-passage; do
 	[ -f "$shared/$check.sh" ] && bash "$shared/$check.sh" "$file" 2>&1
 done
 for check in $(project_conf edit "$dir"); do

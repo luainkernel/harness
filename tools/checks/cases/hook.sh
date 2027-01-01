@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, under <dir>/hooked, the checkouts whose cases make real commits through a linked pre-commit, so that
@@ -27,7 +27,8 @@
 # commit <path>, amend or dir for git --git-dir --work-tree commit, and the change, one of the arms below. The change is made over the checkout's
 # base and committed through its hook; the lines the gates named are read against EXPECT, a line each,
 # and the case prints where they differ and exits as git commit did: silent for a commit that passed and
-# named EXPECT, status 1 for one that was refused and named it.
+# named EXPECT, status 1 for one that was refused and named it. It commits under PASSAGE_OK=1
+# where the case sets no PASSAGE_OK.
 #
 # Usage: bash tools/checks/cases/hook.sh <dir>
 
@@ -148,6 +149,9 @@ git -C ws/first remote set-url origin https://github.com/example/first &&
 
 cat > commit.sh <<'COMMIT'
 unset BASH_ENV
+# PASSAGE_OK=1 lifts the gate of added-passage.sh, which would refuse the lines that changes below add to
+# instruction files; a case that sets PASSAGE_OK empty keeps the gate
+export PASSAGE_OK=${PASSAGE_OK-1}
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 cd "$(dirname "${BASH_SOURCE[0]}")/$1" && git reset -q --hard "base/$1" || exit 2
@@ -186,7 +190,7 @@ dir) out=$({ git add -- "$file" && git --git-dir="$(git rev-parse --absolute-git
 *) echo "no form $2"; exit 2 ;;
 esac
 status=$?
-named=$(sed -nE 's/^(  [^ :]+:[0-9]+: unmarked).*/\1/p
+named=$(sed -nE 's/^(  [^ :]+:[0-9]+: (unmarked|added-passage)).*/\1/p
 	/^(context-budget|converging|copies|unmarked|unlinked|links|claude-md|settings):/p; /^  [^ ].* = /p
 	/^ERROR: Files missing a trailing blank line:/p' <<< "$out")
 diff <(printf '%s' "$EXPECT") <(printf '%s' "$named")

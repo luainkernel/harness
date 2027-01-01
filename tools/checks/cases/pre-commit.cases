@@ -153,6 +153,16 @@ status 1	newer plain clean
 # env: EXPECT=ERROR: Files missing a trailing blank line:
 status 1	second-wt plain noblank
 
+# a passage a commit adds to an instruction file is refused under git's hook, in a project, in a worktree of it and
+# in one that mounts a layer; the other cases commit under PASSAGE_OK=1, which commit.sh sets where a case sets
+# none, and a run of the hook outside a commit, as that of untaught, is not held
+# env: PASSAGE_OK=
+# env: EXPECT=  AGENTS.md:5: added-passage
+status 1	project plain clean
+status 1	project all clean
+status 1	wt plain clean
+status 1	layered plain clean
+
 # a path with a space, a byte past ASCII, a * that another file matches or a 0: that git reads as a stage is
 # handed to each gate whole, and printed as it is, names.sh cutting the last at its colon; with none of these
 # findings the commit passes
