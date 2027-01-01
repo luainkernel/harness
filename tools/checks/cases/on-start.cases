@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the projects on-start.fixture.sh builds, the first with a hand-off and empty/ with none
 # event: SessionStart
@@ -6,4 +6,24 @@ inject	startup
 inject	clear
 # cwd: empty
 silent	startup
+# every reply the session that wrote the hand-off gave the maintainer since his last message is printed, and
+# neither a reply from before that message nor one the Stop hook sent back
+# cwd:
+# env: CLAUDE_PID=4242
+# env: BASH_ENV=found.sh
+# transcript: new.jsonl
+# env: FOUND=I would close it
+inject	clear
+# env: FOUND=the run returned
+inject	clear
+# env: FOUND=an older answer
+silent	clear
+# env: FOUND=the reply sent back
+silent	clear
+# where the transcript of the session that wrote the hand-off is gone, the hand-off is named and no reply printed
+# env: FOUND=/scratch/handoff/7-gone.md
+# env: CLAUDE_PID=7
+inject	clear
+# env: FOUND=What that session told
+silent	clear
 

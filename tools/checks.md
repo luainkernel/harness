@@ -57,7 +57,7 @@ its hooks too, from the workspace's top:
 - `machine-env.sh`: what stays on the machine, since no repository can declare it, is listed here and nowhere else, and a session that starts where one is missing is told which
 - `mount-behind.sh`: a session works to the rules and the guards of the release its project mounts, and checkout-behind.sh holds the checkout to its own trunk alone, so a trunk that pins an old release passes it in silence
 - `.claude/hooks/on-compact.sh`: what the session corrected before it survives only in the summary, and a compacted session removed a crash guard on the host, recommended a model by precedent, cited a rule it had not read and asked the maintainer what the conventions settle
-- `.claude/hooks/on-start.sh`: a session whose context reached 300k tokens writes a hand-off under scratch/handoff/ at a boundary and is cleared (on-prompt.sh), and the state it held, the open decisions, the runs in flight and the pull requests that wait, is in that file alone
+- `.claude/hooks/on-start.sh`: tells a starting session which hand-off under scratch/handoff/ it continues, the file a session writes before it is cleared (on-prompt.sh), with its open decisions, its runs in flight and the pull requests that wait
 
 ### UserPromptSubmit
 
