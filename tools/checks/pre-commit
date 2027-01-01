@@ -15,8 +15,9 @@
 # (design-version.sh), a move of a submodule the releases key names to a commit no release of it names
 # (project.sh), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
-# own text that says where it came from (provenance.sh) and, each where the
-# project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
+# own text that says where it came from (provenance.sh), under git's hook alone a passage a commit adds to a
+# file sessions load as instructions, unless PASSAGE_OK=1 says it was judged (added-passage.sh), and, each where
+# the project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header, or whose copyright ends before the current year, and a
 # licence at the top of the tree whose copyright line does. A project whose copyright key
@@ -163,6 +164,16 @@ if [ ${#texts[@]} -gt 0 ] && ! dated=$(CHECK_STAGED=1 bash "$(dirname "$(readlin
 	echo "ERROR: Staged lines that say where they came from:"
 	printf '%s\n' "$dated" | sed 's/^/  /'
 	echo "Write it in English, as what to do and why (.agents/rules/placement.md, \"What a passage holds\"). A sample of what a script matches goes in a code span, and an issue the text waits for after \"waits for\"."
+	exit 1
+fi
+
+# git sets GIT_INDEX_FILE when it runs this as the hook of a commit; where it is unset the script runs outside a
+# commit, over whatever is staged, and this gate is skipped
+if [ -n "${GIT_INDEX_FILE-}" ] && [ "${PASSAGE_OK-}" != 1 ] && [ ${#texts[@]} -gt 0 ] &&
+   ! passages=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/added-passage.sh" "${texts[@]}"); then
+	echo "ERROR: Staged passages of instruction files, which each session that loads them pays for:"
+	printf '%s\n' "$passages" | sed 's/^/  /'
+	echo "Judge each, cut or move what fails, and commit what passes under PASSAGE_OK=1, as a prefix of the commit."
 	exit 1
 fi
 

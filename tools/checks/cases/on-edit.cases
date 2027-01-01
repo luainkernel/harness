@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the checkout on-edit.fixture.sh builds, whose files the checks read after the edit
 # event: PostToolUse
@@ -22,6 +22,8 @@ block	{"file_path": "AGENTS.md", "content": "the lesson"}
 # cwd: own
 silent	{"file_path": ".agents/rules/kept.md", "content": "the lesson"}
 block	{"file_path": ".agents/rules/taught.md", "content": "the lesson"}
+# and an edit that adds a passage to one is handed back, where one that cuts it short is not
+block	{"file_path": ".agents/rules/grown.md", "content": "the lesson"}
 # cwd:
 # a path is read whole, a double quote or a backslash in it
 block	{"file_path": "q\"u.txt", "content": "the key"}
