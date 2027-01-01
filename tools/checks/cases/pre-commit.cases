@@ -189,3 +189,26 @@ fails	keyedlicence
 # and one with no key reads no year of a licence where it replaces license
 # cwd: unkeyed
 silent	unkeyed
+
+# a submodule the releases key names moves to the commit of a release, its tag lightweight or annotated, and a
+# commit that does not move it passes wherever it stands, as does a move in a project that names none
+# env:
+# cwd: releases/released
+silent	released
+# cwd: releases/annotated
+silent	annotated
+# cwd: releases/unmoved
+silent	unmoved
+# cwd: releases/nokey
+silent	nokey
+# a move past the newest release fails, naming the submodule and that release, an ignore of the submodule or
+# not, and so does a move whose releases cannot be read
+# env: BASH_ENV=../said.sh
+# env: EXPECT=ERROR: crater moves to SHA, which no release of ../crater names; the newest release is v0.10.0
+# cwd: releases/past
+status 1	past
+# cwd: releases/ignored
+status 1	ignored
+# env: EXPECT=ERROR: crater moves to SHA, and the releases of its repository cannot be read
+# cwd: releases/unread
+status 1	unread

@@ -46,6 +46,12 @@
 #            line, or nothing of these
 #   licence  a licence whose name holds a space and a byte past ASCII, its copyright ending in a year gone
 #   removal  a file committed and its removal staged
+#   releases/  crater, a repository with the releases v0.1.0 and v0.9.0, tagged lightweight, the release v0.10.0,
+#            annotated, which sorts between them as text, and a commit past it; and projects whose releases key
+#            names its submodule crater of it, at a commit no release names: released moves it to v0.9.0,
+#            annotated to v0.10.0 and past to the commit past it, ignored there too under an
+#            ignore of the submodule, unmoved stages a text file alone, unread moves it where its url names no
+#            repository, and nokey moves it past the releases with no releases key
 #   keyed    a project whose copyright key names a holder, a script with no header staged
 #   keyedlicence  the same key and replaces=license, with a licence whose copyright ends in a year gone
 #   unkeyed  no copyright key: replaces=license and a licence whose copyright ends in a year gone
@@ -56,7 +62,8 @@
 # its verdict `status 1` where they are the same
 # and stderr.sh, which a case names as its BASH_ENV, so that bash reads it before the
 # hook: what the hook prints on stderr is then part of what the case reads, and its children, which
-# bash starts with no BASH_ENV, are left as they were.
+# bash starts with no BASH_ENV, are left as they were; and releases/said.sh, which compares all the hook prints on
+# stdout, a commit it names read as SHA, with the line EXPECT holds, as names.sh does.
 #
 # Usage: bash tools/checks/cases/pre-commit.fixture.sh <dir>
 
@@ -184,6 +191,34 @@ done
 mkdir -p "$dir/with/workspace/.agents/projects/plain" "$dir/with/workspace/.agents/projects/project"
 printf 'replaces=blank\n' > "$dir/with/workspace/.agents/projects/plain/harness.conf"
 printf 'replaces=title\n' > "$dir/with/workspace/.agents/projects/project/harness.conf"
+
+mkdir -p "$dir/releases/crater" && cd "$dir/releases/crater" && git init -q || exit 1
+# an empty commit of crater, whose SHA it prints
+commit() { git -c user.name=cases -c user.email=cases@example.invalid commit -q --allow-empty -m "$1" && git rev-parse HEAD; }
+commit first > /dev/null && git tag v0.1.0 && stood=$(commit stood) && released=$(commit released) && git tag v0.9.0 && annotated=$(commit annotated) &&
+	git -c user.name=cases -c user.email=cases@example.invalid tag -a -m v0.10.0 v0.10.0 && past=$(commit past) || exit 1
+# <name> <to> <conf> <url>: the project <name>, whose .agents/harness.conf holds <conf> and whose submodule crater
+# of <url> stands at a commit no release names, moved to <to> and staged
+moved() {
+	git init -q "$dir/releases/$1" && cd "$dir/releases/$1" && mkdir .agents && echo "$3" > .agents/harness.conf &&
+		printf '[submodule "crater"]\n\tpath = crater\n\turl = %s\n' "$4" > .gitmodules && git add . &&
+		git update-index --add --cacheinfo "160000,$stood,crater" &&
+		git -c user.name=cases -c user.email=cases@example.invalid commit -q -m base &&
+		git update-index --cacheinfo "160000,$2,crater" || exit 1
+}
+moved released "$released" releases=crater ../crater
+moved annotated "$annotated" releases=crater ../crater
+moved past "$past" releases=crater ../crater
+moved ignored "$past" releases=crater ../crater && printf '\tignore = all\n' >> .gitmodules && git add .gitmodules || exit 1
+moved unmoved "$stood" releases=crater ../crater && echo 'a note' > notes.txt && git add notes.txt || exit 1
+moved unread "$past" releases=crater ../nowhere
+moved nokey "$past" '' ../crater
+cat > "$dir/releases/said.sh" <<'SAID'
+printed=$(mktemp)
+exec 3>&1 > "$printed"
+trap 'exec >&3; diff <(printf "%s\n" "$EXPECT") <(sed -E "s/ [0-9a-f]{9},/ SHA,/" "$printed"); rm -f "$printed"' EXIT
+unset BASH_ENV
+SAID
 
 mkdir "$dir/layer" && bash "$cases/converging.fixture.sh" "$dir/layer" layers || exit 1
 bash "$cases/hook.sh" "$dir" || exit 1

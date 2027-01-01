@@ -75,6 +75,8 @@
 #              says why a turn that merged launched nothing passes only in a turn that read it (merge-idle.sh)
 #   movegate   the command that gates a move of the mount, run by bump.sh at the root of the worktree over its
 #              commit, a failure of which fails the move; with no key the gate is the checks of the pull request
+#   releases   the submodules that pin a release, beside the mount of the harness, their paths split at blanks: a
+#              commit that moves one to a commit no v* tag of its .gitmodules url names fails (pre-commit)
 #   judged     yes where the maintainer ordered the session's harness pull requests of the repository merged, and its
 #              releases published, on its own evaluation (merge-guard.sh, release-guard.sh)
 #   newfiles   yes where a pull request of the repository that adds a file under tools/, .claude/hooks/ or .agents/,
