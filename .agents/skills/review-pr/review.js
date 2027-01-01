@@ -1,5 +1,5 @@
 /*
-* SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
@@ -38,9 +38,10 @@
 //   examples    the examples the change touches, as tools/checks/examples-touched.sh lists
 //               them over the changed files; the build phase runs whichever of them
 //               validated does not carry
-//   defects     [{patch, suite, fails, requirement}], the defect each new test is for, or each requirement
-//               of the issue, as implement-issue's implementer writes them; the build plants each once
-//               the suite passed
+//   defects     [{patch, suite, fails, requirement, survives}], the defect each new test is for, or each
+//               requirement of the issue, as implement-issue's implementer writes them; survives traces why the
+//               kernel outlives the defect, and a launch with one that says none is refused. The build plants
+//               each once the suite passed, but those the reviewer's unsafe names, and none where the reviewer died
 //   focus       what this round is for, in the maintainer's words
 //   notes       what the launching session adds, in its own words, which the reviewer reads as the session's
 //   reviewed    the head the maintainer read, when head is a rebase or a split of it meant to change no
@@ -114,11 +115,12 @@
 //               names smallest, a mechanism past the smallest shape needs no source to stay, and
 //               mechanism, no commit is held for landing on its own
 //
-// It returns each phase's answer and findings_left, every finding a phase leaves as an issue,
-// with a title and a body that can be filed as they stand, read, the reader's last answer, with the
-// file that holds the body it read, the title and the body it read and whether it passed, unclear, each
-// comment or passage its reader did not follow, or a row saying that nothing was read, and unready, what the script
-// refuses of the reviewer's answer, a line for each reason, on which implement.js opens no pull request.
+// It returns each phase's answer and findings_left, every finding a phase leaves as an issue, with a title and
+// a body that can be filed as they stand, read, the reader's last answer, with the file that holds the body it
+// read, the title and the body it read and whether it passed, unclear, each comment or passage its reader did
+// not follow, or a row saying that nothing was read, defects, those handed that the reviewer did not find
+// unsafe, and unready, what the script refuses of the reviewer's answer, a line for each reason, on which
+// implement.js opens no pull request.
 
 export const meta = {
   name: 'review-pr',
@@ -319,6 +321,11 @@ apply. After your last fixup, run \`git apply --check <patch>\` of each over you
 applies you write again at the same path, carrying the defect the old patch carries: edit the tree, see that
 the project's build takes it, \`git diff > <patch>\`, then \`git apply -R <patch>\`, each a call of its own. Note
 each one written again in the checkpoint.
+Each runs on a host other sessions share, where a crash is a forced reboot. Trace each in the source yourself,
+before you read its survives: what the defect leaves behind in that suite, a registry entry, a reference, a lock, a
+field not set, and each reader of it up to the end of the runtime and the unload, the finalizers among them
+(${H}.agents/rules/tests.md). Your answer's unsafe names each patch and suite where a reader can crash or hang the
+kernel, or where the trace does not end, and the build does not plant it there.
 ${JSON.stringify(a.defects, null, 2)}` : ''}
 `
 
@@ -344,6 +351,11 @@ const unrun = (a.examples || []).filter(e => !(a.validated?.examples || []).incl
 const since = a.validated ? a.head : a.base
 // functional.sh says what this tree's suite reads, not what a build of another tree or of a tool does
 const asks = typeof a.build !== 'string' && (!a.validated || !unrun.length)
+
+// the defects the build plants: every one handed where the launch runs no reviewer, otherwise those the
+// reviewer's unsafe does not name, and none where the reviewer died
+const planted = () => (a.defects || []).filter(d => a.reviewer === false
+  || reviewer && !(reviewer.unsafe || []).some(u => u.patch === d.patch && u.suite === d.suite))
 
 const BUILD = (tip, body) => `
 PHASE: BUILD of ${a.pr ? `pull request #${a.pr}` : `the branch \`${a.branch}\``} of ${github}, in the checkout at \`${repo}\`.
@@ -375,7 +387,7 @@ sentence on them claims against what you ran: each claim you did not make, a mod
 outcome, goes in your answer's unmet, with why: not run, could not run on this host, or ran and showed something
 else. Run nothing past what the README drives; the difference is reported. A build that skips answers none.
 ${JSON.stringify(body)}` : ''}
-${(a.defects || []).length ? `Once the suite passed, plant each defect below in turn, to watch the test it is for
+${planted().length ? `Once the suite passed, plant each defect below in turn, to watch the test it is for
 fail: \`git apply <patch>\` in a call of its own, so the project's crash-guard.sh, where it has one,
 reads the tree it leaves, then the build, and only when it builds the install, the reload and the run of that
 suite through ${H}tools/lunatik-host; the cases it names
@@ -385,7 +397,7 @@ last, build, install and reload the tip again and run those suites once more. A 
 plants nothing and answers applied false with failed empty; it and a call a guard refuses are reported, not
 tried another way. Your answer's discrimination says, for each patch, whether it applied and the cases that
 failed.
-${JSON.stringify(a.defects, null, 2)}` : ''}
+${JSON.stringify(planted(), null, 2)}` : ''}
 ${asks ? `Before any of that: ${a.validated ? `\`${a.head}\` already passed (${a.validated.suite}, core ${a.validated.core}),
 so ask what the branch changed since` : 'no head of this branch was validated, so ask what it changed from its base'} in
 what the host reads, \`(cd ${repo} && bash ${H}tools/checks/functional.sh ${since} ${tip})\`. When it names nothing, comments,
@@ -506,11 +518,16 @@ const FINDINGS = {
     body: { type: 'string', description: 'the body the pull request opens with, when one was handed to correct' },
     title: { type: 'string', description: 'the title the pull request opens with, when one was handed to correct' },
     findings_left: LEFT,
+    unsafe: { type: 'array', items: { type: 'object', properties: {
+      patch: { type: 'string', description: 'the path of the defect, as it was handed' }, suite: { type: 'string' },
+      why: { type: 'string', description: 'the reader that can crash or hang the kernel, by file:line, or where the trace stops' },
+    }, required: ['patch', 'suite', 'why'] }, description: 'the defects handed that the build must not plant, empty when none' },
     theirs: { type: 'boolean', description: 'true when the pull request was opened by an account other than the one that posts, or the account could not be read; false for a branch with no pull request' },
     notes: { type: 'string' },
     ...STOPPED,
   },
-  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'apart', 'findings_left', 'theirs', 'notes'],
+  required: ['ready', 'findings', 'fixups', 'tip', 'coverage', 'requirements', 'fit', 'smallest', 'apart', 'findings_left', 'theirs', 'notes',
+    ...((a.defects || []).length ? ['unsafe'] : [])],
 }
 
 // sed drops the removed lines: a text's old wording would tell the reader what the new one fails to say
@@ -582,6 +599,10 @@ const BUILD_OUT = {
 // refusal of it does not name every answer implement.js reads: no agent runs above this line
 if (!a.github)
   throw new Error(`review-pr: args.github is required; its reviewer answers ${Object.keys(FINDINGS.properties).join(' ')}; its build answers ${Object.keys(BUILD_OUT.properties).join(' ')}`)
+
+const untraced = (a.defects || []).filter(d => !(typeof d.survives === 'string' && d.survives.trim()))
+if (untraced.length)
+  throw new Error(`review-pr: no survives says why the kernel outlives the defect of ${untraced.map(d => `${d.patch} in ${d.suite}`).join(', ')} (.agents/rules/tests.md)`)
 
 let reviewer = null, waits = false
 if (a.reviewer !== false) {
@@ -695,5 +716,5 @@ if (reviewer?.fit && !reviewer.fit.whole) {
 const findings_left = [reviewer, build].flatMap(p => p?.findings_left || [])
 // a tip that failed had its base measured, and a later build of the caller's compares with that
 const baseline = a.baseline || ((build?.failed || []).length ? build.base_failed || [] : undefined)
-return { checkpoint, reviewer, build, validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unready, read, unclear }
+return { checkpoint, reviewer, build, defects: planted(), validated: build && !build.skipped ? null : a.validated, baseline, findings_left, unready, read, unclear }
 

@@ -121,8 +121,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   left its cases passing is a test that does not discriminate, which the session brings back before
   the merge, and one whose patch did not apply is stale, neither of the two: the reviewer, after its
   fixups, and a fix, after its push, write again each patch that no longer applies over the head they
-  leave. A defect that removes a crash guard is not written, since its test rests on the message
-  it asserts. A requirement the issue states takes a defect that breaks it, not only the mechanism a
+  leave. A defect that can crash or hang the kernel is not written (`.agents/rules/tests.md`): each one's
+  `survives` traces why the kernel outlives it, `review.js` refuses a launch with one that says none, and
+  the reviewer's `unsafe` names each that its own reading of the source finds can take the host down, which the
+  build does not plant. A requirement the issue states takes a defect that breaks it, not only the mechanism a
   test covers.
 - The pull request opens only on a head the host run passed and a body the reader passed. Where `push` is
   false the session pushes and launches `review.js` over the branch, with the result's `groomed.update` as

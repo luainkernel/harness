@@ -19,7 +19,11 @@ Tests are shell scripts emitting KTAP plus a kernel side Lua script.
 * a test that guards a kernel crash is not proved by removing the guard: that reproduces the crash,
   and on the shared host it is a forced reboot, which the maintainer authorizes beforehand
   (`crash-guard.sh`). Its discrimination rests on the message it asserts, read from the kernel that prints
-  it, which the pattern of `check_dmesg` must match;
+  it, which the pattern of `check_dmesg` must match. A line is such a guard by what the kernel reads without
+  it, whatever its name: a release, an unregister or the order of two calls is one where, without it, a
+  finalizer, a callback or the unload reaches a pointer that is not set or is freed. So before a defect is
+  planted, what it leaves behind is traced in the source to each reader, past the verdict of the case and
+  up to the end of the runtime and the unload;
 * a case tears down before it reads its verdict: every program it attached, pin it made and script it
   started is undone before the first check, so a failing check leaves nothing for the next case to
   trip on;
