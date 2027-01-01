@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A decision handed to the maintainer is one he takes in one read: what is to be decided, the
@@ -21,11 +21,11 @@
 # to it. A defect of a page or of a doc block, which writing it fixes, is of the kind text.
 # Takes text files, a review body, a comment, a pull request or issue body or a reply; when one
 # hands a decision over without the three, brings one without the ID its answer names, recommends one
-# without that ID and its letter, brings two without their table, recommends an option for keeping
-# an API, for what it leaves undone, a path nothing uses or only a tie or a size, recommends one without
-# naming each other option it beats, or brings one without the line that answers its merit, prints the lines
-# that do, names a decision whose 🔎 line opens with no kind or whose recommendation only documents a
-# defect, and exits 1; silent in a project that replaces the decision
+# without that ID and its letter, letters an option without that ID, brings two without their table,
+# recommends an option for keeping an API, for what it leaves undone, a path nothing uses or only a tie or a
+# size, recommends one without naming each other option it beats, or brings one without the line that answers
+# its merit, prints the lines that do, names a decision whose 🔎 line opens with no kind or whose
+# recommendation only documents a defect, and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
 # Where DECISION_TRANSCRIPT names the transcript of the session, as the hooks that run this and
 # tools/decisions-render.sh set it, a decision passes only once a reader with none of the session's history
@@ -48,6 +48,8 @@ project_keeps decision || exit 0
 handoff='decis(a|ã)o (e |é )?(sua|dele|do maintainer)|fica (para|com) (voc(e|ê)|o maintainer)|a decis(a|ã)o fica (para|com) ele|voc(e|ê) decide|a escolha (e|é) (sua|dele)|cabe a (voc(e|ê)|ele)|levo (isso |isto )?(a|para) (voc(e|ê)|ele)|aguardo (a )?(sua )?decis|maintainer.s (call|decision)|is the maintainer.s|left to the maintainer|up to the maintainer|for the maintainer to (decide|choose|pick)|(your|his) (call|decision)[.,;:]|bring (it|this) (back )?to the maintainer'
 row='^\|[[:space:]]*(\*\*)?D[0-9]+'
 question="o que decidir|a decidir:|decis(a|ã)o( D[0-9]+)?:|to decide:|decision( D[0-9]+)?:|$row"
+# an option whose letter stands without the ID the answer joins to it
+bareletter='^[[:space:]>*-]*(\*\*)?\(?[a-eA-E]\)'
 rival='([Oo]ver|than|[Ss]obre|que|[Vv]ersus|vs\.?|rela(ç|c)(ã|a)o (a|à)|[Ff]rente (a|à)|[Aa]gainst|[Ee]m vez de|[Ii]nstead of|[Rr]ather than|[Cc]omparad[oa] (a|com)|[Cc]ompared (to|with))'
 kept='existing (api|contract)|(api|contract) (that )?already exists|keeps? the (existing |current |documented )?(api|contract)|without (changing|breaking) the (api|contract)|does(n.t| not) (change|break) the (api|contract)|contrato (que )?j(á|a) existe|contrato existente|api (que )?j(á|a) existe|api existente|(n(ã|a)o (muda|quebra|mexe|altera|toca)|sem (mudar|quebrar|mexer|alterar|tocar)) (a|o|n[oa]) (api|contrato)|(mant(é|e)m|preserva|conserva) (a api|o contrato)|(a api|o contrato)([^.;]|\.[[:alnum:]]){0,60} fica(m)? como est(á|a|ão|ao)|(a api|o contrato) fica(m)?([.,;]|$)|keeps? the (settled |existing |current )?names?\b|mant(é|e)m (os|o) nomes?\b'
 # what is no merit whatever stands beside it, a row a family: what the option leaves undone and a path
@@ -99,7 +101,7 @@ option_of() {
 		tolower($0) ~ ENVIRON["re"] || $0 ~ ENVIRON["at"] {
 			on = blank = 0
 			s = $0
-			sub(/^[[:space:]>*-]*\(?/, "", s)
+			sub(/^[[:space:]>*-]*\(?([Dd][0-9]+ ?)?/, "", s)
 			if (tolower($0) ~ ENVIRON["re"] && toupper(substr(s, 1, 1)) == ENVIRON["want"]) {
 				on = 1
 				text = substr(s, 3)
@@ -148,7 +150,7 @@ for file in "$@"; do
 			[ -n "$chosen" ] || continue
 			# the options lettered since the recommendation before, each one it beats; where none, any other
 			offered=$(printf '%s\n' "$said" | sed -n "$((from + 1)),$((previous - 1))p" | grep -iE "$option" |
-				sed -nE 's/^[[:space:]>*-]*(\*\*)?\(?([a-eA-E])\).*/\2/p' | tr 'a-e' 'A-E' | tr -d "$chosen\n")
+				sed -nE 's/^[[:space:]>*-]*(\*\*)?\(?([Dd][0-9]+ ?)?([a-eA-E])\).*/\3/p' | tr 'a-e' 'A-E' | tr -d "$chosen\n")
 			[ -n "$offered" ] && others=$offered || others=$(printf 'ABCDE' | tr -d "$chosen")
 			named=$(printf '%s\n' "$paragraph" | grep -oE "$rival[[:space:]]+(((a|o|à|ao|the) )?(op(ç|c)(ã|a)o|option) )?\(?[$others]([^A-Za-z]|$)" |
 				grep -oE '[A-E]([^A-Za-z]|$)' | tr -cd 'A-E')
@@ -176,6 +178,12 @@ for file in "$@"; do
 			if [ -n "$bare" ]; then
 				printf '%s\n' "$bare" | cut -c1-160 | at="$file:" awk '{ print ENVIRON["at"] $0 }'
 				echo "$file: the recommendation names no decision; open it with the ID and the letter, \"Recommendation: D3 B, because over A it ...\""
+				status=1
+			fi
+			lettered=$(printf '%s\n' "$said" | grep -nE "$bareletter")
+			if [ -n "$lettered" ]; then
+				printf '%s\n' "$lettered" | cut -c1-160 | at="$file:" awk '{ print ENVIRON["at"] $0 }'
+				echo "$file: an option is lettered without the ID of its decision; write it as the answer names it, \"D3A) <what it changes>\""
 				status=1
 			fi
 			if [ "$decisions" -ge 2 ] && ! grep -qE "$row" "$file"; then

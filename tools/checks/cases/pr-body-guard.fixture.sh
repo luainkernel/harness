@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the repository pr-body-guard.cases reads, whose origin is
@@ -497,7 +497,7 @@ SCRIPTS
 
 # the decision an issue body posts, the reader's run that passed its item, and the item edited after it
 printf '%s\n\n' 'Decision D733: whether a stop holds.' >decided.md || exit 1
-printf '%s\n' 'A) a clause in the guide.' 'B) a record in the root.' '' \
+printf '%s\n' 'D733A) a clause in the guide.' 'D733B) a record in the root.' '' \
 	'🔎 defect: A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.' '' \
 	'Recommendation: D733 B, because over A the stop takes down the runtime the run started.' >> decided.md || exit 1
 printf '%s\n' 'D733. Whether a stop holds?' '📌 the script changed' '❗ the runtime stays' 'A) the stop' 'B) a clause' \

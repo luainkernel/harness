@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 
 $ decisions-render.sh <session>/none
@@ -53,13 +53,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -78,9 +78,9 @@ D8. Mantém o nome do arquivo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D8A) Sim.
 
-   B) Não.
+   D8B) Não.
 
    Recomendo D8A, porque sobre B ele abre o mesmo caminho há semanas e um nome
    novo é um passo a mais.
@@ -136,13 +136,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -193,9 +193,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -216,13 +216,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -280,9 +280,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -303,13 +303,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -368,9 +368,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -391,13 +391,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -463,9 +463,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -486,13 +486,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -557,9 +557,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -580,13 +580,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -655,9 +655,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -678,13 +678,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -750,9 +750,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -773,13 +773,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -846,9 +846,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -869,13 +869,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -949,9 +949,9 @@ D11. Entra no topo?
    🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a
       árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D11A) Sim.
 
-   B) Não.
+   D11B) Não.
 
    Recomendo D11A, porque sobre B c.
 
@@ -972,13 +972,13 @@ D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir
 
    ⏸ espera a escolha do formato, que só ele faz
 
-   A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo
-      que o formato é do script e não da memória de uma sessão, que o
+   D7A) Um script lê os itens, escreve o arquivo e move as respondidas, de
+      modo que o formato é do script e não da memória de uma sessão, que o
       reescreve a cada turno.
 
-   B) A sessão escreve o arquivo à mão, como até aqui.
+   D7B) A sessão escreve o arquivo à mão, como até aqui.
 
-   C) O arquivo é escrito por um hook a cada resposta.
+   D7C) O arquivo é escrito por um hook a cada resposta.
 
    Recomendo D7A, porque sobre B a formatação que ele corrigiu uma sessão após
    outra volta a cada arquivo novo e sobre C o hook corre a cada resposta e
@@ -1083,11 +1083,11 @@ D21. Read the file once?
 
    ⏸ waits for the layout
 
-   A) Yes.
+   D21A) Yes.
 
-   B) No.
+   D21B) No.
 
-   C) At each reply.
+   D21C) At each reply.
 
    Recommendation: D21A, because over B the session reads the file in one turn
    and over C a reply with no decision opens no file.
@@ -1104,9 +1104,9 @@ D22. Keep the name of the file?
    🔎 need: a reading of the code found it, no run reproduced it; the tree has
       one caller and no known consumer uses it
 
-   A) Yes.
+   D22A) Yes.
 
-   B) No.
+   D22B) No.
 
    Recommendation: D22A, because over B he opens the same path.
 --- decisions-items.txt
@@ -1156,11 +1156,11 @@ D21. Read the file once?
 
    ⏸ waits for the layout
 
-   A) Yes.
+   D21A) Yes.
 
-   B) No.
+   D21B) No.
 
-   C) At each reply.
+   D21C) At each reply.
 
    Recommendation: D21A, because over B the session reads the file in one turn
    and over C a reply with no decision opens no file.
@@ -1213,9 +1213,9 @@ D20. Lê o arquivo uma vez?
    🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu;
       a árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D20A) Sim.
 
-   B) Não.
+   D20B) Não.
 
    Recomendo D20A, porque sobre B a sessão lê o arquivo em um turno.
 
@@ -1235,9 +1235,9 @@ D20. Lê o arquivo uma vez?
    🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu;
       a árvore tem um chamador e nenhum consumidor conhecido a usa
 
-   A) Sim.
+   D20A) Sim.
 
-   B) Não.
+   D20B) Não.
 
    Recommendation: D20A, because over B a sessão lê o arquivo em um turno.
 
