@@ -17,7 +17,16 @@ silent	base docmoved
 # env: GIT_CONFIG_KEY_0=diff.renames
 # env: GIT_CONFIG_VALUE_0=copies
 fails	base moved
-# a host that holds the compiler as luac reads a Lua file by it (luainkernel/harness#1301)
+# --content counts a document and the harness, and no copyright line, comment or spacing (luainkernel/harness#1301)
+silent	--content base header
+silent	--content base remarked
+fails	--content base doc
+fails	--content base docmoved
+fails	--content base changed
+fails	--content base coded
+# a host that holds the compiler as luac reads a Lua file by it
 # env: PATH=bin:/usr/bin:/bin
 silent	base luaremarked
 fails	base luacoded
+silent	--content base luaremarked
+fails	--content base luacoded
