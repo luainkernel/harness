@@ -11,7 +11,8 @@
 # --github prints them as the Checks workflow's annotations instead. It hands title.sh the subjects alone,
 # with no pull request's title, and so skips its rules on a pull request's commits. Where the project's conf
 # names no code key, a change of C or Lua is told that the checks that read the project's own code read none
-# of it. tools/review-packet.sh hands a review the same lines.
+# of it. tools/review-packet.sh hands a review the same lines, and the directory REVIEW_OWN names, where set, is
+# read for the project's checks in place of the project's own.
 #
 # Usage: bash tools/checks/advisory.sh [--github] <base> <head>
 
@@ -24,7 +25,7 @@ head=$2
 dir=$(dirname "$0")
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 . "$(dirname "$(readlink -f "$0")")/added.sh"
-own=$(project_checks)
+own=${REVIEW_OWN:-$(project_checks)}
 mapfile -d '' -t files < <(git diff --raw -z --diff-filter=ACMRT "$base" "$head" | regular)
 commits=$(git rev-list --reverse "$base..$head")
 

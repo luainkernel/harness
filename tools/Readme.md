@@ -248,6 +248,18 @@ namespace, and runs nothing where either lacks.
 bash tools/security-box.sh <checkout> bash tools/checks/cases.sh <file.cases>
 ```
 
+## security-packet.sh
+
+Gathers with no model what the reviewer of a security review reads: the review packet, the cases the change
+reaches and the attacks earlier reviews kept, run again, all in boxes of `security-box.sh`. Its header says what
+an attack is and what the program takes.
+
+```sh
+bash tools/security-packet.sh origin/master fix_guard <scratch>/security-review/attacks
+# ...
+# security-packet: {"head":"<sha>","attacks":[]}
+```
+
 ## settings.sh
 
 Writes the hooks of a project's `.claude/settings.json` from the headers of the scripts under its

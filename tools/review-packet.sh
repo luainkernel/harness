@@ -1,13 +1,14 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # What a review reads before it judges a change, gathered once by the machine: the commits with
 # their bodies, the files they touch, the diff with every function it touches whole, and what the
 # checks say about it, the harness's and the project's, the rev-range ones the range key of its
 # .agents/harness.conf names (checks/project.sh). A reviewer that gathers the same with its own reads
-# pays for each of them on every turn after.
+# pays for each of them on every turn after. With REVIEW_OWN set, the project's checks are those of that
+# directory, as security-packet.sh names the tree's in a box, where the project's root is not there to read.
 #
 # Usage: bash tools/review-packet.sh <base> <head> [<pathspec>...]   (in a worktree checked out at <head>)
 # The pathspecs narrow the diff alone, as ':!deps' leaves out the code a project imports there.
@@ -20,7 +21,7 @@ shift 2
 base=$(git merge-base "$base" "$head") || exit 2
 dir=$(dirname "$0")
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
-own=$(project_checks)
+own=${REVIEW_OWN:-$(project_checks)}
 
 echo "# Commits"
 git log --reverse --format='## %h %s%n%n%b' "$base..$head"

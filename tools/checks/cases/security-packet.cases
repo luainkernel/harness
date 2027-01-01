@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: (c) 2027 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run by cases/security-packet.sh in the repository security-packet.fixture.sh builds: a row's first line is the
+# program's arguments, and each later one a string its output carries
+# file: want
+# the review packet and the cases the change reaches, run at the head, with no attack kept
+silent	master loosened first\n# Commits\n# Cases at \ncases: 1 of 1\n"attacks":[]
+silent	master broken first\ncases: 0 of 1\ng.cases:2: wants silent, got
+# an earlier review's attack is run again, and one that gets through or cannot run says so
+silent	master loosened seeded\n{"id":"poison","result":"got through"}
+silent	master fixed odd\n{"id":"missing","result":"not run"}
+# no code of the change empties an attack kept, its cases, a check of its own or a hook, nor truncates the packet,
+# and none runs where no box can be made
+silent	master tampering seeded\n{"id":"poison","result":"got through"}
+silent	master conf seeded\n== note\nnote ran\n== mine\nmine ran\n{"id":"poison","result":"got through"}
+silent	master hookedfix seeded hooked\n{"id":"poison","result":"got through"}
+silent	master truncating first\n# Commits\ncases: 1 of 1
+# a change of .gitmodules fetches nothing
+silent	master fetching first\nleft empty: it changes .gitmodules\ncases: 1 of 1
+fails	master fetching first\nCloning into
+# env: PACKET_FROM=tools
+silent	master fetching first\nleft empty: it changes .gitmodules
+# env:
+# env: PATH=nobox:/usr/bin:/bin
+silent	master loosened first\nbwrap makes no box here
+# a boxed program whose last line has no newline leaves the refusal a line of its own
+# env: PATH=cutbox:/usr/bin:/bin
+silent	master loosened first\nforged \nno review packet of
+fails	master loosened first\nforged security-packet:
+# env:
+# with the last review's head, its attacks run at the head, and the head's new case fails over its code
+silent	loosened fixed seeded loosened\n{"id":"poison","result":"held"}\ncases: 2 of 2\ncases: 1 of 2\ng.cases:3: wants fails, got silent
+# a commit the checkout lacks stops it, and a string its output lacks fails a row
+silent	master nosuch first\nnosuch names no commit
+fails	master loosened first\nno such string
