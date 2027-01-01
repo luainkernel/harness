@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Writes, in the empty directory <dir>, what bump.cases reads: under remote/, the repositories GitHub holds, a
@@ -53,7 +53,7 @@ g() { git -c protocol.file.allow=always "$@"; }
 # the file <path> of the text <text>, its directory made
 file() { mkdir -p "$(dirname "$1")" && printf "$2" > "$1"; }
 # the script <path>, with the header and the trailing blank line pre-commit asks of one
-script() { file "$1" '#!/bin/sh\n# SPDX-FileCopyrightText: (c) 2026 cases\n# SPDX-License-Identifier: MIT\n'"$2"'\n\n'; }
+script() { file "$1" '#!/bin/sh\n# SPDX-FileCopyrightText: (c) '"$(date +%Y)"' cases\n# SPDX-License-Identifier: MIT\n'"$2"'\n\n'; }
 
 # <dir> commits what it holds and, where <tag> is given, tags it
 commit() { git -C "$1" add -A && git -C "$1" commit -q -m "${2:-change}" && { [ -z "${2:-}" ] || git -C "$1" tag "$2"; }; }

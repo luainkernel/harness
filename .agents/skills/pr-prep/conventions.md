@@ -30,7 +30,8 @@ stay in `CONVENTIONS.md`.
   it; and a file that factors code out of another carries that file's first year, found with
   `git log -S` on the moved lines. Every source file opens with `SPDX-FileCopyrightText` and
   `SPDX-License-Identifier`, the holder being who created it, and a file that cannot carry a header,
-  Markdown, data or a font, is declared in `REUSE.toml`; `pre-commit` refuses a source file staged
-  without one. A project whose `copyright` key names a holder carries that holder's line and no license
-  identifier: `pre-commit` asks no file of it for a header, which is for a check of the project or of its layer.
+  Markdown, data or a font, is declared in `REUSE.toml`; `pre-commit` refuses a staged source
+  file that has no header, or whose copyright years end before the current one. In a project whose `copyright`
+  key names a holder, a source file carries that holder's line and no license identifier, and its years are kept
+  by hand where neither the project nor its layer has a check of them: `pre-commit` reads no header there.
 * A C, Lua or shell source and a Makefile end with a blank line (`pre-commit`).
