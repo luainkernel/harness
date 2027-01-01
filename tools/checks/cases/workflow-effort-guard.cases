@@ -72,6 +72,10 @@ block	{"scriptPath":"review-pr/review.js","args":{"pr":7}}
 block	{"scriptPath":"review-pr/review.js","args":{"pr":7,"model":"sonnet","effort":"high"}}
 block	{"scriptPath":"implement-issue/implement.js","args":{"kind":"kind","github":"o/r"}}
 block	{"scriptPath":"pr-prep/post.js","args":{"kind":"refactor","github":"o/r"}}
+# security-review.js and the copy of a run of it are written their row, and one with no kind is blocked
+rewrite	{"scriptPath":"review-pr/security-review.js","args":{"kind":"harness","github":"o/r"}}
+rewrite	{"scriptPath":"security-review-wf_1.js","args":{"kind":"harness","github":"o/r"}}
+block	{"scriptPath":"review-pr/security-review.js","args":{"github":"o/r"}}
 rewrite	{"scriptPath":"implement-issue/implement.js","args":{"kind":"tests","github":"o/r"}}
 pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"tests","github":"o/r","row":{"groom":{"model":"sonnet","effort":"high"},"implement":{"model":"sonnet","effort":"high"},"review":{"model":"sonnet","effort":"high"}}}}
 pass	{"scriptPath":"implement-issue/implement.js","args":{"kind":"mechanical","github":"o/r","row":{"implement":{"model":"sonnet","effort":"high"},"review":{"model":"sonnet","effort":"high"}}}}
@@ -89,9 +93,10 @@ rewrite	{"scriptPath":"pr-prep/post.js","args":{"kind":"tests","github":"o/r"}}
 rewrite	{"scriptPath":"review-pr-wf_1.js","args":{"kind":"mechanical","pr":7,"github":"o/r"}}
 block	{"scriptPath":"review-pr-wf_1.js","args":{"pr":7,"github":"o/r"}}
 rewrite	{"scriptPath":"implement-issue-wf_1.js","args":{"kind":"tests","github":"o/r"}}
-# a script that nests implement.js or review.js on opus is blocked, since the maintainer is shown no model of it before it
-# starts, and one that nests it on sonnet passes
+# a script that nests implement.js, review.js or security-review.js on opus is blocked, since the maintainer is shown no
+# model of it before it starts, and one that nests it on sonnet passes
 block	{"scriptPath":"opus-wrapper.js","args":{"github":"o/r"}}
 block	{"scriptPath":"wrapper.js","args":{"github":"o/r","model":"opus"}}
+block	{"script":"return await workflow({scriptPath: '/h/.agents/skills/review-pr/security-review.js'}, {row: {review: {model: 'opus', effort: 'high'}}})"}
 block	return await workflow({scriptPath: '/h/.agents/skills/implement-issue/implement.js'}, {model: 'claude-opus-5-6', effort: 'high'})
 pass	{"script":"return await workflow({scriptPath: '/h/.agents/skills/review-pr/review.js'}, {github: 'o/r', model: 'sonnet', effort: 'high'})","args":{"github":"o/r"}}

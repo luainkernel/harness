@@ -3,7 +3,7 @@
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
-// Runs implement.js, land.js, review.js, post.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
+// Runs implement.js, land.js, review.js, security-review.js, post.js or new-files.js over the answers a JSON file holds and holds its result to theirs; implement-test.sh says how.
 
 const { spawnSync } = require('child_process')
 const fs = require('fs')
@@ -21,6 +21,7 @@ const workflows = {
   land: ['implement-issue/land.js', { pr: 1, permission: 'p' }],
   review: ['review-pr/review.js', { pr: 1, branch: 'b', head: 'h', base: 'b0', ...kinded }],
   post: ['pr-prep/post.js', {}],
+  'security-review': ['review-pr/security-review.js', { base: 'b0', head: 'h', scope: 's', ...kinded }],
   'new-files': ['../../tools/new-files.js', { checkout: '/repo', mount: 'harness', files: [{ blob: 'b1', path: 'tools/a.sh' }] }],
 }
 const [script, named] = workflows[answers.workflow || 'implement']
@@ -46,10 +47,17 @@ const agent = async (prompt, options) => {
   for (const [key, want] of Object.entries((answers.options || {})[word] || {}))
     if (options[key] !== want)
       lacking.push(`${word} runs at ${key} ${options[key]}`)
-  // requires maps such a word to the fields the schema of its agent's answer must require
-  for (const field of (answers.requires || {})[word] || [])
-    if (!options.schema.required.includes(field))
-      lacking.push(`${word} may leave out ${field}`)
+  // requires maps such a word to the fields the schema of its agent's answer must require, and a word and an array of
+  // that answer, a dot between, to the fields each of its items must
+  for (const [key, fields] of Object.entries(answers.requires || {})) {
+    const [of, array] = key.split('.')
+    if (of !== word)
+      continue
+    const schema = array ? options.schema.properties[array].items : options.schema
+    for (const field of fields)
+      if (!schema.required.includes(field))
+        lacking.push(`${key} may leave out ${field}`)
+  }
   // throws maps such a word to the message the agent's run throws with
   if ((answers.throws || {})[word])
     throw new Error(answers.throws[word])

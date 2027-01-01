@@ -38,9 +38,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   `complexity:` label, and `mechanism` nothing keeps the harness apart from the code or splits a change
   in two, as CONVENTIONS.md asks only of a project that keeps it. A project whose key names none, the
   harness's own checkout among them, passes none and keeps every convention.
-- A launch of `implement.js`, `review.js` or `post.js` names the kind of its change in `kind`, a row of the
-  table below. `tools/checks/workflow-effort-guard.sh` reads it and writes that row into the launch, and each
-  agent takes its model and effort from the row, none from a default. A change to the harness takes `harness`,
+- A launch of `implement.js`, `review.js`, `security-review.js` or `post.js` names the kind of its change in
+  `kind`, a row of the table below. `tools/checks/workflow-effort-guard.sh` reads it and writes that row into
+  the launch, and each agent takes its model and effort from the row, none from a default. A change to the harness takes `harness`,
   whatever it holds, its tests included; in any other project a change of tests alone takes `tests`, whatever
   they test. Where the project's `.agents/harness.conf` sets the key `agents`, a model and an effort, the guard
   writes them in place of the row's. Beyond naming a groomer in `agents.groom`, a launch names `model`, `effort`

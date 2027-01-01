@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the repositories push-guard.fixture.sh builds: its root commit is
 # ecdae44730b99450784c7078770ac59df6f50803, and other's 0a546312895b398d28f8dcd5157d2141c2ca0f67
@@ -467,6 +467,8 @@ block	git -c alias.p=push -C feature p origin b
 block	git --config-env=Alias.p=V -C feature p origin b
 block	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.p GIT_CONFIG_VALUE_0=push git -C feature p origin b
 pass	git -c core.pager=cat -C feature log
+# the worktree of a security review, which the prompt of security-review.js spells, runs no hook of the tree
+pass	(cd feature && git -c core.hooksPath=/dev/null -c core.fsmonitor= worktree add --detach /w b)
 # an alias that runs push, itself or through another alias, as the tree git runs it in defines it
 block	git -C aliased p origin b
 block	cd aliased && git q

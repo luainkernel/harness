@@ -17,15 +17,15 @@
 # Blocks too a launch that names fable under a model key, anywhere in its args or as a quoted string in its script,
 # unless args.confirmed carries the maintainer's words that ask for it; a model the script computes is not read.
 # Blocks too a launch whose args.prototype.file is no absolute path of a file that exists.
-# A launch of implement.js, review.js or post.js by scriptPath, or of a run's kept copy of one, names the kind of its
-# change in args.kind, a row of the table of the implement-issue card, which is read here since a workflow's script
-# reads no file: the row, with the model and the effort of the agents key of the project it works on in each cell where
-# it names them (project.sh), is written into args.row through updatedInput, and each agent takes its model from it but
-# where the args name another.
-# Blocks a kind the table lacks, and a launch of implement.js or review.js that names none, but for a review of an
-# issue's body alone, whose reader takes no model of a row. A launch that runs an agent on opus is shown to the
-# maintainer in systemMessage, with its args.reason; and one whose script nests implement.js or review.js and names
-# opus is blocked, since its models are not read into that message.
+# A launch of implement.js, review.js, security-review.js or post.js by scriptPath, or of a run's kept copy of one, names
+# the kind of its change in args.kind, a row of the table of the implement-issue card, which is read here since a
+# workflow's script reads no file: the row, with the model and the effort of the agents key of the project it works on
+# in each cell where it names them (project.sh), is written into args.row through updatedInput, and each agent takes its
+# model from it but where the args name another.
+# Blocks a kind the table lacks, and a launch of implement.js, review.js or security-review.js that names none, but
+# for a review of an issue's body alone, whose reader takes no model of a row. A launch that runs an agent on opus is
+# shown to the maintainer in systemMessage, with its args.reason; and one whose script nests implement.js, review.js or
+# security-review.js and names opus is blocked, since its models are not read into that message.
 # Reads the tool call on stdin.
 
 # args a launch passes as a string of JSON are read as the object it holds
@@ -65,10 +65,11 @@ workflow=
 case $path in
 	*implement-issue/implement.js | *implement-issue-wf_*.js) workflow=implement ;;
 	*review-pr/review.js | *review-pr-wf_*.js) workflow=review ;;
+	*review-pr/security-review.js | *security-review-wf_*.js) workflow=security ;;
 	*pr-prep/post.js | post-wf_*.js | */post-wf_*.js) workflow=post ;;
 esac
-if [ -z "$workflow" ] && printf '%s' "$code" | grep -qE '(implement-issue/implement|review-pr/review)\.js' && names opus; then
-	refuse "this script nests a workflow on opus, which the maintainer is not shown before it starts: launch implement.js or review.js by its scriptPath, with args.kind and args.reason."
+if [ -z "$workflow" ] && printf '%s' "$code" | grep -qE '(implement-issue/implement|review-pr/(security-)?review)\.js' && names opus; then
+	refuse "this script nests a workflow on opus, which the maintainer is not shown before it starts: launch implement.js, review.js or security-review.js by its scriptPath, with args.kind and args.reason."
 fi
 
 filled=null shown=
@@ -87,7 +88,7 @@ if [ -n "$workflow" ]; then
 		| {groom: (.[1] | cell), implement: (.[2] | cell), review: (.[3] | cell)} | map_values(select(has("model")))' <<< "$rows")
 	needs=
 	case $workflow in
-		implement) needs=1 ;;
+		implement | security) needs=1 ;;
 		review) ! printf '%s' "$input" | jq -e '.tool_input.args | .reviewer != false or (.issues // "") == ""' \
 			> /dev/null 2>&1 || needs=1 ;;
 	esac
@@ -99,7 +100,7 @@ if [ -n "$workflow" ]; then
 			| .args as $args | .args.row = $row | select(.args != $args)' 2> /dev/null)
 		shown=$(printf '%s' "$input" | jq -r --argjson row "$row" --arg workflow "$workflow" '.tool_input.args as $a
 			| [if $workflow == "implement" then (if $a.agents.groom then "groom" else empty end), "implement",
-				(if $a.agents.fix then "fix" else empty end) else empty end, if $a.inline == true then empty else "review" end]
+				(if $a.agents.fix then "fix" else empty end) else empty end, if $workflow == "implement" and $a.inline == true then empty else "review" end]
 			| map(. as $role | [$a.agents[$role].model // $a.model // $row[$role].model // "",
 				$a.agents[$role].effort // $a.effort // $row[$role].effort // ""]
 				| select(.[0] | test("opus")) | "\($role) on \(.[0]) at \(.[1])")

@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review a pull request end to end. Use when asked to review a PR or prepare review feedback.
+description: Review a pull request end to end, or the security of a change. Use when asked to review a PR or prepare review feedback, and before the merge of a change that loosens a guard or decides who may post, push, merge or rewrite.
 ---
 
 The process is `process.md` beside this card — before the verdict, findings, fixups,
@@ -88,6 +88,25 @@ holds none newer, and refuses a run another checkout launched.
 A restack waits for the run's answer, and so does the merge of an approval given meanwhile. A fan-out of
 agents is bounded before it is launched, by one unit timed as a pilot and a wall-clock cap, and watched
 with `tools/workflow-watch.sh`. What reviews miss is read with `tools/review-stat.sh`.
+
+# The security review of a change
+
+A change that lets through what a guard refused, that decides who may post, push, merge, rewrite or take a
+permission, or that handles a credential gets a security review before its merge, which `review.js` does not
+stand for. `security-review.js` beside this card runs it:
+`Workflow({scriptPath: '.agents/skills/review-pr/security-review.js', args: {github, repo, base, head, scope, scratch, kind}})`.
+
+`repo` is the absolute path of a checkout that holds both commits and whose harness runs the programs, with
+`mount` its path there where the checkout is a project's; `scope` says what the change decides; `scratch` is
+an absolute directory that outlives the session, where the attacks are kept; and `kind` is the change's row of
+the implement-issue table. Each that reaches a command line, these and `base`, `head` and `last`, is a name or
+path with no space, quote or character a shell acts on. A fix of the change is a launch of its own with `last`, the `head` the review before
+it answered, and the same `scratch`. The answer holds `verdict`, `head`, `refused`, why it rejects, and each
+finding with its input and the permanent case the fix adds. The run posts nothing: its answer goes to the
+session, since it can hold a finding not yet fixed.
+
+The programs run the code of the change in the boxes of `tools/security-box.sh` alone, and the reviewer is told to.
+They need `bubblewrap` on the host: with none there is no review.
 
 # Posting the review (only when asked; placement is decided BEFORE posting)
 

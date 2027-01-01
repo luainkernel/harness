@@ -18,10 +18,11 @@
 # word, or review, to the strings the agent's prompt, or the arguments of a nested review as JSON, carries,
 # where it exits 1 too and prints each one they lack; options maps such a word to the model and effort
 # its agent runs at, where it exits 1 and prints each that differs; requires maps such a word to the fields the
-# schema of its agent's answer must require, where it exits 1 and prints each it does not; launched lists, in order, the first words
-# of the agents and the reviews the run launches, review for each nested one, and returned maps a key of the
-# result to the word whose answer it carries, each exiting 1 where the run differs. A run that throws, a
-# launch the script refuses among them, has its message for its why. The cases of
+# schema of its agent's answer must require, or such a word, a dot and an array of that answer to those of each
+# item, where it exits 1 and prints each it does not; launched lists, in order, the first words of the agents and
+# the reviews the run launches, review for each nested one, and returned maps a key of the result to the word
+# whose answer it carries, each exiting 1 where the run differs. A run that throws, a launch the script refuses
+# among them, has its message for its why. The cases of
 # tools/checks/cases/implement-test.cases run it. A file that names "workflow": "land" runs land.js in place:
 # its args hold pr, github, scratch, repo and permission under what the launch passes, land maps to the answer
 # of the agent that lands the pull request and read to the reader's, absent where either died, and throws maps
@@ -30,8 +31,11 @@
 # agent that reviews. A file that names "workflow": "post" runs post.js, whose args hold writes beside github,
 # scratch and repo, post maps to the answer of the agent that posts and review to what review.js returns to it; a
 # run of implement.js runs the post.js it nests over the same answers. A file that names "workflow": "new-files"
-# runs new-files.js, whose args hold checkout, mount and one file, and prompted and options read its readers under new-file, the label among the options. A result maps fields of the run's result to the JSON they
-# must hold, and the script exits 1 and prints each that differs.
+# runs new-files.js, whose args hold checkout, mount and one file, and prompted and options read its readers under
+# new-file, the label among the options. A file that names "workflow": "security-review" runs security-review.js,
+# whose args hold base, head, scope, kind, reason and row beside github, scratch and repo, programs maps to the
+# answer of the agent that runs the programs and reviewer to the reviewer's. A result maps fields of the run's
+# result to the JSON they must hold, and the script exits 1 and prints each that differs.
 #
 # Usage: bash tools/implement-test.sh <answers.json>
 
