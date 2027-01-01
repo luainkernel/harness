@@ -12,7 +12,8 @@
 # writes (settings.sh --check), a CLAUDE.md other than the imports tools/claude-md.sh writes
 # (claude-md.sh --check), an index of tools/checks.md other than the one tools/checks-index.sh writes
 # (checks-index.sh --check), a directory a commit adds under doc/design for a version of the design
-# (design-version.sh), a passage a commit adds to the project's own rules, skills,
+# (design-version.sh), a move of a submodule the releases key names to a commit no release of it names
+# (project.sh), a passage a commit adds to the project's own rules, skills,
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
 # own text that says where it came from (provenance.sh) and, each where the
 # project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
@@ -152,4 +153,21 @@ if [ ${#texts[@]} -gt 0 ] && ! dated=$(CHECK_STAGED=1 bash "$(dirname "$(readlin
 	echo "Write it in English, as what to do and why (.agents/rules/placement.md, \"What a passage holds\"). A sample of what a script matches goes in a code span, and an issue the text waits for after \"waits for\"."
 	exit 1
 fi
+
+# only a move is judged, since a submodule may stand at a commit no release names
+for path in $(project_conf releases); do
+	# an ignore of the submodule, as .gitmodules may set, would hide its move
+	pin=$(git diff --cached --raw --no-abbrev --ignore-submodules=none -- "$path" | awk '$2 == 160000 { print $4 }')
+	[ -n "$pin" ] || continue
+	url=$(git config -f .gitmodules "submodule.$path.url")
+	if ! tags=$(git ls-remote --sort=-version:refname "$url" 'refs/tags/v*'); then
+		echo "ERROR: $path moves to ${pin:0:9}, and the releases of its repository cannot be read"
+		exit 1
+	fi
+	# an annotated tag is listed a second time, as <tag>^{} with its commit
+	grep -q "^$pin" <<< "$tags" && continue
+	newest=$(sed 's|.*refs/tags/||; s|\^{}$||; q' <<< "$tags")
+	echo "ERROR: $path moves to ${pin:0:9}, which no release of $url names; the newest release is ${newest:-none}"
+	exit 1
+done
 
