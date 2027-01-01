@@ -22,6 +22,35 @@ block	bash post.sh
 pass	bash read.sh
 # cwd:
 
+# a git command that writes into a configuration a URL whose user part holds a credential is refused
+block	git clone https://x-access-token:$(cat key)\x40github.com/o/r d
+block	git remote add up https://x-access-token:invented\x40h.example/r
+block	git -C clean remote set-url origin https://${T}\x40h.example/r
+block	git config --global url.https://x:invented\x40h.example/.insteadOf https://h.example/
+block	git -c url.https://x:$T\x40h.example/.insteadOf=https://h.example/ clone https://h.example/r
+block	git submodule add https://gh\x70_0123456789abcdef\x40h.example/r
+block	git clone https://0123456789abcdef0123456789abcdef01234567\x40h.example/r
+block	bash -c 'git clone https://x:invented\x40h.example/r'
+# so is a push or a fetch that records its URL
+block	git push -u https://x-access-token:$(cat key)\x40github.com/o/r HEAD:refs/heads/work
+block	git -C clean push --set-upstream https://x:$T\x40h.example/r work
+block	git fetch --set-upstream https://x:$T\x40h.example/r work
+block	git pull --filter=blob:none https://x:$T\x40h.example/r work
+block	git -C auto push https://x:$T\x40h.example/r
+pass	git -C auto push https://x:$T\x40h.example/r HEAD:refs/heads/work
+# a push, a fetch, a pull or an ls-remote that sets no upstream and names no filter records no URL
+pass	git -C clean push https://x-access-token:$(cat key)\x40github.com/o/r HEAD:refs/heads/work
+pass	git fetch https://x-access-token:$(cat key)\x40github.com/o/r work
+pass	git pull --rebase https://x:$T\x40h.example/r work
+pass	git ls-remote https://x:$T\x40h.example/r
+# a URL whose user part holds no credential passes: one whose token a credential helper hands git, one with a
+# user name alone and one whose port the shell fills; so does a clone that an echo only prints
+pass	git -c credential.helper= -c 'credential.helper=!gh auth git-credential' clone https://github.com/o/r
+pass	git clone ssh://git\x40h.example/o/r
+pass	git clone https://lneto\x40h.example/o/r
+pass	git clone http://localhost:$PORT/o/r
+pass	echo git clone https://x:invented\x40h.example/r
+
 # a script that bash, sh or a . runs, or a shell reads from a <, is read, and one a path runs where it opens
 # with a shell's shebang: a write in it, which no guard reads there, is refused
 # env: LUNATIK_CONSUMERS=

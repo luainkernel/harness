@@ -11,12 +11,38 @@
 # clones. Reads the command field of the raw hook input through commands.sh, as push-guard.sh does.
 # A script file the command runs that holds a write to GitHub, a push among them, which no guard
 # would read there, is refused too (script_guard of commands.sh).
+# It blocks too a git command that writes into a repository's configuration a URL whose user part holds a
+# credential: a password, a token by its shape (shapes.sh) or, over http, a value the shell fills. Any git
+# command that names such a URL is one, but a push, a fetch, a pull or an ls-remote, which record none unless
+# they set an upstream, as a push that names the repository alone does under push.autoSetupRemote, or, as a fetch
+# or a pull, name a filter.
 
 input=$(cat)
 
 . "$(dirname "$0")/commands.sh"
+. "$(dirname "$0")/shapes.sh"
 
 script_guard "$input" leak-guard
+
+case "$(command_words "$input")" in
+	*://*@*)
+		url=$'://([^/@ \t]*:([$`][^ \t]*|[^/@ \t]+)|'"$url_token"$')@|https?://[$`][^ \t]*@'
+		transfer=$'\t(push|fetch|pull|ls-remote)[ \t]'
+		records=$'\t(push ([^\t]* )?(-[[:alnum:]]*u[[:alnum:]]*|--set[^ \t]*)|(fetch|pull) ([^\t]* )?--(set|fil)[^ \t]*)[ \t]'
+		# a push that names the repository alone, whose upstream push.autoSetupRemote has it set
+		bare=$'\tpush( -[^ \t]*)* [^- \t][^ \t]*\t'
+		found=$(git_words "$(words "$input")" "$(input_cwd "$input" "")" "" "" 1 | grep -E "$url")
+		tree=$(grep -E "$bare" <<< "$found" | head -n 1 | cut -f 1)
+		if [ -n "$found" ] && { grep -Evq "$transfer" <<< "$found" || grep -Eq "$records" <<< "$found" ||
+			[[ -n $tree && $(git -C "$tree" config --type=bool push.autoSetupRemote) = true ]]; }; then
+			{
+				echo "leak-guard: git writes this URL into the repository's configuration, where its credential stays in clear. Name the URL without it, and hand git the token for each command that needs it, which stores nothing:"
+				echo "  git -c credential.helper= -c 'credential.helper=!gh auth git-credential' <command> https://github.com/<owner>/<repo>"
+				echo "A push or a fetch by the URL that carries the token records none, but with -u, --set-upstream or --filter, or as a push with no refspec under push.autoSetupRemote."
+			} >&2
+			exit 2
+		fi ;;
+esac
 
 case "$(command_words "$input")" in
 	*push*) ;;

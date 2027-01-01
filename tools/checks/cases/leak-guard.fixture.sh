@@ -5,7 +5,8 @@
 #
 # Builds, in the empty directory <dir>, the repositories leak-guard.cases pushes from, each one commit
 # past the trunk its origin/master names: leak/, whose commit message names a path in a home directory,
-# and clean/, whose message names none; beside them vault/, a clone the cases list in LUNATIK_CONSUMERS.
+# and clean/, whose message names none; beside them vault/, an empty repository whose name the cases list in
+# LUNATIK_CONSUMERS, and auto/, an empty repository that sets push.autoSetupRemote.
 # Beside them too the shell scripts the cases run: post.sh, which reads an issue and patches it, read.sh,
 # which only reads and names a write in a comment, and one for each other write, exec.sh run by its
 # path; outer.sh, enter.sh and sub/run.sh, which run a script with a write, wrap.sh, which runs read.sh and
@@ -36,7 +37,7 @@ repo() {
 # the home directory spelt with an escape, so this file carries none of its own
 repo leak $'x: read the key\n\nIt sits in /\x68ome/someone/keys.' || exit 1
 repo clean $'x: read the key\n\nIt sits where the argument names.' || exit 1
-git init -q vault
+git init -q vault && git init -q auto && git -C auto config push.autoSetupRemote true
 
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
