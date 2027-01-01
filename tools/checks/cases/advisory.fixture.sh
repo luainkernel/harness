@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the workspace of workspace.sh that advisory.cases runs in, whose
@@ -16,6 +16,8 @@
 # dashedshort, dashed with a short one. And keyless, whose change adds a short C file, and neither, whose change
 # adds a text, neither with a conf; the checkouts of C the cases expect silent name a code key. And proofs, whose
 # conf has a code and a tests key and whose two commits each add code and a test, so one-mechanism.sh alone reports.
+# And passage and cutpassage, checkouts of luainkernel/harness: a rule gains a line in the first, which
+# added-passage.sh alone reports, and loses one in the second, which no check reports.
 #
 # Usage: bash tools/checks/cases/advisory.fixture.sh <dir>
 
@@ -97,6 +99,15 @@ for fix in one two; do
 	echo "$fix" > lib/$fix.txt && echo "$fix" > tests/$fix.txt && git add lib tests && git commit -q -m "lesson: fix $fix" || exit 1
 done
 git tag proofs-head && cd .. || exit 1
+for repo in passage cutpassage; do
+	git init -q -b master $repo && cd $repo && git remote add origin https://github.com/luainkernel/harness &&
+		mkdir -p .agents/rules && printf '* A lesson of the base.\n* Another one.\n' > .agents/rules/a.md && git add . &&
+		git commit -q -m 'lesson: start' && git tag $repo-base || exit 1
+	case $repo in
+	passage) echo '* A lesson that the change adds.' >> .agents/rules/a.md ;;
+	cutpassage) sed -i '/Another one/d' .agents/rules/a.md ;;
+	esac && git commit -q -am 'lesson: edit it' && git tag $repo-head && cd .. || exit 1
+done
 for repo in long linkadd dashedshort escaped; do
 	mkdir -p "$repo/.agents" && printf 'code=.\n' > "$repo/.agents/harness.conf" || exit 1
 done

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the workspace advisory.fixture.sh builds, over a change of no commit
 # args
@@ -59,3 +59,8 @@ silent	pattern-base pattern-head
 # the commits of a change that each carry code and a test are annotated
 # cwd: proofs
 named	proofs-base proofs-head
+# and a passage a change adds to an instruction file is listed for the review, where a cut is not
+# cwd: passage
+named	passage-base passage-head
+# cwd: cutpassage
+silent	cutpassage-base cutpassage-head

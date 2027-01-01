@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The heuristic checks over a change, which annotate a pull request and do not fail it. They are the file
@@ -38,7 +38,7 @@ report() {
 	fi
 }
 
-for check in comment-style comment-siblings lua-style function-shape terminator rename-orphaned luals inline-code shadowed-readers cppcheck-tests test-harness kthread copied hardcoded deferral core-helper unmarked; do
+for check in comment-style comment-siblings lua-style function-shape terminator rename-orphaned luals inline-code shadowed-readers cppcheck-tests test-harness kthread copied hardcoded deferral core-helper unmarked added-passage; do
 	report "$check" "$(CHECK_BASE=$base bash "$dir/$check.sh" "${files[@]}" 2>&1)"
 done
 for check in $(project_conf advisory); do
