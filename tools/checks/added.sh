@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sourced by the checks and hooks that read what a change does to one file, a renamed one against the
@@ -53,6 +53,17 @@ filediff() {
 # what <file> held at $base, under the name it had there
 atbase() {
 	git -C "$(dirname "$1")" show "$base:$(former "$1" "$base")" 2> /dev/null
+}
+
+# of the hunks of the diff on stdin, as filediff prints it, the lines added by each that holds more letters than it
+# replaces, each a line "<line> <its letters>"
+grown() {
+	awk '
+		function flush(   i) { if (new > old) for (i = 0; i < n; i++) print start + i, letters[i]; new = old = n = 0 }
+		/^@@/ { flush(); split($3, h, /[+,]/); start = h[2]; hunk = 1; next }
+		hunk && /^\+/ { new += letters[n++] = gsub(/[A-Za-z]/, "&") }
+		hunk && /^-/ { old += gsub(/[A-Za-z]/, "&") }
+		END { flush() }'
 }
 
 # the lines the change adds to a file, or "all" for one git does not track or whose base does not resolve, as
