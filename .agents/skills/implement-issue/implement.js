@@ -1,5 +1,5 @@
 /*
-* SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
@@ -331,7 +331,11 @@ ${PACKET}
    suite failing on it proves the requirement. Each is a patch over the head: edit the tree, see that
    the project's build takes it,
    \`git diff > ${a.scratch}/${unit}/defect<n>.patch\`, then \`git apply -R\` of that patch.
-   A defect that removes a crash guard is not written, since its test rests on the message it asserts.
+   A defect that can crash or hang the kernel is not written, whether it removes a check, a release or the
+   order of two calls (${H}.agents/rules/tests.md): trace in the source what each one leaves behind to each reader,
+   up to the end of the runtime and the unload, in every suite it is planted for, and its survives says that
+   trace. One you cannot trace to an end is not written either, and your notes say which requirement or test
+   stays unproved for it.
    Your answer's defects names each patch, the requirement it breaks where it breaks one, the suite that
    runs the test and the cases it should fail: the build plants each after one reload and runs that whole
    suite, never the test alone. A requirement no case of the suite can fail on is said in your notes, and
@@ -525,7 +529,8 @@ const DEFECTS = { type: 'array', items: { type: 'object', properties: {
   suite: { type: 'string', description: 'the suite of the project that runs the test' },
   fails: { type: 'array', items: { type: 'string' }, description: 'the cases the defect should fail, as the test prints them' },
   requirement: { type: 'string', description: 'the requirement of the issue the defect breaks, quoted, or empty where it disables a test\'s own mechanism' },
-}, required: ['patch', 'suite', 'fails'] } }
+  survives: { type: 'string', description: 'why the kernel survives the defect in this suite: what it leaves behind, each reader of that up to the end of the runtime and the unload, by file:line, and what each finds there' },
+}, required: ['patch', 'suite', 'fails', 'survives'] } }
 
 const IMPLEMENTED = {
   type: 'object',
@@ -711,7 +716,9 @@ if (implemented?.branch && a.push !== false && !stray) {
     why = `the review did not run: ${e.message}`
   }
   build = review?.build
-  // a rerun runs no reviewer, so its build is handed the body the reader last read, the reviewer's or a writer's
+  // a rerun runs no reviewer and plants what it is handed, so it is handed what this review planted
+  implemented.defects = review?.defects || []
+  // a rerun's build is handed the body the reader last read, the reviewer's or a writer's
   const body = review?.read?.body || review?.reviewer?.body || implemented.body
   head = build?.head || review?.reviewer?.tip || implemented.head
   let baseline = review?.baseline
