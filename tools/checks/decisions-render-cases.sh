@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Runs tools/decisions-render.sh over the items of a session this writes. It takes a first render, the render
@@ -29,7 +29,7 @@ cat > "$session/decisions-items.txt" << 'ITEMS'
 D7. Qual forma o arquivo das decisões toma, se o script as escreve a partir dos itens da sessão?
 📌 o arquivo das decisões era escrito à mão e a formatação se perdia a cada sessão, com as letras trocadas de lugar
 ❗ a resposta do maintainer é o ID e a letra, e uma letra que muda responde outra pergunta
-🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+🔎 defeito: recusa inteira: A; uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 ⏸ espera a escolha do formato, que só ele faz
 A) Um script lê os itens, escreve o arquivo e move as respondidas, de modo que o formato é do script
    e não da memória de uma sessão, que o reescreve a cada turno.
@@ -41,7 +41,7 @@ over C: o hook corre a cada resposta e não conhece a ordem em que as opções f
 D8. Mantém o nome do arquivo?
 📌 o nome é o que ele abre a cada turno, o caminho que ele guarda de cabeça, sem procurar
 ❗ trocá-lo leva a perder o que ele já sabe onde achar
-🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
+🔎 defeito: recusa inteira: A; uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Sim.
 B) Não.
 over B: ele abre o mesmo caminho há semanas e um nome novo é um passo a mais.
@@ -79,7 +79,7 @@ run() {
 	sed -i '/^over B: ele abre/a answered: A, mantém' "$session/decisions-items.txt"
 	run "$session"
 	# a decision written under the others enters at the top, of the items and of the file, and stays there
-	printf '\nD11. Entra no topo?\n📌 a decisão nova\n❗ é a que ele lê primeiro\n🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Sim.\nB) Não.\nover B: c.\n' >> "$session/decisions-items.txt"
+	printf '\nD11. Entra no topo?\n📌 a decisão nova\n❗ é a que ele lê primeiro\n🔎 defeito: recusa inteira: A; uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Sim.\nB) Não.\nover B: c.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	run "$session"
 	# an item whose recommendation decision.sh names is refused, and the files stay as they were
@@ -98,19 +98,19 @@ run() {
 	run "$session"
 	sed -i '/^D9\./,$d' "$session/decisions-items.txt"
 	# an item whose option plans on a third party with no access of the session named as failed is refused too
-	printf 'D13. Como reverter as máquinas?\n📌 as máquinas de teste precisam voltar ao estado limpo\n❗ o que a sessão executa lá ela faz com o acesso que tem\n🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Pedir ao administrador que reverta pelo hipervisor.\nB) Reverter da sessão.\nover B: não depende de ninguém.\n' >> "$session/decisions-items.txt"
+	printf 'D13. Como reverter as máquinas?\n📌 as máquinas de teste precisam voltar ao estado limpo\n❗ o que a sessão executa lá ela faz com o acesso que tem\n🔎 defeito: recusa inteira: A; uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Pedir ao administrador que reverta pelo hipervisor.\nB) Reverter da sessão.\nover B: não depende de ninguém.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D13\./,$d' "$session/decisions-items.txt"
 	# an item whose reason is what its option leaves undone is refused with the questions of the merit, as in a
 	# reply, and so is one whose reason is a tie and a size
 	printf 'D14. Documenta o limite?\n📌 a parada lê os arquivos instalados\n❗ um arquivo removido sob a execução muda a parada\n🔎 limite: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Uma cláusula no guia.\nB) Um registro na raiz.\nover B: não adiciona nada à raiz para duas sequências que nada na árvore roda.\n' >> "$session/decisions-items.txt"
-	printf 'D17. Onde o teste mora?\n📌 o caso novo de uma suite\n❗ um caso fora da suite não roda\n🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Na suite que já existe.\nB) Num script próprio.\nover B: pega o mesmo defeito, sem script novo, em 12 linhas.\n' >> "$session/decisions-items.txt"
+	printf 'D17. Onde o teste mora?\n📌 o caso novo de uma suite\n❗ um caso fora da suite não roda\n🔎 defeito: recusa inteira: A; uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Na suite que já existe.\nB) Num script próprio.\nover B: pega o mesmo defeito, sem script novo, em 12 linhas.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D14\./,$d' "$session/decisions-items.txt"
 	# an item whose 🔎 line opens with no kind is refused, and so is one of a defect whose recommended option only
 	# documents it
 	printf 'D18. Documenta a segunda execução?\n📌 o script roda duas vezes\n❗ a segunda execução sobe outro runtime\n🔎 uma execução o reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Recusar a segunda execução.\nB) Uma cláusula no guia.\nover B: a segunda execução não sobe outro runtime.\n' >> "$session/decisions-items.txt"
-	printf 'D19. Documenta a segunda execução?\n📌 o script roda duas vezes\n❗ a segunda execução sobe outro runtime\n🔎 defeito: uma execução o reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Uma cláusula no guia.\nB) Recusar a segunda execução.\nover B: quem lê sabe disso antes de escrever a chamada.\n' >> "$session/decisions-items.txt"
+	printf 'D19. Documenta a segunda execução?\n📌 o script roda duas vezes\n❗ a segunda execução sobe outro runtime\n🔎 defeito: recusa inteira: A; uma execução o reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Uma cláusula no guia.\nB) Recusar a segunda execução.\nover B: quem lê sabe disso antes de escrever a chamada.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D18\./,$d' "$session/decisions-items.txt"
 	# a directory whose name holds a | and a & is named whole ahead of what a refused item is refused for
@@ -120,7 +120,7 @@ run() {
 	bash "$render" "$session/a|&" 2>&1
 	echo "exit $?"
 	# nothing open, the last item answered with no line above it
-	printf 'D10. Outra?\n📌 a\n❗ b\n🔎 defeito: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
+	printf 'D10. Outra?\n📌 a\n❗ b\n🔎 defeito: recusa inteira: A; uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) um\nB) dois\nover B: c.\nanswered: B\n' > "$session/decisions-items.txt"
 	run "$session"
 	echo "--- sha256sum -c"
 	(cd "$session" && sha256sum -c decisions.sum 2>&1)

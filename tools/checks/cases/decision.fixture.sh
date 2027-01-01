@@ -11,5 +11,5 @@
 
 cp "$(dirname "$0")/named.sh" "$1" || exit 1
 cd "$1" || exit 1
-printf 'Decision D1: which lock the walk takes.\n\nD1A) the mutex\nD1B) the spinlock\n\n\360\237\224\216 defect: a run reproduced it\nRecommendation: D1 B, because over A it takes no sleep.\n' > a=b.md
+printf 'Decision D1: which lock the walk takes.\n\nD1A) the mutex\nD1B) the spinlock\n\n\360\237\224\216 defect: refused whole: A; a run reproduced it\nRecommendation: D1 B, because over A it takes no sleep.\n' > a=b.md
 

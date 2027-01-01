@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 
 D19. Como a #1740 acaba com o travamento entre processo e interrupção?
@@ -26,7 +26,7 @@ over B: a recusa continua com um teste que falha sem ela, num caminho que ainda 
 D9. A PR do #743 pode entrar com as grafias de #503, #504, #682 e #747 ainda abertas?
 📌 A PR faz o `merge-guard.sh` recusar o merge de um branch no tronco pelo `POST` de `merges`. Outras grafias de um merge no tronco continuam passando, cada uma numa issue, e a revisão responde que o `fit` não é inteiro.
 ❗ Enquanto a PR não entra, o `POST` de `repos/<owner>/<repo>/merges` escreve o tronco sem pull request e nenhum guard o recusa.
-🔎 defeito: uma leitura do guard achou, nenhuma sessão rodou um merge por essas grafias; na árvore o `merge-guard.sh` é o único que as lê, e nenhum consumidor conhecido as usa.
+🔎 defeito: recusa inteira: A; uma leitura do guard achou, nenhuma sessão rodou um merge por essas grafias; na árvore o `merge-guard.sh` é o único que as lê, e nenhum consumidor conhecido as usa.
 A) Entra agora: os caminhos que as quatro issues guardam contam como cobertos, e cada um é fechado depois.
 B) A PR cresce até recusar toda grafia conhecida de um merge no tronco e só então é revisada em high.
 over B: o `POST` de `merges` passa a ser recusado hoje, e não quando as quatro grafias estiverem fechadas.

@@ -498,7 +498,7 @@ SCRIPTS
 # the decision an issue body posts, the reader's run that passed its item, and the item edited after it
 printf '%s\n\n' 'Decision D733: whether a stop holds.' >decided.md || exit 1
 printf '%s\n' 'D733A) a clause in the guide.' 'D733B) a record in the root.' '' \
-	'🔎 defect: A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.' '' \
+	'🔎 defect: refused whole: A; A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.' '' \
 	'Recommendation: D733 B, because over A the stop takes down the runtime the run started.' >> decided.md || exit 1
 printf '%s\n' 'D733. Whether a stop holds?' '📌 the script changed' '❗ the runtime stays' 'A) the stop' 'B) a clause' \
 	'over B: the stop takes down the runtime.' > asked.items || exit 1
