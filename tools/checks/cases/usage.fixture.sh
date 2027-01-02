@@ -20,7 +20,7 @@
 # definitions arrive in a snapshot after its first request, and a rule a path match loaded after it.
 # The project limit beside it sets limit and holds the session w of the priced models, the projects zero and
 # word a limit of 0 and one that is no number, and the project dateless a limit with no limit_date.
-# The project attempts holds what --agents and --reviews read, over the sessions s and t: wf_6666aaaa-006, an
+# The project attempts holds what --agents, --reviews and --issues read, over the sessions s and t: wf_6666aaaa-006, an
 # implement-issue run resumed twice, whose record in s is of its last attempt, at 1000, and the older one in t
 # of its first; its implementer of the second attempt left no result, its reviewer left one, and the last ran
 # an implementer whose transcript continues in t with no meta file, and a build on two models, one unpriced;
@@ -300,8 +300,8 @@ agent() {
 }
 
 reviewed='{"pr": 3, "review": {"reviewer": {"ready": true, "findings": [{}, {}], "fixups": ["abc"]}}}'
-ran s wf_6666aaaa-006 implement-issue completed 1000 2000 '{"github": "example/widget"}' "$reviewed"
-ran t wf_6666aaaa-006 implement-issue killed 0 50 '{"github": "example/widget"}' null
+ran s wf_6666aaaa-006 implement-issue completed 1000 2000 '{"github": "example/widget", "issue": 5}' "$reviewed"
+ran t wf_6666aaaa-006 implement-issue killed 0 50 '{"github": "example/widget", "issue": 5}' null
 agent wf_6666aaaa-006 k1 harness-implementer implement:5 100 k1a claude-opus-5-5 100
 agent wf_6666aaaa-006 k2 harness-reviewer review:claude_x 200 k2a claude-opus-5-5 200
 # its transcript opens with a message of the session, older than the attempt that started it
@@ -317,7 +317,7 @@ answer 1500 k3b claude-opus-5-5 10 1000 3000 400 > "$tries/t/subagents/workflows
 } | workflow wf_6666aaaa-006 k4 harness-host build:claude_x
 journal wf_6666aaaa-006 k2 k3 k4
 
-ran s wf_7777bbbb-007 implement-issue killed 3000 3500 '{"github": "example/widget"}' null
+ran s wf_7777bbbb-007 implement-issue killed 3000 3500 '{"github": "example/widget", "issue": 5}' null
 agent wf_7777bbbb-007 m1 harness-groomer groom:6 3100 m1a claude-opus-5-5 100
 agent wf_7777bbbb-007 m2 harness-implementer implement:6 3200 m2a claude-opus-5-5 200
 user 4000 prompt | workflow wf_7777bbbb-007 m3 harness-implementer implement:6
@@ -328,7 +328,7 @@ agent wf_8888cccc-008 n1 harness-reader vehicle:7 4500 n1a claude-sonnet-5-5 100
 ran s wf_9999dddd-009 review-pr completed 5000 5100 '{"github": "example/widget", "reviewer": false}' '{"reviewer": null}'
 agent wf_9999dddd-009 o1 harness-body-reader read:claude_y 5000 o1a claude-opus-5-5 100
 
-ran s wf_aaaa0000-010 review-pr killed 6000 6100 '{"github": "example/gadget"}' null
+ran s wf_aaaa0000-010 review-pr killed 6000 6100 '{"github": "example/gadget", "issue": "9"}' null
 agent wf_aaaa0000-010 q1 harness-reviewer review:claude_z 6000 q1a claude-sonnet-5-5 100
 
 ran s wf_bbbb1111-011 review-pr completed 7000 7200 '{"github": "example/gadget"}' \

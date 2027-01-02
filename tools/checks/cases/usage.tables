@@ -333,3 +333,13 @@ $ usage.sh@attempts --agents --ceiling 3 40 wf_6666aaaa-006
 usage.sh: --agents takes no --ceiling, --session or --context
 $ usage.sh@attempts --reviews --session c
 usage.sh: --reviews takes no --ceiling, --session or --context
+$ usage.sh@attempts --issues
+example/gadget#9	1	3110	0.00
+example/widget#5	2	27480	0.07
+unpriced, weighed as nothing: claude-haiku-5-5 (1 requests, 0.0 M tokens)
+$ usage.sh@attempts --issues --since 2026-11-02T11:30:00 --until 2026-11-02T11:45:00
+example/gadget#9	1	3110	0.00
+$ usage.sh@attempts --issues wf_7777bbbb-007
+example/widget#5	1	6320	0.02
+$ usage.sh@attempts --issues --session c
+usage.sh: --issues takes no --ceiling, --session or --context

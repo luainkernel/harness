@@ -52,6 +52,9 @@
 #              args.issues: an issue body posted to a repository of the family waits for a reader that read it
 #              against that file and the pr-prep skill's issues.md (pr-body-guard.sh, body-read.sh); with no key
 #              no issue body waits for a reader
+#   exempt     the labels of the issues that triage.sh asks no milestone and no parent of, an extended regex over
+#              label names, with a # line above the key that gives the reason; read of the repository whose
+#              issues it reads, the checkout's own file and another's as GitHub answers its default branch
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of
