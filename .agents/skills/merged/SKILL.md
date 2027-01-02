@@ -25,6 +25,8 @@ memory and the report stay with the session, which runs them from that result.
 
 # 0. Merge a harness pull request
 
+A change that the review-pr card names under *The security review of a change* gets that review before its merge, on either path below.
+
 A change of the harness is reviewed by default (the implement-issue skill). A harness pull request the
 session opened merges without the maintainer (CONVENTIONS.md, "Patches and commits") once `review.js`, the
 review-pr skill's workflow, ran over it at `high` and returned it ready, its fixups folded and pushed,
