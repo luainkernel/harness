@@ -637,8 +637,8 @@ block	gh api -X PUT repos/example/approved/pulls/511/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/512/merge -f merge_method=rebase -f sha=5125125125125125125125125125125125125125
 # env: NEEDLE=and no message of the maintainer's names #513
 block	gh api -X PUT repos/example/approved/pulls/513/merge -f merge_method=rebase -f sha=5135135135135135135135135135135135135135
-# an approval with a condition or any other word beside it approves nothing, and his latest message that names the
-# number decides
+# a message that is no list, and that order-read.sh reads no order in, approves nothing; his latest one that
+# names the number decides
 # env: NEEDLE=is not "514 aprovado"
 block	gh api -X PUT repos/example/approved/pulls/514/merge -f merge_method=rebase -f sha=5145145145145145145145145145145145145145
 # env: NEEDLE=is not "515 aprovado"
@@ -758,3 +758,40 @@ block	gh api -X PUT repos/example/approved/pulls/556/merge -f merge_method=rebas
 # env: NEEDLE=
 # and it merges once that CI passed
 pass	gh api -X PUT repos/example/approved/pulls/554/merge -f merge_method=rebase -f sha=5545545545545545545545545545545545545545
+# his yes to a proposed fixup, once pushed and past a rebase
+pass	gh api -X PUT repos/example/approved/pulls/590/merge -f merge_method=rebase -f sha=5905905905905905905905905905905905905905
+# no number, after his comment on a line
+pass	gh api -X PUT repos/example/approved/pulls/591/merge -f merge_method=rebase -f sha=5915915915915915915915915915915915915915
+# an approval beside a complaint
+pass	gh api -X PUT repos/example/approved/pulls/592/merge -f merge_method=rebase -f sha=5925925925925925925925925925925925925925
+# and one that waits for the CI, once it passed
+pass	gh api -X PUT repos/example/approved/pulls/593/merge -f merge_method=rebase -f sha=5935935935935935935935935935935935935935
+# a peer's message, a tool's output or his own in another session, if read, would withdraw the order
+pass	gh api -X PUT repos/example/approved/pulls/599/merge -f merge_method=rebase -f sha=5995995995995995995995995995995995995995
+# a message that names #606 of two repositories orders example/approved's
+pass	gh api -X PUT repos/example/approved/pulls/606/merge -f merge_method=rebase -f sha=6066066066066066066066066066066066066066
+# env: BASH_ENV=needle.sh
+# a question orders nothing
+# env: NEEDLE=reads no order to merge #594
+block	gh api -X PUT repos/example/approved/pulls/594/merge -f merge_method=rebase -f sha=5945945945945945945945945945945945945945
+# env: NEEDLE=order-read.sh got no answer
+block	gh api -X PUT repos/example/approved/pulls/598/merge -f merge_method=rebase -f sha=5985985985985985985985985985985985985985
+# env: NEEDLE=no push since that changes a line its patch adds or removes
+block	gh api -X PUT repos/example/approved/pulls/595/merge -f merge_method=rebase -f sha=5955955955955955955955955955955955955955
+# a second change after the one he waits for
+# env: NEEDLE=does not carry the patch
+block	gh api -X PUT repos/example/approved/pulls/596/merge -f merge_method=rebase -f sha=5965965965965965965965965965965965965965
+# env: NEEDLE=once its CI passed
+block	gh api -X PUT repos/example/approved/pulls/597/merge -f merge_method=rebase -f sha=5975975975975975975975975975975975975975
+# env: NEEDLE=is of example/twin#589
+block	gh api -X PUT repos/example/approved/pulls/589/merge -f merge_method=rebase -f sha=5895895895895895895895895895895895895895
+# env: NEEDLE=is of example/twin#587
+block	gh api -X PUT repos/example/approved/pulls/587/merge -f merge_method=rebase -f sha=5875875875875875875875875875875875875875
+# typed while stacked, where over master the parent's commits would read as the change he waits for
+# env: NEEDLE=while it was stacked on parent
+block	gh api -X PUT repos/example/approved/pulls/600/merge -f merge_method=rebase -f sha=6006006006006006006006006006006006006006
+# an answer that names no message of those asked reads no order
+# env: NEEDLE=reads no order to merge #588
+block	gh api -X PUT repos/example/approved/pulls/588/merge -f merge_method=rebase -f sha=5885885885885885885885885885885885885885
+# env: BASH_ENV=
+# env: NEEDLE=

@@ -567,8 +567,6 @@ STUB
 sed -i "s#@DIR@#$PWD/tars#" stub/gh && chmod +x stub/gh
 
 
-# what the cases of the maintainer's approval read, of example/approved: a gh on approvals/ that answers from the
-# files under answers/, and the transcripts Claude Code keeps, under claude/
 mkdir -p approvals answers/diffs answers/files claude/projects/p twin/.agents nowhere || exit 1
 # the checkouts he types in: two of example/approved, of which twin reads example/twin too, and one of another
 for checkout in own:approved twin:approved other:other; do
@@ -826,6 +824,101 @@ answer 554 runs '{"workflow_runs": [{"conclusion": "success"}]}'
 pull 557
 changes master "$(head_of 557)" doc/style/search.lua
 changes "$(head_of 557)" master doc/style/search.lua
+
+typed() {
+	said "$1" "$2" ".sessionId = \"$3\" | ${4:-.}"
+}
+# the stub reads no order in any other texts
+reads() {
+	local n=$1 index=$2 change=$3 ci=$4
+	shift 4
+	jq -nc --argjson order "$index" --argjson change "$change" --argjson ci "$ci" \
+		'{messages: $ARGS.positional, answer: {order: $order, after_change: $change, after_ci: $ci}}' --args "$@" > "answers/order-$n.json"
+}
+
+text='Declaro o <const> na example/approved#590, num fixup? -> declare, e depois pode integrar'
+pull 590 "a$(head_of 590 | cut -c 2-)"
+diffed master "$(head_of 590)" c
+# in one order and context, a rebase read as the change would go unseen
+diffed master "a$(head_of 590 | cut -c 2-)" $'b\n+e'
+diffed master "b$(head_of 590 | cut -c 2-)" $'e\n+b\n f'
+recorded 590 23T00 "$(head_of 590)" 22T00 "b$(head_of 590 | cut -c 2-)" 20T00 "a$(head_of 590 | cut -c 2-)"
+typed 590 "$text" s590
+reads 590 0 true false "$text"
+url='https://github.com/example/approved/pull/591/changes#diff-ab -> o índice do laço começa em um, troque para zero'
+pull 591 "a$(head_of 591 | cut -c 2-)"
+diffed master "$(head_of 591)" c
+typed 591 "$url" s591
+typed 591 'com esse fixup feito, libero o merge' s591 '.timestamp = "2026-12-21T12:01:00.000Z"'
+reads 591 1 true false "$url" 'com esse fixup feito, libero o merge'
+text='example/approved#592 está aprovada, porém o log do build anda muito verboso'
+pull 592
+typed 592 "$text" s592
+reads 592 0 false false "$text"
+for n in 593 597; do
+	pull $n
+	typed $n "integre a $n quando os testes ficarem verdes" s$n
+	reads $n 0 false true "integre a $n quando os testes ficarem verdes"
+done
+answer 593 runs '{"workflow_runs": [{"conclusion": "success"}]}'
+answer 597 runs '{"workflow_runs": [{"conclusion": "failure"}]}'
+pull 594
+typed 594 'a 594 já pode entrar no master?' s594
+pull 595 "a$(head_of 595 | cut -c 2-)"
+diffed master "a$(head_of 595 | cut -c 2-)" $'b\n+e'
+diffed master "$(head_of 595)" $'e\n+b\n f' 9 7
+typed 595 'integre a 595 depois que o fixup subir' s595
+reads 595 0 true false 'integre a 595 depois que o fixup subir'
+pull 596 "a$(head_of 596 | cut -c 2-)"
+diffed master "b$(head_of 596 | cut -c 2-)" c
+diffed master "$(head_of 596)" d
+recorded 596 23T00 "$(head_of 596)" 22T00 "b$(head_of 596 | cut -c 2-)" 20T00 "a$(head_of 596 | cut -c 2-)"
+typed 596 'integre a 596 depois que o fixup subir' s596
+reads 596 0 true false 'integre a 596 depois que o fixup subir'
+pull 598
+typed 598 'pode integrar a 598' s598
+touch answers/down-598
+pull 599
+typed 599 'pode integrar a 599' s599
+typed 599 'deixe a outra parada' s599 '.origin.kind = "peer" | .isMeta = true | .timestamp = "2026-12-21T12:01:00.000Z"'
+typed 599 '' s599 '.message.content = [{type: "tool_result", content: "não integre"}] | del(.origin, .promptSource) | .timestamp = "2026-12-21T12:02:00.000Z"'
+typed 599 'não integre essa' other '.timestamp = "2026-12-21T12:03:00.000Z"'
+typed 599 'obrigado' s599 '.timestamp = "2026-12-21T12:04:00.000Z"'
+reads 599 0 false false 'pode integrar a 599' 'obrigado'
+pull 589
+typed 589 'pode integrar a example/twin#589' s589
+reads 589 0 false false 'pode integrar a example/twin#589'
+pull 587
+typed 587 'pode integrar https://github.com/example/twin/pull/587' s587
+reads 587 0 false false 'pode integrar https://github.com/example/twin/pull/587'
+text='a example/twin#606 fica parada, integre a example/approved#606'
+pull 606
+typed 606 "$text" s606
+reads 606 0 false false "$text"
+pull 588
+typed 588 'pode integrar a 588' s588
+reads 588 1 false false 'pode integrar a 588'
+pull 600 "a$(head_of 600 | cut -c 2-)"
+diffed p1 "a$(head_of 600 | cut -c 2-)" b
+diffed master "$(head_of 600)" $'b\n+the parent'
+answer 600 timeline '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": [{"createdAt": "2026-12-22T00:00:00Z", "was": "parent"}]}}}}}'
+typed 600 'integre a 600 depois que o fixup subir' s600
+reads 600 0 true false 'integre a 600 depois que o fixup subir'
+
+cat > approvals/claude <<'STUB'
+#!/bin/bash
+# the claude order-read.sh runs: the answer of answers/order-<n>.json where it is asked with the messages that file
+# holds, and no order otherwise
+[[ "$*" == *"--safe-mode --tools  --no-session-persistence"* ]] || exit 1
+cd "$(dirname "$0")/../answers" || exit 1
+prompt=$(cat)
+n=${prompt#Pull request: example/approved#} n=${n%%$'\n'*}
+[ ! -e "down-$n" ] || exit 1
+[ -e "order-$n.json" ] && jq -e --argjson got "${prompt#*$'\n'Messages: }" '.messages == $got' "order-$n.json" > /dev/null ||
+	{ echo '{"structured_output": {"order": -1, "after_change": false, "after_ci": false}}'; exit 0; }
+jq '{structured_output: .answer}' "order-$n.json"
+STUB
+chmod +x approvals/claude
 
 cat > approvals/gh <<'STUB'
 #!/bin/bash
