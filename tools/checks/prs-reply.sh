@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The pull requests that wait on the maintainer are listed by tools/prs-render.sh, prs.txt in the directory
@@ -14,16 +14,18 @@
 # or of an agent of it pushed or merged after the list was read from GitHub, by the timestamps of <transcript>
 # and of its subagents' transcripts; and for each pull request an ask names that the list has as not ready, a
 # bare #<N> only where every one of that number is not ready. Silent where the transcript names no session and in
-# a project that replaces the decision convention (project.sh).
-# Not read: a merge or a push by anyone else, which session-prs.sh sees in the list's file where gh has a
-# credential; an ask in other words than these, a number in backticks, and a pull request the list does not
-# hold. A sentence that asks him for one and only mentions another of the list is read as asking for both.
+# a project that replaces the decision or the merge convention (project.sh), as one whose sessions merge their own
+# pull requests, where none waits on the maintainer.
+# Not read: a merge or a push by anyone else (session-prs.sh asks GitHub about the pull requests a file the reply
+# names links, where gh has a credential); an ask in other words than these, a number in backticks, and a pull
+# request the list does not hold. A sentence that asks him for one and only mentions another of the list is read
+# as asking for both.
 #
 # Usage: bash tools/checks/prs-reply.sh <reply> <transcript>
 
 dir=$(dirname "$(readlink -f "$0")")
 . "$dir/project.sh"
-project_keeps decision || exit 0
+project_keeps decision && project_keeps merge || exit 0
 . "$dir/unquoted.sh"
 . "$dir/commands.sh"
 . "$dir/turn.sh"

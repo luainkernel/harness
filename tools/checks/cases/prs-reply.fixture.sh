@@ -1,13 +1,13 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Writes, in the empty directory <dir>, what prs-reply.cases reads: the directory of a session, which a
 # link under /tmp names, with the prs.state a render leaves, the replies, one a file, and the transcripts:
 # pushed before the list was read, pushed after it, one that only read about a push after it, one whose
-# agent merged after it, one of a session that rendered no list and one with no title; and replaced, a
-# project that replaces the decision convention.
+# agent merged after it, one of a session that rendered no list and one with no title; and replaced and
+# merged, projects that replace the decision and the merge convention.
 #
 # Usage: bash tools/checks/cases/prs-reply.fixture.sh <dir>
 
@@ -42,8 +42,11 @@ mkdir -p "$dir/agent/subagents/workflows/wf" || exit 1
 call agent/subagents/workflows/wf/agent-a.jsonl $after 'gh pr merge 3 -R example/one --rebase'
 transcript nolist "$name-none"
 transcript untitled ""
-git -C "$dir" init -q replaced && mkdir "$dir/replaced/.agents" &&
-	echo replaces=decision > "$dir/replaced/.agents/harness.conf" || exit 1
+# the project <name> whose harness.conf replaces the convention <convention>
+project() {
+	git -C "$dir" init -q "$1" && mkdir "$dir/$1/.agents" && echo "replaces=$2" > "$dir/$1/.agents/harness.conf"
+}
+project replaced decision && project merged merge || exit 1
 
 # the reply <file>
 reply() { printf '%s\n' "$2" > "$dir/$1"; }
