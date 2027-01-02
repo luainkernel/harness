@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # file: reply
 # a reply that names its next item as ready, read with no transcript, which holds no step
@@ -9,7 +9,7 @@ fails	Agora faço a atualização dos guias.
 fails	O próximo item não espera nada.
 fails	The next step is not blocked.
 # a line that says what the item waits for
-silent	O próximo trabalho, a atualização dos guias, espera D576.
+silent	O próximo trabalho, a atualização dos guias, espera D5.
 silent	The next task waits for the lab.
 silent	O próximo passo depende do CI.
 silent	A próxima tarefa é a atualização dos guias; aguardo seu ok.

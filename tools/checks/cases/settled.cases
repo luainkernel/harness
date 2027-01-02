@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # file: reply
 # a decision line that asks whether to file a finding, and one that asks whether to post
@@ -9,19 +9,17 @@ fails	Decisão: posto a revisão?
 silent	O ponto cego do crash-guard.sh virou a issue #12.
 silent	Decisão: o `-X POST` passa pelo review-post-guard?
 # a line that asks whether to launch, in Portuguese or English
-fails	Posso lançar a luainkernel/lunatik#2187 agora, ou você ainda vai reiniciar o Claude antes?
-fails	Posso lançar agora a #507 e a #331 em paralelo, enquanto os gates terminam?
-fails	Quer que eu lance agora a #489?
-fails	A #2190 está livre. Disparo agora, ou deixo para depois?
-fails	**Lanço a #507?**
-fails	May I launch #882 now?
-fails	Want me to dispatch #882?
+fails	Posso lançar a example/one#12 agora, ou você prefere revisar antes?
+fails	Quer que eu lance agora a #12?
+fails	A #34 está livre. Disparo agora, ou deixo para depois?
+fails	**Lanço a #12?**
+fails	May I launch #12 now?
+fails	Want me to dispatch #12?
 # the question carries its decision's ID, or the line asks nothing, or talks about the question
-silent	D24. Disparo agora a #2187?
-silent	Lancei a #507 e a #331.
-silent	Lanço a #1042 quando a #1185 mergear. Alguma dúvida?
-silent	A resposta terminou em "Posso lançar a #882 agora?".
-silent	I launch #882 now.
+silent	D5. Disparo agora a #12?
+silent	Lancei a #12 e a #34.
+silent	Lanço a #12 quando a #34 mergear. Alguma dúvida?
+silent	A resposta terminou em "Posso lançar a #12 agora?".
 # an empty reply
 silent	
 # a file whose name holds a | and a & is named whole ahead of each finding

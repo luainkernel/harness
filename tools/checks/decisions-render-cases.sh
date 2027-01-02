@@ -83,7 +83,7 @@ run() {
 	run "$session"
 	run "$session"
 	# an item whose recommendation decision.sh names is refused, and the files stay as they were
-	printf 'D12. Lê a constante por ponto de uso?\n📌 o compilador lê as constantes do kernel\n❗ o contrato da #78 diz onde\n🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Lê uma vez por compilação.\nB) Lê onde o programa usa.\nover B: o contrato da #78 e os casos do scripts.sh ficam como estão.\n' >> "$session/decisions-items.txt"
+	printf 'D12. Lê a constante por ponto de uso?\n📌 o compilador lê as constantes do kernel\n❗ o contrato da #12 diz onde\n🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Lê uma vez por compilação.\nB) Lê onde o programa usa.\nover B: o contrato da #12 e os casos do parser.sh ficam como estão.\n' >> "$session/decisions-items.txt"
 	run "$session"
 	sed -i '/^D12\./,$d' "$session/decisions-items.txt"
 	# an item with no line that answers its merit is refused, and so is one whose line leaves a question of it unanswered
