@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: a push publishes whatever HEAD is when it runs. A rebase, a
@@ -22,7 +22,11 @@
 # no marker that lets it through: a refspec whose destination, as git push maps it, is the trunk, a pattern,
 # or ':', which pushes every branch the remote shares, --all, --mirror or --branches, and a push naming no
 # refspec or HEAD where the branch of its tree is the trunk; a destination under refs/tags/, tag <name> among
-# them, is no branch. A push naming no refspec, or a source with no destination, HEAD and @ aside, is read
+# them, is no branch. In a tree the harness serves (served), it blocks a push whose
+# commits since the fork from the trunk add a comment comment-test.sh refuses, with no marker that lets it through;
+# where the call commits before it pushes, the working tree is read for the branch it commits on, with the files its
+# git add would stage; another source is read as its tree holds it before the call runs.
+# A push naming no refspec, or a source with no destination, HEAD and @ aside, is read
 # where its tree's configuration maps it: the push refspecs and the mirror flag of any remote,
 # push.default=matching, and under push.default=upstream or tracking the branch's upstream. Configuration the
 # command hands git, a -c or --config-env of push, remote, remotes or branch given to a push, or of alias or
@@ -51,6 +55,7 @@
 
 input=$(cat)
 
+here=$(dirname "$(readlink -f "$0")")
 . "$(dirname "$0")/commands.sh"
 
 # a cheap bail on the command's words; the command itself decides below
@@ -334,11 +339,60 @@ if ! joined "$input" | awk -F '\t' -v commit="$git ($commit)( |\$)" -v push="$gi
 	exit 2
 fi
 
+# whether the call commits: comments() then reads the working tree, which holds what the push will carry
+committed=
+printf '%s\n' "$cmds" | grep -Eq "$git ($commit)( |\$)" && committed=1
+
+# whether the harness serves the tree: a fork of another project keeps that project's comments
+served() {
+	[ -f "$1/.agents/harness.conf" ] || [ -n "$(project_sub "$1")" ] || [ "$(project_repo "$1")" = "$(project_repo "$here")" ]
+}
+
+# of each tree, the files a git add of the call would stage, which its index does not hold as the hook runs
+declare -A staged
+stages() {
+	local top
+	local -a args
+	top=$(git -C "$2" rev-parse --show-toplevel 2> /dev/null) || return 0
+	read -ra args < <(printf '%s\n' "${1#add }")
+	staged[$top]+=$(git -C "$2" add -n "${args[@]//$US/ }" < /dev/null 2> /dev/null | sed -n "s/^add '\(.*\)'$/\1/p")$'\n'
+}
+
+# refuses the push of <words> from <tree> where what it adds to the trunk holds a comment comment-test.sh refuses
+comments() {
+	local src tip head base top trunk found
+	local -a sources new
+	push_read "$2"
+	[[ " ${PUSH_OPTS[*]} " != *" --delete "* ]] || return 0
+	sources=("${PUSH_ARGS[@]:1}")
+	# git pushes no branch for --tags with no refspec
+	[ ${#sources[@]} -gt 0 ] || [[ " ${PUSH_OPTS[*]} " == *" --tags "* ]] || sources=(HEAD)
+	top=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) && served "$top" || return 0
+	trunk=origin/$(project_trunk "$1")
+	mapfile -t new < <(printf '%s' "${staged[$top]}" | sed '/^$/d')
+	for src in "${sources[@]}"; do
+		src=${src#+} src=${src%%:*}
+		# a deletion and the word tag name no commit
+		[[ -n $src && $src != tag ]] || continue
+		tip=$(git -C "$1" rev-parse -q --verify HEAD)
+		# a source that names no commit yet is a branch the call makes, at HEAD
+		head=$(git -C "$1" rev-parse -q --verify "$src^{commit}") || head=$tip
+		base=$(git -C "$1" merge-base "$trunk" "$head" 2> /dev/null) || continue
+		# the call's commits land on HEAD, or on a branch it moves to, and leave another one as it stands
+		[ -z "$committed" ] || { [ "$head" != "$tip" ] && [[ " ${moved[*]} " != *" $src "* ]]; } || head=
+		found=$(cd "$top" && CHECK_BASE=$base CHECK_HEAD=$head bash "$here/comment-test.sh" &&
+			{ [ -n "$head" ] || [ ${#new[@]} -eq 0 ] || CHECK_BASE=$base bash "$here/comment-test.sh" "${new[@]}"; }) && continue
+		printf '%s\n' "$found" "push-guard: the push adds a comment that fails the test; write each again from the test, .agents/rules/comments.md, commit, then push." >&2
+		exit 2
+	done
+}
+
 # each git command of the call in its order, a gh one that makes or moves a tree read as one of git's
 moved=() created=() reconfigured= upstreamed=
 while IFS=$'\t' read -r tree words; do
 	tree=${tree//$US/ }
 	if [[ "$words " != "push "* ]]; then
+		[[ $words != "add "* ]] || stages "$words" "$tree"
 		follow "$words" "$tree"
 		follow_alias "$words" "$tree"
 		continue
@@ -356,6 +410,7 @@ while IFS=$'\t' read -r tree words; do
 		exit 2
 	fi
 	git -C "$tree" rev-parse --git-dir > /dev/null 2>&1 || continue
+	comments "$tree" "$words"
 	# shellcheck disable=SC2086 # the words of the push, as commands.sh split them
 	for word in $words; do
 		# a ref or an abbreviated hash git resolves before it sends, and refuses there when it cannot

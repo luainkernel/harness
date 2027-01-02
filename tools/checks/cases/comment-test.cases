@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: (c) 2027 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# file: lunatik_fs.h
+# reasons piled up above an #if, and what replaced them (luainkernel/harness#1194)
+fails	/*\n* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA\n* SPDX-License-Identifier: MIT OR GPL-2.0-only\n*/\n\n#ifndef lunatik_fs_h\n#define lunatik_fs_h\n\n#include <linux/fs.h>\n\n/*\n* v7.3 and later: a kernel thread's root is an empty filesystem, so it looks a path up from PID 1's;\n* call must not raise, since a longjmp out of scoped_with_init_fs() skips the restore of the thread's\n* own root and working directory at the end of its scope; lunatik_openfile() is a function, so what raises\n* in its arguments, as the lua_pushfstring() of lunatik_verify(), runs before the scope, and the arguments\n* of lunatik_kernpath(), a macro, run inside it\n*/\n#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))\n#include <linux/fs_struct.h>\n\n#define lunatik_initfs(call)\t\t\t\x5c\n({\t\t\t\t\t\t\x5c\n\ttypeof(call) __ret = (call);\t\t\x5c\n\t__ret;\t\t\t\t\t\x5c\n})\n#else\n#define lunatik_initfs(call)\t(call)\n#endif\n\nstatic inline struct file *lunatik_openfile(const char *path, int flags, umode_t mode)\n{\n\treturn lunatik_initfs(filp_open(path, flags, mode));\n}\n\n#define lunatik_kernpath(pathname, flags, path)\tlunatik_initfs(kern_path((pathname), (flags), (path)))\n\n#endif\n\n
+silent	/*\n* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA\n* SPDX-License-Identifier: MIT OR GPL-2.0-only\n*/\n\n#ifndef lunatik_fs_h\n#define lunatik_fs_h\n\n#include <linux/fs.h>\n\n/* v7.3 and later: a kernel thread's root is an empty filesystem, so it looks a path up from PID 1's */\n#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))\n#include <linux/fs_struct.h>\n\n/* call must not raise: a longjmp skips the restore of the thread's own root */\n#define lunatik_initfs(call)\t\t\t\x5c\n({\t\t\t\t\t\t\x5c\n\ttypeof(call) __ret = (call);\t\t\x5c\n\t__ret;\t\t\t\t\t\x5c\n})\n#else\n#define lunatik_initfs(call)\t(call)\n#endif\n\n/* not a macro: lunatik_verify() passes lua_pushfstring() as path, which must not raise inside lunatik_initfs() */\nstatic inline struct file *lunatik_openfile(const char *path, int flags, umode_t mode)\n{\n\treturn lunatik_initfs(filp_open(path, flags, mode));\n}\n\n#define lunatik_kernpath(pathname, flags, path)\tlunatik_initfs(kern_path((pathname), (flags), (path)))\n\n#endif\n\n
+# file: lua.mk
+# a makefile's usage in prose that defines its variables, and what replaced it (luainkernel/harness#1194)
+fails	#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n\n# lunatic is luac built for the host with _KERNEL, which configures Lua as in the kernel, so it compiles bytecode for\n# the kernel's Lua. A project includes this file after its first target, once it has set LUNATIC, the path of the\n# binary, and LUNATIC_LUA and LUNATIC_LUAC, the directories of its lua and luac forks. Its own C that reads the\n# kernel's Lua compiles with LUNATIC_CFLAGS.\n\nLUNATIC_CFLAGS := -std=gnu99 -O2 -Wall -D_KERNEL -DLUA_USE_LINUX -I${LUNATIC_LUA}\n\n${LUNATIC}: ${LUNATIC_LUAC}/*.c\n\t${CC} ${LUNATIC_CFLAGS} -o $@ $^\n\n
+silent	#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n\n# Builds lunatic, the host's compiler of bytecode for the kernel's Lua: luac with _KERNEL.\n# Include this file after the project's first target.\n\n# the binary to build\nLUNATIC ?= bin/lunatic\n# the directories of the lua and luac forks\nLUNATIC_LUA ?= lua\nLUNATIC_LUAC ?= luac\n\n# also for a host program that reads lunatic's bytecode\nLUNATIC_CFLAGS := -std=gnu99 -O2 -Wall -D_KERNEL -DLUA_USE_LINUX -I${LUNATIC_LUA}\n\n${LUNATIC}: ${LUNATIC_LUAC}/*.c\n\t${CC} ${LUNATIC_CFLAGS} -o $@ $^\n\n
+# prose that defines two names fails where the file holds neither
+fails	#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n\n# set LUA_DIR, the lua fork, and LUAC_DIR, the luac fork\n\ninclude x.mk\n
+# one name said in a sentence is no list of definitions, nor are two in two sentences
+silent	#\n# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA\n# SPDX-License-Identifier: MIT OR GPL-2.0-only\n#\n\n# fails on a URL, a literal of a key. Reads LUA_DIR, a colon separated list.\n\ninclude x.mk\n
+# file: body.lua
+# a comment of two lines fails wherever it stands, but as the head of the file or a doc block
+fails	local x = 1\n\n-- the first line\n-- the second\nlocal function f()\nend\n
+fails	local x = 1\n\nlocal function f()\n\t-- the first line\n\t-- the second\n\treturn x\nend\n
+fails	local x = 1\n--[[ the first line\nthe second ]]\nlocal y = 2\n
+silent	-- the first line\n-- the second\n\nlocal x = 1\n
+silent	local x = 1\n\n--- Says x.\n-- @return x\nlocal function f()\n\treturn x\nend\n
+# a long string holds no comment
+silent	local x = [[\n-- the first line\n-- the second\n]]\n
+fails	local x = "[["\n\n-- the first line\n-- the second\nlocal y = 2\n
+# a comment names a definition of the file where it stands on a line of code, and no two
+silent	local function plain_key(k)\nend\n\nlocal function f(k) -- plain_key refuses it\nend\n
+fails	local function plain_key(k)\nend\nlocal function hash_key(k)\nend\n\nlocal function f(k) -- plain_key and hash_key refuse it\nend\n
+# one set apart from its definition by a blank line may not name it
+fails	local x = 1\n\n-- extend() keeps the sign\n\nlocal function extend(v)\nend\n
+silent	local x = 1\n\n-- extend() keeps the sign\nlocal function extend(v)\nend\n
+# a plain word is no name
+silent	local x = 1\n\n-- a value to extend\n\nlocal function extend(v)\nend\n
+# a name on the line the comment trails is the code's
+silent	local function plain_key(k)\nend\nlocal function hash_key(k)\nend\n\nlocal x = plain_key(1) + hash_key(2) -- plain_key before hash_key\n
+# file: body.sh
+# a heredoc holds no comment of the script
+silent	#!/bin/sh\n\ncat <<'END'\n# the first line\n# the second\nEND\n
+silent	#!/bin/sh\n\ncat <<"END"\n# the first line\n# the second\nEND\n
+fails	x='<<END'\n\n# the first line\n# the second\ny=2\ncat <<END\nEND\n
+# a shift opens none, since no line closes it
+fails	x = 1 << n\n\n# the first line\n# the second\ny = 2\n
+# a directive is no line of the comment above it
+silent	#!/bin/sh\necho\n# the reason\n# shellcheck disable=SC2086\necho $x\n
+# and no code the comment stands on
+silent	#!/bin/sh\n\nplain_key() { :; }\n\n# plain_key() refuses it\n# shellcheck disable=SC2086\nplain_key $x\n
+# a usage line that assigns a name, and a file named as one, name no definition
+silent	#!/bin/sh\n#\n# Usage: CHECK_LIMIT=2 sh body.sh, which writes LIMIT_LOG.md\n\nCHECK_LIMIT=10\nLIMIT_LOG=log\n
+# a head that names what the file defines fails, and an assignment before a command defines nothing
+fails	#!/bin/sh\n#\n# Waits CHECK_LIMIT seconds.\n\nCHECK_LIMIT=10\n
+silent	#!/bin/sh\n#\n# Reads CHECK_LIMIT.\n\nCHECK_LIMIT=10 run\n
+# file: body.c
+# a doc block is not refused
+silent	#include <x.h>\n\n/***\n* Calls f_one() and f_two().\n* @function g\n*/\nstatic int g(void)\n{\n}\n\nstatic int f_one(void)\n{\n}\n\nstatic int f_two(void)\n{\n}\n
+# a comment that trails code and runs onto the next line is one of two lines, and fails
+fails	struct s {\n\tint b; /* the first line\n\t\t* the second */\n};\n
+# file: body.js
+# the /* of a glob in a template or of a regex opens no comment
+silent	const a = 1\nconst p = `read tools/*.sh\nand more`\nconst b = 2\n
+silent	const a = 1\nconst r = s.replace(/[/*]/, "")\nconst b = 2\n\n/* why */\nconst c = 3\n
+# a call at the first column is no definition, and an arrow function a constant holds is one
+silent	const a = 1\nphase('Read')\n\n// phase() opens the log's section\n\nconst c = 3\n
+fails	const a = 1\nconst held = (t) => t\n\n// held() drops the rewrite\n\nconst c = 3\n
+# file: head.sh
+# the block under the copyright is the head, on code or not, and a second block on the first line of code is none
+silent	#!/bin/sh\n#\n# SPDX-FileCopyrightText: (c) 2027 Ring Zero\n#\n\n# Runs x,\n# twice.\nx\n
+fails	#!/bin/sh\n#\n# Runs x.\n\n# the first line\n# the second\nx\n
+# file: Dockerfile
+# a language beside C, Lua and shell is read too
+fails	FROM debian\n\n# the first line\n# the second\nRUN true\n
+silent	FROM debian\n\n# the one line\nRUN true\n
+# file: notes.md
+# a Markdown file holds no comment
+silent	# Title\n\n-- one\n-- two\n
+# file:
+# in the repository comment-test.fixture.sh builds, the commit of each tag against base: a comment nobody touched
+# refuses nothing, and neither does one the change moves or a copyright line it extends
+# env: CHECK_BASE=base
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=code
+# args
+silent	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=moved
+# args
+silent	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=year
+# args
+silent	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=large
+# args
+silent	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=vendored
+# args
+silent	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=renamed
+# args
+fails	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=edited
+# args
+fails	
+# env:
+# env: CHECK_BASE=base
+# env: CHECK_HEAD=added
+# args
+fails	
+# and in its working tree, which holds the tag added
+# env:
+# env: CHECK_BASE=base
+# args
+fails	
+# cwd: lib
+# args
+fails	
+# cwd:
+# args
+fails	lib/y.lua
+# env:
+# env: CHECK_BASE=added
+# args
+silent	lib/y.lua
+

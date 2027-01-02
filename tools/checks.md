@@ -5,9 +5,9 @@ own `tools/checks/`, which its rules describe. The index below holds a line for 
 its header; the header says the rest, and so does the section on it here, where it has one.
 
 A file check takes file paths and skips what does not apply, so any editor, assistant, or CI can run
-it. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`, `function-shape.sh` and
-`luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and the last
-three nothing its `vendored` key names. `comment-style.sh`, `comment-siblings.sh`, `lua-style.sh`
+it. `comment-style.sh`, `comment-test.sh`, `lua-style.sh`, `function-shape.sh` and
+`luals.sh` read nothing the `generated` key of the project's `.agents/harness.conf` names, and all but
+`comment-style.sh` nothing its `vendored` key names. `comment-style.sh`, `comment-test.sh`, `lua-style.sh`
 and `inline-code.sh` know a file's language by its extension, and a script with none, as `bin/lunatik`
 is, by the interpreter its shebang names. The `Checks` workflow runs them over a pull request's diff:
 `pre-commit` and `machine-leak.sh` fail the run, the heuristic checks annotate it. Install the commit
@@ -131,8 +131,8 @@ its hooks too, from the workspace's top:
 - `closing.sh`: Sourced by pr-body.sh and tools/issues.sh: how a pull request body closes an issue, with the keyword GitHub closes it on when the pull request merges, and how it names one it leaves open
 - `commands-test.sh`: Holds each guard that sources tools/checks/commands.sh to refusing the call, exit 2, where its awk writes to its standard error, which no case of tools/checks/cases/ can build, since a case runs the awk of the host
 - `commands.sh`: Sourced by the command guards: what a tool command runs, read from the raw hook input, which embeds the command verbatim
-- `comment-siblings.sh`: Names a comment a change adds to one definition of a block whose other definitions carry none: a run of #define lines, the members of a struct or a union, or a run of Lua `local NAME <const>` lines
 - `comment-style.sh`: The comment rules of .agents/rules/comments.md that a read of the line can check, over C, Lua and shell: a comment describes the present, not the history
+- `comment-test.sh`: Refuses, in each comment a change adds, what a program can tell of the one test of .agents/rules/comments.md, in every language comment.sh names: push-guard.sh stops the push that carries one
 - `comment.sh`: Sourced by the file checks that read a line's comment, whose awk program $comment_awk opens: comment(s) is where the comment of a line of the awk variable lang, c, lua or sh, opens outside the strings that open on the line, or 0 when it carries none
 - `context-budget.sh`: Holds to a ceiling of bytes the sum of what a session of the checkout <dir> loads before its first turn, and again on every request
 - `context.sh`: Names a session's transcript whose last request carried 300k tokens of context or more, or the limit the second argument names, what the request read from the cache, wrote to it and took uncached: every request past that carries all of it again, and a thread cleared at a boundary carries none
