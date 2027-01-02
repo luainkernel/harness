@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# The gates every commit passes, as git's pre-commit hook. They refuse any staged file that
+# The gates every commit passes, as git's pre-commit hook. They refuse a conflict marker a commit adds, any staged file that
 # carries the machine it was written on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
@@ -35,7 +35,12 @@ pinned=$(project_harness .)/tools/checks/pre-commit
 [ ! -f "$pinned" ] || [ "$pinned" -ef "$0" ] || exec bash "$pinned" "$@"
 
 # every list is read -z into an array, so that each gate is handed the path git holds, whole
-mapfile -d '' -t conflicted < <(plaindiff . --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
+marker='(<{7}|={7}|>{7})( |$)'
+conflicted=()
+# -G matches a removed line too, so of the files it names the gate keeps those where the commit adds a marker
+while IFS= read -r -d '' was && IFS= read -r -d '' f; do
+	plaindiff . --cached -M -U0 -- ":(literal)$was" ":(literal)$f" | grep -qE "^\+$marker" && conflicted+=("$f")
+done < <(plaindiff . --cached --raw -z -M --diff-filter=ACMRT -G"^$marker" | regular was)
 if [ ${#conflicted[@]} -gt 0 ]; then
 	echo "ERROR: Files staged with conflict markers:"
 	printf '  %s\n' "${conflicted[@]}"

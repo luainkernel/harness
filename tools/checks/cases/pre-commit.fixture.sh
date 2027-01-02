@@ -31,6 +31,9 @@
 # and none of the files renamed there is in its working tree, so a gate reads the index
 #   typeleak, typemarker, typeblank, typelicense  a link committed and staged as a file that names a home
 #            directory, holds a conflict marker, or lacks its trailing blank line or its license line
+#   unmarker, unsetext  a committed conflict marker, and a committed Markdown heading underlined with seven
+#            equals signs, each removed by the staged change
+#   renkept  a text file of two conflict markers committed, renamed and staged with one removed
 #   typetarget  a file committed and staged as a link whose target names a home directory
 #   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
 #            of it, and in place of a file of a setext heading
@@ -114,6 +117,7 @@ script=$'#!/bin/bash\n# SPDX-FileCopyrightText: (c) '$year$' cases\n# SPDX-Licen
 rule=$'* A lesson about the kernel that holds for any project.\n\n* Another lesson that holds anywhere.\n\n* And a third one, as wide.'
 renamed renleak notes.txt moved.txt 'printf "see /%s/someone/work\n" home >> moved.txt' <<< "$notes"
 renamed renmarker notes.txt moved.txt 'echo "<<<<<<< ours" >> moved.txt' <<< "$notes"
+renamed renkept notes.txt moved.txt 'sed -i /theirs/d moved.txt' <<< "$notes"$'\n<<<<<<< ours\n<<<<<<< theirs'
 renamed renblank run.sh moved.sh "sed -i '\$d' moved.sh" <<< "$script"
 renamed renlicense run.sh moved.sh "sed -i '/SPDX-License/d' moved.sh" <<< "$script"
 renamed renscript run.sh moved.sh "sed -i 's/echo one/echo three/' moved.sh" <<< "$script"
@@ -135,6 +139,8 @@ changed typelicense 'ln -s t run.sh' 'rm run.sh && printf "echo one\n\n" > run.s
 changed linkadded "$header" 'ln -s run.sh link.sh'
 changed linked "$header && cp run.sh copy.sh" 'rm copy.sh && ln -s run.sh copy.sh'
 changed linkedmarker 'printf "Title\n=======\n" > notes.md' 'rm notes.md && ln -s title notes.md'
+changed unmarker 'printf "<<<<<<< ours\n" > notes.txt' 'echo nothing > notes.txt'
+changed unsetext 'printf "Title\n=======\n" > notes.md' 'echo "# Title" > notes.md'
 changed submodule "$header" 'rm run.sh && mkdir run.sh && echo clean > notes.txt &&
 	git update-index --add --replace --cacheinfo 160000,1111111111111111111111111111111111111111,run.sh'
 
