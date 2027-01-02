@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory on-prompt.fixture.sh builds, whose transcripts carried 300k and 299k tokens of context
 # event: UserPromptSubmit
@@ -105,5 +105,66 @@ silent	\n\n
 # env: FOUND=task example/project#1
 inject	auto
 inject	auto off
+# env:
+# a text the session holds goes again as one line
+# transcript: held.jsonl
+# env: BASH_ENV=said.sh
+# env: FOUND=Asked, not directed, as above
+inject	what is left?
+# env: FOUND=proposed with its decision
+silent	what is left?
+# env: FOUND=As above: cells
+inject	monte uma tabela
+# env: FOUND=wraps each cell
+silent	monte uma tabela
+# env: FOUND=is written, as above
+inject	merge 2214
+# env: FOUND=no script can hold it
+silent	merge 2214
+# env: FOUND=as above, write the hand-off
+inject	merge 2214
+# env: FOUND=findings.sh
+silent	merge 2214
+# the hand-off's line carries what may differ from the text the session holds
+# env: FOUND=with no line of runs in flight
+inject	merge 2214
+# env: FOUND=then go on working
+silent	merge 2214
+inject	auto
+silent	auto off
+# transcript: running.jsonl
+# env: FOUND=with the line \"In flight, whose return wakes the session: bb1
+inject	merge 2214
+# transcript: carried.jsonl
+# env: FOUND=with his orders still open
+inject	merge 2214
+# the text said while he is away holds no clear notice, so on his return it goes whole
+# transcript: away.jsonl
+# env: FOUND=as above, write the hand-off
+inject	auto
+silent	auto off
+# env: FOUND=findings.sh
+inject	merge 2214
+# a text that holds the notice and no hand-off leaves the hand-off whole
+# transcript: noticed.jsonl
+inject	merge 2214
+# a compaction drops a held text
+# transcript: compacted.jsonl
+# env: FOUND=proposed with its decision
+inject	what is left?
+# env: FOUND=findings.sh
+inject	merge 2214
+# a text quoted in a tool call is not held
+# transcript: mentioned.jsonl
+# env: FOUND=proposed with its decision
+inject	what is left?
+# the text a run's return gets is one line too where the session holds it
+# transcript: woken.jsonl
+# env: FOUND=as above, record it
+inject	<task-notification>\n<status>completed</status>
+# env: FOUND=naming the runs still in flight
+silent	<task-notification>\n<status>completed</status>
+# transcript: ended.jsonl
+inject	<task-notification>\n<status>completed</status>
 # env:
 

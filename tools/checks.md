@@ -61,7 +61,7 @@ its hooks too, from the workspace's top:
 
 ### UserPromptSubmit
 
-- `.claude/hooks/on-prompt.sh`: adds to a turn what the message that opens it asks of the reply
+- `.claude/hooks/on-prompt.sh`: adds to a turn what the checks under tools/checks/ find its message and the session's transcript ask of the reply
 
 ### PreToolUse
 
