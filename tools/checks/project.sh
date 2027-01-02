@@ -166,7 +166,7 @@ fi
 # out of its settings
 harness_gates() {
 	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak,shapes,toolchain}.sh tools/{release,write}.sh \
-		tools/checks/{ceiling,fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh \
+		tools/checks/{ceiling,fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked,typed}-guard.sh \
 		.agents/skills/review-pr/review.js tools/new-files.js
 }
 
