@@ -6,7 +6,7 @@
 # Runs tools/decisions-render.sh over the items of a session this writes. It takes a first render, the render
 # after an answer, one over items it refuses, one of them in a directory whose name holds a | and a &,
 # one with nothing open and two in English, before an answer and after it, then, as a session does, one over
-# an item no reader read, one read, one edited after the read, one the reader refutes, one whose objection the
+# an item no reader read, one read, one edited after the read, one the reader refutes, each written, one whose objection the
 # session answered, one read twice and changed since and one answered, and compares what each prints and the
 # decisions.txt,
 # decisions-respondidas.txt, decisions-items.txt and decisions.sum it leaves with
@@ -48,7 +48,7 @@ over B: ele abre o mesmo caminho há semanas e um nome novo é um passo a mais.
 ITEMS
 
 # a render in a session: what it prints, its exit and whether the file it writes lays out the item
-gate() {
+in_session() {
 	echo "\$ decisions-render.sh <session>, in a session"
 	rm -f "$session/decisions.txt"
 	bash "$render" "$session" 2>&1
@@ -137,29 +137,32 @@ run() {
 	mkdir -p "$CLAUDE_CONFIG_DIR/projects/p"
 	: > "$CLAUDE_CONFIG_DIR/projects/p/cases.jsonl"
 	printf 'D20. Lê o arquivo uma vez?\n📌 o script lê os itens\n❗ cada leitura custa um turno\n🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa\nA) Sim.\nB) Não.\nover B: a sessão lê o arquivo num turno só.\n' > "$session/decisions-items.txt"
-	gate
+	in_session
 	read_item D20 holds
-	gate
+	in_session
 	sed -i 's/num turno só/em um turno/' "$session/decisions-items.txt"
-	gate
+	in_session
+	# a `checked` line the read saw is no answer to its objection
+	echo 'checked B: a resposta a uma leitura anterior' >> "$session/decisions-items.txt"
 	read_item D20 given
-	gate
+	in_session
+	sed -n '/^D20\./,$p' "$session/decisions.txt"
 	# the session's answer goes to the file beside the objection, with no read
 	echo 'checked B: o turno é o único que lê o arquivo, tools/decisions-render.sh:42' >> "$session/decisions-items.txt"
-	gate
+	in_session
 	sed -n '/^D20\./,$p' "$session/decisions.txt"
 	HARNESS_LANG=en bash "$render" "$session" 2>&1
 	sed -n '/^D20\./,$p' "$session/decisions.txt"
 	# a decision read twice is read no more, and its later read stands for what changed since
 	sed -i 's/em um turno/num turno, e só um/' "$session/decisions-items.txt"
-	gate
+	in_session
 	# an answered decision keeps no read for one that takes its ID later
 	echo 'answered: A' >> "$session/decisions-items.txt"
 	echo '$ decisions-render.sh <session>, answered'
 	bash "$render" "$session" 2>&1
 	echo "exit $?"
 	echo "reads left: $(find "$session/read" -type f | wc -l)"
-} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" -e "s|${render%/*}/decision-packet.sh|<packet>|g" \
+} | sed -e "s|$session|<session>|g" -e "s|$render|<render>|g" \
 	-e 's/^[0-9a-f]\{64\}  /<sum>  /' -e 's/^\(Decisões\|Decisions\): .*/\1: <now>/' -e 's/^\(D[0-9]* \)([0-9/ :-]*)/\1(<now>)/' > "$scratch/got"
 diff <(sed '1,/^$/d' "$dir/cases/decisions-render.txt") "$scratch/got" && echo "decisions-render-cases: same"
 

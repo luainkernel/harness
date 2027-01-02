@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory review-post-guard.fixture.sh writes
 pass	gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@note.md
@@ -441,13 +441,6 @@ block	ACT_OK=1 gh pr review 5 -a && gh api -X DELETE repos/o/r/issues/comments/9
 block	export ACT_OK=1; gh pr review 5 -a
 block	gh pr review 5 -a # ACT_OK=1
 block	ACT_OK=1 gh pr review 5 -a --body-file late.md
-# a decision posted in a session: merit-line.md passes once a reader passed the item of its ID, and not once
-# the item is edited after the read (decision-read.sh)
-# transcript: session.jsonl
-# env: DECISION_ITEMS=asked.md
-pass	gh issue comment 871 --body-file merit-line.md
-# env: DECISION_ITEMS=unread.md
-block	gh issue comment 871 --body-file merit-line.md
 # a text or a JSON the same call writes is read as none, or what stood in it would be read for what is posted
 block	cp late.md note.md && gh api -X POST repos/luainkernel/lunatik/issues/871/comments -F body=@note.md
 block	sed -i s/COMMENT/APPROVE/ pending.json && gh api -X POST repos/luainkernel/lunatik/pulls/871/reviews --input pending.json

@@ -3,9 +3,10 @@
 # SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Whether a reader with none of the session's history, the harness-decision-reader agent, tried to refute
-# the recommendation of each decision <ID> and could not, or left an objection the session answers. The
-# item is the one of <items>, the session's decisions-items.txt: its lines, comments, blank lines and
+# What the optional read of a decision <ID> goes by: its item, the sum of its packet, whether a read is due
+# and the objection that stands. The reader, the harness-decision-reader agent, with none of the session's
+# history, tries to refute the recommendation, and what it refutes is shown beside that recommendation. No
+# decision waits for a read. The item is the one of <items>, the session's decisions-items.txt: its lines, comments, blank lines and
 # `answered:` aside. A decision is read once, and once more only where its question, its options or an
 # `over` line, the recommendation the file of the decisions shows, changed after that read: their sum names
 # the packet tools/decision-packet.sh writes in read/ beside the items and the reader reads first, so a
@@ -17,20 +18,15 @@
 # reader may conclude that a decision holds whose own lines leave it no gain over one option. A decision is
 # refuted where an earlier answer or a rule settles it, where a claim of its ❗ line is false, or where an option
 # other than A is left with no gain that holds, a gain already given, one that only keeps a use and a false one
-# holding none. One refuted run of a read refutes it. A refuted decision passes once the item carries a
-# `checked` line its read did not see, the session's answer, and tools/decisions-render.sh shows the two.
-# Prints why each decision does not pass and exits 1; silent otherwise. tools/decisions-render.sh writes nothing
-# of an item with no pass, and the Stop hook sends a reply back once, so a decision an outage cannot wait for
-# reaches the maintainer in the reply, said unread.
+# holding none. One refuted run of a read refutes it. tools/decisions-render.sh shows the objection, and beside
+# it the `checked` lines of the item its read did not see, the session's answer.
 # A run that spends the agent's maxTurns answers nothing, and is no read.
 # A change to harness-decision-reader.md runs the reader again over the items of cases/decision-read/ before it
 # merges, from a session that holds the definition at the change: every item of items.md is refuted, and the one
 # of control.md holds, its packet without the line that names what GitHub says, where its question is answered
 # now.
 #
-# Usage: bash tools/checks/decision-read.sh <items> <session transcript> <ID>...   an empty <items> is the
-#        decisions-items.txt of the session's directory (session-dir.sh)
-#        bash tools/checks/decision-read.sh --item <items> <ID>   the item, nothing where there is none
+# Usage: bash tools/checks/decision-read.sh --item <items> <ID>   the item, nothing where there is none
 #        bash tools/checks/decision-read.sh --sum <items> <ID>   the sum that names its packet
 #        bash tools/checks/decision-read.sh --due <items> <session transcript> <ID>   whether a read of it
 #        is due; why not, and exit 1, where none is
@@ -66,17 +62,14 @@ subject_sum() {
 
 [ "$1" = --item ] && { item "$2" "$3"; exit 0; }
 [ "$1" = --sum ] && { text=$(item "$2" "$3"); [ -z "$text" ] || subject_sum "$text"; exit 0; }
-mode=read lang=en
+lang=en
 case $1 in
 --due) mode=due; shift ;;
 --standing) mode=standing; [ "$HARNESS_LANG" = en ] || lang=pt; shift ;;
+*) echo "usage: $0 --item|--sum|--due|--standing ..." >&2; exit 2 ;;
 esac
 items=$1 transcript=$2
 shift 2
-if [ -z "$items" ]; then
-	session=$(bash "$(dirname "$(readlink -f "$0")")/session-dir.sh" "$transcript")
-	items=${session:+$session/decisions-items.txt}
-fi
 
 # of a run of the reader, the reasons of its answer that refute the item whose other options are <rivals>, a
 # JSON array of lines, empty where it holds; nothing where the run did not read the packet <packet> or
@@ -139,13 +132,11 @@ stand() {
 
 # every run of the reader, walked once however many decisions the text brings
 runs=$(reader_runs "$transcript" "$reader" | cut -f1)
-tools=$(dirname "$(dirname "$(readlink -f "$0")")")
 status=0
 for id; do
 	text=$(item "$items" "$id")
 	if [ -z "$text" ]; then
-		echo "$id: no item $id in ${items:-a decisions-items.txt, the session having no name}: a decision is read as its item, so write it there, in the session's directory, /tmp/session-<name>/"
-		status=1
+		[ $mode = standing ] || { echo "$id: no item $id in $items"; status=1; }
 		continue
 	fi
 	stand "$id" "$text"
@@ -156,24 +147,8 @@ for id; do
 		status=1
 		;;
 	standing:refuted)
-		[ -n "$answers" ] || continue
 		jq -r --arg id "$id" '.[] | "\($id)\to\t\(gsub("[\n\r\t]"; " "))"' <<< "$found"
-		sed "s/^checked /$id\ta\t/" <<< "$answers"
-		;;
-	read:unread | read:changed)
-		why="no reader has read this decision"
-		[ $state = unread ] || why="its question, its options or an \`over\` line changed after its read, so it is read once more"
-		echo "$id: $why: run bash $tools/decision-packet.sh ${items%/*} $id <the checkout it is about> <token file>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once"
-		status=1
-		;;
-	read:refuted)
-		[ -z "$answers" ] || continue
-		again=
-		[ $reads -ge 2 ] || again="; where the reader is right, change the question, an option or an \`over\` line, and it is read once more"
-		echo "$id: the reader refutes it:"
-		jq -r '.[] | "  \(.)"' <<< "$found"
-		echo "$id: check what it says and add under the item \`checked <letter or ❗>: <what you checked, with its path and line>\`, which goes to the maintainer beside the objection and asks no other read$again"
-		status=1
+		[ -z "$answers" ] || sed "s/^checked /$id\ta\t/" <<< "$answers"
 		;;
 	esac
 done

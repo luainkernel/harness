@@ -1,12 +1,12 @@
 /*
-* SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+* SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 * SPDX-License-Identifier: MIT OR GPL-2.0-only
 */
 
 // A reader with none of the session's history, the harness-decision-reader agent, one for each packet
 // tools/decision-packet.sh wrote, tries to refute the recommendation of its decision. What it answers is
-// read from its own run by tools/checks/decision-read.sh, which decision.sh runs: the value returned here
-// only shows the session what it said.
+// read from its own run by tools/checks/decision-read.sh, which tools/decisions-render.sh runs: the value
+// returned here only shows the session what it said.
 //
 // Usage: Workflow({scriptPath: '<harness>/tools/decision-read.js', args: {packets: [...]}}), the call
 // decision-packet.sh prints

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the repository pr-body-guard.fixture.sh builds
 # transcript: session.jsonl
@@ -941,14 +941,10 @@ inject	gh issue edit 404 --title 'ring: a wake is dropped'
 silent	gh issue create --title 'ring: a wake is dropped late' --body-file new.md --label 'severity: low'
 # event: PreToolUse
 # env: PATH=/usr/local/bin:/usr/bin:/bin
-# a decision an issue edit posts passes once a reader passed the item of its ID, and not once the item is
-# edited after the read (decision-read.sh)
+# an issue edit posts a decision, with its options and recommendation, that no reader has read
 # transcript: session.jsonl
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
-# env: DECISION_ITEMS=asked.items
 pass	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@decided.md
-# env: DECISION_ITEMS=unread.items
-block	gh api -X PATCH repos/luainkernel/lunatik/issues/26 -F body=@decided.md
 # where the issues key names a file, an issue body waits for a reader that read it as an issue against that file, and
 # a pull request body for one that did not (luainkernel/harness#497)
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin

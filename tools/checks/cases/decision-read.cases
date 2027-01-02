@@ -1,73 +1,68 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # decision-read.sh over the runs decision-read.fixture.sh writes, the reader's recorded answers among them, with
-# no agent run
+# no agent run: --standing names an objection that stands, and --due fails where no read is due
 # args
 # the two decisions of luainkernel/harness#730, each refuted: over B one gain only keeps a use of tests and
 # the other is given already, and the claim of the ❗ line is false
-fails	items.md session.jsonl D19
-fails	items.md session.jsonl D18
+named	--standing items.md session.jsonl D19
+named	--standing items.md session.jsonl D18
 # the first of the two inverted, which holds
-silent	control.md session.jsonl D20
+silent	--standing control.md session.jsonl D20
 # an answer already given: D1 of luainkernel/harness#193 settles what D9 recommends an exception to
-fails	items.md session.jsonl D9
+named	--standing items.md session.jsonl D9
 # an `over` line edited after the read asks for the second one
-fails	reworded.md session.jsonl D20
+silent	--due reworded.md session.jsonl D20
 # a correction of a line other than the question, an option or an `over` one, the session's `checked` line and
 # a question only wrapped anew ask for no read
-silent	corrected.md session.jsonl D20
-silent	checked.md session.jsonl D20
-silent	wrapped.md session.jsonl D36
-# a decision with no item
-fails	items.md session.jsonl D7
+fails	--due corrected.md session.jsonl D20
+fails	--due checked.md session.jsonl D20
+fails	--due wrapped.md session.jsonl D36
+# a decision with no item has nothing that stands and no read due
+silent	--standing items.md session.jsonl D7
+fails	--due items.md session.jsonl D7
 # every other option keeps a gain that holds, whatever else is said of it
-silent	rules.md session.jsonl D1
+silent	--standing rules.md session.jsonl D1
 # a false claim on the ❗ line, an answer that settles it, and one rival left with no gain
-fails	rules.md session.jsonl D2
-fails	rules.md session.jsonl D3
-fails	rules.md session.jsonl D4
+named	--standing rules.md session.jsonl D2
+named	--standing rules.md session.jsonl D3
+named	--standing rules.md session.jsonl D4
 # one refuted run refutes the item, whatever another one said
-fails	rules.md session.jsonl D5
+named	--standing rules.md session.jsonl D5
 # a run that answered nothing, and an agent of another type, read nothing
-fails	rules.md session.jsonl D6
-fails	rules.md session.jsonl D7
+silent	--due rules.md session.jsonl D6
+silent	--due rules.md session.jsonl D7
 # a run of another session of the checkout
-silent	rules.md session.jsonl D8
-fails	rules.md session.jsonl D1 D2
-silent	rules.md session.jsonl D1 D8
-# a refuted decision fails until the session answers it and then passes, with no other read due either way; one
-# whose `over` line changed since is due its second read, and fails until then, answered or not
-fails	refused.md session.jsonl D31
-silent	refused-answered.md session.jsonl D31
-fails	refused-corrected.md session.jsonl D31
+fails	--due rules.md session.jsonl D8
+named	--standing rules.md session.jsonl D1 D2
+silent	--standing rules.md session.jsonl D1 D8
+# an objection stands with the session's answer and without it, and over a corrected ❗ line; an item whose
+# `over` line changed since is due its second read, and shows nothing of the first
+named	--standing refused.md session.jsonl D31
+named	--standing refused-answered.md session.jsonl D31
+named	--standing refused-corrected.md session.jsonl D31
 silent	--due once-changed.md session.jsonl D32
-fails	once-changed.md session.jsonl D32
+silent	--standing once-changed.md session.jsonl D32
 fails	--due refused-corrected.md session.jsonl D31
 fails	--due refused-answered.md session.jsonl D31
-# the second read, of the changed item, passes it, and the item as the first read refuted it still fails
-silent	mended.md session.jsonl D33
-fails	mended-first.md session.jsonl D33
+# the second read, of the changed item, holds, and the item as the first read refuted it keeps its objection
+silent	--standing mended.md session.jsonl D33
+named	--standing mended-first.md session.jsonl D33
 # no third read: after two, what changed stands on the later one
-silent	mended-changed.md session.jsonl D33
+silent	--standing mended-changed.md session.jsonl D33
 fails	--due mended-changed.md session.jsonl D33
 fails	--due twice-changed.md session.jsonl D34
 fails	--due twice.md session.jsonl D34
-fails	twice.md session.jsonl D34
-silent	twice-answered.md session.jsonl D34
-fails	twice-changed.md session.jsonl D34
-silent	twice-changed-answered.md session.jsonl D34
-# the objection that stands, and none where the decision holds or has no answer yet
+named	--standing twice.md session.jsonl D34
 named	--standing twice-answered.md session.jsonl D34
-silent	--standing twice.md session.jsonl D34
-silent	--standing mended.md session.jsonl D33
-# a read is due of a decision no reader read, and of a changed one whose second run answered nothing, and of
-# none read as it stands
-silent	--due rules.md session.jsonl D7
+named	--standing twice-changed.md session.jsonl D34
+named	--standing twice-changed-answered.md session.jsonl D34
+# none is due of a decision read as it stands; one changed since, whose second run answered nothing, is due
+# one and shows no first objection
 fails	--due rules.md session.jsonl D1
 silent	--due unanswered.md session.jsonl D37
-fails	unanswered.md session.jsonl D37
+silent	--standing unanswered.md session.jsonl D37
 # a session renamed since the read is not asked for it again
-silent	renamed/control.md session.jsonl D20
 fails	--due renamed/control.md session.jsonl D20
-fails	renamed/refused.md session.jsonl D31
-silent	renamed/refused-answered.md session.jsonl D31
+named	--standing renamed/refused.md session.jsonl D31
+named	--standing renamed/refused-answered.md session.jsonl D31

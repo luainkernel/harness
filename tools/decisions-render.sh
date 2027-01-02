@@ -37,9 +37,8 @@
 # Prints each item it cannot lay out, an ID repeated, a missing question, 📌 or ❗, fewer than two options,
 # letters that do not run from A, an option with no `over`, and what tools/checks/decision.sh, which it
 # runs over the 🔎 line, the options and the recommendation it would write, names, and exits 1 without
-# writing a file; exits 2 without a readable decisions-items.txt. Where CLAUDE_CODE_SESSION_ID names a
-# session, decision.sh also names an item tools/checks/decision-read.sh does not pass, one no reader read
-# among them, whose packet tools/decision-packet.sh writes.
+# writing a file; exits 2 without a readable decisions-items.txt. An item is laid out whether or not a
+# reader read it (tools/checks/decision-read.sh).
 #
 # Usage: bash tools/decisions-render.sh <directory>
 
@@ -66,13 +65,6 @@ else
 	objected='Objeção do leitor, que fica de pé:' replied='Resposta da sessão: '
 	answer='Resposta: ' recommend='Recomendo ' because=', porque ' than='sobre ' also=' e '
 fi
-# the reader of each decision ran in the session, which Claude Code names to each command; outside it there is
-# no reader, and decision.sh reads the form alone
-. "$(dirname "$(readlink -f "$0")")/checks/reader-runs.sh"
-if [ -n "$CLAUDE_CODE_SESSION_ID" ]; then
-	export DECISION_TRANSCRIPT=$(session_transcript) DECISION_ITEMS=$items
-fi
-
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
@@ -80,9 +72,12 @@ trap 'rm -rf "$tmp"' EXIT
 shown=$(grep -oE '^D[0-9]+\.' "$dir/decisions.txt" 2> /dev/null | tr -d . | tr '\n' ' ')
 [ -f "$dir/decisions.txt" ] && first=0 || first=1
 
-# the objections that stand, laid out beside their decisions
-if [ -n "$DECISION_TRANSCRIPT" ]; then
-	bash "$(dirname "$(readlink -f "$0")")/checks/decision-read.sh" --standing "$items" "$DECISION_TRANSCRIPT" \
+# the objections that stand, laid out beside their decisions: decision-read.sh finds them in the session's
+# transcript, so a render run outside a session shows none
+. "$(dirname "$(readlink -f "$0")")/checks/reader-runs.sh"
+transcript=$(session_transcript)
+if [ -n "$transcript" ]; then
+	bash "$(dirname "$(readlink -f "$0")")/checks/decision-read.sh" --standing "$items" "$transcript" \
 		$(sed -nE 's/^[[:space:]]*(D[0-9]+)\..*/\1/p' "$items" | sort -u)
 fi > "$tmp/standing"
 
