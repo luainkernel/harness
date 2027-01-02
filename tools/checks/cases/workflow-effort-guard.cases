@@ -42,8 +42,8 @@ block	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"agents
 block	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"claude-fable-5-2","confirmed":" "}}
 block	{"scriptPath":"review-pr/review.js","args":"{\"kind\":\"design\",\"pr\":7,\"model\":\"fable\"}"}
 block	return await agent('x', {model: 'fable', effort: 'high'})
-rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"fable","confirmed":"pode rodar essa em fable"}}
-rewrite	{"scriptPath":"review-pr/review.js","args":"{\"kind\":\"design\",\"pr\":7,\"model\":\"fable\",\"confirmed\":\"pode rodar essa em fable\"}"}
+rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"fable","confirmed":"run this one on fable"}}
+rewrite	{"scriptPath":"review-pr/review.js","args":"{\"kind\":\"design\",\"pr\":7,\"model\":\"fable\",\"confirmed\":\"run this one on fable\"}"}
 rewrite	{"scriptPath":"review-pr/review.js","args":{"kind":"design","pr":7,"model":"opus","notes":"the model: fable is gone"}}
 pass	return await agent('no agent runs on fable', {model: 'opus', effort: 'high'})
 # the args of an issue's launch are read in a string of JSON too
