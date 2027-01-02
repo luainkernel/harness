@@ -89,6 +89,7 @@ its hooks too, from the workspace's top:
 - `rule-guard.sh`: Claude Code loads a rule of .claude/rules when the Read or the Edit tool opens a file its paths match, and a shell command loads none
 - `scratch-guard.sh`: a workflow's scratch directory holds every phase's checkpoints, defect patches and worktrees, and a phase removes its own worktree, never the directory beside it
 - `scratchpad-guard.sh`: the agents a session launches share its scratchpad, where one commits with the message, or runs the script, that another wrote under the same name
+- `secret-read-guard.sh`: refuses a command that would print a secret file
 - `send-guard.sh`: an agent a workflow launched is not messaged while the workflow waits on it
 - `session-dir-guard.sh`: a session keeps the items of its decisions for the maintainer in /tmp/session-<name>, the directory session-dir.sh names from the last title of its transcript, and an untitled session, after a compaction, may take another session's directory from its summary and write its decisions over the file the maintainer has open
 - `stacked-guard.sh`: a pull request opened on a base other than the trunk, the branch its repository merges into (gh_trunk), opens as a draft, and one moved onto such a base is a draft already
@@ -198,6 +199,7 @@ its hooks too, from the workspace's top:
 - `release-body.sh`: Checks a release's notes against the rules v5.0's were written to and that no guard read: no em dash, nothing promised of the API or of a release to come, which the maintainer keeps out of the public notes, no failure named as a flake (untraced.sh) and no decision handed over without the three (decision.sh)
 - `rename-orphaned.sh`: A type renamed to tell it apart from a sibling keeps that name after the sibling is gone, because the squash pass re-reads comments and commit bodies and not identifiers
 - `runs.sh`: Prints the runs a session launched whose end has not reached it, the id of each a line, the oldest first: a workflow and a background command, which the transcript shows launched by the result of the call, "Workflow launched in background
+- `secret-read-guard-test.sh`: Holds tools/checks/secret-read-guard.sh to the lists secret-paths it reads and to the files a glob matches
 - `session-dir.sh`: Prints the directory a session keeps its files for the maintainer in, /tmp/session-<name>, <name> the last title its transcript carries, a /rename's
 - `session-files.sh`: The decisions.txt and the prs.txt a session keeps for the maintainer in its directory are what tools/decisions-render.sh and tools/prs-render.sh wrote, and neither is written or edited by hand
 - `session-prs.sh`: A file that lists pull requests for the maintainer is read against GitHub as it is handed to him, since he picks what to review from it
@@ -388,8 +390,9 @@ merges into:
 It merges the base into the head, as the workflow runs the merge of the two, in a worktree it makes and drops, and
 there, in an environment of its own, since a session exports variables the guards read, `HARNESS_JUDGED` among
 them, it runs `pre-commit` over the change staged against the base, `wired.sh`, the cases of the files the change
-touches, `commands-test.sh`, `gh-auth-test.sh`, `usage-cases.sh` and `decisions-render-cases.sh`, and then those
-cases again from a project that mounts the merge. A script another one sources, as `commands.sh`,
+touches, `commands-test.sh`, `gh-auth-test.sh`, `secret-read-guard-test.sh`, `usage-cases.sh` and
+`decisions-render-cases.sh`, and then those cases again from a project that mounts the merge. A script another one
+sources, as `commands.sh`,
 runs every case; any other with a cases file of its name, that file and its fixture run those cases, and one with
 none the cases that name it or whose fixture does. A document, a workflow or a settings file runs none. What the
 change breaks in the cases of a script it does not touch, a run of `cases.sh` with no file names. `cases.sh` runs the cases in parts, as many at once as the machine has processors.

@@ -7,9 +7,9 @@
 # checkout of the harness that holds the change, against the base it merges
 # into. It runs what the workflow ran, over the head with the base merged in, in a worktree it makes and drops,
 # in a clean environment: pre-commit over the change staged against the base, wired.sh, the cases of each file
-# the change touches, commands-test.sh, gh-auth-test.sh, usage-cases.sh, decisions-render-cases.sh, and those cases
-# again from a project that mounts the harness, as many at once as the host has processors. Prints, and only on a
-# pass,
+# the change touches, commands-test.sh, gh-auth-test.sh, secret-read-guard-test.sh, usage-cases.sh,
+# decisions-render-cases.sh, and those cases again from a project that mounts the harness, as many at once as the host
+# has processors. Prints, and only on a pass,
 #
 #   local-gate: passed at <head>: cases <n> of <n>
 #
@@ -121,7 +121,7 @@ cases() {
 }
 
 cases
-for script in commands-test gh-auth-test usage-cases decisions-render-cases; do
+for script in commands-test gh-auth-test secret-read-guard-test usage-cases decisions-render-cases; do
 	start "tools/checks/$script.sh"
 done
 wait
