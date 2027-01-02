@@ -826,11 +826,10 @@ pull 557
 changes master "$(head_of 557)" doc/style/search.lua
 changes "$(head_of 557)" master doc/style/search.lua
 
-# <number> <text> <session> [<jq over the entry>]: a message of his in the session <session>
 typed() {
 	said "$1" "$2" ".sessionId = \"$3\" | ${4:-.}"
 }
-# <number> <index> <after change> <after ci> <text>...: the order the stub reads for those texts and no other
+# the stub reads no order in any other texts
 reads() {
 	local n=$1 index=$2 change=$3 ci=$4
 	shift 4
@@ -858,7 +857,7 @@ text='example/approved#592 está aprovada, porém o log do build anda muito verb
 pull 592
 typed 592 "$text" s592
 reads 592 0 false false "$text"
-# ordered once the CI passes, which it did for #593 and did not for #597
+# ordered once the CI passes
 for n in 593 597; do
 	pull $n
 	typed $n "integre a $n quando os testes ficarem verdes" s$n
@@ -881,7 +880,6 @@ diffed master "$(head_of 596)" d
 recorded 596 23T00 "$(head_of 596)" 22T00 "b$(head_of 596 | cut -c 2-)" 20T00 "a$(head_of 596 | cut -c 2-)"
 typed 596 'integre a 596 depois que o fixup subir' s596
 reads 596 0 true false 'integre a 596 depois que o fixup subir'
-# the reader fails, #598
 pull 598
 typed 598 'pode integrar a 598' s598
 touch answers/down-598
@@ -893,7 +891,7 @@ typed 599 '' s599 '.message.content = [{type: "tool_result", content: "não inte
 typed 599 'não integre essa' other '.timestamp = "2026-12-21T12:03:00.000Z"'
 typed 599 'obrigado' s599 '.timestamp = "2026-12-21T12:04:00.000Z"'
 reads 599 0 false false 'pode integrar a 599' 'obrigado'
-# an order whose message names the pull request of another repository, #610
+# an order that names another repository's pull request, #589
 pull 589
 typed 589 'pode integrar a example/twin#589' s589
 reads 589 0 false false 'pode integrar a example/twin#589'
@@ -911,8 +909,8 @@ reads 588 1 false false 'pode integrar a 588'
 
 cat > approvals/claude <<'STUB'
 #!/bin/bash
-# the reader order-read.sh asks, run with nothing of the machine: what answers/order-<n>.json answers where it is asked
-# with the messages that file holds, and no order otherwise
+# the claude order-read.sh runs: the answer of answers/order-<n>.json where it is asked with the messages that file
+# holds, and no order otherwise
 [[ "$*" == *"--safe-mode --tools  --no-session-persistence"* ]] || exit 1
 cd "$(dirname "$0")/../answers" || exit 1
 prompt=$(cat)

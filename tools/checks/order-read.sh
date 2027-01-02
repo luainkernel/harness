@@ -8,10 +8,7 @@
 # the latest message he typed that names the number, then each he typed after it in that session. Prints the index
 # of the one that orders or approves the merge, with " change" where the order waits for a change still to be made
 # and " ci" where it waits for the CI, and nothing where none does. Exits 1 where the model gives no answer.
-# The model is claude -p with --safe-mode and no tool, so no CLAUDE.md, hook, skill or server of the machine
-# reaches it, and it reads no text GitHub or a tool answered. cases.sh holds what the guard does with an answer,
-# with a claude of its own. What the model answers is held by the messages of cases/order-read.corpus, which ask
-# the real one, so a change to the instructions or the model runs them again.
+# A change to the instructions or the model runs --corpus again.
 #
 # Usage: bash tools/checks/order-read.sh <owner>/<repo> <N> < messages.json
 #        bash tools/checks/order-read.sh --corpus    names each message of the corpus the model reads wrong
@@ -36,7 +33,6 @@ after_ci is true where the order waits for its CI to pass.'
 schema='{"type": "object", "additionalProperties": false, "required": ["order", "after_change", "after_ci"],
 	"properties": {"order": {"type": "integer"}, "after_change": {"type": "boolean"}, "after_ci": {"type": "boolean"}}}'
 
-# the answer for the pull request <owner>/<repo>#<N> over the messages <JSON>
 order_read() {
 	local answer count
 	count=$(jq length <<< "$3") || return 1

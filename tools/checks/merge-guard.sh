@@ -345,12 +345,12 @@ bases() {
 	gh_fields "$1" base
 }
 
-# <n>: the latest message he himself typed that names <n>, and those after it in its session, as a JSON array
 latest() {
 	# without -a, grep prints no line past the NULs a crash left in a transcript, and a later message of his
 	# there would be missed
 	grep -ahF '"kind":"human"' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl 2> /dev/null |
 		jq -Rnc --arg named "(^|[^0-9])$1([^0-9]|\$)" '[inputs | fromjson? |
+			# text no human typed would approve the merge
 			select(.entrypoint == "cli" and .isSidechain != true) |
 			if .type == "user" and .origin.kind == "human" and (.promptSource | . == "typed" or . == "queued") then
 				{at: ((.sentAtMs | if . then . / 1000 | floor | todate else null end) // .timestamp), cwd, text: .message.content, sessionId}
@@ -406,20 +406,18 @@ edits() {
 	grep -a '^[-+]' <<< "$1" | sort
 }
 
-# <repo> <trunk> <source> <branch> <time> <patch>: the patch of the first head past <time> that changes <patch>
 first_change() {
-	local heads head patch
-	heads=$(heads_since "$3" "$4" "$5") || return 1
-	# newest first, the last the head it had at <time>
+	local repo=$1 trunk=$2 source=$3 branch=$4 since=$5 approved=$6 heads head patch
+	heads=$(heads_since "$source" "$branch" "$since") || return 1
 	while read -r head; do
 		[ -n "$head" ] || continue
-		patch=$(patch_of "$1" "$2" "$head") || return 1
-		[ "$(edits "$patch")" = "$(edits "$6")" ] || { printf '%s\n' "$patch"; return; }
-	done <<< "$(tac <<< "$heads" | tail -n +2)"
+		patch=$(patch_of "$repo" "$trunk" "$head") || return 1
+		[ "$(edits "$patch")" = "$(edits "$approved")" ] || { printf '%s\n' "$patch"; return; }
+	done <<< "$(tac <<< "$heads" | tail -n +2)" # the first, the head at $since, is no change
 	return 1
 }
 
-# <repo> <number>: sets the caller's order, at, cwd and qualifier from <said>, or prints why not and fails
+# no local of order, at, cwd and qualifier: unapproved reads what this sets
 sentence() {
 	local ordered line other
 	ordered=$(jq -c 'map(.text)' <<< "$said" | bash "$checks/order-read.sh" "$1" "$2") ||
@@ -428,17 +426,16 @@ sentence() {
 		{ echo "his latest message naming $2, of $at, is not \"$2 aprovado\", or \"$2\" under a line \"approved:\", alone or in a list of approvals, one a line, and order-read.sh reads no order to merge #$2 in it or after it"; return 1; }
 	read -r line order <<< "$ordered"
 	order=" $order"
-	# the repository $text names the number of, as a line of a list does, <repo> over another
 	qualifier=
 	for other in $(grep -oiE "(github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/pull/|([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+#)$2([^0-9]|\$)" <<< "$text" |
 		sed -E 's@^github\.com/@@I; s@(/pull/|#).*@@'); do
 		qualifier=$other
+		# a repository $text names after <repo> would replace it
 		! of_repo "$1" "$other" || break
 	done
 	at=$(jq -r ".[$line].at" <<< "$said") cwd=$(jq -r ".[$line].cwd" <<< "$said")
 }
 
-# <repo> <number> <head> <trunk>: why no message of his approves <head>; nothing where one does
 unapproved() {
 	local said at cwd text word re line headed named qualifier order= family other when created closed source branch base approved now heads both
 	said=$(latest "$2")

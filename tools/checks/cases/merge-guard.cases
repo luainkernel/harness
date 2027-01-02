@@ -758,18 +758,16 @@ block	gh api -X PUT repos/example/approved/pulls/556/merge -f merge_method=rebas
 # env: NEEDLE=
 # and it merges once that CI passed
 pass	gh api -X PUT repos/example/approved/pulls/554/merge -f merge_method=rebase -f sha=5545545545545545545545545545545545545545
-# a sentence of his that orders the merge, read by order-read.sh: his yes to a fixup it proposed, merged once the
-# fixup is pushed, past a rebase; the order with no number that follows his comment on a line; and an approval beside
-# a complaint
+# orders order-read.sh reads: his yes to a proposed fixup, once pushed and past a rebase; one with no number after
+# his comment on a line; and an approval beside a complaint
 pass	gh api -X PUT repos/example/approved/pulls/590/merge -f merge_method=rebase -f sha=5905905905905905905905905905905905905905
 pass	gh api -X PUT repos/example/approved/pulls/591/merge -f merge_method=rebase -f sha=5915915915915915915915915915915915915915
 pass	gh api -X PUT repos/example/approved/pulls/592/merge -f merge_method=rebase -f sha=5925925925925925925925925925925925925925
 # and one that waits for the CI, once it passed
 pass	gh api -X PUT repos/example/approved/pulls/593/merge -f merge_method=rebase -f sha=5935935935935935935935935935935935935935
-# the reader reads the messages he typed in that session alone, so another's, a tool's output and another session's
-# are none of them
+# a peer's message, a tool's output or his own in another session, if read, would withdraw the order
 pass	gh api -X PUT repos/example/approved/pulls/599/merge -f merge_method=rebase -f sha=5995995995995995995995995995995995995995
-# a message that names the number of two repositories orders that of <repo>
+# a message that names #606 of two repositories orders example/approved's
 pass	gh api -X PUT repos/example/approved/pulls/606/merge -f merge_method=rebase -f sha=6066066066066066066066066066066066066066
 # env: BASH_ENV=needle.sh
 # no order read, as in a question, merges nothing, nor does a failed read
@@ -777,7 +775,7 @@ pass	gh api -X PUT repos/example/approved/pulls/606/merge -f merge_method=rebase
 block	gh api -X PUT repos/example/approved/pulls/594/merge -f merge_method=rebase -f sha=5945945945945945945945945945945945945945
 # env: NEEDLE=order-read.sh got no answer
 block	gh api -X PUT repos/example/approved/pulls/598/merge -f merge_method=rebase -f sha=5985985985985985985985985985985985985985
-# a change he waits for that no push made, and a head past the first one
+# the change he waits for, not pushed, or followed by a second one
 # env: NEEDLE=no push since that changes its patch
 block	gh api -X PUT repos/example/approved/pulls/595/merge -f merge_method=rebase -f sha=5955955955955955955955955955955955955955
 # env: NEEDLE=does not carry the patch
