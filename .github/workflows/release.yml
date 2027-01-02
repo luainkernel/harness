@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 
@@ -49,6 +49,12 @@ jobs:
       # runs commands.sh with an awk that fails and with mawk, and compares where it ends a command substitution with
       # where bash ends it
       run: bash tools/checks/commands-test.sh
+    - name: Script auth tests
+      # each script that takes the file of a token of gh hands gh that token
+      run: bash tools/checks/gh-auth-test.sh
+    - name: Secret read guard tests
+      # the guard refuses a read of each path listed as secret
+      run: bash tools/checks/secret-read-guard-test.sh
     - name: Usage cases
       # compares the tables usage.sh makes from a fixture of transcripts with the expected ones
       run: bash tools/checks/usage-cases.sh
