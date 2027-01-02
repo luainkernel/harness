@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run under the gh cases.sh puts first on PATH, which fails every call: a route past its arguments
 # stops at its first lookup, before any write
@@ -90,9 +90,8 @@ status 1	new-files example/new 2 key
 # env: BASH_ENV=../printed.sh
 # env: EXPECT=,"mount":"harness",
 fails	new-files example/new 2 key
-# agent-review sets the status on a head its review returned ready, and refuses one that keeps a mechanism on a text
-# the maintainer did not settle, unless the run's replaces names smallest, or holds a commit that lands on its own,
-# unless it names mechanism; a record with no basis is read by its source alone
+# agent-review sets the status on a head its review returned ready, but not on one that keeps a mechanism with no
+# source, or a commit that lands on its own; a replaces of smallest lifts the first, of mechanism the second
 # cwd: mounted
 # env: BASH_ENV=
 # env: EXPECT=

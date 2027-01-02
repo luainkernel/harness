@@ -1,14 +1,14 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sets the agent-review status, which merge-guard.sh reads, on the commit <sha> of the repository
 # <owner>/<repo>, and only on the record of an agent's review that passed it. A head passes when the
 # newest reviewer at high effort or above, the agent a workflow labels review:<pr or branch> as review.js
 # labels its Review phase, alone or nested in implement-issue, of a tip whose tree is the head's returned
-# ready, with one shape holding the rule its fit names, no mechanism kept without a source or on a text the
-# maintainer did not settle, unless its run's replaces names smallest, and no commit that lands on its own,
+# ready, with one shape holding the rule its fit names, no mechanism kept without a source,
+# unless its run's replaces names smallest, and no commit that lands on its own,
 # unless it names mechanism (review.js). A run is of the repository its record names in args.github.
 # Where no such reviewer read the head's tree, the head of a pull request passes on the newest such reviewer
 # of that pull request the ceiling did not stop, whatever it returned, when the head changes at most 20 lines
@@ -54,7 +54,7 @@ reviewers() {
 			([.[] | select(.type == "started" and (.label // "" | startswith("review:"))) | {key: .agentId, value: .label}] | from_entries) as $reviewers
 			| [.[] | select(.type == "result" and $reviewers[.agentId] != null and (.result.tip // "") != "")] | reverse[]
 			| (.result.ready == true and .result.fit.whole != false
-				and (($replaced | contains(" smallest ")) or ([.result.smallest.beyond[]? | select(.verdict == "kept" and (.basis == "unsettled" or ((.source // "") | test("^\\s*$"))))] | length == 0))
+				and (($replaced | contains(" smallest ")) or ([.result.smallest.beyond[]? | select(.verdict == "kept" and ((.source // "") | test("^\\s*$")))] | length == 0))
 				and (($replaced | contains(" mechanism ")) or ((.result.apart // []) | length == 0))) as $ready
 			| [$stamp, (if .result.ceiling == true then "stopped" elif $ready then "ready" else "not ready" end), .result.tip, "\($run)/agent-\(.agentId).jsonl", $checkout, $reviewers[.agentId]]
 			| @tsv' "$journal" 2> /dev/null

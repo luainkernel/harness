@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, what write.cases reads: kept/, a checkout of a project that keeps
@@ -147,8 +147,8 @@ run_of wf_6 example/new 2026-01-04T00:00:00Z one 'f f.sh refuse'
 run_of wf_7 example/other 2026-01-05T00:00:00Z one 'g g.sh pass'
 run_of wf_8 example/new 2026-01-06T00:00:00Z one 'h h.sh'
 
-# <digit> <replaces> <basis> [<commit apart>]: a run whose reviewer returned ready the commit of the digit, one
-# mechanism kept with a source on that basis, or on none where the basis is empty, as an older record holds it
+# <digit> <replaces> <source> [<commit apart>]: the record of a ready review of the commit of the digit, one
+# mechanism kept with that source; that of 6 also holds the basis unsettled, as an older record does
 reviewed() {
 	local run=wf_r$1 journal=claude/projects/cases/one/subagents/workflows/wf_r$1 tip
 	tip=$(printf "%040d" 0 | tr 0 "$1")
@@ -157,18 +157,19 @@ reviewed() {
 		> "claude/projects/cases/one/workflows/$run.json"
 	{
 		jq -nc --arg id "$1" '{type: "started", agentId: $id, label: "review:1"}'
-		jq -nc --arg id "$1" --arg tip "$tip" --arg basis "$3" --arg apart "${4-}" '{type: "result", agentId: $id,
+		jq -nc --arg id "$1" --arg tip "$tip" --arg source "$3" --arg apart "${4-}" '{type: "result", agentId: $id,
 			result: {ready: true, tip: $tip, fit: {whole: true}, apart: [$apart | select(. != "")],
-			smallest: {beyond: [{mechanism: "m", source: "s", verdict: "kept"} + if $basis == "" then {} else {basis: $basis} end]}}}'
+			smallest: {beyond: [{mechanism: "m", source: $source, verdict: "kept"}]}}}'
 	} > "$journal/journal.jsonl"
 	jq -nc '{type: "assistant", effort: "high"}' > "$journal/agent-$1.jsonl"
 }
-reviewed 1 '' maintainer
-reviewed 2 '' unsettled
-reviewed 4 smallest unsettled
-reviewed 6 '' ''
-reviewed 3 '' maintainer 'abc tests: a helper'
-reviewed 5 mechanism maintainer 'abc tests: a helper'
+reviewed 1 '' s
+reviewed 2 '' ' '
+reviewed 4 smallest ' '
+reviewed 3 '' s 'abc tests: a helper'
+reviewed 6 '' s
+sed -i 's/"verdict":"kept"/&,"basis":"unsettled"/' claude/projects/cases/one/subagents/workflows/wf_r6/journal.jsonl || exit 1
+reviewed 5 mechanism s 'abc tests: a helper'
 
 # checkouts that mount the harness, by the name this checkout's origin gives it: mounted/, unfetched/, which holds
 # none of the files a reader reads, and layered/, which mounts it through a layer

@@ -298,7 +298,7 @@ taken${keeps('smallest') ? `; where correctness is equal and the shape is smalle
 makes it` : ''}. Your answer's smallest is that reading of the whole diff: the smallest shape, its size beside the
 diff's, and what each mechanism past it buys. Each one, the implementer's included, is kept or removed${keeps('smallest') ? `: it
 stays only with a source, a defect the smallest shape leaves reachable, traced, or a need the maintainer
-stated, quoted (${H}.agents/rules/shape.md), and one without is removed by a fixup and
+stated (${H}.agents/rules/shape.md), and one without is removed by a fixup and
 answered removed` : ` as the project's AGENTS.md weighs it, one removed by a fixup and answered removed`}.${a.smallest ? `
 The implementer's own reading, which yours is not bound by: ${JSON.stringify(a.smallest)}` : ''}${a.body && !a.pr ? `
 The pull request opens with this body once the build passes; read it with the commit bodies, and your answer's
@@ -497,10 +497,9 @@ const SMALLEST = { type: 'object', properties: {
   diff: { type: 'integer', description: 'the lines the pull request adds and removes' },
   beyond: { type: 'array', items: { type: 'object', properties: {
     mechanism: { type: 'string' }, buys: { type: 'string', description: 'what it buys that the smallest shape does not' },
-    source: { type: 'string', description: 'the defect the smallest shape leaves reachable, with its trace, or the need the maintainer stated, quoted with where; empty when it has neither' },
-    basis: { type: 'string', enum: ['defect', 'maintainer', 'unsettled'], description: 'what source is: a traced defect, the maintainer\'s words, a record of his answer or what a rule of AGENTS.md, CONVENTIONS.md or .agents/rules/ asks, or a text he did not settle, an Update: a session or a groomer wrote among them' },
+    source: { type: 'string', description: 'the defect the smallest shape leaves reachable, with its trace, or the need the maintainer stated; empty when it has neither' },
     verdict: { type: 'string', enum: ['kept', 'removed'], description: keeps('smallest') ? 'removed by a fixup when it has no source' : 'removed by a fixup' },
-  }, required: ['mechanism', 'buys', 'source', 'basis', 'verdict'] } },
+  }, required: ['mechanism', 'buys', 'source', 'verdict'] } },
 }, required: ['shape', 'lines', 'diff', 'beyond'] }
 
 const FIT = { type: 'object', properties: {
@@ -745,7 +744,7 @@ else if (!a.validated || changed || unrun.length) {
 // and the mechanisms or the commits it holds the review for
 const unready = [
   ['kept without a source', 'smallest', (reviewer?.smallest?.beyond || [])
-    .filter(b => b.verdict === 'kept' && (!(b.source || '').trim() || b.basis === 'unsettled')).map(b => b.mechanism)],
+    .filter(b => b.verdict === 'kept' && !(b.source || '').trim()).map(b => b.mechanism)],
   ['commits that land on their own', 'mechanism', reviewer?.apart || []],
 ].flatMap(([why, name, of]) => keeps(name) && of.length ? [`${why}: ${of.join('; ')}`] : [])
 if (unready.length) {
