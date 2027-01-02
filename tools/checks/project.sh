@@ -52,6 +52,9 @@
 #              args.issues: an issue body posted to a repository of the family waits for a reader that read it
 #              against that file and the pr-prep skill's issues.md (pr-body-guard.sh, body-read.sh); with no key
 #              no issue body waits for a reader
+#   board      the GitHub project board of the repository's sprint, <owner>/<number>, the owner an organisation or a
+#              user, which board.sh checks; repositories that name the same board share its sprint, and there is
+#              no default
 #   budget     the ceiling in bytes of what a session of the project loads before its first turn,
 #              24576 where it names none (context-budget.sh)
 #   week       a time one of its weeks starts at, the others seven days apart from it, which the header of
