@@ -207,6 +207,7 @@ its hooks too, from the workspace's top:
 - `shadowed-readers.sh`: A change that adds a field to keep its own copy of a value another field carries has decided that the two can differ
 - `shapes.sh`: The shapes of a credential, by patterns that both grep -E and jq take, sourced by each script that reads one
 - `solution.sh`: Prints each heading or bold label of an issue's body that names a solution
+- `ste.sh`: Holds a document's prose to the bounds of Simplified Technical English (ASD-STE100) on sentences, paragraphs, semicolons and contractions
 - `table.sh`: Names a message to the session that asks for a table, "tabela" or "table", in Portuguese or English
 - `terminator.sh`: A byte written for one reader stays written after that reader goes: a walk that stops reading an entry's key as a C string, strscpy into a buffer, leaves the NUL stored after the key and the byte allocated for it, with nothing in the file that stops at a NUL, and a review reads the store as part of the entry and not as a value with a reader
 - `test-harness.sh`: Checks a test script of the project's suite, the paths its tests key of .agents/harness.conf names (project.sh), for what it cannot detect: a script run with `lunatik run` whose failure to load nothing reads, neither the exit status nor the output, so a broken require reports as a pass, a dmesg check alone included

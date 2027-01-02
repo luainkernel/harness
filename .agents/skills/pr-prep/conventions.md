@@ -35,3 +35,4 @@ stay in `CONVENTIONS.md`.
   key names a holder, a source file carries that holder's line and no license identifier, and its years are kept
   by hand where neither the project nor its layer has a check of them: `pre-commit` reads no header there.
 * A C, Lua or shell source and a Makefile end with a blank line (`pre-commit`).
+* Prose a commit adds to a Markdown file keeps the bounds of `tools/checks/ste.sh` (`pre-commit`).

@@ -3,8 +3,10 @@
 # SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# The gates every commit passes, as git's pre-commit hook. They refuse any staged file that
-# carries the machine it was written on (machine-leak.sh), a copy of a file of the harness (copies.sh), a layer's file at a path its mount
+# The gates every commit passes, as git's pre-commit hook. They refuse a conflict marker or a whitespace error a
+# commit adds, a staged text whose last line has no newline, the last two not read of a vendored path, any
+# staged file that carries the machine it was written on (machine-leak.sh), a copy of a file of the harness
+# (copies.sh), a layer's file at a path its mount
 # holds that its converging key does not list (converging.sh), a tree whose
 # sessions load past its ceiling before a first turn (context-budget.sh), a tracked link under
 # .claude/ that resolves to no file (links.sh), a rule, a skill or an agent of the harness no link of the
@@ -17,7 +19,8 @@
 # checks or AGENTS.md that names nothing of the project (unmarked.sh), a line a commit adds to the harness's
 # own text that says where it came from (provenance.sh), under git's hook alone a passage a commit adds to a
 # file sessions load as instructions, unless PASSAGE_OK=1 says it was judged (added-passage.sh), and, each where
-# the project keeps that convention (project.sh), staged text files (C, Lua, Makefile,
+# the project keeps that convention (project.sh), a line a commit adds to a document past a bound of its prose
+# (ste.sh), staged text files (C, Lua, Makefile,
 # shell scripts) missing the trailing blank line, a staged source file without its
 # copyright and license header, or whose copyright ends before the current year, and a
 # licence at the top of the tree whose copyright line does. A project whose copyright key
@@ -35,7 +38,12 @@ pinned=$(project_harness .)/tools/checks/pre-commit
 [ ! -f "$pinned" ] || [ "$pinned" -ef "$0" ] || exec bash "$pinned" "$@"
 
 # every list is read -z into an array, so that each gate is handed the path git holds, whole
-mapfile -d '' -t conflicted < <(plaindiff . --cached --raw -z --diff-filter=ACMRT -G'^(<{7}|={7}|>{7})( |$)' | regular)
+marker='(<{7}|={7}|>{7})( |$)'
+conflicted=()
+# -G matches a removed line too, so of the files it names the gate keeps those where the commit adds a marker
+while IFS= read -r -d '' was && IFS= read -r -d '' f; do
+	plaindiff . --cached -M -U0 -- ":(literal)$was" ":(literal)$f" | grep -qE "^\+$marker" && conflicted+=("$f")
+done < <(plaindiff . --cached --raw -z -M --diff-filter=ACMRT -G"^$marker" | regular was)
 if [ ${#conflicted[@]} -gt 0 ]; then
 	echo "ERROR: Files staged with conflict markers:"
 	printf '  %s\n' "${conflicted[@]}"
@@ -76,6 +84,36 @@ if [ ${#bad[@]} -gt 0 ]; then
 	echo "ERROR: Files missing a trailing blank line:"
 	printf '  %s\n' "${bad[@]}"
 	echo "Fix with: printf '\\n' >> <file>"
+	exit 1
+fi
+
+# code another project wrote keeps the bytes of its upstream
+vendored=$(project_conf vendored)
+theirs=()
+unended=()
+for f in "${texts[@]}"; do
+	if [ -n "$vendored" ] && [[ $f =~ $vendored ]]; then
+		theirs+=(":(exclude,literal)$f")
+		continue
+	fi
+	git show ":0:$f" | file -b --mime-encoding - 2>/dev/null | grep -q binary && continue
+	[ "$(git show ":0:$f" | tail -c 1 | wc -l)" -eq 1 ] || unended+=("$f")
+done
+
+if [ ${#unended[@]} -gt 0 ]; then
+	echo "ERROR: Files whose last line has no newline:"
+	printf '  %s\n' "${unended[@]}"
+	echo "Fix with: printf '\\n' >> <file>"
+	exit 1
+fi
+
+# a tree that keeps the blank convention ends a file with a blank line, which is no error there
+rules=$(git config core.whitespace)
+project_keeps blank && rules+=,-blank-at-eof
+if ! spaced=$(git -c core.whitespace="$rules" diff --cached --check --no-color -M -- "${theirs[@]}"); then
+	echo "ERROR: Staged lines that add a whitespace error:"
+	printf '%s\n' "$spaced" | sed -n '/^+/!s/^/  /p'
+	echo "Take the space out, or give the path the attribute -whitespace in .gitattributes where its bytes are data."
 	exit 1
 fi
 
@@ -164,6 +202,13 @@ if [ ${#texts[@]} -gt 0 ] && ! dated=$(CHECK_STAGED=1 bash "$(dirname "$(readlin
 	echo "ERROR: Staged lines that say where they came from:"
 	printf '%s\n' "$dated" | sed 's/^/  /'
 	echo "Write it in English, as what to do and why (.agents/rules/placement.md, \"What a passage holds\"). A sample of what a script matches goes in a code span, and an issue the text waits for after \"waits for\"."
+	exit 1
+fi
+
+if [ ${#texts[@]} -gt 0 ] && project_keeps ste && ! wordy=$(CHECK_STAGED=1 bash "$(dirname "$(readlink -f "$0")")/ste.sh" "${texts[@]}"); then
+	echo "ERROR: Staged prose past the bounds of the project:"
+	printf '%s\n' "$wordy" | sed 's/^/  /'
+	echo "Split the sentence or the paragraph. The bounds and the documents read are keys of .agents/harness.conf (tools/checks/ste.sh)."
 	exit 1
 fi
 

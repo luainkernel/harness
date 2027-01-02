@@ -31,6 +31,17 @@
 # and none of the files renamed there is in its working tree, so a gate reads the index
 #   typeleak, typemarker, typeblank, typelicense  a link committed and staged as a file that names a home
 #            directory, holds a conflict marker, or lacks its trailing blank line or its license line
+#   unmarker, unsetext  a committed conflict marker, and a committed Markdown heading underlined with seven
+#            equals signs, each removed by the staged change
+#   renkept  a text file of two conflict markers committed, renamed and staged with one removed
+#   wstrail, wsend, wsnonl  a text file of a project whose .agents/harness.conf replaces blank, staged with a
+#            trailing space, with an empty last line or with no last newline
+#   wsblank, wsown  an empty last line, which passes where the project keeps blank, and a file with no last
+#            newline there
+#   wsold, wsrename  a committed trailing space, beside a staged line that adds none and under a pure rename
+#   wsvendor, wsbytes  a file of vendor/, which the vendored key matches, with each of them, and a binary and an
+#            empty file with no last newline
+#   ste, steoff, steold  a line past a bound of its prose, staged with the gate on and off, and committed
 #   typetarget  a file committed and staged as a link whose target names a home directory
 #   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
 #            of it, and in place of a file of a setext heading
@@ -114,6 +125,7 @@ script=$'#!/bin/bash\n# SPDX-FileCopyrightText: (c) '$year$' cases\n# SPDX-Licen
 rule=$'* A lesson about the kernel that holds for any project.\n\n* Another lesson that holds anywhere.\n\n* And a third one, as wide.'
 renamed renleak notes.txt moved.txt 'printf "see /%s/someone/work\n" home >> moved.txt' <<< "$notes"
 renamed renmarker notes.txt moved.txt 'echo "<<<<<<< ours" >> moved.txt' <<< "$notes"
+renamed renkept notes.txt moved.txt 'sed -i /theirs/d moved.txt' <<< "$notes"$'\n<<<<<<< ours\n<<<<<<< theirs'
 renamed renblank run.sh moved.sh "sed -i '\$d' moved.sh" <<< "$script"
 renamed renlicense run.sh moved.sh "sed -i '/SPDX-License/d' moved.sh" <<< "$script"
 renamed renscript run.sh moved.sh "sed -i 's/echo one/echo three/' moved.sh" <<< "$script"
@@ -135,6 +147,8 @@ changed typelicense 'ln -s t run.sh' 'rm run.sh && printf "echo one\n\n" > run.s
 changed linkadded "$header" 'ln -s run.sh link.sh'
 changed linked "$header && cp run.sh copy.sh" 'rm copy.sh && ln -s run.sh copy.sh'
 changed linkedmarker 'printf "Title\n=======\n" > notes.md' 'rm notes.md && ln -s title notes.md'
+changed unmarker 'printf "<<<<<<< ours\n" > notes.txt' 'echo nothing > notes.txt'
+changed unsetext 'printf "Title\n=======\n" > notes.md' 'echo "# Title" > notes.md'
 changed submodule "$header" 'rm run.sh && mkdir run.sh && echo clean > notes.txt &&
 	git update-index --add --replace --cacheinfo 160000,1111111111111111111111111111111111111111,run.sh'
 
@@ -185,6 +199,27 @@ keyed keyed && printf 'echo one\n\n' > run.sh && git add run.sh || exit 1
 keyed keyedlicence replaces=license && printf 'Copyright (c) 2000 cases\n\n' > LICENSE && git add LICENSE || exit 1
 git init -q "$dir/unkeyed" && cd "$dir/unkeyed" && mkdir .agents && echo replaces=license > .agents/harness.conf &&
 	printf 'Copyright (c) 2000 cases\n\n' > LICENSE && git add LICENSE || exit 1
+# <repo> <conf> <path> <format>: <path> holding <format>, staged, beside <conf> in .agents/harness.conf
+written() {
+	git init -q "$dir/$1" && cd "$dir/$1" && mkdir -p .agents "$(dirname "$3")" && printf "$2" > .agents/harness.conf &&
+		printf "$4" > "$3" && git add "$3" || exit 1
+}
+own='replaces=blank\n'
+written wstrail "$own" notes.txt 'one \n'
+written wsend "$own" notes.txt 'one\n\n'
+written wsnonl "$own" notes.txt 'one'
+written wsblank '' notes.txt 'one\n\n'
+written wsown '' notes.txt 'one'
+written wsvendor "${own}vendored=^vendor/\n" vendor/notes.txt 'one \n\nlast'
+written wsbytes "$own" blob.bin '\0\1x'
+: > "$dir/wsbytes/empty.txt" && git -C "$dir/wsbytes" add empty.txt || exit 1
+changed wsold 'printf "one \n" > notes.txt' 'echo two >> notes.txt'
+renamed wsrename notes.txt moved.txt : <<< 'one '
+# 26 words, one past the bound of a sentence
+long='a b c d e f g h i j k l m n o p q r s t u v w x y z.'
+written ste "$own" notes.md "$long\n"
+written steoff 'replaces=blank ste\n' notes.md "$long\n"
+changed steold 'printf "%s\n" "$long" > notes.md' 'printf "\nA short line.\n" >> notes.md'
 cat > "$dir/names.sh" <<'NAMES'
 printed=$(mktemp)
 exec 3>&1 > "$printed"
