@@ -1,12 +1,12 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names, in the harness's own text, what says where a passage came from in place of what to do: an issue
 # or a pull request by its number or its URL, a decision by its number, a date, and words in Portuguese,
 # as a quotation of the maintainer carries. The text is read by sessions of every project, which were at
-# none of the work that taught it, and the commit that adds a passage keeps its origin. The text is a
+# none of the work that taught it. The text is a
 # Markdown file and the comment lines of a script or a workflow, but the cases of a check, which are data.
 #
 # A reference passes after "waits for", "waits on", "until" or "blocked by", since it changes what the
@@ -46,7 +46,7 @@ for file; do
 	else
 		cat "$file"
 	fi | file=$file LC_ALL=C awk -v prose="$prose" -v bare="$bare" -v lines="$lines" '
-	function found(what) { if (lines != "all" && !(NR in isadded)) return; printf "%s:%d: provenance: %s: the commit keeps where a passage came from, and the text says what to do and why\n", ENVIRON["file"], NR, what; bad = 1 }
+	function found(what) { if (lines != "all" && !(NR in isadded)) return; printf "%s:%d: provenance: %s: the text says what to do and why\n", ENVIRON["file"], NR, what; bad = 1 }
 	BEGIN {
 		split(lines, a, "\n")
 		for (i in a) isadded[a[i]] = 1

@@ -38,7 +38,7 @@ diff what the problem does not need, with no word of the maintainer's.
 The harness's text is loaded by sessions of every project, which were at none of the work that taught it:
 
 * A passage says what to do and why, in English. Where it came from, an issue, a pull request, a date, a
-  decision's number, who asked for it and in which words, goes in the commit that adds it, and
+  decision's number, who asked for it and in which words,
   `tools/checks/provenance.sh` refuses it in the text. An issue is named after "waits for" alone, where it
   changes what the reader does.
 * What a script prints is in English too. What it lays out for the maintainer to read, the decisions and a

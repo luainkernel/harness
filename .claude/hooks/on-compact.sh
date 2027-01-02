@@ -1,17 +1,16 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # SessionStart (compact) adapter: what the session corrected before it survives only in the
 # summary, and a compacted session removed a crash guard on the host, recommended a model by precedent,
-# cited a rule it had not read and asked the maintainer what the conventions settle; and a summary can
-# list a caution of the session's own among his limits. This prints the rules for these into the context
-# as the tree states them now, each read from its file by the words it opens with, so the hook keeps no
-# copy of them; a rule it cannot find is named instead. It then says where his decisions are read, and
-# that a limit the summary gives as his stands only with its source. It names the hand-off the session wrote,
-# to read before anything else, and, where the compaction came under the hand-off limit (context.sh, COMPACTED),
-# asks for the hand-off and a restart of the process, which compacts at the window it read as it started.
+# cited a rule it had not read and asked the maintainer what the conventions settle. This prints the rules
+# for these into the context as the tree states them now, each read from its file by the words it opens
+# with, so the hook keeps no copy of them; a rule it cannot find is named instead. It then says where his
+# decisions are read. It names the hand-off the session wrote, to read before anything else, and, where the
+# compaction came under the hand-off limit (context.sh, COMPACTED), asks for the hand-off and a restart of
+# the process, which compacts at the window it read as it started.
 
 root="$(dirname "$0")/../.."
 rules='AGENTS.md|**Verify, do not assume.**
@@ -34,7 +33,7 @@ while IFS='|' read -r file opening; do
 	fi
 done <<< "$rules"
 
-printf '\nThe decisions the maintainer took are read where they were written, an issue, a document or the memory, before the summary is acted on; one the conversation alone held is written now, and the reply names where. A limit the summary gives as his stands only with its source, an issue, a document, the memory or his words with their date: one with none is the session'"'"'s own caution, and is never told as his.\n'
+printf '\nThe decisions the maintainer took are read where they were written, an issue, a document or the memory, before the summary is acted on; one the conversation alone held is written now, and the reply names where.\n'
 
 # the hand-off on-prompt.sh names for this process and session, which a compaction keeps
 command -v jq > /dev/null || exit 0
