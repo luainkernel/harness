@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sourced by the command guards: what a tool command runs, read from the raw hook input, which
@@ -2653,6 +2653,25 @@ gh_commands() {
 	{
 		print
 	}'
+}
+
+# what the maintainer typed, a JSON line each: a peer's message, a suggestion he accepted or a claude -p is none
+typed() {
+	# without -a, grep prints no line past the NULs a crash left in a transcript, and a later message of his
+	# there would be missed
+	grep -ahF '"kind":"human"' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl 2> /dev/null |
+		jq -Rc 'fromjson? |
+			select(.entrypoint == "cli" and .isSidechain != true) |
+			if .type == "user" and .origin.kind == "human" and (.promptSource | . == "typed" or . == "queued") then
+				{at: ((.sentAtMs | if . then . / 1000 | floor | todate else null end) // .timestamp), cwd,
+					text: .message.content}
+			elif .attachment.type? == "queued_command" and .attachment.origin.kind == "human" then
+				{at: .timestamp, cwd, text: .attachment.prompt}
+			else empty end |
+			# the lines Claude Code opens and closes a paste with are no text of his, and their ids hold digits
+			.text |= (if type == "array" then map(.text? // empty) | join("\n") else . end |
+				split("\n") | map(select(test("^</?pasted_content id=\"[0-9a-f]+\">$") | not)) | join("\n")) |
+			.at |= .[0:19] + "Z"'
 }
 
 # the GitHub token the command in the hook input <input> runs with: GH_TOKEN from the environment, or
