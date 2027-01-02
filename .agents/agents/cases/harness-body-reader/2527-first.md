@@ -1,9 +1,8 @@
 ---
 verdict: fail
 source: >-
-  luainkernel/lunatik#2527, the body it opened with on 2026-11-14, which the maintainer received
-  with "vc me fez perder tempo; custa muito para mim iniciar o review humano em PRs com descricao
-  ilegivel": its first sentence runs 86 words over a driver the change never reaches, it shows no
+  luainkernel/lunatik#2527, the body it opened with on 2026-11-14, which the maintainer could not
+  review: its first sentence runs 86 words over a driver the change never reaches, it shows no
   code, and it speaks of the cell and the plan line its test kept.
 ---
 In a tc callback `skb:checksum()` reads and writes the IP and TCP or UDP headers of a non-linear skb as if its head held them: where they lie in the skb's fragments, as a driver that hands frames up through `napi_gro_frags` leaves them, the sums land in unused room past the head's end and the packet keeps its old ones, and on 6.12 and later an skb with a fragment the kernel does not read trips a kernel warning and gets a check over the pseudo header alone.

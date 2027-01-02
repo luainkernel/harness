@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, what orders.cases reads: a session's directory a verdict or a
@@ -109,7 +109,7 @@ hook() {
 }
 
 # a question is recorded too, and what carries no words of his is not
-hook asking 'o acordo nao era implementar harness sem reviewer?'
+hook asking 'o parser roda antes ou depois do carregador?'
 for said in $'<task-notification>\n<status>completed</status>' '<agent-message from="review:113">done</agent-message>' \
 	'<cross-session-message from="s2">done</cross-session-message>' auto 'auto off' continue \
 	'Permission granted for this exact command only, as one whole string: "bash a.sh"' \
