@@ -197,6 +197,7 @@ its hooks too, from the workspace's top:
 - `next-idle.sh`: A turn that names the session's own next item as ready takes it: a turn that ends there, with nothing waiting, leaves the work stopped until the maintainer asks
 - `no-decision-claim.sh`: A wait on the maintainer is a decision the file of the decisions holds by its ID (CONVENTIONS.md, *Deciding what to change*): a reply that tells him no decision is open and then lists a pull request as waiting for his agreement, with no ID, hides one
 - `one-mechanism.sh`: Names the commits of a rev-range that each change code and a test, where two or more do, with the lines each adds and removes in every file of code, and exits 1
+- `order-read.sh`: Reads whether the maintainer's own sentences order the merge of a pull request, by a model that sees them alone
 - `orders.sh`: A rule the maintainer gives lands in the harness
 - `own-access.sh`: What the work runs on, a host, a lab or a service, is done with the access the session holds, as far as it reaches (AGENTS.md, *Deciding what to change*): a text that plans a step on a third party hands over work the session could have done itself, and an ask filed where that party does not read reaches no one
 - `pinned.sh`: With lunatik_run gone no Lunatik state is left to hold a module, so a reference a Lunatik module keeps past its holders is one Lunatik cannot drop, and a build whose symbols differ cannot load beside it
@@ -324,7 +325,10 @@ command `tools/write.sh merge` runs, since a session a `/clear` started holds no
 classifier refuses the session's own `MERGE_OK=1` merge. His approval is read in the transcripts Claude Code
 keeps, not in the `orders.txt` of `orders.sh`, which takes entries the session writes, and the head is held to
 the patch the pull request had when he typed it, from the heads GitHub records of its branch and of the base it
-had then. A transcript entry written by hand, a prompt a session puts to an interactive `claude` it runs, as its
+had then. A message that is no list of approvals is read by a model (`order-read.sh`), since no pattern tells the
+words that set a condition from those of a remark beside an order. One read as ordering the merge after a change
+holds the head to the patch of the first push that changed it, and the guard reads nothing of what that change is.
+A transcript entry written by hand, a prompt a session puts to an interactive `claude` it runs, as its
 argument or through a pty, which the transcript marks as typed, or a `CLAUDE_CONFIG_DIR` or a `HOME` set before
 the route, passes this guard: what stands before each is the auto mode classifier, which judges that command.
 It refuses too a branch merge, a `gh api` write of `repos/<owner>/<name>/merges`, which puts a merge commit on its

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: the session merges a pull request without the maintainer only when it is open
@@ -345,24 +345,24 @@ bases() {
 	gh_fields "$1" base
 }
 
-# the time, the directory and, under them, the text of the latest message the maintainer typed that names the
-# number <n>, in any transcript Claude Code keeps: an entry of human origin, of the interactive cli and of no
-# sidechain, typed or queued while a turn ran, so no peer's message, no suggestion he accepted and no prompt of a
-# claude -p. The lines Claude Code opens and closes a paste with are no text of his, and their ids hold digits
+# <n>: the latest message he himself typed that names <n>, and those after it in its session, as a JSON array
 latest() {
 	# without -a, grep prints no line past the NULs a crash left in a transcript, and a later message of his
 	# there would be missed
 	grep -ahF '"kind":"human"' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl 2> /dev/null |
-		jq -Rnr --arg named "(^|[^0-9])$1([^0-9]|\$)" '[inputs | fromjson? |
+		jq -Rnc --arg named "(^|[^0-9])$1([^0-9]|\$)" '[inputs | fromjson? |
 			select(.entrypoint == "cli" and .isSidechain != true) |
 			if .type == "user" and .origin.kind == "human" and (.promptSource | . == "typed" or . == "queued") then
-				[(.sentAtMs | if . then . / 1000 | floor | todate else null end) // .timestamp, .cwd, .message.content]
+				{at: ((.sentAtMs | if . then . / 1000 | floor | todate else null end) // .timestamp), cwd, text: .message.content, sessionId}
 			elif .attachment.type? == "queued_command" and .attachment.origin.kind == "human" then
-				[.timestamp, .cwd, .attachment.prompt]
+				{at: .timestamp, cwd, text: .attachment.prompt, sessionId}
 			else empty end |
-			.[2] |= (if type == "array" then map(.text? // empty) | join("\n") else . end |
+			.text |= (if type == "array" then map(.text? // empty) | join("\n") else . end |
+				# the id a paste line carries holds digits, which would name a number
 				split("\n") | map(select(test("^</?pasted_content id=\"[0-9a-f]+\">$") | not)) | join("\n")) |
-			select(.[2] | test($named)) | .[0] |= .[0:19] + "Z"] | max_by(.[0]) // empty | .[]'
+			.at |= .[0:19] + "Z"] | sort_by(.at) | (map(.text | test($named)) | rindex(true)) as $named |
+			if $named then .[$named].sessionId as $session | [.[$named:][] | select(.sessionId == $session) | del(.sessionId)]
+			else empty end'
 }
 
 # the head the branch <branch> of <repo> had at <time> and each one it had since, newest first, by the pushes and
@@ -401,20 +401,44 @@ of_repo() {
 	[[ -z $2 || $1 == "$2" || ( $2 != */* && ${1##*/} == "$2" ) ]]
 }
 
-# why no message of the maintainer's approves #<number> of <repo> at <head>, to merge into <trunk>; nothing where
-# one does: the latest that names the number holds only approvals, <head> carries the patch the pull request had when
-# he typed it, and, where <trunk> changed, since a head the pull request had from its opening on forked from it, a
-# file <head> changes too, the CI of <head> passed. An approval is a line of a pull request and aprovado, aprovada or
-# approved, or, below a line of one of those words alone, a colon after it or none, a line of a pull request alone. A
-# latest message that holds any other line, as a condition or a withdrawal, approves nothing, not even what its other
-# lines name
+# <repo> <trunk> <source> <branch> <time> <patch>: the patch of the first head past <time> that changes <patch>
+first_change() {
+	local heads head patch
+	heads=$(heads_since "$3" "$4" "$5") || return 1
+	# newest first, the last the head it had at <time>
+	while read -r head; do
+		[ -n "$head" ] || continue
+		patch=$(patch_of "$1" "$2" "$head") || return 1
+		[ "$patch" = "$6" ] || { printf '%s\n' "$patch"; return; }
+	done <<< "$(tac <<< "$heads" | tail -n +2)"
+	return 1
+}
+
+# <repo> <number>: sets the caller's order, at, cwd and qualifier from <said>, or prints why not and fails
+sentence() {
+	local ordered line other
+	ordered=$(jq -c 'map(.text)' <<< "$said" | bash "$checks/order-read.sh" "$1" "$2") ||
+		{ echo "order-read.sh got no answer on his message of $at naming $2"; return 1; }
+	[ -n "$ordered" ] ||
+		{ echo "his latest message naming $2, of $at, is not \"$2 aprovado\", or \"$2\" under a line \"approved:\", alone or in a list of approvals, one a line, and order-read.sh reads no order to merge #$2 in it or after it"; return 1; }
+	read -r line order <<< "$ordered"
+	order=" $order"
+	# the repository $text names the number of, as a line of a list does, <repo> over another
+	qualifier=
+	for other in $(grep -oiE "(github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/pull/|([A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+#)$2([^0-9]|\$)" <<< "$text" |
+		sed -E 's@^github\.com/@@I; s@(/pull/|#).*@@'); do
+		qualifier=$other
+		! of_repo "$1" "$other" || break
+	done
+	at=$(jq -r ".[$line].at" <<< "$said") cwd=$(jq -r ".[$line].cwd" <<< "$said")
+}
+
+# <repo> <number> <head> <trunk>: why no message of his approves <head>; nothing where one does
 unapproved() {
-	local said at cwd word re line headed named qualifier family other when created closed source branch base approved now heads both
+	local said at cwd text word re line headed named qualifier order= family other when created closed source branch base approved now heads both
 	said=$(latest "$2")
-	at=${said%%$'\n'*}
-	[ -n "$at" ] || { echo "no message of the maintainer's names #$2"; return; }
-	said=${said#*$'\n'}
-	cwd=${said%%$'\n'*}
+	[ -n "$said" ] || { echo "no message of the maintainer's names #$2"; return; }
+	at=$(jq -r '.[0].at' <<< "$said") cwd=$(jq -r '.[0].cwd' <<< "$said") text=$(jq -r '.[0].text' <<< "$said")
 	shopt -s nocasematch
 	word='(aprovad[oa]|approved)'
 	re='^[[:space:]]*((-|\*|•|◦)[[:space:]]+)?(https://github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/pull/'
@@ -428,9 +452,8 @@ unapproved() {
 		# a list may name #<number> of two repositories, so a line of <repo> stands over one of another
 		[ "${BASH_REMATCH[8]}" != "$2" ] || { [ -n "$named" ] && of_repo "$1" "$qualifier"; } ||
 			{ named=1 qualifier=${BASH_REMATCH[4]}${BASH_REMATCH[6]}; }
-	done <<< "${said#*$'\n'}"
-	[ -n "$named" ] ||
-		{ echo "his latest message naming $2, of $at, is not \"$2 aprovado\", or \"$2\" under a line \"approved:\", alone or in a list of approvals, one a line"; return; }
+	done <<< "$text"
+	[ -n "$named" ] || sentence "$1" "$2" || return
 	of_repo "$1" "$qualifier" ||
 		{ echo "his approval of $at is of $qualifier#$2"; return; }
 	# with no owner named, the number is of the one repository, among those of the checkout he typed it in, that
@@ -462,9 +485,14 @@ unapproved() {
 		{ echo "the lookup of the retargets of #$2 failed"; return; }
 	approved=$(patch_of "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")") &&
 		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
+	if [[ $order == *" change"* ]]; then
+		approved=$(first_change "$1" "$4" "$source" "$branch" "$at" "$approved") ||
+			{ echo "he ordered #$2 merged after a change, at $at, and GitHub shows no push since that changes its patch"; return; }
+	fi
 	[ "$approved" = "$now" ] || { echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"; return; }
 	# he may have approved <head> after it moved onto a <trunk> that changed its files too, which only its CI tests
 	passed "$1" "$2" "$3" && return
+	[[ $order != *" ci"* ]] || { echo "he ordered #$2 merged once its CI passed, at $at, and that of ${3:0:9} has not"; return; }
 	heads=$(heads_since "$source" "$branch" "$created") && both=$(both_changed "$1" "$4" "$3" "$heads") ||
 		{ echo "the lookup of the files $4 changed since #$2 opened failed, or one side lists 300, the most GitHub lists, and the CI of ${3:0:9} has not passed"; return; }
 	[ -z "$both" ] ||
