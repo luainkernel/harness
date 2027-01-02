@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Writes, in the empty directory <dir>, what stale-branches.cases reads: a gh on stub/ that answers, only
@@ -15,6 +15,7 @@
 # Usage: bash tools/checks/cases/stale-branches.fixture.sh <dir>
 
 cd "$1" || exit 1
+echo cases > cred && echo wrong > wrong-cred || exit 1
 
 cat > lines.sh <<'LINES'
 unset BASH_ENV

@@ -137,7 +137,7 @@ whose words the shell may expand, since it reads the command before the shell wr
 
 From a checkout of the repository, for each pull request `<M>` section 2 moved:
 
-    bash <checkout>/<mount>/tools/restack.sh <owner>/<repo> <M>
+    bash <checkout>/<mount>/tools/restack.sh <owner>/<repo> <M> <token file>
 
 It runs with no merge too, after a branch a stack stands on was rebased, folded or took a fixup. Each push it
 prints runs as a command of its own. A conflict is resolved hunk by hunk, never with a whole file's `--ours` or
@@ -165,7 +165,7 @@ delete is the session's, never a script handed to the maintainer. Its commits ar
 SHAs, and GitHub keeps the old head as `refs/pull/<N>/head`. The branch of a pull request the posting
 account opened and closed unmerged, one another merged in its place among them, goes the same way, at
 the head GitHub keeps for it.
-`bash <checkout>/<mount>/tools/stale-branches.sh <owner>/<repo>` lists the branches a merge left, each for this route.
+`bash <checkout>/<mount>/tools/stale-branches.sh <owner>/<repo> <token file>` lists the branches a merge left, each for this route.
 
 # 5. The release a harness merge waits for
 
@@ -205,7 +205,7 @@ The index is edited with Edit, which the guard measures; a shell write into it i
 # 7. Report
 
 The new master tip; for each stacked pull request, retargeted, restacked, the patch verdict and the
-push; the branches deleted, and a branch a worktree kept with whose it is; `bash tools/pr-status.sh`
+push; the branches deleted, and a branch a worktree kept with whose it is; `bash tools/pr-status.sh <token file>`
 for the queue that follows; the issues the merge closed, with any it names only as "Part of" that
 it finished; the issues whose wait it ends, a phase of an epic's plan whose "Waits on" it cleared
 among them, each one whose approach the maintainer decided, the decision recorded in the issue,
@@ -215,7 +215,7 @@ still waits on a decision of his named with it;
 the memory's notes retired and archived; and, after a merge of the harness, the release that is ready, or
 the harness pull requests it waits for.
 
-Where the pull request is part of an epic or answers an issue, `GH_TOKEN=... bash <checkout>/<mount>/tools/issues.sh <N>`, over
+Where the pull request is part of an epic or answers an issue, `bash <checkout>/<mount>/tools/issues.sh <N> <token file>`, over
 that epic or issue, says what the merge closed, what stays open and what to flag. What the merge finished and
 GitHub left open, an issue the pull request named without a closing keyword or an epic whose issues are all
 closed, the session closes, with a comment that says what finished it.

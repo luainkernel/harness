@@ -201,7 +201,8 @@ const DRAFT = base === trunk ? '' : ' It opens as a draft (`-F draft=true`), whi
 // the packet's script reads GitHub through gh, so a launch where gh is absent leaves the agents their own reads
 const PACKET = a.gh === false ? '' : `
 PACKET: in your worktree, write the packet the machine gathers for the issue, and read it whole before anything
-else: \`bash ${a.packet || `${H}tools/issue-packet.sh`} ${a.issue} origin/${base} > ${issuePacket}\`. It carries
+else: \`bash ${a.packet || `${H}tools/issue-packet.sh`} ${a.issue} origin/${base} <token file> > ${issuePacket}\`, with \`<token file>\` the file
+that holds the token of \`gh\`, or \`/dev/null\` where \`gh\` keeps its own login. It carries
 the issue's body and comments, what ${H}tools/issue-since.sh says of it, each file and function it names as the
 base has them and the case files that name them, so open a file beyond it only for what it does not show.
 `
@@ -427,7 +428,7 @@ Its body is the file ${file}, which a reader with none of the change's history p
 pr-body-guard.sh refuses a text no reader passed, and pass that path spelled out in the command that opens the pull
 request (\`-F body=@${file}\`): the guards before a shell call read the file the command names, and refuse a path
 a shell variable holds. Label nothing: a later agent does${keeps('complexity') ? `, and your answer carries as complexity the label
-\`bash ${H}tools/complexity.sh <number>\` prints` : ''}. Your answer is the pull request's number; a write refused goes in
+\`bash ${H}tools/complexity.sh <number> <token file>\` prints` : ''}. Your answer is the pull request's number; a write refused goes in
 notes, word for word.
 `
 

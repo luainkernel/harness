@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Prints the issues of the harness a session opened and no one has triaged, for the session named `harness`. That
@@ -15,10 +15,12 @@
 # each, whichever session opened them and whether or not they were sent. Exits 1 where GitHub does not answer or
 # there is no file at <transcript>.
 #
-# Usage: bash tools/checks/findings.sh <transcript>
-#        bash tools/checks/findings.sh --untriaged
+# Usage: bash tools/checks/findings.sh <transcript> <token file>
+#        bash tools/checks/findings.sh --untriaged <token file>
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
+[ $# -eq 2 ] || { echo "usage: $0 <transcript> | --untriaged, then <token file>" >&2; exit 2; }
+project_token "$2"
 
 mark='[harness-findings]'
 # the seconds GitHub's clock and this machine's may differ by

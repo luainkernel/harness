@@ -1,36 +1,36 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory findings.fixture.sh builds, whose transcripts' calls are read against issue 7
 # args
 # gh user: me
 # gh: [{"number":7,"title":"Seven","created_at":"2026-12-20T10:00:30Z","labels":[{"name":"severity: low"}]}]
 # the session's own issue, its number in a URL or bare, by a call of its own or of a subagent, is listed
-named	created.jsonl
-named	bare.jsonl
-named	skew.jsonl
-named	subagent.jsonl
+named	created.jsonl /dev/null
+named	bare.jsonl /dev/null
+named	skew.jsonl /dev/null
+named	subagent.jsonl /dev/null
 # one a session only read, later, one created while a call that printed another number ran, and one the
 # session a /clear ended opened, is not
-silent	before.jsonl
-silent	unprinted.jsonl
-silent	cleared.jsonl
+silent	before.jsonl /dev/null
+silent	unprinted.jsonl /dev/null
+silent	cleared.jsonl /dev/null
 # an issue the session already sent, in a message that opens with [harness-findings], is not listed again; it
 # still is where the tool or a hook refused the message, or the message has no such mark or names another issue
-silent	sent.jsonl
-named	refused.jsonl
-named	denied.jsonl
-named	unmarked.jsonl
-named	other.jsonl
+silent	sent.jsonl /dev/null
+named	refused.jsonl /dev/null
+named	denied.jsonl /dev/null
+named	unmarked.jsonl /dev/null
+named	other.jsonl /dev/null
 # the listing of the ones no one triaged names it whatever transcript sent it
-named	--untriaged
-status 1	absent.jsonl
+named	--untriaged /dev/null
+status 1	absent.jsonl /dev/null
 # one a triage marked, a pull request and an empty listing name none
 # gh: [{"number":7,"title":"Seven","created_at":"2026-12-20T10:00:30Z","labels":[{"name":"triaged"}]},{"number":8,"title":"Eight","created_at":"2026-12-20T10:00:30Z","labels":[],"pull_request":{}}]
-silent	created.jsonl
-silent	--untriaged
+silent	created.jsonl /dev/null
+silent	--untriaged /dev/null
 # gh: []
-silent	created.jsonl
+silent	created.jsonl /dev/null
 # GitHub does not answer
 # gh:
-status 1	created.jsonl
-status 1	--untriaged
+status 1	created.jsonl /dev/null
+status 1	--untriaged /dev/null

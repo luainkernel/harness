@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Reports the issues an epic tracks as GitHub has them, so what a merge closed is read rather
@@ -14,14 +14,15 @@
 # what the merge finished and GitHub left open, and tells the maintainer what closed and what stays open. What a
 # release still lacks is read here too.
 #
-# Usage: GH_TOKEN=... bash tools/issues.sh <epic number>
+# Usage: bash tools/issues.sh <epic number> <token file>
 
 . "$(dirname "$0")/checks/closing.sh"
 
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
 repo=${LUNATIK_REPO:-$(project_repo)}
 epic=$1
-[ -n "$epic" ] || { echo "usage: $0 <epic number>"; exit 1; }
+[ $# -eq 2 ] && [ -n "$epic" ] || { echo "usage: $0 <epic number> <token file>"; exit 1; }
+project_token "$2"
 
 # the epic, then the issues whose body says they are part of it or that its task list names:
 # number, state, title

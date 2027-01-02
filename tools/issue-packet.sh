@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # What a groomer and an implementer read of an issue before they judge it, gathered once by the machine:
@@ -10,13 +10,16 @@
 # their text or carry a file's name before its first dot. An agent that gathers the same with its own
 # reads pays for each of them on every turn after.
 #
-# Usage: GH_TOKEN=... bash tools/issue-packet.sh <issue> [<base>]   (base: origin's trunk, as fetched)
+# Usage: bash tools/issue-packet.sh <issue> [<base>] <token file>   (base: origin's trunk, as fetched)
 
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
+[ $# -eq 2 ] || [ $# -eq 3 ] || { echo "usage: $0 <issue> [<base>] <token file>" >&2; exit 2; }
+token=${!#}
+project_token "$token"
+set -- "${@:1:$#-1}"
 repo=${LUNATIK_REPO:-$(project_repo)}
 issue=$1
 base=${2:-origin/$(project_trunk)}
-[ -n "$issue" ] || { echo "usage: $0 <issue> [<base>]" >&2; exit 2; }
 
 body=$(gh api "repos/$repo/issues/$issue" -q '"#\(.number) \(.title)\n\n\(.body)"') || exit 1
 echo "# Issue"
@@ -24,7 +27,7 @@ printf '%s\n\n' "$body"
 echo "# Comments"
 gh api --paginate "repos/$repo/issues/$issue/comments" -q '.[] | "## \(.user.login), \(.created_at)\n\n\(.body)\n"' || exit 1
 
-since=$(bash "$(dirname "$0")/issue-since.sh" "$issue" "$base") || exit 1
+since=$(bash "$(dirname "$0")/issue-since.sh" "$issue" "$base" "$token") || exit 1
 echo "# Since"
 printf '%s\n\n' "$since"
 # the files issue-since.sh reads in the body, as its names: line lists them

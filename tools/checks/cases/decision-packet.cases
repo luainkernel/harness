@@ -1,16 +1,16 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # decision-packet.sh over the items and the gh decision-packet.fixture.sh writes
 # args
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
 # the diff is cut where the packet is written, and one GitHub does not give is said so
-named	. D1
-named	. D3
+named	. D1 /dev/null
+named	. D3 /dev/null
 # a thread GitHub does not answer for leaves no packet, and an ID with no item none either
-status 1	. D2
-status 1	. D4
+status 1	. D2 /dev/null
+status 1	. D4 /dev/null
 # in a session, a read is due where the decision changed, and refused where it did not
 # env: CLAUDE_CODE_SESSION_ID=cases
 # env: CLAUDE_CONFIG_DIR=claude
-status 1	. D8
-named	. D9
+status 1	. D8 /dev/null
+named	. D9 /dev/null

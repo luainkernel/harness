@@ -52,7 +52,7 @@ Read before a commit, a push, a hand-back or a pull request.
   push owed by whoever gave the instruction.
 * Each comment the maintainer leaves on a pull request is answered on the pull request, an inline one
   in its thread and one of the conversation by a comment that quotes its first line, as the fixup that
-  meets it is pushed; the pull request goes back to him only once `tools/checks/unanswered.sh <pr>`
+  meets it is pushed; the pull request goes back to him only once `tools/checks/unanswered.sh <pr> <token file>`
   names none.
 * Work an agent does for a workflow outlives the agent. Its branch is pushed at each commit, pull
   request or not, and what it measured and decided goes to a checkpoint file, a line per step, that

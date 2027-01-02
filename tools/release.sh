@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The steps of the release of a harness, each one a command, which .github/workflows/release-call.yml and
@@ -25,13 +25,14 @@
 #                              prints the notes, which git-cliff renders with the cliff.toml of the tree that
 #                              holds this script, never one of the checkout
 #
-# gate, next and facts read GitHub through gh, and run no code of <commit>. notes runs git-cliff, which
-# needs no credential. Exits 1 where a check of gate or next fails, GitHub does not answer, <commit> mounts no release of
+# gate, next and facts read GitHub through gh, and run no code of <commit>: a workflow hands them the token of gh
+# in GH_TOKEN, and a person the file that holds it, <token file>. notes runs git-cliff, which needs no
+# credential. Exits 1 where a check of gate or next fails, GitHub does not answer, <commit> mounts no release of
 # luainkernel/harness or the checkout lacks a commit the notes read, and 2 on a bad argument.
 #
-# Usage: bash tools/release.sh gate <version> <commit>
-#        bash tools/release.sh next <version> <commit>
-#        bash tools/release.sh facts <commit>
+# Usage: bash tools/release.sh gate <version> <commit> [<token file>]
+#        bash tools/release.sh next <version> <commit> [<token file>]
+#        bash tools/release.sh facts <commit> [<token file>]
 #        bash tools/release.sh notes <version> <commit> <facts file>
 
 set -euo pipefail
@@ -143,6 +144,7 @@ notes() {
 
 case "${1:-} $#" in
 "gate 3" | "next 3" | "facts 2" | "notes 4") "$@" ;;
+"gate 4" | "next 4" | "facts 3") project_token "${!#}"; "${@:1:$#-1}" ;;
 *) sed -n 's/^# \(Usage: .*\)/\1/p; s/^#  \( *bash .*\)/ \1/p' "$0" >&2; exit 2 ;;
 esac
 

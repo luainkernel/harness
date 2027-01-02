@@ -155,6 +155,7 @@ its hooks too, from the workspace's top:
 - `flight.sh`: Sourced by the checks that read in a reply that a run is in flight, idle.sh, queue-idle.sh, merge-idle.sh and orders.sh, or that an item waits, next-idle.sh and orders.sh: `flight` and `waits`, the words a reply says each in, patterns of grep -iE
 - `function-shape.sh`: Names the shapes of a C function a review passes over: a lock taken at more than one site of one function, where the section between is a helper of its own
 - `functional.sh`: Names the files a change touches in what the host cycle reads, the build, the install and the suite, or, with --content, the files it changes in more than comments, headers and spacing
+- `gh-auth-test.sh`: Holds each script that takes the file of the token of gh as its last argument to handing gh that token
 - `guard-removed.sh`: Names the crash guards a C file drops against HEAD, for an editor or assistant to see at edit time: removing one and running the test that covers it reproduces the crash the guard prevents
 - `guards.sh`: Sourced by guard-removed.sh and crash-guard.sh: the lines that carry a crash guard, and the ones a tree drops against HEAD
 - `handoff-ask.sh`: Prints what a session past the hand-off limit is told
@@ -387,8 +388,8 @@ merges into:
 It merges the base into the head, as the workflow runs the merge of the two, in a worktree it makes and drops, and
 there, in an environment of its own, since a session exports variables the guards read, `HARNESS_JUDGED` among
 them, it runs `pre-commit` over the change staged against the base, `wired.sh`, the cases of the files the change
-touches, `commands-test.sh`, `usage-cases.sh` and `decisions-render-cases.sh`, and then those cases again from a
-project that mounts the merge. A script another one sources, as `commands.sh`,
+touches, `commands-test.sh`, `gh-auth-test.sh`, `usage-cases.sh` and `decisions-render-cases.sh`, and then those
+cases again from a project that mounts the merge. A script another one sources, as `commands.sh`,
 runs every case; any other with a cases file of its name, that file and its fixture run those cases, and one with
 none the cases that name it or whose fixture does. A document, a workflow or a settings file runs none. What the
 change breaks in the cases of a script it does not touch, a run of `cases.sh` with no file names. `cases.sh` runs the cases in parts, as many at once as the machine has processors.

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Moves the open pull request <N> onto the present head of its base, and with it each open pull request
@@ -18,15 +18,17 @@
 # a pull request from a fork, which is left to its author, and one whose patch its base took whole, which gets
 # no push, since that would leave it empty.
 #
-# Usage: bash tools/restack.sh <owner>/<repo> <N> [<pr>=<old head>]...
+# Usage: bash tools/restack.sh <owner>/<repo> <N> [<pr>=<old head>]... <token file>
 
 die() { echo "restack: $*"; exit 1; }
 usage() {
-	echo "usage: $0 <owner>/<repo> <N> [<pr>=<old head>]..." >&2
+	echo "usage: $0 <owner>/<repo> <N> [<pr>=<old head>]... <token file>" >&2
 	exit 2
 }
 
-[[ $1 =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $2 =~ ^[0-9]+$ ]] || usage
+[[ $# -gt 2 && $1 =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $2 =~ ^[0-9]+$ ]] || usage
+token=${!#}
+set -- "${@:1:$#-1}"
 repo=$1 N=$2
 shift 2
 declare -A given
@@ -37,6 +39,7 @@ done
 
 dir=$(dirname "$(readlink -f "$0")")
 . "$dir/checks/project.sh"
+project_token "$token"
 origin=$(project_repo .)
 [ "${origin,,}" = "${repo,,}" ] || die "origin of this checkout is not $repo"
 

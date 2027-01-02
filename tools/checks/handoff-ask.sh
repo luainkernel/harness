@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Prints what a session past the hand-off limit is told. The text says that its last request carried the context
@@ -45,7 +45,7 @@ else
 	text+="At the next boundary, a run returned or a pull request merged, write the hand-off to $handoff: $carries; "
 fi
 # nothing weighs the harness issues this session opened once it ends, so the one named harness is sent them
-text+="after each write of it, where ListAgents shows a session named harness in a state other than offline, run bash $(readlink -f "$checks")/findings.sh '$transcript' and send that session what it prints, whole, with SendMessage, where it prints anything; "
+text+="after each write of it, where ListAgents shows a session named harness in a state other than offline, run bash $(readlink -f "$checks")/findings.sh '$transcript' <token file> and send that session what it prints, whole, with SendMessage, where it prints anything; "
 if [ -e "$away" ]; then
 	text+="then go on working: the maintainer is away, and Claude Code compacts the session at its window, after which the session reads that hand-off before anything else."
 else
