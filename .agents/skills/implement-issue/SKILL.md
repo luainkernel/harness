@@ -93,10 +93,9 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - A `prototyped` launch names its prototype in `prototype`, `{file, measured, leaves_out}`, as a groomer that
   wrote one answers it: `implement.js` refuses one that names none, and `workflow-effort-guard.sh` a `file`
   that does not exist.
-- A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run, as do a new
-  name for a script that no words of the maintainer ask for and a consumer whose code it did not read. The session
-  brings a `reshape`, or such a stop, with its merit first and, among the options, the shape that changes nothing
-  in this tree.
+- A groomer runs only when `agents.groom` names one, and its `reshape` and `decline` stop the run, as does
+  a consumer whose code it did not read. The session brings a `reshape`, or such a stop, with its merit first
+  and, among the options, the shape that changes nothing in this tree.
   That nobody uses a route sets the priority of a limit and not its merit: a limit whose premise stands is
   no `decline`, the clause that documents it goes where the API states
   its contract, and its issue stays in the backlog.
