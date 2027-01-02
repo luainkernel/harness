@@ -1,6 +1,6 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# run in the trees checks-index.fixture.sh builds, each a harness of three scripts; a case that writes is read
+# run in the trees checks-index.fixture.sh builds, each a small harness; a case that writes is read
 # through the BASH_ENV show.sh, which compares the file written to the one that is right
 # args
 # cwd: right

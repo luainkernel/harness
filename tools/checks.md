@@ -116,10 +116,34 @@ its hooks too, from the workspace's top:
 
 - `.claude/hooks/on-stop.sh`: sends a reply back once when one of the reply checks refuses it
 
-### On no event
+### Libraries
+
+- `added.sh`: Sourced by the checks and hooks that read what a change does to one file, a renamed one against the name it had, and by those that list the files a change writes to read them
+- `closing.sh`: Sourced by pr-body.sh and tools/issues.sh: how a pull request body closes an issue, with the keyword GitHub closes it on when the pull request merges, and how it names one it leaves open
+- `commands.sh`: Sourced by the command guards: what a tool command runs, read from the raw hook input, which embeds the command verbatim
+- `comment.sh`: Sourced by the file checks that read a line's comment, whose awk program $comment_awk opens: comment(s) is where the comment of a line of the awk variable lang, c, lua or sh, opens outside the strings that open on the line, or 0 when it carries none
+- `decision-lines.sh`: Sourced by the checks that read a decision in a text, decision.sh, decision-size.sh, questions-file.sh and idle.sh: the lines of one, each a pattern of grep -iE, and the paragraph a recommendation runs over
+- `flight.sh`: Sourced by the checks that read in a reply that a run is in flight, idle.sh, queue-idle.sh, merge-idle.sh and orders.sh, or that an item waits, next-idle.sh and orders.sh: `flight` and `waits`, the words a reply says each in, patterns of grep -iE
+- `guards.sh`: Sourced by guard-removed.sh and crash-guard.sh: the lines that carry a crash guard, and the ones a tree drops against HEAD
+- `hooks.sh`: Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of Claude Code, which the settings of the project must run
+- `issue-edit.sh`: Sourced by the guards that read what an edit of an issue adds to the text the issue has on GitHub, a layer's own among them
+- `merges.sh`: Sourced, after turn.sh and commands.sh, by a check that reads the merges a turn landed: `merges` prints the command of each call of the turn that merged a pull request, one a line
+- `project.sh`: Sourced by the shared scripts: what they read of the project that mounts the harness, since the same file runs in each project that mounts it
+- `reader-runs.sh`: Sourced by the scripts that read the pass of a reader from its own run, in the transcript Claude Code keeps beside the session's, <session>/subagents/workflows/<run>/agent-<id>.jsonl, with agent-<id>.meta.json naming the agent's type, so no agent records a pass: body-read.sh and decision-read.sh
+- `shapes.sh`: The shapes of a credential, by patterns that both grep -E and jq take, sourced by each script that reads one
+- `toolchain.sh`: The least version of each tool the harness runs on, those of Ubuntu 24.04 LTS, and what a machine below one of them is told
+- `turn.sh`: Sourced by a check or a Stop hook that reads more of a turn than its last message: the turn a transcript ends on, in parts
+- `unquoted.sh`: Sourced by the checks that read what a reply says and not what it talks about, next-idle.sh and merge-idle.sh: `unquoted` prints the lines of a file, its fenced blocks, quoted lines and text in double quotes or backticks left out
+- `machine-leak.awk`: Takes out of a file of code each password's key whose value is no literal, for machine-leak.sh, which reads what is left
+
+### Git hooks
+
+- `commit-msg`: refuses a commit whose subject title.sh names, as the pr-prep skill's conventions.md asks
+- `pre-commit`: The gates every commit passes, as git's pre-commit hook
+
+### Checks
 
 - `added-passage.sh`: Names each passage a change adds to a Markdown file that sessions load as instructions, which each session that loads it pays for: an AGENTS.md, a CLAUDE.md, a CONVENTIONS.md, or a file under the rules, the skills or the agents of .agents/ or .claude/, but their cases
-- `added.sh`: Sourced by the checks and hooks that read what a change does to one file, a renamed one against the name it had, and by those that list the files a change writes to read them
 - `advisory.sh`: The heuristic checks over a change, which annotate a pull request and do not fail it
 - `author-email.sh`: Names a commit whose author email is not the one the base uses most for that author's name: a rebase or a squash done from another checkout signs the result with that checkout's git identity, an address the history of the project barely knows
 - `bare-codes.sh`: A reply that names an issue or a pull request by its number alone, `#12` or `owner/repo#12`, leaves the maintainer to look up what it is, so every id comes with what it names
@@ -128,12 +152,9 @@ its hooks too, from the workspace's top:
 - `cases.sh`: Runs the command guards over the cases each one was proved against, so a later change to a guard, or to commands.sh beneath them, is read against them again
 - `citation.sh`: A rule cited is a rule read: a reply that says what AGENTS.md, a rule or a skill asks carries the passage in double quotes, and the passage is in the tree
 - `clear-notice.sh`: A reply that says the session can be cleared, or that ends a turn which wrote the session's hand-off, ends on the clear notice, the block --block prints, set apart from the text above it: the maintainer misses a line in bold inside a reply
-- `closing.sh`: Sourced by pr-body.sh and tools/issues.sh: how a pull request body closes an issue, with the keyword GitHub closes it on when the pull request merges, and how it names one it leaves open
 - `commands-test.sh`: Holds each guard that sources tools/checks/commands.sh to refusing the call, exit 2, where its awk writes to its standard error, which no case of tools/checks/cases/ can build, since a case runs the awk of the host
-- `commands.sh`: Sourced by the command guards: what a tool command runs, read from the raw hook input, which embeds the command verbatim
 - `comment-style.sh`: The comment rules of .agents/rules/comments.md that a read of the line can check, over C, Lua and shell: a comment describes the present, not the history
 - `comment-test.sh`: Refuses, in each comment a change adds, what a program can tell of the one test of .agents/rules/comments.md, in every language comment.sh names: push-guard.sh stops the push that carries one
-- `comment.sh`: Sourced by the file checks that read a line's comment, whose awk program $comment_awk opens: comment(s) is where the comment of a line of the awk variable lang, c, lua or sh, opens outside the strings that open on the line, or 0 when it carries none
 - `context-budget.sh`: Holds to a ceiling of bytes the sum of what a session of the checkout <dir> loads before its first turn, and again on every request
 - `context.sh`: Names a session's transcript whose last request carried 300k tokens of context or more, or the limit the second argument names, what the request read from the cache, wrote to it and took uncached: every request past that carries all of it again, and a thread cleared at a boundary carries none
 - `contract.sh`: A guard in the core is for the honest mistake, and a script that reaches into the runtime's own bookkeeping, the registry, a class metatable or an object's __gc, is out of contract (.agents/rules/kernel.md, "Hazards and refusals"): a finding whose stimulus is such a script closes as not a defect
@@ -142,7 +163,6 @@ its hooks too, from the workspace's top:
 - `copies.sh`: Names each file of a project that is a copy of one of the harness
 - `core-helper.sh`: Names a sequence of calls a change adds to a C or a Lua file of the project's own tree that the same file, another of the tree or one of a repository beside it already spells: the sequence is one helper
 - `cppcheck-tests.sh`: Runs cppcheck on a userspace test C file (tests/**/*.c)
-- `decision-lines.sh`: Sourced by the checks that read a decision in a text, decision.sh, decision-size.sh, questions-file.sh and idle.sh: the lines of one, each a pattern of grep -iE, and the paragraph a recommendation runs over
 - `decision-read.sh`: What the optional read of a decision <ID> goes by: its item, the sum of its packet, whether a read is due and the objection that stands
 - `decision-size.sh`: The size of a change and what it does the same as another option are no merit of it: a recommendation says what its option buys, as a defect it catches or a cost the other pays
 - `decision.sh`: A decision handed to the maintainer is one he takes in one read: what is to be decided, the options, and the recommendation with its reason
@@ -153,22 +173,18 @@ its hooks too, from the workspace's top:
 - `empty-units.sh`: Names, after a build, an object of the project's own C that defines no symbol, and exits 1 when there is one: a unit wholly under a guard the kernel it built against leaves unset compiles to nothing, and the build passes without it
 - `findings.sh`: Prints the issues of the harness a session opened and no one has triaged, for the session named `harness`
 - `fixups.sh`: Names the commits of a rev-range that wait for a squash, a fixup!, amend! or squash! subject, and exits 1 when there is one: a pull request merged with one lands it on master
-- `flight.sh`: Sourced by the checks that read in a reply that a run is in flight, idle.sh, queue-idle.sh, merge-idle.sh and orders.sh, or that an item waits, next-idle.sh and orders.sh: `flight` and `waits`, the words a reply says each in, patterns of grep -iE
 - `function-shape.sh`: Names the shapes of a C function a review passes over: a lock taken at more than one site of one function, where the section between is a helper of its own
 - `functional.sh`: Names the files a change touches in what the host cycle reads, the build, the install and the suite, or, with --content, the files it changes in more than comments, headers and spacing
 - `gh-auth-test.sh`: Holds each script that takes the file of the token of gh as its last argument to handing gh that token
 - `guard-removed.sh`: Names the crash guards a C file drops against HEAD, for an editor or assistant to see at edit time: removing one and running the test that covers it reproduces the crash the guard prevents
-- `guards.sh`: Sourced by guard-removed.sh and crash-guard.sh: the lines that carry a crash guard, and the ones a tree drops against HEAD
 - `handoff-ask.sh`: Prints what a session past the hand-off limit is told
 - `handoff-copy.sh`: A command handed to the maintainer is one he copies, with what stands beside it, into a shell of his own
 - `handoff-wait.sh`: The session a clear starts obeys the hand-off, so a wait on the maintainer it carries holds the work until he asks, the next item of a queue he already ordered among it
 - `handoff.sh`: A step only the maintainer can take reaches him as a script the session wrote under /tmp and the one short line that runs it, "! bash /tmp/<name>.sh" in Claude Code: a command spelled out in the reply is one he copies by hand, and the terminal wraps it where the copy breaks
 - `hardcoded.sh`: Names a value the library Lua of the project, the files its api key names (project.sh) less its generated and vendored keys, spells by hand beside a comment that names where the kernel defines it: a number beside a kernel symbol or a C source, as `local MAXSTACK <const> = 512 -- MAX_BPF_STACK`
 - `harness-mixed.sh`: The harness is the rules, the checks, the workflows and the skills
-- `hooks.sh`: Sourced by wired.sh and settings.sh, after project.sh: what a script declares in its header as a hook of Claude Code, which the settings of the project must run
 - `idle.sh`: A turn the maintainer is away for ends only on his decision, so a session he left takes the work that is ready instead of idling
 - `inline-code.sh`: Names the code of another language a shell script carries inline: an interpreter of Lua, Python, Perl, Ruby or Node that runs code from its -e, Python's -c, or from a heredoc or a here-string when it is given - or no script, and a heredoc a command writes into a program file, one named .lua, .py, .pl, .rb, .js or .c
-- `issue-edit.sh`: Sourced by the guards that read what an edit of an issue adds to the text the issue has on GitHub, a layer's own among them
 - `kernel-answer.sh`: A mechanism built over a kernel primitive is compared with the kernel's own answer to the same problem before it is written, and the commit says which one
 - `kthread.sh`: The contract of .agents/rules/kernel.md, "Execution contexts", that a line-based read can find: a loop that polls thread.shouldstop() gives the CPU up in its body, through linux.schedule(), a helper that calls it, or a call that blocks with a bound
 - `links.sh`: Names each link under .claude/ that the index of the checkout <dir> tracks, mode 120000, whose target resolves to no file or directory, as `links: <link> -> <target>`, and exits 1 when it names one
@@ -178,7 +194,6 @@ its hooks too, from the workspace's top:
 - `luals.sh`: Names what lua-language-server reports at its warning level in the Lua files given, read with the tree's .luarc.json: a local or a function declared and never read, and a global assigned where a local was meant
 - `machine-leak.sh`: A tracked file carries the tree, not the machine it was written on: an absolute path in a home directory, a password handed to sudo, a credential read out of a file or carried inside a URL, a literal shaped like a token of GitHub, AWS, Anthropic or Slack, or like a PEM private key, the name of a private repository this tree cannot see, or a generated artifact forced past .gitignore
 - `merge-idle.sh`: A merge often unblocks the next piece of work: a turn whose own calls merged a pull request (merges.sh) and launched nothing, no Workflow and no Agent call that ran, says why, or the work waits for the maintainer to ask
-- `merges.sh`: Sourced, after turn.sh and commands.sh, by a check that reads the merges a turn landed: `merges` prints the command of each call of the turn that merged a pull request, one a line
 - `next-idle.sh`: A turn that names the session's own next item as ready takes it: a turn that ends there, with nothing waiting, leaves the work stopped until the maintainer asks
 - `no-decision-claim.sh`: A wait on the maintainer is a decision the file of the decisions holds by its ID (CONVENTIONS.md, *Deciding what to change*): a reply that tells him no decision is open and then lists a pull request as waiting for his agreement, with no ID, hides one
 - `one-mechanism.sh`: Names the commits of a rev-range that each change code and a test, where two or more do, with the lines each adds and removes in every file of code, and exits 1
@@ -186,7 +201,6 @@ its hooks too, from the workspace's top:
 - `own-access.sh`: What the work runs on, a host, a lab or a service, is done with the access the session holds, as far as it reaches (AGENTS.md, *Deciding what to change*): a text that plans a step on a third party hands over work the session could have done itself, and an ask filed where that party does not read reaches no one
 - `pinned.sh`: With lunatik_run gone no Lunatik state is left to hold a module, so a reference a Lunatik module keeps past its holders is one Lunatik cannot drop, and a build whose symbols differ cannot load beside it
 - `pr-body.sh`: Checks a pull request body against the pr-prep skill
-- `project.sh`: Sourced by the shared scripts: what they read of the project that mounts the harness, since the same file runs in each project that mounts it
 - `prose.sh`: Names the files where a change adds or rewrites what a person reads, a comment in code or a passage of a README or of a page under doc/
 - `provenance.sh`: Names, in the harness's own text, what says where a passage came from in place of what to do: an issue or a pull request by its number or its URL, a decision by its number, a date, and words in Portuguese, as a quotation of the maintainer carries
 - `prs-render-cases.sh`: Runs tools/prs-render.sh over a checkout this writes, of the repository example/one with example/two in its repos key, and a gh that answers from a GitHub this writes: pull requests in each state the list sorts them by
@@ -194,7 +208,6 @@ its hooks too, from the workspace's top:
 - `question.sh`: Names a message to the session that asks rather than directs: one with a question mark, or one that opens with an interrogative, in Portuguese or English
 - `questions-file.sh`: The decisions that wait on the maintainer live in /tmp/session-<name>/decisions.txt, the directory session-dir.sh names, which tools/decisions-render.sh writes from decisions-items.txt beside it (CONVENTIONS.md, *Deciding what to change*): several sessions run at once, and a decision laid out in a reply scrolls away in its terminal
 - `queue-idle.sh`: A session that continues a hand-off takes its queue: a turn that ends with nothing in flight, on a reply that reports the first item and forgets the others, leaves the work stopped until the maintainer asks
-- `reader-runs.sh`: Sourced by the scripts that read the pass of a reader from its own run, in the transcript Claude Code keeps beside the session's, <session>/subagents/workflows/<run>/agent-<id>.jsonl, with agent-<id>.meta.json naming the agent's type, so no agent records a pass: body-read.sh and decision-read.sh
 - `reboot-capture.sh`: A reboot clears /tmp, where every session keeps its scratch files, and takes the oops and the pinned modules with it
 - `release-body.sh`: Checks a release's notes against the rules v5.0's were written to and that no guard read: no em dash, nothing promised of the API or of a release to come, which the maintainer keeps out of the public notes, no failure named as a flake (untraced.sh) and no decision handed over without the three (decision.sh)
 - `rename-orphaned.sh`: A type renamed to tell it apart from a sibling keeps that name after the sibling is gone, because the squash pass re-reads comments and commit bodies and not identifiers
@@ -205,26 +218,20 @@ its hooks too, from the workspace's top:
 - `session-prs.sh`: A file that lists pull requests for the maintainer is read against GitHub as it is handed to him, since he picks what to review from it
 - `settled.sh`: A call the conventions settle is made, not handed to the maintainer: a finding goes to an issue, and the reply says its number
 - `shadowed-readers.sh`: A change that adds a field to keep its own copy of a value another field carries has decided that the two can differ
-- `shapes.sh`: The shapes of a credential, by patterns that both grep -E and jq take, sourced by each script that reads one
 - `solution.sh`: Prints each heading or bold label of an issue's body that names a solution
 - `table.sh`: Names a message to the session that asks for a table, "tabela" or "table", in Portuguese or English
 - `terminator.sh`: A byte written for one reader stays written after that reader goes: a walk that stops reading an entry's key as a C string, strscpy into a buffer, leaves the NUL stored after the key and the byte allocated for it, with nothing in the file that stops at a NUL, and a review reads the store as part of the entry and not as a value with a reader
 - `test-harness.sh`: Checks a test script of the project's suite, the paths its tests key of .agents/harness.conf names (project.sh), for what it cannot detect: a script run with `lunatik run` whose failure to load nothing reads, neither the exit status nor the output, so a broken require reports as a pass, a dmesg check alone included
 - `title.sh`: Checks a pull request title or a commit subject against the form of its project: <area>: <what changes>, as the pr-prep skill's conventions.md has it, or <type>(<scope>)!: <subject> where the types key lists the types it admits (project.sh)
 - `tldr.sh`: A long reply opens with what the maintainer needs from it: past 15 lines, a TL;DR on one of its first two lines, five lines at most before the first blank line or heading after it
-- `toolchain.sh`: The least version of each tool the harness runs on, those of Ubuntu 24.04 LTS, and what a machine below one of them is told
 - `turn-calls.sh`: Prints each tool call of the turn that ends <transcript>, a JSON object a line, its `name` and its `input`, read through turn.sh from the end of the transcript back to its last prompt: an entry the maintainer typed, and not a tool's result, a note of Claude Code's, a compaction's summary or a subagent's prompt
-- `turn.sh`: Sourced by a check or a Stop hook that reads more of a turn than its last message: the turn a transcript ends on, in parts
 - `unanchored.sh`: Names each fixup a review's body links that changes a line of the pull request's diff and that none of its inline comments links: a finding posted away from the line it could be anchored on, which a submitted review cannot take back
 - `unanswered.sh`: Names each comment a person left on a pull request that no reply of the session answers: an inline comment whose thread holds no later reply of the session's, and a comment of the conversation or the body of a review that no later comment of the session quotes by its first line outside a quote
 - `unlinked.sh`: Names each rule of .agents/rules, each skill of .agents/skills and each agent of .agents/agents that the project loads and no link the index of the checkout <dir> tracks under .claude/rules, .claude/skills or .claude/agents reaches, as `unlinked: <path>`, and exits 1 when it names one
 - `unmarked.sh`: Names a passage that names nothing of the project, in the project's own AGENTS.md, .agents/rules, .agents/skills or tools/checks, the paths where a lesson a session writes into one project's tree stays there though it binds every project, and the others run without it
-- `unquoted.sh`: Sourced by the checks that read what a reply says and not what it talks about, next-idle.sh and merge-idle.sh: `unquoted` prints the lines of a file, its fenced blocks, quoted lines and text in double quotes or backticks left out
 - `untraced.sh`: A failure that comes and goes is read in the journal and named by its mechanism, or carried as a hypothesis
 - `usage-cases.sh`: Runs tools/usage.sh over the transcripts cases/usage.fixture.sh writes and compares what it prints with cases/usage.tables, which holds, under each line `$ [HARNESS_LANG=<value>] usage.sh <arguments>`, what those arguments print, in the project of the fixture or, under `usage.sh@<project>`, in the one of that name: what it counts rests on what Claude Code writes in a transcript, and no verdict of cases.sh reads a table
 - `wired.sh`: A guard decides a post, a push, a merge or a rewrite only where .claude/settings.json runs it, and a change to that file merges on a proof (gh_proved) only as the Checks workflow runs this over it: an edit that adds lines alone, "disableAllHooks", a matcher or "async", turns every guard off
-- `machine-leak.awk`: Takes out of a file of code each password's key whose value is no literal, for machine-leak.sh, which reads what is left
-- `pre-commit`: The gates every commit passes, as git's pre-commit hook
 
 <!-- index end -->
 
