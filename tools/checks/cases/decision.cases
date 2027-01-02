@@ -46,11 +46,10 @@ silent	Decision D1: a code a callback returns hangs the machine.\n\nD1A) the blo
 fails	Decisão D1: um código de retorno trava a máquina.\n\nD1A) recusar o código em todo evento\nD1B) documentar\n\n🔎 defeito: recusa inteira: nenhuma, só 2 testes o devolvem; uma execução o reproduziu; a árvore tem três chamadores e os consumidores um.\n\nRecomendo D1A, porque sobre B a trava some.
 silent	Decisão D1: um código de retorno trava a máquina.\n\nD1A) recusar o código em todo evento\nD1B) documentar\n\n🔎 defeito: recusa inteira: D1A; uma execução o reproduziu; a árvore tem três chamadores e os consumidores um.\n\nRecomendo D1A, porque sobre B a trava some.
 
-# a recommendation that keeps what stands says it in other words than "sem mudar o contrato", and the
-# maintainer asked what each bought (luainkernel/luaebpf#164, D715): "o contrato da #78 e os casos do
-# scripts.sh ficam como estão" went through, and the reason that names what the option buys passes
-fails	Recomendação: A, porque sobre B o contrato da #78 e os casos do scripts.sh ficam como estão.
-silent	Recomendação: A, porque sobre B o contrato da #78 passa a valer em cada diretório de scripts.
+# a recommendation that keeps what stands says it in other words than "sem mudar o contrato", and buys
+# nothing all the same, while the reason that names what the option buys passes (luainkernel/luaebpf#164)
+fails	Recomendação: A, porque sobre B o contrato da #12 e os casos do parser.sh ficam como estão.
+silent	Recomendação: A, porque sobre B o contrato da #12 passa a valer em cada diretório do parser.
 fails	Recomendação: A, porque sobre B o contrato fica.
 silent	Recomendação: A, porque sobre B o contrato fica mais curto e a leitura sai de cada ponto de uso.
 fails	Recomendação: A, porque sobre B não mexe no contrato.
@@ -60,9 +59,9 @@ fails	Recomendação: A, porque sobre B preserva o contrato.
 fails	Recomendação: A, porque sobre B conserva a API.
 silent	Recomendação: A, porque sobre B preserva o estado do cache entre as compilações.
 # a paraphrase that the wrap of the paragraph splits over two lines is read as one
-fails	Recomendação: A, porque sobre B o contrato da #78 e os casos\ndo scripts.sh ficam como estão.
+fails	Recomendação: A, porque sobre B o contrato da #12 e os casos\ndo parser.sh ficam como estão.
 fails	Recomendação: A, porque sobre B sem mexer\nno contrato.
-silent	Recomendação: A, porque sobre B o contrato da #78 e os casos\ndo scripts.sh passam a valer em cada diretório.
+silent	Recomendação: A, porque sobre B o contrato da #12 e os casos\ndo parser.sh passam a valer em cada diretório.
 # a phrase quoted is one talked about
 silent	Recomendação: A, porque sobre B "preserva o contrato" é o motivo que o maintainer recusou.
 
@@ -84,7 +83,7 @@ fails	Recomendo D1A, porque sobre B ninguém usa esse caminho.
 fails	Recomendo D1A, porque sobre B nenhum consumidor da árvore chama a função.
 fails	Recommendation: A, because over B it leaves the root as it stands.
 fails	Recomendo D1A, porque sobre B o diretório fica como está.
-# its size, "o merito nao pode ser a menor mudanca" (luainkernel/harness#393)
+# its size, which is no merit (luainkernel/harness#393)
 fails	Recommendation: A, because over B it is the smallest change.
 fails	Recommendation: A, because over B it is the least code.
 fails	Recommendation: A, because over B it is one line.

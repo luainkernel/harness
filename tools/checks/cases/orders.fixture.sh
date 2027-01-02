@@ -1,10 +1,10 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, what orders.cases reads: a session's directory a verdict or a
-# refusal, its orders.txt recorded by orders.sh --record, the two messages of 2026-12-22 of
+# refusal, its orders.txt recorded by orders.sh --record, two invented messages of
 # luainkernel/harness#784 among them; the replies, one quoting the "rule text" lines of those cases; the
 # transcripts, one of whose replies quoted the first and others that launched a workflow or a command; a message
 # of several lines, quotes and backslashes, whose entry and whose mode it holds here, since a case reads a verdict
@@ -26,8 +26,8 @@ dir=$1
 orders=$(cd "$(dirname "$0")/.." && pwd)/orders.sh
 export CLAUDE_PROJECT_DIR=$dir CLAUDE_PID=fixture
 cd "$dir" || exit 1
-grave='Foi uma falha extremamente grave, vc deve previnir que isso aconteça novamente.. check, hook, não sei como.. mas algum mecanismo que enforce'
-base='A guarda é para vc não ter levado isso para base, quando pedi explicitamente'
+grave='O relatório saiu com o total errado; crie um check que confira a soma antes de publicar'
+base='O formato do log entra primeiro na base, e as outras mudanças vêm depois'
 text='rule text luainkernel/harness#4: the reply is what a model writes'
 merged='rule text luainkernel/harness#5: the reply is what a model writes'
 
@@ -109,7 +109,7 @@ hook() {
 }
 
 # a question is recorded too, and what carries no words of his is not
-hook asking 'o acordo nao era implementar harness sem reviewer?'
+hook asking 'o parser roda antes ou depois do carregador?'
 for said in $'<task-notification>\n<status>completed</status>' '<agent-message from="review:113">done</agent-message>' \
 	'<cross-session-message from="s2">done</cross-session-message>' auto 'auto off' continue \
 	'Permission granted for this exact command only, as one whole string: "bash a.sh"' \

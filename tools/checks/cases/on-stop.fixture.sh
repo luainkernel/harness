@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the transcripts the cases of the file of the decisions and of
@@ -152,7 +152,7 @@ mkdir "$dir/session" && printf 'Decisões\n' > "$dir/session/decisions.txt" && l
 
 # a message of the maintainer's, held for a session with no name, and in the orders.txt of a session, the
 # directory of each a link under /tmp to one here, with no verdict and with one
-order=$'O1 2026-12-22 23:10\n> A guarda é para vc não ter levado isso para base, quando pedi explicitamente'
+order=$'O1 2026-12-22 23:10\n> O formato do log entra primeiro na base, e as outras mudanças vêm depois'
 mkdir -p "$dir/ordered/scratch/orders" && printf '%s\n' "$order" > "$dir/ordered/scratch/orders/4343.txt" || exit 1
 for session in unjudged judged tasked; do
 	jq -nc --arg title "on-stop-$session-cases-$run" '{type: "custom-title", customTitle: $title}' > "$dir/$session.jsonl" || exit 1

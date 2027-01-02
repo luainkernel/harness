@@ -262,15 +262,14 @@ harness.conf (`project.sh`): a comment of the posting account that names the hea
 `none` asks for no comment.
 Such a repository's
 harness pull requests failed the check runs every time, and went to the maintainer as scripts once
-the classifier refused the session's `MERGE_OK=1` merge after his "ok". A judged repository
+the classifier refused the session's `MERGE_OK=1` merge after his OK. A judged repository
 is one whose harness pull requests the maintainer ordered merged on the session's own evaluation,
 with no word of his and no CI: there one of the posting account labelled `harness`, or of a repository
 named as the harness's, passes on a comment of the posting account that names its head, in place of the paths, the
 review and the CI, since the guard cannot read as the harness the tree a project carries it under, and one
 with no such label merges as in any repository, but on the status alone. Such
 a merge went to him as a script once the classifier refused the session's `MERGE_OK=1` in a session a
-`/clear` had started, which held none of his order, and he answered "vc deveria ter feito a estrutural de
-inicio e nao tentar contorna-la me empurrando trabalho" (2026-11-29). A bump of the mount, a pull request whose one file is the
+`/clear` had started, which held none of his order. A bump of the mount, a pull request whose one file is the
 submodule, carries no status of its own: the commit it pins does, on the harness's trunk, where the
 merged skill sets it after the merge, with the workflow runs the push to that trunk started, all passed, or,
 where it has none, a comment on it that holds the line of the local gate its repository declares (`gh_gated`),

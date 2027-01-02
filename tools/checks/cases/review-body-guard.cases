@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # the launches of review.js whose body or title the post guard refuses, over the fixture's branches; a
 # text one of the reader's cases holds is the case's, so its two refused texts are copied from there
@@ -58,8 +58,8 @@ pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"lua
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","reviewer":false}}
 pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","reviewer":false,"build":false,"issues":"doc/issues.md","body":"One."}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","issues":"doc/issues.md","body":"One."}}
-pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","confirmed":"revisa tudo"}}
-pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","confirmed":"revisa tudo"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","confirmed":"review it all"}}
+pass	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","confirmed":"review it all"}}
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":{"github":"luainkernel/harness","repo":".","base":"master","head":"sh","confirmed":" "}}
 # args as a string of JSON are read as the object it holds
 block	{"scriptPath":"/h/.agents/skills/review-pr/review.js","args":"{\"github\":\"luainkernel/harness\",\"repo\":\".\",\"base\":\"master\",\"head\":\"sh\"}"}

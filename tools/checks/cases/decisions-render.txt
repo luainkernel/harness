@@ -440,11 +440,11 @@ over B: a formatação que ele corrigiu uma sessão após outra volta a cada arq
 over C: o hook corre a cada resposta e não conhece a ordem em que as opções foram mostradas.
 D12. Lê a constante por ponto de uso?
 📌 o compilador lê as constantes do kernel
-❗ o contrato da #78 diz onde
+❗ o contrato da #12 diz onde
 🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu; a árvore tem um chamador e nenhum consumidor conhecido a usa
 A) Lê uma vez por compilação.
 B) Lê onde o programa usa.
-over B: o contrato da #78 e os casos do scripts.sh ficam como estão.
+over B: o contrato da #12 e os casos do parser.sh ficam como estão.
 --- decisions.sum
 <sum>  decisions.txt
 <sum>  decisions-items.txt

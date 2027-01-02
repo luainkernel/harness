@@ -3,8 +3,7 @@ verdict: fail
 title: "skb: data() views a copy of a tc callback's non-linear skb, where it raised"
 source: >-
   luainkernel/lunatik#2484, the title it reached the maintainer with, which he replaced on
-  2026-11-15 with the one of 2484-merged.md, saying of the titles before it "os titulos tao ruins e
-  incompreensiveis", over the body it merged with.
+  2026-11-15 with the one of 2484-merged.md, over the body it merged with.
 ---
 In a tc callback `skb:data()` raises "skb is not linear" on a non-linear skb, and every TCP segment the host sends is one, its payload in page fragments. Today a callback reads that payload only if its eBPF program first pulls the whole skb with `bpf_skb_pull_data`, which linearizes it for the rest of the stack.
 

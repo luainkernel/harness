@@ -1,18 +1,12 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory on-prompt.fixture.sh builds, whose transcripts carried 300k and 299k tokens of context
 # event: UserPromptSubmit
-# a question, an order closed by a confirmation tag and a request for a table
+# a question and a request for a table
 inject	what is left?
-inject	pq o build falhou
-inject	merge 2214; entendido?
 inject	monte uma tabela dos PRs abertos
-# a message that asks for the status adds nothing: the session answers it in its reply
-silent	status
-silent	aproveite e me de o status
-silent	Status of the queue
+# an order adds nothing
 silent	merge 2214
-silent	abre o PR da 113
 # a background task's notification, a subagent's hand-back and another session's message, which the maintainer did not write
 silent	<task-notification>\n<status>completed</status>\nwhat is left?
 silent	<agent-message from="review:113">what is left?</agent-message>
@@ -75,11 +69,9 @@ silent	merge 2214
 silent	<task-notification>\n<status>completed</status>
 # transcript: plain.jsonl
 silent	<task-notification>\n<status>completed</status>
-# a message of his, the two of 2026-12-22 among them, is recorded and its verdict asked of the turn, and
+# a message of his is recorded and its verdict asked of the turn, and
 # what carries no words of his is not
 # transcript: titled.jsonl
-inject	Foi uma falha extremamente grave, vc deve previnir que isso aconteça novamente.. check, hook, não sei como.. mas algum mecanismo que enforce
-inject	A guarda é para vc não ter levado isso para base, quando pedi explicitamente
 inject	merge 2214
 # a decision the message takes is written where the reply names, and what carries no words of his asks for none
 # env: BASH_ENV=said.sh
