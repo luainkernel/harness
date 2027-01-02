@@ -114,10 +114,8 @@ that "already reviewed it" — is reviewed against the code, not against the rat
   which side holds the policy: one that does what a Lua function of the tree already does, or that decides
   what its Lua caller could from the module's calls, is a finding. A guard added to shared code for one of its
   callers, Lunatik's core for one binding, is read against every caller with the same shape before the
-  verdict, module by module, and a consumer found leaves as an issue. Each comment the diff adds or rewrites
-  is read as a stranger would, with the code around it and nothing else, a fixup included: a word that names
-  nothing in that code, or a reason that does not say what runs and what it would break, is a finding
-  (`.agents/rules/comments.md`).
+  verdict, module by module, and a consumer found leaves as an issue. Each comment the diff adds or rewrites,
+  a fixup included, is held to the test of `.agents/rules/comments.md`, and one that fails it is a finding.
 * A fix is read against the module it lands in before its mechanisms are read one by one: the rule of
   the module the change makes hold, one invariant in a line, and every path of the defect's family the
   module has, each with what holds it. A mechanism per path, each kept for a defect of its own, passes a

@@ -32,8 +32,7 @@ page() {
 
 status=0
 while IFS= read -r -d '' was && IFS= read -r -d '' path; do
-	lines=$(plaindiff . -M -U0 "$base" "$head" -- ":(top,literal)$was" ":(top,literal)$path" |
-		awk '/^diff / { hunk = 0 } hunk && /^\+/ { print substr($0, 2) } /^@@/ { hunk = 1 }')
+	lines=$(plaindiff . -M -U0 "$base" "$head" -- ":(top,literal)$was" ":(top,literal)$path" | hunktext +)
 	if page "$path"; then
 		[[ $lines =~ [^[:space:]] ]] || continue
 	else

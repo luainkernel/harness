@@ -76,6 +76,11 @@ added() {
 	filediff "$1" ${CHECK_STAGED:+--cached} "$base" | hunklines
 }
 
+# the text of the lines of the hunks of the diff on stdin that open with <sign>, without it
+hunktext() {
+	awk -v sign="$1" '/^diff / { hunk = 0 } hunk && index($0, sign) == 1 { print substr($0, 2) } /^@@/ { hunk = 1 }'
+}
+
 # the lines the diff on stdin adds, by their number in the new file
 hunklines() {
 	awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }'

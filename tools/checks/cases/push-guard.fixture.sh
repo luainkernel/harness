@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, in the empty directory <dir>, the repositories push-guard.cases pushes from: <dir> holds one
@@ -15,10 +15,15 @@
 # runs status, lg runs log in a shell, and loop1 and loop2 name each other. Its configuration also holds aliases
 # as the command key of a subsection: sp and 'Sub Name' run push, sci and c+ commit, sco checkout and sst status.
 # via runs sp, e runs push under an empty subsection, and ps and sc are each written in both forms, push in one
-# and status in the other.
+# and status in the other. <dir>/commented, clean and pending are on a branch b one commit past origin's master:
+# commented adds a Lua comment of two lines, clean one of one line, and pending one of one line, with a two-line
+# one in its working tree that no commit holds. foreign adds what commented does, and holds no harness.conf.
+# fresh is as clean, with a new.lua git does not track that holds a two-line comment. pending has a branch other
+# at b's commit's parent. harnessed adds what commented does, and its origin is the harness's.
 #
 # Usage: bash tools/checks/cases/push-guard.fixture.sh <dir>
 
+cases=$(dirname "$(readlink -f "$0")")
 cd "$1" || exit 1
 export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid GIT_AUTHOR_DATE='2026-01-01T00:00:00Z'
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid GIT_COMMITTER_DATE='2026-01-01T00:00:00Z'
@@ -69,4 +74,23 @@ CONFIG
 # <dir>/a"b\tc, on a branch that is not the trunk with a rebase in progress, under a name that holds a double
 # quote and a backslash
 git init -q -b feature 'a"b\tc' && mkdir 'a"b\tc/.git/rebase-merge' || exit 1
+
+# <dir>/<name> on a branch b whose commit adds <lua> to origin's master
+branched() {
+	git init -q -b master "$1" && : > "$1/x.lua" && git -C "$1" add x.lua && git -C "$1" commit -q -m base &&
+		git -C "$1" update-ref refs/remotes/origin/master HEAD && git -C "$1" checkout -q -b b &&
+		printf "$2" > "$1/x.lua" && git -C "$1" commit -q -a -m b || exit 1
+}
+branched commented 'local x\n\n-- one\n-- two\nlocal y\n'
+branched clean 'local x\n\n-- one\nlocal y\n'
+branched pending 'local x\n\n-- one\nlocal y\n'
+branched foreign 'local x\n\n-- one\n-- two\nlocal y\n'
+branched fresh 'local x\n\n-- one\nlocal y\n'
+for name in commented clean pending fresh; do mkdir "$name/.agents" && : > "$name/.agents/harness.conf" || exit 1; done
+printf 'local x\n\n-- one\n-- two\nlocal y\n' > pending/x.lua
+cp pending/x.lua fresh/new.lua
+# served by its origin, the harness's own, with no harness.conf
+branched harnessed 'local x\n\n-- one\n-- two\nlocal y\n'
+git -C harnessed remote add origin "$(git -C "$cases" remote get-url origin)" || exit 1
+git -C pending branch other origin/master
 

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the repositories push-guard.fixture.sh builds: its root commit is
 # ecdae44730b99450784c7078770ac59df6f50803, and other's 0a546312895b398d28f8dcd5157d2141c2ca0f67
@@ -829,3 +829,32 @@ pass	gh repo fork o/r && git -C feature push origin HEAD
 block	git push origin HEAD
 block	cd ../feature && git push origin HEAD
 # cwd:
+# a push whose commits past the trunk add a comment comment-test.sh refuses does not go out, whatever the refspec
+# spells it, no marker lifting it; one that commits first is read in the working tree
+block	git -C commented push origin b
+block	git -C commented push origin HEAD:refs/heads/other
+block	git -C commented push -u origin b:b --force-with-lease
+block	git -C commented push
+block	cd commented && git push origin HEAD
+block	PUSH_OK=1 git -C commented push origin b
+pass	git -C commented push origin --delete b
+pass	git -C commented push origin :b
+pass	git -C commented push origin --tags
+pass	git -C commented push origin master:refs/heads/other
+pass	git -C clean push origin b
+pass	git -C pending push origin b
+block	git -C pending commit -q -a -m two && git -C pending push origin b
+pass	git -C pending commit -q -a -m two && git -C pending push origin other
+block	git -C pending checkout -q other && git -C pending commit -q -a -m two && git -C pending push origin other
+# and so is a file the call stages before it commits, which no tree tracks yet
+block	git -C fresh add new.lua && git -C fresh commit -q -m n && git -C fresh push origin b
+block	cd fresh && git add new.lua && git commit -q -m n && git push origin b
+pass	git -C fresh push origin b
+# a branch the call makes holds what HEAD does
+block	git -C commented checkout -q -b new && git -C commented push -u origin new
+block	git -C fresh checkout -q -b new && git -C fresh add new.lua && git -C fresh commit -q -m n && git -C fresh push origin new
+pass	git -C fresh add x.lua && git -C fresh commit -q -m n && git -C fresh push origin b
+# and one of a repository the harness does not serve, as a fork of another project, goes out
+pass	git -C foreign push origin b
+block	git -C harnessed push origin b
+
