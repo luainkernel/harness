@@ -41,6 +41,7 @@
 #   wsold, wsrename  a committed trailing space, beside a staged line that adds none and under a pure rename
 #   wsvendor, wsbytes  a file of vendor/, which the vendored key matches, with each of them, and a binary and an
 #            empty file with no last newline
+#   ste, steoff, steold  a line past a bound of its prose, staged with the gate on and off, and committed
 #   typetarget  a file committed and staged as a link whose target names a home directory
 #   linkadded, linked, linkedmarker  a link to a script with its header staged beside it, in place of a copy
 #            of it, and in place of a file of a setext heading
@@ -214,6 +215,11 @@ written wsbytes "$own" blob.bin '\0\1x'
 : > "$dir/wsbytes/empty.txt" && git -C "$dir/wsbytes" add empty.txt || exit 1
 changed wsold 'printf "one \n" > notes.txt' 'echo two >> notes.txt'
 renamed wsrename notes.txt moved.txt : <<< 'one '
+# 26 words, one past the bound of a sentence
+long='a b c d e f g h i j k l m n o p q r s t u v w x y z.'
+written ste "$own" notes.md "$long\n"
+written steoff 'replaces=blank ste\n' notes.md "$long\n"
+changed steold 'printf "%s\n" "$long" > notes.md' 'printf "\nA short line.\n" >> notes.md'
 cat > "$dir/names.sh" <<'NAMES'
 printed=$(mktemp)
 exec 3>&1 > "$printed"
