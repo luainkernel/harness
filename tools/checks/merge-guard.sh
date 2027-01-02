@@ -489,7 +489,7 @@ unapproved() {
 		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
 	if [[ $order == *" change"* ]]; then
 		approved=$(first_change "$1" "$4" "$source" "$branch" "$at" "$approved") ||
-			{ echo "he ordered #$2 merged after a change, at $at, and GitHub shows no push since that changes its patch"; return; }
+			{ echo "he ordered #$2 merged after a change, at $at, and GitHub shows no push since that changes a line its patch adds or removes"; return; }
 	fi
 	[ "$approved" = "$now" ] || { echo "its head, ${3:0:9}, does not carry the patch it had when he approved it, at $at"; return; }
 	# he may have approved <head> after it moved onto a <trunk> that changed its files too, which only its CI tests

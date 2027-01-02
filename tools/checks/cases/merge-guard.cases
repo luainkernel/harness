@@ -776,7 +776,7 @@ block	gh api -X PUT repos/example/approved/pulls/594/merge -f merge_method=rebas
 # env: NEEDLE=order-read.sh got no answer
 block	gh api -X PUT repos/example/approved/pulls/598/merge -f merge_method=rebase -f sha=5985985985985985985985985985985985985985
 # the change he waits for, not pushed, or followed by a second one
-# env: NEEDLE=no push since that changes its patch
+# env: NEEDLE=no push since that changes a line its patch adds or removes
 block	gh api -X PUT repos/example/approved/pulls/595/merge -f merge_method=rebase -f sha=5955955955955955955955955955955955955955
 # env: NEEDLE=does not carry the patch
 block	gh api -X PUT repos/example/approved/pulls/596/merge -f merge_method=rebase -f sha=5965965965965965965965965965965965965965
