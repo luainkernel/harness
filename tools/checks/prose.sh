@@ -1,15 +1,14 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names the files where a change adds or rewrites what a person reads, a comment in code or a passage of a
 # README or of a page under doc/; review.js hands such a change to a reader with none of its history, and
 # launches none where this names no file.
 # A passage is an added line of such a page that is not blank. A comment is an added line that opens one outside
-# its strings, as comment.sh reads a line: // and /* of C and JavaScript, with a line of a block comment that
-# opens with *, -- of Lua, and # of a shell script, Python, awk, a Makefile or YAML, the language told by the
-# extension or, with none, by the shebang. A line is read alone, so one of a long string or of a template that
+# its strings, as comment.sh reads a line, in a file of a language it names: a line of a block comment of C that
+# opens with * among them. A line is read alone, so one of a long string or of a template that
 # holds an opener is named too, which costs a reader that answers for nothing, and one inside a long comment of
 # Lua that holds no -- is not.
 # The change is what <head> adds since it forked from <base>, a renamed file read against the name it had.
@@ -31,22 +30,6 @@ page() {
 	[[ ${name,,} == readme || ${name,,} == readme.* || /$1 == */doc/*.md ]]
 }
 
-# the language of the comments of <path>, as comment.sh names it, or nothing where it has none
-language() {
-	case ${1##*/} in
-		*.c | *.h | *.js | *.ts | *.go) echo c ;;
-		*.lua) echo lua ;;
-		*.sh | *.bash | *.py | *.awk | *.mk | *.yml | *.yaml | *.toml | *.conf | Makefile | Kbuild | Kconfig) echo sh ;;
-		*.*) ;;
-		*)
-			case $(git cat-file blob "$head:$1" 2> /dev/null | head -n 1) in
-				'#!'*lua*) echo lua ;;
-				'#!'*node*) echo c ;;
-				'#!'*sh* | '#!'*python*) echo sh ;;
-			esac ;;
-	esac
-}
-
 status=0
 while IFS= read -r -d '' was && IFS= read -r -d '' path; do
 	lines=$(plaindiff . -M -U0 "$base" "$head" -- ":(top,literal)$was" ":(top,literal)$path" |
@@ -54,7 +37,9 @@ while IFS= read -r -d '' was && IFS= read -r -d '' path; do
 	if page "$path"; then
 		[[ $lines =~ [^[:space:]] ]] || continue
 	else
-		lang=$(language "$path")
+		first=
+		[[ ${path##*/} == *.* ]] || first=$(git cat-file blob "$head:$path" 2> /dev/null | head -n 1)
+		lang=$(comment_language "$path" "$first")
 		[ -n "$lang" ] && awk -v lang="$lang" "$comment_awk"'
 			/^#!/ { next }
 			comment($0) || lang == "c" && /^[[:space:]]*\*([[:space:]\/]|$)/ { found = 1; exit }

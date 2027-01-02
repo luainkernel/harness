@@ -73,8 +73,12 @@ added() {
 	dir=$(dirname "$1"); name=$(basename "$1")
 	git -C "$dir" ls-files --error-unmatch ":(literal)$name" > /dev/null 2>&1 || { echo all; return; }
 	git -C "$dir" rev-parse -q --verify "$base" > /dev/null 2>&1 || { echo all; return; }
-	filediff "$1" ${CHECK_STAGED:+--cached} "$base" |
-		awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }'
+	filediff "$1" ${CHECK_STAGED:+--cached} "$base" | hunklines
+}
+
+# the lines the diff on stdin adds, by their number in the new file
+hunklines() {
+	awk '/^@@/ { split($3, h, /[+,]/); n = (h[3] == "" ? 1 : h[3]); for (i = 0; i < n; i++) print h[2] + i }'
 }
 
 # the count of the lines git -C <dir> diff <args> adds, then of those it removes, read from its hunks: --numstat
