@@ -154,27 +154,13 @@ pass	gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
 pass	gh api -X DELETE repos/luainkernel/harness/releases/1
 pass	bash tools/write.sh release-publish luainkernel/harness 1 v0.1.2 token
 pass	echo "gh release create v0.1.2"
-# RELEASE_OK=1 lifts another repository's release, as a prefix of the write, and never the harness's
+# no mark lifts the refusal: a release publishes through a route alone
 block	gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
-pass	RELEASE_OK=1 gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
-pass	RELEASE_OK=1 gh release create v1 -R luainkernel/lunatik
-block	echo RELEASE_OK=1; gh release create v1 -R luainkernel/lunatik
-block	RELEASE_OK=1 gh release create v0.1.2 -R luainkernel/harness
-# cwd: own
-block	RELEASE_OK=1 gh release create v0.1.2
-# cwd:
-# env: HARNESS_JUDGED=Example/Judged
-block	RELEASE_OK=1 gh release create v0.1.2 -R example/judged
+block	RELEASE_OK=1 gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
+block	RELEASE_OK=1 gh release create v1 -R luainkernel/lunatik
 # a JSON the same call rewrites is read as none, or the draft that stood in it would pass a release it publishes
 # (luainkernel/harness#642)
 block	cp publishing.json draft.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
 block	printf '{"draft": false}' > draft.json && gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
 pass	cp draft.json copy.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
-# the mark lifts no release of a repository that declares judged=yes, or that GitHub does not answer for, and lifts
-# one that declares judged=no though a line of the machine's names it
-# env: HARNESS_JUDGED=example/undeclares
-block	RELEASE_OK=1 gh release create v0.1.2 -R example/declares
-block	RELEASE_OK=1 gh release create v0.1.2 -R example/unread
-pass	RELEASE_OK=1 gh release create v0.1.2 -R example/undeclares
-# env: HARNESS_JUDGED=
 

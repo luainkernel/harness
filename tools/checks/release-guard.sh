@@ -7,11 +7,9 @@
 # (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit
 # --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to
 # releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by. A harness,
-# a repository of the harness's own name, publishes a release by the push of its tag (write/release-tag.sh).
-# A release of a repository that is neither a harness nor a judged one, whose harness.conf on its default
-# branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged key (gh_judged), passes
-# under RELEASE_OK=1, an assignment before the write (marked, commands.sh), set when the maintainer ordered
-# that release; silent (exit 0) on every other command.
+# a repository of the harness's own name, publishes a release by the push of its tag (write/release-tag.sh),
+# and another repository's draft is published through write/release-publish.sh; silent (exit 0) on every other
+# command.
 # A write spelled by curl, a GraphQL mutation, a repository's id, GH_REPO or a word the shell expands that
 # the command does not itself assign is pr-body-guard.sh's to refuse.
 #
@@ -19,7 +17,9 @@
 # as an input that names no hook event, and runs that write only where this exits 0: only when the draft carries
 # the tag the write names, a v<major>.<minor>[.<patch>] no ref of the repository holds yet, and is cut on a full
 # SHA of the repository's default branch whose workflow runs, where it has any, all passed (the release skill,
-# step 5). It asks for no agent-review status. A judged repository that is no harness publishes so with no order.
+# step 5). It asks for no agent-review status. A repository that is no harness and is judged, whose
+# harness.conf on its default branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged
+# key (gh_judged), publishes so with no order.
 # Another project's release publishes only with its order, a passage the file $RELEASE_ORDER names: it names a
 # release or the tag, and stands in the AGENTS.md of the default branch, or in a message the maintainer typed
 # since the newest release. What the passage orders is not read: the session reads it before it names it.
@@ -91,20 +91,8 @@ done <<< "$writes")
 
 # an input that names no hook event is the one a write route hands its guard
 if ! jq -e 'has("hook_event_name") | not' <<< "$input" > /dev/null 2>&1; then
-	ordered=
-	marked RELEASE_OK '^([^ ]*/)?gh (release (create|new|edit)|api repos/[^/ ]+/[^/ ]+/releases(/[0-9]+)?)( |$)' "$input" &&
-		ordered=1
-	while IFS= read -r publish; do
-		repo=$(gh_target "$publish" "$input")
-		if [ -n "$ordered" ] && ! gh_harness "$repo"; then
-			declared=$(GH_TOKEN=$(gh_token "$input") gh_declared "$repo") ||
-				{ echo "release-guard: the lookup of the harness.conf $repo declares by failed, so RELEASE_OK=1 lifts nothing: run the write again once GitHub answers." >&2; exit 2; }
-			! gh_judged "$repo" "$declared" && continue
-		fi
-		echo "release-guard: this write publishes a release. A harness's is published by the push of its tag, through tools/write.sh release-tag, or, where its Actions starts no job, through tools/write.sh release-publish, and a judged repository's through tools/write.sh release-publish (the release skill); another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
-		exit 2
-	done <<< "$publishing"
-	exit 0
+	echo "release-guard: this write publishes a release. Publish a draft through tools/write.sh release-publish (the release skill, step 5), and a harness's release by the push of its tag, through tools/write.sh release-tag. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
+	exit 2
 fi
 
 refuse() {

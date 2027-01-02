@@ -111,8 +111,8 @@ It prints the previous tag, the CI of the cut, not waited for, and what step 4 t
 release or a ref carries, and writes nothing to GitHub.
 
 The runs read are the cut's own, not a pull request head's, which passed on a tree the merge then
-changed. Every one completed with `success`, or the cut waits, unless the maintainer says to go on
-without it, and then the report names the runs still in progress.
+changed. Every one completed with `success`, or the cut waits, since step 5 publishes no cut with a run that did
+not pass, one still in progress among them.
 
 # 4. The notes
 

@@ -3,9 +3,9 @@
 # SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Writes, in the empty directory <dir>, what release-guard.cases reads: the JSON files an --input names,
-# own/, a checkout whose origin is the harness, and a gh on stub/ that answers, only
-# with the token in key, that the default branch of every repository is master, and for its releases:
+# Writes, in the empty directory <dir>, what release-guard.cases reads: the JSON files an --input names and a gh on
+# stub/ that answers, only with the token in key, that the default branch of every repository is master, and for
+# its releases:
 # 1 a draft tagged v0.1.2 cut on 1111..., on the trunk, passing its workflow runs; 2 the same draft tagged
 # v0.1.3; 3 the same published; 4 the same cut on master, a branch's name; 5 the same cut on 5555...,
 # which is ahead of the trunk; 7 on 7777..., one of whose workflow runs failed; 8 on 8888..., which has
@@ -30,11 +30,10 @@
 
 cd "$1" || exit 1
 printf cases > key
-# the JSON gh api --input sends, and a checkout of the harness for a write that names no repository
+# the JSON gh api --input sends
 echo '{"tag_name": "v0.1.2", "draft": true}' > draft.json
 echo '{"tag_name": "v0.1.2"}' > nodraft.json
 echo '{"draft": false}' > publishing.json
-git init -q own && git -C own remote add origin https://github.com/luainkernel/harness.git
 # the passages an order names, and the messages of the maintainer's that hold them
 echo 'A release that a consumer needs is ordered: its session publishes it.' > agents.txt
 echo 'publish the release of other' > typed.txt
