@@ -86,10 +86,6 @@ is written or judged.
 What an issue states, and what it leaves to whoever implements it: the pr-prep skill's `issues.md`, read
 before an issue is opened or its body edited.
 
-Each deliverable that an epic, a phase of one or a design note plans names the maintainer's words or
-the issue that asks for it, quoted, and one that names none is a decision brought to him before it
-is a line of the plan. An issue of the plan itself, the epic or one of its phases, is not that issue.
-
 * A decision taken with the maintainer is not reversed alone. When the investigation that follows points
   the other way, that is a question to bring back, not a conclusion to announce. Bring the finding, say what it would change, and wait.
 * A step the session can take it takes, and a write to GitHub is one: it posts what its work writes, a body,
@@ -98,10 +94,9 @@ is a line of the plan. An issue of the plan itself, the epic or one of its phase
   `/tmp` and the one short line that runs it, `! bash /tmp/<name>.sh` in Claude Code. A write the auto mode
   classifier refuses goes, in the same turn, through a route of `tools/write.sh`. A third party is planned
   only where a tool result shows that the session's own access cannot do it.
-* What waits on him is written with his words that give it to him, and holds no other item. A step of
-  his that activates a merged change heads each reply, with what stays off, until a tool result shows it
-  done; anything else is named once, and again only when it changed or stops work, never once he has it
-  in hand.
+* A step of his that activates a merged change heads each reply, with what stays off, until a tool
+  result shows it done; anything else that waits on him is named once, and again only when it changed or
+  stops work, never once he has it in hand.
 * A wait holds the one step that needs it: one for a release holds the merge, not the branch or its gates.
   Work already ordered needs no second approval of his.
 * A reply is in the language he writes in, and GitHub's text and a commit in English. A short question
@@ -117,8 +112,7 @@ is a line of the plan. An issue of the plan itself, the epic or one of its phase
   asks the maintainer, and waits for his answer. A task it launched that no longer serves it stops with no
   question, its text saying `superseded: <task id>, <what replaced it>` (`tools/checks/stop-guard.sh`).
 * A fact the maintainer states is taken as given and acted on, not verified back. A state you assert
-  yourself falls under *Verify, do not assume*: read it before writing it. A limit a summary gives as his
-  without his words or their source is the session's own.
+  yourself falls under *Verify, do not assume*: read it before writing it.
 * A call the conventions here already settle is made, not escalated: decide it, note it in a line, and
   move on. A question is for a genuine fork — where the answer changes the outcome and no rule,
   precedent, or test resolves it.

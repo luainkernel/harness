@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # A rule the maintainer gives lands in the harness. A correction answered with a paragraph and a note
@@ -207,6 +207,6 @@ while IFS=$'\x1f' read -r id at verdict; do
 done < <(entries "$file")
 
 [ $named -eq 0 ] ||
-	echo "$file: under each entry, one line: task, work this turn finishes; task <owner>/<repo>#<N>, work that goes on past it, the issue that holds all of it; question, answered in the reply; rule <owner>/<repo>#<N>, how work is done from then on, with the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>; an order of his older than this record that still holds enters it through orders.sh --record, in his words"
+	echo "$file: under each entry, one line: task, work this turn finishes; task <owner>/<repo>#<N>, work that goes on past it, the issue that holds all of it; question, answered in the reply; rule <owner>/<repo>#<N>, how work is done from then on, with the harness pull request whose script holds it; or rule text <owner>/<repo>#<N>: <why no script can hold it>"
 exit $named
 
