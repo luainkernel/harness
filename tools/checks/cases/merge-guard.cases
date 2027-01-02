@@ -637,8 +637,8 @@ block	gh api -X PUT repos/example/approved/pulls/511/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/512/merge -f merge_method=rebase -f sha=5125125125125125125125125125125125125125
 # env: NEEDLE=and no message of the maintainer's names #513
 block	gh api -X PUT repos/example/approved/pulls/513/merge -f merge_method=rebase -f sha=5135135135135135135135135135135135135135
-# an approval with a condition or any other word beside it approves nothing, and his latest message that names the
-# number decides
+# an approval with a condition or any other word beside it is no list, and one order-read.sh reads no order in
+# approves nothing; his latest message that names the number decides
 # env: NEEDLE=is not "514 aprovado"
 block	gh api -X PUT repos/example/approved/pulls/514/merge -f merge_method=rebase -f sha=5145145145145145145145145145145145145145
 # env: NEEDLE=is not "515 aprovado"
@@ -754,6 +754,34 @@ block	gh api -X PUT repos/example/approved/pulls/553/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/555/merge -f merge_method=rebase -f sha=5555555555555555555555555555555555555555
 # env: NEEDLE=the lookup of the files master changed since #556 opened failed
 block	gh api -X PUT repos/example/approved/pulls/556/merge -f merge_method=rebase -f sha=5565565565565565565565565565565565565565
+# env: BASH_ENV=
+# env: NEEDLE=
+# a sentence of his that orders the merge, read by order-read.sh: his yes to a fixup it proposed, merged once the
+# fixup is pushed, past a rebase; the order with no number that follows his comment on a line; and an approval beside
+# a complaint
+pass	gh api -X PUT repos/example/approved/pulls/590/merge -f merge_method=rebase -f sha=5905905905905905905905905905905905905905
+pass	gh api -X PUT repos/example/approved/pulls/591/merge -f merge_method=rebase -f sha=5915915915915915915915915915915915915915
+pass	gh api -X PUT repos/example/approved/pulls/592/merge -f merge_method=rebase -f sha=5925925925925925925925925925925925925925
+# and one that waits for the CI, once it passed
+pass	gh api -X PUT repos/example/approved/pulls/593/merge -f merge_method=rebase -f sha=5935935935935935935935935935935935935935
+# the reader reads the messages he typed in that session alone, so another's, a tool's output and another session's
+# are none of them
+pass	gh api -X PUT repos/example/approved/pulls/599/merge -f merge_method=rebase -f sha=5995995995995995995995995995995995995995
+# env: BASH_ENV=needle.sh
+# no order read, as in a question, merges nothing, nor does a failed read
+# env: NEEDLE=reads no order to merge #594
+block	gh api -X PUT repos/example/approved/pulls/594/merge -f merge_method=rebase -f sha=5945945945945945945945945945945945945945
+# env: NEEDLE=order-read.sh got no answer
+block	gh api -X PUT repos/example/approved/pulls/598/merge -f merge_method=rebase -f sha=5985985985985985985985985985985985985985
+# a change he waits for that no push made, and a head past the first one
+# env: NEEDLE=no push since that changes its patch
+block	gh api -X PUT repos/example/approved/pulls/595/merge -f merge_method=rebase -f sha=5955955955955955955955955955955955955955
+# env: NEEDLE=does not carry the patch
+block	gh api -X PUT repos/example/approved/pulls/596/merge -f merge_method=rebase -f sha=5965965965965965965965965965965965965965
+# env: NEEDLE=once its CI passed
+block	gh api -X PUT repos/example/approved/pulls/597/merge -f merge_method=rebase -f sha=5975975975975975975975975975975975975975
+# env: NEEDLE=is of example/twin#589
+block	gh api -X PUT repos/example/approved/pulls/589/merge -f merge_method=rebase -f sha=5895895895895895895895895895895895895895
 # env: BASH_ENV=
 # env: NEEDLE=
 # and it merges once that CI passed
