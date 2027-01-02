@@ -413,7 +413,7 @@ first_change() {
 		[ -n "$head" ] || continue
 		patch=$(patch_of "$repo" "$trunk" "$head") || return 1
 		[ "$(edits "$patch")" = "$(edits "$approved")" ] || { printf '%s\n' "$patch"; return; }
-	done <<< "$(tac <<< "$heads" | tail -n +2)" # the first, the head at $since, is no change
+	done <<< "$(tac <<< "$heads" | tail -n +2)" # else the head at $since is the change
 	return 1
 }
 

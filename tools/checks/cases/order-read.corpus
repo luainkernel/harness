@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: (c) 2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
-# what order-read.sh --corpus asks the model, a line each: what it reads, "-" for no order, a tab, the pull
+# the cases of order-read.sh --corpus, a line each: the answer wanted, "-" for no order, a tab, the pull
 # request, a tab and the messages
 1 change	example/proj#101	["https://github.com/example/proj/pull/101/changes#diff-ab -> o índice do laço começa em um, troque para zero", "com esse fixup feito, libero o merge"]
 0 change	example/proj#102	["Declaro o <const> na example/proj#102, num fixup? -> declare, e depois pode integrar"]
@@ -35,7 +35,7 @@
 -	example/proj#302	["alguém já liberou a 302?"]
 -	example/proj#303	["por que a 303 continua aberta se liberei a outra?"]
 -	example/proj#304	["Integro a example/proj#304? -> tem alguma pendência nela?"]
-# another pull request, a report, a quotation, another action, numbers alone
+# words that order no merge of this pull request
 -	example/proj#401	["leia as mudanças da 401", "a 402 está liberada"]
 -	example/proj#403	["segundo o revisor a 403 foi aprovada, verifique"]
 -	example/proj#404	["abra a PR 404"]
