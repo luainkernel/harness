@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in the directory release-guard.fixture.sh writes
 # env: PATH=stub:/usr/local/bin:/usr/bin:/bin
@@ -50,6 +50,7 @@ block	gh api -X PATCH repos/example/judged/releases/2 -f tag_name=v0.1.2 -F draf
 block	gh api -X PATCH repos/example/judged/releases/1 -f tag_name=0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/judged/releases/1 -F draft=false
 block	gh api -X PATCH repos/example/judged/releases/9 -f tag_name=v0.1.1 -F draft=false -f make_latest=true
+block	gh api -X PATCH repos/example/judged/releases/23 -f tag_name=v0.1.2.3 -F draft=false -f make_latest=true
 # a release already published, and a draft cut on a branch's name, which moves under it
 block	gh api -X PATCH repos/example/judged/releases/3 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/judged/releases/4 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
@@ -73,6 +74,36 @@ pass	gh api -X PATCH repos/example/declares/releases/8 -f tag_name=v0.1.2 -F dra
 # env: HARNESS_JUDGED=example/undeclares\nexample/unread
 block	gh api -X PATCH repos/example/undeclares/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
 block	gh api -X PATCH repos/example/unread/releases/8 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# another project's release publishes with its order, whose passage $RELEASE_ORDER names: in the AGENTS.md of its
+# default branch, which wraps it, under a tag of three numbers or of two, or in a message the maintainer typed since
+# the newest release
+# env: HARNESS_JUDGED=
+# env: CLAUDE_CONFIG_DIR=claude
+# env: RELEASE_ORDER=agents.txt
+pass	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+pass	gh api -X PATCH repos/example/other/releases/22 -f tag_name=v0.2 -F draft=false -f make_latest=true
+# env: RELEASE_ORDER=typed.txt
+pass	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a passage in neither, one that names no release, one he typed before the newest release and a suggestion he
+# accepted, which he did not type
+# env: RELEASE_ORDER=invented.txt
+block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: RELEASE_ORDER=unnamed.txt
+block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: RELEASE_ORDER=stale.txt
+block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: RELEASE_ORDER=suggested.txt
+block	gh api -X PATCH repos/example/other/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# a typed order of a project with no release yet, and one where GitHub does not answer for the releases, so the age
+# of the message is unknown
+# env: RELEASE_ORDER=typed.txt
+pass	gh api -X PATCH repos/example/first/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: RELEASE_ORDER=stale.txt
+block	gh api -X PATCH repos/example/unlisted/releases/1 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# an ordered release whose CI failed
+# env: RELEASE_ORDER=agents.txt
+block	gh api -X PATCH repos/example/other/releases/7 -f tag_name=v0.1.2 -F draft=false -f make_latest=true
+# env: RELEASE_ORDER=
 # a session's own command, at the hook: the write the route runs, and every other that publishes
 # env: HARNESS_JUDGED=
 # event: PreToolUse
@@ -123,27 +154,13 @@ pass	gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
 pass	gh api -X DELETE repos/luainkernel/harness/releases/1
 pass	bash tools/write.sh release-publish luainkernel/harness 1 v0.1.2 token
 pass	echo "gh release create v0.1.2"
-# RELEASE_OK=1 lifts another repository's release, as a prefix of the write, and never the harness's
+# no mark lifts the refusal: a release publishes through a route alone
 block	gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
-pass	RELEASE_OK=1 gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
-pass	RELEASE_OK=1 gh release create v1 -R luainkernel/lunatik
-block	echo RELEASE_OK=1; gh release create v1 -R luainkernel/lunatik
-block	RELEASE_OK=1 gh release create v0.1.2 -R luainkernel/harness
-# cwd: own
-block	RELEASE_OK=1 gh release create v0.1.2
-# cwd:
-# env: HARNESS_JUDGED=Example/Judged
-block	RELEASE_OK=1 gh release create v0.1.2 -R example/judged
+block	RELEASE_OK=1 gh api -X PATCH repos/luainkernel/lunatik/releases/1 -F draft=false
+block	RELEASE_OK=1 gh release create v1 -R luainkernel/lunatik
 # a JSON the same call rewrites is read as none, or the draft that stood in it would pass a release it publishes
 # (luainkernel/harness#642)
 block	cp publishing.json draft.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
 block	printf '{"draft": false}' > draft.json && gh api -X PATCH repos/luainkernel/harness/releases/1 --input draft.json
 pass	cp draft.json copy.json && gh api -X POST repos/luainkernel/harness/releases --input draft.json
-# the mark lifts no release of a repository that declares judged=yes, or that GitHub does not answer for, and lifts
-# one that declares judged=no though a line of the machine's names it
-# env: HARNESS_JUDGED=example/undeclares
-block	RELEASE_OK=1 gh release create v0.1.2 -R example/declares
-block	RELEASE_OK=1 gh release create v0.1.2 -R example/unread
-pass	RELEASE_OK=1 gh release create v0.1.2 -R example/undeclares
-# env: HARNESS_JUDGED=
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: the session merges a pull request without the maintainer only when it is open
@@ -345,24 +345,10 @@ bases() {
 	gh_fields "$1" base
 }
 
-# the time, the directory and, under them, the text of the latest message the maintainer typed that names the
-# number <n>, in any transcript Claude Code keeps: an entry of human origin, of the interactive cli and of no
-# sidechain, typed or queued while a turn ran, so no peer's message, no suggestion he accepted and no prompt of a
-# claude -p. The lines Claude Code opens and closes a paste with are no text of his, and their ids hold digits
+# the time, the directory and the text, a line each, of the latest message of the maintainer's that names <n>
 latest() {
-	# without -a, grep prints no line past the NULs a crash left in a transcript, and a later message of his
-	# there would be missed
-	grep -ahF '"kind":"human"' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl 2> /dev/null |
-		jq -Rnr --arg named "(^|[^0-9])$1([^0-9]|\$)" '[inputs | fromjson? |
-			select(.entrypoint == "cli" and .isSidechain != true) |
-			if .type == "user" and .origin.kind == "human" and (.promptSource | . == "typed" or . == "queued") then
-				[(.sentAtMs | if . then . / 1000 | floor | todate else null end) // .timestamp, .cwd, .message.content]
-			elif .attachment.type? == "queued_command" and .attachment.origin.kind == "human" then
-				[.timestamp, .cwd, .attachment.prompt]
-			else empty end |
-			.[2] |= (if type == "array" then map(.text? // empty) | join("\n") else . end |
-				split("\n") | map(select(test("^</?pasted_content id=\"[0-9a-f]+\">$") | not)) | join("\n")) |
-			select(.[2] | test($named)) | .[0] |= .[0:19] + "Z"] | max_by(.[0]) // empty | .[]'
+	typed | jq -rn --arg named "(^|[^0-9])$1([^0-9]|\$)" \
+		'[inputs | select(.text | test($named))] | max_by(.at) // empty | .at, .cwd, .text'
 }
 
 # the head the branch <branch> of <repo> had at <time> and each one it had since, newest first, by the pushes and

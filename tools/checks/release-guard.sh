@@ -1,26 +1,29 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: the session publishes no release by a command of its own, so this blocks
 # (exit 2) a gh write that publishes one: gh release create or new with no --draft, gh release edit
 # --draft=false, a gh api write to repos/<owner>/<repo>/releases that does not say draft true, and one to
 # releases/<id> that says a draft other than true, the writes gh and GitHub's REST API publish by. A harness,
-# a repository of the harness's own name, publishes a release by the push of its tag (write/release-tag.sh).
-# A release of a repository that is neither a harness nor a judged one, whose harness.conf on its default
-# branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged key (gh_judged), which the
-# route below does not serve, passes under RELEASE_OK=1, an assignment before the write (marked,
-# commands.sh), set when the maintainer ordered that release; silent (exit 0) on every other command.
+# a repository of the harness's own name, publishes a release by the push of its tag (write/release-tag.sh),
+# and another repository's draft is published through write/release-publish.sh; silent (exit 0) on every other
+# command.
 # A write spelled by curl, a GraphQL mutation, a repository's id, GH_REPO or a word the shell expands that
 # the command does not itself assign is pr-body-guard.sh's to refuse.
 #
 # Read too by tools/write/release-publish.sh, which hands it the gh write that publishes a draft release
-# as an input that names no hook event, and runs that write only where this exits 0: the session publishes
-# a release of a judged repository that is no harness, only when the draft carries the tag the write names,
-# a v<major>.<minor>.<patch> no ref of the repository holds yet, and is cut on a full SHA of the
-# repository's default branch whose workflow runs did not fail, a repository with none passing (the release
-# skill, step 5). It asks for no agent-review status. A harness whose Actions starts no job publishes this way too,
+# as an input that names no hook event, and runs that write only where this exits 0: only when the draft carries
+# the tag the write names, a v<major>.<minor>[.<patch>] no ref of the repository holds yet, and is cut on a full
+# SHA of the repository's default branch whose workflow runs, where it has any, all passed (the release skill,
+# step 5). It asks for no agent-review status. A repository that is no harness and is judged, whose
+# harness.conf on its default branch says judged=yes, or a line of $HARNESS_JUDGED names where it has no judged
+# key (gh_judged), publishes so with no order.
+# Another project's release publishes only with its order, a passage the file $RELEASE_ORDER names: it names a
+# release or the tag, and stands in the AGENTS.md of the default branch, or in a message the maintainer typed
+# since the newest release. What the passage orders is not read: the session reads it before it names it.
+# A harness whose Actions starts no job publishes this way too,
 # only as the next version, cut on a commit with no workflow run that carries the agent-review status and a comment
 # that holds the line its gate key matches, a line a gate key of none does not ask for and a key left out refuses,
 # and, for a minor or a major version, a comment that holds the line its suite key matches, which a suite key of none
@@ -88,24 +91,12 @@ done <<< "$writes")
 
 # an input that names no hook event is the one a write route hands its guard
 if ! jq -e 'has("hook_event_name") | not' <<< "$input" > /dev/null 2>&1; then
-	ordered=
-	marked RELEASE_OK '^([^ ]*/)?gh (release (create|new|edit)|api repos/[^/ ]+/[^/ ]+/releases(/[0-9]+)?)( |$)' "$input" &&
-		ordered=1
-	while IFS= read -r publish; do
-		repo=$(gh_target "$publish" "$input")
-		if [ -n "$ordered" ] && ! gh_harness "$repo"; then
-			declared=$(GH_TOKEN=$(gh_token "$input") gh_declared "$repo") ||
-				{ echo "release-guard: the lookup of the harness.conf $repo declares by failed, so RELEASE_OK=1 lifts nothing: run the write again once GitHub answers." >&2; exit 2; }
-			! gh_judged "$repo" "$declared" && continue
-		fi
-		echo "release-guard: this write publishes a release. A harness's is published by the push of its tag, through tools/write.sh release-tag, or, where its Actions starts no job, through tools/write.sh release-publish, and a judged repository's through tools/write.sh release-publish (the release skill); another's takes RELEASE_OK=1 as a prefix of the write, where the maintainer ordered that release. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
-		exit 2
-	done <<< "$publishing"
-	exit 0
+	echo "release-guard: this write publishes a release. Publish a draft through tools/write.sh release-publish (the release skill, step 5), and a harness's release by the push of its tag, through tools/write.sh release-tag. A draft passes: gh release create --draft, or a POST whose JSON, written by a command of its own, says draft true." >&2
+	exit 2
 fi
 
 refuse() {
-	echo "release-guard: $1. The session publishes this way only a release cut on a commit of the trunk, a judged repository's whose CI did not fail (the release skill, step 5) or a harness's whose local gate passed where Actions starts no job." >&2
+	echo "release-guard: $1. The session publishes this way only a release cut on a commit of the trunk whose workflow runs, where it has any, all passed: a judged repository's, another project's that is ordered (the release skill, step 5) or a harness's whose local gate passed where Actions starts no job." >&2
 	exit 2
 }
 
@@ -129,14 +120,27 @@ ungated() {
 	GH_TOKEN=$token GH_REPO=$1 bash "$(dirname "$0")/../release.sh" next "$2" "$3" || refuse "$2 is not the next release of $1"
 }
 
+ordered() {
+	local order since plain='def plain: gsub("[[:space:]]+"; " ") | ltrimstr(" ") | rtrimstr(" ");'
+	order=$(cat -- "$RELEASE_ORDER" 2> /dev/null)
+	jq -ne --arg order "$order" --arg tag "$2" '$order | ascii_downcase | contains("release") or contains($tag)' > /dev/null || return
+	GH_TOKEN=$token gh_file "$1" AGENTS.md |
+		jq -Rse --arg order "$order" "$plain"' plain | contains($order | plain)' > /dev/null && return
+	# a typed order covers one release, so a message older than the newest release orders none
+	since=$(github "repos/$1/releases?per_page=100" --jq '[.[].published_at | strings] | max // ""') || return
+	typed | jq -ne --arg order "$order" --arg since "$since" \
+		"$plain"' any(inputs; .at > $since and (.text | plain | contains($order | plain)))' > /dev/null
+}
+
 while IFS= read -r publish; do
 	[ "$(printf '%s' "$publish" | awk '{ print $2 }')" = api ] || refuse "a release is published through gh api, as tools/write/release-publish.sh writes it"
 	repo=$(gh_repo "$publish")
 	id=$(printf '%s\n' "$publish" | grep -oE 'releases/[0-9]+' | head -n 1)
 	tag=$(gh_field "$publish" tag_name)
-	[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "the write names ${tag:+the tag $tag, }no v<major>.<minor>.<patch> tag"
+	[[ $tag =~ ^v[0-9]+(\.[0-9]+){1,2}$ ]] || refuse "the write names ${tag:+the tag $tag, }no v<major>.<minor>[.<patch>] tag"
 	declared=$(GH_TOKEN=$token gh_declared "$repo") || refuse "the lookup of the harness.conf $repo declares by failed"
-	gh_harness "$repo" || gh_judged "$repo" "$declared" || refuse "$repo is neither a harness nor a judged repository"
+	gh_harness "$repo" || gh_judged "$repo" "$declared" || ordered "$repo" "$tag" ||
+		refuse "no order of this release of $repo: release-publish takes, before the token file, a file that holds the passage that orders it, which names a release or $tag, copied from the AGENTS.md $repo holds on its default branch or from a message the maintainer typed since its newest release"
 
 	IFS=$'\t' read -r draft named cut <<< "$(github "repos/$repo/$id" --jq '[.draft, .tag_name, .target_commitish] | @tsv')"
 	[ -n "$draft" ] || refuse "the lookup of the release ${id#releases/} of $repo failed"

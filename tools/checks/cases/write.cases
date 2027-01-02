@@ -115,3 +115,12 @@ named	delete-branch example/branches merged key
 fails	delete-branch example/branches head key
 # env: EXPECT=branches base is the base of #32, which is open
 fails	delete-branch example/branches base key
+# release-publish hands its guard the file of the order, and takes the token file last: it publishes a project's
+# draft that is ordered, and refuses one that names no order
+# cwd: releasing
+# env:
+# env: PATH=stub:/usr/local/bin:/usr/bin:/bin
+# env: HARNESS_JUDGED=
+# env: CLAUDE_CONFIG_DIR=claude
+named	release-publish example/other 1 v0.1.2 agents.txt key
+status 1	release-publish example/other 1 v0.1.2 key
