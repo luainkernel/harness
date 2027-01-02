@@ -32,9 +32,9 @@ paths:
   spells twice: the script path `runner.run` and `runner.stop` both name is one local, or a rename
   of the script leaves a dangling runtime behind. What runs as the file loads, a hook's registration,
   sits below the definitions.
-* A kernel constant is read from the `linux.*` table `autogen/` generates, its header added to the specs
-  where no table carries it, never a literal beside a comment naming the kernel's symbol, nor a set the C
-  defines picked from such a table by name (`hardcoded.sh`).
+* A kernel constant is read from the `linux.*` table the build generates, its header added to crater's
+  `generator/specs.lua` where no table carries it, never a literal beside a comment naming the kernel's
+  symbol, nor a set the C defines picked from such a table by name (`hardcoded.sh`).
 * CAPS `<const>` marks a scalar constant; a table used as a lookup, dispatch, or allow-list is a
   lowercase name by role — `codecs`, `tokens`, `fields` — never caps, even when it is `<const>`.
 * Dispatch over a type or a key uses a table whose handlers are declared in place —

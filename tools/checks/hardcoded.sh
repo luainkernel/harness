@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names a value the library Lua of the project, the files its api key names (project.sh) less its generated
@@ -67,7 +67,7 @@ for file in "$@"; do
 	}
 	function flag(n, what) {
 		if (what ~ /\.[ch]$/) what = "what " what " defines"
-		printf "%s:%d: spells %s by hand; a kernel constant is read from the linux.* table autogen/ generates, which autogen/specs.lua extends where it has none (.agents/rules/lua.md)\n", file, n, what
+		printf "%s:%d: spells %s by hand; a kernel constant is read from the linux.* table the build generates, which generator/specs.lua of crater extends where it has none (.agents/rules/lua.md)\n", file, n, what
 		found = 1
 	}
 	{
