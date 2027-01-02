@@ -327,7 +327,7 @@ keeps, not in the `orders.txt` of `orders.sh`, which takes entries the session w
 the patch the pull request had when he typed it, from the heads GitHub records of its branch and of the base it
 had then. A message that is no list of approvals is read by a model (`order-read.sh`), since no pattern tells the
 words that set a condition from those of a remark beside an order. One read as ordering the merge after a change
-holds the head to the patch of the first push that changed it, and the guard reads nothing of what that change is.
+holds the head to the patch of the first push that changed the lines it adds or removes, whatever the change is.
 A transcript entry written by hand, a prompt a session puts to an interactive `claude` it runs, as its
 argument or through a pty, which the transcript marks as typed, or a `CLAUDE_CONFIG_DIR` or a `HOME` set before
 the route, passes this guard: what stands before each is the auto mode classifier, which judges that command.

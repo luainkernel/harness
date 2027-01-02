@@ -401,6 +401,11 @@ of_repo() {
 	[[ -z $2 || $1 == "$2" || ( $2 != */* && ${1##*/} == "$2" ) ]]
 }
 
+# with the context, or in the order of the diff, a rebase alone would pass for the change
+edits() {
+	grep -a '^[-+]' <<< "$1" | sort
+}
+
 # <repo> <trunk> <source> <branch> <time> <patch>: the patch of the first head past <time> that changes <patch>
 first_change() {
 	local heads head patch
@@ -409,7 +414,7 @@ first_change() {
 	while read -r head; do
 		[ -n "$head" ] || continue
 		patch=$(patch_of "$1" "$2" "$head") || return 1
-		[ "$patch" = "$6" ] || { printf '%s\n' "$patch"; return; }
+		[ "$(edits "$patch")" = "$(edits "$6")" ] || { printf '%s\n' "$patch"; return; }
 	done <<< "$(tac <<< "$heads" | tail -n +2)"
 	return 1
 }

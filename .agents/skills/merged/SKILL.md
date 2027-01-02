@@ -95,8 +95,8 @@ request, as `<N>`, `#<N>`,
 request alone. Any other is a sentence, which `order-read.sh` reads with what he typed after it in that session:
 an order to merge in it needs no second message, and a condition not met, a withdrawal or a question merges
 nothing. A change his order waits for, as a fixup, goes out after his message in one push, with the rebase it
-needs, since the guard merges the patch of the first push that changed it, and a rebase alone changes it where it
-changes a line of context. The guard skips the
+needs, since the guard merges the patch of the first push that changed the lines it adds or removes. The guard
+skips the
 `<pasted_content>` lines Claude Code puts around what he pastes, and reads what he pasted as what he typed.
 A number with no owner is read among the repositories of the checkout he typed it in, and not where another of
 them had it open too. The head merged carries the patch the pull request had when he wrote, past a rebase, a

@@ -842,7 +842,9 @@ reads() {
 text='Declaro o <const> na example/approved#590, num fixup? -> declare, e depois pode integrar'
 pull 590 "a$(head_of 590 | cut -c 2-)"
 diffed master "$(head_of 590)" c
-diffed master "b$(head_of 590 | cut -c 2-)" b
+# the rebases behind #590 and #595 swap the two added lines and bring a line of context
+diffed master "a$(head_of 590 | cut -c 2-)" $'b\n+e'
+diffed master "b$(head_of 590 | cut -c 2-)" $'e\n+b\n f'
 recorded 590 23T00 "$(head_of 590)" 22T00 "b$(head_of 590 | cut -c 2-)" 20T00 "a$(head_of 590 | cut -c 2-)"
 typed 590 "$text" s590
 reads 590 0 true false "$text"
@@ -869,8 +871,8 @@ pull 594
 typed 594 'a 594 já pode entrar no master?' s594
 # ordered after a change that no push made, only a rebase, #595, and one whose head took a second change, #596
 pull 595 "a$(head_of 595 | cut -c 2-)"
-diffed master "a$(head_of 595 | cut -c 2-)" b
-diffed master "$(head_of 595)" b 9 7
+diffed master "a$(head_of 595 | cut -c 2-)" $'b\n+e'
+diffed master "$(head_of 595)" $'e\n+b\n f' 9 7
 typed 595 'integre a 595 depois que o fixup subir' s595
 reads 595 0 true false 'integre a 595 depois que o fixup subir'
 pull 596 "a$(head_of 596 | cut -c 2-)"
