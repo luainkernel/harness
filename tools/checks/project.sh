@@ -166,7 +166,7 @@ fi
 # out of its settings
 harness_gates() {
 	printf '%s\n' tools/checks/{commands,project,harness-mixed,hooks,machine-leak,shapes,toolchain}.sh tools/{release,write}.sh \
-		tools/checks/{ceiling,fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked}-guard.sh \
+		tools/checks/{ceiling,fixup,leak,merge,pr-body,push,release,review-post,rewrite,stacked,typed}-guard.sh \
 		.agents/skills/review-pr/review.js tools/new-files.js
 }
 
@@ -391,13 +391,13 @@ project_repo() {
 	git -C "${1:-.}" remote get-url origin 2> /dev/null | sed -E 's#\.git$##; s#/+$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#'
 }
 
-# the branch the repository of the checkout <dir> merges into: the one origin's HEAD names, else master
-# or main as origin carries it, else master
+# the branch the repository of the checkout <dir> merges into, as <remote>, origin by default, has it: the one
+# its HEAD names, else master or main as it carries it, else master
 project_trunk() {
-	local ref
-	ref=$(git -C "${1:-.}" symbolic-ref -q --short refs/remotes/origin/HEAD 2> /dev/null) && { printf '%s\n' "${ref#origin/}"; return; }
+	local ref remote=${2:-origin}
+	ref=$(git -C "${1:-.}" symbolic-ref -q --short "refs/remotes/$remote/HEAD" 2> /dev/null) && { printf '%s\n' "${ref#"$remote"/}"; return; }
 	for ref in master main; do
-		git -C "${1:-.}" rev-parse -q --verify "refs/remotes/origin/$ref" > /dev/null 2>&1 && { printf '%s\n' "$ref"; return; }
+		git -C "${1:-.}" rev-parse -q --verify "refs/remotes/$remote/$ref" > /dev/null 2>&1 && { printf '%s\n' "$ref"; return; }
 	done
 	echo master
 }

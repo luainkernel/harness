@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: (c) 2027 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+# run in the directory typed-guard.fixture.sh builds, with the prompts of its config/, every one of them invented
+# env: CLAUDE_CONFIG_DIR=config
+# gh repos/o/private: private
+# gh: public
+
+# a commit whose message holds six words in a row of a typed prompt, in any case and past its punctuation
+block	git -C clean commit --allow-empty -m "lamp: paint the purple lighthouse before the storm"
+block	git -C clean commit --allow-empty -m "lamp: Paint the \"purple\" lighthouse,\nbefore the harbor."
+block	git -C clean commit --allow-empty -F ../message.txt
+block	git -C clean commit --allow-empty -qF../message.txt
+block	cd clean && git commit --allow-empty -F - <<'EOF'\nlamp: light it\n\nWe paint the purple lighthouse before the storm.\nEOF
+# five words make no run
+pass	git -C clean commit --allow-empty -m "lamp: paint the purple lighthouse before"
+pass	git -C clean commit --allow-empty -m "lamp: light it at dusk"
+# the accents a text drops are no change of word
+block	git -C clean commit --allow-empty -m "nao quero que o relogio da estacao"
+# a prompt queued while a turn ran is typed, and a ! command or a task's notification is no prompt
+block	git -C clean commit --allow-empty -m "also water the seven bonsai trees"
+pass	git -C clean commit --allow-empty -m "tar czf the old boxes of the attic"
+pass	git -C clean commit --allow-empty -m "the nightly sweep of the cellar found nothing"
+# and so is the prompt that opens a turn, its content a string or parts, but on the thread of a subagent
+block	git -C clean commit --allow-empty -m "sweep the winding staircase of the northern tower"
+block	git -C clean commit --allow-empty -m "polish every brass handle on the eastern doors"
+pass	git -C clean commit --allow-empty -m "count the empty bottles under the western stairs"
+# what the trunk already publishes passes
+pass	git -C clean commit --allow-empty -m "every lantern of the pier belongs to the keeper"
+# the files of a commit: staged, or added by the call
+block	git -C staged commit -m "lamp: light it"
+block	git -C untracked add new.md && git -C untracked commit -m "lamp: light it"
+pass	git -C untracked commit --allow-empty -m "lamp: light it"
+# a line not staged is read where the commit may take it: -a, a path of its words or a git add of the call
+pass	git -C dirty commit -m "lamp: light it"
+pass	git -C dirty commit -m "$(cat <<'EOF'\nlamp: light it\nEOF\n)"
+pass	git -C dirty add lamp.txt && git -C dirty commit -m "lamp: light it"
+block	git -C dirty commit -am "lamp: light it"
+block	git -C dirty commit -m "lamp: light it" README.md
+block	git -C dirty add README.md && git -C dirty commit -m "lamp: light it"
+block	git -C dirty add -u && git -C dirty commit -m "lamp: light it"
+block	git -C dirty add {README,NOTES}.md && git -C dirty commit -m "lamp: light it"
+block	f=README.md; git -C dirty add "$f" && git -C dirty commit -m "lamp: light it"
+block	git -C clean tag -a v1 -m "paint the purple lighthouse before the harbor"
+pass	git -C staged tag --list
+
+# a push: the messages and the added lines of the commits it sends, the message of a tag and the name of a ref
+block	git -C message push origin HEAD
+block	git -C message push
+block	cd message && git push -u origin HEAD:refs/heads/work
+block	git -C added push origin HEAD
+block	git -C tagged push origin v1
+block	git -C tagged push --follow-tags origin HEAD
+block	git -C tagged push origin --tags
+pass	git -C tagged push origin HEAD
+block	git -C clean push origin HEAD:refs/heads/paint-the-purple-lighthouse-before-the-storm
+block	git -C message push https://github.com/o/message.git HEAD
+pass	git -C clean push origin HEAD
+pass	git -C header push origin HEAD
+pass	git -C message push origin --delete work
+pass	git -C message log -1
+# a remote that is not GitHub publishes nothing, and a private repository is not held
+pass	git -C local push origin HEAD
+pass	git -C private push origin HEAD
+pass	git -C private commit --allow-empty -m "lamp: paint the purple lighthouse before the storm"
+
+# a write by gh: the command and the files it names
+block	gh issue create -R o/clean --title "paint the purple lighthouse before the storm" --body-file plain.md
+block	gh pr comment 1 -R o/clean --body-file body.md
+block	gh pr edit 1 --repo o/clean -F body.md
+block	gh api repos/o/clean/issues/1/comments -F body=@body.md
+block	gh api -X PATCH repos/o/clean/pulls/1 -f title="paint the purple lighthouse before the storm"
+block	gh api repos/o/clean/pulls/1/reviews --input body.md
+block	gh pr comment 1 -R o/clean -F - <<'EOF'\nWe paint the purple lighthouse before the storm.\nEOF
+block	gh release create v1 -R o/clean --notes-file body.md
+block	gh gist create body.md
+block	gh api graphql -f query='mutation { addComment(input: {body: "paint the purple lighthouse before the storm"}) { clientMutationId } }'
+pass	gh api graphql -f query='query { search(query: "paint the purple lighthouse before the storm", type: ISSUE, first: 1) { issueCount } }'
+pass	gh pr comment 1 -R o/clean --body-file plain.md
+pass	gh pr comment 1 -R o/private --body-file private-body.md
+pass	gh api repos/o/private/issues/1/comments -F body=@body.md
+pass	gh issue list -R o/clean --search "paint the purple lighthouse before the storm"
+pass	gh api repos/o/clean/issues --jq ".[].title"
+# a body the guard cannot read is refused where the repository is public
+block	gh pr comment 1 -R o/clean --body-file missing.md
+block	cp body.md later.md && gh pr comment 1 -R o/clean --body-file later.md
+block	cat body.md | gh pr comment 1 -R o/clean --body-file -
+block	gh api -X PATCH repos/o/clean/pulls/1 -F title=@missing.md
+pass	gh pr comment 1 -R o/private --body-file missing.md
+
+# a repository GitHub does not answer for is held as a public one
+# gh:
+block	git -C private push origin HEAD
+pass	git -C clean push origin HEAD
