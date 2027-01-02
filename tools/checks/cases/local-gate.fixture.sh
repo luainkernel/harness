@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Builds, under the directory <dir>, the checkouts local-gate.cases runs local-gate.sh in: a small harness, its
@@ -29,6 +29,8 @@ stub() {
 stub pre-commit '[ ! -e nogate.md ]'
 stub wired.sh '[ ! -e nowired.md ]'
 stub commands-test.sh '[ ! -e noextra.md ]'
+stub gh-auth-test.sh true
+stub secret-read-guard-test.sh true
 stub usage-cases.sh true
 stub decisions-render-cases.sh true
 for guard in a b c d lib; do
