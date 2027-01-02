@@ -1,7 +1,11 @@
 ---
 paths:
   - "**/tools/**"
-  - "**/.claude/**"
+  - "**/.claude/hooks/**"
+  - "**/.claude/settings.json"
+  - "**/.claude/settings.local.json"
+  - "**/.claude/rules/**"
+  - "**/.claude/agents/harness-body-reader.md"
   - "**/.github/**"
   - "**/.agents/harness.conf"
   - "**/.agents/rules/**"
