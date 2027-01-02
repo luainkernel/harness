@@ -1,6 +1,8 @@
 ---
 paths:
-  - "**/doc/**"
+  - "**/doc/**/*.md"
+  - "**/doc/**/*.svg"
+  - "**/doc/design/**"
 ---
 
 # Design documents

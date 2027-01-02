@@ -9,7 +9,7 @@
 
 # <path>'s language as $comment_awk names it, or nothing; with no extension, by the file's <first line>
 comment_language() {
-	case ${1##*/} in
+	case ${1##*/} in # a pattern .agents/rules/comments.md lacks never loads it
 		*.c | *.h | *.js | *.ts | *.go | *.rs | *.java | *.S | *.ld | *.dts | *.css) echo c ;;
 		*.lua | *.sql) echo lua ;;
 		*.sh | *.bash | *.py | *.awk | *.mk | *.yml | *.yaml | *.toml | *.conf | *.cfg | *.ini | *.cmake | *.service | \

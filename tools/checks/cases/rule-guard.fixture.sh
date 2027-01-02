@@ -7,11 +7,12 @@
 # lua.md, of **/*.lua, and lib.md, of **/lib/** and of its mount harness; a worktree of it at p/scratch/wt
 # whose mount is not filled, and one at w, outside it, whose mount is; m, a checkout of the harness, whose
 # lua.md .claude/rules/harness-clone links, and mounts, a project that mounts it at harness/ and holds a rule own.md;
-# and the transcripts, a session's each and, beside s.jsonl and n.jsonl, an agent's.
+# and the transcripts, a session's each and, beside s.jsonl and n.jsonl, an agent's. And r, whose
+# .claude/rules links every rule of the harness, with a transcript but-<rule>.jsonl that loaded all the others.
 #
 # Usage: bash tools/checks/cases/rule-guard.fixture.sh <dir>
 
-cd "$1" || exit 1
+harness=$(cd "$(dirname "$0")/../../.." && pwd) && cd "$1" || exit 1
 
 rule() {
 	mkdir -p "${1%/*}" && printf -- '---\npaths:\n  - "%s"\n---\n\n# Rule\n' "$2" > "$1"
@@ -42,6 +43,14 @@ call() {
 compacted='{"type":"system","subtype":"compact_boundary"}'
 lua=p/.agents/rules/lua.md
 
+mkdir -p r/.claude/rules r/{bin,deb,doc/design,doc/style,lib,openwrt,tests/lib,tools} r/.claude/{agents,hooks,skills/s} \
+	r/.agents/skills/s && ln -s "$harness"/.agents/rules/*.md r/.claude/rules/ || exit 1
+for rule in r/.claude/rules/*.md; do
+	name=${rule##*/}
+	for other in r/.claude/rules/*.md; do
+		[ $other = $rule ] || loaded $other
+	done > but-${name%.md}.jsonl
+done
 printf '{"type":"user","message":{"role":"user","content":"go"}}\n' > none.jsonl
 loaded $lua > loaded.jsonl
 { loaded $lua; loaded p/harness/.agents/rules/lib.md; } > both.jsonl

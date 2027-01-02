@@ -60,3 +60,68 @@ block	sed -i s/a/b/ m/x.lua
 # transcript: loaded.jsonl
 pass	sed -i s/a/b/ m/x.lua
 block	sed -i s/a/b/ mounts/harness/x.lua
+# the rules of the harness, every one loaded but the one a transcript names: its paths decide the verdict
+# transcript: but-comments.jsonl
+block	sed -i s/a/b/ r/x.c
+block	sed -i s/a/b/ r/x.h
+block	sed -i s/a/b/ r/x.js
+block	sed -i s/a/b/ r/x.ts
+block	sed -i s/a/b/ r/x.go
+block	sed -i s/a/b/ r/x.rs
+block	sed -i s/a/b/ r/x.java
+block	sed -i s/a/b/ r/x.S
+block	sed -i s/a/b/ r/x.ld
+block	sed -i s/a/b/ r/x.dts
+block	sed -i s/a/b/ r/x.css
+block	sed -i s/a/b/ r/x.lua
+block	sed -i s/a/b/ r/x.sql
+block	sed -i s/a/b/ r/x.sh
+block	sed -i s/a/b/ r/x.bash
+block	sed -i s/a/b/ r/x.py
+block	sed -i s/a/b/ r/x.awk
+block	sed -i s/a/b/ r/x.mk
+block	sed -i s/a/b/ r/x.yml
+block	sed -i s/a/b/ r/x.yaml
+block	sed -i s/a/b/ r/x.toml
+block	sed -i s/a/b/ r/x.conf
+block	sed -i s/a/b/ r/x.cfg
+block	sed -i s/a/b/ r/x.ini
+block	sed -i s/a/b/ r/x.cmake
+block	sed -i s/a/b/ r/x.service
+block	sed -i s/a/b/ r/x.nft
+block	sed -i s/a/b/ r/Makefile
+block	sed -i s/a/b/ r/Kbuild
+block	sed -i s/a/b/ r/Kconfig
+block	sed -i s/a/b/ r/Dockerfile
+block	sed -i s/a/b/ r/.gitignore
+block	sed -i s/a/b/ r/.gitattributes
+block	sed -i s/a/b/ r/.luarc.json
+block	sed -i s/a/b/ r/bin/x
+block	sed -i s/a/b/ r/deb/postinst
+block	sed -i s/a/b/ r/openwrt/commands
+block	sed -i s/a/b/ r/tools/x
+block	sed -i s/a/b/ r/tests/lib/x.hex
+block	sed -i s/a/b/ r/doc/style/x.html
+block	sed -i s/a/b/ r/README.md
+pass	sed -i s/a/b/ r/AGENTS.md
+pass	sed -i s/a/b/ r/.agents/skills/s/SKILL.md
+pass	sed -i s/a/b/ r/x.json
+pass	sed -i s/a/b/ r/x.txt
+# transcript: but-checks.jsonl
+block	sed -i s/a/b/ r/tools/x
+block	sed -i s/a/b/ r/.claude/hooks/x.sh
+block	sed -i s/a/b/ r/.claude/settings.json
+block	sed -i s/a/b/ r/.claude/settings.local.json
+block	sed -i s/a/b/ r/.claude/rules/own.md
+block	sed -i s/a/b/ r/.claude/agents/harness-body-reader.md
+pass	sed -i s/a/b/ r/.claude/skills/s/SKILL.md
+pass	sed -i s/a/b/ r/.claude/agents/x.md
+# transcript: but-docs.jsonl
+block	sed -i s/a/b/ r/doc/x.md
+block	sed -i s/a/b/ r/doc/x.svg
+block	sed -i s/a/b/ r/doc/design/x.dot
+pass	sed -i s/a/b/ r/doc/style/x.css
+# transcript: but-api.jsonl
+block	sed -i s/a/b/ r/lib/x.lua
+pass	sed -i s/a/b/ r/lib/Kbuild
+pass	sed -i s/a/b/ r/tests/lib/x.hex
