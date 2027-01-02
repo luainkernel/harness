@@ -171,6 +171,10 @@ that a workflow waits on is not messaged (`send-guard.sh`): what its report asks
 host or in an issue, and a run that cannot finish as launched is stopped, after asking, and relaunched with
 notes.
 
+Before writing an inline workflow, ask whether a script, a `make` target or a CI job does the work with no
+model, and look for a saved workflow that does it. Work that comes back a third time, or in a second
+repository, gets an issue. A saved workflow lives in the lowest layer that every project which needs it shares.
+
 Nothing is launched while the host's load, the first figure `uptime` prints, which counts what every session
 runs there, is past the CPUs `nproc` counts: the launch waits, and the reply names it as queued. One gate or
 suite runs on the host at once.
