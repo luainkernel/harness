@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # The comment rules of .agents/rules/comments.md that a read of the line can check, over C, Lua and shell: a
@@ -8,20 +8,12 @@
 # entry it applies to; it says why the code is what it is, not what would happen if something changed; it does
 # not push the line past the width; and it does not name the file or function that reads a value.
 #
-# In C and Lua, a comment inside code is one line, and one statement carries one comment, above it or on its
-# line; a braceless if and the line under it are one statement. A comment worded "not <call>" or "<call> would"
-# names a call the code does not make, and is reported unless it says "<the call made> instead of <the other>".
-# One that opens on "<call> instead of" is reported where neither its line nor, for a comment alone on its
-# line, the line under it holds that call. In all these wordings, <call> is a name that ends in "()" or "_<word>".
+# In C and Lua, one statement carries one comment, above it or on its line; a braceless if and the line under
+# it are one statement. In C, a comment inside a function goes beside its line where it fits there, but one that
+# gives the range of kernels the line serves. How long a comment is and what it names, comment-test.sh reads.
 #
-# In C, a comment inside a function goes beside its line where it fits there, but one that gives the range of kernels
-# the line serves. An internal static inline helper and a function's signature line carry no comment. One above
-# an internal function-like macro is reported for the reader to judge: it may give the one reason the macro's
-# name and expansion cannot.
-#
-# The file header, LDoc blocks and doc-only comments are outside the rules, and the one-line rule leaves out the
-# unindented notes between Lua functions and every shell comment. A comment opens at the first opener outside the
-# strings of its line (comment.sh).
+# The file header and LDoc are outside the rules. A comment opens at the first opener outside the strings of its
+# line (comment.sh).
 #
 # Not checked: a comment that says what a condition tests, where the condition should be a named predicate. No
 # read of the line tells it from one that gives the branch its reason, so that is left to the review.
@@ -59,10 +51,7 @@ for file in "$@"; do
 	[ -f "$file" ] || continue
 
 	file="$file" awk -v lang="$lang" -v width="$width" "$comment_awk"'
-	BEGIN {
-		file = ENVIRON["file"]
-		away = "opens on a call that is not on its line, or under it where the comment stands alone; put it beside the call, or directly above it"
-	}
+	BEGIN { file = ENVIRON["file"] }
 	function flag(n, why) { printf "%s:%d: %s\n", file, n, why; found = 1 }
 	function text(s,    at) {
 		# the comment on this line, lowercased, or "" when the line carries none
@@ -86,14 +75,6 @@ for file in "$@"; do
 		return s ~ /^[[:space:]]*#/
 	}
 	function incode() { return lang == "c" ? depth > 0 : seen_code }
-	function bare(s,    at, rest) {	# the line, lowercased and padded, without its comment and strings
-		if ((at = comment(s))) {
-			rest = substr(s, at); s = substr(s, 1, at - 1)
-			if (rest ~ /^\/\*/ && match(rest, /\*\//)) s = s substr(rest, RSTART + 2)
-		}
-		gsub("\"([^\"\\\\]|\\\\.)*\"|\047([^\047\\\\]|\\\\.)*\047|\\[=*\\[[^]]*\\]=*\\]", "", s)
-		return " " tolower(s) " "
-	}
 	{
 		line = $0
 		t = text(line)
@@ -120,27 +101,10 @@ for file in "$@"; do
 			reader = "(read|used|called|consumed) by (the )?([a-z0-9_./-]*\\.(lua|sh|c|h)|[a-z0-9_]+\\(\\))"
 			if (seen_code && t ~ reader)
 				flag(NR, "names who reads it; the reader is the code, and the list rots with the next one")
-			call = "[a-z_][a-z0-9_.:]*(_[a-z0-9_]+|\\(\\))"
-			if (lang != "sh" && incode() && (t ~ "^ *not " call || t ~ call " (here )?would ") && t !~ /instead of/)
-				flag(NR, "names a call the code does not make and not the choice; open on it, \"<the call made> instead of <the other>: <reason>\"")
 			if (!whole(line) && length(line) > width)
 				flag(NR, "trailing comment past " width " columns; keep the problem itself, not how the code gets to it, and if that still does not fit, on its own line above the code")
 			else if (whole(line) && (lang == "c" ? depth > 0 : line ~ /^[[:space:]]/) && length(line) > width)
 				flag(NR, "a comment line past " width " columns inside code; one reason, in words that fit the line")
-		}
-
-		# a comment that opens on "<call> instead of" sits on the line of that call, or alone directly above it
-		if (owed != "" && bare(line) !~ owed) { flag(NR - 1, away); stray = NR - 1 }
-		owed = ""
-		if (lang != "sh" && (seen_code || !whole(line)) && t != "" && match(t, "^ *" call " instead of")) {
-			name = substr(t, 1, RLENGTH)
-			gsub(/^ *|(\(\))? instead of$/, "", name)
-			gsub(/\./, "[.]", name)
-			whose = "[^a-z0-9_]" name "[^a-z0-9_]"
-			if (bare(line) !~ whose) {
-				if (bare(line) ~ /^[[:space:]]*$/) owed = whose
-				else flag(NR, away)
-			}
 		}
 
 		# one comment per statement
@@ -151,7 +115,7 @@ for file in "$@"; do
 				flag(NR, "two comments on one statement, above it and on its line; one reason, at the site that needs it")
 			cond = "^[[:space:]]*(\\}[[:space:]]*)?(else[[:space:]]+)?(if|while)[[:space:]]*\\("
 			braceless = lang == "c" && line ~ cond && line !~ /[{;][[:space:]]*$/ && lone == NR - 1 ? NR : 0
-			if (lang == "c" && lone == NR - 1 && lone != stray && above && incode() && t == "" && line !~ /^[[:space:]]*([}#]|$)|:[[:space:]]*$/ && length(line) + size <= width)
+			if (lang == "c" && lone == NR - 1 && above && incode() && t == "" && line !~ /^[[:space:]]*([}#]|$)|:[[:space:]]*$/ && length(line) + size <= width)
 				flag(lone, "a comment above a line it fits beside; put it on the line")
 			above = line ~ /^[[:space:]]*\/\*/ && t !~ release	# the range a line serves goes above it
 			size = length(line) - match(line, /[^[:space:]]/) + 2
@@ -167,43 +131,14 @@ for file in "$@"; do
 			versioned = 0
 		}
 
-		# a comment on a function signature, or above an internal static inline helper, which carries none
+		# the braces of a block comment open no function
 		if (lang == "c") {
-			if (line ~ /^\{/ && signed)
-				flag(NR - 1, "a comment on a signature line: the reason for a call goes on the call, and the function has its name")
-			attribute = "(^|[^a-z_])(noinline|notrace|__always_inline|__used|__weak|__cold|__attribute__)([^a-z_]|$)"
-			signed = line ~ /^[A-Za-z_].*\)[[:space:]]*\/\*.*\*\/[[:space:]]*$/ && line !~ attribute
-			if (whole(line) && line ~ /\/\*/) { cstart = NR; cdoc = line ~ /\/\*\*/ }
-			if (whole(line) && line ~ /\*\//) cend = NR
-			if (line ~ /^static inline / && cend == NR - 1 && !cdoc)
-				flag(cstart, "a comment above an internal static inline helper: the name says what it does, the commit body why")
-			if (line ~ /^#define [a-z][a-z0-9_]*\(/ && cend == NR - 1 && cstart > 1 && !cdoc)
-				flag(cstart, "a comment above an internal helper macro: one reason its name and expansion cannot give, never what it does; how it reads the state goes in the commit body")
-		}
-
-		# a comment of more than one line inside code (the header and doc blocks are skipped)
-		if (lang == "c") {
-			if (!inblock && line ~ /\/\*/ && line !~ /\*\// && line !~ /\/\*\*\*/) { inblock = 1; start = NR; doc = 0 }
-			else if (inblock && line ~ /\*\//) {
-				if (depth > 0 && NR > start)
-					flag(start, (NR - start + 1) " comment lines inside a function; one line carrying the reason")
-				inblock = 0
-			}
+			if (!inblock && line ~ /\/\*/ && line !~ /\*\// && line !~ /\/\*\*\*/) inblock = 1
+			else if (inblock && line ~ /\*\//) inblock = 0
 			if (!inblock) depth += n - m
 		}
-		else if (lang == "lua" && whole(line) && t != "" && line ~ /^[[:space:]]/) {	# indented, so inside a function
-			if (run == 0) runstart = NR
-			run++
-		}
-		else {
-			if (run > 1 && incode()) flag(runstart, run " comment lines inside code; one line carrying the reason")
-			run = 0
-		}
 	}
-	END {
-		if (run > 1 && incode()) flag(runstart, run " comment lines inside code; one line carrying the reason")
-		exit !found
-	}
+	END { exit !found }
 	' < "$file" && status=1
 done
 

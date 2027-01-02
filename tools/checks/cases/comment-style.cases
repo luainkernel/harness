@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # file: body.lua
 silent	local function f()\n\t-- the gh call that edits the body\n\tlocal cmd = "gh issue edit 25 --body-file BODY"\nend\n
@@ -7,44 +7,20 @@ silent	local function f()\n\t-- why\n\tlocal cmd = 'a\' --b'\nend\n
 silent	local function f()\n\t-- why\n\tlocal cmd = [==[a ]] --b]==]\nend\n
 fails	local function f()\n\t-- why\n\tlocal cmd = [[ " ]] -- and why "\nend\n
 fails	local function f()\n\t-- why\n\tlocal cmd = "a\" --b" -- and why\nend\n
-fails	local function f()\n\t-- string.find() would read a pattern\n\tlocal at = plain(s)\nend\n
-# a comment that opens on "<call> instead of" sits on the line of that call, or alone directly above it
-fails	local function f()\n\tif p then -- foo_bar instead of baz_qux: why\n\t\tfoo_bar(p)\n\tend\nend\n
-silent	local function f()\n\t-- foo_bar instead of baz_qux: why\n\tfoo_bar(p)\nend\n
-silent	local function f()\n\tfoo_bar(p) -- foo_bar instead of baz_qux: why\nend\n
-fails	local function f()\n\tg('foo_bar') -- foo_bar instead of baz_qux: why\nend\n
-fails	local function f()\n\tg([[foo_bar]]) -- foo_bar instead of baz_qux: why\nend\n
-silent	-- foo_bar instead of baz_qux: the story this file guards against\n--\nlocal x = 1\n
-fails	local x = y() -- foo_bar instead of baz_qux: why\n
 # file: body.c
 silent	void f(void)\n{\n\t/* v6.8 and later: why */\n\tg("a /* b */ // c");\n}\n
 silent	void f(void)\n{\n\t/* v6.8 and later: why */\n\tg('"', "a /* b */");\n}\n
 fails	void f(void)\n{\n\t/* why */\n\tg("a"); /* and why */\n}\n
-# a comment that opens on "not <call>" or says "<call> would" fails, unless it says "<the call made> instead of <the other>"
-fails	void f(void)\n{\n\t/* luaL_argerror would blame self for the first object */\n\tluaL_error(L, "x");\n}\n
-fails	void f(void)\n{\n\t/* not luaL_argerror, whose number counts self */\n\tluaL_error(L, "x");\n}\n
-fails	void f(void)\n{\n\t/* kfree() here would sleep */\n\tluaL_error(L, "x");\n}\n
-silent	void f(void)\n{\n\tluaL_error(L, "x"); /* luaL_error instead of luaL_argerror: the monitor would blame self */\n}\n
-silent	void f(void)\n{\n\tluaL_error(L, "x"); /* a stop would lock */\n}\n
-silent	void f(void)\n{\n\tluaL_error(L, "x"); /* luaL_error raises the name alone */\n}\n
 # a comment goes above its line only where it does not fit beside it, or gives the range the line serves
 fails	void f(void)\n{\n\t/* the monitor would blame self */\n\tluaL_error(L, "x");\n}\n
 silent	void f(void)\n{\n\t/* the monitor would blame self */\n\tluaL_error(L, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");\n}\n
 silent	void f(void)\n{\n\t/* v6.8 and later: the monitor would blame self */\n\tluaL_error(L, "x");\n}\n
 silent	void f(void)\n{\n\t*p = q; /* before g exposes it */\n\tg(p);\n}\n
-# a comment that opens on "<call> instead of" sits on the line of that call, or alone directly above it
-fails	void f(void)\n{\n\tif (pobject == NULL) /* luaL_error instead of luaL_argerror: the monitor would blame self */\n\t\tluaL_error(L, "x");\n}\n
-fails	void f(void)\n{\n\t/* luaL_error instead of luaL_argerror: the monitor would blame self */\n\tif (pobject == NULL || lunatik_issingle((*pobject)->opt))\n\t\tluaL_error(L, "bad argument #%d to 'resume' (%s)", i + 1,\n\t\t\t\twhy);\n}\n
-silent	void f(void)\n{\n\tif (pobject == NULL || lunatik_issingle((*pobject)->opt))\n\t\t/* luaL_error instead of luaL_argerror: the monitor would blame self */\n\t\tluaL_error(L, "bad argument #%d to 'resume' (%s)", i + 1,\n\t\t\t\twhy);\n}\n
-fails	void f(void)\n{\n\t/* luaL_error instead of luaL_argerror: the monitor would blame self */\n\tluaL_errorf(L, "bad argument #%d to 'resume' (%s)", i + 1, why);\n}\n
-fails	void f(void)\n{\n\tg("luaL_error"); /* luaL_error instead of luaL_argerror: the monitor would blame self */\n}\n
-fails	void f(void)\n{\n\tg(p); /* luaL_error instead of luaL_argerror: the monitor would blame self */\n}\n
-silent	void f(void)\n{\n\tkfree(p); /* kfree() instead of kvfree(): p is small */\n}\n
-silent	void f(void)\n{\n\tlunatik.new_x(L); /* lunatik.new_x instead of new_y: why */\n}\n
-fails	void f(void)\n{\n\tlunatik_new_x(L); /* lunatik.new_x instead of new_y: why */\n}\n
-silent	void f(void)\n{\n\t/* foo_bar instead of baz_qux: why */ foo_bar(p);\n}\n
+# a one-line reason passes on the definition it is about, a static inline helper, a macro or a signature
+silent	#include <x.h>\n\n/* not a macro: f() may raise */\nstatic inline int g(void)\n{\n\treturn 0;\n}\n
+silent	#include <x.h>\n\n/* call must not raise */\n#define lunatik_initfs(call) (call)\n
+silent	static int f(int x) /* why */\n{\n\treturn x;\n}\n
 # file: body.sh
-silent	x=1\necho 1 # foo_bar instead of baz_qux: why\n
 silent	echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx #123"\n
 silent	echo 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"\" #1"\n
 silent	echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" a#bc\n
