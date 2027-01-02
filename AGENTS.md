@@ -105,6 +105,7 @@ before an issue is opened or its body edited.
   A time is in his time zone, labelled, and an estimate of time rests on the pace of merged work of its
   kind, read in the turn, the waits apart. What he asks for is handed over in the reply that reports it,
   in the form his other documents take, whoever owns a broader version of it.
+* A reply, a run's hand-back included, reports no token usage and no cost unless he asks.
 * A question from the maintainer is answered, and the turn takes no step the question opens: what the
   answer recommends is proposed, not done. A message that ends in a question mark is a question whatever
   the text before it directs, and work already ordered goes on.
