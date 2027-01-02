@@ -70,7 +70,7 @@ asked=$(grep -E '#[0-9]|/pull/[0-9]|\bPRs?\b|[Pp]ull [Rr]equests?' <<< "$units" 
 named=$(grep -cF "$session/prs.txt" "$reply")
 [ -n "$asked" ] || [ "$named" != 0 ] || exit 0
 
-render="bash tools/prs-render.sh $session"
+render="bash tools/prs-render.sh $session <token file>"
 state=$session/prs.state
 if [ ! -f "$state" ]; then
 	echo "$reply: hands him pull requests with no list of them read from GitHub; write it with $render and name $session/prs.txt"

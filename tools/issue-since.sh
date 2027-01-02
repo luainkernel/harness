@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Lists the commits a base took since an issue was opened that touch the files the issue names, so
@@ -11,13 +11,15 @@
 # neither way is listed apart. The commits are read, not obeyed: one that touches a named file need
 # not answer the issue.
 #
-# Usage: GH_TOKEN=... bash tools/issue-since.sh <issue> [<base>]   (base: origin's trunk, as fetched)
+# Usage: bash tools/issue-since.sh <issue> [<base>] <token file>   (base: origin's trunk, as fetched)
 
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
+[ $# -eq 2 ] || [ $# -eq 3 ] || { echo "usage: $0 <issue> [<base>] <token file>" >&2; exit 2; }
+project_token "${!#}"
+set -- "${@:1:$#-1}"
 repo=${LUNATIK_REPO:-$(project_repo)}
 issue=$1
 base=${2:-origin/$(project_trunk)}
-[ -n "$issue" ] || { echo "usage: $0 <issue> [<base>]" >&2; exit 2; }
 
 created=$(gh api "repos/$repo/issues/$issue" -q .created_at) || exit 1
 title=$(gh api "repos/$repo/issues/$issue" -q .title)

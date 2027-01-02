@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # run in repo/ of the directory release.fixture.sh writes
 # cwd: repo
@@ -11,6 +11,7 @@
 # agent-review status is success
 # env: EXPECT=release: v1.2.3 may be cut on 1111
 silent	gate v1.2.3 1111
+silent	gate v1.2.3 1111 /dev/null
 # env: EXPECT=release: v1.2.3 may be cut on 2222
 silent	gate v1.2.3 2222
 # a version of another form
@@ -82,6 +83,11 @@ status 1	gate v1.2.3 cccc
 # env: RELEASED=v0.1.0
 # env: EXPECT={"repository":"example/harness","previous":"v0.1.0","mount":"v0.2.0","contributors":[{"name":"B","login":"b"},{"name":"C","login":null},{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
 silent	facts two
+# the file a person names holds the token of gh, and one that cannot be read refuses
+silent	facts two /dev/null
+# env: BASH_ENV=
+status 2	facts two no-cred
+# env: BASH_ENV=../lines.sh
 # a first release
 # env: RELEASED=
 # env: EXPECT={"repository":"example/harness","previous":"","mount":"v0.1.0","contributors":[{"name":"A","login":"a"}],"known_issues":[{"number":7,"title":"a $(id) `b`"}]}
@@ -132,12 +138,12 @@ silent	notes v1.2.3 2d1a8ced0956 ../first.json
 # env: EXPECT=release: nothing is no commit
 status 1	notes v1.2.3 nothing ../later.json
 # no command, one with an argument missing or past it, and one that does not exist
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit> [<token file>]\n       bash tools/release.sh next <version> <commit> [<token file>]\n       bash tools/release.sh facts <commit> [<token file>]\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit> [<token file>]\n       bash tools/release.sh next <version> <commit> [<token file>]\n       bash tools/release.sh facts <commit> [<token file>]\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2	gate v1.2.3
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
-status 2	facts two two
-# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit>\n       bash tools/release.sh next <version> <commit>\n       bash tools/release.sh facts <commit>\n       bash tools/release.sh notes <version> <commit> <facts file>
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit> [<token file>]\n       bash tools/release.sh next <version> <commit> [<token file>]\n       bash tools/release.sh facts <commit> [<token file>]\n       bash tools/release.sh notes <version> <commit> <facts file>
+status 2	facts two two two
+# env: EXPECT=Usage: bash tools/release.sh gate <version> <commit> [<token file>]\n       bash tools/release.sh next <version> <commit> [<token file>]\n       bash tools/release.sh facts <commit> [<token file>]\n       bash tools/release.sh notes <version> <commit> <facts file>
 status 2	refuse x
 

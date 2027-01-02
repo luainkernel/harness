@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Prints, for each repository, the branches a merge left on GitHub. A branch
@@ -14,14 +14,18 @@
 # script exits 1. Where several closed pull requests had the tip as their head, the newest one the route takes
 # is named, even where a later one does not qualify.
 #
-# Usage: bash tools/stale-branches.sh <owner>/<repo>...
+# Usage: bash tools/stale-branches.sh <owner>/<repo>... <token file>
+
+. "$(dirname "$(readlink -f "$0")")/checks/project.sh"
 
 usage() {
-	echo "usage: $0 <owner>/<repo>..." >&2
+	echo "usage: $0 <owner>/<repo>... <token file>" >&2
 	exit 2
 }
 
-[ $# -gt 0 ] || usage
+[ $# -gt 1 ] || usage
+project_token "${!#}"
+set -- "${@:1:$#-1}"
 for repo; do
 	[[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || usage
 done

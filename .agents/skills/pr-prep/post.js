@@ -79,7 +79,7 @@ A text goes from a file, the write's or one you write with your Write tool under
 that posts it, since a guard reads the file as that command starts. Spell each
 endpoint, path and label out in the command, with no shell variable: a guard reads it before the shell runs it.
 - label: add \`label\` to \`issue\`; a \`complexity:\` one with
-  \`bash ${HARNESS}tools/complexity.sh --set <issue> ${a.github}\`, which replaces the one it carries;
+  \`bash ${HARNESS}tools/complexity.sh --set <issue> ${a.github} <token file>\`, which replaces the one it carries;
 - comment: \`text\`, unchanged, as a comment on \`issue\`;
 - append: \`file\` as a comment on \`issue\`, which then keeps one severity label, the higher of its own and
   \`severity: <severity>\`;

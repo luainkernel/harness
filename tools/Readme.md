@@ -2,6 +2,8 @@
 
 Each GitHub tool here reads the repository the checkout's `origin` names, and `issues.sh`,
 `issue-since.sh`, `issue-packet.sh` and `pr-status.sh` another one `LUNATIK_REPO` names.
+A command below that ends with `<token file>` takes there the file that holds the token of `gh`.
+`/dev/null` there leaves `gh` its own login.
 
 ## ci-wait.sh
 
@@ -65,8 +67,8 @@ where the pull request carries that one alone, and exits 1 where GitHub does not
 read back are not that one alone.
 
 ```sh
-GH_TOKEN=... bash tools/complexity.sh 2340          # complexity: medium
-GH_TOKEN=... bash tools/complexity.sh --set 2340    # complexity: medium, replacing complexity: small
+bash tools/complexity.sh 2340 <token file>          # complexity: medium
+bash tools/complexity.sh --set 2340 <token file>    # complexity: medium, replacing complexity: small
 ```
 
 ## issues.sh
@@ -77,8 +79,8 @@ it. It flags an open issue a merged pull request names, and a merged pull reques
 in the words `pr-body.sh` reads that closes none.
 
 ```sh
-GH_TOKEN=... bash tools/issues.sh 657     # the fsnotify epic and its phases
-GH_TOKEN=... bash tools/issues.sh 1001    # one issue and the pull requests that name it
+bash tools/issues.sh 657 <token file>     # the fsnotify epic and its phases
+bash tools/issues.sh 1001 <token file>    # one issue and the pull requests that name it
 ```
 
 ## issue-packet.sh
@@ -89,7 +91,7 @@ the base defines it, and the case files, under a `tests/` or a `cases/` director
 The implement-issue workflow writes it into the run's scratch directory for both agents.
 
 ```sh
-GH_TOKEN=... bash tools/issue-packet.sh 1895 origin/master    # lib/luaset.c whole, and the luaebpf case that names it
+bash tools/issue-packet.sh 1895 origin/master <token file>    # lib/luaset.c whole, and the luaebpf case that names it
 ```
 
 ## issue-since.sh
@@ -99,7 +101,7 @@ issue the tree answered after it was filed is read as answered before an agent i
 implement-issue skill runs it before each launch; the commits are read, not obeyed.
 
 ```sh
-GH_TOKEN=... bash tools/issue-since.sh 2131    # names 097d27e13, which added the case the issue asks for
+bash tools/issue-since.sh 2131 <token file>    # names 097d27e13, which added the case the issue asks for
 ```
 
 ## mounts.sh
@@ -148,9 +150,9 @@ CI, a skipped job aside, with no fixup pending, mergeable, on the default branch
 not on hold.
 
 ```sh
-GH_TOKEN=... bash tools/pr-status.sh            # every open pull request
-GH_TOKEN=... bash tools/pr-status.sh --ready    # what a maintainer can pick up
-GH_TOKEN=... bash tools/pr-status.sh 814 822    # these ones
+bash tools/pr-status.sh <token file>            # every open pull request
+bash tools/pr-status.sh --ready <token file>    # what a maintainer can pick up
+bash tools/pr-status.sh 814 822 <token file>    # these ones
 ```
 
 ## prs-render.sh
@@ -163,7 +165,7 @@ a title and what he should know. A run prints on stderr each open pull request o
 `tools/checks/prs-render-cases.sh` holds what it prints and writes to the file it was proved on.
 
 ```sh
-GH_TOKEN=... bash tools/prs-render.sh /tmp/session-harness    # writes /tmp/session-harness/prs.txt
+bash tools/prs-render.sh /tmp/session-harness <token file>    # writes /tmp/session-harness/prs.txt
 ```
 
 ## release.sh
@@ -179,7 +181,7 @@ Its header says what each reads and refuses.
 ```sh
 bash tools/release.sh gate v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c
 # release: v0.2.36 may be cut on 3f51849abd9c44126363734d26b5b1f965962a1c
-bash tools/release.sh facts 3f51849abd9c44126363734d26b5b1f965962a1c > facts.json
+bash tools/release.sh facts 3f51849abd9c44126363734d26b5b1f965962a1c <token file> > facts.json    # or no file, where gh has its login
 bash tools/release.sh notes v0.2.36 3f51849abd9c44126363734d26b5b1f965962a1c facts.json    # needs git-cliff on the PATH
 ```
 
@@ -225,8 +227,8 @@ patch is the same, the local branches that keep a commit the pushes drop and the
 make. A conflict stops it and the next run goes on from it. Its header says what it reads and refuses.
 
 ```sh
-bash tools/restack.sh luainkernel/lunatik 2906
-bash tools/restack.sh luainkernel/lunatik 2906 2906=<old head>    # where it cannot read one
+bash tools/restack.sh luainkernel/lunatik 2906 <token file>
+bash tools/restack.sh luainkernel/lunatik 2906 2906=<old head> <token file>    # where it cannot read one
 ```
 
 ## retry.sh
@@ -266,7 +268,7 @@ closed pull request another account opened and one whose name the route does not
 the head or base of an open pull request are left out. Its header says what it reads.
 
 ```sh
-bash tools/stale-branches.sh luainkernel/lunatik luainkernel/luaebpf
+bash tools/stale-branches.sh luainkernel/lunatik luainkernel/luaebpf <token file>
 # luainkernel/lunatik add_mac_getter: #388 merged
 # luainkernel/lunatik claude_alloc_order: kept, pushed past the head of #825
 ```
@@ -301,11 +303,11 @@ Gathers what the reader of a decision reads before the decision reaches the main
 `decisions-items.txt` as it stands and what GitHub says of it, in `read/` under the session's directory, and
 prints the launch of `decision-read.js`, which runs one `harness-decision-reader` agent a decision. It writes
 no packet of a decision that is not due one: a decision is read once, and once more only where its question,
-its options or an `over` line changed. The script
-runs `gh`, so it wants the session's token; the header of `decision-read.sh` says what it reads of the answer.
+its options or an `over` line changed. The header
+of `decision-read.sh` says how the reader's answer is read.
 
 ```sh
-GH_TOKEN=... bash tools/decision-packet.sh /tmp/session-harness D19 ~/lunatik    # prints the Workflow launch
+bash tools/decision-packet.sh /tmp/session-harness D19 ~/lunatik <token file>    # prints the Workflow launch
 ```
 
 ## usage.sh

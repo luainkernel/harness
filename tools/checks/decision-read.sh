@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Whether a reader with none of the session's history, the harness-decision-reader agent, tried to refute
@@ -163,7 +163,7 @@ for id; do
 	read:unread | read:changed)
 		why="no reader has read this decision"
 		[ $state = unread ] || why="its question, its options or an \`over\` line changed after its read, so it is read once more"
-		echo "$id: $why: run bash $tools/decision-packet.sh ${items%/*} $id <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once"
+		echo "$id: $why: run bash $tools/decision-packet.sh ${items%/*} $id <the checkout it is about> <token file>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once"
 		status=1
 		;;
 	read:refuted)

@@ -12,7 +12,7 @@ stay in `CONVENTIONS.md`.
 * No session link and no assistant footer in a commit or a pull request beyond the `Co-Authored-By`
   trailer; one that slipped in is removed with a reword. A project whose `replaces` key names `footer`
   keeps the footer its tool writes in a body.
-* A pull request carries the `complexity:` label `bash tools/complexity.sh --set <N>` writes, `small`,
+* A pull request carries the `complexity:` label `bash tools/complexity.sh --set <N> <token file>` writes, `small`,
   `medium` or `large` by the lines it adds: the maintainer picks what he reviews by that label, the
   small first. An implement-issue run returns it among its writes, one opened otherwise takes it as it opens,
   and one a push moves past its tier, a review's fixups among them, takes the new one in place of the old.

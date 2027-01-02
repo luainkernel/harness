@@ -18,7 +18,7 @@ scratch=$(mktemp -d) || exit 1
 trap 'rm -rf "$scratch"' EXIT
 export TZ=UTC GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 # shellcheck disable=SC2046 # a hook exports GIT_DIR, which the scratch checkout must not read
-unset HARNESS_LANG LUNATIK_REPO $(git rev-parse --local-env-vars)
+unset HARNESS_LANG LUNATIK_REPO GH_TOKEN $(git rev-parse --local-env-vars)
 
 # the checkout the render runs from, a copy of the scripts it is made of
 top=$scratch/one
@@ -28,9 +28,13 @@ cp "$dir/../prs-render.sh" "$dir/../pr-status.sh" "$top/tools/"
 printf '%s\n' 'repos=example/two owner' projects=absent > "$top/.agents/harness.conf"
 git -C "$top" init -q && git -C "$top" remote add origin https://github.com/example/one.git || exit 1
 
-# gh api <endpoint>, answered from the file of that name, through the filter -q gives
+# the file that holds the token of gh, which each script takes as its last argument
+echo cases > "$scratch/cred"
+
+# gh api <endpoint>, answered from the file of that name, through the filter -q gives, only where GH_TOKEN is what cred holds
 cat > "$scratch/bin/gh" << 'GH'
 #!/bin/bash
+[ "$GH_TOKEN" = cases ] || exit 1
 shift
 filter=. endpoint=
 while [ $# -gt 0 ]; do
@@ -121,7 +125,7 @@ ITEMS
 # what a run prints and its exit, and the files it leaves where <label> is empty; a <label> names a run that writes none
 run() {
 	echo "\$ ${HARNESS_LANG:+HARNESS_LANG=$HARNESS_LANG }prs-render.sh $1"
-	bash "$top/tools/prs-render.sh" "$scratch/session" 2>&1
+	bash "$top/tools/prs-render.sh" "$scratch/session" "$scratch/cred" 2>&1
 	echo "exit $?"
 	[ "$1" = "" ] || return 0
 	cat "$scratch/session/prs.txt"
@@ -132,7 +136,7 @@ run() {
 	run ""
 	# what pr-status.sh --ready keeps of the same GitHub, the rule the list reads by
 	echo '$ pr-status.sh --ready 1 2 3 4 5 6 7'
-	LUNATIK_REPO=example/one bash "$top/tools/pr-status.sh" --ready 1 2 3 4 5 6 7
+	LUNATIK_REPO=example/one bash "$top/tools/pr-status.sh" --ready 1 2 3 4 5 6 7 "$scratch/cred"
 	cp "$scratch/session/prs.txt" "$scratch/kept"
 	sed -i '/^example.one#1 /a\  vai ser fechada: não precisa ler' "$scratch/session/prs-items.txt"
 	run unread

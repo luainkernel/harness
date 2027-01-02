@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names each fixup a review's body links that changes a line of the pull request's diff and that none
@@ -15,7 +15,8 @@
 # patch for, and one whose fixup changes no line of the diff stays in the body. A comment posted before the review
 # is not read, so the body drops the link that comment carries. review-post-guard.sh runs it over a review as it
 # is submitted, and not over a PUT of a posted review's body, which takes no comment.
-# Usage: GH_TOKEN=... bash tools/checks/unanchored.sh <owner/name> <number> <commit or ""> <file>...
+# Usage: bash tools/checks/unanchored.sh <owner/name> <number> <commit or ""> <file>..., as review-post-guard.sh
+# runs it, with the token of the call it judges in its environment.
 # Prints <path>:<line>: <URL> for each, the first such line, and exits 1; exits 2 when what a link
 # changes cannot be read.
 

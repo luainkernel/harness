@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Names each comment a person left on a pull request that no reply of the session answers: an inline
@@ -9,13 +9,15 @@
 # session posts from the maintainer's account, so its own posts are told from his by the note each one
 # opens with, "This comment was written by an LLM". An answer given in the session's chat is one the
 # pull request does not carry.
-# Usage: GH_TOKEN=... bash tools/checks/unanswered.sh <number>   (of the repository origin names)
+# Usage: bash tools/checks/unanswered.sh <number> <token file>   (of the repository origin names)
 # Prints each unanswered comment as <url>: <its first line>; exits 1 when there are any, 2 when GitHub
 # could not be read.
 
 . "$(dirname "$(readlink -f "$0")")/project.sh"
 repo=$(project_repo)
-pr=${1:?usage: unanswered.sh <number>}
+[ $# -eq 2 ] || { echo "usage: $0 <number> <token file>" >&2; exit 2; }
+project_token "$2"
+pr=$1
 set -o pipefail
 
 inline=$(gh api --paginate "repos/$repo/pulls/$pr/comments?per_page=100" | jq -s add) || exit 2

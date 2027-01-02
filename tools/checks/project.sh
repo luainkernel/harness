@@ -181,6 +181,14 @@ gitmodules_path() {
 	[ -n "$name" ] && git config "$@" "$name.path"
 }
 
+# exports as GH_TOKEN the token of gh that the file <path> holds, which a script takes as its last argument;
+# /dev/null leaves gh its own login. Exits 2 where
+# the file cannot be read
+project_token() {
+	GH_TOKEN=$(cat -- "$1" 2> /dev/null) || { echo "$0: cannot read the token file $1, its last argument" >&2; exit 2; }
+	export GH_TOKEN
+}
+
 # the checkout of the harness this file is in, through any link to it
 harness_root() {
 	(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)

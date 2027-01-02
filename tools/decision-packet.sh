@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # What the reader of a decision reads, gathered once by the machine, so its search costs it no token and
@@ -15,16 +15,22 @@
 # the reader over them. Exits 1, writing nothing of a decision, where GitHub does not answer: what was not
 # searched is not said to be; and where no read of it is due (decision-read.sh).
 #
-# Usage: GH_TOKEN=... bash tools/decision-packet.sh <directory> <ID>[,<ID>...] [<checkout>...]   (default: this one)
+# Usage: bash tools/decision-packet.sh <directory> <ID>[,<ID>...] [<checkout>...] <token file>   (default checkout: this one)
 
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
 . "$(dirname "$(readlink -f "$0")")/checks/reader-runs.sh"
 
+usage() {
+	echo "usage: $0 <directory of the session, which holds decisions-items.txt> <ID>[,<ID>...] [<checkout>...] <token file>" >&2
+	exit 2
+}
+[ $# -ge 3 ] || usage
+project_token "${!#}"
+set -- "${@:1:$#-1}"
 tools=$(dirname "$(readlink -f "$0")")
 dir=${1%/}
 ids=${2//,/ }
-[ -n "$ids" ] && [ -f "$dir/decisions-items.txt" ] ||
-	{ echo "usage: $0 <directory of the session, which holds decisions-items.txt> <ID>[,<ID>...] [<checkout>...]" >&2; exit 2; }
+[ -n "$ids" ] && [ -f "$dir/decisions-items.txt" ] || usage
 shift 2
 [ $# -gt 0 ] || set -- .
 

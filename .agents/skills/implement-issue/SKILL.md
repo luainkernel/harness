@@ -18,7 +18,7 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
 - The hand-back of the pull request carries the implementer's `smallest` and `fit`, with the reviewer's
   reading of the fit. What belongs to the machine, a credential or how it gets root, stays in its
   CLAUDE.local.md, and `machine-leak.sh` keeps it out of the tree.
-- Before a launch the session runs `tools/issue-since.sh <N>`, which lists the commits master took since the
+- Before a launch the session runs `tools/issue-since.sh <N> <token file>`, which lists the commits master took since the
   issue was opened that touch the files it names, and reads them against the issue. An issue a commit already
   answers closes with that commit named, and no agent is launched on it; one a workflow filed that a
   groomer's `decline` shows answered, or its premise false, closes the same way, with the trace as its
@@ -194,7 +194,7 @@ decides the code every later run writes. A finding a review leaves is filed, not
 The session that works on the harness is the one named `harness`, by its `--name` or its `/rename`. That name
 is the whole register, read with `ListAgents`: a session shown `offline`, or not shown, is not registered. It
 triages the issues a message hands it (`tools/checks/findings.sh`) and, as it takes up that work and before
-each next item of its queue, those `bash tools/checks/findings.sh --untriaged` lists, which hold what no
+each next item of its queue, those `bash tools/checks/findings.sh --untriaged <token file>` lists, which hold what no
 session sent and no message delivered. Each outcome goes on its issue, so that none is triaged again: queued,
 the label `triaged` and a comment with its place; left in the backlog, the label alone; closed, a comment with
 its reason. Nothing it writes on an issue names a private repository or the session of one.

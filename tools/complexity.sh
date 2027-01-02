@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Prints the complexity label a pull request carries, read from the lines it adds as GitHub counts
@@ -13,12 +13,14 @@
 # one carried. It exits 1 where GitHub does not answer a read, nothing written where that read comes
 # before the write, and where the labels read back are not that one alone.
 #
-# Usage: GH_TOKEN=... bash tools/complexity.sh [--set] <number> [<owner>/<repo>]   (by default, the one origin names)
+# Usage: bash tools/complexity.sh [--set] <number> [<owner>/<repo>] <token file>   (by default, the repository origin names)
 
 write=
 [ "$1" != --set ] || { write=1; shift; }
-[ $# -eq 1 ] || [ $# -eq 2 ] || { echo "usage: $0 [--set] <number> [<owner>/<repo>]" >&2; exit 2; }
+[ $# -eq 2 ] || [ $# -eq 3 ] || { echo "usage: $0 [--set] <number> [<owner>/<repo>] <token file>" >&2; exit 2; }
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
+project_token "${!#}"
+set -- "${@:1:$#-1}"
 die() { echo "complexity: $1" >&2; exit 1; }
 
 repo=${2:-$(project_repo)}

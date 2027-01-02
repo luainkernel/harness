@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Reports the state of the open pull requests, so a claim about them is read
@@ -24,9 +24,12 @@
 # from being ready, a word each, for tools/prs-render.sh, and exits 1 where GitHub
 # refuses one of its reads.
 #
-# Usage: GH_TOKEN=... bash tools/pr-status.sh [--ready | --json] [<number>...]
+# Usage: bash tools/pr-status.sh [--ready | --json] [<number>...] <token file>
 
 . "$(dirname "$(readlink -f "$0")")/checks/project.sh"
+[ $# -gt 0 ] || { echo "usage: $0 [--ready | --json] [<number>...] <token file>" >&2; exit 2; }
+project_token "${!#}"
+set -- "${@:1:$#-1}"
 repo=${LUNATIK_REPO:-$(project_repo)}
 fmt='%-6s %-26s %-24s %-5s %-7s %-11s %-9s %s\n'
 

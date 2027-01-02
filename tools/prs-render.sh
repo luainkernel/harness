@@ -5,7 +5,7 @@
 #
 # Writes the list of the session's pull requests that wait on the maintainer, prs.txt in its directory, from
 # what GitHub answers at each run, so a merge or a push asks for a run and no edit. It reads the open pull
-# requests the account of GH_TOKEN has in the checkout's repository, the harness's, those of a workspace's
+# requests the account of the token has in the checkout's repository, the harness's, those of a workspace's
 # projects and those the repos key of .agents/harness.conf names (tools/checks/project.sh), an owner alone
 # there aside, their state by tools/pr-status.sh, whose --ready rule says which can be read.
 # <directory>/prs-items.txt names the session's, and the list holds no other: for each, in the order the
@@ -20,14 +20,15 @@
 # for each pull request, which tools/checks/prs-reply.sh reads, and prs.sum, which
 # tools/checks/session-files.sh reads to name a list written by hand. Exits 1 and writes nothing where GitHub
 # does not answer, a line of the items is no item's or the note of one to read now says not to read it; exits
-# 2 without <directory>.
+# 2 without <directory> and <token file>, the file that holds the token of gh.
 #
-# Usage: GH_TOKEN=... bash tools/prs-render.sh <directory>
+# Usage: bash tools/prs-render.sh <directory> <token file>
 
-dir=${1%/}
-[ -n "$dir" ] && [ -d "$dir" ] || { echo "usage: $0 <directory of the session>" >&2; exit 2; }
+dir=${1%/} token=${2-}
+[ $# -eq 2 ] && [ -n "$dir" ] && [ -d "$dir" ] || { echo "usage: $0 <directory of the session> <token file>" >&2; exit 2; }
 tools=$(dirname "$(readlink -f "$0")")
 . "$tools/checks/project.sh"
+project_token "$token"
 items=$dir/prs-items.txt
 [ -f "$items" ] || echo '# <owner>/<repo>#<N> <title, in the maintainer'\''s language>, and indented under it what he should know' > "$items"
 
@@ -48,7 +49,7 @@ login=$(gh api user -q .login) && [ -n "$login" ] || die "GitHub does not say wh
 for repo in $repos; do
 	open=$(gh api "repos/$repo/pulls?state=open&per_page=100" --paginate) || die "GitHub does not list the pull requests of $repo"
 	mine=$(jq -r --arg me "$login" '.[] | select(.user.login == $me) | .number' <<< "$open" | sort -n)
-	[ -z "$mine" ] || LUNATIK_REPO=$repo bash "$tools/pr-status.sh" --json $mine >> "$tmp/mine" ||
+	[ -z "$mine" ] || LUNATIK_REPO=$repo bash "$tools/pr-status.sh" --json $mine "$token" >> "$tmp/mine" ||
 		die "GitHub does not answer for a pull request of $repo"
 done
 

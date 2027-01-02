@@ -1207,13 +1207,13 @@ over C: a reply with no decision opens no file.
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: no reader has read this decision: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
+<session>/decisions-items.txt:1: D20: no reader has read this decision: run bash <packet> <session> D20 <the checkout it is about> <token file>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
 exit 1
 $ decisions-render.sh <session>, in a session
 exit 0
 1
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: its question, its options or an `over` line changed after its read, so it is read once more: run bash <packet> <session> D20 <the checkout it is about>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
+<session>/decisions-items.txt:1: D20: its question, its options or an `over` line changed after its read, so it is read once more: run bash <packet> <session> D20 <the checkout it is about> <token file>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
 exit 1
 $ decisions-render.sh <session>, in a session
 <session>/decisions-items.txt:1: D20: the reader refutes it:
