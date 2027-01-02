@@ -37,7 +37,8 @@ On top of it:
   It has a reader with none of the change's history read a pull request's title and body, and an issue's body
   where `issues` names a file, before it posts them. Its `writes` holds what did not land, with why, and the
   session passes those alone again. The hand-back carries the reader's restatement, in `read`, and the branch
-  takes each rewrite `unclear` returns, an empty one removing the comment.
+  takes each rewrite `unclear` returns, an empty one removing the comment, and writes a `refused` one again from
+  the test.
 
   This launch and the next name the kind of the change in `kind`, a row of the table of the implement-issue skill,
   and `reason` where the review of that row runs on opus; the body of an issue takes neither.
@@ -54,7 +55,7 @@ On top of it:
   Post `read.file` once `read.passed`, under the title `read.title` holds; the hand-back carries the
   reader's restatement of the title and of the body.
 
-  The branch takes each rewrite the run's `unclear` returns, an empty one removing the comment, before it is pushed.
+  Before it is pushed, the branch takes what the run's `unclear` returns, as above.
 
   `rules`, a list of absolute paths, names the files of rules the reader reads beside `body.md`, as a
   layer's own, and a rule of theirs fails a title or a body as one of the skill does.
