@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 
@@ -60,7 +60,13 @@ runs:
     # each command guard read again against the cases it was proved on, its own change or one beneath it
     if: inputs.cases == 'true'
     shell: bash
-    run: bash "$GITHUB_ACTION_PATH/../../../tools/checks/cases.sh"
+    run: |
+      # the image's package lists may name a version the mirrors no longer hold
+      bash "$GITHUB_ACTION_PATH/../../../tools/retry.sh" 5 90 sudo apt-get update -q
+      bash "$GITHUB_ACTION_PATH/../../../tools/retry.sh" 5 90 sudo apt-get install -yq bubblewrap
+      # a hosted runner refuses bubblewrap the user namespace it needs; a machine of the project's own keeps its setting
+      [ "$RUNNER_ENVIRONMENT" != github-hosted ] || sudo sysctl -e -q -w kernel.apparmor_restrict_unprivileged_userns=0
+      bash "$GITHUB_ACTION_PATH/../../../tools/checks/cases.sh"
   - name: Advisory checks
     # heuristics that nudge a review; they annotate the run and do not fail it
     if: github.event_name == 'pull_request'

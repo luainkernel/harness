@@ -401,10 +401,10 @@ and one that fails prints what failed and no such line; a tree with something un
 that runs every case took from 15 minutes to an hour on a machine of six processors that
 other sessions load, as its load went. No merge asks for it where the `Checks` workflow runs.
 
-Of what the workflow runs it leaves out the install of `gawk` and `jq`, which the machine carries; the leak gate's
-own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a pending fixup, since
-`merge-guard.sh` refuses the merge of one; and `advisory.sh`, whose annotations fail nothing and which a review's
-packet carries.
+Of what the workflow runs it leaves out the install of `gawk`, `jq` and `bubblewrap`, which the machine
+carries; the leak gate's own step, since `pre-commit` runs `machine-leak.sh` over the same files; the warning of a
+pending fixup, since `merge-guard.sh` refuses the merge of one; and `advisory.sh`, whose annotations fail nothing
+and which a review's packet carries.
 
 ## The Checks workflow
 
@@ -414,7 +414,9 @@ installs `gawk` and `jq`, stages a pull request's diff and runs `machine-leak.sh
 files of a push, then the project's own `tools/checks/pre-commit` where it keeps one and the mount's where
 it keeps none, `fixups.sh`, `wired.sh`, `cases.sh` and `advisory.sh`, each from the mount the action sits in,
 so a step the harness adds reaches a project with the bump of the mount, as a hook does through
-`tools/settings.sh` (luainkernel/harness#550). A project's workflow checks itself out with its submodules,
+`tools/settings.sh`. Before the cases it installs `bubblewrap`, and on a GitHub-hosted
+runner lifts AppArmor's restriction on unprivileged user namespaces for the rest of the job. A project's workflow
+checks itself out with its submodules,
 since nothing of the mount exists before that step, installs what its own checks need and calls
 `uses: ./<mount>/.github/actions/checks`, a path of its checkout, which keeps the one pin the bump of the mount
 moves where a reusable workflow, `luainkernel/harness/...@<tag>`, would add a second; the steps that are the

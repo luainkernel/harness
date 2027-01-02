@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 
@@ -42,7 +42,9 @@ jobs:
       # git as checks.yml installs it, the least one the harness runs on
       run: |
         bash tools/retry.sh 5 90 sudo apt-get update -q
-        bash tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades gawk jq 'git=1:2.43.*' 'git-man=1:2.43.*'
+        bash tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades gawk jq bubblewrap 'git=1:2.43.*' 'git-man=1:2.43.*'
+        # the runner refuses bubblewrap the user namespace it needs
+        sudo sysctl -e -q -w kernel.apparmor_restrict_unprivileged_userns=0
     - name: Guard cases
       run: bash tools/checks/cases.sh
     - name: Reader tests
@@ -70,7 +72,9 @@ jobs:
       # git as checks.yml installs it, the least one the harness runs on
       run: |
         bash project/harness/tools/retry.sh 5 90 sudo apt-get update -q
-        bash project/harness/tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades gawk jq 'git=1:2.43.*' 'git-man=1:2.43.*'
+        bash project/harness/tools/retry.sh 5 90 sudo apt-get install -yq --allow-downgrades gawk jq bubblewrap 'git=1:2.43.*' 'git-man=1:2.43.*'
+        # the runner refuses bubblewrap the user namespace it needs
+        sudo sysctl -e -q -w kernel.apparmor_restrict_unprivileged_userns=0
     - name: Mount the harness
       # the checkout is the submodule as it stands, so nothing is fetched
       run: |
