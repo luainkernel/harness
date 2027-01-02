@@ -14,7 +14,7 @@
 
 root="$(dirname "$0")/../.."
 rules='AGENTS.md|**Verify, do not assume.**
-AGENTS.md|* A step the session can take it takes.
+AGENTS.md|* A step the session can take it takes, and a write to GitHub is one
 AGENTS.md|* A fact the maintainer states is taken as given
 AGENTS.md|* A call the conventions here already settle is made, not escalated
 AGENTS.md|* "The tree does it" is a fact about the tree, not a reason.
