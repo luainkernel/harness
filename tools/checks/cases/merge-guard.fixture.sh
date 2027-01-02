@@ -906,6 +906,13 @@ reads 606 0 false false "$text"
 pull 588
 typed 588 'pode integrar a 588' s588
 reads 588 1 false false 'pode integrar a 588'
+# ordered after a change while stacked on parent, and pushed with no change, #600
+pull 600 "a$(head_of 600 | cut -c 2-)"
+diffed p1 "a$(head_of 600 | cut -c 2-)" b
+diffed master "$(head_of 600)" $'b\n+the parent'
+answer 600 timeline '{"data": {"repository": {"pullRequest": {"timelineItems": {"nodes": [{"createdAt": "2026-12-22T00:00:00Z", "was": "parent"}]}}}}}'
+typed 600 'integre a 600 depois que o fixup subir' s600
+reads 600 0 true false 'integre a 600 depois que o fixup subir'
 
 cat > approvals/claude <<'STUB'
 #!/bin/bash

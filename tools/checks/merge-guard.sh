@@ -488,6 +488,9 @@ unapproved() {
 	approved=$(patch_of "$1" "$(head_at "$1" "${base:-$4}" "$at")" "$(head_at "$source" "$branch" "$at")") &&
 		now=$(patch_of "$1" "$4" "$3") || { echo "GitHub answers no patch of #$2 as it stood at $at"; return; }
 	if [[ $order == *" change"* ]]; then
+		# over $4, a head pushed while it was stacked reads the parent's commits as the change
+		[ "${base:-$4}" = "$4" ] ||
+			{ echo "he ordered #$2 merged after a change, at $at, while it was stacked on $base, so he approves it again once the change is in"; return; }
 		approved=$(first_change "$1" "$4" "$source" "$branch" "$at" "$approved") ||
 			{ echo "he ordered #$2 merged after a change, at $at, and GitHub shows no push since that changes a line its patch adds or removes"; return; }
 	fi

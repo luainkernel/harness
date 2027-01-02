@@ -786,6 +786,9 @@ block	gh api -X PUT repos/example/approved/pulls/597/merge -f merge_method=rebas
 block	gh api -X PUT repos/example/approved/pulls/589/merge -f merge_method=rebase -f sha=5895895895895895895895895895895895895895
 # env: NEEDLE=is of example/twin#587
 block	gh api -X PUT repos/example/approved/pulls/587/merge -f merge_method=rebase -f sha=5875875875875875875875875875875875875875
+# typed while stacked, where over master the parent's commits would read as the change he waits for
+# env: NEEDLE=while it was stacked on parent
+block	gh api -X PUT repos/example/approved/pulls/600/merge -f merge_method=rebase -f sha=6006006006006006006006006006006006006006
 # an answer that names no message of those asked reads no order
 # env: NEEDLE=reads no order to merge #588
 block	gh api -X PUT repos/example/approved/pulls/588/merge -f merge_method=rebase -f sha=5885885885885885885885885885885885885885
