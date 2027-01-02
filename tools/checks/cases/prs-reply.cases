@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 # args
 # a reply that tells the maintainer to read a pull request the session's list has as not ready
@@ -44,7 +44,11 @@ silent	mention pushed.jsonl
 fails	now nolist.jsonl
 fails	namednone nolist.jsonl
 silent	mention nolist.jsonl
-# a session with no title, and a project that replaces the decision convention
+# a session with no title, and a project that replaces the decision or the merge convention
 silent	asked untitled.jsonl
 # cwd: replaced
 silent	../asked ../read.jsonl
+# cwd: merged
+silent	../asked ../read.jsonl
+silent	../now ../nolist.jsonl
+silent	../named ../pushed.jsonl
