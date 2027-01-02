@@ -1,11 +1,28 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sourced by the file checks that read a line's comment, whose awk program $comment_awk opens: comment(s)
 # is where the comment of a line of the awk variable lang, c, lua or sh, opens outside the strings that
 # open on the line, or 0 when it carries none. A string that spans lines is read line by line, as the
 # code it embeds.
+
+# <path>'s language as $comment_awk names it, or nothing; with no extension, by the file's <first line>
+comment_language() {
+	case ${1##*/} in
+		*.c | *.h | *.js | *.ts | *.go | *.rs | *.java | *.S | *.ld | *.dts | *.css) echo c ;;
+		*.lua | *.sql) echo lua ;;
+		*.sh | *.bash | *.py | *.awk | *.mk | *.yml | *.yaml | *.toml | *.conf | *.cfg | *.ini | *.cmake | *.service | \
+			Makefile | Kbuild | Kconfig | Dockerfile | .gitignore | .gitattributes) echo sh ;;
+		*.*) ;;
+		*)
+			case $2 in
+				'#!'*lua*) echo lua ;;
+				'#!'*node*) echo c ;;
+				'#!'*sh* | '#!'*python*) echo sh ;;
+			esac ;;
+	esac
+}
 
 comment_awk='
 function comment(s,    at, open, rest, n) {
