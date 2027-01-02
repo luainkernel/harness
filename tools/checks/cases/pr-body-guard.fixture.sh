@@ -7,7 +7,7 @@
 # luainkernel/lunatik and whose .agents/harness.conf names lib/ and common/ as what a script calls and
 # luainkernel/luaebpf and example/titled as other repositories that mount the harness: a binding and the
 # example that requires it on master, with the example's README starting it with spawn, a runner, and a
-# spec of autogen and an example that requires its table; a commit that changes the binding, which
+# spec of the generator and an example that requires its table; a commit that changes the binding, which
 # origin/fifo and the local branch local-base hold while the local branch fifo stays on master,
 # fifo-test, which changes only a test on top of it, spec, which changes the spec, and run and spawn,
 # which change the runner's function of that name; master is checked out, with the example's require
@@ -102,16 +102,16 @@ export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid
 export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid
 git init -q -b master . || exit 1
 git remote add origin https://github.com/luainkernel/lunatik.git
-mkdir -p .agents lib/lunatik examples/spyglass tests/fifo autogen
+mkdir -p .agents lib/lunatik examples/spyglass tests/fifo generator
 printf 'api=^(lib|common)/\nrepos=luainkernel/luaebpf example/titled example/once example/typed\n' > .agents/harness.conf
 printf 'LUNATIK_NEWLIB(fifo, luafifo, &luafifo_class, NULL);\n' > lib/luafifo.c
 printf 'local fifo = require("fifo")\n' > examples/spyglass/device.lua
 printf 'sudo lunatik spawn examples/spyglass/device\n' > examples/spyglass/README.md
 printf 'function runner.run() end\n\nfunction runner.spawn() end\n' > lib/lunatik/runner.lua
-printf 'return {\n\t{ header = "uapi/linux/foo.h", prefix = "FOO_", module = "foo" },\n}\n' > autogen/specs.lua
+printf 'return {\n\t{ header = "uapi/linux/foo.h", prefix = "FOO_", module = "foo" },\n}\n' > generator/specs.lua
 printf 'local foo = require("linux.foo")\n' > examples/gauge.lua
 printf 'run_test fifo/bounds\n' > tests/fifo/run.sh
-git add lib examples tests autogen && git commit -q -m binding || exit 1
+git add lib examples tests generator && git commit -q -m binding || exit 1
 git update-ref refs/remotes/origin/master master
 git branch fifo
 
@@ -123,7 +123,7 @@ printf 'run_test fifo/fallback\n' >> tests/fifo/run.sh
 git commit -q -am fallback || exit 1
 git branch fifo-test
 git checkout -q -b spec origin/master
-sed -i 's|linux/foo.h|linux/foo_defs.h|' autogen/specs.lua
+sed -i 's|linux/foo.h|linux/foo_defs.h|' generator/specs.lua
 git commit -q -am spec || exit 1
 for verb in run spawn; do
 	git checkout -q -b $verb origin/master
