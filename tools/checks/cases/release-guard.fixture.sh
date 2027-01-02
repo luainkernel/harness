@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Writes, in the empty directory <dir>, what release-guard.cases reads: the JSON files an --input names,
@@ -19,7 +19,12 @@
 # but eeee... carries the agent-review status. A repository declares no harness.conf on its default branch but
 # layer/harness, a gate and a suite, ungated/harness, a gate of none, unsuited/harness, a gate and a suite of none,
 # example/declares, judged=yes, example/undeclares, judged=no, and example/unread, whose lookup fails. A filter handed
-# to --jq runs over what it prints.
+# to --jq runs over what it prints. 22 and 23 are drafts as 1, tagged v0.2 and v0.1.2.3, and a PATCH of 1 of
+# example/other answers the release published. The AGENTS.md of example/other orders its releases, its newest
+# release was published on 2026-12-20, and claude/ holds a transcript with a message typed before that, one typed
+# after it and a suggestion accepted after it; each <name>.txt is the passage an order names: agents.txt,
+# typed.txt, stale.txt and suggested.txt the words of one of those, invented.txt of none and unnamed.txt a line of
+# the AGENTS.md that names no release. example/first has no release, and example/unlisted fails to list its own.
 #
 # Usage: bash tools/checks/cases/release-guard.fixture.sh <dir>
 
@@ -30,6 +35,23 @@ echo '{"tag_name": "v0.1.2", "draft": true}' > draft.json
 echo '{"tag_name": "v0.1.2"}' > nodraft.json
 echo '{"draft": false}' > publishing.json
 git init -q own && git -C own remote add origin https://github.com/luainkernel/harness.git
+# the passages an order names, and the messages of the maintainer's that hold them
+echo 'A release that a consumer needs is ordered: its session publishes it.' > agents.txt
+echo 'publish the release of other' > typed.txt
+echo 'publish the first release' > stale.txt
+echo 'shall I publish the release?' > suggested.txt
+echo 'publish any release you like' > invented.txt
+echo 'The suite runs on the cut.' > unnamed.txt
+said() {
+	jq -nc --arg at "$1" --arg text "$2" --arg source "$3" '{type: "user", entrypoint: "cli", isSidechain: false,
+		origin: {kind: "human"}, promptSource: $source, timestamp: $at, cwd: "/", message: {content: $text}}'
+}
+mkdir -p claude/projects/session
+{
+	said 2026-12-19T12:00:00.000Z 'publish the first release' typed
+	said 2026-12-21T12:00:00.000Z 'ok, publish the release of other' typed
+	said 2026-12-21T12:00:00.000Z 'shall I publish the release?' suggestion_accepted
+} > claude/projects/session/transcript.jsonl
 mkdir -p stub
 cat > stub/gh <<'STUB'
 #!/bin/sh
@@ -51,6 +73,15 @@ case "$*" in
 	*repos/example/undeclares/contents/.agents/harness.conf\ *) echo judged=no ;;
 	*repos/example/unread/contents/.agents/harness.conf\ *) echo 'gh: Server Error (HTTP 500)' >&2; exit 1 ;;
 	*/contents/.agents/harness.conf\ *) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
+	*repos/example/other/contents/AGENTS.md\ *)
+		printf '## Releases\n\nA release that a consumer needs is ordered: its\nsession publishes it.\nThe suite runs on the cut.\n' ;;
+	*'repos/example/other/releases?per_page=100'*)
+		echo '[{"published_at": null}, {"published_at": "2026-12-20T12:00:00Z"}]' | filtered "$@" ;;
+	*'repos/example/first/releases?per_page=100'*) echo '[]' | filtered "$@" ;;
+	"api -X PATCH repos/example/other/releases/1 "*)
+		echo '{"tag_name": "v0.1.2", "html_url": "https://github.com/example/other/releases/tag/v0.1.2"}' ;;
+	*/releases/22\ *) release true v0.2 1111111111111111111111111111111111111111 | filtered "$@" ;;
+	*/releases/23\ *) release true v0.1.2.3 1111111111111111111111111111111111111111 | filtered "$@" ;;
 	*/releases/1\ *) release true v0.1.2 1111111111111111111111111111111111111111 | filtered "$@" ;;
 	*/releases/2\ *) release true v0.1.3 1111111111111111111111111111111111111111 | filtered "$@" ;;
 	*/releases/3\ *) release false v0.1.2 1111111111111111111111111111111111111111 | filtered "$@" ;;

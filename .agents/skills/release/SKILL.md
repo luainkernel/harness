@@ -144,16 +144,15 @@ A draft rewritten after the cut or the notes moved is patched with the whole obj
 `tag_name` included. The script refuses the draft's tag, so edit `<notes>.json`, and read a moved cut's CI
 with `tools/ci-wait.sh`.
 
-The session publishes the draft once the suite and the CI on the cut passed. A project's release is published
-where the maintainer ordered it, by:
+The session publishes the draft once the suite and the CI on the cut passed, by the line below, where
+`<write.sh>` is the path of `tools/write.sh` the `permissions.allow` rule names:
 
-    RELEASE_OK=1 gh api -X PATCH repos/<owner>/<repo>/releases/<id> -f tag_name=<tag> -F draft=false -f make_latest=true
+    bash <write.sh> release-publish <owner>/<repo> <id> <tag> [<order file>] <file that holds the token>
 
-A release of a repository that declares `judged=yes` in its `.agents/harness.conf`, and is no harness, or of a
-harness whose Actions starts no job, is published by the line below, where `<write.sh>` is the path of
-`tools/write.sh` the `permissions.allow` rule names:
-
-    bash <write.sh> release-publish <owner>/<repo> <id> <tag> <file that holds the token>
+A project's release is published where the maintainer or the project's `AGENTS.md` orders it, and `<order file>`
+holds the passage that orders it, copied from the `AGENTS.md` of its default branch or from a message he typed
+since its newest release. A repository that declares `judged=yes` in its `.agents/harness.conf`, and is no
+harness, takes no order file, and neither does a harness whose Actions starts no job.
 
 Where a production instance runs the release's artifacts, the session reads from the instance itself the commit
 it runs and brings it level with the one the release pins, or opens its report with the gap.

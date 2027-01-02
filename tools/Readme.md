@@ -412,9 +412,9 @@ is refused.
 - `delete-branch` deletes a merged branch on GitHub, or the branch of a pull request the posting
   account opened and closed unmerged, and only where its tip is the head the pull request merged or
   closed with and no open pull request has it as its head or its base (the merged skill, section 4).
-- `release-publish` publishes a draft release of a judged repository, or of a harness whose Actions starts no
-  job, under its tag, made the latest, only where `checks/release-guard.sh` passes the write, and prints the tag
-  and the release's page (the release skill, step 5).
+- `release-publish` publishes a draft release of a judged repository, of another project that is ordered, or of
+  a harness whose Actions starts no job, under its tag, made the latest, only where `checks/release-guard.sh`
+  passes the write, and prints the tag and the release's page (the release skill, step 5).
 - `release-tag` creates the tag that publishes a harness's release, on a commit of master, only where
   the commit holds the Release workflow and `release.sh gate` passes it, and prints the gate's line and the ref
   (the release skill, "A release of a harness").

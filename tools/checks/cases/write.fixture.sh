@@ -27,7 +27,7 @@
 #
 # For agent-review it answers the lookup of the commit <sha> of example/review, that no pull request holds that commit,
 # the posting account and the write of the status, and builds under claude/ a run of one reviewer at high effort for
-# each commit write.cases names.
+# each commit write.cases names. For release-publish, releasing/ holds what release-guard.fixture.sh writes.
 #
 # Usage: bash tools/checks/cases/write.fixture.sh <dir>
 
@@ -209,4 +209,6 @@ else
 	trap 'exec >&3; ! grep -qF -- "$EXPECT" "$printed" || echo matched; rm -f "$printed"' EXIT
 fi
 PRINTED
+
+mkdir releasing && bash "$(dirname "$fixture")/release-guard.fixture.sh" releasing || exit 1
 
