@@ -11,10 +11,11 @@
 // Between them a reader with none of the change's history, the harness-body-reader agent, reads the title
 // and the body the run returns, and a writer rewrites the ones it fails on its problems before it reads
 // them again. With neither phase the reader also reads the body of an issue, args.issues naming the project's rules.
-// Another reader with none of that history reads each comment the change adds or rewrites, and each passage of a
-// README or of a page under doc/, where tools/checks/prose.sh finds one in what base...tip adds, which an agent
-// runs since this script reads no file; one it cannot follow is returned in unclear with its rewrite. Its cases
-// are .agents/agents/cases/comment-reader/, a file each, whose front matter gives the verdict expected for the
+// Another reader with none of that history holds each comment the change adds or rewrites to the test of
+// .agents/rules/comments.md, and reads each passage of a README or of a page under doc/, where
+// tools/checks/prose.sh finds one in what base...tip adds, which an agent runs since this script reads no file; a
+// comment that fails and a passage it cannot follow are returned in unclear with their rewrite. Its cases are
+// .agents/agents/cases/comment-reader/, a file each, whose front matter gives the verdict expected for the
 // comment or the passage it names; each runs as args.added, the text under it, with reviewer and build false and
 // kind tests, after a change to the reader's prompt.
 //
@@ -129,7 +130,7 @@
 // It returns each phase's answer and findings_left, every finding a phase leaves as an issue, with a title and
 // a body that can be filed as they stand, read, the reader's last answer, with the file that holds the body it
 // read, the title and the body it read and whether it passed, unclear, each comment or passage its reader did
-// not follow, or a row saying that nothing was read, defects, those handed that the reviewer did not find
+// not pass, or a row saying that nothing was read, defects, those handed that the reviewer did not find
 // unsafe, and unready, what the script refuses of the reviewer's answer, a line for each reason, on which
 // implement.js opens no pull request.
 
@@ -551,7 +552,8 @@ const FINDINGS = {
 // sed drops the removed lines: a text's old wording would tell the reader what the new one fails to say
 const TEXTS = (tip) => `
 You read what a change of ${github} adds or rewrites of comments in code and of documentation, knowing nothing of why
-it was made: read no issue, pull request, commit message or log. ${a.added ? `Its lines follow, each one it adds
+it was made: read no issue, pull request, commit message or log. Read \`${HARNESS}.agents/rules/comments.md\` first,
+whose test a comment is held to. ${a.added ? `Its lines follow, each one it adds
 opening with \`+\`:
 ${a.added}` : `Its lines are what \`git -C ${repo} diff -U20 ${a.base}...${tip} | sed '/^-/d'\` prints, each one it adds opening
 with \`+\`; run it a file at a time where it is long, and where a comment's code or a passage's page runs past a hunk,
@@ -559,20 +561,33 @@ read the file with \`git -C ${repo} show ${tip}:<file>\`.`}
 Answer for each comment in code that an added line adds or rewrites, a doc block as one, and for each passage of a
 README or of a page under doc/ that one adds or rewrites, a paragraph, a list item or a table as one. Read a comment as
 someone who has it and the code around it and nothing else, and a passage as the person its page is for, who has that
-page and nothing else: open no other file, branch or worktree and search for no name, since what a search tells you the
-text does not. Its says is what it tells you, and for a passage what it asks you to do, in your own words. It does not
-pass where you cannot say that without guessing; nor a comment where a word of it names nothing in that code, nor a
-passage that gives a reason and leaves what it asks of you to be inferred from it. What a passage could also cover or
-explain fails nothing. Its rewrite is then the text as it should stand, true to that code or page, or empty where the
-code says a comment already.
+page and nothing else: beside that rule, open no other file, branch or worktree and search for no name, since what a
+search tells you the text does not. Its says is what it tells you, and for a passage what it asks you to do, in your
+own words.
+A comment passes only by the test, a doc block and the head of a file by what the rule says of each. Ask what breaks
+without the line: it fails where a word of it does not say that, or names nothing in that code. Its step is then the step of the test it
+fails, and its rewrite is written again from the test and never patched: take out each word you cannot place before you
+put one in, never make it longer than the text, and leave it empty where the comment goes. At step 2, code is the code
+that says it.
+A passage does not pass where you cannot say what it asks without guessing, nor where it gives a reason and leaves what
+it asks of you to be inferred from it. What a passage could also cover or explain fails nothing. Its rewrite is then the
+text as it should stand, true to that page, and its step is 0.
 `
 
 const TEXTS_OUT = { type: 'object', properties: {
   texts: { type: 'array', items: { type: 'object', properties: {
     where: { type: 'string', description: 'file:line' }, text: { type: 'string' }, says: { type: 'string' },
     passes: { type: 'boolean' }, rewrite: { type: 'string' },
-  }, required: ['where', 'text', 'says', 'passes', 'rewrite'] } },
+    step: { type: 'integer', description: 'the step of the test of comments.md a comment fails, 0 for one that passes and for a passage' },
+    code: { type: 'string', description: 'at step 2, the code that says what the comment said' },
+  }, required: ['where', 'text', 'says', 'passes', 'rewrite', 'step'] } },
 }, required: ['texts'] }
+
+const PASSAGE = /(^|\/)(readme(\.[^/:]*)?|doc\/[^:]*\.md)(:|$)/i
+const size = (text) => (text.match(/[\p{L}\p{N}]/gu) || []).length
+// a comment's rewrite longer than the comment is refused, a passage's is not
+const held = ({ rewrite, ...t }) => !PASSAGE.test(t.where) && size(rewrite) > size(t.text)
+  ? { ...t, refused: true } : { ...t, rewrite }
 
 // the script reads no file, so an agent runs the program that says whether there is anything to read
 const PROSE = (tip) => `
@@ -717,12 +732,12 @@ else if (a.added || prose?.status === 1) {
     schema: TEXTS_OUT,
   })
   // a reader that died read nothing
-  unclear = answer ? answer.texts.filter(t => !t.passes) : [{ where: 'every text', says: 'the reader died' }]
+  unclear = answer ? answer.texts.filter(t => !t.passes).map(held) : [{ where: 'every text', says: 'the reader died' }]
 }
 if (unclear.length) {
   if (reviewer)
     reviewer.ready = false
-  log(`not ready: no reader followed the text at ${unclear.map(t => t.where).join(', ')}`)
+  log(`not ready: no reader passed the text at ${unclear.map(t => t.where).join(', ')}`)
 }
 
 const changed = a.reviewer !== false && (!reviewer || reviewer.fixups.length > 0)

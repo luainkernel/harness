@@ -112,9 +112,10 @@ AGENTS.md is the authority; `implement.js` beside this card is the workflow that
   hand-back says.
 - Each requirement of the issue that the review answers `differs` goes to the maintainer as a decision before
   the merge, and the issue takes the outcome under `Update:`.
-- A comment or a passage its reader did not follow does not keep the pull request from opening: the result's
+- A comment or a passage its reader did not pass does not keep the pull request from opening: the result's
   `unclear` names each, with what the reader took it to say and the wording it offers. The session settles each
-  before the merge, with that wording, an empty one removing the comment, or its own, and pushes the branch.
+  before the merge, with that wording, an empty one removing the comment, or its own, which a `refused` one
+  always takes, and pushes the branch.
 - The implementer writes, for each test the change adds or changes, the defect it is for as a patch,
   and the build plants each once the suite passed, in a call of its own that the project's
   `crash-guard.sh`, where it has one, reads,

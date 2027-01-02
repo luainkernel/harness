@@ -95,7 +95,7 @@
 // the prompts restate none of it.
 //
 // It returns the implementer's answer, the review's, the last host run's build, the pull request, or why it
-// opened none, unclear, each comment or passage its reader did not follow, which stops no pull request and is
+// opened none, unclear, each comment or passage its reader did not pass, which stops no pull request and is
 // settled before its merge, each entry of findings_left the filing prepared, any entry left unfiled, and each one
 // the tree refuted, with its trace. The pr-prep skill's post.js, nested, posts the run's labels, comments and filed
 // entries to GitHub: posted names each with the number it landed on, and writes holds what is left to the session,
@@ -640,11 +640,14 @@ const held = (reviewer, build) => [
   ...(build?.cases || []).length ? ['', `The cases the change adds or changes, as the suite printed them on ${build.kernel}:`, '',
     ...build.cases.map(c => `- ${c.suite}: \`${c.line}\``)] : [],
 ].join('\n')
-// the texts no reader followed, for whoever merges the pull request
+// the wording offered for one text the reader did not pass
+const offer = (t) => t.refused ? ['Its wording was longer than the text and is refused: write it again from the test.']
+  : [...t.rewrite ? ['The wording it offers:', '', '~~~', t.rewrite, '~~~'] : ['It offers no wording: the comment goes.'],
+    ...t.code ? ['', 'The code that says it:', '', '~~~', t.code, '~~~'] : []]
 const unsettled = (texts) => [
-  ...NOTE, '', 'A reader with none of the history of the change did not follow these texts. Each is settled before the merge.',
-  ...texts.flatMap(t => ['', `\`${t.where}\`, which it read as: ${t.says}`, '',
-    ...t.rewrite ? ['The wording it offers:', '', '~~~', t.rewrite, '~~~'] : ['It offers no wording: the comment goes.']]),
+  ...NOTE, '', 'A reader with none of the history of the change did not pass these texts. Each is settled before the merge.',
+  ...texts.flatMap(t => ['', `\`${t.where}\`${t.step ? `, which fails step ${t.step} of the test` : ''}, read as: ${t.says}`, '',
+    ...offer(t)]),
 ].join('\n')
 // a case the suite skipped counts as passed in its totals, and proved nothing on the host
 const unproved = (build) => (build?.cases || []).filter(c => /#\s*SKIP/i.test(c.line))
@@ -736,7 +739,7 @@ if (implemented?.branch && a.push !== false && !stray) {
   }
   const missing = unrun(implemented, build)
   const unready = review?.unready || []
-  // a text its reader did not follow has passes false, and a row with no passes says that nothing was read
+  // a text its reader did not pass has passes false, and a row with no passes says that nothing was read
   const texts = [review, ...reruns].flatMap(r => r?.unclear || [])
   unclear = texts.filter(t => t.passes === false)
   const unheard = texts.filter(t => t.passes !== false)

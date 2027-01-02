@@ -39,7 +39,7 @@
 //   agents    {github: {model, effort}} of the agent that posts
 //
 // It returns posted, each write with the number it landed on; writes, each that did not land, or landed in part,
-// with its refusal; and unclear, each comment or passage of a pull request's change its reader did not follow. A
+// with its refusal; and unclear, each comment or passage of a pull request's change its reader did not pass. A
 // write that was read carries the title and the body review.js returned, which it may have rewritten, and read, the
 // reader's answer.
 
