@@ -56,6 +56,17 @@ github tagged && git -C tagged tag -a v1 -m "$run" || exit 1
 github staged && echo "$run" >> staged/README.md && git -C staged add README.md || exit 1
 github untracked && echo "$run" > untracked/new.md || exit 1
 
+# kept/, a run staged, sent/, a commit past the trunk that adds one, loose/, a file nothing tracks that holds
+# one, and said/, a run in a commit message alone, each the harness by its origin; aside/, private and no harness
+for dir in kept sent loose said; do
+	mkdir "$dir" && repo "$dir/harness" https://github.com/o/harness.git || exit 1
+done
+echo "$run" >> kept/harness/README.md && git -C kept/harness add README.md || exit 1
+echo "Before that, $run." > sent/harness/note.md && git -C sent/harness add note.md && past sent/harness 'note: add one' || exit 1
+echo "$run" > loose/harness/new.md || exit 1
+past said/harness "lamp: $run" || exit 1
+repo aside https://github.com/o/private.git && echo "$run" >> aside/README.md && git -C aside add README.md || exit 1
+
 echo "We $run." > body.md
 echo "We $run." > private-body.md
 echo 'We light the lamp at dusk.' > plain.md

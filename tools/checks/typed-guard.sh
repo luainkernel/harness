@@ -4,11 +4,15 @@
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: refuses a commit, a push or a write to GitHub that takes to a repository that is
-# not private a run of words of a prompt typed to a session; what a person types to a session is not for
-# publication, and a session that quotes it into a message, a body or a file publishes it. This blocks
+# not private, or into a file of a harness, a run of words of a prompt typed to a session; what a person types
+# to a session is not for publication, a session that quotes it into a message, a body or a file publishes
+# it, and a harness keeps it out of the files it tracks, test data among them, private or not. This blocks
 # (exit 2) such a call where its text repeats, in a row, RUN words of one prompt, and names where the run
 # stands and never its words; silent (exit 0) on everything else. No marker lifts it: a word changed ends a
 # run.
+#
+# A harness is a repository of the name of the one this script is in. Of a private one, only what a commit or a
+# push takes into a file is held, and its messages, issues and pull requests are not.
 #
 # The prompts are those of the Claude Code configuration of the host, CLAUDE_CONFIG_DIR else ~/.claude, of
 # every project and session, so an agent of a workflow is held by what was typed to the session that
@@ -29,9 +33,10 @@
 # read; no answer reads as public, so GH_TOKEN=$(cat <file>) before the command lets a private one be told.
 #
 # Not seen: a run shorter than RUN, a paraphrase or a translation; words typed as the answer to a question
-# tool or as the reason of a refused call, or typed on another host; a write by a tool that is not Bash; a
-# text the shell or a program writes into a gh command, which pr-body-guard.sh refuses; the writes a script
-# of the harness makes; and a private repository made public later.
+# tool or as the reason of a refused call, or typed on another host; what a session replied, which a file may
+# copy and which nothing tells from text the session wrote and then showed; a write by a tool that is not
+# Bash; a text the shell or a program writes into a gh command, which pr-body-guard.sh refuses; the writes a
+# script of the harness makes; and a private repository made public later.
 
 input=$(cat)
 
@@ -176,24 +181,32 @@ public() {
 }
 
 # refuses the call where the text of the write to the repository <slug>, which the checkout <dir> may hold,
-# holds a run and <slug> is public, then empties the text. GitHub and the trunk are read only where a run is
+# holds a run and <slug> is public, or, with <records> given for a commit or a push, where a file it records
+# holds one and <slug> is a harness; then empties the text. GitHub and the trunk are read only where a run is
 # found
 judge() {
-	local places
+	local places bound="the text bound for ${1:-a repository the guard cannot name}, which GitHub does not answer as private,"
 	[ -s "$tmp/text" ] || return 0
 	places=$(found)
-	if [ -n "$places" ] && public "$1"; then
+	if [ -n "$places" ] && ! public "$1"; then
+		places=
+		if [ -n "$3" ] && gh_harness "$1"; then
+			# the labels of added() and text() that name no file open with "the " or end in " message"
+			awk -F '\t' '$1 !~ /^(the |commit [^ ]+ message$)/' "$tmp/text" > "$tmp/files" && mv "$tmp/files" "$tmp/text"
+			places=$(found)
+			bound="the text of the files bound for $1, a harness,"
+		fi
+	fi
+	if [ -n "$places" ]; then
 		published "$2" "$1" > "$tmp/published"
 		places=$(found "$tmp/published")
-	else
-		places=
 	fi
 	rm -f "$tmp/text"
 	[ -n "$places" ] || return 0
 	{
-		echo "typed-guard: the text bound for ${1:-a repository the guard cannot name}, which GitHub does not answer as private, repeats $RUN words in a row of a prompt typed to a session, at:"
+		echo "typed-guard: $bound repeats $RUN words in a row of a prompt typed to a session, at:"
 		head -n 10 <<< "$places" | sed 's/^/  /'
-		echo "typed-guard: a public text carries no person's words: say what changes and why in your own, a line of a file or a message among them, and run the command again. The words are not printed here."
+		echo "typed-guard: a public text and a file of a harness carry no person's words: say what changes and why in your own, invent what a test takes as typed, and run the command again. The words are not printed here."
 	} >&2
 	exit 2
 }
@@ -236,7 +249,7 @@ while IFS=$'\t' read -r verb dir line; do
 	done < <(printf '%s\n' "$staged" | dir=$dir awk -F '\t' '$1 == ENVIRON["dir"] { print $2 }' | while read -ra A; do
 		git -C "$dir" add -n --ignore-missing "${A[@]//$US/ }" 2> /dev/null
 	done | sed -n "s/^add '\(.*\)'\$/\1/p")
-	judge "$repo" "$dir"
+	judge "$repo" "$dir" records
 done < <(for verb in commit tag merge; do git_words "$cmds" "$cwd" "$verb" | sed "s/^/$verb\t/"; done)
 
 # a push: what the commits and the names it sends hold
@@ -277,7 +290,7 @@ while IFS=$'\t' read -r dir line; do
 	[ ${#revs[@]} -eq 0 ] ||
 		git -C "$dir" log $DIFF -p --remerge-diff --format=$'\001%h%n%B%n\002' "${revs[@]}" --not \
 			--remotes="$name" -- 2> /dev/null | added
-	judge "$repo" "$dir"
+	judge "$repo" "$dir" records
 done < <(git_pushes "$cmds" "$cwd")
 
 # a write by gh: what the command and the files it names hold

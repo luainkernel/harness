@@ -73,6 +73,17 @@ block	cat body.md | gh pr comment 1 -R o/clean --body-file -
 block	gh api -X PATCH repos/o/clean/pulls/1 -F title=@missing.md
 pass	gh pr comment 1 -R o/private --body-file missing.md
 
+# a harness, private or not, holds no typed words in a file it records; its messages and its GitHub texts are
+# held only where it is public, and another private repository is not held
+# gh repos/o/harness: private
+block	git -C kept/harness commit -m "lamp: light it"
+block	git -C sent/harness push origin HEAD
+block	git -C loose/harness add new.md && git -C loose/harness commit -m "lamp: light it"
+pass	git -C said/harness commit --allow-empty -m "lamp: paint the purple lighthouse before the storm"
+pass	git -C said/harness push origin HEAD
+pass	gh pr comment 1 -R o/harness --body-file body.md
+pass	git -C aside commit -m "lamp: light it"
+
 # a repository GitHub does not answer for is held as a public one
 # gh:
 block	git -C private push origin HEAD
