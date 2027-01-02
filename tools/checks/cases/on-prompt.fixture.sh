@@ -1,17 +1,11 @@
 #!/bin/bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
-# Builds, in the empty directory <dir>, the transcripts on-prompt.cases reads: past.jsonl, whose last
-# request carried 300000 tokens of context, and under.jsonl, whose last carried 299000, and those of a
-# session whose last reply ended on the clear notice: ended.jsonl, with no message after it,
-# notified.jsonl, where the notification that woke it is written, spoken.jsonl, where a message of the
-# maintainer's follows, and plain.jsonl, whose last reply ended on no notice; and titled.jsonl, a session
-# whose directory under /tmp, a link to one here, holds the orders.txt its messages are recorded in;
-# resumed.jsonl, that session past the limit once it read the hand-off it continues, which carries a task; and
-# said.sh, which a case names as its BASH_ENV to have what the hook prints only where it holds $FOUND, as
-# the hook's own trap takes the place of the one named.sh sets.
+# Builds, in the empty directory <dir>, the transcripts on-prompt.cases reads, each named for the state of
+# the session it shows, and said.sh, which a case names as its BASH_ENV to have what the hook prints only
+# where it holds $FOUND.
 #
 # Usage: bash tools/checks/cases/on-prompt.fixture.sh <dir>
 
@@ -41,5 +35,26 @@ mkdir "$1/handoff" && echo 'task example/project#1' > "$1/handoff/tasks.md" || e
 	jq -nc --arg path "$1/handoff/tasks.md" '{type: "attachment", attachment: {content: ("continues " + $path + ":")}}'
 	reply "$1/handoff/tasks.md"
 	cat "$1/past.jsonl"; } > "$1/resumed.jsonl" || exit 1
+record() {
+	local text
+	for text; do
+		jq -nc --arg text "$text" '{type: "attachment", attachment: {type: "hook_additional_context", content: [$text]}}'
+	done
+}
+# a text made up here could lack the words on-prompt.sh looks for
+ask() { CLAUDE_PROJECT_DIR=$1 bash "$(dirname "$0")/../handoff-ask.sh" "$2" s "$1/past.jsonl" "$3"; }
+held=('[question] Asked.' '[table] Cells.' '[orders] This message is O1.' "$(ask "$1" 300000)")
+{ cat "$1/titled.jsonl"; record "${held[@]}"; cat "$1/past.jsonl"; } > "$1/held.jsonl" || exit 1
+{ cat "$1/held.jsonl"; jq -nc '{type: "system", subtype: "compact_boundary", compactMetadata: {trigger: "auto"}}'
+	cat "$1/past.jsonl"; } > "$1/compacted.jsonl" || exit 1
+{ cat "$1/held.jsonl"
+	jq -nc '{type: "user", message: {role: "user", content: [{type: "tool_result", content: "Command running in background with ID: bb1"}]}}'
+	cat "$1/past.jsonl"; } > "$1/running.jsonl" || exit 1
+{ cat "$1/resumed.jsonl"; record "${held[@]}"; cat "$1/past.jsonl"; } > "$1/carried.jsonl" || exit 1
+{ cat "$1/ended.jsonl"; record '[woken] Record it.'; } > "$1/woken.jsonl" || exit 1
+{ record '[handoff] Write it, then go on working.'; cat "$1/past.jsonl"; } > "$1/away.jsonl" || exit 1
+{ record "$(ask "$1" "" woken)"; cat "$1/past.jsonl"; } > "$1/noticed.jsonl" || exit 1
+{ jq -nc '{type: "assistant", message: {content: [{type: "tool_use", input: {type: "hook_additional_context", content: "[question] Asked."}}]}}'
+	cat "$1/past.jsonl"; } > "$1/mentioned.jsonl" || exit 1
 exit 0
 
