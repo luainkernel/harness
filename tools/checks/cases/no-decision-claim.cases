@@ -24,7 +24,7 @@ fails	No more decisions for you.\nThe design PR waits for your approval.
 fails	No further decision for you.\nThe design PR waits for your approval.
 fails	No pending decisions for you.\nThe design PR waits for your approval.
 # the wait carries its ID, the claim is absent, or what waits is no decision of his
-silent	Não há decisão nova para você.\n- O PR do cache (#12) espera sua concordância, D5.
+silent	Não há decisão nova para você.\n- O PR do cache (#12) espera sua concordância, D12.
 silent	O PR do cache (#12) espera sua concordância.
 silent	Não há decisão nova para você. O relatório espera sua leitura.
 # a wait in a fenced block or a quoted line is one talked about

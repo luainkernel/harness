@@ -16,7 +16,7 @@ fails	**Lanço a #12?**
 fails	May I launch #12 now?
 fails	Want me to dispatch #12?
 # the question carries its decision's ID, or the line asks nothing, or talks about the question
-silent	D5. Disparo agora a #12?
+silent	D12. Disparo agora a #12?
 silent	Lancei a #12 e a #34.
 silent	Lanço a #12 quando a #34 mergear. Alguma dúvida?
 silent	A resposta terminou em "Posso lançar a #12 agora?".
