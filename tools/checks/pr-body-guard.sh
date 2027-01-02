@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: a pull request body is posted only when pr-body.sh passes on it, an issue body only
@@ -77,7 +77,6 @@ case "$(command_words "$input")" in
 	*"gh api"*|*"gh pr "*|*"gh issue "*|*"gh release "*|*"gh project "*|*"gh -"*|*"gh "[\$\`{*?[~@+!]*|*curl*api.github.com*|*api.github.com*curl*) ;;
 	*) exit 0 ;;
 esac
-export DECISION_TRANSCRIPT=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

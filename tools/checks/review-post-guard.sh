@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # PreToolUse (Bash) hook: a GitHub review, a review body, or a comment on a pull
@@ -168,7 +168,6 @@ if [ -n "$untraced" ]; then
 	exit 2
 fi
 
-export DECISION_TRANSCRIPT=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2> /dev/null)
 undecided=$(for f in $files; do bash "$(dirname "$0")/decision.sh" "$f"; done)
 if [ -n "$undecided" ]; then
 	echo "review-post-guard: $undecided" >&2

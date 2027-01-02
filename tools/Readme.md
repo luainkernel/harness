@@ -277,16 +277,19 @@ bash tools/stale-branches.sh luainkernel/lunatik luainkernel/luaebpf <token file
 
 Renders the decisions that wait on the maintainer, `decisions.txt` in the directory of the session, from
 the items the session keeps in `decisions-items.txt` there: for each decision its question, what it is
-about, why it matters, its kind with what reaching the defect takes and who uses the path, why it stopped,
+about, why it matters (the ❗ line), its kind with what reaching the defect takes and who uses the path, why it stopped,
 its options in the order they are shown, the recommended one first and lettered `A)`, which `decisions.txt`
-shows as `D<n>A)`, and why that one beats each other. The header, the rules above and under each question,
+shows as `D<n>A)`, and why that one beats each other, an `over <letter>:` line for each. The header, the rules above and under each question,
 the indent, the wrap at 78 columns, the blank lines between the parts and the options, and the line
 `Recomendo D<n>A, porque sobre B ...`, whose ID and letter are the item's, are the script's. An item
 that carries `answered: <the answer>` moves, with its answer, to `decisions-respondidas.txt` in the same
 directory and out of the items. An item that breaks the layout is named and nothing is written, and so is one
 `tools/checks/decision.sh` names, which the script runs over the 🔎 line, the options and the
-recommendation it would write, an item no reader read among them. A decision whose reader left an objection
-is written with it and with the session's answer, the item's `checked` line, under its recommendation.
+recommendation it would write. A decision is written whether or not a reader read it (`decision-packet.sh`,
+below). A reader's objection is written under the recommendation it refutes. Answer it with a line
+`checked <letter>: <what you found>` in the item, ❗ for the letter where it is about the ❗ line; the
+answer goes under it. Changing the question, an option or an `over <letter>:` line drops the first
+read's objection, never a second read's.
 It writes `decisions.sum` beside `decisions.txt`, the sums of that file and of its items, which
 `tools/checks/session-files.sh` reads to name a `decisions.txt` written by hand.
 What the script writes around the items is in Portuguese, or in English where the machine's environment sets

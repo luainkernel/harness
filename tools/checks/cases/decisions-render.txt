@@ -1207,20 +1207,36 @@ over C: a reply with no decision opens no file.
 <sum>  decisions.txt
 <sum>  decisions-items.txt
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: no reader has read this decision: run bash <packet> <session> D20 <the checkout it is about> <token file>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
-exit 1
+exit 0
+1
 $ decisions-render.sh <session>, in a session
 exit 0
 1
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: its question, its options or an `over` line changed after its read, so it is read once more: run bash <packet> <session> D20 <the checkout it is about> <token file>, and launch what it prints; one an outage cannot wait for goes in the reply, said unread, which the Stop hook sends back once
-exit 1
+exit 0
+1
 $ decisions-render.sh <session>, in a session
-<session>/decisions-items.txt:1: D20: the reader refutes it:
-<session>/decisions-items.txt:1: D20:   no gain holds over B
-<session>/decisions-items.txt:1: D20:     given: num turno (tools/decisions-render.sh:42)
-<session>/decisions-items.txt:1: D20: check what it says and add under the item `checked <letter or ❗>: <what you checked, with its path and line>`, which goes to the maintainer beside the objection and asks no other read
-exit 1
+exit 0
+1
+D20. Lê o arquivo uma vez?
+==============================================================================
+
+   📌 o script lê os itens
+
+   ❗ cada leitura custa um turno
+
+   🔎 necessidade: uma leitura do código achou, nenhuma execução a reproduziu;
+      a árvore tem um chamador e nenhum consumidor conhecido a usa
+
+   D20A) Sim.
+
+   D20B) Não.
+
+   Recomendo D20A, porque sobre B a sessão lê o arquivo em um turno.
+
+   Objeção do leitor, que fica de pé:
+   - nenhum ganho se sustenta sobre B
+     - já dado: num turno (tools/decisions-render.sh:42)
 $ decisions-render.sh <session>, in a session
 exit 0
 1

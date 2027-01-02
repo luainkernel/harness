@@ -29,11 +29,6 @@
 # its merit, prints the lines that do, names a decision whose 🔎 line opens with no kind or whose
 # recommendation only documents a defect, and exits 1; silent in a project that replaces the decision
 # convention (project.sh), whose decisions CONVENTIONS.md does not shape.
-# Where DECISION_TRANSCRIPT names the transcript of the session, as the hooks that run this and
-# tools/decisions-render.sh set it, a decision passes only once a reader with none of the session's history
-# failed to refute its item, or the session answered its objection (decision-read.sh), the item of its ID in
-# DECISION_ITEMS, default the decisions-items.txt of the session's directory. Where it is not set, as in a
-# pr-body.sh run by hand, the text is read for its form alone.
 # A phrase in quotes or in code is one talked about, but in a reason, where it is a word that can name what an
 # option adds. A decision reported as taken, `foi decisão sua`, or said to be none hands nothing over. The
 # reading of the documenting errs to passing: an option worded as keeping what stands does not read as it. The
@@ -198,13 +193,6 @@ for file in "$@"; do
 				echo "$file: brings $decisions decisions without a table; open with one, ID | Decision | Options | Recommendation, and give below each ID what its options change"
 				status=1
 			fi
-		fi
-		# the item of each ID, read and not refuted; a text no session posts is read for its form alone
-		if [ -n "$DECISION_TRANSCRIPT" ]; then
-			ids=$(printf '%s\n' "$paragraphs" | while IFS= read -r paragraph; do
-				grep -oE '\bD[0-9]+' <<< "$paragraph" | head -n 1; done | sort -u)
-			[ -z "$ids" ] || unread=$(bash "$checks/decision-read.sh" \
-				"$DECISION_ITEMS" "$DECISION_TRANSCRIPT" $ids) || { printf '%s\n' "$unread" | at="$file: " awk '{ print ENVIRON["at"] $0 }'; status=1; }
 		fi
 		# the line that answers the merit, above each recommendation, its paragraph read as one line
 		previous=0

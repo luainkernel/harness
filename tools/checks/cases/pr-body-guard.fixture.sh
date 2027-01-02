@@ -92,8 +92,7 @@
 # quoted.sh, which only quotes a write, and those that may run the write they quote, or whose write the guard
 # cannot tell from one that runs.
 #
-# Beside them decided.md, the body of an issue that posts a decision, its item in asked.items, which a reader
-# of session.jsonl passed, and edited after the read in unread.items.
+# Beside them decided.md, the body of an issue that posts a decision.
 #
 # Usage: bash tools/checks/cases/pr-body-guard.fixture.sh <dir>
 
@@ -495,14 +494,9 @@ spanned x="\necho " ; git push origin HEAD; echo ""
 heredoc cat <<'E'\nrun git push origin HEAD\nE
 SCRIPTS
 
-# the decision an issue body posts, the reader's run that passed its item, and the item edited after it
+# the decision an issue body posts
 printf '%s\n\n' 'Decision D733: whether a stop holds.' >decided.md || exit 1
 printf '%s\n' 'D733A) a clause in the guide.' 'D733B) a record in the root.' '' \
 	'🔎 defect: refused whole: A; A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.' '' \
 	'Recommendation: D733 B, because over A the stop takes down the runtime the run started.' >> decided.md || exit 1
-printf '%s\n' 'D733. Whether a stop holds?' '📌 the script changed' '❗ the runtime stays' 'A) the stop' 'B) a clause' \
-	'over B: the stop takes down the runtime.' > asked.items || exit 1
-sed 's/takes down/stops/' asked.items > unread.items || exit 1
-bash "$cases/reader-run.sh" session.jsonl asked.items D733 \
-	'{"reasons":[{"line":"B","claim":"the runtime","searched":"the tree","found":"a:1","word":"holds"}],"settled":[]}' || exit 1
 

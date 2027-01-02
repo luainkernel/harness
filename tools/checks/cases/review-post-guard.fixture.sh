@@ -37,12 +37,6 @@ printf '%s\n\nDecision D733: whether a stop holds for a script whose files chang
 printf '%s\n\nDecision D733: whether a stop holds for a script whose files changed.\n\nD733A) a clause in the guide.\nD733B) a record in the root.\n\n🔎 defect: refused whole: A; A reading found it, no run reproduced it; the tree has one caller and no known consumer uses it.\n\nRecommendation: D733 B, because over A the stop takes down the runtime the run started.\n' "$note" > merit-line.md
 mkdir -p sub
 cp note.md sub/post.md
-# the item of the decision merit-line.md posts, the reader's run that passed it, and the item edited after it
-printf '%s\n' 'D733. Whether a stop holds?' '📌 the script changed' '❗ the runtime stays' 'A) the stop' 'B) a clause' \
-	'over B: the stop takes down the runtime.' > asked.md || exit 1
-sed 's/takes down/stops/' asked.md > unread.md || exit 1
-bash "$cases/reader-run.sh" reader.jsonl asked.md D733 \
-	'{"reasons":[{"line":"B","claim":"the runtime","searched":"the tree","found":"a:1","word":"holds"}],"settled":[]}' || exit 1
 git init -q vault && git -C vault remote add origin https://github.com/acme/vault.git || exit 1
 printf '%s\n\nThe vault loader calls the callback.\n' "$note" > vault.md
 cp vault.md vault/vault.md
