@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2026 Ring Zero Desenvolvimento de Software LTDA
+# SPDX-FileCopyrightText: (c) 2026-2027 Ring Zero Desenvolvimento de Software LTDA
 # SPDX-License-Identifier: MIT OR GPL-2.0-only
 #
 # Sourced by the command guards: what a tool command runs, read from the raw hook input, which
@@ -3292,17 +3292,7 @@ landings() {
 	done
 }
 
-# awk that prints, after its line number, the first line of a shell script that writes to GitHub, a comment
-# line not read and a line that a \ ends joined to the next: gh's writes of its pr, issue and release
-# commands; gh api with a method other than GET, or with a field and no method, a graphql one only where
-# the script holds a mutation; curl to api.github.com with such a method or with data; and a git push but one
-# whose words show that it goes elsewhere, since a test runner ships the tree under test to a machine by such a
-# push. The words of a push to a remote's name or to a whole repository the shell writes do not show that, nor
-# do those of one with an option whose value may be the next word, as --receive-pack <program> and not
-# --receive-pack=<program>, or with --recurse-submodules, which pushes each submodule to its own remote. A line
-# that only quotes a write is printed too. With quotes set, each quoted text that holds a write is first replaced by
-# a word QUOTEDWRITE<n>_, but a double quoted one that holds a substitution; where no line then writes, the script
-# is printed with those words in it, and the status is 1
+# awk that prints the first line of a shell script that writes to GitHub, one that only quotes a write among them
 SCRIPT_WRITE='
 # the words of s up to the first |, ; or & outside quotes, each quote dropped and each blank in one read as _
 function words(s,   i, c, q, out) {
@@ -3345,7 +3335,9 @@ function elsewhere(s,   n, i, w, name, word) {
 	return w ~ /^((~|\.\.?)?\/|file:\/\/)/ ||
 		w ~ ("^((ssh|git|https?)://([^/]*@)?" name "(:" name ")?/|(" name "@)?" name ":/?[^:/])")
 }
+# a pr, issue or release command of gh that writes, gh api or curl that writes, and a push not shown to go elsewhere
 function writes(s,   t, c, repo) {
+	# a push passes where its words show another destination: a test runner ships the tree to a machine by one
 	for (t = s; match(t, /(^|[^A-Za-z0-9_.-])git([ \t]+(-[Cc][ \t]+[^ \t]+|-[^ \t]+))*[ \t]+push([^A-Za-z0-9_.-]|$)/); ) {
 		t = substr(t, RSTART + RLENGTH - 1)
 		if (!elsewhere(t))
@@ -3369,145 +3361,384 @@ function writes(s,   t, c, repo) {
 	return c ~ /api\.github\.com/ &&
 		(method(c) && other || c ~ /(^|[ \t])(-[A-Za-z]*[dFT]|--data|--json|--form|--upload-file)/)
 }
-# whether the text q of a double quote holds a substitution, which the shell runs
-function substitutes(q) {
-	return q ~ /`|[$]([(]|[{][ \t|])/
+# drops a backslash ahead of a letter or -, and quotes around those alone, which joins a name they split
+function joined(s) {
+	while (match(s, /\\[A-Za-z-]/))
+		s = substr(s, 1, RSTART - 1) substr(s, RSTART + 1)
+	while (match(s, /\047[A-Za-z-]*\047|"[A-Za-z-]*"/))
+		s = substr(s, 1, RSTART - 1) substr(s, RSTART + 1, RLENGTH - 2) substr(s, RSTART + RLENGTH)
+	return s
 }
-# s with each quoted text in it that holds a write, and no substitution that the shell runs, replaced by a word
-# QUOTEDWRITE<n>_ of its own
-function marked(s,   out, q, i, len) {
-	while (match(s, /\047[^\047]*\047|"([^"\\]|\\.)*"/)) {
-		i = RSTART
-		len = RLENGTH
-		q = substr(s, i + 1, len - 2)
-		if (writes(q) && (substr(s, i, 1) == "\047" || !substitutes(q)))
-			q = "QUOTEDWRITE" (++marks) "_"
-		else
-			q = substr(s, i, len)
-		out = out substr(s, 1, i - 1) q
-		s = substr(s, i + len)
-	}
-	return out s
+# Not read: a write on a # line, even one inside a quoted text, which a shell handed the text again may run
+function reads(s) {
+	return s !~ /^[ \t]*#/ && (writes(s) || writes(joined(s)))
 }
 {
 	n = n ? n : NR
-	part = $0
-	if (quotes) {
-		if ((line $0) !~ /^[ \t]*#/)
-			part = marked($0)
-		out = out part "\n"
-	}
-	line = line part
+	line = line $0
+	tail = tail $0
 	comment = line ~ /^[ \t]*#/
 	# a \ that ends a comment joins no line to it
-	if (!comment && sub(/\\$/, "", line))
+	if (!comment && sub(/\\$/, "", line)) {
+		sub(/\\$/, "", tail)
+		# past a # that may open a comment, or a \ that a \ escapes, the next line may open a command of its own
+		if ($0 ~ /#|\\\\$/) {
+			hit = hit || reads(tail)
+			tail = ""
+		}
 		next
-	if (!comment && writes(line)) {
+	}
+	if (hit || reads(line) || reads(tail)) {
 		print n ": " line
 		found = 1
 		exit
 	}
-	line = ""
+	line = tail = ""
 	n = 0
 }
 END {
-	if (quotes && !found)
-		printf "%s", out
+	# a \ may end the last line
+	if (!found && (hit || reads(line) || reads(tail))) {
+		print n ": " line
+		found = 1
+	}
 	exit !found
 }'
 
-# the programs that print or take as data each word they are given, and run none of it, nor of their input
-DATA_PROGRAMS='echo printf jq grep head tail'
-
-# whether nothing the hook input <input> runs hands a shell what another command prints, as the parser reads it:
-# no file is written, no job runs in the background, no process is substituted, each pipe feeds one of
-# <data>, no substitution holds a word of <held>, and the <marks> words that marked() left are each a word of one
-# of <data> that no substitution holds
-feeds_no_shell() {
-	shell_commands "$1" 1 1 "" 2 | marks=$2 data=$3 held=$4 awk -v us="$US" '
-	# whether the word w may hand a shell what a command prints
-	function hands(w) {
-		return w ~ /[<>][(]/ || F[2] != "" && w in HELD
+# awk that exits 0 where the shell text it reads lies whole in the subset its functions parse, and 1 at the first thing outside it
+SCRIPT_SHELL='
+function fail() {
+	exit 1
+}
+# the character at i, each line continuation there taken out of s
+function at(i) {
+	while (substr(s, i, 2) == "\\\n")
+		s = substr(s, 1, i - 1) substr(s, i + 2)
+	return substr(s, i, 1)
+}
+function push(type) {
+	T[++t] = type
+}
+# reads the expansion or the bare $ at i, in a double quote where dq is set, and returns where it ends
+function expansion(i, dq,   c, j) {
+	c = at(i + 1)
+	if (c ~ /[A-Za-z_]/) {
+		for (j = i + 2; at(j) ~ /[A-Za-z_0-9]/; j++)
+			;
+		expands = 1
+		return j
 	}
-	# whether the word w, which holds a mark, is one of a command that takes it as data
-	function taken(w) {
-		return w ~ /^QUOTEDWRITE[0-9]+_$/ && W[1] in DATA && F[2] == ""
+	if (c ~ /[0-9@*#?]/) {
+		expands = 1
+		return i + 2
 	}
-	BEGIN {
-		split(ENVIRON["data"], T, " ")
-		for (i in T)
-			DATA[T[i]]
-		split(ENVIRON["held"], T, "\n")
-		for (i in T)
-			HELD[T[i]]
+	if (c == "{") {
+		for (j = i + 2; at(j) != "" && at(j) != "}"; j++)
+			;
+		if (at(j) != "}" || substr(s, i + 2, j - i - 2) !~ (dq ? BRACED_DQ : BRACED))
+			fail()
+		expands = 1
+		return j + 1
 	}
-	$0 == "|" {
-		pipes++
-		next
-	}
-	/^>\t/ || $0 == "&" {
-		fed = 1
-		next
-	}
-	{
-		split($0, F, "\t") # F[1] is empty, F[2] the mark of a command inside a substitution, F[3] a | past a pipe or a && past a &&
-		sub(/^\t[^\t]*\t[^\t]*\t/, "")
-		n = split($0, W, us)
-		if (F[3] == "|" && W[1] in DATA)
-			filtered++
-		if (W[1] == "printf" && W[2] ~ /^-v/)
-			fed = 1
-		for (i = 1; i <= n; i++) {
-			if (hands(W[i]))
-				fed = 1
-			if (!index(W[i], "QUOTEDWRITE"))
-				continue
-			if (taken(W[i]))
-				SEEN[W[i]]
-			else
-				fed = 1
+	if (c != "" && (index("([$!-", c) || !dq && (c == "\047" || c == "\"")))
+		fail()
+	lit = lit "$"
+	return i + 1
+}
+# reads the double quote whose text starts at i, and returns where it ends
+function double(i,   c, e) {
+	while ((c = at(i)) != "\"") {
+		if (c == "" || c == "`")
+			fail()
+		if (c == "$")
+			i = expansion(i, 1)
+		else if (c == "\\") {
+			e = substr(s, i + 1, 1)
+			lit = lit (index("$`\"\\", e) ? e : "\\" e)
+			i += 2
+		} else {
+			lit = lit c
+			i++
 		}
 	}
-	END {
-		for (i in SEEN)
-			seen++
-		exit fed || pipes > filtered || seen + 0 < ENVIRON["marks"] + 0
-	}'
+	return i + 1
 }
-
-# whether the shell text <code> defines <name> on one line that holds it whole: one of DATA_PROGRAMS over quoted
-# or plain words, a double quoted one expanding parameters alone
-data_function() {
-	local code=$1 name=$2 line
-	line='^[[:space:]]*'${name//./\\.}'[[:space:]]*\(\)[[:space:]]*\{[[:space:]]+('${DATA_PROGRAMS// /|}')'
-	line+='([[:space:]]+([A-Za-z0-9_.,:=/-]+|'\''[^'\'']*'\''|"([^"`$\\]|\\.|\$[{]?[A-Za-z_0-9@*#?]+[}]?)*"))*'
-	line+='[[:space:]]*;[[:space:]]*\}[[:space:]]*$'
-	grep -qE "$line" <<< "$code"
+# reads the word at i into lit, the text it spells, and quoted, expands and glob, and returns where it ends
+function word(i,   c, j, brace) {
+	lit = ""
+	quoted = expands = glob = 0
+	while ((c = at(i)) != "" && !index(" \t\n;&|()<>", c)) {
+		if (c == "\047") {
+			j = index(substr(s, i + 1), "\047")
+			if (!j)
+				fail()
+			lit = lit substr(s, i + 1, j - 1)
+			i += j + 1
+			quoted = 1
+		} else if (c == "\"") {
+			i = double(i + 1)
+			quoted = 1
+		} else if (c == "$")
+			i = expansion(i, 0)
+		else if (c == "`" || c == "\\")
+			fail()
+		else {
+			brace = brace || c == "{" || c == "}"
+			glob = glob || index("*?[", c)
+			lit = lit c
+			i++
+		}
+	}
+	# a brace stands alone, around the body of a function
+	if (brace && lit != "{" && lit != "}")
+		fail()
+	return i
 }
+# a descriptor duplicated or /dev/null leaves no token, <<< leaves one, and a file read as input leaves <
+function redirection(i,   c, dup) {
+	c = at(i++)
+	if (c == "<" && at(i) == "<") {
+		if (at(i + 1) != "<")
+			fail()
+		push("<<<")
+		return i + 2
+	}
+	if (c == ">" && (at(i) == ">" || at(i) == "|"))
+		i++
+	else if (at(i) == "&") {
+		dup = 1
+		i++
+	}
+	while (at(i) == " " || at(i) == "\t")
+		i++
+	i = word(i)
+	if (expands)
+		fail()
+	if (lit == "/dev/null" || dup && lit ~ /^([0-9]+|-)$/)
+		return i
+	if (c != "<" || lit == "")
+		fail()
+	push("<")
+	return i
+}
+function tokens(   i, c, j) {
+	i = 1
+	while ((c = at(i)) != "") {
+		if (c == " " || c == "\t")
+			i++
+		else if (c == "#") {
+			j = index(substr(s, i), "\n")
+			i = j ? i + j - 1 : length(s) + 1
+		} else if (c == "\n" || c == "(" || c == ")") {
+			push(c)
+			i++
+		} else if (c == ";") {
+			j = at(i + 1) == ";" ? (at(i + 2) == "&" ? 3 : 2) : at(i + 1) == "&" ? 2 : 1
+			push(substr(s, i, j))
+			i += j
+		} else if (c == "|") {
+			if (at(i + 1) == "&")
+				fail()
+			j = at(i + 1) == "|" ? 2 : 1
+			push(substr(s, i, j))
+			i += j
+		} else if (c == "&" && at(i + 1) == "&") {
+			push("&&")
+			i += 2
+		} else if (c == "&")
+			# a job, or &>, which sh reads as one ahead of a redirection
+			fail()
+		else if (c == "<" || c == ">")
+			i = redirection(i)
+		else {
+			i = word(i)
+			# the digits before a redirection name its descriptor
+			if (!quoted && !expands && lit ~ /^[0-9]+$/ && at(i) ~ /[<>]/)
+				continue
+			push("w")
+			V[t] = lit
+			Q[t] = quoted
+			E[t] = expands
+			G[t] = glob
+		}
+	}
+}
+# whether the token at p is the word w, written bare
+function keyword(w) {
+	return T[p] == "w" && !Q[p] && V[p] == w
+}
+# whether the token at p ends the list that stop names: empty for the text, } for a body, ;; for an arm
+function ends(stop) {
+	if (stop == "}")
+		return keyword("}")
+	if (stop == ";;")
+		return T[p] == ";;" || T[p] == ";&" || T[p] == ";;&" || keyword("esac")
+	return T[p] == stop
+}
+function newlines() {
+	while (T[p] == "\n")
+		p++
+}
+# reads the commands from p up to what ends stop, deep set in the body of a function
+function list(stop, deep,   piped, alone) {
+	alone = stop == ""
+	for (;;) {
+		newlines()
+		if (ends(stop))
+			return
+		defined = 0
+		command(piped, alone, deep)
+		piped = alone = 0
+		if (T[p] == "\n" || T[p] == ";") {
+			p++
+			alone = stop == ""
+			continue
+		}
+		if (ends(stop))
+			return
+		if (defined || T[p] != "&&" && T[p] != "||" && T[p] != "|")
+			fail()
+		piped = T[p++] == "|"
+		newlines()
+		if (ends(stop))
+			fail()
+	}
+}
+function command(piped, alone, deep,   A, n, here, input) {
+	if (keyword("case")) {
+		if (piped)
+			fail()
+		arms(deep)
+		return
+	}
+	if (T[p] == "w" && T[p + 1] == "(") {
+		definition(alone && !piped)
+		return
+	}
+	for (; ; p++) {
+		if (T[p] == "w") {
+			if (V[p] ~ /^[{}]$/ && !Q[p])
+				fail()
+			A[++n] = p
+		} else if (T[p] == "<")
+			input = 1
+		else if (T[p] == "<<<") {
+			here = 1
+			if (T[++p] != "w")
+				fail()
+		} else
+			break
+	}
+	if (!n)
+		fail()
+	run(A, 1, n, deep || piped || here, input)
+}
+# fails unless A[k] to A[n] are a command of the subset: plain bars running a script, input says a file feeds it
+function run(A, k, n, plain, input,   name, w, j, stdin) {
+	w = A[k]
+	name = V[w]
+	if (Q[w] || E[w])
+		fail()
+	if (!input) {
+		if (name in PRINTS || name in FUNCTIONS)
+			return
+		if (name == "printf") {
+			w = A[k + 1]
+			# -v stores the text, and %n writes a variable
+			if (k == n || E[w] || G[w] || V[w] ~ /^-|%[-+ #0-9.*\047hlLjzt]*n/)
+				fail()
+			return
+		}
+		if (name == "set") {
+			for (j = k + 1; j <= n && V[A[j]] != "--"; j++)
+				if (E[A[j]] || V[A[j]] !~ /^([-+][efuvxo]+|errexit|nounset|pipefail|xtrace)$/)
+					fail()
+			return
+		}
+	}
+	if (!caller || plain)
+		fail()
+	if (name == "cd" && !input)
+		return
+	# timeout runs the program of that name, no function
+	if (name == "timeout" && k + 1 < n && !E[A[k + 1]] && V[A[k + 1]] ~ /^[0-9]+(\.[0-9]+)?[smhd]?$/ && !(V[A[k + 2]] in FUNCTIONS)) {
+		run(A, k + 2, n, plain, input)
+		return
+	}
+	if (name == "bash" || name == "sh") {
+		for (j = k + 1; j <= n && !E[A[j]] && V[A[j]] ~ /^-[enuxs]+$/; j++)
+			stdin = stdin || V[A[j]] ~ /s/
+		# the script is a literal operand, or the file that is the input, which -s reads whatever the operands
+		if (stdin || j > n ? input : !E[A[j]] && !G[A[j]] && V[A[j]] !~ /^[-+]/)
+			return
+		fail()
+	}
+	# a word with a = ahead of its first / is an assignment, and the command follows it
+	if (name !~ /\/.*\.sh$/ || name ~ /^[^\/]*=/ || G[w] || input)
+		fail()
+}
+function definition(alone,   name) {
+	name = V[p]
+	if (!alone || Q[p] || E[p] || name !~ /^[A-Za-z_][A-Za-z_0-9]*$/ || name in GRANTED || T[p + 2] != ")")
+		fail()
+	p += 3
+	newlines()
+	if (!keyword("{"))
+		fail()
+	p++
+	list("}", 1)
+	p++
+	FUNCTIONS[name]
+	defined = 1
+}
+function arms(deep) {
+	p++
+	if (T[p++] != "w")
+		fail()
+	newlines()
+	if (!keyword("in"))
+		fail()
+	p++
+	newlines()
+	while (!keyword("esac")) {
+		if (T[p] == "(")
+			p++
+		while (T[p] == "w" && T[p + 1] == "|")
+			p += 2
+		if (T[p] != "w" || T[p + 1] != ")")
+			fail()
+		p += 2
+		list(";;", deep)
+		if (!keyword("esac")) {
+			p++
+			newlines()
+		}
+	}
+	p++
+}
+{
+	s = s $0 "\n"
+}
+END {
+	BRACED = "^([A-Za-z_][A-Za-z_0-9]*|[0-9]+|[@*])(:?-[A-Za-z0-9_.,:=/+@%-]*)?$"
+	BRACED_DQ = "^([A-Za-z_][A-Za-z_0-9]*|[0-9]+|[@*])(:?-[A-Za-z0-9_.,:=/+@% -]*)?$"
+	split("echo jq grep head tail : true false exit", W, " ")
+	for (i in W)
+		PRINTS[W[i]] = GRANTED[W[i]] = 1
+	split("printf set cd bash sh timeout", W, " ")
+	for (i in W)
+		GRANTED[W[i]] = 1
+	tokens()
+	p = 1
+	list("", 0)
+}'
 
-# whether each write of the shell script <script> is a quoted text that the script prints or takes as data,
-# <mutation> and <github> what SCRIPT_WRITE reads of the script, and nothing that leads to the script hands a shell
-# what it prints: neither the call nor a script between the call and this one, whose texts SCRIPT_TEXTS holds, each
-# with the word that names the next script, where there is one, at its index in SCRIPT_WORDS. It errs to no: a shell
-# reads again the words of an eval, a trap, an alias or an ssh, and in $_ the word before it
+# whether <script>, and the call and scripts in SCRIPT_TEXTS that run it, are all of the subset, so a quoted write runs nowhere
 quoted_only() {
-	local script=$1 marked code defined name data=$DATA_PROGRAMS i
-	marked=$(awk -v quotes=1 -v mutation="$2" -v github="$3" "$SCRIPT_WRITE" <<< "$script") && return 1
-	code=$(grep -v '^[[:space:]]*#' <<< "$marked")
-	! grep -qwE 'eval|trap|alias|ssh|[$][{]?_' <<< "$code" || return 1
-	defined=$(grep -oE '[A-Za-z_][A-Za-z_0-9:.-]*[[:space:]]*\([[:space:]]*\)|(^|[;&|{([:space:]])function[[:space:]]+[A-Za-z_][A-Za-z_0-9:.-]*' <<< "$code" |
-		sed -E 's/[[:space:]]*\(.*//; s/.*function[[:space:]]+//')
-	for name in $defined; do
-		if [ "$(grep -cxF -- "$name" <<< "$defined")" = 1 ] && data_function "$code" "$name"; then
-			data+=" $name"
-		else
-			[[ " $DATA_PROGRAMS " != *" $name "* ]] || return 1
-		fi
-	done
-	feeds_no_shell "$(jq -Rs '{command: .}' <<< "$marked")" "$(grep -o 'QUOTEDWRITE[0-9]*_' <<< "$marked" | wc -l)" \
-		"$data" "$defined" || return 1
-	for i in "${!SCRIPT_TEXTS[@]}"; do
-		feeds_no_shell "${SCRIPT_TEXTS[i]}" 0 "$DATA_PROGRAMS" "${SCRIPT_WORDS[i]}" || return 1
+	local text
+	awk "$SCRIPT_SHELL" <<< "$1" || return 1
+	for text in "${SCRIPT_TEXTS[@]}"; do
+		awk -v caller=1 "$SCRIPT_SHELL" <<< "$(command_text "$text")" || return 1
 	done
 }
 
@@ -3544,7 +3775,7 @@ script_harness() {
 # a value the script reads from the environment or a command, by an alias of the ssh configuration or by an
 # insteadOf of git's; and the submodules that git's submodule.recurse or push.recurseSubmodules adds to a push
 script_guard() {
-	local SCRIPT_CALL=$1 SCRIPT_GUARD=$2 SCRIPT_READ=$'\n' SCRIPT_WRITTEN SCRIPT_MOVED SCRIPT_TEXTS=() SCRIPT_WORDS=()
+	local SCRIPT_CALL=$1 SCRIPT_GUARD=$2 SCRIPT_READ=$'\n' SCRIPT_WRITTEN SCRIPT_MOVED SCRIPT_TEXTS=()
 	case $(command_words "$SCRIPT_CALL") in
 		*sh|*sh[\ \<\;\&\|\)]*|*". "*|*"source "*|*/*) ;;
 		*) return 0 ;;
@@ -3585,7 +3816,7 @@ spelled_script() {
 # text of <by>, empty for the call: sh for a shell or a . , run for a program word, fed for a word ahead of
 # a pipe, read where it names a file
 script_file() {
-	local kind=$1 word=$2 dir=$3 by=$4 path why file script SCRIPT_WORDS=("${SCRIPT_WORDS[@]}" "$2")
+	local kind=$1 word=$2 dir=$3 by=$4 path why file script
 	[[ $word != "~/"* ]] || word=$HOME${word#\~}
 	path=$word
 	[[ $path == /* ]] || { [ -n "$dir" ] && path=$dir/$path; } || why="the directory it runs in is unknown"
@@ -3633,9 +3864,9 @@ script_text() {
 	github=$({ grep -v '^[[:space:]]*#' <<< "$1"; command_text "$SCRIPT_CALL"; } | grep -ci github)
 	mutation=$(grep -qw mutation <<< "$1" && echo 1)
 	found=$(awk -v mutation="$mutation" -v github="$github" "$SCRIPT_WRITE" <<< "$1") || return 0
-	! quoted_only "$1" "$mutation" "$github" || return 0
+	! quoted_only "$1" || return 0
 	echo "$SCRIPT_GUARD: $2 writes to GitHub where no guard reads it, at line $found" >&2
-	echo "$SCRIPT_GUARD: type the write in a command of its own, so the guards read it; the line may only quote the write, which passes where the guard can tell that no shell runs it." >&2
+	echo "$SCRIPT_GUARD: type the write in a command of its own, so the guards read it; the line may only quote the write, which passes where the script and each level that runs it only print or read their words." >&2
 	exit 2
 }
 

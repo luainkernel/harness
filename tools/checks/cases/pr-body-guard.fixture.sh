@@ -89,7 +89,7 @@
 # append no reader passed.
 #
 # In <dir> itself, the scripts the cases run, among them post.sh, which patches an issue, read.sh, which only reads,
-# quoted.sh, which only quotes a write, and those that may run the write they quote, or whose write the guard
+# quoted.sh, which only quotes a write, the scripts of quoted-forms.sh, and those that may run the write they quote, or whose write the guard
 # cannot tell from one that runs.
 #
 # Beside them decided.md, the body of an issue that posts a decision.
@@ -469,7 +469,7 @@ printf '# see the next line \\\ngit push origin HEAD\n' > hidden.sh
 printf '# gh api \\\n# git push origin HEAD\n' > commented.sh
 # quoted.sh, and the scripts that may run the write they quote, or whose write the guard cannot tell from one that
 # runs, as heredoc's: one a line, its name and its text, whose escapes printf %b reads
-cp "$cases/quoted.sh" . || exit 1
+cp "$cases/quoted.sh" . && bash "$cases/quoted-forms.sh" || exit 1
 while read -r name text; do
 	printf '%b\n' "$text" > "$name.sh"
 done <<'SCRIPTS'

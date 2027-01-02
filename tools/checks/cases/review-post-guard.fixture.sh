@@ -17,7 +17,7 @@
 # for, each named for it, the JSON with the inline comments that link one too; approve.json and changes.json,
 # the JSON of a review with that event, and pending.json, of one with none.
 #
-# Beside them post.sh, a script that patches an issue, read.sh, one that only reads, and quoted.sh, one that only
+# Beside them post.sh, a script that patches an issue, read.sh, one that only reads, the scripts of quoted-forms.sh, and quoted.sh, one that only
 # quotes a write.
 #
 # Usage: bash tools/checks/cases/review-post-guard.fixture.sh <dir>
@@ -100,7 +100,7 @@ sed 's,luainkernel/lunatik/commit,acme/brochure/commit,' u-body.md > u-elsewhere
 
 printf 'body=$(gh api repos/o/r/issues/1 --jq .body)\ngh api -X PATCH repos/o/r/issues/1 -F body=@note.md\n' > post.sh
 printf '# gh pr create opens one\ngh api --paginate repos/o/r/issues --jq ".[].title" | grep -F x\ngh pr view 1\n' > read.sh
-cp "$cases/quoted.sh" . || exit 1
+cp "$cases/quoted.sh" . && bash "$cases/quoted-forms.sh" || exit 1
 printf 'git push -q "$1:work/tree.git" HEAD:refs/runs/one\n' > ship.sh
 printf 'git push -q /srv/mirror.git HEAD:refs/runs/one\n' > local.sh
 printf 'git push origin HEAD\n' > push.sh

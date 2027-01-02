@@ -823,6 +823,31 @@ pass	bash commented.sh
 # a script that only quotes a write, one it prints or hands as data to a program that does not run it, runs
 pass	bash quoted.sh
 pass	bash quoted.sh 2>&1 | tail -5
+# each form of quoted-forms.sh that a shell may run is refused, and so is the text a function prints once captured
+block	bash form-quote.sh
+block	bash form-mark.sh
+block	bash form-tail.sh
+block	bash form-hashed.sh
+block	bash form-eval.sh
+block	bash form-byte.sh
+block	bash form-hash.sh
+block	bash form-split.sh
+block	bash form-alias.sh
+block	bash form-library.sh
+block	bash form-option.sh
+block	bash form-prompt.sh
+block	bash form-group.sh
+block	bash form-if.sh
+block	bash form-string.sh
+block	bash form-indirect.sh
+block	bash form-reread.sh
+block	bash form-joined.sh
+block	sh form-amp.sh
+block	f() { bash quoted.sh; }; x=$(f); $x
+# and each script that only prints the text it quotes runs
+pass	bash print-case.sh
+pass	bash print-here.sh
+pass	bash print-piped.sh
 # and is refused where the call may hand what it prints to a shell
 block	bash quoted.sh | sh
 block	x=$(bash quoted.sh); $x

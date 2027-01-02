@@ -15,7 +15,7 @@
 # the noun, attached.sh, a merge with the value of -R attached, outer-quoted.sh and pipes.sh, which run
 # quoted.sh, the second into a shell, optional.sh, which sources a file that is not there, and prog, a file
 # with a NUL byte, as a program's binary holds, and a line of a write; into/, whose post.sh writes nothing;
-# quoted.sh, which only quotes a write; own, a link to this checkout of the harness; and mount/, a project
+# quoted.sh, which only quotes a write; the scripts of quoted-forms.sh; own, a link to this checkout of the harness; and mount/, a project
 # that mounts a harness at harness/, with a write under its tools/ tracked, one untracked and one untracked
 # whose name is a pattern the tracked one matches, which pattern.sh links to, and a write under the project's
 # own tools/, which no harness holds; and a"b\tc/, leak/ with post.sh and read.sh under a name that holds a
@@ -91,7 +91,7 @@ printf '#!ELF\0\ngh pr merge 1\n' > prog && chmod +x prog
 printf 'bash quoted.sh\n' > outer-quoted.sh
 printf 'bash quoted.sh | bash\n' > pipes.sh
 printf '[ ! -f missing.sh ] || . ./missing.sh\n' > optional.sh
-cp "$harness/tools/checks/cases/quoted.sh" . || exit 1
+cp "$harness/tools/checks/cases/quoted.sh" . && bash "$harness/tools/checks/cases/quoted-forms.sh" || exit 1
 cp -r leak 'a"b\tc' && cp post.sh read.sh 'a"b\tc/' || exit 1
 ln -s "$harness" own || exit 1
 # <repo> with the files <file> tracked
